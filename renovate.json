@@ -3,23 +3,19 @@
   "extends": ["github>WisewareOrg/wise-renovate#v1.8.0"],
   "rebaseWhen": "conflicted",
   "packageRules": [
-    { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/wisewareorg/wisekiosk"], "enabled": false }
+    { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/wisewareorg/wisekiosk"], "enabled": false },
+    { "groupName": "go", "matchManagers": ["mise", "dockerfile"], "matchDatasources": ["golang-version", "docker"], "matchPackageNames": ["go", "golang"] },
+    { "matchUpdateTypes": ["patch", "digest"], "matchPackageNames": ["node", "actions/node-versions"], "minimumReleaseAge": null },
+    { "matchUpdateTypes": ["patch", "digest"], "matchManagers": ["mise", "dockerfile"], "matchPackageNames": ["go", "golang", "python"], "minimumReleaseAge": null }
   ],
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/publish\\.yml$/"],
-      "matchStrings": ["cosign-release: (?<currentValue>v[0-9.]+)"],
-      "depNameTemplate": "sigstore/cosign",
+      "managerFilePatterns": ["/^\\.github/workflows/.*\\.ya?ml$/"],
+      "matchStrings": ["uses: jdx/mise-action@[0-9a-f]{40}[^\\n]*\\n\\s+with:\\n\\s+version: (?<currentValue>[0-9.]+)"],
+      "depNameTemplate": "jdx/mise",
       "datasourceTemplate": "github-releases",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/publish\\.yml$/"],
-      "matchStrings": ["syft-version: (?<currentValue>v[0-9.]+)"],
-      "depNameTemplate": "anchore/syft",
-      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$",
       "versioningTemplate": "semver"
     },
     {
