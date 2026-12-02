@@ -14,9 +14,8 @@ Inputs, read from the environment (matching this workflow's existing style for p
 values into an invoked script):
   REF    the image reference, without a digest (e.g. ghcr.io/wisewareorg/wisekiosk)
   DIGEST the pushed index digest, sha256:<hex>
-  SYFT   the pinned syft binary: its bare name, on the PATH mise provides
 
-`cosign` is invoked by bare name, on the PATH mise provides.
+`syft` and `cosign` are invoked by bare name, on the PATH mise provides.
 
 What this has been run against, in both directions: cases/publish-verify.md
 """
@@ -38,7 +37,6 @@ def run(cmd):
 def main():
     ref = os.environ["REF"]
     digest = os.environ["DIGEST"]
-    syft = os.environ["SYFT"]
 
     try:
         children = read_children(ref, digest)
@@ -52,7 +50,7 @@ def main():
     for child in children:
         arch = child["platform"].split("/", 1)[1]
         sbom_path = f"sbom-{arch}.spdx.json"
-        run([syft, "scan", f"{ref}@{child['digest']}", "--platform", child["platform"],
+        run(["syft", "scan", f"{ref}@{child['digest']}", "--platform", child["platform"],
              "-o", f"spdx-json={sbom_path}"])
         run(["cosign", "attest", "--yes", "--type", "spdxjson", "--predicate", sbom_path,
              f"{ref}@{child['digest']}"])

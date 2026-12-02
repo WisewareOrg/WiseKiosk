@@ -26,10 +26,9 @@ values into an invoked script) — only what each `--step` needs:
   COMMIT  the release commit, github.sha; --step provenance only
   ARTIFACT_DIR  the directory holding the draft's read-back `assets/` and `notes.md`
                 (the `draft` job's `release-draft` artifact); --step attached only
-  SYFT    the pinned syft binary: its bare name, on the PATH mise provides; --step sbom only
 
-`cosign` is invoked by bare name, on the PATH mise provides, and `gh` on the runner's. The
-platform children are re-derived independently in each step by `read_children`, matching
+`syft` and `cosign` are invoked by bare name, on the PATH mise provides, and `gh` on the runner's.
+The platform children are re-derived independently in each step by `read_children`, matching
 sbom_attest.py and verify_metadata.py, rather than shared through a `run:` block's own output.
 
 What this has been run against, in both directions: cases/publish-verify.md
@@ -276,7 +275,7 @@ def check_sbom_content(platform, predicate, child, go_module, base_name, base_ta
                        f"the platform architecture {expected_arch!r}")
 
 
-def step_sbom(ref, digest, syft, problems):
+def step_sbom(ref, digest, problems):
     try:
         children = read_children(ref, digest)
     except CheckError as error:
@@ -335,7 +334,7 @@ def step_sbom(ref, digest, syft, problems):
         platform = child["platform"]
         arch = platform.split("/", 1)[1]
         regenerated_path = ROOT / f"regenerated-{arch}.spdx.json"
-        result = subprocess.run([syft, "scan", f"{ref}@{child['digest']}", "--platform", platform,
+        result = subprocess.run(["syft", "scan", f"{ref}@{child['digest']}", "--platform", platform,
                                   "-o", f"spdx-json={regenerated_path}"])
         if result.returncode != 0:
             fail(problems, f"sbom {platform}: regeneration with syft failed")
@@ -408,7 +407,7 @@ def main():
     elif args.step == "provenance":
         step_provenance(ref, digest, os.environ["COMMIT"], problems)
     elif args.step == "sbom":
-        step_sbom(ref, digest, os.environ["SYFT"], problems)
+        step_sbom(ref, digest, problems)
     elif args.step == "attached":
         step_attached(ref, digest, os.environ["ARTIFACT_DIR"], problems)
 

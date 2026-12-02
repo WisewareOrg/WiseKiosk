@@ -125,7 +125,6 @@ jobs:
         env:
           REF: ghcr.io/wisewareorg/wisekiosk
           DIGEST: ${{ steps.build.outputs.digest }}
-          SYFT: syft
         run: python3 scripts/publish/sbom_attest.py
 
       # `--recursive` signs the index and each discrete child in one call, so it stays a single
@@ -225,7 +224,6 @@ jobs:
         env:
           REF: ghcr.io/wisewareorg/wisekiosk
           DIGEST: ${{ needs.draft.outputs.digest }}
-          SYFT: syft
         run: python3 scripts/publish/verify_release.py --step sbom
 
       - name: Annotations and labels carry the nine keys, bound to the release commit
