@@ -18,14 +18,17 @@ Not everything CI does is a gate. These produce material a person acts on.
 
 - **Dependency update proposals.** Renovate runs every six hours from `WisewareOrg/wise-renovate`,
   opening pull requests under the runner's GitHub App `[bot]` login on `renovate/*` branches. Every
-  dependency bump is its own pull request, except the Node runtime, which travels as one grouped
-  pull request across `engines` fields, `setup-node` inputs and the `Dockerfile` base image; the run
+  dependency bump is its own pull request, except two toolchain groups: the Node runtime, one
+  grouped pull request across `engines` fields, `mise.toml` and the `Dockerfile` base image, and the
+  Go toolchain, one across `mise.toml` and the `Dockerfile`'s `FROM golang` (`go.mod`'s `go` line is
+  a compatibility floor and stays outside it); the run
   opens at most two new pull requests an hour and holds at most ten open at once. Patch, minor, pin
   and digest updates auto-merge: GitHub's native auto-merge places the pull request in the merge
   queue (§ *Gate wiring*) once its required checks pass, and Renovate rebases a branch only when it
   conflicts with `main`, since the queue tests each pull request against the current `main` itself;
   major updates open a pull request and wait. A release sits for three days before its update opens a
-  branch. Renovate's default title convention, `chore(deps): …`, is already a Conventional Commit, so
+  branch, except a patch or digest update of Node or Go and a patch update of `mise.toml`'s Python,
+  which open at once. Renovate's default title convention, `chore(deps): …`, is already a Conventional Commit, so
   `process-gates.yml`'s `pr-title` job runs over it like any other pull request; the exemptions that
   job carries are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
@@ -370,7 +373,7 @@ informational.
 **A Go standard-library finding fails like any other, and the register never covers it.** The
 register exists for a third-party dependency with no fix and no alternative available; the standard
 library has neither failure shape, since its remedy is always the next Go toolchain bump (which
-`main`'s `go.mod` unblocks and Renovate proposes) — an entry naming one is refused regardless of
+Renovate proposes as the grouped `mise.toml` and `FROM golang` update) — an entry naming one is refused regardless of
 currency, the same as a first-party finding.
 
 Both recipes need the network on every run (`vuln.go.dev`, the npm registry), so neither is a `just
@@ -445,7 +448,7 @@ What a release publishes and what CI asserts about it. Verification runs against
 before the release can lock, in a separate job, `verify`, that reads three surfaces only — the
 registry, the public transparency log, and GitHub's attestation API — plus the
 draft's own read-back artifact for its assets and notes, and holds no write scope. Installing the
-job's own tools — the cosign and syft installers, and the `pipx` fetch of `check-jsonschema` from
+job's own tools — mise's install of cosign and syft from the committed lock, and the `pipx` fetch of `check-jsonschema` from
 PyPI — is the job's only other network activity, distinct from the evidence surfaces above.
 What builds and pushes the image is `.github/workflows/publish.yml`, against the set
 [ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md) decides. That workflow
@@ -532,10 +535,8 @@ run before the release ever locks: the draft stays a draft, and its recovery is
   `versionInfo` to the child digest under verification and its purl `arch=` to that child's platform
   architecture, so a cross-wired attestation (the other child's SBOM, which otherwise passes every
   assertion above) fails there rather than by accident. A child without its SBOM attestation fails.
-  **The `draft` and `verify` jobs each pin syft and cosign as their own `with:` literal.**
-  Renovate's regex manager bumps every match of `cosign-release:` and `syft-version:` in
-  `publish.yml` in one pull request, which is what keeps the two per-tool pins equal; a hand edit
-  drifting them apart surfaces as a package-set mismatch in the regeneration comparison above.
+  **The `draft` and `verify` jobs read syft and cosign from the one pin in `mise.toml`.** Both jobs
+  install from the same committed lock, so the two cannot drift apart.
 - **The image says where it came from.** Nine keys — `org.opencontainers.image.title`,
   `.description`, `.url`, `.source`, `.version`, `.created`, `.revision`, `.licenses` and
   `.documentation` — are present and non-empty **as labels on the image config and as annotations on
@@ -1102,8 +1103,9 @@ These assert that the regime is real rather than declared. Each states a propert
 already decided, which is what makes it a check and not a want.
 
 - Every check `just verify` depends on runs in CI **as its recipe**: a job step invokes
-  `just <recipe>`, after an explicit `Install …` step per toolchain and a `setup-just` step carrying
-  a `just-version:` pin, so the executor CI depends on is a decided version rather than a float. The
+  `just <recipe>`, after one `jdx/mise-action` step, which installs every tool `mise.toml` pins, `just`
+  included, from the committed `mise.lock`, so the executor CI depends on is a decided version rather
+  than a float. The
   recipe body is the single spelling of each check — what runs locally and what runs in CI are one
   text, so the two-spellings drift an inspection gate would re-verify cannot arise, there being no
   second spelling to drift (#101 CI-invokes-just, which retired the authored comparison check with
@@ -1130,12 +1132,12 @@ already decided, which is what makes it a check and not a want.
   retirement. A recipe edit changes what CI runs with no independent reader to disagree, and a CI
   step added outside both categories — recipe invocation and the exceptions above — fails nothing
   and is caught at review or not at all.
-  **What execution does not decide:** nothing maps a recipe to the toolchain its job installs — the
-  `Install …` steps must still be right, per job — though a toolchain a recipe needs and a job lacks
+  **What execution does not decide:** nothing maps a recipe to the toolchain its job installs — each
+  job's `mise-action` step must still be there, per job — though a toolchain a recipe needs and a job lacks
   fails the run rather than passing a text comparison. A tool a check *invokes internally* is still
   declared nowhere any gate looks: `check-repo-silo.py` reads `just`'s dump, and only its job's own
-  setup step says so. And the pinned CI `just` is compared against nothing local — a contributor's
-  `just` is whatever they installed, and skew between the two surfaces only where execution
+  setup step says so. And the pinned CI `just` is compared against nothing local — a contributor
+  who installed `just` outside `mise install` has whatever they installed, and skew between the two surfaces only where execution
   semantics differ.
 - Every committed test file falls under a configured runner's reach; a file excluded by skip, build
   tag, glob gap, or wrong directory fails. The requirements tier is covered by `doorstop --error-all`
