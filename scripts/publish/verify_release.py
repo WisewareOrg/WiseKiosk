@@ -26,9 +26,9 @@ values into an invoked script) — only what each `--step` needs:
   COMMIT  the release commit, github.sha; --step provenance only
   ARTIFACT_DIR  the directory holding the draft's read-back `assets/` and `notes.md`
                 (the `draft` job's `release-draft` artifact); --step attached only
-  SYFT    the path to the pinned syft binary, `download-syft`'s `cmd` output; --step sbom only
+  SYFT    the pinned syft binary: its bare name, on the PATH mise provides; --step sbom only
 
-`cosign` and `gh` are invoked by bare name, on the PATH the workflow's setup steps provide. The
+`cosign` is invoked by bare name, on the PATH mise provides, and `gh` on the runner's. The
 platform children are re-derived independently in each step by `read_children`, matching
 sbom_attest.py and verify_metadata.py, rather than shared through a `run:` block's own output.
 
@@ -49,7 +49,7 @@ from common import CheckError, read_children
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCHEMA_PATH = Path(__file__).resolve().parent / "spdx-schema-2.3.json"
 
-# Pinned separately from the syft/cosign action inputs because this invocation lives in Python
+# Pinned separately from the syft and cosign pins in mise.toml because this invocation lives in Python
 # rather than in publish.yml; the Renovate customManagers entry for it points at this file and
 # matches this literal spec string.
 CHECK_JSONSCHEMA_PIN = "check-jsonschema==0.40.0"

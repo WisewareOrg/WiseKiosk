@@ -14,9 +14,9 @@ Inputs, read from the environment (matching this workflow's existing style for p
 values into an invoked script):
   REF    the image reference, without a digest (e.g. ghcr.io/wisewareorg/wisekiosk)
   DIGEST the pushed index digest, sha256:<hex>
-  SYFT   the path to the pinned syft binary, `download-syft`'s `cmd` output
+  SYFT   the pinned syft binary: its bare name, on the PATH mise provides
 
-`cosign` is invoked by bare name, on the PATH `cosign-installer` provides.
+`cosign` is invoked by bare name, on the PATH mise provides.
 
 What this has been run against, in both directions: cases/publish-verify.md
 """
