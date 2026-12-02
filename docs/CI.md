@@ -21,14 +21,16 @@ Not everything CI does is a gate. These produce material a person acts on.
   dependency bump is its own pull request, except two toolchain groups: the Node runtime, one
   grouped pull request across `engines` fields, `mise.toml` and the `Dockerfile` base image, and the
   Go toolchain, one across `mise.toml` and the `Dockerfile`'s `FROM golang` (`go.mod`'s `go` line is
-  a compatibility floor and stays outside it); the run
-  opens at most two new pull requests an hour and holds at most ten open at once. Patch, minor, pin
+  a compatibility floor and stays outside it); the run opens at most two new pull requests an hour
+  and holds at most ten open at once. Patch, minor, pin
   and digest updates auto-merge: GitHub's native auto-merge places the pull request in the merge
   queue (§ *Gate wiring*) once its required checks pass, and Renovate rebases a branch only when it
   conflicts with `main`, since the queue tests each pull request against the current `main` itself;
   major updates open a pull request and wait. A release sits for three days before its update opens a
   branch, except a patch or digest update of Node or Go and a patch update of `mise.toml`'s Python,
-  which open at once. Renovate's default title convention, `chore(deps): …`, is already a Conventional Commit, so
+  which open at once. The `version:` pin of mise itself repeats in each `jdx/mise-action` step, and a
+  Renovate regex manager moves every copy in one pull request. Renovate's default title convention,
+  `chore(deps): …`, is already a Conventional Commit, so
   `process-gates.yml`'s `pr-title` job runs over it like any other pull request; the exemptions that
   job carries are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
@@ -448,8 +450,8 @@ What a release publishes and what CI asserts about it. Verification runs against
 before the release can lock, in a separate job, `verify`, that reads three surfaces only — the
 registry, the public transparency log, and GitHub's attestation API — plus the
 draft's own read-back artifact for its assets and notes, and holds no write scope. Installing the
-job's own tools — mise's install of cosign and syft from the committed lock, and the `pipx` fetch of `check-jsonschema` from
-PyPI — is the job's only other network activity, distinct from the evidence surfaces above.
+job's own tools — mise's install of cosign and syft from the committed lock, and the `pipx` fetch of
+`check-jsonschema` from PyPI — is the job's only other network activity, distinct from the evidence surfaces above.
 What builds and pushes the image is `.github/workflows/publish.yml`, against the set
 [ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md) decides. That workflow
 runs only when the owner pushes a `vMAJOR.MINOR.PATCH` tag and dispatches it, tags the image by that
@@ -1133,11 +1135,11 @@ already decided, which is what makes it a check and not a want.
   step added outside both categories — recipe invocation and the exceptions above — fails nothing
   and is caught at review or not at all.
   **What execution does not decide:** nothing maps a recipe to the toolchain its job installs — each
-  job's `mise-action` step must still be there, per job — though a toolchain a recipe needs and a job lacks
-  fails the run rather than passing a text comparison. A tool a check *invokes internally* is still
-  declared nowhere any gate looks: `check-repo-silo.py` reads `just`'s dump, and only its job's own
-  setup step says so. And the pinned CI `just` is compared against nothing local — a contributor
-  who installed `just` outside `mise install` has whatever they installed, and skew between the two surfaces only where execution
+  job's `mise-action` step must still be there, per job — though a toolchain a recipe needs and a job
+  lacks fails the run rather than passing a text comparison. Every job installs the whole of
+  `mise.toml`, so a tool a check *invokes internally* is present wherever its job has the step. And
+  the pinned CI `just` is compared against nothing local — a contributor who installed `just` outside
+  `mise install` has whatever they installed, and skew between the two surfaces only where execution
   semantics differ.
 - Every committed test file falls under a configured runner's reach; a file excluded by skip, build
   tag, glob gap, or wrong directory fails. The requirements tier is covered by `doorstop --error-all`

@@ -27,9 +27,9 @@ jobs:
   # `image-arch (linux/amd64)` and `image-arch (linux/arm64)` — so the required set names each leg
   # rather than the job.
   # Every check with a local form runs as its `just` recipe — the recipe body is the one
-  # spelling of what runs here and locally (docs/CI.md § Gate wiring) — and every job gets
-  # its tools from one mise-action step reading the committed `mise.toml` and `mise.lock`, so the
-  # executor CI depends on is a decided version, not a float.
+  # spelling of what runs here and locally (docs/CI.md § Gate wiring) — and every job that runs
+  # the repo's own toolchain gets its tools from one mise-action step reading the committed
+  # `mise.toml` and `mise.lock`, so the executor CI depends on is a decided version, not a float.
   # The wise-ci `uses:` steps, here and in process-gates.yml, are the exception: each runs wise-ci's
   # own action, and any local recipe for one is a convenience outside `verify`, not a second spelling.
   docs-and-hygiene:

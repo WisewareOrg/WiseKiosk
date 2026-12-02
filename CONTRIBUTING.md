@@ -33,8 +33,8 @@ just hooks-install  # once per clone: the pinned pre-commit toolchain, into scri
 scripts/.venv/bin/pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
 
-`mise.toml` and `mise.lock` pin the toolchain `just verify` runs on — Node, Go, Python, uv, just,
-syft, cosign and grcov — and CI installs from the same lock. On a fresh host, install
+`mise.toml` and `mise.lock` pin the toolchain `just verify` runs on, and CI installs from the same
+lock. On a fresh host, install
 [mise](https://mise.jdx.dev/), then run `mise install` in the clone. `just verify` sees those tools
 through the shell hook (`mise activate`) or a `mise exec --` prefix.
 
