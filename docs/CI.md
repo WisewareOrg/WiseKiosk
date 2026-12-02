@@ -450,7 +450,7 @@ What a release publishes and what CI asserts about it. Verification runs against
 before the release can lock, in a separate job, `verify`, that reads three surfaces only — the
 registry, the public transparency log, and GitHub's attestation API — plus the
 draft's own read-back artifact for its assets and notes, and holds no write scope. Installing the
-job's own tools — mise's install of cosign and syft from the committed lock, and the `pipx` fetch of
+job's own tools — mise's install of the committed lock, and the `pipx` fetch of
 `check-jsonschema` from PyPI — is the job's only other network activity, distinct from the evidence surfaces above.
 What builds and pushes the image is `.github/workflows/publish.yml`, against the set
 [ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md) decides. That workflow

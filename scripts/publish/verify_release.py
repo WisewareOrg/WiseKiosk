@@ -49,9 +49,8 @@ from common import CheckError, read_children
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCHEMA_PATH = Path(__file__).resolve().parent / "spdx-schema-2.3.json"
 
-# Pinned separately from the syft and cosign pins in mise.toml because this invocation lives in Python
-# rather than in publish.yml; the Renovate customManagers entry for it points at this file and
-# matches this literal spec string.
+# Fetched by `pipx run` at call time rather than installed by mise, so it is pinned here; the
+# Renovate customManagers entry for it points at this file and matches this literal spec string.
 CHECK_JSONSCHEMA_PIN = "check-jsonschema==0.40.0"
 
 IDENTITY_REGEXP = r"^https://github\.com/WisewareOrg/WiseKiosk/\.github/workflows/publish\.yml@refs/tags/v"

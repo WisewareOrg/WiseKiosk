@@ -4,9 +4,9 @@
   "rebaseWhen": "conflicted",
   "packageRules": [
     { "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/wisewareorg/wisekiosk"], "enabled": false },
-    { "groupName": "go", "matchManagers": ["mise", "dockerfile"], "matchDatasources": ["golang-version", "docker"], "matchPackageNames": ["go", "golang"] },
-    { "matchUpdateTypes": ["patch", "digest"], "matchPackageNames": ["node", "actions/node-versions"], "minimumReleaseAge": null },
-    { "matchUpdateTypes": ["patch", "digest"], "matchManagers": ["mise", "dockerfile"], "matchPackageNames": ["go", "golang", "python"], "minimumReleaseAge": null }
+    { "groupName": "go", "matchManagers": ["mise", "dockerfile"], "matchDatasources": ["github-tags", "docker"], "matchPackageNames": ["golang/go", "golang"] },
+    { "matchUpdateTypes": ["patch", "digest"], "matchPackageNames": ["node"], "minimumReleaseAge": null },
+    { "matchUpdateTypes": ["patch", "digest"], "matchManagers": ["mise", "dockerfile"], "matchPackageNames": ["golang/go", "golang", "python/cpython"], "minimumReleaseAge": null }
   ],
   "customManagers": [
     {
