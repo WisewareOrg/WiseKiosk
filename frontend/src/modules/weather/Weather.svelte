@@ -280,6 +280,9 @@
       <p class="waiting" data-module-unavailable>{weatherPayload.failure.message}</p>
     {:else}
       {@const reading = weatherPayload.data}
+      {@const feelsLike = `${round(reading.current.apparentTemp)}°`}
+      {@const humidity = `${round(reading.current.humidity)}%`}
+      {@const wind = `${round(reading.current.windSpeed)} mph`}
       {@const unit = SERIES_UNIT[active]}
       {@const values = seriesValues(reading.hourly, active)}
       {@const scale = yAxisScale(values, unit)}
@@ -299,15 +302,15 @@
         <dl class="conditions" data-weather-detail>
           <Card>
             <dt class="stat-label section-label">Feels like</dt>
-            <dd class="stat-value tabular-figures">{round(reading.current.apparentTemp)}°</dd>
+            <dd class="stat-value tabular-figures">{feelsLike}</dd>
           </Card>
           <Card>
             <dt class="stat-label section-label">Humidity</dt>
-            <dd class="stat-value tabular-figures">{round(reading.current.humidity)}%</dd>
+            <dd class="stat-value tabular-figures">{humidity}</dd>
           </Card>
           <Card>
             <dt class="stat-label section-label">Wind</dt>
-            <dd class="stat-value tabular-figures">{round(reading.current.windSpeed)} mph</dd>
+            <dd class="stat-value tabular-figures">{wind}</dd>
           </Card>
         </dl>
       </section>
