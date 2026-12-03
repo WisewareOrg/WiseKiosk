@@ -4,7 +4,7 @@ header: |
   Both sides consume the generated types
 level: 1.31
 links:
-- SYS005: E_rninQeRnjGxdhB6VCp0ZYjodrHOSGmWdZv894Uz3Y=
+- SYS005: 2_egBMcvudc55lmAYYPesE3rYYMS-v-L481FykHHxRU=
 normative: true
 rationale: |
   The failure this forecloses is the hand-declared twin: a struct or interface that mirrors a

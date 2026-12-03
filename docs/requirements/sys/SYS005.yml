@@ -15,7 +15,7 @@ rationale: |
   with the operator and governed by
   SYS003<!-- A deployment is parameterised from outside the image -->.
 ref: ''
-reviewed: E_rninQeRnjGxdhB6VCp0ZYjodrHOSGmWdZv894Uz3Y=
+reviewed: 2_egBMcvudc55lmAYYPesE3rYYMS-v-L481FykHHxRU=
 status: accepted
 text: |
   Every shape shared between WiseKiosk's frontend and its backend shall have exactly one
