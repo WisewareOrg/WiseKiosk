@@ -356,7 +356,8 @@ both are there to catch a runaway rather than to be the bound. Neither value is 
 
 **The ceiling on an upstream answer** is obliged to exist and not to be anything in particular
 (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite figure
-discharges that item, so the figure itself is chosen rather than read out of it. The ceiling is set several times the captured response the shaping is exercised against, so an
+discharges that item, so the figure itself is chosen rather than read out of it. The ceiling is set
+several times the captured response the shaping is exercised against, so an
 answer that runs away is refused rather than read, and no larger than that because it is a
 multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).

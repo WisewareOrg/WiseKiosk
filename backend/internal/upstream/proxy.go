@@ -82,10 +82,10 @@ type Response struct {
 // classifies nothing. It must be safe for concurrent use.
 type Fetcher func(ctx context.Context) (*Response, error)
 
-// The cache and rate-limit defaults a route's registration entry starts from,
-// defined here so the figure and the reasoning docs/ARCHITECTURE.md § Cache and
-// rate-limit defaults records for it are one value rather than two that agree
-// today.
+// The cache, rate-limit and timeout defaults a route's registration entry starts
+// from, defined here so the figure and the reasoning docs/ARCHITECTURE.md §
+// Cache, rate-limit and timeout defaults records for it are one value rather
+// than two that agree today.
 const (
 	// DefaultSuccessTTL is the default SuccessTTL.
 	DefaultSuccessTTL = 10 * time.Minute
