@@ -327,14 +327,18 @@ route is an invented figure**, and it is invented whether or not it is a good nu
 invention is that nothing in the specification could have been read differently to produce a
 different one, so nothing can ever find it wrong.
 
-**Two figures on that list are the framework's rather than any module's**, and an author confirms the
-module fits inside them rather than arguing them: how long the page gives one read before abandoning
-it, and how much of a request body a module data route reads before refusing the rest. Both are free
-choices with a record rather than requirements — nothing in the specification settles either — and
-both are chosen once for every module rather than once per module, so a module that restated either
-would be arguing a figure it does not set.
+**Three figures on that list are the framework's rather than any module's**, and an author confirms the
+module fits inside them rather than arguing them: how long it waits for its source to answer before
+abandoning the ask, how long the page gives one read before abandoning it, and how much of a request
+body a module data route reads before refusing the rest. All three are free choices with a record
+rather than requirements — nothing in the specification settles any of them — and each is chosen once
+for every module rather than once per module, so a module that restated one would be arguing a figure
+it does not set. The outbound timeout is the `upstream` package's default, and a route's worst case,
+its sequential outbound calls at that timeout, sits below the deadline the page holds one read to, so
+a source that has gone quiet is abandoned and reported rather than waited on past the point the
+display has stopped listening ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
 
-**Four figures on that list are the module's own and still leave it by the free-choice route**, and
+**Three figures on that list are the module's own and still leave it by the free-choice route**, and
 this section is their record. A comment at the constant says what the constant does and cites this
 section; it is never itself the record, because a reason living only beside the code is unfindable by
 anyone reading the specification, which is where the next author looks to see whether a figure was a
@@ -350,16 +354,9 @@ either. The enumeration's upstream rate bound is met by the success cache holdin
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived.
 
-**The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
-anything in particular
-(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite pair of
-figures discharges that item, so the figures themselves are chosen rather than read out of it. The
-timeout is the framework's default rather than a module's choice
-([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A route's worst case, its sequential outbound
-calls at that timeout, sits below the deadline the page holds one read to (the park route's two
-calls at 15 seconds, thirty, against thirty-five), so a source that has gone quiet is abandoned and
-reported rather than waited on past the point the display has stopped listening.
-The ceiling is set several times the captured response the shaping is exercised against, so an
+**The ceiling on an upstream answer** is obliged to exist and not to be anything in particular
+(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite figure
+discharges that item, so the figure itself is chosen rather than read out of it. The ceiling is set several times the captured response the shaping is exercised against, so an
 answer that runs away is refused rather than read, and no larger than that because it is a
 multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).

@@ -36,8 +36,7 @@ const (
 // SRS047<!-- The weather module asks an answering source at most four times an hour for a location -->'s
 // figure is met; NegativeTTL is the failing path's own bound
 // (SRS049<!-- The weather module asks a failing source no more often than once every five minutes -->).
-// Timeout is upstream.DefaultTimeout. RequestsPerMinute, Burst and MaxBytes are
-// this module's free choices,
+// RequestsPerMinute, Burst and MaxBytes are this module's free choices,
 // recorded in docs/contracts/module-contract.md § Writing the module's
 // requirements.
 func Config() upstream.Config {

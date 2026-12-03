@@ -21,8 +21,8 @@ const Source = "park_wait_times"
 // Config is the route's policy. SuccessTTL and NegativeTTL read the same figure
 // (SRS062<!-- The wait a viewer sees is no more than five minutes behind its source -->,
 // SRS064<!-- The park-wait-times module asks a failing source no more often than once every five
-// minutes -->). Timeout is upstream.DefaultTimeout. RequestsPerMinute, Burst,
-// MaxBytes: see docs/contracts/module-contract.md § Writing the module's requirements.
+// minutes -->). RequestsPerMinute, Burst, MaxBytes: see
+// docs/contracts/module-contract.md § Writing the module's requirements.
 func Config() upstream.Config {
 	return upstream.Config{
 		SuccessTTL:        5 * time.Minute,

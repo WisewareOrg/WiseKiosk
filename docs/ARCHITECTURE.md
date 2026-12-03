@@ -239,7 +239,7 @@ points at.
 a free choice.** It is one, set on the default transport in the `router` package so a module suite's
 swap of that transport is unchanged; the value lives there and nowhere else in code. On the
 single-core display host under start-up load, concurrent cold TLS handshakes each ran long enough to
-exceed the outbound timeout (#402), where a single connection pays one handshake and lets an HTTP/2
+exceed the outbound timeout (#402 park wait-time timeouts), where a single connection pays one handshake and lets an HTTP/2
 source carry the concurrent calls over it. The cost falls on an HTTP/1.1 source: while one exchange to
 a host is stalled, other calls to that host wait for the slot up to the stalled call's deadline, and
 fail only if their own deadline runs out first
@@ -312,7 +312,7 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
 - **`DefaultTimeout` — the longest one outbound call is given, set for the host rather than for a
   source.** The display's single-core host, under the load of its browser starting, takes several
   seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
-  calls the host is merely slow to complete (#402). Both routes use it, so the figure is held once.
+  calls the host is merely slow to complete (#402 park wait-time timeouts). Both routes use it, so the figure is held once.
 
 **The response size ceiling and the bucket's burst have no framework default.**
 Each registration entry states its own, and nothing in the framework supplies one or checks that an
@@ -442,7 +442,7 @@ cadence, its abandoned reads and its stand-down are that placement's own. The re
 module's own poll cadence, carried on its registry entry rather than one figure the host holds for
 every module, chosen against the route's success TTL
 ([the module contract](contracts/module-contract.md)). The read deadline is a framework constant
-instead, and a different question: thirty-five seconds, far shorter than any module's cadence. Without it a
+instead, and a different question: far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the slowest route's worst case (the park route's two sequential outbound calls at the
