@@ -34,7 +34,7 @@ export async function checkLiveness(): Promise<boolean> {
 }
 
 /**
- * How long one read is given before it is abandoned, and why ten seconds
+ * How long one read is given before it is abandoned, and why thirty-five seconds
  * (docs/ARCHITECTURE.md § Frontend).
  */
-export const REQUEST_TIMEOUT_MS = 10_000;
+export const REQUEST_TIMEOUT_MS = 35_000;

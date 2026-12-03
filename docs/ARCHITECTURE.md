@@ -425,11 +425,12 @@ cadence, its abandoned reads and its stand-down are that placement's own. The re
 module's own poll cadence, carried on its registry entry rather than one figure the host holds for
 every module, chosen against the route's success TTL
 ([the module contract](contracts/module-contract.md)). The read deadline is a framework constant
-instead, and a different question: ten seconds, far shorter than any module's cadence. Without it a
+instead, and a different question: thirty-five seconds, far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
-sits above the backend's own outbound timeout, so a slow source is reported by the backend as that
-module's failure rather than abandoned here as an answer that never came.
+sits above the slowest route's worst case (the park route's two sequential outbound calls at the
+framework timeout), so a slow source is reported by the backend as that module's failure rather than
+abandoned here as an answer that never came.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:
