@@ -1,81 +1,107 @@
 import type { Action } from 'svelte/action';
 
-/**
- * The placement's one marquee loop and cycle clock (./README.md § The grid — constant card,
- * configured shape). A frame writes `scrollLeft` and reads no geometry; each column's distance is
- * cached at registration.
- */
-
 /** px/s, shared by every row. */
 export const MARQUEE_PX_PER_S = 30;
 
-/** Seconds held at home before the scroll (./README.md § The grid — constant card, configured
-    shape). */
+/** Seconds held at home before the scroll. */
 export const HOLD_HOME_S = 2;
 
 /** Seconds held at the end before returning home. */
 export const HOLD_END_S = 2;
 
-/** Column → scroll distance (`scrollWidth - clientWidth`), measured at registration. */
-const columns = new Map<HTMLElement, number>();
-
-let frame: number | null = null;
-
-let cycleStartMs = 0;
-
-/**
- * One frame: hold home, scroll at `MARQUEE_PX_PER_S`, hold at the end, then home until
- * `startMarqueeCycle`; a name longer than its reach (./README.md § The grid — constant card,
- * configured shape) is cut short.
- */
-function step(nowMs: number): void {
-  // Floored at zero: a cycle reset timestamped inside an interval callback can sit later than the
-  // frame timestamp of the frame already in flight, which would otherwise read as negative elapsed.
-  const elapsed = Math.max(0, (nowMs - cycleStartMs) / 1000);
-  for (const [column, distance] of columns) {
-    const moveTime = distance / MARQUEE_PX_PER_S;
-    column.scrollLeft =
-      elapsed < HOLD_HOME_S || elapsed >= HOLD_HOME_S + moveTime + HOLD_END_S
-        ? 0
-        : Math.min((elapsed - HOLD_HOME_S) * MARQUEE_PX_PER_S, distance);
-  }
-  frame = requestAnimationFrame(step);
-}
-
-export function startMarqueeCycle(): void {
-  cycleStartMs = performance.now();
-}
-
-/** Registers or re-measures a column; one joining mid-loop takes the cycle in flight. */
-export function registerMarquee(column: HTMLElement, distance: number): void {
-  columns.set(column, distance);
-  if (frame !== null) return;
-  // A loop starting from empty starts a cycle, not a stale one left by the last teardown.
-  cycleStartMs = performance.now();
-  frame = requestAnimationFrame(step);
-}
-
-export function unregisterMarquee(column: HTMLElement): void {
-  if (!columns.delete(column)) return;
-  column.scrollLeft = 0;
-  if (columns.size === 0 && frame !== null) {
-    cancelAnimationFrame(frame);
-    frame = null;
-  }
-}
-
 export interface MarqueeClock {
+  /** Restarts this clock's cycle at home. */
   start: () => void;
+  /** Registers or re-measures a column; one joining mid-loop takes the cycle in flight. */
   register: (column: HTMLElement, distance: number) => void;
   unregister: (column: HTMLElement) => void;
+  /**
+   * Scrolls the overflowing text's parent column on this clock. The parameter is unread: `update`
+   * re-measures, so a keyed-by-position `{#each}` can pass the text to re-measure after a re-sort.
+   *
+   * - Measures on the next frame, because the column's width can be set after the node mounts.
+   * - Registers the column if it overflows and unregisters it otherwise.
+   * - Sets `data-marquee` on the node when the column is registered and removes it otherwise.
+   * - Re-measures on `update`.
+   * - Unregisters on destroy; the column is captured at mount, so a detached column is safe.
+   */
   marquee: Action<HTMLElement, string>;
 }
 
+/**
+ * A marquee loop and cycle clock. A frame writes `scrollLeft` and reads no geometry; each column's
+ * distance is cached at registration. State is per instance, so modules do not share a clock.
+ */
 export function createMarqueeClock(): MarqueeClock {
-  return {
-    start: () => {},
-    register: () => {},
-    unregister: () => {},
-    marquee: () => {},
+  /** Column → scroll distance (`scrollWidth - clientWidth`), measured at registration. */
+  const columns = new Map<HTMLElement, number>();
+
+  let frame: number | null = null;
+
+  let cycleStartMs = 0;
+
+  /** One frame: hold home, scroll at `MARQUEE_PX_PER_S`, hold at the end, then home until `start`. */
+  function step(nowMs: number): void {
+    // Floored at zero: a cycle reset timestamped inside an interval callback can sit later than the
+    // frame timestamp of the frame already in flight, which would otherwise read as negative elapsed.
+    const elapsed = Math.max(0, (nowMs - cycleStartMs) / 1000);
+    for (const [column, distance] of columns) {
+      const moveTime = distance / MARQUEE_PX_PER_S;
+      column.scrollLeft =
+        elapsed < HOLD_HOME_S || elapsed >= HOLD_HOME_S + moveTime + HOLD_END_S
+          ? 0
+          : Math.min((elapsed - HOLD_HOME_S) * MARQUEE_PX_PER_S, distance);
+    }
+    frame = requestAnimationFrame(step);
+  }
+
+  function start(): void {
+    cycleStartMs = performance.now();
+  }
+
+  function register(column: HTMLElement, distance: number): void {
+    columns.set(column, distance);
+    if (frame !== null) return;
+    // A loop starting from empty starts a cycle, not a stale one left by the last teardown.
+    cycleStartMs = performance.now();
+    frame = requestAnimationFrame(step);
+  }
+
+  function unregister(column: HTMLElement): void {
+    if (!columns.delete(column)) return;
+    column.scrollLeft = 0;
+    if (columns.size === 0 && frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = null;
+    }
+  }
+
+  const marquee: Action<HTMLElement, string> = (node) => {
+    // Captured now: `destroy` can run with the node already detached.
+    const column = node.parentElement as HTMLElement;
+
+    // A measure still queued at teardown reads a detached column as zero and unregisters.
+    function measure(): void {
+      requestAnimationFrame(() => {
+        const distance = column.scrollWidth - column.clientWidth;
+        if (distance <= 0) {
+          unregister(column);
+          node.removeAttribute('data-marquee');
+          return;
+        }
+        register(column, distance);
+        node.setAttribute('data-marquee', '');
+      });
+    }
+
+    measure();
+    return {
+      update: measure,
+      destroy() {
+        unregister(column);
+      },
+    };
   };
+
+  return { start, register, unregister, marquee };
 }

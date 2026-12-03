@@ -9,8 +9,7 @@
     remainingRides,
     tourPadding as tourPaddingOf,
   } from './park_wait_times';
-  import { registerMarquee, unregisterMarquee } from '../../lib/marquee-clock';
-  import type { Action } from 'svelte/action';
+  import type { MarqueeClock } from '../../lib/marquee-clock';
 
   /**
    * One park's card (./README.md § The card), advancing on the placement's shared `tick`
@@ -20,7 +19,9 @@
     park,
     icon,
     tick,
-  }: { park: ParkWaitTimesPark; icon: string | undefined; tick: number } = $props();
+    clock,
+  }: { park: ParkWaitTimesPark; icon: string | undefined; tick: number; clock: MarqueeClock } =
+    $props();
 
   /** Composition, not configuration (./README.md § The card, top to bottom). */
   const HELD_COUNT = 3;
@@ -44,35 +45,8 @@
   const tourPadding = $derived(tourPaddingOf(shown.length, TOUR_SIZE));
 
   /** SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->.
-      Measures and registers with marquee-clock.ts. The parameter is unread: `{#each}` keys on
-      position, so `update` on `ride.name` is what re-measures after a re-sort. */
-  const marquee: Action<HTMLElement, string> = (node) => {
-    // Captured now: `destroy` can run with the node already detached.
-    const column = node.parentElement as HTMLElement;
-
-    // Next frame: the grid sets `--pwt-card-width` after this row mounts. A measure still queued at
-    // teardown reads a detached column as zero and unregisters.
-    function measure(): void {
-      requestAnimationFrame(() => {
-        const distance = column.scrollWidth - column.clientWidth;
-        if (distance <= 0) {
-          unregisterMarquee(column);
-          node.removeAttribute('data-marquee');
-          return;
-        }
-        registerMarquee(column, distance);
-        node.setAttribute('data-marquee', '');
-      });
-    }
-
-    measure();
-    return {
-      update: measure,
-      destroy() {
-        unregisterMarquee(column);
-      },
-    };
-  };
+      The scroll action is the shared clock's. */
+  const marquee = clock.marquee;
 </script>
 
 <li class="card" data-pwt-card data-pwt-park={park.name}>
@@ -294,7 +268,7 @@
   }
 
   .ride-name {
-    /* Clips the name and is the scroll container marquee-clock.ts moves; `.wait` opts back to
+    /* Clips the name and is the scroll container the marquee clock moves; `.wait` opts back to
        `right`. */
     flex: 1 1 auto;
     min-width: 0;

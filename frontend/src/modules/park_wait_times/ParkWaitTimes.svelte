@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { createMarqueeClock } from '../../lib/marquee-clock';
+
+  /** One clock for every park card on every placement of the module. */
+  const clock = createMarqueeClock();
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte';
 
@@ -6,7 +13,6 @@
   import type { CommonProps } from '../../lib/modules';
   import type { Payload } from '../../lib/payload';
 
-  import { startMarqueeCycle } from '../../lib/marquee-clock';
   import { iconFor, uniformCardWidth } from './park_wait_times';
   import ParkCard from './ParkCard.svelte';
 
@@ -23,10 +29,10 @@
   /** SRS072<!-- The park-wait-times module advances every card's tour together --> */
   let tick = $state(0);
   $effect(() => {
-    startMarqueeCycle();
+    clock.start();
     const toggle = setInterval(() => {
       tick++;
-      startMarqueeCycle();
+      clock.start();
     }, rotationSeconds * 1000);
     return () => clearInterval(toggle);
   });
@@ -84,7 +90,7 @@
         use:gridShape={{ columns: gridColumns, rows: gridRows }}
       >
         {#each pwtPayload.data.parks as park, index (index)}
-          <ParkCard {park} icon={iconFor(park.name)} {tick} />
+          <ParkCard {park} icon={iconFor(park.name)} {tick} {clock} />
         {/each}
       </ol>
     {/if}
