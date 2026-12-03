@@ -13,14 +13,20 @@ graph TB
   end
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   WisekioskBackend@{ shape: rectangle, label: "Backend" }
-  WisekioskFrontend.PageShell -. "`Asks for the configuration, and applies 
-it once it validates`" .-> WisekioskFrontend.Configuration
-  WisekioskFrontend.PageShell -. "`Hands over the configured modules and 
-whether the backend is serving`" .-> WisekioskFrontend.Layout
-  WisekioskFrontend.Layout -. "`Mounts one host per configured placement`" .-> WisekioskFrontend.ModuleHost
-  WisekioskFrontend.Configuration -. "`Fetches the configuration, served back 
-unparsed`" .-> WisekioskBackend
-  WisekioskFrontend.ModuleHost -. "`Fetches the payload for each module`" .-> WisekioskBackend
-  WisekioskFrontend -. "`Renders the configured modules, legibly 
-says when one failed, and mirrors the 
-rest`" .-> Viewer
+  WisekioskFrontend.PageShell -. "`Asks for the configuration,
+and applies it once it validates`" .-> WisekioskFrontend.Configuration
+  WisekioskFrontend.PageShell -. "`Hands over the configured
+modules and whether the
+backend is serving`" .-> WisekioskFrontend.Layout
+  WisekioskFrontend.Layout -. "`Mounts one host per
+configured placement`" .-> WisekioskFrontend.ModuleHost
+  WisekioskFrontend.Configuration -. "`Fetches the configuration,
+served back unparsed`" .-> WisekioskBackend
+  WisekioskFrontend.ModuleHost -. "`Fetches the payload
+for each module`" .-> WisekioskBackend
+  WisekioskFrontend -. "`Renders the configured
+modules, legibly says when
+one failed, and mirrors the rest`" .-> Viewer
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
+  linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4

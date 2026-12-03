@@ -22,12 +22,14 @@ graph TB
       NativeHost.NativeProcess.Backend@{ shape: rectangle, label: "Backend" }
     end
   end
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration, served back 
-unparsed`" .-> ContainerHost.RunningContainer.Backend
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload for each module`" .-> ContainerHost.RunningContainer.Backend
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration, served back 
-unparsed`" .-> NativeHost.NativeProcess.Backend
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload for each module`" .-> NativeHost.NativeProcess.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration,
+served back unparsed`" .-> ContainerHost.RunningContainer.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload
+for each module`" .-> ContainerHost.RunningContainer.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration,
+served back unparsed`" .-> NativeHost.NativeProcess.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload
+for each module`" .-> NativeHost.NativeProcess.Backend
   ContainerHost.RunningContainer.Backend -. "`Serves the single-page bundle`" .-> DisplayHost.DisplayBrowser.Frontend
   NativeHost.NativeProcess.Backend -. "`Serves the single-page bundle`" .-> DisplayHost.DisplayBrowser.Frontend
   PublishedImage -. "`Runs as this container`" .-> ContainerHost.RunningContainer
@@ -35,3 +37,6 @@ unparsed`" .-> NativeHost.NativeProcess.Backend
   ContainerHost.SecretFiles -. "`Mounted in`" .-> ContainerHost.RunningContainer
   NativeHost.NativeConfigurationFile -. "`Read from the host`" .-> NativeHost.NativeProcess
   NativeHost.NativeSecretFiles -. "`Read from the host`" .-> NativeHost.NativeProcess
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class PublishedImage,ContainerHost.ConfigurationFile,ContainerHost.SecretFiles,NativeHost.NativeConfigurationFile,NativeHost.NativeSecretFiles,DisplayHost.DisplayBrowser.Frontend,ContainerHost.RunningContainer.Backend,NativeHost.NativeProcess.Backend primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#8D8D8D,stroke-dasharray:8 4

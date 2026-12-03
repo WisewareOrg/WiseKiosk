@@ -53,16 +53,20 @@ graph TB
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
-  Operator -. "`Supplies the secret for each source`" .-> Wisekiosk
-  Operator -. "`Places the configuration into the served 
-tree`" .-> Wisekiosk
-  Wisekiosk -. "`Renders the configured modules, legibly 
-says when one failed, and mirrors the 
-rest`" .-> Viewer
-  Wisekiosk -. "`Fetches the weather for the location a 
-request names`" .-> OpenMeteo
-  Wisekiosk -. "`Fetches the wait times for the parks a 
-request names`" .-> ThemeParksWiki
+  Operator -. "`Supplies the secret
+for each source`" .-> Wisekiosk
+  Operator -. "`Places the configuration
+into the served tree`" .-> Wisekiosk
+  Wisekiosk -. "`Renders the configured
+modules, legibly says when
+one failed, and mirrors the rest`" .-> Viewer
+  Wisekiosk -. "`Fetches the weather for the
+location a request names`" .-> OpenMeteo
+  Wisekiosk -. "`Fetches the wait times for
+the parks a request names`" .-> ThemeParksWiki
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Wisekiosk,OpenMeteo,ThemeParksWiki primary
+  linkStyle 0,1,2,3,4 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/index.mmd -->
@@ -94,20 +98,25 @@ graph TB
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
-  Operator -. "`Supplies the secret for each source`" .-> Wisekiosk.Backend
-  Operator -. "`Places the configuration into the served 
-tree`" .-> Wisekiosk.Backend
+  Operator -. "`Supplies the secret
+for each source`" .-> Wisekiosk.Backend
+  Operator -. "`Places the configuration
+into the served tree`" .-> Wisekiosk.Backend
   Wisekiosk.Backend -. "`Serves the single-page bundle`" .-> Wisekiosk.Frontend
-  Wisekiosk.Frontend -. "`Fetches the configuration, served back 
-unparsed`" .-> Wisekiosk.Backend
-  Wisekiosk.Frontend -. "`Fetches the payload for each module`" .-> Wisekiosk.Backend
-  Wisekiosk.Backend -. "`Fetches the weather for the location a 
-request names`" .-> OpenMeteo
-  Wisekiosk.Backend -. "`Fetches the wait times for the parks a 
-request names`" .-> ThemeParksWiki
-  Wisekiosk.Frontend -. "`Renders the configured modules, legibly 
-says when one failed, and mirrors the 
-rest`" .-> Viewer
+  Wisekiosk.Frontend -. "`Fetches the configuration,
+served back unparsed`" .-> Wisekiosk.Backend
+  Wisekiosk.Frontend -. "`Fetches the payload
+for each module`" .-> Wisekiosk.Backend
+  Wisekiosk.Backend -. "`Fetches the weather for the
+location a request names`" .-> OpenMeteo
+  Wisekiosk.Backend -. "`Fetches the wait times for
+the parks a request names`" .-> ThemeParksWiki
+  Wisekiosk.Frontend -. "`Renders the configured
+modules, legibly says when
+one failed, and mirrors the rest`" .-> Viewer
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki primary
+  linkStyle 0,1,2,3,4,5,6,7 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/containers.mmd -->
@@ -272,23 +281,28 @@ graph TB
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
-  Operator -. "`Places the configuration into the served 
-tree`" .-> WisekioskBackend.StaticServing
-  Operator -. "`Supplies the secret for each source`" .-> WisekioskBackend.UpstreamClient
-  WisekioskFrontend -. "`Fetches the configuration, served back 
-unparsed`" .-> WisekioskBackend.StaticServing
-  WisekioskFrontend -. "`Fetches the payload for each module`" .-> WisekioskBackend.RouteHandler
-  WisekioskBackend.RouteHandler -. "`Asks for a held answer, and stores what 
-it gets`" .-> WisekioskBackend.ResponseCache
-  WisekioskBackend.RouteHandler -. "`Asks for a fresh response when nothing 
-is held`" .-> WisekioskBackend.UpstreamClient
-  WisekioskBackend.WeatherShaping -. "`Answers a request it will not carry with 
-the shared rejection`" .-> WisekioskBackend.RequestRejection
+  Operator -. "`Places the configuration
+into the served tree`" .-> WisekioskBackend.StaticServing
+  Operator -. "`Supplies the secret
+for each source`" .-> WisekioskBackend.UpstreamClient
+  WisekioskFrontend -. "`Fetches the configuration,
+served back unparsed`" .-> WisekioskBackend.StaticServing
+  WisekioskFrontend -. "`Fetches the payload
+for each module`" .-> WisekioskBackend.RouteHandler
+  WisekioskBackend.RouteHandler -. "`Asks for a held answer,
+and stores what it gets`" .-> WisekioskBackend.ResponseCache
+  WisekioskBackend.RouteHandler -. "`Asks for a fresh response
+when nothing is held`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.WeatherShaping -. "`Answers a request it will not
+carry with the shared rejection`" .-> WisekioskBackend.RequestRejection
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
-  WisekioskBackend.UpstreamClient -. "`Fetches the weather for the location a 
-request names`" .-> OpenMeteo
-  WisekioskBackend.UpstreamClient -. "`Fetches the wait times for the parks a 
-request names`" .-> ThemeParksWiki
+  WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
+location a request names`" .-> OpenMeteo
+  WisekioskBackend.UpstreamClient -. "`Fetches the wait times for
+the parks a request names`" .-> ThemeParksWiki
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.ResponseCache,WisekioskBackend.UpstreamClient,WisekioskBackend.RequestRejection,WisekioskBackend.WaitTimesShaping,OpenMeteo,ThemeParksWiki primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/backendComponents.mmd -->
@@ -385,17 +399,23 @@ graph TB
   end
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   WisekioskBackend@{ shape: rectangle, label: "Backend" }
-  WisekioskFrontend.PageShell -. "`Asks for the configuration, and applies 
-it once it validates`" .-> WisekioskFrontend.Configuration
-  WisekioskFrontend.PageShell -. "`Hands over the configured modules and 
-whether the backend is serving`" .-> WisekioskFrontend.Layout
-  WisekioskFrontend.Layout -. "`Mounts one host per configured placement`" .-> WisekioskFrontend.ModuleHost
-  WisekioskFrontend.Configuration -. "`Fetches the configuration, served back 
-unparsed`" .-> WisekioskBackend
-  WisekioskFrontend.ModuleHost -. "`Fetches the payload for each module`" .-> WisekioskBackend
-  WisekioskFrontend -. "`Renders the configured modules, legibly 
-says when one failed, and mirrors the 
-rest`" .-> Viewer
+  WisekioskFrontend.PageShell -. "`Asks for the configuration,
+and applies it once it validates`" .-> WisekioskFrontend.Configuration
+  WisekioskFrontend.PageShell -. "`Hands over the configured
+modules and whether the
+backend is serving`" .-> WisekioskFrontend.Layout
+  WisekioskFrontend.Layout -. "`Mounts one host per
+configured placement`" .-> WisekioskFrontend.ModuleHost
+  WisekioskFrontend.Configuration -. "`Fetches the configuration,
+served back unparsed`" .-> WisekioskBackend
+  WisekioskFrontend.ModuleHost -. "`Fetches the payload
+for each module`" .-> WisekioskBackend
+  WisekioskFrontend -. "`Renders the configured
+modules, legibly says when
+one failed, and mirrors the rest`" .-> Viewer
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
+  linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/frontendComponents.mmd -->
@@ -550,12 +570,14 @@ graph TB
       NativeHost.NativeProcess.Backend@{ shape: rectangle, label: "Backend" }
     end
   end
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration, served back 
-unparsed`" .-> ContainerHost.RunningContainer.Backend
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload for each module`" .-> ContainerHost.RunningContainer.Backend
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration, served back 
-unparsed`" .-> NativeHost.NativeProcess.Backend
-  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload for each module`" .-> NativeHost.NativeProcess.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration,
+served back unparsed`" .-> ContainerHost.RunningContainer.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload
+for each module`" .-> ContainerHost.RunningContainer.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the configuration,
+served back unparsed`" .-> NativeHost.NativeProcess.Backend
+  DisplayHost.DisplayBrowser.Frontend -. "`Fetches the payload
+for each module`" .-> NativeHost.NativeProcess.Backend
   ContainerHost.RunningContainer.Backend -. "`Serves the single-page bundle`" .-> DisplayHost.DisplayBrowser.Frontend
   NativeHost.NativeProcess.Backend -. "`Serves the single-page bundle`" .-> DisplayHost.DisplayBrowser.Frontend
   PublishedImage -. "`Runs as this container`" .-> ContainerHost.RunningContainer
@@ -563,6 +585,9 @@ unparsed`" .-> NativeHost.NativeProcess.Backend
   ContainerHost.SecretFiles -. "`Mounted in`" .-> ContainerHost.RunningContainer
   NativeHost.NativeConfigurationFile -. "`Read from the host`" .-> NativeHost.NativeProcess
   NativeHost.NativeSecretFiles -. "`Read from the host`" .-> NativeHost.NativeProcess
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class PublishedImage,ContainerHost.ConfigurationFile,ContainerHost.SecretFiles,NativeHost.NativeConfigurationFile,NativeHost.NativeSecretFiles,DisplayHost.DisplayBrowser.Frontend,ContainerHost.RunningContainer.Backend,NativeHost.NativeProcess.Backend primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/deployment.mmd -->
