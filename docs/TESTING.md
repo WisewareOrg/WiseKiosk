@@ -20,7 +20,7 @@ Each tier states what it **guarantees** and when it runs.
 | **Secret canary** | A value planted as a source's secret reaches no backend output: not a success body, not an error body, not a response header, not a log line — swept across every route and across the failure path, not only the paths that succeed | SRS008<!-- No secret value in any backend output --> / [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) | Every commit, in CI |
 | **Bounded footprint** | A backend driven under sustained mixed load — cached, uncached, rejected and failing requests together — ends where it started on memory, open descriptors and goroutines, so nothing it holds grows across a continuous run | SRS022<!-- A bounded running footprint --> | Every commit, in CI |
 | **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
-| **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at, serves the page from that bundle, and passes the liveness check its own binary carries | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
+| **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
 | **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path |
 | **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to the parsers the module contract names for fuzzing: a shaping library's response parser, and a route's request decode and validation, within a fixed ten-second search budget | this document | Every commit, in CI |
 
@@ -50,7 +50,7 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
   did not. This is the altitude the pipeline's bounds compose at, so a test about cache *and* limit
   *and* the outbound call sits here rather than with any one of them.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
-  the mounted path spaces, liveness, the self-check — and anything measuring the process as a whole
+  the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
   and not of a package.
 
@@ -128,15 +128,16 @@ The backend is Go and the frontend is TypeScript, so they share no types
 ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The tier is therefore not a pair of
 hand-maintained type declarations checked for agreement by a test — it is **one schema, with both
 sides generated from it at build, when missing, and never committed**
-([ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
+([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
 to prove the generation is real and that what is compiled is what was generated:
 
 - Generation from the one schema by the codegen mechanism, under each side's own toolchain, with
   version-pinned generators so regeneration is deterministic. Because neither generated file is ever
   committed, a fresh checkout always regenerates both before anything downstream reads them — there
   is no committed copy for a schema edit or a generator bump to drift from. What is generated is the
-  whole wire contract on each side — types, the route table and a client — so a route that moves in
-  the schema moves identically on both sides, rather than a hand-written path on each side needing a
+  wire contract on each side — the Go side's types and route table, the TypeScript side's types and
+  client — so a route that moves in the
+  schema moves identically on both sides, rather than a hand-written path on each side needing a
   check of its own. Generation is **SRS015<!-- One schema, all boundary value classes -->**'s, and the
   version pin is no requirement's — a repository convention, in [`CI.md § Publishing and
   provenance`](CI.md#publishing-and-provenance).
@@ -150,7 +151,7 @@ to prove the generation is real and that what is compiled is what was generated:
   possibly-stale copy could stand in for it instead.
 - That the frontend adds no second, runtime validator over proxied payloads, so agreement rests on
   generation and compilation rather than a bundled re-check —
-  [ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
+  [ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
   and its premise. No requirement states this: it was deleted as a prohibition against a case that
   does not exist.
 
@@ -285,7 +286,7 @@ is a defect in the suite's architecture, not a neutral choice.
 
 The test architecture is reviewed **whenever a module is added** and **whenever the boundary
 transport** (the OpenAPI schema / codegen mechanism,
-[ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
+[ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
 scheduled deliberately: removing or reshaping a test feels like a regression even when the test
 proves nothing, so without a scheduled review the suite silently becomes permanent architecture
 nobody revisits. Code gets that review by default; tests must be given it explicitly.

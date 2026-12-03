@@ -4,7 +4,7 @@ header: |
   Pending: proxy endpoint & statelessness test
 level: '1.20'
 links:
-- SRS009: RL6QucOKQZ4Ud6x72eRLIVhG8oMAr9zowq5IXrI14yM=
+- SRS009: 0fsjr6HeZ2_yYr929zdWhCBsgoBUf__ydDIYCaHHK30=
 normative: true
 rationale: |
   Cache-hit/miss behaviour is TST025's<!-- TTL cache-behaviour test (liveness canary) -->,

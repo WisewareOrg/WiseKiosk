@@ -91,7 +91,7 @@ that reports without failing degrades to noise within a release.
   production invocation, non-zero exit asserted; plus `depguard`, confining every non-test backend
   file — generated code included — to the standard library and this module's own packages, the
   structural enforcement of
-  [ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md)'s zero-runtime-dependency
+  [ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)'s zero-runtime-dependency
   constraint ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The configuration disables
   golangci-lint's generated-file skip outright and re-excludes a generated file from the five
   linters named above by path, so depguard alone still inspects one. Recorded in
@@ -296,8 +296,8 @@ why it is not a `just verify` dependency either (§ *Gate wiring*).
   harness fetches the page as well, which is what makes the frontend build and the static root it is
   pointed at something the job decides rather than arguments nothing reads.
 - **A held address is reported as having judged nothing.** The binary compiles its address in and
-  takes no flag for it, so a process already on that address answers liveness, the page and the
-  binary's own `-health-check` while the binary under test dies on a bind it lost. That is
+  takes no flag for it, so a process already on that address answers liveness and the page
+  while the binary under test dies on a bind it lost. That is
   indistinguishable from a clean run, so the address is refused before anything is probed.
 - **Emulation is not the board.** What the job decides is that the binary is a 32-bit ARM binary the
   toolchain built for ARMv6, and that it starts and serves. Instruction timing, memory pressure and a
@@ -305,9 +305,10 @@ why it is not a `just verify` dependency either (§ *Gate wiring*).
 
 ## Generated boundary contract
 
-The one OpenAPI schema is hand-authored and both sides' **routes, client, server and types** are
-generated from it ([ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md)) — at build,
-when the generated file is absent, and never committed. A fresh checkout never carries either
+The one OpenAPI schema is hand-authored and both sides' wire contract — Go's **routes, server and
+types**, TypeScript's **client and types** — is generated from it
+([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
+generated file is absent, and never committed. A fresh checkout never carries either
 generated file, so every build regenerates both before anything downstream reads them: there is no
 committed copy for a schema edit, a hand-edit, or a generator version bump to drift from.
 
@@ -453,18 +454,18 @@ draft's own read-back artifact for its assets and notes, and holds no write scop
 job's own tools — mise's install of the committed lock, and the `pipx` fetch of
 `check-jsonschema` from PyPI — is the job's only other network activity, distinct from the evidence surfaces above.
 What builds and pushes the image is `.github/workflows/publish.yml`, against the set
-[ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md) decides. That workflow
+[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md) decides. That workflow
 runs only when the owner pushes a `vMAJOR.MINOR.PATCH` tag and dispatches it, tags the image by that
 semver, and creates and fills a draft release for that tag, reading everything it attached back as a
 workflow artifact; `verify`, `bring-up` and `image-swap` all check that artifact, and only once they
 all pass does a separate `publish` job re-read the draft and flip it to published
-([ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)) — a separate `latest`
+([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)) — a separate `latest`
 job then moves `latest` to the published digest, for a non-pre-release
-([ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)); the committed recipe
+([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)); the committed recipe
 references `latest` so it runs unedited ([`DEPLOYMENT.md`](DEPLOYMENT.md) § *Bring-up*); the release
 notes carry exactly one line naming that digest,
 `Image: ghcr.io/wisewareorg/wisekiosk@sha256:<digest>`
-([ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)), and it is what an
+([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)), and it is what an
 operator who chooses to verify checks against. Before any registry write, the `draft` job's
 draft-release step fails the run when the tag's release is already published, or when more than one
 release carries the tag — a re-dispatch must never move a published release's semver image tag onto a
@@ -482,7 +483,7 @@ whole; until then, read anything this gate does not itself assert as intent.
 **This job runs on a tag dispatch rather than on a pull request**, so it is neither a required
 status check nor one of § *Gate wiring*'s no-local-form exceptions. A failed verification fails the
 run before the release ever locks: the draft stays a draft, and its recovery is
-[ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
+[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
 
 - **A release occupies two locations, and each is a separate assertion.** The registry carries the
   image at a digest, with the SBOM, the signature and the build-provenance attestation attached to it
@@ -500,7 +501,7 @@ run before the release ever locks: the draft stays a draft, and its recovery is
   **What no check here decides:** the documentation site is deployed from the default branch rather
   than from a tag, so it is not a release asset and nothing asserts any correspondence between what it
   describes and the digest an operator is running. That drift is chosen rather than overlooked, and
-  ADR 0020 rev 5 records the choice.
+  ADR 0020 rev 6 records the choice.
 - **Signature.** Keyless `cosign verify` against the draft's index digest and each platform child,
   with the certificate identity bound to this workflow's own runs dispatched on a tag ref
   (`--certificate-identity-regexp`) and the GitHub Actions OIDC issuer, exits zero; against a
@@ -604,7 +605,7 @@ release whose signature or attestation failed to verify.
   **It gates that one key deliberately and no others**: the key is the residue of a
   requirement deleted on #69 tree rebuild, not the beginning of a recipe linter. Every other value in
   the recipe is a sample default an operator is expected to weigh and change
-  ([ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)), and gating one would
+  ([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)), and gating one would
   assert a recommendation as an obligation.
 - **The image reports its health in both directions.** `scripts/image/health_signal.py`, run by
   `just check-image` in the `image-tests` job, runs the argument vector the image's own
@@ -613,7 +614,9 @@ release whose signature or attestation failed to verify.
   cannot tell a working signal from a hardcoded one. An image declaring no `CMD`-form healthcheck
   fails rather than reading as a signal in neither direction, and a vector docker could not execute
   at all (125, 126 or 127) is reported as having judged nothing rather than as a correctly reported
-  unhealthy state. Recorded in [`../scripts/cases/check-image.md`](../scripts/cases/check-image.md).
+  unhealthy state. The serving direction runs that vector against a live container, so a probe path
+  that disagrees with the served one answers 404 and fails the check. Recorded in
+  [`../scripts/cases/check-image.md`](../scripts/cases/check-image.md).
 - **The example configuration is one the page accepts.** It is loaded in the page and asserted to
   render the configured display with no validation report. Asserting that the tag carries the file
   decides its presence and nothing about its content, and the bring-up check above passes over a bad

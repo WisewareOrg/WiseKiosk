@@ -9,15 +9,17 @@ rationale: |
   A shape declared twice drifts, and the drift is invisible until runtime: this is the single worst
   defect class this design guards against (ADR 0001 rev 1). The rule binds definitions, not uses — a
   component whose prop is typed with a generated type is a consumer, not a second declaration. Scope
-  is internal: upstream API shapes are defined by whoever runs the API, and the configuration format
-  is shared with the operator and governed by
+  is the shapes shared between the frontend and the backend. The two share no
+  type system (ADR 0001 rev 1), so a shape shared between them has no common declaration to fall back
+  on. Upstream API shapes are defined by whoever runs the API, and the configuration format is shared
+  with the operator and governed by
   SYS003<!-- A deployment is parameterised from outside the image -->.
 ref: ''
-reviewed: E_rninQeRnjGxdhB6VCp0ZYjodrHOSGmWdZv894Uz3Y=
+reviewed: 2_egBMcvudc55lmAYYPesE3rYYMS-v-L481FykHHxRU=
 status: accepted
 text: |
-  Every shape shared between WiseKiosk's own components shall have exactly one machine-readable
-  definition, generated into every implementation that must agree on it.
+  Every shape shared between WiseKiosk's frontend and its backend shall have exactly one
+  machine-readable definition, generated into both.
 verification-justification: |
   Generation and agreement are settled structurally: neither side's generated declaration is ever a
   committed, independently-driftable artifact, so there is no state in which one side's definition
@@ -25,5 +27,8 @@ verification-justification: |
   consume what is generated, rather than a hand-declared twin, is
   TST034's<!-- Both sides consume the generated boundary types -->, under
   SRS016<!-- Both sides consume the generated types -->. What no check settles is whether the
-  definition is the right shape — only that both sides hold the same one.
+  definition is the right shape — only that both sides hold the same one. The children check values
+  crossing the boundary; a shape the two sides share without it crossing would fall under this need
+  and be checked by neither. Nothing is checked outside the frontend/backend boundary: a shape shared
+  with any other artifact is out of scope, not unverified.
 verification-method: test

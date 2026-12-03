@@ -4,7 +4,7 @@ header: |
   One schema, all boundary value classes
 level: 1.29
 links:
-- SYS005: E_rninQeRnjGxdhB6VCp0ZYjodrHOSGmWdZv894Uz3Y=
+- SYS005: 2_egBMcvudc55lmAYYPesE3rYYMS-v-L481FykHHxRU=
 normative: true
 rationale: |
   "Every payload shape and every parameter name" (TESTING.md Boundary tier)

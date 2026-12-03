@@ -228,13 +228,6 @@ appended for the same reason; inserting one is permitted
     asserts, it restates rather than cites. Summarizing and citing is permitted; a second independent
     statement is what goes stale in one copy while the other stays right, with nothing comparing them.
 
-**Decisions**
-
-23. **Attributed decisions.** Does each decision the change records as settled — in an ADR's
-    alternatives, a `rationale`, or prose — carry its owner attribution, or a direct quote where the
-    owner ruled it? An unattributed decision reads as an owner ruling but may be a session's
-    invention — the marker is [`docs/decisions/README.md`](docs/decisions/README.md)'s.
-
 **Deletions**
 
 24. **Orphaned names.** Where the change removes a recipe, check, or workflow step, does any

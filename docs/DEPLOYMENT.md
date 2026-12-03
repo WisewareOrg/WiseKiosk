@@ -12,7 +12,7 @@ product's obligations live in [`requirements/`](requirements/README.md)
 decides it is described there, which is where every check on this repository is described.
 
 **What a release consists of is
-[ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md).** #54 container build
+[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md).** #54 container build
 and publish ships the image, the deployment recipe, the example configuration and the health signal
 the image declares. #269 publish verification ships the signature and the attestation the optional
 verification below reads, and produces what that step verifies against.
@@ -79,7 +79,7 @@ nothing to produce one: the repository owner runs
 `gh workflow run publish.yml --ref vMAJOR.MINOR.PATCH`, adding `-f prerelease=true` for a release
 that publishes its own version tag without moving `latest`. How a release is cut, what the workflow
 does to it, and how a failed run is recovered are
-[ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
+[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
 
 **Optional, and recommended: verify the image before trusting it.** An operator who pulls an image is
 trusting a stranger's build, so the check against its signature and provenance ships with the
@@ -99,12 +99,12 @@ draft before it publishes is a separate assertion and is in [`CI.md`](CI.md).
 same working deployment; the recipe names a tag rather than a digest by default, so an operator who
 wants the digest they verified to be the one that runs sets `WISEKIOSK_IMAGE` as above — which is
 what the recipe being a sample rather than an obligation
-([ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)) leaves them free to do.
+([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)) leaves them free to do.
 
 ## The deployment recipe
 
 The recipe is a **sample carrying opinionated defaults**, a starting point an operator edits
-([ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md)). The obligation is on
+([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)). The obligation is on
 what ships, never on what runs — an operator who edits the recipe, or deploys without it, has made
 their own choice, and WiseKiosk has no way to override it.
 
@@ -123,20 +123,18 @@ secrets out of client output, and the recipe is incomplete in that respect until
 
 ## The health signal
 
-The image declares a `HEALTHCHECK` against the service port and runs it through the `-health-check`
-self-check flag. [ADR 0020 rev 5](decisions/0020-release-artifact-set-and-operator-tooling.md) fixes
+The image declares a `HEALTHCHECK` against the service port and runs it with the image's `wget`
+against `/healthz`. [ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md) fixes
 both, and is where the port's number is written — a recipe reads it there rather than carrying a
 copy that a later rev would leave behind. The check is healthy while the backend is serving,
 unhealthy when it is not, including when the process is alive but wedged.
 
-**The wedged case is answered within two seconds.** The self-check bounds its request at a two-second
-client timeout, so an instance that accepts a connection and never answers is *reported* unhealthy
-instead of leaving the check hanging with no verdict at all. The bound sits in the binary rather than
-in a `HEALTHCHECK --timeout` the recipe carries, because that is the difference between the promise
-above holding by construction and holding only where whoever wrote the declaration remembered a flag.
-Two seconds is read off what the probe does: a loopback request to a handler that reaches no upstream
-and consults no configuration answers in microseconds or does not answer at all, so anything slower
-is the wedge rather than a slow reply.
+**The wedged case is answered within two seconds.** `wget` bounds its read at two seconds (`-T 2`),
+so an instance that accepts a connection and never answers is *reported* unhealthy instead of
+leaving the check hanging with no verdict at all. The bound sits in the image's declaration, so a
+recipe needs no flag of its own to hold the promise above. Two seconds is read off what the probe
+does: a loopback request to a handler that reaches no upstream and consults no configuration answers
+in microseconds or does not answer at all, so anything slower is the wedge rather than a slow reply.
 
 **Nothing acts on the status.** Docker and Compose restart a container whose process exits, not one
 reporting unhealthy, so an unhealthy kiosk stays unhealthy until somebody intervenes.

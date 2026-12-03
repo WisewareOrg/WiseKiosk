@@ -6,7 +6,7 @@ release's two assets. This runs the first `sh` fence after the doc's `## Bring-u
 unedited, inside `<release-dir>`, which already holds `compose.yaml` and `config.example.json`.
 `WISEKIOSK_IMAGE` is exported to the block, so `deploy/compose.yaml`'s
 `image: ${WISEKIOSK_IMAGE:-ghcr.io/wisewareorg/wisekiosk:latest}` resolves to this release's
-digest rather than the default tag (ADR 0020 rev 5).
+digest rather than the default tag (ADR 0020 rev 6).
 
 Serving is three assertions, all required (docs/CI.md § Deployment and bring-up): the running
 container's own image resolves to `<digest>` — what the documented procedure brought up is this
