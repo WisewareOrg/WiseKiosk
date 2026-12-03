@@ -20,7 +20,7 @@ several of these failures and still look correct.
 
 | Direction | Case | Fires on | Input |
 |---|---|---|---|
-| Must pass | A build for the architecture asked for, with the bundle it was pointed at | — | the `amd64` build, `frontend/dist`, `amd64` — `(elf64, built for amd64) came up serving frontend/dist, answered /healthz and /, and passed the liveness check it carries` |
+| Must pass | A build for the architecture asked for, with the bundle it was pointed at | — | the `amd64` build, `frontend/dist`, `amd64` — `(elf64, built for amd64) came up serving frontend/dist, answered /healthz and /, and answered /healthz again after the page` |
 | Must fail | A build for another architecture entirely | machine | the `amd64` build handed `arm/6` — `is an amd64 build and this asked for arm — the ELF header's machine is not the architecture the binary was to be built for`. Asserted before the process starts, so a binary this host could not execute is reported as the wrong build rather than as one that would not run |
 | Must fail | A build at the wrong ARM revision | buildinfo | `GOARM=7` handed `arm/6` — `records GOARM=7 and this asked for 6 — the header reaches arm and no further, so the recorded setting is what carries the revision`. The machine half passes on that binary, which is why the recorded setting is read at all |
 | Must fail | A build with the revision left to the toolchain | buildinfo | `GOARM` unset handed `arm/6` — the same line, `GOARM=7`. `GOARCH=arm` defaults to `GOARM=7`, so dropping the setting is invisible in the header and in `e_flags` |
@@ -37,8 +37,8 @@ several of these failures and still look correct.
 
 **Three rows exist because the harness passed when it should not have.** Its first draft had no
 address guard and **passed twice** while asserting nothing: another process held `:8080` on the
-development host, the binary under test died on the bind it lost, and liveness, the page and the
-binary's own `-health-check` were all answered by the survivor. The architecture was then parsed and
+development host, the binary under test died on the bind it lost, and liveness and the page were
+all answered by the survivor. The architecture was then parsed and
 used only in the success line, so an `amd64` build passed an armv6 check. The expectation rows are the
 third of the same kind: an expectation naming no revision skipped the revision assertion entirely,
 which the recipe reaches by emptying one variable.
@@ -64,9 +64,6 @@ one.
   establish is that the harness fails on a process that does not come up, not that the `armv6l` build
   comes up. **That verdict is the `native-arch` job's**, under the emulation the runner registers
   (TST067<!-- Native armv6l build and smoke test -->), and no row here stands in for it.
-- **The `-health-check` direction is not seeded.** That flag runs the same binary against the address
-  the row before it has just proven answers, so making it fail needs a patched binary rather than a
-  build setting or a wrong argument. No row reports what a broken self-check looks like.
 - **The revision is the toolchain's own record, not the instructions.** What is compared is the
   `GOARM` the toolchain wrote into the binary. A build that recorded one revision and emitted another
   would pass, and nothing here disassembles anything.

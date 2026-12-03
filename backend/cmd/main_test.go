@@ -104,50 +104,6 @@ func TestRunReturnsTwoOnABadFlag(t *testing.T) {
 	}
 }
 
-func TestHealthCheckOriginDefaultsToTheFixedAddr(t *testing.T) {
-	// The literal, not "http://localhost"+addr — the same expression the
-	// production body uses would pass at a wrong addr too.
-	const want = "http://localhost:8080"
-	if got := healthCheckOrigin(); got != want {
-		t.Errorf("healthCheckOrigin() = %q, want %q", got, want)
-	}
-}
-
-func TestRunSelfCheckSucceeds(t *testing.T) {
-	server := httptest.NewServer(assembled(t, nil))
-	t.Cleanup(server.Close)
-
-	original := healthCheckOrigin
-	healthCheckOrigin = func() string { return server.URL }
-	t.Cleanup(func() { healthCheckOrigin = original })
-
-	var stderr bytes.Buffer
-	if code := run([]string{"-health-check"}, &stderr); code != 0 {
-		t.Errorf("run: code = %d, want 0; stderr = %q", code, stderr.String())
-	}
-}
-
-// TestRunSelfCheckFails probes a closed listener — the origin resolved once,
-// then torn down before run reaches it — the same unreachable-instance shape
-// health_test.go uses for Check itself.
-func TestRunSelfCheckFails(t *testing.T) {
-	server := httptest.NewServer(assembled(t, nil))
-	origin := server.URL
-	server.Close()
-
-	original := healthCheckOrigin
-	healthCheckOrigin = func() string { return origin }
-	t.Cleanup(func() { healthCheckOrigin = original })
-
-	var stderr bytes.Buffer
-	if code := run([]string{"-health-check"}, &stderr); code != 1 {
-		t.Errorf("run: code = %d, want 1", code)
-	}
-	if stderr.Len() == 0 {
-		t.Error("run: no error written to stderr for a failing self-check")
-	}
-}
-
 func TestRunServesUntilTheListenerFails(t *testing.T) {
 	original := serve
 	wantErr := errors.New("boom")

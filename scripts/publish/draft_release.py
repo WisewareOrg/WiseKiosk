@@ -2,7 +2,7 @@
 """Create or reuse a draft release for one tag, so `publish.yml` can attach assets and amend notes
 before anything is immutable.
 
-This script owns only the draft's existence and its `prerelease` flag (ADR 0020 rev 5).
+This script owns only the draft's existence and its `prerelease` flag (ADR 0020 rev 6).
 
 Looks the tag up in the full release list — drafts included, for a token with write access —
 rather than inferring absence from a `gh release view` error, so "absent" is never a guess from a

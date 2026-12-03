@@ -9,7 +9,7 @@ no published image carries, over a binary and the bundle it is pointed at.
 - A held address is refused before anything is probed.
 - The binary is started with the bundle as its static root and asked for liveness to a bound.
 - The page's own path is fetched.
-- The binary's own `-health-check` flag is run as a second process against the serving one.
+- Liveness is asked again once the page has been served.
 
 The ARMv6 half is what the toolchain recorded about the build, not a property of the instructions
 emitted. Reading it needs `go` on PATH, whose absence fails this rather than skipping the assertion.
@@ -29,7 +29,7 @@ import time
 import urllib.error
 import urllib.request
 
-# The address the binary compiles in; not a flag (ADR 0020 rev 5).
+# The address the binary compiles in; not a flag (ADR 0020 rev 6).
 HOST = "127.0.0.1"
 PORT = 8080
 ADDRESS = f"{HOST}:{PORT}"
@@ -200,19 +200,15 @@ def check_page(root, problems):
         )
 
 
-def check_health_flag(binary, problems):
-    """The binary's own liveness flag, run against the serving process."""
+def check_liveness(problems):
+    """Liveness still answers 200 once the page has been served."""
     try:
-        finished = subprocess.run([binary, "-health-check"], capture_output=True)
+        status = fetch(HEALTH_URL)
     except OSError as error:
-        problems.append(f"{binary} -health-check could not be run ({error})")
+        problems.append(f"{HEALTH_URL} could not be reached after the page was served ({error})")
         return
-    if finished.returncode != 0:
-        detail = finished.stderr.decode(errors="replace").strip().split("\n")[-1]
-        problems.append(
-            f"the process failed the liveness check its own binary carries: -health-check exited "
-            f"{finished.returncode} ({detail})"
-        )
+    if status != 200:
+        problems.append(f"{HEALTH_URL} answered {status} after the page was served, expected 200")
 
 
 def stop(process):
@@ -226,14 +222,14 @@ def stop(process):
 
 
 def check_serving(binary, root, problems):
-    """The binary answers on its port, serves the bundle, and answers its own liveness flag."""
+    """The binary answers on its port, serves the bundle, and still answers liveness."""
     with tempfile.TemporaryFile() as output:
         process = start(binary, root, output)
         try:
             if not wait_ready(process, output, problems):
                 return
             check_page(root, problems)
-            check_health_flag(binary, problems)
+            check_liveness(problems)
         finally:
             stop(process)
 
@@ -264,7 +260,7 @@ def main():
         return fail(problems)
     print(
         f"{binary} ({width}, built for {expected}) came up serving {root}, answered {HEALTH_URL} "
-        f"and {PAGE_URL}, and passed the liveness check it carries"
+        f"and {PAGE_URL}, and answered {HEALTH_URL} again after the page"
     )
     return 0
 

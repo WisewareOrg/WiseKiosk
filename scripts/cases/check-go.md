@@ -16,7 +16,7 @@ apply).
 | Direction | Case | Input |
 |---|---|---|
 | Must fail | Code that does not compile | `health.go`'s `body` constant bound to an undefined identifier — `build` exits 1 naming `undefined: liveness`, and `vet` and `test` never run |
-| Must fail | Code that compiles and `vet` rejects | the status argument dropped from `health.Check`'s second `fmt.Errorf` — `build` passes, `vet` exits 1 with `format %s reads arg #2, but call has 1 arg` |
+| Must fail | Code that compiles and `vet` rejects | the `name` argument dropped from `weather.go`'s range-error `fmt.Errorf`, shifting every later argument one verb left — `build` passes, `vet` exits 1 with `fmt.Errorf format %s has arg bound of wrong type float64` |
 | Must fail | Code that compiles, passes `vet`, and breaks a test | `body` bound to the empty string, a liveness endpoint answering nothing — `TestHandlerReportsServing` fails and no step before it does |
 | Must fail | No Go package under `backend/` at all | every `*.go` deleted — `build` warns `"./..." matched no packages` and exits 0, and `vet` exits 1 with `no packages to vet`, so the empty population is refused by the second step rather than by the first |
 | Must fail | A race no test failure reaches | `Allow`'s `defer l.mu.Unlock()` replaced by an `l.mu.Unlock()` before the `b.tokens < 1` check — the bucket map stays guarded and the token arithmetic does not. `just check-go` exits 1 on the fourth line, `test -race`, having passed the third: `go test ./internal/ratelimit/` alone exits **0** where `go test -race ./internal/ratelimit/` exits **1** with `WARNING: DATA RACE`, naming the read at `ratelimit.go:56` against the write at `:59` |

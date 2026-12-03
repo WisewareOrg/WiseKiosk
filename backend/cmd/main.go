@@ -18,8 +18,8 @@ import (
 )
 
 const (
-	// addr is the service port, fixed by ADR 0020 rev 5 along with the two
-	// flags main reads.
+	// addr is the service port, fixed by ADR 0020 along with the one
+	// flag main reads.
 	addr = ":8080"
 	// defaultStaticRoot is the bundle location for a run from the repository
 	// root; a container points -static-root at its own.
@@ -30,28 +30,19 @@ func main() {
 	os.Exit(run(os.Args[1:], os.Stderr))
 }
 
-// run parses flags out of args and either performs the self-check or serves,
-// returning the process exit code. It is kept apart from main so it can run
-// under test with its own flag set and injected stderr — main() itself
-// cannot: it either blocks serving or exits the test binary.
+// run parses flags out of args and serves, returning the process exit code.
+// It is kept apart from main so it can run under test with its own flag set and
+// injected stderr — main() itself cannot: it either blocks serving or exits the
+// test binary.
 //
-// serve and healthCheckOrigin below are the seams a test overrides to reach
-// both branches without binding the fixed port.
+// serve below is the seam a test overrides to reach the serving branch without
+// binding the fixed port.
 func run(args []string, stderr io.Writer) int {
 	fs := flag.NewFlagSet("wisekiosk", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	root := fs.String("static-root", defaultStaticRoot, "directory served as the frontend bundle")
-	selfCheck := fs.Bool("health-check", false, "ask the local instance for liveness and exit")
 	if err := fs.Parse(args); err != nil {
 		return 2
-	}
-
-	if *selfCheck {
-		if err := health.Check(healthCheckOrigin()); err != nil {
-			_, _ = fmt.Fprintln(stderr, err)
-			return 1
-		}
-		return 0
 	}
 
 	err := serve(addr, newServer(staticserve.New(http.Dir(*root)), nil))
@@ -64,17 +55,11 @@ var serve = func(addr string, h http.Handler) error {
 	return http.ListenAndServe(addr, h)
 }
 
-// healthCheckOrigin is the seam a test overrides to point the -health-check
-// probe at an httptest origin instead of the fixed addr.
-var healthCheckOrigin = func() string {
-	return "http://localhost" + addr
-}
-
 // newServer assembles the routes: the boundary schema's own, the seam over the
 // rest of the API path space, and the served tree for everything else. A nil
 // seam is the framework's own, which answers for every API path the schema
 // declares no route at. The schema's paths are registered by the generated
-// router, so no path it declares is written here (ADR 0008 rev 6).
+// router, so no path it declares is written here (ADR 0008 rev 7).
 //
 // A module data route's generated pattern is more specific than the /api/ seam,
 // so it takes that path — the schema decides where a route is and the module

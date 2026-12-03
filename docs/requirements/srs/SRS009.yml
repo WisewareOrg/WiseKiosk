@@ -12,7 +12,7 @@ rationale: |
   this requirement governs the transport — that every source is reachable and that reaching it is
   stateless — not the shape's definition, nor how many endpoints a source needs, nor what they are
   called. Fixing a route template here would declare the interface a second time, which is the
-  defect ADR 0008 rev 6 exists to prevent, and would forbid a module that needs two calls for no reason
+  defect ADR 0008 rev 7 exists to prevent, and would forbid a module that needs two calls for no reason
   anyone stated. Statelessness is stated as an observable so it can be tested rather than asserted.
   The shared response cache
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), keyed

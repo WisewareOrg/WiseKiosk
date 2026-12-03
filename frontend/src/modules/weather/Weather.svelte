@@ -28,7 +28,7 @@
 
   // Narrowed to the concrete config/payload types: `config` safe because config validation
   // already ran (ADR 0007 rev 2); `payload` safe because this entry's own `read` supplies it
-  // from the boundary schema's generated response (ADR 0008 rev 6). `$derived` keeps both casts
+  // from the boundary schema's generated response (ADR 0008 rev 7). `$derived` keeps both casts
   // reactive to their props, `payload` being reassigned every poll (~5 min, SRS046/047).
   const weatherConfig = $derived(config as WeatherOptions);
   const weatherPayload = $derived(payload as Payload<WeatherPayload>);

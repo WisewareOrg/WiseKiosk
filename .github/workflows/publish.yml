@@ -78,7 +78,7 @@ jobs:
       # on; `.documentation` is not defaulted and is supplied as a literal, on both surfaces
       # (ADR 0015 rev 4). The annotation levels are declared here rather than restated elsewhere,
       # because the annotation check reads them from this workflow (docs/CI.md § Publishing and
-      # provenance). `latest` is not tagged here; the `latest` job moves it (ADR 0020 rev 5).
+      # provenance). `latest` is not tagged here; the `latest` job moves it (ADR 0020 rev 6).
       # `flavor: latest=false` disables the action's own automatic `latest` tag, which `type=semver`
       # triggers regardless.
       - id: meta
@@ -159,7 +159,7 @@ jobs:
 
       # Every asset on the draft, not filtered to the two this release names, and the notes body —
       # what verify, bring-up and image-swap check from, since a read-only token cannot see a draft
-      # release; what publish re-reads the draft against before flipping it (ADR 0020 rev 5).
+      # release; what publish re-reads the draft against before flipping it (ADR 0020 rev 6).
       - name: Read back everything on the draft
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -340,7 +340,7 @@ jobs:
   # Re-reads the draft once verify, bring-up and image-swap all pass, fails unless it is
   # byte-identical to the artifact they checked and the tag still points at the commit this run
   # built from, and only then flips it to published — what locks is exactly what was checked
-  # (ADR 0020 rev 5). No checkout: nothing here needs the tree.
+  # (ADR 0020 rev 6). No checkout: nothing here needs the tree.
   publish:
     name: publish
     needs: [draft, verify, bring-up, image-swap]

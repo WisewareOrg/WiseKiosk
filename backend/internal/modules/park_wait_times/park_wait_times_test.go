@@ -1514,7 +1514,7 @@ func TestBlacklistIsTheAdditiveUnionOfThePrebuiltAndUserLists(t *testing.T) {
 	}
 }
 
-// No NFKC case: it needs golang.org/x/text (ADR 0008 rev 6).
+// No NFKC case: it needs golang.org/x/text (ADR 0008 rev 7).
 func TestUserBlacklistNameMatchIsNormalizedExact(t *testing.T) {
 	cases := []struct {
 		name        string

@@ -7,7 +7,7 @@ RUN cd frontend && node_modules/.bin/orval
 RUN frontend/node_modules/.bin/json2ts --input frontend/src/config/schema.json --output frontend/src/config/types.ts --additionalProperties false
 RUN frontend/node_modules/.bin/vite build frontend
 # vite copies frontend/public/ into dist/, the gitignored local config.json with it; where a
-# deployment's configuration comes from instead is ADR 0021 rev 4's and ADR 0020 rev 5's.
+# deployment's configuration comes from instead is ADR 0021 rev 4's and ADR 0020 rev 6's.
 RUN rm -f frontend/dist/config.json
 
 FROM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
@@ -26,6 +26,6 @@ COPY --from=build /out/wisekiosk /usr/local/bin/wisekiosk
 COPY --from=web /src/frontend/dist /srv/kiosk
 USER kiosk
 EXPOSE 8080
-# No --timeout: the bound the self-check applies is ADR 0020 rev 5's.
-HEALTHCHECK CMD ["/usr/local/bin/wisekiosk", "-health-check"]
+# The base image's busybox wget; -T bounds a wedged process at two seconds (ADR 0020).
+HEALTHCHECK CMD ["wget", "-q", "-T", "2", "-O", "/dev/null", "http://localhost:8080/healthz"]
 ENTRYPOINT ["/usr/local/bin/wisekiosk", "-static-root", "/srv/kiosk"]

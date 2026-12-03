@@ -50,7 +50,7 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
   did not. This is the altitude the pipeline's bounds compose at, so a test about cache *and* limit
   *and* the outbound call sits here rather than with any one of them.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
-  the mounted path spaces, liveness, the self-check — and anything measuring the process as a whole
+  the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
   and not of a package.
 
@@ -128,7 +128,7 @@ The backend is Go and the frontend is TypeScript, so they share no types
 ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The tier is therefore not a pair of
 hand-maintained type declarations checked for agreement by a test — it is **one schema, with both
 sides generated from it at build, when missing, and never committed**
-([ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
+([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
 to prove the generation is real and that what is compiled is what was generated:
 
 - Generation from the one schema by the codegen mechanism, under each side's own toolchain, with
@@ -150,7 +150,7 @@ to prove the generation is real and that what is compiled is what was generated:
   possibly-stale copy could stand in for it instead.
 - That the frontend adds no second, runtime validator over proxied payloads, so agreement rests on
   generation and compilation rather than a bundled re-check —
-  [ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
+  [ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
   and its premise. No requirement states this: it was deleted as a prohibition against a case that
   does not exist.
 
@@ -285,7 +285,7 @@ is a defect in the suite's architecture, not a neutral choice.
 
 The test architecture is reviewed **whenever a module is added** and **whenever the boundary
 transport** (the OpenAPI schema / codegen mechanism,
-[ADR 0008 rev 6](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
+[ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
 scheduled deliberately: removing or reshaping a test feels like a regression even when the test
 proves nothing, so without a scheduled review the suite silently becomes permanent architecture
 nobody revisits. Code gets that review by default; tests must be given it explicitly.

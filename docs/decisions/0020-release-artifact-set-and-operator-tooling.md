@@ -1,13 +1,21 @@
-# 0020 — A release is an image in the registry and two files on a tag; it carries no operator tooling program, and the operator's interface to the binary is a fixed port and two flags
+# 0020 — A release is an image in the registry and two files on a tag; it carries no operator tooling program, and the operator's interface to the binary is a fixed port and one flag
 
 **Status:** accepted
-**Decided:** 2026-10-02 (#418 publish under immutable releases, extending the 2026-09-05
+**Decided:** 2026-12-03 (#620 healthcheck with wget removes the self-check flag, extending 2026-10-02's #418 publish under immutable releases, extending the 2026-09-05
 tag-triggered-workflow rev on #268 release from a manual tag, the 2026-08-19 operator-interface rev
 on #9 backend skeleton and the 2026-08-09 design discussion on #71 release artifact set)
-**Rev:** 5
+**Rev:** 6
 
 ## Revisions
 
+- **rev 6** — 2026-12-03 — the binary's operator interface is one flag, `-static-root`; `-health-check`
+  is removed. The image's `HEALTHCHECK` asks `/healthz` on the service port with the base image's
+  `wget`, bounded at two seconds, and the bound moves from the binary to the declaration. The
+  rejected alternative is the self-check flag: the base carries `wget`, and the flag pulled in a
+  generated Go client and, from oapi-codegen v2.9.0, that client's runtime dependency. The accepted
+  cost is that the healthcheck relies on the base image providing `wget`
+  ([ADR 0008 rev 7](0008-boundary-contract-openapi-codegen.md) drops the client; #620 healthcheck with
+  wget).
 - **rev 5** — 2026-10-02 — moves the trigger from `release: published` to `workflow_dispatch` on a
   pushed tag, carrying one boolean input, `prerelease`. The job order is `draft` (builds, signs and
   attests the image, creates or reuses a draft release for the dispatched tag, attaches the recipe
@@ -185,11 +193,12 @@ deployment serves on that port. It is an internal number two things have to agre
 the image's `HEALTHCHECK` — and a container publishes it at whatever host port the operator wants, so
 what an operator chooses is the mapping rather than the number.
 
-**The operator interface to the binary is its flags, and there are two.** `-static-root` names the
+**The operator interface to the binary is its flags, and there is one.** `-static-root` names the
 directory served as the frontend bundle and defaults to `frontend/dist`, so a run from the repository
-root needs no argument and a container points it at its own path. `-health-check` asks the local
-instance for liveness and exits on the answer, which is what lets the image declare a `HEALTHCHECK`
-without carrying an HTTP client beside the binary. Nothing else is read at start-up
+root needs no argument and a container points it at its own path. The image's `HEALTHCHECK` is the
+base image's `wget` asking `/healthz` on the service port, with a two-second bound on a process that
+accepts a connection and never answers, so a wedged process is reported unhealthy rather than leaving
+the check without a verdict. Nothing else is read at start-up
 ([ADR 0007 rev 2](0007-config-validation-allocation.md)). This is the positive half of *no separate
 operator-tooling program*: the operator surface is flags on the one binary that already ships, so
 there is one program and it is the one being deployed.
@@ -297,8 +306,8 @@ off, but stay separate assertions within it, and #67 security and supply-chain g
 three as such.
 
 **The container build inherits a constraint from the healthcheck.** A declared `HEALTHCHECK` needs
-something inside the image able to reach the service over HTTP. A distribution base carries one; a
-minimal base does not, and the check then needs a self-check path in the backend binary.
+something inside the image able to reach the service over HTTP. The base carries `wget`, so the
+binary has no self-check path; a base without one would need that path back, or a `wget` added.
 [ADR 0015 rev 4](0015-container-toolchain-and-image-annotations.md) leaves the base image undecided, so
 #54 container build and publish takes this cost with that choice rather than meeting it as a surprise.
 
@@ -335,7 +344,7 @@ reaches, and [`../ARCHITECTURE.md`](../ARCHITECTURE.md) states it is fixed rathe
 to set — each citing this record rather than standing the value up on its own.
 
 **#54 container build and publish inherits a target rather than a set of guesses.** The image
-publishes the port fixed above, its `HEALTHCHECK` runs the binary's `-health-check`, and it points
+publishes the port fixed above, its `HEALTHCHECK` runs the base image's `wget` against `/healthz`, and it points
 `-static-root` at wherever it puts the bundle. Changing any of the three is a rev of this record
 rather than an edit to a Dockerfile.
 

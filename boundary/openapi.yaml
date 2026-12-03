@@ -1,6 +1,6 @@
 # The one boundary schema. Owned by neither package; both sides' routes, client, server and types
 # are generated from it, each inside the package that compiles them
-# (ADR 0008 rev 6, ADR 0021 rev 4).
+# (ADR 0008 rev 7, ADR 0021 rev 4).
 #
 # Two kinds of path live here. A **module data route** carries the full component set — its success
 # payload, the upstream failure and the client rejection below — and a module contributes its payload
@@ -23,7 +23,7 @@ info:
   version: 0.1.0
 paths:
   # An infrastructure route: it answers that the process is serving and nothing else, so it declares
-  # no body at all. Every consumer reads the status code (ADR 0007 rev 2, ADR 0020 rev 5).
+  # no body at all. Every consumer reads the status code (ADR 0007 rev 2, ADR 0020 rev 6).
   /healthz:
     get:
       operationId: getHealthz
@@ -41,7 +41,7 @@ paths:
       summary: Report the weather at a point on the earth's surface.
       # Every module data route carries this tag and nothing else carries it. It is what marks the
       # kind of path this is for a reader and for anything selecting over the schema; neither
-      # generator reads it (ADR 0008 rev 6).
+      # generator reads it (ADR 0008 rev 7).
       tags:
         - module-route
       requestBody:
@@ -419,7 +419,7 @@ components:
             (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating
             state it is handed -->).
     # A $reffed bare-string enum rather than a oneOf: generates a plain string type and constants,
-    # pulling none of the runtime dependency a union would (ADR 0008 rev 6).
+    # pulling none of the runtime dependency a union would (ADR 0008 rev 7).
     ParkWaitTimesState:
       type: string
       enum:
