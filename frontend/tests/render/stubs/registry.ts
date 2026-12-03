@@ -6,6 +6,7 @@ import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
 import LibMarqueeHost from './LibMarqueeHost.svelte';
+import LibProgressBarHost from './LibProgressBarHost.svelte';
 import LitPanel from './LitPanel.svelte';
 import ModernColour from './ModernColour.svelte';
 import Outlined from './Outlined.svelte';
@@ -28,6 +29,7 @@ export const modules: Record<string, ModuleEntry> = {
 
   // Hosts for the shared components' own render specs (`src/lib/*.spec.ts`).
   'lib-marquee': { component: LibMarqueeHost },
+  'lib-progress-bar': { component: LibProgressBarHost },
 
   // Seeds. A fixture placing one of these is asserting that the emission scan reports it.
   'lit-panel': { component: LitPanel },

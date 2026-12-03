@@ -85,8 +85,8 @@ const LEADERBOARD = '[data-pwt-leaderboard]';
 const LEADERBOARD_ROW = '[data-pwt-leaderboard-row]';
 const MORE_WAITS = '[data-pwt-more-waits]';
 const TOUR_ROW = '[data-pwt-tour-row]';
-const FOOTER = '[data-pwt-footer]';
-const FOOTER_SEGMENT = '[data-pwt-footer-segment]';
+const PROGRESS = '[data-progress]';
+const PROGRESS_SEGMENT = '[data-progress-segment]';
 const WAIT = '[data-pwt-wait]';
 /** The scroll container, not `.ride-name-text` inside it. */
 const RIDE_NAME_COLUMN = '[data-pwt-ride-name]';
@@ -306,7 +306,7 @@ test('TST076: the footer marks the tour’s own position, one segment per page',
   }));
   await render(page, placed([EPCOT], { rotationIntervalSeconds: 8 }));
 
-  const segments = page.locator(CARD).locator(FOOTER_SEGMENT);
+  const segments = page.locator(CARD).locator(PROGRESS_SEGMENT);
   await expect(segments).toHaveCount(2);
   await expect(segments.nth(0)).toHaveClass(/filled/);
   await expect(segments.nth(1)).not.toHaveClass(/filled/);
@@ -323,7 +323,7 @@ function rosterOf(park: string, count: number): ParkWaitTimesRide[] {
 
 async function filledSegment(card: ReturnType<import('@playwright/test').Page['locator']>): Promise<number> {
   return card
-    .locator(FOOTER_SEGMENT)
+    .locator(PROGRESS_SEGMENT)
     .evaluateAll((segments) => segments.findIndex((segment) => segment.classList.contains('filled')));
 }
 
@@ -343,8 +343,8 @@ test('advances two cards of different page counts on the same tick — neither m
 
   const shorter = cardNamed(page, EPCOT);
   const longer = cardNamed(page, MAGIC_KINGDOM);
-  await expect(shorter.locator(FOOTER_SEGMENT), 'four remaining rides, two pages').toHaveCount(2);
-  await expect(longer.locator(FOOTER_SEGMENT), 'six remaining rides, three pages').toHaveCount(3);
+  await expect(shorter.locator(PROGRESS_SEGMENT), 'four remaining rides, two pages').toHaveCount(2);
+  await expect(longer.locator(PROGRESS_SEGMENT), 'six remaining rides, three pages').toHaveCount(3);
   expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([0, 0]);
 
   await advanceHostClock(page, ROTATION_S * 1000 - 500);
@@ -750,7 +750,7 @@ test('holds the footer’s own position across the tour’s pages, including a l
   await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
 
   const card = page.locator(CARD);
-  const footerY = async () => (await card.locator(FOOTER_SEGMENT).first().boundingBox())?.y;
+  const footerY = async () => (await card.locator(PROGRESS_SEGMENT).first().boundingBox())?.y;
 
   // Five remaining: three pages (2, 2, 1).
   const footer0 = await footerY();
@@ -775,7 +775,7 @@ test('anchors the footer to the card’s own bottom edge, with nothing beneath i
 
   const card = page.locator(CARD);
   const cardBox = await card.boundingBox();
-  const footerBox = await card.locator(FOOTER).boundingBox();
+  const footerBox = await card.locator(PROGRESS).boundingBox();
   if (!cardBox || !footerBox) {
     throw new Error('the card or its footer did not render a box');
   }
@@ -1319,7 +1319,7 @@ test('restarts every scroll on the rotation tick the cards flip on, rather than 
 
   const column = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`).first();
   await expect(column, 'the scrolling name holds the card’s first row').toHaveText(OVERFLOWING_RIDE_NAME);
-  const segments = page.locator(CARD).locator(FOOTER_SEGMENT);
+  const segments = page.locator(CARD).locator(PROGRESS_SEGMENT);
   await expect(segments).toHaveCount(2);
 
   let drivenMs = 0;
