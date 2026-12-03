@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  /** `skeleton` is drawn hidden, so the closed card keeps the footprint of a filled one. */
+  /**
+   * `skeleton` is drawn hidden, so the closed card keeps the footprint of a filled one. Render this
+   * directly in a `Card`'s body: its spacing inherits the card's gap.
+   */
   const { label, icon, skeleton }: { label: string; icon?: Snippet; skeleton: Snippet } = $props();
 </script>
 
