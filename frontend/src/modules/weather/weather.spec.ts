@@ -11,6 +11,7 @@ import {
   serveLiveness,
   serveModuleData,
   test,
+  tokenPx,
   watchTraffic,
   type Box,
   type Fixture,
@@ -661,4 +662,112 @@ test('says something in the module’s place when the answer carries no reason i
   // from it should reach the screen.
   await expect(box).not.toContainText('gateway exploded');
   await expect(page.locator(TEMP)).toHaveCount(0);
+});
+
+/** Weather's integration with the shared card: its readings sit in it, each kind in its own spacing. */
+
+const STAT_CARD = '[data-weather-detail] > [data-card]';
+const DAY_CARD = '[data-weather-day] > [data-card]';
+
+type Pg = import('@playwright/test').Page;
+
+test('draws its stats and its days as shared cards with no header, and nothing else wears the card frame', async ({
+  page,
+}) => {
+  await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
+  await render(page, placed(HERE));
+
+  await expect(page.locator(STAT_CARD), 'the three stats are cards, directly in the list').toHaveCount(3);
+  await expect(page.locator(DAY_CARD), 'the five days are cards, one in each day cell').toHaveCount(5);
+  await expect(page.locator(`${WEATHER} [data-card-header]`), 'no card carries a header band').toHaveCount(0);
+  expect(
+    await page.locator(WEATHER).evaluate((root) => root.querySelectorAll('.card:not([data-card])').length),
+    'nothing wears the frame class without being a card',
+  ).toBe(0);
+});
+
+/** The spacing a card of this kind was given: padding as laid out, and the gaps between its children
+    as the browser measured them. */
+async function spacingOf(page: Pg, selector: string) {
+  return page.locator(selector).first().evaluate((card) => {
+    const style = getComputedStyle(card);
+    const box = card.getBoundingClientRect();
+    const children = [...card.children].map((child) => child.getBoundingClientRect());
+    const border = parseFloat(style.borderTopWidth);
+    return {
+      top: children[0].top - box.top - border,
+      left: parseFloat(style.paddingLeft),
+      right: parseFloat(style.paddingRight),
+      bottom: box.bottom - border - children[children.length - 1].bottom,
+      gaps: children.slice(1).map((child, index) => child.top - children[index].bottom),
+    };
+  });
+}
+
+test('spaces a stat card at gap xs and padding sm over md, and a day card at gap sm and padding md over sm', async ({
+  page,
+}) => {
+  await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
+  await render(page, placed(HERE));
+  const [xs, sm, md] = await Promise.all([
+    tokenPx(page, '--space-xs'),
+    tokenPx(page, '--space-sm'),
+    tokenPx(page, '--space-md'),
+  ]);
+
+  const stat = await spacingOf(page, STAT_CARD);
+  expect(stat.gaps, 'a stat’s label and value are one xs apart').toEqual([expect.closeTo(xs, 0)]);
+  expect([stat.top, stat.bottom], 'a stat’s padding above and below is sm').toEqual([
+    expect.closeTo(sm, 0),
+    expect.closeTo(sm, 0),
+  ]);
+  expect([stat.left, stat.right], 'a stat’s padding to either side is md').toEqual([
+    expect.closeTo(md, 0),
+    expect.closeTo(md, 0),
+  ]);
+
+  const day = await spacingOf(page, DAY_CARD);
+  expect(day.gaps, 'a day’s four lines are each one sm apart').toEqual(Array(3).fill(expect.closeTo(sm, 0)));
+  expect([day.top, day.bottom], 'a day’s padding above and below is md').toEqual([
+    expect.closeTo(md, 0),
+    expect.closeTo(md, 0),
+  ]);
+  expect([day.left, day.right], 'a day’s padding to either side is sm').toEqual([
+    expect.closeTo(sm, 0),
+    expect.closeTo(sm, 0),
+  ]);
+});
+
+test('centres what each stat card and each day card says on the card’s own middle', async ({ page }) => {
+  await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
+  await render(page, placed(HERE));
+
+  for (const selector of [STAT_CARD, DAY_CARD]) {
+    const offsets = await page.locator(selector).evaluateAll((cards) =>
+      cards.flatMap((card) => {
+        const middle = card.getBoundingClientRect();
+        return [...card.children].map((child) => {
+          const range = document.createRange();
+          range.selectNodeContents(child);
+          const text = range.getBoundingClientRect();
+          return text.left + text.width / 2 - (middle.left + middle.width / 2);
+        });
+      }),
+    );
+    expect(offsets.length, `${selector} has content to measure`).toBeGreaterThan(0);
+    for (const offset of offsets) {
+      expect(Math.abs(offset), `${selector}: each line sits on the card’s middle`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('draws the five day cards at one height', async ({ page }) => {
+  await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
+  await render(page, placed(HERE));
+
+  const heights = await page.locator(DAY_CARD).evaluateAll((cards) =>
+    cards.map((card) => Math.round(card.getBoundingClientRect().height)),
+  );
+  expect(heights).toHaveLength(5);
+  expect(new Set(heights).size, 'the day cards are of equal height').toBe(1);
 });

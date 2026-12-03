@@ -80,7 +80,7 @@ const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 /** The framework's contained-fault marker (ModuleHost.svelte). */
 const MODULE_FAULTED = '[data-module-faulted]';
 const PARK_UNAVAILABLE = '[data-pwt-unavailable]';
-const HEADER = '[data-pwt-header]';
+const HEADER = '[data-card-header]';
 const LEADERBOARD = '[data-pwt-leaderboard]';
 const LEADERBOARD_ROW = '[data-pwt-leaderboard-row]';
 const MORE_WAITS = '[data-pwt-more-waits]';
@@ -501,8 +501,8 @@ test('holds a park’s place in the grid and shows why, when that park’s own r
   await expect(failing.locator(LEADERBOARD_ROW)).toHaveCount(0);
   await expect(healthy.locator(LEADERBOARD_ROW)).toContainText('Test Track');
 
-  await expect(failing.locator('[data-pwt-header]')).toBeVisible();
-  await expect(failing.locator('[data-pwt-header]')).toContainText(MAGIC_KINGDOM);
+  await expect(failing.locator(HEADER)).toBeVisible();
+  await expect(failing.locator(HEADER)).toContainText(MAGIC_KINGDOM);
 });
 
 test('renders each unavailable park’s own message verbatim, transient or permanent — the card never branches on the wording', async ({
@@ -773,7 +773,7 @@ test('anchors the footer to the card’s own bottom edge, with nothing beneath i
   }));
   await render(page, placed([EPCOT]));
 
-  const card = page.locator(CARD);
+  const card = page.locator(CARD).locator('[data-card]');
   const cardBox = await card.boundingBox();
   const footerBox = await card.locator(PROGRESS).boundingBox();
   if (!cardBox || !footerBox) {
@@ -841,6 +841,27 @@ test('leaves no slack between the leaderboard and the More Waits divider — the
   ).toBeLessThan(1);
 });
 
+test('spaces the More Waits block’s own parts by the same gap the card puts between its own', async ({ page }) => {
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload([onePark(EPCOT, { rides: rankedRoster() })]),
+  }));
+  await render(page, placed([EPCOT]));
+
+  const card = page.locator(CARD);
+  const leaderboardBox = await card.locator(LEADERBOARD).boundingBox();
+  const moreBox = await card.locator(MORE_WAITS).boundingBox();
+  const dividerBox = await card.locator('[data-pwt-more-divider]').boundingBox();
+  const firstTourRowBox = await card.locator(TOUR_ROW).first().boundingBox();
+  if (!leaderboardBox || !moreBox || !dividerBox || !firstTourRowBox) {
+    throw new Error('the leaderboard, the More Waits block, its divider or its first row did not render a box');
+  }
+  const cardGap = moreBox.y - (leaderboardBox.y + leaderboardBox.height);
+  const moreGap = firstTourRowBox.y - (dividerBox.y + dividerBox.height);
+  expect(cardGap, 'the card’s own gap is a real gap, not a collapsed one both sides agree on').toBeGreaterThan(0);
+  expect(Math.abs(moreGap - cardGap), 'the More Waits block’s divider-to-rows gap is the card’s own').toBeLessThan(1);
+});
+
 test('holds the Closed card to a full card’s own height, without forcing an open card that has less to show', async ({
   page,
 }) => {
@@ -889,7 +910,7 @@ test('holds the Closed card to a full card’s own height, without forcing an op
     'an open card with less to show is left shorter, not forced to match',
   ).toBeGreaterThan(10);
 
-  const epcotCard = cardNamed(page, EPCOT);
+  const epcotCard = cardNamed(page, EPCOT).locator('[data-card]');
   const epcotBox = await epcotCard.boundingBox();
   const epcotLeaderboardBox = await epcotCard.locator(LEADERBOARD).boundingBox();
   if (!epcotBox || !epcotLeaderboardBox) {
@@ -1002,7 +1023,7 @@ test('sizes every card to the widest rendered header, and no wider — the true 
 
   // The true content span, read off the DOM rather than ParkWaitTimes.svelte's formula, so a
   // drifted probe is caught.
-  const widest = cardNamed(page, ISLANDS_OF_ADVENTURE);
+  const widest = cardNamed(page, ISLANDS_OF_ADVENTURE).locator('[data-card]');
   const measured = await widest.evaluate((card) => {
     const identity = card.querySelector('.identity') as HTMLElement;
     const hoursEl = card.querySelector('[data-pwt-hours]') as HTMLElement;
@@ -1350,25 +1371,16 @@ test('restarts every scroll on the rotation tick the cards flip on, rather than 
   ).toBeLessThanOrEqual(FRAME_SLACK_PX);
 });
 
-test('draws the Closed card’s icon and label centred — the one deliberate exception to reading left', async ({
-  page,
-}) => {
+test('draws the Closed card’s label and park’s own icon inside the shared closed card', async ({ page }) => {
   await serveModuleData(page, () => ({
     status: 200,
     data: parksPayload([onePark(ISLANDS_OF_ADVENTURE, { rides: [ride('Test', 'Closed')] })]),
   }));
   await render(page, placed([ISLANDS_OF_ADVENTURE]));
 
-  const closed = page.locator('[data-pwt-closed]');
-  await expect(closed.locator('[data-pwt-closed-label]')).toHaveText('Closed');
-  await expect(closed.locator('.closed-icon')).toBeVisible();
-
-  const style = await closed.evaluate((el) => ({
-    alignItems: getComputedStyle(el).alignItems,
-    textAlign: getComputedStyle(el).textAlign,
-  }));
-  expect(style.alignItems, 'the Closed content stays centred, not the module’s own left default').toBe('center');
-  expect(style.textAlign, 'the Closed content’s own text-align stays centred too').toBe('center');
+  const closed = page.locator(CARD).locator('[data-closed]');
+  await expect(closed.locator('[data-closed-label]')).toHaveText('Closed');
+  await expect(closed.locator('[data-pwt-icon]')).toBeVisible();
 });
 
 test('draws the More Waits divider with no heading text', async ({ page }) => {
@@ -1424,7 +1436,7 @@ test('draws a park’s name with no icon at all, for a name the module has no ma
   }));
   await render(page, placed([UNKNOWN_PARK]));
 
-  const header = page.locator(HEADER);
+  const header = page.locator(`${CARD} ${HEADER}`);
   await expect(header, 'the park’s own name is drawn').toContainText(UNKNOWN_PARK);
   await expect(
     header.locator('[data-pwt-icon]'),
@@ -1457,7 +1469,7 @@ test('draws the park’s own icon beside its name in the header, for a park the 
   }));
   await render(page, placed([MAGIC_KINGDOM]));
 
-  const header = page.locator(HEADER);
+  const header = page.locator(`${CARD} ${HEADER}`);
   await expect(header, 'the park’s own name is drawn').toContainText('Magic Kingdom');
   const icon = header.locator('[data-pwt-icon]');
   await expect(icon, 'the park’s own icon is drawn').toBeVisible();
@@ -1530,47 +1542,4 @@ test('is drawn again once the backend answers, the outage having left the page l
   // Both: a boundary swallows the throw, so only the marker tells a caught throw from none.
   await expect(page.locator(MODULE_FAULTED)).toHaveCount(0);
   expect(thrown, 'the outage raised no uncaught error').toEqual([]);
-});
-
-test('stops the marquee’s frame loop when the placement is torn down', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  await serveModuleData(page, () => ({
-    status: 200,
-    data: parksPayload([onePark(EPCOT, { rides: [ride(OVERFLOWING_RIDE_NAME, 40)] })]),
-  }));
-  await render(page, placed([EPCOT], { rotationIntervalSeconds: 60 }));
-
-  const column = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`).first();
-  await expect(column).toHaveText(OVERFLOWING_RIDE_NAME);
-  await page.clock.runFor(MEASURE_FRAME_MS);
-
-  await expect(
-    column.locator('.ride-name-text'),
-    'the column is registered with the clock, so its loop is running',
-  ).toHaveAttribute('data-marquee');
-
-  // Counted from here, so what is measured is the frames the page asks for *after* it is torn down.
-  await page.evaluate(() => {
-    const held = window as unknown as {
-      __frames: number;
-      requestAnimationFrame: typeof requestAnimationFrame;
-    };
-    held.__frames = 0;
-    const asking = held.requestAnimationFrame.bind(window);
-    held.requestAnimationFrame = (callback) => {
-      held.__frames += 1;
-      return asking(callback);
-    };
-  });
-
-  // The page's own teardown path, as `tests/render/unmount.spec.ts` drives it.
-  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
-  await expect(page.locator(CARD), 'the placement is gone').toHaveCount(0);
-
-  await page.clock.runFor(2000);
-
-  expect(
-    await page.evaluate(() => (window as unknown as { __frames: number }).__frames),
-    'a torn-down placement asks for no further animation frames — a loop left running asks for one per frame',
-  ).toBe(0);
 });

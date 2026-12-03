@@ -416,3 +416,19 @@ export function overlaps(a: Box, b: Box, tolerance = 0.5): boolean {
     b.top < a.bottom - tolerance
   );
 }
+
+/**
+ * What a design token resolves to on the page, in pixels. A token is a viewport-relative length, so
+ * the figure is whatever this viewport makes of it; a probe is laid out with the token as its width
+ * and read back, which is the one route that resolves `var()` and the unit alike.
+ */
+export async function tokenPx(page: Page, token: `--${string}`): Promise<number> {
+  return page.evaluate((name) => {
+    const probe = document.createElement('div');
+    probe.style.cssText = `position:absolute;visibility:hidden;width:var(${name});height:0`;
+    document.body.appendChild(probe);
+    const resolved = probe.getBoundingClientRect().width;
+    probe.remove();
+    return resolved;
+  }, token);
+}
