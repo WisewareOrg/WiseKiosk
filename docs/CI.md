@@ -615,10 +615,7 @@ release whose signature or attestation failed to verify.
   fails rather than reading as a signal in neither direction, and a vector docker could not execute
   at all (125, 126 or 127) is reported as having judged nothing rather than as a correctly reported
   unhealthy state. The serving direction runs that vector against a live container, so a probe path
-  that disagrees with the served one answers 404 and fails the check. A third direction runs it
-  against a listener that accepts and never answers, and requires a non-zero exit within a bounded
-  window (`scripts/image/health_signal.py` holds it): slower means the declaration carries no bound,
-  faster means the probe was refused or never ran. Recorded in
+  that disagrees with the served one answers 404 and fails the check. Recorded in
   [`../scripts/cases/check-image.md`](../scripts/cases/check-image.md).
 - **The example configuration is one the page accepts.** It is loaded in the page and asserted to
   render the configured display with no validation report. Asserting that the tag carries the file
