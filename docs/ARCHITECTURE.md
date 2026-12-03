@@ -276,9 +276,9 @@ request names`" .-> ThemeParksWiki
 
 <!-- arch-export:end generated/backendComponents.mmd -->
 
-**Cache and rate-limit defaults.** Three of the policies named above start from a default, and the
-defaults are the `upstream` package's exported constants — `DefaultSuccessTTL`, `DefaultNegativeTTL`
-and `DefaultRequestsPerMinute`. **The value lives there and only there;** what is here is what each
+**Cache, rate-limit and timeout defaults.** Four of the policies named above start from a default, and the
+defaults are the `upstream` package's exported constants — `DefaultSuccessTTL`, `DefaultNegativeTTL`,
+`DefaultRequestsPerMinute` and `DefaultTimeout`. **The value lives there and only there;** what is here is what each
 one is for, so a figure and its reasoning are one thing described twice rather than two figures that
 agree today. A route refines them against its source — the success-response TTL paired with that
 module's poll cadence ([the module contract](contracts/module-contract.md)) — but they are code
@@ -296,12 +296,16 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   TTL, so the ceiling sits well above legitimate traffic — headroom for several clients missing cache
   together at start-up — while still rejecting a client stuck in a fast retry loop. It reinforces the
   TTL bound rather than replacing it.
+- **`DefaultTimeout` — the longest one outbound call is given, set for the host rather than for a
+  source.** The display's single-core host, under the load of its browser starting, takes several
+  seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
+  calls the host is merely slow to complete (#402). Both routes use it, so the figure is held once.
 
-**The outbound timeout, the response size ceiling and the bucket's burst have no framework default.**
+**The response size ceiling and the bucket's burst have no framework default.**
 Each registration entry states its own, and nothing in the framework supplies one or checks that an
-entry did — the deadline and the ceiling
-SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the entry
-declaring them. The weather route declares all three, in the module's own package.
+entry did — the ceiling
+SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rests on the entry
+declaring it. The weather route declares both, in the module's own package.
 
 **Three of those figures multiply, which is the arithmetic a module author is choosing against.** The
 cache sweeps expired entries on every write, so what a route can hold is what it can write inside one
@@ -312,7 +316,7 @@ SRS022<!-- A bounded running footprint --> is met by the sweep whatever the valu
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
 
-None of the three defaults can be proven against a source until one exists; each is a starting point a
+None of the four defaults can be proven against a source until one exists; each is a starting point a
 module revisits when its upstream lands.
 
 ## Frontend

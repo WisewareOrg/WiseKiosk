@@ -93,12 +93,14 @@ const (
 	DefaultNegativeTTL = 60 * time.Second
 	// DefaultRequestsPerMinute is the default RequestsPerMinute.
 	DefaultRequestsPerMinute = 10
+	// DefaultTimeout is the default Timeout.
+	DefaultTimeout = 15 * time.Second
 )
 
-// Config is the policy one Proxy runs, and every value is required. The three
+// Config is the policy one Proxy runs, and every value is required. The four
 // with a default above are still stated per entry, because a route refines them
-// against its source. Burst, Timeout and MaxBytes have no default here or in
-// the tree: no document names a value for them, so each entry decides its own.
+// against its source. Burst and MaxBytes have no default here or in the tree:
+// no document names a value for them, so each entry decides its own.
 type Config struct {
 	// SuccessTTL is how long a Success is served from cache.
 	SuccessTTL time.Duration
