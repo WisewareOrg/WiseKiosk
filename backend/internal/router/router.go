@@ -108,9 +108,16 @@ const MalformedMessage = "the source's response could not be read as this module
 // Its Transport is nil, so each call resolves http.DefaultTransport as it is
 // made. A module suite stages its source by swapping that global, so naming a
 // Transport here would leave those suites counting calls that no longer reach
-// them, with nothing failing to say so.
+// them, with nothing failing to say so. The per-host connection limit lives on
+// the default transport for the same reason (init below).
 var outbound = &http.Client{
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+}
+
+// init limits the default transport to one connection per upstream host, the
+// figure and reasoning docs/ARCHITECTURE.md § Backend records.
+func init() {
+	http.DefaultTransport.(*http.Transport).MaxConnsPerHost = 1
 }
 
 // NewRoute returns the route serving entry, against the wall clock. An entry
