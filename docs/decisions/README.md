@@ -37,13 +37,6 @@ not restated here — **and reusable.** Where documents merge, the freed numbers
 A number identifies a document rather than a moment: a squash commit on `main` naming one cannot be
 amended, so a number in git history need not mean what it means here.
 
-**An owner ruling carries its attribution.** Where this document, or a requirement's `rationale`,
-records a decision as settled — the choice itself, or the disposition of a rejected alternative — an
-owner's ruling is marked `(owner, YYYY-MM-DD)`, or by a direct quote, at the point it was ruled. An
-unattributed decision is the recording author's reasoning, not an owner ruling; nothing else
-distinguishes a settled ruling from a session's proposal, so the marker is what a later reader relies
-on.
-
 | # | Rev | Decided | Decision |
 |---|---|---|---|
 | [0001](0001-backend-language-go.md) | 1 | 2026-07-21 | Backend in Go; the frontend/backend boundary contract is generated from one schema |
