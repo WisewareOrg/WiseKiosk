@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import type { WeatherPayload, WeatherRequest } from '../../lib/boundary/client';
 import { LIVENESS_INTERVAL_MS } from '../../lib/liveness';
 import {
@@ -140,7 +142,7 @@ const GLYPHS = {
 };
 
 /** The box the browser gave one element, which every case below asserts is there before reading it. */
-async function boxOf(page: import('@playwright/test').Page, selector: string): Promise<Box> {
+async function boxOf(page: Page, selector: string): Promise<Box> {
   const measured = await page.locator(selector).boundingBox();
   expect(measured, `${selector} is laid out`).not.toBeNull();
   const { x, y, width, height } = measured!;
@@ -669,8 +671,6 @@ test('says something in the module’s place when the answer carries no reason i
 const STAT_CARD = '[data-weather-detail] > [data-card]';
 const DAY_CARD = '[data-weather-day] > [data-card]';
 
-type Pg = import('@playwright/test').Page;
-
 test('draws its stats and its days as shared cards with no header, and nothing else wears the card frame', async ({
   page,
 }) => {
@@ -688,7 +688,7 @@ test('draws its stats and its days as shared cards with no header, and nothing e
 
 /** The spacing a card of this kind was given: padding as laid out, and the gaps between its children
     as the browser measured them. */
-async function spacingOf(page: Pg, selector: string) {
+async function spacingOf(page: Page, selector: string) {
   return page.locator(selector).first().evaluate((card) => {
     const style = getComputedStyle(card);
     const box = card.getBoundingClientRect();
@@ -765,9 +765,20 @@ test('draws the five day cards at one height', async ({ page }) => {
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
 
-  const heights = await page.locator(DAY_CARD).evaluateAll((cards) =>
-    cards.map((card) => Math.round(card.getBoundingClientRect().height)),
-  );
-  expect(heights).toHaveLength(5);
-  expect(new Set(heights).size, 'the day cards are of equal height').toBe(1);
+  // One day is made taller than the rest, so equal heights come from the strip stretching the
+  // cards and not from five cards that happen to hold the same content.
+  await page.locator(DAY_CARD).first().evaluate((card) => {
+    const extra = document.createElement('span');
+    extra.style.display = 'block';
+    extra.style.height = '60px';
+    card.append(extra);
+  });
+
+  const heights = await page
+    .locator(DAY_CARD)
+    .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().height));
+  expect(heights, 'five day cards are measured').toHaveLength(5);
+  for (const height of heights) {
+    expect(height, 'each day card is the height of the tallest').toBeCloseTo(heights[0], 0);
+  }
 });

@@ -41,6 +41,23 @@ test('draws the frame and the header band at the values the shared card is ruled
       ].map(parseFloat),
     };
   });
+
+  const band = await page.locator(HEADER).evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      columnGap: parseFloat(style.columnGap),
+      paddingBottom: parseFloat(style.paddingBottom),
+      dividerWidth: parseFloat(style.borderBottomWidth),
+      dividerStyle: style.borderBottomStyle,
+      margins: [style.marginTop, style.marginRight, style.marginBottom, style.marginLeft].map(parseFloat),
+    };
+  });
+
+  const gaps = await card.evaluate((el) => {
+    const boxes = [...el.children].map((child) => child.getBoundingClientRect());
+    return boxes.slice(1).map((box, index) => box.top - boxes[index].bottom);
+  });
+
   expect(frame.boxSizing, 'content-box, the ruled value').toBe('content-box');
   expect([frame.paddingTop, frame.paddingBottom], 'padding above and below is sm').toEqual([
     expect.closeTo(sm, 0),
@@ -55,26 +72,12 @@ test('draws the frame and the header band at the values the shared card is ruled
   );
   expect(frame.radii, 'the corners are radius sm').toEqual(Array(4).fill(expect.closeTo(sm, 0)));
 
-  const band = await page.locator(HEADER).evaluate((el) => {
-    const style = getComputedStyle(el);
-    return {
-      columnGap: parseFloat(style.columnGap),
-      paddingBottom: parseFloat(style.paddingBottom),
-      dividerWidth: parseFloat(style.borderBottomWidth),
-      dividerStyle: style.borderBottomStyle,
-      margins: [style.marginTop, style.marginRight, style.marginBottom, style.marginLeft].map(parseFloat),
-    };
-  });
   expect(band.columnGap, 'the band’s items are one sm apart').toBeCloseTo(sm, 0);
   expect(band.paddingBottom, 'the band’s padding below is xs').toBeCloseTo(xs, 0);
   expect(band.dividerWidth, 'the band’s divider is one divider stroke').toBeCloseTo(stroke, 0);
   expect(band.dividerStyle, 'and it is drawn').not.toBe('none');
   expect(band.margins, 'the band has no margin').toEqual([0, 0, 0, 0]);
 
-  const gaps = await card.evaluate((el) => {
-    const boxes = [...el.children].map((child) => child.getBoundingClientRect());
-    return boxes.slice(1).map((box, index) => box.top - boxes[index].bottom);
-  });
   expect(gaps, 'the band and the three lines are stacked, each one sm from the last').toEqual(
     Array(3).fill(expect.closeTo(sm, 0)),
   );

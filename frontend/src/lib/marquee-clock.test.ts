@@ -72,6 +72,21 @@ describe('register', () => {
     register(aColumn(), 100);
     expect(frames.queued.size, 'the second joins the loop already running rather than starting its own').toBe(1);
   });
+
+  it('takes a new distance for a column already held, so a re-measured column travels to its new end', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(10_000);
+    const { register } = createMarqueeClock();
+    const column = aColumn();
+    register(column, 100);
+    frames.runOneFrame(10_000 + (HOLD_HOME_S + 100 / MARQUEE_PX_PER_S) * 1000);
+    expect(column.scrollLeft, 'held at its first end').toBe(100);
+
+    register(column, 200);
+    frames.runOneFrame(10_000 + (HOLD_HOME_S + 200 / MARQUEE_PX_PER_S) * 1000);
+
+    expect(column.scrollLeft, 'the travel now ends at the new distance, not the stale one').toBe(200);
+    expect(frames.queued.size, 're-registering starts no second loop').toBe(1);
+  });
 });
 
 describe('unregister', () => {

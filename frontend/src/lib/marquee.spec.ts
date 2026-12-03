@@ -68,3 +68,24 @@ test('unregisters its column on destroy, leaving no animation frame running', as
     'a destroyed column asks for no further animation frames — a loop left running asks for one per frame',
   ).toBe(0);
 });
+
+test('re-measures a column when its text changes, marking it once it overflows and unmarking it once it fits', async ({
+  page,
+}) => {
+  await holdHostClock(page, HOST_TIME);
+  await render(page, hosting([FITTING_NAME, OVERFLOWING_NAME]));
+  await page.clock.runFor(MEASURE_FRAME_MS);
+  const first = page.locator(COLUMN).nth(0);
+  await expect(first.locator('.text'), 'the first column starts out fitting').not.toHaveAttribute('data-marquee');
+
+  await page.locator('[data-swap]').click();
+  await page.clock.runFor(MEASURE_FRAME_MS);
+  await expect(first.locator('.text'), 'its new text overflows, so it is marked').toHaveAttribute('data-marquee');
+  await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
+  expect(await first.evaluate((el) => el.scrollLeft), 'and it scrolls').toBeGreaterThan(0);
+
+  await page.locator('[data-swap]').click();
+  await page.clock.runFor(MEASURE_FRAME_MS);
+  await expect(first.locator('.text'), 'its text fits again, so it is unmarked').not.toHaveAttribute('data-marquee');
+  expect(await first.evaluate((el) => el.scrollLeft), 'and it is back home').toBe(0);
+});
