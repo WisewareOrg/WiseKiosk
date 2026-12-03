@@ -313,11 +313,12 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   source.** The display's single-core host, under the load of its browser starting, takes several
   seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
   calls the host is merely slow to complete (#402 park wait-time timeouts). Both routes use it, so the
-  figure is held once.
+  figure is held once, and a route may refine it against its source provided its worst case, its
+  sequential calls at that timeout, stays below the page's read deadline.
 
 **The response size ceiling and the bucket's burst have no framework default.**
 Each registration entry states its own, and nothing in the framework supplies one or checks that an
-entry did — the ceiling
+entry did — the ceiling, like the timeout the entry names,
 SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rests on the entry
 declaring it. The weather route declares both, in the module's own package.
 
@@ -330,8 +331,8 @@ SRS022<!-- A bounded running footprint --> is met by the sweep whatever the valu
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
 
-None of the four defaults can be proven against a source until one exists; each is a starting point a
-module revisits when its upstream lands.
+None of the three cache and rate defaults can be proven against a source until one exists; each is a
+starting point a module revisits when its upstream lands.
 
 ## Frontend
 

@@ -113,8 +113,8 @@ themeparks.wiki — and a new module joins it the same way.
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: both routes arrived at the same
-   figure for the same reason, so it is the framework's `upstream.DefaultTimeout`, which the entry
-   names.
+   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The entry
+   still names its timeout, normally that default, and a module may refine it against its source.
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose body reads the request and hands it to
@@ -327,19 +327,18 @@ route is an invented figure**, and it is invented whether or not it is a good nu
 invention is that nothing in the specification could have been read differently to produce a
 different one, so nothing can ever find it wrong.
 
-**Three figures on that list are the framework's rather than any module's**, and an author confirms the
-module fits inside them rather than arguing them: how long it waits for its source to answer before
-abandoning the ask, how long the page gives one read before abandoning it, and how much of a request
-body a module data route reads before refusing the rest. All three are free choices with a record
-rather than requirements — nothing in the specification settles any of them — and each is chosen once
-for every module rather than once per module, so a module that restated one would be arguing a figure
-it does not set. The outbound timeout is the `upstream` package's default, and a route's worst case,
-its sequential outbound calls at that timeout, sits below the deadline the page holds one read to, so
-a source that has gone quiet is abandoned and reported rather than waited on past the point the
-display has stopped listening ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
+**Two figures on that list are the framework's rather than any module's**, and an author confirms the
+module fits inside them rather than arguing them: how long the page gives one read before abandoning
+it, and how much of a request body a module data route reads before refusing the rest. Both are free
+choices with a record rather than requirements — nothing in the specification settles either — and
+both are chosen once for every module rather than once per module, so a module that restated either
+would be arguing a figure it does not set.
 
-**Three figures on that list are the module's own and still leave it by the free-choice route**, and
-this section is their record. A comment at the constant says what the constant does and cites this
+**Four figures on that list are the module's own and still leave it by the free-choice route**, and
+this section is their record. One of them, how long it waits for its source to answer, starts from
+the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps its
+route's worst case, its sequential outbound calls at that timeout, below the deadline the page holds
+one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A comment at the constant says what the constant does and cites this
 section; it is never itself the record, because a reason living only beside the code is unfindable by
 anyone reading the specification, which is where the next author looks to see whether a figure was a
 decision or an accident.
@@ -354,9 +353,13 @@ either. The enumeration's upstream rate bound is met by the success cache holdin
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived.
 
-**The ceiling on an upstream answer** is obliged to exist and not to be anything in particular
-(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite figure
-discharges that item, so the figure itself is chosen rather than read out of it. The ceiling is set
+**The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
+anything in particular
+(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite pair of
+figures discharges that item, so the figures themselves are chosen rather than read out of it. The
+timeout is set so a source that has gone quiet is abandoned and reported rather than waited on past
+the point the display has stopped listening, and the framework's default is the figure a module
+takes unless its source gives it reason to refine it. The ceiling is set
 several times the captured response the shaping is exercised against, so an
 answer that runs away is refused rather than read, and no larger than that because it is a
 multiplicand in what the route can come to hold
@@ -474,7 +477,7 @@ UI design spec above.
 3. *(upstream-backed only)* Write the registration entry in the module's own package, carrying all
    five of that route's policies — success TTL, negative TTL, rate limit, outbound timeout, maximum
    response size. The two cache TTLs carry the values the module's requirements settled; the outbound
-   timeout is the framework default; the rate limit and the response size are free choices, and this
+   timeout starts from the framework default and may be refined; the rate limit and the response size are free choices, and this
    step is where each one's record is owed
    ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the route's
    schema handler beside it, reading the request through the generated request type and handing it to
