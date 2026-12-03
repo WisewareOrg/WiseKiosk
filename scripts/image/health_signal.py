@@ -11,15 +11,14 @@ signal a container runtime reports on.
 - **Not serving.** The same vector, run in a container of its own where nothing is listening, exits
   non-zero. A container's health is judged from inside its own network namespace, which is what
   makes the second direction a container rather than a stopped server.
-
 - **Wedged.** The same vector, run in a container where a listener accepts on the service port and
   never answers, exits non-zero within a window. The window is what asserts the declaration bounds
   a process alive but wedged (ADR 0020 rev 6): an exit slower than the upper bound means no bound
   is declared, and one faster than the lower bound means the probe was refused or never ran, which
   judges nothing about this direction. Only the exec is timed, not the container's start.
 
-Docker reserves 125, 126 and 127 for a container that never ran the command; the second direction
-treats those as having judged nothing, so a vector that cannot be executed does not read as a
+Docker reserves 125, 126 and 127 for a container that never ran the command; the second and third
+directions treat those as having judged nothing, so a vector that cannot be executed does not read as a
 correctly reported failure.
 
 Usage: health_signal.py [image-ref]

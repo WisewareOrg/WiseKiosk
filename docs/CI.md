@@ -306,8 +306,9 @@ why it is not a `just verify` dependency either (§ *Gate wiring*).
 ## Generated boundary contract
 
 The one OpenAPI schema is hand-authored and both sides' wire contract — Go's **routes, server and
-types**, TypeScript's **client and types** — is generated from it ([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) — at build,
-when the generated file is absent, and never committed. A fresh checkout never carries either
+types**, TypeScript's **client and types** — is generated from it
+([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
+generated file is absent, and never committed. A fresh checkout never carries either
 generated file, so every build regenerates both before anything downstream reads them: there is no
 committed copy for a schema edit, a hand-edit, or a generator version bump to drift from.
 
@@ -617,7 +618,8 @@ release whose signature or attestation failed to verify.
   that disagrees with the served one answers 404 and fails the check. A third direction runs it
   against a listener that accepts and never answers, and requires a non-zero exit within a bounded
   window (`scripts/image/health_signal.py` holds it): slower means the declaration carries no bound,
-  faster means the probe never ran. Recorded in [`../scripts/cases/check-image.md`](../scripts/cases/check-image.md).
+  faster means the probe was refused or never ran. Recorded in
+  [`../scripts/cases/check-image.md`](../scripts/cases/check-image.md).
 - **The example configuration is one the page accepts.** It is loaded in the page and asserted to
   render the configured display with no validation report. Asserting that the tag carries the file
   decides its presence and nothing about its content, and the bring-up check above passes over a bad
