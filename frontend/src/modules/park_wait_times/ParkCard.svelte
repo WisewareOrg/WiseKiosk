@@ -9,6 +9,8 @@
     remainingRides,
     tourPadding as tourPaddingOf,
   } from './park_wait_times';
+  import Card from '../../lib/Card.svelte';
+  import CardClosed from '../../lib/CardClosed.svelte';
   import ProgressBar from '../../lib/ProgressBar.svelte';
   import type { MarqueeClock } from '../../lib/marquee-clock';
 
@@ -49,20 +51,21 @@
   const marquee = clock.marquee;
 </script>
 
-<li class="card" data-pwt-card data-pwt-park={park.name}>
-  <div class="header" data-pwt-header>
-    <div class="identity">
-      {#if icon}
-        <!-- A bundled .svg inlined via Vite's `?raw`, never network or configuration input. -->
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        <span class="icon" data-pwt-icon aria-hidden="true">{@html icon}</span>
+<li data-pwt-card data-pwt-park={park.name}>
+  <Card>
+    {#snippet header()}
+      <div class="identity">
+        {#if icon}
+          <!-- A bundled .svg inlined via Vite's `?raw`, never network or configuration input. -->
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+          <span class="icon" data-pwt-icon aria-hidden="true">{@html icon}</span>
+        {/if}
+        <span class="name section-label">{park.name}</span>
+      </div>
+      {#if park.hours}
+        <span class="hours" data-pwt-hours>{hoursText(park.hours)}</span>
       {/if}
-      <span class="name section-label">{park.name}</span>
-    </div>
-    {#if park.hours}
-      <span class="hours" data-pwt-hours>{hoursText(park.hours)}</span>
-    {/if}
-  </div>
+    {/snippet}
 
   {#snippet rideRow(ride: ParkWaitTimesRide)}
     <span class="ride-name" data-pwt-ride-name>
@@ -98,16 +101,11 @@
       <p class="unavailable" data-pwt-unavailable>{park.message}</p>
     </div>
   {:else if noOpenRides}
-    <div class="full-frame">
-      {@render fullCardSkeleton()}
-      <div class="closed" data-pwt-closed>
-        {#if icon}
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-          <span class="closed-icon" aria-hidden="true">{@html icon}</span>
-        {/if}
-        <span class="closed-label section-label" data-pwt-closed-label>Closed</span>
-      </div>
-    </div>
+    {#snippet closedIcon()}
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+      <span data-pwt-icon>{@html icon}</span>
+    {/snippet}
+    <CardClosed label="Closed" icon={icon ? closedIcon : undefined} skeleton={fullCardSkeleton} />
   {:else}
     <ol class="leaderboard" data-pwt-leaderboard>
       {#each held as ride, index (index)}
@@ -136,20 +134,10 @@
       </div>
     {/if}
   {/if}
+  </Card>
 </li>
 
 <style>
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    padding: var(--space-md);
-    border: calc(var(--divider-stroke-width) * 2) solid var(--emission-stroke);
-    border-radius: var(--space-sm);
-    /* `--pwt-card-width` is a border-box measure. */
-    box-sizing: border-box;
-  }
-
   .unavailable {
     position: absolute;
     inset: 0;
@@ -164,47 +152,11 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: inherit;
   }
 
   .skeleton {
     visibility: hidden;
-  }
-
-  .closed {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    text-align: center;
-  }
-
-  .closed-icon {
-    width: var(--type-annotation);
-    height: var(--type-annotation);
-    color: var(--emission-content);
-  }
-
-  .closed-icon :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-
-  .closed-label {
-    font-size: var(--type-body);
-    font-weight: var(--type-section-header-weight);
-  }
-
-  .header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    padding-bottom: var(--space-sm);
-    border-bottom: var(--divider-stroke-width) solid var(--emission-stroke);
   }
 
   .identity {
@@ -300,7 +252,7 @@
     display: flex;
     flex-direction: column;
     /* ./README.md § Type and spacing */
-    gap: var(--space-md);
+    gap: var(--space-sm);
   }
 
   .more-divider {

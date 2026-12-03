@@ -58,9 +58,10 @@
     // `.hours` is drawn only where the park has hours.
     const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((card) => {
       const identity = card.querySelector('.identity') as HTMLElement;
-      const header = card.querySelector('[data-pwt-header]') as HTMLElement;
+      const frame = card.querySelector('[data-card]') as HTMLElement;
+      const header = card.querySelector('[data-card-header]') as HTMLElement;
       const hours = card.querySelector('[data-pwt-hours]');
-      const cardStyle = getComputedStyle(card);
+      const cardStyle = getComputedStyle(frame);
       return {
         identityWidth: identity.getBoundingClientRect().width,
         hoursWidth: hours === null ? null : hours.getBoundingClientRect().width,
