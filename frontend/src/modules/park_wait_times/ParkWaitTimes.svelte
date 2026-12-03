@@ -56,12 +56,12 @@
     const grid = gridEl;
     if (grid === undefined || grid === null) return;
     // `.hours` is drawn only where the park has hours.
-    const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((card) => {
-      const identity = card.querySelector('.identity') as HTMLElement;
-      const frame = card.querySelector('[data-card]') as HTMLElement;
-      const header = card.querySelector('[data-card-header]') as HTMLElement;
-      const hours = card.querySelector('[data-pwt-hours]');
-      const cardStyle = getComputedStyle(frame);
+    const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
+      const identity = cell.querySelector('.identity') as HTMLElement;
+      const card = cell.querySelector('[data-card]') as HTMLElement;
+      const header = cell.querySelector('[data-card-header]') as HTMLElement;
+      const hours = cell.querySelector('[data-pwt-hours]');
+      const cardStyle = getComputedStyle(card);
       return {
         identityWidth: identity.getBoundingClientRect().width,
         hoursWidth: hours === null ? null : hours.getBoundingClientRect().width,

@@ -280,6 +280,8 @@
       <p class="waiting" data-module-unavailable>{weatherPayload.failure.message}</p>
     {:else}
       {@const reading = weatherPayload.data}
+      <!-- Built here rather than inline in the Card children, where each expression compiles to an
+           untestable `?? ''` branch that fails the coverage bar. -->
       {@const feelsLike = `${round(reading.current.apparentTemp)}°`}
       {@const humidity = `${round(reading.current.humidity)}%`}
       {@const wind = `${round(reading.current.windSpeed)} mph`}
@@ -688,6 +690,7 @@
     list-style: none;
   }
 
+  /* Stretches the card to the row's height, so the day cards are equal. */
   .cell {
     display: flex;
     text-align: center;
