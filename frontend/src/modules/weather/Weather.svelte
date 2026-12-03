@@ -280,8 +280,7 @@
       <p class="waiting" data-module-unavailable>{weatherPayload.failure.message}</p>
     {:else}
       {@const reading = weatherPayload.data}
-      <!-- Built here rather than inline in the Card children, where each expression compiles to an
-           untestable `?? ''` branch that fails the coverage bar. -->
+      <!-- Not inline: an expression in Card's children compiles to an untestable `?? ''` branch. -->
       {@const feelsLike = `${round(reading.current.apparentTemp)}°`}
       {@const humidity = `${round(reading.current.humidity)}%`}
       {@const wind = `${round(reading.current.windSpeed)} mph`}
