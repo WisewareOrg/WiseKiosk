@@ -1,3 +1,5 @@
+import type { Action } from 'svelte/action';
+
 /**
  * The placement's one marquee loop and cycle clock (./README.md § The grid — constant card,
  * configured shape). A frame writes `scrollLeft` and reads no geometry; each column's distance is
@@ -60,4 +62,20 @@ export function unregisterMarquee(column: HTMLElement): void {
     cancelAnimationFrame(frame);
     frame = null;
   }
+}
+
+export interface MarqueeClock {
+  start: () => void;
+  register: (column: HTMLElement, distance: number) => void;
+  unregister: (column: HTMLElement) => void;
+  marquee: Action<HTMLElement, string>;
+}
+
+export function createMarqueeClock(): MarqueeClock {
+  return {
+    start: () => {},
+    register: () => {},
+    unregister: () => {},
+    marquee: () => {},
+  };
 }
