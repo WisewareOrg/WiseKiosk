@@ -70,8 +70,12 @@ Which runner executes each tier is
   population is that glob, so a file matching it is reached and a file outside it is not.
 - **Render** — the framework's own, `frontend/tests/render/*.spec.ts`, one file per obligation, with
   the stub components a fixture places under `frontend/tests/render/stubs/`; and a module's, in that
-  module's own directory. Playwright's root is the frontend package and both populations are named to
+  module's own directory. Playwright's root is the frontend package and each population is named to
   it as patterns, so neither is reached by being the runner's default directory.
+- **Shared component** — `frontend/src/lib/*.spec.ts`, beside the component, mounted through host stubs
+  in `frontend/tests/render/stubs/`. A shared component's render spec tests the element against
+  itself; a module's render tests cover its integration with shared elements (its data reaches them,
+  its settings pass through), not their internals.
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
 part 3; [ADR 0021 rev 4](decisions/0021-repository-layout.md) fixes the directory), which is inside
