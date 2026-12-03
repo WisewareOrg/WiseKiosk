@@ -9,7 +9,7 @@ rationale: |
   A shape declared twice drifts, and the drift is invisible until runtime: this is the single worst
   defect class this design guards against (ADR 0001 rev 1). The rule binds definitions, not uses — a
   component whose prop is typed with a generated type is a consumer, not a second declaration. Scope
-  is the shapes shared between the frontend and the backend (owner, 2026-12-03). The two share no
+  is the shapes shared between the frontend and the backend. The two share no
   type system (ADR 0001 rev 1), so a shape shared between them has no common declaration to fall back
   on. Upstream API shapes are defined by whoever runs the API, and the configuration format is shared
   with the operator and governed by
