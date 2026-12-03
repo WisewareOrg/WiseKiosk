@@ -780,28 +780,28 @@ func TestAnEntryTheFrameworkCannotServePanicsAtConstruction(t *testing.T) {
 	}
 }
 
-// TestConcurrentFetchesToOneHostShareOneConnection stages a source that holds
-// each request until four have arrived, or a second has passed, so that without
-// a per-host limit all four are in flight together and open four connections.
-// It runs over the real http.DefaultTransport: the limit lives there, and a
-// swap would test the swap.
-func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
-	const fetches = 4
+// heldSource is a test server that holds each request until `expected` have
+// arrived, or a second has passed, and counts the connections opened to it.
+type heldSource struct {
+	*httptest.Server
 
-	var (
-		mu          sync.Mutex
-		connections int
-		arrived     int
-	)
+	mu          sync.Mutex
+	connections int
+}
+
+func newHeldSource(t *testing.T, expected int) *heldSource {
+	t.Helper()
+	source := &heldSource{}
+	var arrived int
 	allArrived := make(chan struct{})
 
-	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		mu.Lock()
+	source.Server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		source.mu.Lock()
 		arrived++
-		if arrived == fetches {
+		if arrived == expected {
 			close(allArrived)
 		}
-		mu.Unlock()
+		source.mu.Unlock()
 
 		select {
 		case <-allArrived:
@@ -809,18 +809,39 @@ func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
 		}
 		_, _ = fmt.Fprint(w, `{"reading":42}`)
 	}))
-	server.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+	source.Config.ConnState = func(_ net.Conn, state http.ConnState) {
 		if state == http.StateNew {
-			mu.Lock()
-			connections++
-			mu.Unlock()
+			source.mu.Lock()
+			source.connections++
+			source.mu.Unlock()
 		}
 	}
-	server.Start()
-	t.Cleanup(server.Close)
+	source.Start()
+	t.Cleanup(source.Close)
+	return source
+}
+
+func (s *heldSource) connectionsOpened() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.connections
+}
+
+// TestConcurrentFetchesToOneHostShareOneConnection fetches from a source that
+// holds each request until all have arrived, so that without a per-host limit
+// all four are in flight together and open four connections. It runs over the
+// real http.DefaultTransport: the limit lives there, and a swap would test the
+// swap.
+func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
+	const fetches = 4
+
+	source := newHeldSource(t, fetches)
 	t.Cleanup(http.DefaultTransport.(*http.Transport).CloseIdleConnections)
 
 	entry := testEntry(nil, "readings")
+	// The fetches queue behind one connection, each held up to a second, so the
+	// run takes about four seconds; the margin keeps it clear of the per-call
+	// deadline on a slow runner.
 	entry.Timeout = 30 * time.Second
 	route := NewRoute(entry)
 
@@ -831,7 +852,7 @@ func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			results[i], errs[i] = route.Fetch(context.Background(), fmt.Sprintf("key-%d", i), server.URL)
+			results[i], errs[i] = route.Fetch(context.Background(), fmt.Sprintf("key-%d", i), source.URL)
 		}()
 	}
 	wg.Wait()
@@ -841,10 +862,7 @@ func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
 			t.Fatalf("fetch %d: kind = %v, err = %v, want a success", i, results[i].Kind, errs[i])
 		}
 	}
-
-	mu.Lock()
-	defer mu.Unlock()
-	if connections != 1 {
-		t.Errorf("connections opened to one host by %d concurrent fetches = %d, want 1", fetches, connections)
+	if got := source.connectionsOpened(); got != 1 {
+		t.Errorf("connections opened to one host by %d concurrent fetches = %d, want 1", fetches, got)
 	}
 }
