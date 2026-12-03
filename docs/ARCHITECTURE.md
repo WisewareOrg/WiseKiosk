@@ -318,9 +318,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
 
 **The response size ceiling and the bucket's burst have no framework default.**
 Each registration entry states its own, and nothing in the framework supplies one or checks that an
-entry did — the ceiling, like the timeout the entry names,
-SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rests on the entry
-declaring it. The weather route declares both, in the module's own package.
+entry did — the deadline and the ceiling
+SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the entry
+declaring them. The weather route declares all three, in the module's own package.
 
 **Three of those figures multiply, which is the arithmetic a module author is choosing against.** The
 cache sweeps expired entries on every write, so what a route can hold is what it can write inside one
