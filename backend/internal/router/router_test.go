@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -776,5 +777,74 @@ func TestAnEntryTheFrameworkCannotServePanicsAtConstruction(t *testing.T) {
 			}()
 			newRoute(break_(testEntry(fake, "readings")), newFakeClock().now)
 		})
+	}
+}
+
+// TestConcurrentFetchesToOneHostShareOneConnection stages a source that holds
+// each request until four have arrived, or a second has passed, so that without
+// a per-host limit all four are in flight together and open four connections.
+// It runs over the real http.DefaultTransport: the limit lives there, and a
+// swap would test the swap.
+func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
+	const fetches = 4
+
+	var (
+		mu          sync.Mutex
+		connections int
+		arrived     int
+	)
+	allArrived := make(chan struct{})
+
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		mu.Lock()
+		arrived++
+		if arrived == fetches {
+			close(allArrived)
+		}
+		mu.Unlock()
+
+		select {
+		case <-allArrived:
+		case <-time.After(time.Second):
+		}
+		_, _ = fmt.Fprint(w, `{"reading":42}`)
+	}))
+	server.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		if state == http.StateNew {
+			mu.Lock()
+			connections++
+			mu.Unlock()
+		}
+	}
+	server.Start()
+	t.Cleanup(server.Close)
+	t.Cleanup(http.DefaultTransport.(*http.Transport).CloseIdleConnections)
+
+	entry := testEntry(nil, "readings")
+	entry.Timeout = 30 * time.Second
+	route := NewRoute(entry)
+
+	var wg sync.WaitGroup
+	results := make([]upstream.Result, fetches)
+	errs := make([]error, fetches)
+	for i := range fetches {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results[i], errs[i] = route.Fetch(context.Background(), fmt.Sprintf("key-%d", i), server.URL)
+		}()
+	}
+	wg.Wait()
+
+	for i := range fetches {
+		if errs[i] != nil || results[i].Kind != upstream.Success {
+			t.Fatalf("fetch %d: kind = %v, err = %v, want a success", i, results[i].Kind, errs[i])
+		}
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if connections != 1 {
+		t.Errorf("connections opened to one host by %d concurrent fetches = %d, want 1", fetches, connections)
 	}
 }
