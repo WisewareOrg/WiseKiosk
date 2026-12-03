@@ -5,7 +5,7 @@ the module's specification — the composition the module's component (built in 
 reviewed against. It states composition — where each element sits, at what step, and how the groups
 are set apart — and cites the obligation each choice realises rather than restating it.
 
-![Reference render of the wait-times module: three park cards side by side, each a park icon and name over its rides and their waits, drawn full-white on the black display. Magic Kingdom, the fullest, shows a leaderboard of three rides, a "more waits" pair and a segmented footer counter; Epcot has two rides; Islands of Adventure is shown closed, its icon and "Closed" centred over a hidden card-sized skeleton.](./park_wait_times-composition.png)
+![Reference render of the wait-times module: three park cards side by side, each a park icon and name over its rides and their waits, drawn full-white on the black display. Magic Kingdom, the fullest, shows a leaderboard of three rides, a "more waits" pair and a segmented footer counter; Epcot has two rides; Islands of Adventure is shown closed, its icon and "Closed" centred in the card.](./park_wait_times-composition.png)
 
 *Rendered with the bundled Inter face and this module's own park icons. The grid shape and region
 proportion are illustrative — the column/row count and where the module is placed are the
