@@ -235,6 +235,19 @@ caller that means nothing good by it. The value itself lives in the `router` pac
 in code; what is recorded here is the reasoning for it, which is what the constant's own comment
 points at.
 
+**How many connections the backend holds to one upstream host is the framework's figure, and it is
+a free choice.** It is one, set on the default transport in the `router` package so a module suite's
+swap of that transport is unchanged; the value lives there and nowhere else in code. On the
+single-core display host under start-up load, concurrent cold TLS handshakes each ran long enough to
+exceed the outbound timeout (#402), where a single connection pays one handshake and lets an HTTP/2
+source carry the concurrent calls over it. The cost falls on an HTTP/1.1 source: while one exchange to
+a host is stalled, other calls to that host wait for the slot up to the stalled call's deadline, and
+fail only if their own deadline runs out first
+(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). The limit also
+makes an outbound caller that neither closes the response body nor cancels its context hold the
+host's only connection for the life of the process. Revisit it if an HTTP/1.1 source is added that
+fans out several concurrent calls per request, or if the park source stops negotiating HTTP/2.
+
 <!-- arch-export:begin generated/backendComponents.mmd -->
 
 ```mermaid
