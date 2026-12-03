@@ -9,6 +9,7 @@
     remainingRides,
     tourPadding as tourPaddingOf,
   } from './park_wait_times';
+  import ProgressBar from '../../lib/ProgressBar.svelte';
   import type { MarqueeClock } from '../../lib/marquee-clock';
 
   /**
@@ -41,7 +42,6 @@
       end. */
   const page = $derived(tick % pageCount);
   const shown = $derived(pageSlice(remaining, page, TOUR_SIZE));
-  const pages = $derived(Array.from({ length: pageCount }, (_unused, index) => index));
   const tourPadding = $derived(tourPaddingOf(shown.length, TOUR_SIZE));
 
   /** SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->.
@@ -88,7 +88,7 @@
           <li class="row"><span class="ride-name">&nbsp;</span></li>
         {/each}
       </ol>
-      <div class="footer"><span class="segment"></span></div>
+      <ProgressBar count={1} current={0} />
     </div>
   {/snippet}
 
@@ -132,11 +132,7 @@
             </li>
           {/each}
         </ol>
-        <div class="footer" data-pwt-footer>
-          {#each pages as index (index)}
-            <span class="segment" class:filled={index === page} data-pwt-footer-segment></span>
-          {/each}
-        </div>
+        <ProgressBar count={pageCount} current={page} />
       </div>
     {/if}
   {/if}
@@ -310,20 +306,5 @@
   .more-divider {
     /* ./README.md § More waits — the rotation */
     border-bottom: var(--divider-stroke-width) solid var(--emission-stroke);
-  }
-
-  .footer {
-    display: flex;
-    gap: var(--space-xs);
-  }
-
-  .segment {
-    flex: 1;
-    height: var(--divider-stroke-width);
-    background: var(--emission-stroke);
-  }
-
-  .segment.filled {
-    background: var(--emission-content);
   }
 </style>
