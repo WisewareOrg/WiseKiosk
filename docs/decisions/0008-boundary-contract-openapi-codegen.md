@@ -1,7 +1,8 @@
 # 0008 — Boundary contract: one OpenAPI schema, the whole wire contract generated from it
 
 **Status:** accepted
-**Decided:** 2026-12-03 (rev 7's Go client removal taken on #620 healthcheck with wget, extending 2026-09-15 (rev 6's generated-code-is-never-committed principle taken on #339
+**Decided:** 2026-12-03 (rev 7's Go client removal, taken on #620 healthcheck with wget), on top of
+2026-09-15 (rev 6's generated-code-is-never-committed principle taken on #339
 generated-code-not-committed; rev 4's input shape and seam location, both taken at the first module
 data route on #220 weather module; the types-to-wire-contract pivot taken 2026-08-23 in the #188
 boundary codegen session, and the surrounding model 2026-07-23 at the boundary-contract requirements
@@ -91,7 +92,7 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   version; migrate once both generators handle 3.1 cleanly, whatever renders the schema does, and
   the config-schema format is settled.
 - **Each side generates its whole wire contract — routes, server and types, plus the client on the
-  TypeScript side (rev 7) — not types alone.** Types-only generation leaves every route hand-authored twice, which puts the one thing the
+  TypeScript side — not types alone.** Types-only generation leaves every route hand-authored twice, which puts the one thing the
   single-definition rule is about *outside* what either generator emits at all. A generated *type*
   naming a path is not enough: the request is issued and served by hand-written strings, so nothing
   generated ever disagrees with itself while the two sides silently disagree with each other. Rev 2
@@ -164,7 +165,7 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   What decides the dependency is not configuration but **how a parameter is declared**. In the
   pinned generator a parameter carrying a `schema:` is *styled*, and styled binds through
   `github.com/oapi-codegen/runtime` on the server **and independently again in the client**, which
-  the Go side does not generate (rev 7). No `output-options` flag
+  the Go side does not generate. No `output-options` flag
   changes that. A request body does not go through that path at all: the non-strict handler is
   handed the request untouched, the body type is generated from the schema on both sides, and the
   decoding is `encoding/json`. Measured on the whole contract: zero imports of that module, zero

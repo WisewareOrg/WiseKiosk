@@ -151,7 +151,7 @@ working one.
 **Liveness answers for this process and for nothing behind it.** `/healthz` reports that the process is
 serving, which is the one thing a single-host runtime can act on; it reaches no upstream, so a source
 that is down is that module's failure on the display rather than an unhealthy container. The image's `HEALTHCHECK` asks it
-with the base image's own `wget`
+with the image's own `wget`
 ([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)). It answers `GET` and
 `HEAD` alone, because the schema declares a `get:` and the generated registration is method-scoped
 ([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)); another verb on that path

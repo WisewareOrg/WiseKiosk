@@ -26,6 +26,6 @@ COPY --from=build /out/wisekiosk /usr/local/bin/wisekiosk
 COPY --from=web /src/frontend/dist /srv/kiosk
 USER kiosk
 EXPOSE 8080
-# The base image's busybox wget; -T bounds a wedged process at two seconds (ADR 0020).
+# The alpine base's busybox wget; -T bounds a wedged process at two seconds (ADR 0020 rev 6).
 HEALTHCHECK CMD ["wget", "-q", "-T", "2", "-O", "/dev/null", "http://localhost:8080/healthz"]
 ENTRYPOINT ["/usr/local/bin/wisekiosk", "-static-root", "/srv/kiosk"]

@@ -1,7 +1,8 @@
 # 0020 — A release is an image in the registry and two files on a tag; it carries no operator tooling program, and the operator's interface to the binary is a fixed port and one flag
 
 **Status:** accepted
-**Decided:** 2026-12-03 (#620 healthcheck with wget removes the self-check flag, extending 2026-10-02's #418 publish under immutable releases, extending the 2026-09-05
+**Decided:** 2026-12-03 (rev 6's removal of the self-check flag, taken on #620 healthcheck with wget),
+on top of 2026-10-02 (#418 publish under immutable releases, extending the 2026-09-05
 tag-triggered-workflow rev on #268 release from a manual tag, the 2026-08-19 operator-interface rev
 on #9 backend skeleton and the 2026-08-09 design discussion on #71 release artifact set)
 **Rev:** 6
@@ -11,7 +12,7 @@ on #9 backend skeleton and the 2026-08-09 design discussion on #71 release artif
 - **rev 6** — 2026-12-03 — the binary's operator interface is one flag, `-static-root`; `-health-check`
   is removed. The image's `HEALTHCHECK` asks `/healthz` on the service port with the base image's
   `wget`, bounded at two seconds, and the bound moves from the binary to the declaration. The
-  rejected alternative is the self-check flag: the base carries `wget`, and the flag pulled in a
+  rejected alternative is the self-check flag: the image's `alpine` base carries `wget`, and the flag pulled in a
   generated Go client and, from oapi-codegen v2.9.0, that client's runtime dependency. The accepted
   cost is that the healthcheck relies on the base image providing `wget`
   ([ADR 0008 rev 7](0008-boundary-contract-openapi-codegen.md) drops the client; #620 healthcheck with
@@ -196,7 +197,7 @@ what an operator chooses is the mapping rather than the number.
 **The operator interface to the binary is its flags, and there is one.** `-static-root` names the
 directory served as the frontend bundle and defaults to `frontend/dist`, so a run from the repository
 root needs no argument and a container points it at its own path. The image's `HEALTHCHECK` is the
-base image's `wget` asking `/healthz` on the service port, with a two-second bound on a process that
+`alpine` base image's `wget` asking `/healthz` on the service port, with a two-second bound on a process that
 accepts a connection and never answers, so a wedged process is reported unhealthy rather than leaving
 the check without a verdict. Nothing else is read at start-up
 ([ADR 0007 rev 2](0007-config-validation-allocation.md)). This is the positive half of *no separate
@@ -306,8 +307,9 @@ off, but stay separate assertions within it, and #67 security and supply-chain g
 three as such.
 
 **The container build inherits a constraint from the healthcheck.** A declared `HEALTHCHECK` needs
-something inside the image able to reach the service over HTTP. The base carries `wget`, so the
-binary has no self-check path; a base without one would need that path back, or a `wget` added.
+something inside the image able to reach the service over HTTP. The image's `alpine` base carries busybox `wget`, so the
+binary has no self-check path; ADR 0015 rev 4 leaves the base image undecided, and a base without
+`wget` would need that path back, or a `wget` added.
 [ADR 0015 rev 4](0015-container-toolchain-and-image-annotations.md) leaves the base image undecided, so
 #54 container build and publish takes this cost with that choice rather than meeting it as a surprise.
 

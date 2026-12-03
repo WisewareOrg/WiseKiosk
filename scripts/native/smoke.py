@@ -201,7 +201,7 @@ def check_page(root, problems):
 
 
 def check_liveness(problems):
-    """Liveness still answers 200 once the page has been served."""
+    """Liveness answers 200 after the page has been served."""
     try:
         status = fetch(HEALTH_URL)
     except OSError as error:

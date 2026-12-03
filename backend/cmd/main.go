@@ -18,8 +18,7 @@ import (
 )
 
 const (
-	// addr is the service port, fixed by ADR 0020 along with the one
-	// flag main reads.
+	// addr is the service port, fixed by ADR 0020 rev 6.
 	addr = ":8080"
 	// defaultStaticRoot is the bundle location for a run from the repository
 	// root; a container points -static-root at its own.
