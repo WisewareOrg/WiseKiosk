@@ -9,7 +9,7 @@
     remainingRides,
     tourPadding as tourPaddingOf,
   } from './park_wait_times';
-  import { registerMarquee, unregisterMarquee } from './marquee-clock';
+  import { registerMarquee, unregisterMarquee } from '../../lib/marquee-clock';
   import type { Action } from 'svelte/action';
 
   /**

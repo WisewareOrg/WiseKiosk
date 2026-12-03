@@ -6,7 +6,7 @@
   import type { CommonProps } from '../../lib/modules';
   import type { Payload } from '../../lib/payload';
 
-  import { startMarqueeCycle } from './marquee-clock';
+  import { startMarqueeCycle } from '../../lib/marquee-clock';
   import { iconFor, uniformCardWidth } from './park_wait_times';
   import ParkCard from './ParkCard.svelte';
 
