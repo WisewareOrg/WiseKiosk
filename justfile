@@ -114,7 +114,7 @@ boundary-install:
     npm --prefix frontend ci
 
 [group('boundary')]
-[doc('Regenerate the Go and TypeScript boundary contract — routes, client, server and types — from the one schema')]
+[doc('Regenerate the Go and TypeScript boundary contract — Go routes, server and types, TypeScript client and types — from the one schema')]
 codegen:
     cd backend && go generate ./internal/boundary
     cd frontend && node_modules/.bin/orval

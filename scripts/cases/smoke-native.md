@@ -20,7 +20,7 @@ several of these failures and still look correct.
 
 | Direction | Case | Fires on | Input |
 |---|---|---|---|
-| Must pass | A build for the architecture asked for, with the bundle it was pointed at | — | the `amd64` build, `frontend/dist`, `amd64` — `(elf64, built for amd64) came up serving frontend/dist, answered /healthz and /, and answered /healthz again after the page` |
+| Must pass | A build for the architecture asked for, with the bundle it was pointed at | — | the `amd64` build, `frontend/dist`, `amd64` — `(elf64, built for amd64) came up serving frontend/dist, answered /healthz and /` |
 | Must fail | A build for another architecture entirely | machine | the `amd64` build handed `arm/6` — `is an amd64 build and this asked for arm — the ELF header's machine is not the architecture the binary was to be built for`. Asserted before the process starts, so a binary this host could not execute is reported as the wrong build rather than as one that would not run |
 | Must fail | A build at the wrong ARM revision | buildinfo | `GOARM=7` handed `arm/6` — `records GOARM=7 and this asked for 6 — the header reaches arm and no further, so the recorded setting is what carries the revision`. The machine half passes on that binary, which is why the recorded setting is read at all |
 | Must fail | A build with the revision left to the toolchain | buildinfo | `GOARM` unset handed `arm/6` — the same line, `GOARM=7`. `GOARCH=arm` defaults to `GOARM=7`, so dropping the setting is invisible in the header and in `e_flags` |

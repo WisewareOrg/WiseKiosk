@@ -129,13 +129,12 @@ both, and is where the port's number is written — a recipe reads it there rath
 copy that a later rev would leave behind. The check is healthy while the backend is serving,
 unhealthy when it is not, including when the process is alive but wedged.
 
-**The wedged case is answered within two seconds.** `wget` bounds its read at two seconds
-(`-T 2`), so an instance that accepts a connection and never answers is *reported* unhealthy
-instead of leaving the check hanging with no verdict at all. The bound sits in the image's declaration, so a recipe
-needs no flag of its own to hold the promise above.
-Two seconds is read off what the probe does: a loopback request to a handler that reaches no upstream
-and consults no configuration answers in microseconds or does not answer at all, so anything slower
-is the wedge rather than a slow reply.
+**The wedged case is answered within two seconds.** `wget` bounds its read at two seconds (`-T 2`),
+so an instance that accepts a connection and never answers is *reported* unhealthy instead of
+leaving the check hanging with no verdict at all. The bound sits in the image's declaration, so a
+recipe needs no flag of its own to hold the promise above. Two seconds is read off what the probe
+does: a loopback request to a handler that reaches no upstream and consults no configuration answers
+in microseconds or does not answer at all, so anything slower is the wedge rather than a slow reply.
 
 **Nothing acts on the status.** Docker and Compose restart a container whose process exits, not one
 reporting unhealthy, so an unhealthy kiosk stays unhealthy until somebody intervenes.

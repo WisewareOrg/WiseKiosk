@@ -9,14 +9,14 @@ on #9 backend skeleton and the 2026-08-09 design discussion on #71 release artif
 
 ## Revisions
 
-- **rev 6** — 2026-12-03 — the binary's operator interface is one flag, `-static-root`; `-health-check`
-  is removed. The image's `HEALTHCHECK` asks `/healthz` on the service port with the base image's
-  `wget`, bounded at two seconds, and the bound moves from the binary to the declaration. The
-  rejected alternative is the self-check flag: the image's `alpine` base carries `wget`, and the flag pulled in a
-  generated Go client and, from oapi-codegen v2.9.0, that client's runtime dependency. The accepted
-  cost is that the healthcheck relies on the base image providing `wget`
-  ([ADR 0008 rev 7](0008-boundary-contract-openapi-codegen.md) drops the client; #620 healthcheck with
-  wget).
+- **rev 6** — 2026-12-03 — the binary's operator interface is one flag, `-static-root`;
+  `-health-check` is removed. The image's `HEALTHCHECK` asks `/healthz` on the service port with the
+  base image's `wget`, bounded at two seconds, and the bound moves from the binary to the
+  declaration. The rejected alternative is the self-check flag: the image's `alpine` base carries
+  `wget`, and the flag pulled in a generated Go client and, from oapi-codegen v2.9.0, that client's
+  runtime dependency. The accepted cost is that the healthcheck relies on the base image providing
+  `wget` ([ADR 0008 rev 7](0008-boundary-contract-openapi-codegen.md) drops the client; #620
+  healthcheck with wget).
 - **rev 5** — 2026-10-02 — moves the trigger from `release: published` to `workflow_dispatch` on a
   pushed tag, carrying one boolean input, `prerelease`. The job order is `draft` (builds, signs and
   attests the image, creates or reuses a draft release for the dispatched tag, attaches the recipe
@@ -195,11 +195,11 @@ the image's `HEALTHCHECK` — and a container publishes it at whatever host port
 what an operator chooses is the mapping rather than the number.
 
 **The operator interface to the binary is its flags, and there is one.** `-static-root` names the
-directory served as the frontend bundle and defaults to `frontend/dist`, so a run from the repository
-root needs no argument and a container points it at its own path. The image's `HEALTHCHECK` is the
-`alpine` base image's `wget` asking `/healthz` on the service port, with a two-second bound on a process that
-accepts a connection and never answers, so a wedged process is reported unhealthy rather than leaving
-the check without a verdict. Nothing else is read at start-up
+directory served as the frontend bundle and defaults to `frontend/dist`, so a run from the
+repository root needs no argument and a container points it at its own path. The image's
+`HEALTHCHECK` is the `alpine` base image's `wget` asking `/healthz` on the service port, with a
+two-second bound on a process that accepts a connection and never answers, so a wedged process is
+reported unhealthy rather than leaving the check without a verdict. Nothing else is read at start-up
 ([ADR 0007 rev 2](0007-config-validation-allocation.md)). This is the positive half of *no separate
 operator-tooling program*: the operator surface is flags on the one binary that already ships, so
 there is one program and it is the one being deployed.
@@ -307,11 +307,11 @@ off, but stay separate assertions within it, and #67 security and supply-chain g
 three as such.
 
 **The container build inherits a constraint from the healthcheck.** A declared `HEALTHCHECK` needs
-something inside the image able to reach the service over HTTP. The image's `alpine` base carries busybox `wget`, so the
-binary has no self-check path; ADR 0015 rev 4 leaves the base image undecided, and a base without
-`wget` would need that path back, or a `wget` added.
-[ADR 0015 rev 4](0015-container-toolchain-and-image-annotations.md) leaves the base image undecided, so
-#54 container build and publish takes this cost with that choice rather than meeting it as a surprise.
+something inside the image able to reach the service over HTTP. The image's `alpine` base carries
+busybox `wget`, so the binary has no self-check path; a base without `wget` would need that path
+back, or a `wget` added. [ADR 0015 rev 4](0015-container-toolchain-and-image-annotations.md) leaves
+the base image undecided, so #54 container build and publish takes this cost with that choice
+rather than meeting it as a surprise.
 
 **An operator on an older digest reads a procedure describing the default branch.** The site is
 continuously deployed and the release is not, so the two drift by construction. Accepted: the remedy is
@@ -346,9 +346,9 @@ reaches, and [`../ARCHITECTURE.md`](../ARCHITECTURE.md) states it is fixed rathe
 to set — each citing this record rather than standing the value up on its own.
 
 **#54 container build and publish inherits a target rather than a set of guesses.** The image
-publishes the port fixed above, its `HEALTHCHECK` runs the base image's `wget` against `/healthz`, and it points
-`-static-root` at wherever it puts the bundle. Changing any of the three is a rev of this record
-rather than an edit to a Dockerfile.
+publishes the port fixed above, its `HEALTHCHECK` runs the base image's `wget` against `/healthz`,
+and it points `-static-root` at wherever it puts the bundle. Changing any of the three is a rev of
+this record rather than an edit to a Dockerfile.
 
 **Premise that would reopen this:** a helper appears with work to do that a compose file cannot
 express — which today means the display host becoming reachable by a shipped script, or a

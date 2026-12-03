@@ -9,7 +9,6 @@ no published image carries, over a binary and the bundle it is pointed at.
 - A held address is refused before anything is probed.
 - The binary is started with the bundle as its static root and asked for liveness to a bound.
 - The page's own path is fetched.
-- Liveness is asked again once the page has been served.
 
 The ARMv6 half is what the toolchain recorded about the build, not a property of the instructions
 emitted. Reading it needs `go` on PATH, whose absence fails this rather than skipping the assertion.
@@ -200,17 +199,6 @@ def check_page(root, problems):
         )
 
 
-def check_liveness(problems):
-    """Liveness answers 200 after the page has been served."""
-    try:
-        status = fetch(HEALTH_URL)
-    except OSError as error:
-        problems.append(f"{HEALTH_URL} could not be reached after the page was served ({error})")
-        return
-    if status != 200:
-        problems.append(f"{HEALTH_URL} answered {status} after the page was served, expected 200")
-
-
 def stop(process):
     """Ask the process to leave, and take it down harder if it does not."""
     process.terminate()
@@ -222,14 +210,13 @@ def stop(process):
 
 
 def check_serving(binary, root, problems):
-    """The binary answers on its port, serves the bundle, and still answers liveness."""
+    """The binary answers on its port and serves the bundle."""
     with tempfile.TemporaryFile() as output:
         process = start(binary, root, output)
         try:
             if not wait_ready(process, output, problems):
                 return
             check_page(root, problems)
-            check_liveness(problems)
         finally:
             stop(process)
 
@@ -260,7 +247,7 @@ def main():
         return fail(problems)
     print(
         f"{binary} ({width}, built for {expected}) came up serving {root}, answered {HEALTH_URL} "
-        f"and {PAGE_URL}, and answered {HEALTH_URL} again after the page"
+        f"and {PAGE_URL}"
     )
     return 0
 

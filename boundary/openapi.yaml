@@ -1,5 +1,5 @@
-# The one boundary schema. Owned by neither package; both sides' routes, client, server and types
-# are generated from it, each inside the package that compiles them
+# The one boundary schema. Owned by neither package; both sides' wire contract (Go: routes, server and types;
+# TypeScript: client and types) is generated from it, each inside the package that compiles them
 # (ADR 0008 rev 7, ADR 0021 rev 4).
 #
 # Two kinds of path live here. A **module data route** carries the full component set — its success

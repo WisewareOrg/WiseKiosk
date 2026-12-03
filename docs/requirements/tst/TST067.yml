@@ -17,8 +17,8 @@ status: accepted
 text: |
   A CI job builds the application from source for armv6l — the frontend bundle, and the backend
   cross-compiled — and runs the native smoke harness over the pair on an amd64 runner under the
-  user-mode emulation the runner registers: the process comes up, answers liveness, serves the page
-  from the bundle it was pointed at, and passes the liveness check its own binary carries. The binary
+  user-mode emulation the runner registers: the process comes up, answers liveness and serves the page
+  from the bundle it was pointed at. The binary
   is first read for the architecture and ARM revision it was to be built for, the header carrying the
   one and the toolchain's recorded build setting the other. A held
   address is reported as having judged nothing rather than probed. The CI wiring lives under .github/

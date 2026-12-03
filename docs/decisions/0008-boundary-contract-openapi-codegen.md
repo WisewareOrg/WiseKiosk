@@ -45,7 +45,7 @@ migration is #188 boundary codegen.
   and types — where rev 2 generated types alone and left every route hand-authored on each side. That
   gap put the route outside what the drift gate compares, and a hand-rolled per-route drift script was
   written to patch it. `openapi-typescript` gives way to `orval`; the Go side turns on
-  `oapi-codegen`'s `std-http-server` and `client` targets (rev 7 drops `client`). `/healthz` enters the schema, and the
+  `oapi-codegen`'s `std-http-server` and `client` targets. `/healthz` enters the schema, and the
   schema is recorded as holding two kinds of path (#188 boundary codegen).
 - **rev 2** — 2026-08-12 — the schema's location, left open here and named as another ticket's to
   take, is [ADR 0021 rev 1](0021-repository-layout.md)'s; the sentences deferring it now cite that
@@ -92,14 +92,15 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   version; migrate once both generators handle 3.1 cleanly, whatever renders the schema does, and
   the config-schema format is settled.
 - **Each side generates its whole wire contract — routes, server and types, plus the client on the
-  TypeScript side — not types alone.** Types-only generation leaves every route hand-authored twice, which puts the one thing the
-  single-definition rule is about *outside* what either generator emits at all. A generated *type*
-  naming a path is not enough: the request is issued and served by hand-written strings, so nothing
-  generated ever disagrees with itself while the two sides silently disagree with each other. Rev 2
-  had it that way, and the first liveness route promptly grew a bespoke per-route drift script to
-  patch the hole by hand. Generating the route table closes it by construction — the registration and
-  the call site are both output of the schema, so a path that moves in the schema moves identically on
-  both sides, with no hand-authored copy able to lag behind.
+  TypeScript side — not types alone.** Types-only generation leaves every route hand-authored twice,
+  which puts the one thing the single-definition rule is about *outside* what either generator emits
+  at all. A generated *type* naming a path is not enough: the request is issued and served by
+  hand-written strings, so nothing generated ever disagrees with itself while the two sides silently
+  disagree with each other. Rev 2 had it that way, and the first liveness route promptly grew a
+  bespoke per-route drift script to patch the hole by hand. Generating the route table closes it by
+  construction — the registration and the call site are both output of the schema, so a path that
+  moves in the schema moves identically on both sides, with no hand-authored copy able to lag
+  behind.
 - **Go via `oapi-codegen`** with `models` and `std-http-server`. `std-http-server` binds
   against the standard library's own `net/http.ServeMux` through a structural interface `*http.ServeMux`
   already satisfies, so **no router dependency and no new module requirement** — the process keeps

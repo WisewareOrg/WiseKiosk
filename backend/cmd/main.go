@@ -34,8 +34,8 @@ func main() {
 // injected stderr — main() itself cannot: it either blocks serving or exits the
 // test binary.
 //
-// serve below is the seam a test overrides to reach the serving branch without
-// binding the fixed port.
+// serve below is the seam a test overrides to serve without binding the fixed
+// port.
 func run(args []string, stderr io.Writer) int {
 	fs := flag.NewFlagSet("wisekiosk", flag.ContinueOnError)
 	fs.SetOutput(stderr)
