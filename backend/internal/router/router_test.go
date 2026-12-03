@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -776,5 +777,92 @@ func TestAnEntryTheFrameworkCannotServePanicsAtConstruction(t *testing.T) {
 			}()
 			newRoute(break_(testEntry(fake, "readings")), newFakeClock().now)
 		})
+	}
+}
+
+// heldSource is a test server that holds each request until `expected` have
+// arrived, or a second has passed, and counts the connections opened to it.
+type heldSource struct {
+	*httptest.Server
+
+	mu          sync.Mutex
+	connections int
+}
+
+func newHeldSource(t *testing.T, expected int) *heldSource {
+	t.Helper()
+	source := &heldSource{}
+	var arrived int
+	allArrived := make(chan struct{})
+
+	source.Server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		source.mu.Lock()
+		arrived++
+		if arrived == expected {
+			close(allArrived)
+		}
+		source.mu.Unlock()
+
+		select {
+		case <-allArrived:
+		case <-time.After(time.Second):
+		}
+		_, _ = fmt.Fprint(w, `{"reading":42}`)
+	}))
+	source.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		if state == http.StateNew {
+			source.mu.Lock()
+			source.connections++
+			source.mu.Unlock()
+		}
+	}
+	source.Start()
+	t.Cleanup(source.Close)
+	return source
+}
+
+func (s *heldSource) connectionsOpened() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.connections
+}
+
+// TestConcurrentFetchesToOneHostShareOneConnection fetches from a source that
+// holds each request until all have arrived, so that without a per-host limit
+// all four are in flight together and open four connections. It runs over the
+// real http.DefaultTransport: the limit lives there, and a swap would test the
+// swap.
+func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
+	const fetches = 4
+
+	source := newHeldSource(t, fetches)
+	t.Cleanup(http.DefaultTransport.(*http.Transport).CloseIdleConnections)
+
+	entry := testEntry(nil, "readings")
+	// The fetches queue behind one connection, each held up to a second, so the
+	// run takes about four seconds; the margin keeps it clear of the per-call
+	// deadline on a slow runner.
+	entry.Timeout = 30 * time.Second
+	route := NewRoute(entry)
+
+	var wg sync.WaitGroup
+	results := make([]upstream.Result, fetches)
+	errs := make([]error, fetches)
+	for i := range fetches {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results[i], errs[i] = route.Fetch(context.Background(), fmt.Sprintf("key-%d", i), source.URL)
+		}()
+	}
+	wg.Wait()
+
+	for i := range fetches {
+		if errs[i] != nil || results[i].Kind != upstream.Success {
+			t.Fatalf("fetch %d: kind = %v, err = %v, want a success", i, results[i].Kind, errs[i])
+		}
+	}
+	if got := source.connectionsOpened(); got != 1 {
+		t.Errorf("connections opened to one host by %d concurrent fetches = %d, want 1", fetches, got)
 	}
 }

@@ -107,12 +107,14 @@ themeparks.wiki — and a new module joins it the same way.
    shaping library it is assembled from, and carries every policy governing the route — success cache
    TTL, negative cache TTL, rate limit, outbound timeout, and maximum accepted upstream response
    size. Those values live in the entry and nowhere else in code. **The two cache TTLs are read out
-   of the module's requirements**, which carry each value with its rationale; the rate limit, the
-   outbound timeout and the response size ceiling leave the enumeration by the other route, as the
-   module's own free choices with a written record
-   ([§ Writing the module's requirements](#writing-the-modules-requirements)). They live there rather
-   than in a framework default because a figure chosen against one source is that source's, and a
-   second module arriving at the same figures is what would make them worth holding centrally.
+   of the module's requirements**, which carry each value with its rationale; the rate limit and the
+   response size ceiling leave the enumeration by the other route, as the module's own free choices
+   with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
+   They live there rather than in a framework default because a figure chosen against one source is
+   that source's, and a second module arriving at the same figures is what would make them worth
+   holding centrally. The outbound timeout is that second case: both routes arrived at the same
+   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The entry
+   still names its timeout, normally that default, and a module may refine it against its source.
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose body reads the request and hands it to
@@ -333,10 +335,13 @@ both are chosen once for every module rather than once per module, so a module t
 would be arguing a figure it does not set.
 
 **Four figures on that list are the module's own and still leave it by the free-choice route**, and
-this section is their record. A comment at the constant says what the constant does and cites this
-section; it is never itself the record, because a reason living only beside the code is unfindable by
-anyone reading the specification, which is where the next author looks to see whether a figure was a
-decision or an accident.
+this section is their record. One of them, how long it waits for its source to answer, starts from
+the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps
+its route's worst case, its sequential outbound calls at that timeout, below the deadline the page
+holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A comment at the constant
+says what the constant does and cites this section; it is never itself the record, because a reason
+living only beside the code is unfindable by anyone reading the specification, which is where the
+next author looks to see whether a figure was a decision or an accident.
 
 **The rate its bucket admits and the burst that bucket holds.** That there is a bound at all, and
 that no operator tunes it, is obliged
@@ -352,11 +357,11 @@ both are there to catch a runaway rather than to be the bound. Neither value is 
 anything in particular
 (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite pair of
 figures discharges that item, so the figures themselves are chosen rather than read out of it. The
-timeout is set well inside the deadline the page holds one read to, so a source that has gone quiet
-is abandoned and reported rather than waited on past the point the display has stopped listening.
-The ceiling is set several times the captured response the shaping is exercised against, so an
-answer that runs away is refused rather than read, and no larger than that because it is a
-multiplicand in what the route can come to hold
+timeout is set so a source that has gone quiet is abandoned and reported rather than waited on past
+the point the display has stopped listening, and the framework's default is the figure a module
+takes unless its source gives it reason to refine it. The ceiling is set several times the captured
+response the shaping is exercised against, so an answer that runs away is refused rather than read,
+and no larger than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
@@ -470,13 +475,12 @@ UI design spec above.
    configuration by loading it in the page.
 3. *(upstream-backed only)* Write the registration entry in the module's own package, carrying all
    five of that route's policies — success TTL, negative TTL, rate limit, outbound timeout, maximum
-   response size. The two cache TTLs carry the values the module's requirements settled; the rate
-   limit, the outbound timeout and the response size are free choices, and this step is where each
-   one's record is owed
-   ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the route's
-   schema handler beside it, reading the request through the generated request type and handing it to
-   the route the entry builds; then add the one field naming that route type to the shared
-   registration list.
+   response size. The two cache TTLs carry the values the module's requirements settled; the
+   outbound timeout starts from the framework default and may be refined; the rate limit and the
+   response size are free choices, and this step is where each one's record is owed ([§ Writing the
+   module's requirements](#writing-the-modules-requirements)). Write the route's schema handler
+   beside it, reading the request through the generated request type and handing it to the route the
+   entry builds; then add the one field naming that route type to the shared registration list.
 4. *(upstream-backed only)* Add the module's payload and the request it answers to the boundary
    schema as named components, and tag the path `module-route`; the generated types both sides
    consume are emitted from them. Nothing in the build reads the tag, so it is not a step a red build

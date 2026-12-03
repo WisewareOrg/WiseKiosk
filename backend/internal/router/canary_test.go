@@ -223,8 +223,12 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 
 		// The live call first, so the sweep below is known to be sweeping an
 		// error raised over a URL that carried the secret.
-		if _, err := rt.fetch(target)(context.Background()); err != nil {
+		live, err := rt.fetch(target)(context.Background())
+		if err != nil {
 			t.Fatalf("the live call: %v", err)
+		}
+		if err := live.Body.Close(); err != nil {
+			t.Fatalf("closing the live call's body: %v", err)
 		}
 		if _, query := source.placements(); query != canary {
 			t.Fatalf("upstream saw parameter %s = %q, want the planted value", canaryQuery, query)

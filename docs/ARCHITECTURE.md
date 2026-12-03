@@ -235,6 +235,23 @@ caller that means nothing good by it. The value itself lives in the `router` pac
 in code; what is recorded here is the reasoning for it, which is what the constant's own comment
 points at.
 
+**How many connections the backend holds to one upstream host is the framework's figure, and it is a
+free choice.** It is one, set on the default transport in the `router` package so a module suite's
+swap of that transport is unchanged; the value lives there and nowhere else in code. On the
+single-core display host under start-up load, concurrent cold TLS handshakes each ran long enough to
+exceed the outbound timeout (#402 park wait-time timeouts), where a single connection pays one
+handshake and lets an HTTP/2 source carry the concurrent calls over it. The cost falls on an
+HTTP/1.1 source: while one exchange to a host is stalled, other calls to that host wait for the slot
+up to the stalled call's deadline, and fail only if their own deadline runs out first
+(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). The limit also makes
+an outbound caller that neither closes the response body nor cancels its context hold the host's
+only connection for the life of the process. The limit relies on Go's transport releasing a host's
+connection slot when a connection dies (idle close, GOAWAY, server close); a Go upgrade that broke
+that would leave the host unreachable until restart, the failure that #402 park wait-time timeouts
+fixed, made permanent. Revisit it if an HTTP/1.1 source is added that fans out several concurrent
+calls per request, if the park source stops negotiating HTTP/2, or if a Go upgrade changes how the
+transport releases a dead connection's slot.
+
 <!-- arch-export:begin generated/backendComponents.mmd -->
 
 ```mermaid
@@ -276,9 +293,9 @@ request names`" .-> ThemeParksWiki
 
 <!-- arch-export:end generated/backendComponents.mmd -->
 
-**Cache and rate-limit defaults.** Three of the policies named above start from a default, and the
-defaults are the `upstream` package's exported constants — `DefaultSuccessTTL`, `DefaultNegativeTTL`
-and `DefaultRequestsPerMinute`. **The value lives there and only there;** what is here is what each
+**Cache, rate-limit and timeout defaults.** Four of the policies named above start from a default, and the
+defaults are the `upstream` package's exported constants — `DefaultSuccessTTL`, `DefaultNegativeTTL`,
+`DefaultRequestsPerMinute` and `DefaultTimeout`. **The value lives there and only there;** what is here is what each
 one is for, so a figure and its reasoning are one thing described twice rather than two figures that
 agree today. A route refines them against its source — the success-response TTL paired with that
 module's poll cadence ([the module contract](contracts/module-contract.md)) — but they are code
@@ -296,10 +313,17 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   TTL, so the ceiling sits well above legitimate traffic — headroom for several clients missing cache
   together at start-up — while still rejecting a client stuck in a fast retry loop. It reinforces the
   TTL bound rather than replacing it.
+- **`DefaultTimeout` — the longest one outbound call is given, set for the host rather than for a
+  source.** The display's single-core host, under the load of its browser starting, takes several
+  seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
+  calls the host is merely slow to complete (#402 park wait-time timeouts). Both routes use it, so the
+  figure is held once, and a route may refine it against its source provided its worst case, its
+  sequential calls at that timeout, stays below the page's read deadline.
 
-**The outbound timeout, the response size ceiling and the bucket's burst have no framework default.**
+**The response size ceiling and the bucket's burst have no framework default.**
 Each registration entry states its own, and nothing in the framework supplies one or checks that an
-entry did — the deadline and the ceiling
+entry did. The entry also names its outbound timeout, which starts from `DefaultTimeout`; the
+timeout and the ceiling
 SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the entry
 declaring them. The weather route declares all three, in the module's own package.
 
@@ -312,8 +336,8 @@ SRS022<!-- A bounded running footprint --> is met by the sweep whatever the valu
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
 
-None of the three defaults can be proven against a source until one exists; each is a starting point a
-module revisits when its upstream lands.
+None of the three cache and rate defaults can be proven against a source until one exists; each is a
+starting point a module revisits when its upstream lands.
 
 ## Frontend
 
@@ -425,11 +449,12 @@ cadence, its abandoned reads and its stand-down are that placement's own. The re
 module's own poll cadence, carried on its registry entry rather than one figure the host holds for
 every module, chosen against the route's success TTL
 ([the module contract](contracts/module-contract.md)). The read deadline is a framework constant
-instead, and a different question: ten seconds, far shorter than any module's cadence. Without it a
+instead, and a different question. It is far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
-sits above the backend's own outbound timeout, so a slow source is reported by the backend as that
-module's failure rather than abandoned here as an answer that never came.
+sits above the slowest route's worst case (the park route's two sequential outbound calls at the
+framework timeout), so a slow source is reported by the backend as that module's failure rather than
+abandoned here as an answer that never came.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:
