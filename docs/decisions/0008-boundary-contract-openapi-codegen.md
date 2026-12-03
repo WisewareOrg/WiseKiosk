@@ -1,4 +1,4 @@
-# 0008 — Boundary contract: one OpenAPI schema, the whole wire contract generated from it
+# 0008 — Boundary contract: one OpenAPI schema, both sides' types and routes generated from it
 
 **Status:** accepted
 **Decided:** 2026-12-03 (rev 7's Go client removal, taken on #620 healthcheck with wget), on top of

@@ -135,8 +135,9 @@ to prove the generation is real and that what is compiled is what was generated:
   version-pinned generators so regeneration is deterministic. Because neither generated file is ever
   committed, a fresh checkout always regenerates both before anything downstream reads them — there
   is no committed copy for a schema edit or a generator bump to drift from. What is generated is the
-  whole wire contract on each side — types, the route table and a client — so a route that moves in
-  the schema moves identically on both sides, rather than a hand-written path on each side needing a
+  wire contract on each side — the Go side's types and route table, the TypeScript side's types and
+  client — so a route that moves in the
+  schema moves identically on both sides, rather than a hand-written path on each side needing a
   check of its own. Generation is **SRS015<!-- One schema, all boundary value classes -->**'s, and the
   version pin is no requirement's — a repository convention, in [`CI.md § Publishing and
   provenance`](CI.md#publishing-and-provenance).

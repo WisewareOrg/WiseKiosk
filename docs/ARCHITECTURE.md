@@ -482,12 +482,13 @@ compilation between them assert, and what they leave unproven, is [`CI.md`](CI.m
 
 The generate step reads that one file twice. `oapi-codegen`, pinned by the Go module's `tool`
 directive, emits `backend/internal/boundary/`; `orval`, pinned to an exact version in the frontend
-package, emits `frontend/src/lib/boundary/`. Each emits the whole wire contract for its side — types,
-the route table, and a client — so neither package registers or calls a path it wrote itself, and a
-path that moves in the schema moves identically on both sides. The image harnesses under `scripts/`
-name `/healthz` in a constant of their own, deliberately: they probe a built container from outside
-both packages, so what they assert against is a running server rather than a generated declaration,
-and a rename fails them loudly in `check-image`. Neither generator knows about the other, and neither
+package, emits `frontend/src/lib/boundary/`. Each emits its side of the wire contract — the Go side's
+types and route table, the TypeScript side's types and client — so neither package registers or
+calls a path it wrote itself, and a path that moves in the schema moves identically on both sides.
+The image harnesses under `scripts/` and the Dockerfile's `HEALTHCHECK` name `/healthz` themselves,
+deliberately: they probe a built container from outside both packages, so what they assert against
+is a running server rather than a generated declaration, and a rename fails them loudly in
+`check-image`. Neither generator knows about the other, and neither
 package's build reaches across — what the two sides share is the schema and nothing else, which is
 the whole of the arrangement. `just codegen` runs both unconditionally, as a manual escape hatch; the
 private `_boundary-go-gen`/`_boundary-node-gen` recipes each run only when their target is absent, and
