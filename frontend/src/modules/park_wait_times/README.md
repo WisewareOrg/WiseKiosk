@@ -5,11 +5,13 @@ the module's specification — the composition the module's component (built in 
 reviewed against. It states composition — where each element sits, at what step, and how the groups
 are set apart — and cites the obligation each choice realises rather than restating it.
 
-![Reference render of the wait-times module: three park cards side by side, each a park icon and name over its rides and their waits, drawn full-white on the black display. Magic Kingdom, the fullest, shows a leaderboard of three rides, a "more waits" pair and a segmented footer counter; Epcot has two rides; Islands of Adventure is shown closed, its icon and "Closed" centred in the card.](./park_wait_times-composition.png)
+![Reference render of the wait-times module: a grid of six per-park cards, three across and two down, each a park icon and name with its hours at the right, a three-ride leaderboard, a divider, two more rides in the rotation (a state word such as CLOSED or DOWN in place of a wait where a ride is not operating), and a segmented footer counter with the first segment filled, drawn full-white on the black display.](./park_wait_times-composition.png)
 
-*Rendered with the bundled Inter face and this module's own park icons. The grid shape and region
-proportion are illustrative — the column/row count and where the module is placed are the
-configuration's, not this spec's. Sample data is Walt Disney World and Universal Orlando rides.*
+*Rendered at the kiosk viewport from the live configuration and the backend's live park feeds, with
+the bundled Inter face and this module's own park icons. The grid shape and region proportion are
+illustrative — the column/row count and where the module is placed are the configuration's, not this
+spec's. The data is Walt Disney World and Universal Orlando as the feeds reported it at render time,
+so which rides lead and which park is open vary with the day.*
 
 It is **not** a requirement. Composition is deliberately outside the requirements tree (the
 [display design study](../../../../docs/design/display-design-study.md), *What belongs in the
