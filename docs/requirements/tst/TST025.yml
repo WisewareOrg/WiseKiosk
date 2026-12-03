@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestAnIdenticalRequestIsServedFromCacheUntilTheTTLExpires
   path: backend/internal/router/router_test.go
-  sha: d542983f6f171ef8adf59810de8fa1e696df81bf807e90a04a874919f6d325a9
+  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/proxy_test.go
   sha: 6100f4804e0d137245120b3f2eb7497aaf55b563b0dce86aecf2035759233c06
   type: file
-reviewed: lfD6EX1Ue16idd3Fm7iWZ1NPAbvro4F-0Y1NgP3cKHw=
+reviewed: ekauzCOS8pUpVj4OAUQB40sav3_35_5wkA7FOnU8bs8=
 status: proposed
 text: |
   Integration test asserting the (source, query) TTL cache serves an identical request from cache
