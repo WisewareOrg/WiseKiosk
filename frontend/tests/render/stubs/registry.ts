@@ -5,6 +5,7 @@ import Fits from './Fits.svelte';
 import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
+import LibMarqueeHost from './LibMarqueeHost.svelte';
 import LitPanel from './LitPanel.svelte';
 import ModernColour from './ModernColour.svelte';
 import Outlined from './Outlined.svelte';
@@ -24,6 +25,9 @@ export const modules: Record<string, ModuleEntry> = {
   'bright-image': { component: BrightImage },
   unavailable: { component: Unavailable },
   throws: { component: Throws },
+
+  // Hosts for the shared components' own render specs (`src/lib/*.spec.ts`).
+  'lib-marquee': { component: LibMarqueeHost },
 
   // Seeds. A fixture placing one of these is asserting that the emission scan reports it.
   'lit-panel': { component: LitPanel },
