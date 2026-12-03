@@ -245,8 +245,12 @@ HTTP/1.1 source: while one exchange to a host is stalled, other calls to that ho
 up to the stalled call's deadline, and fail only if their own deadline runs out first
 (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). The limit also makes an
 outbound caller that neither closes the response body nor cancels its context hold the host's only
-connection for the life of the process. Revisit it if an HTTP/1.1 source is added that fans out several
-concurrent calls per request, or if the park source stops negotiating HTTP/2.
+connection for the life of the process. The limit relies on Go's transport releasing a host's
+connection slot when a connection dies (idle close, GOAWAY, server close); a Go upgrade that broke
+that would leave the host unreachable until restart, the failure #402 park wait-time timeouts
+fixes made permanent. Revisit it if an HTTP/1.1 source is added that fans out several concurrent
+calls per request, if the park source stops negotiating HTTP/2, or if a Go upgrade changes how the
+transport releases a dead connection's slot.
 
 <!-- arch-export:begin generated/backendComponents.mmd -->
 
