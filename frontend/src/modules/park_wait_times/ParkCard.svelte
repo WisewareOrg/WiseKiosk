@@ -45,14 +45,15 @@
   const page = $derived(tick % pageCount);
   const shown = $derived(pageSlice(remaining, page, TOUR_SIZE));
   const tourPadding = $derived(tourPaddingOf(shown.length, TOUR_SIZE));
-
-  /** SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->.
-      The scroll action is the shared clock's, applied as `use:clock.marquee`. */
 </script>
 
 {#snippet rideRow(ride: ParkWaitTimesRide)}
   <span class="ride-name" data-pwt-ride-name>
-    <span class="ride-name-text" use:clock.marquee={ride.name}>{ride.name}</span>
+    <span
+      class="ride-name-text"
+      /* SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> */
+      use:clock.marquee={ride.name}
+    >{ride.name}</span>
   </span>
   {#if ride.state === ParkWaitTimesState.Operating}
     <span class="wait tabular-figures" data-pwt-wait data-pwt-wait-kind="minutes">{ride.waitMinutes}</span>

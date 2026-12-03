@@ -70,9 +70,9 @@
   /* Stroke widths, role-named because the two answer to different requirements and are not
      interchangeable (display styling contract § Token delivery and styling approach): a dim
      grouping divider — a group-header rule or a card's own divider and border — and a full-white
-     content curve drawn thin so it reads as a line rather than a band. Both provisional — the divider matches the one
-     hairline BackendUnreachable.svelte already hardcodes; the curve weight is confirmed
-     against the deployed glass, not this file (weather module README). */
+     content curve drawn thin so it reads as a line rather than a band. Both provisional — the
+     divider matches the one hairline BackendUnreachable.svelte already hardcodes; the curve weight
+     is confirmed against the deployed glass, not this file (weather module README). */
   --divider-stroke-width: 1px;
   --curve-stroke-width: 2px;
 }
