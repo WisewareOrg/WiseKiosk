@@ -47,9 +47,36 @@
   const tourPadding = $derived(tourPaddingOf(shown.length, TOUR_SIZE));
 
   /** SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->.
-      The scroll action is the shared clock's. */
-  const marquee = clock.marquee;
+      The scroll action is the shared clock's, applied as `use:clock.marquee`. */
 </script>
+
+{#snippet rideRow(ride: ParkWaitTimesRide)}
+  <span class="ride-name" data-pwt-ride-name>
+    <span class="ride-name-text" use:clock.marquee={ride.name}>{ride.name}</span>
+  </span>
+  {#if ride.state === ParkWaitTimesState.Operating}
+    <span class="wait tabular-figures" data-pwt-wait data-pwt-wait-kind="minutes">{ride.waitMinutes}</span>
+  {:else}
+    <span class="wait state" data-pwt-wait data-pwt-wait-kind="state">{ride.state}</span>
+  {/if}
+{/snippet}
+
+{#snippet fullCardSkeleton()}
+  <ol class="leaderboard skeleton" aria-hidden="true">
+    {#each SKELETON_LEADERBOARD_ROWS as index (index)}
+      <li class="row"><span class="ride-name">&nbsp;</span></li>
+    {/each}
+  </ol>
+  <div class="more skeleton" aria-hidden="true">
+    <div class="more-divider"></div>
+    <ol class="tour">
+      {#each SKELETON_TOUR_ROWS as index (index)}
+        <li class="row"><span class="ride-name">&nbsp;</span></li>
+      {/each}
+    </ol>
+    <ProgressBar count={1} current={0} />
+  </div>
+{/snippet}
 
 <li data-pwt-card data-pwt-park={park.name}>
   <Card>
@@ -67,73 +94,45 @@
       {/if}
     {/snippet}
 
-  {#snippet rideRow(ride: ParkWaitTimesRide)}
-    <span class="ride-name" data-pwt-ride-name>
-      <span class="ride-name-text" use:marquee={ride.name}>{ride.name}</span>
-    </span>
-    {#if ride.state === ParkWaitTimesState.Operating}
-      <span class="wait tabular-figures" data-pwt-wait data-pwt-wait-kind="minutes">{ride.waitMinutes}</span>
+    {#if !park.available}
+      <div class="full-frame">
+        {@render fullCardSkeleton()}
+        <p class="unavailable" data-pwt-unavailable>{park.message}</p>
+      </div>
+    {:else if noOpenRides}
+      {#snippet closedIcon()}
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        <span data-pwt-icon>{@html icon}</span>
+      {/snippet}
+      <CardClosed label="Closed" icon={icon ? closedIcon : undefined} skeleton={fullCardSkeleton} />
     {:else}
-      <span class="wait state" data-pwt-wait data-pwt-wait-kind="state">{ride.state}</span>
-    {/if}
-  {/snippet}
-
-  {#snippet fullCardSkeleton()}
-    <ol class="leaderboard skeleton" aria-hidden="true">
-      {#each SKELETON_LEADERBOARD_ROWS as index (index)}
-        <li class="row"><span class="ride-name">&nbsp;</span></li>
-      {/each}
-    </ol>
-    <div class="more skeleton" aria-hidden="true">
-      <div class="more-divider"></div>
-      <ol class="tour">
-        {#each SKELETON_TOUR_ROWS as index (index)}
-          <li class="row"><span class="ride-name">&nbsp;</span></li>
+      <ol class="leaderboard" data-pwt-leaderboard>
+        {#each held as ride, index (index)}
+          <li class="row" data-pwt-leaderboard-row>
+            {@render rideRow(ride)}
+          </li>
         {/each}
       </ol>
-      <ProgressBar count={1} current={0} />
-    </div>
-  {/snippet}
 
-  {#if !park.available}
-    <div class="full-frame">
-      {@render fullCardSkeleton()}
-      <p class="unavailable" data-pwt-unavailable>{park.message}</p>
-    </div>
-  {:else if noOpenRides}
-    {#snippet closedIcon()}
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-      <span data-pwt-icon>{@html icon}</span>
-    {/snippet}
-    <CardClosed label="Closed" icon={icon ? closedIcon : undefined} skeleton={fullCardSkeleton} />
-  {:else}
-    <ol class="leaderboard" data-pwt-leaderboard>
-      {#each held as ride, index (index)}
-        <li class="row" data-pwt-leaderboard-row>
-          {@render rideRow(ride)}
-        </li>
-      {/each}
-    </ol>
-
-    {#if remaining.length > 0}
-      <div class="more" data-pwt-more-waits>
-        <div class="more-divider" data-pwt-more-divider aria-hidden="true"></div>
-        <ol class="tour">
-          {#each shown as ride, index (index)}
-            <li class="row" data-pwt-tour-row>
-              {@render rideRow(ride)}
-            </li>
-          {/each}
-          {#each tourPadding as index (index)}
-            <li class="row" data-pwt-tour-placeholder aria-hidden="true">
-              <span class="ride-name">&nbsp;</span>
-            </li>
-          {/each}
-        </ol>
-        <ProgressBar count={pageCount} current={page} />
-      </div>
+      {#if remaining.length > 0}
+        <div class="more" data-pwt-more-waits>
+          <div class="more-divider" data-pwt-more-divider aria-hidden="true"></div>
+          <ol class="tour">
+            {#each shown as ride, index (index)}
+              <li class="row" data-pwt-tour-row>
+                {@render rideRow(ride)}
+              </li>
+            {/each}
+            {#each tourPadding as index (index)}
+              <li class="row" data-pwt-tour-placeholder aria-hidden="true">
+                <span class="ride-name">&nbsp;</span>
+              </li>
+            {/each}
+          </ol>
+          <ProgressBar count={pageCount} current={page} />
+        </div>
+      {/if}
     {/if}
-  {/if}
   </Card>
 </li>
 
