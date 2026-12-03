@@ -10,17 +10,22 @@ graph TB
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
-  Operator -. "`Supplies the secret for each source`" .-> Wisekiosk.Backend
-  Operator -. "`Places the configuration into the served 
-tree`" .-> Wisekiosk.Backend
+  Operator -. "`Supplies the secret
+for each source`" .-> Wisekiosk.Backend
+  Operator -. "`Places the configuration
+into the served tree`" .-> Wisekiosk.Backend
   Wisekiosk.Backend -. "`Serves the single-page bundle`" .-> Wisekiosk.Frontend
-  Wisekiosk.Frontend -. "`Fetches the configuration, served back 
-unparsed`" .-> Wisekiosk.Backend
-  Wisekiosk.Frontend -. "`Fetches the payload for each module`" .-> Wisekiosk.Backend
-  Wisekiosk.Backend -. "`Fetches the weather for the location a 
-request names`" .-> OpenMeteo
-  Wisekiosk.Backend -. "`Fetches the wait times for the parks a 
-request names`" .-> ThemeParksWiki
-  Wisekiosk.Frontend -. "`Renders the configured modules, legibly 
-says when one failed, and mirrors the 
-rest`" .-> Viewer
+  Wisekiosk.Frontend -. "`Fetches the configuration,
+served back unparsed`" .-> Wisekiosk.Backend
+  Wisekiosk.Frontend -. "`Fetches the payload
+for each module`" .-> Wisekiosk.Backend
+  Wisekiosk.Backend -. "`Fetches the weather for the
+location a request names`" .-> OpenMeteo
+  Wisekiosk.Backend -. "`Fetches the wait times for
+the parks a request names`" .-> ThemeParksWiki
+  Wisekiosk.Frontend -. "`Renders the configured
+modules, legibly says when
+one failed, and mirrors the rest`" .-> Viewer
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki primary
+  linkStyle 0,1,2,3,4,5,6,7 stroke:#8D8D8D,stroke-dasharray:8 4
