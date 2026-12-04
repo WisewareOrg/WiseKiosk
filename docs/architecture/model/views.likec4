@@ -67,7 +67,7 @@ views {
     wisekiosk.backend.upstreamClient -> wisekiosk.backend.upstreamClient 'Rate: the call spends one token; with none it is rate-limited, makes no call and holds nothing'
     wisekiosk.backend.upstreamClient -> wisekiosk.backend.secretResolution 'Bounded call: resolves the secret, where the supplier names one'
     wisekiosk.backend.upstreamClient -> openMeteo 'Bounded call: GET under the timeout and size cap, no redirects'
-    wisekiosk.backend.upstreamClient -> wisekiosk.backend.upstreamClient 'Classification: unreachable, timeout, upstream status, oversize or secret unresolvable; the answer is held, a failure for the shorter interval'
+    wisekiosk.backend.upstreamClient -> wisekiosk.backend.upstreamClient 'Classification: unreachable, timeout, upstream status, oversize or secret unresolvable; the answer is held, a failure for the negative TTL'
     wisekiosk.backend.upstreamClient -> wisekiosk.backend.weatherShaping 'Map: the module mapping shapes the body; a mapping error is malformed'
     wisekiosk.backend.weatherShaping <- wisekiosk.backend.upstreamClient 'The payload, or a failure with its outcome'
   }
