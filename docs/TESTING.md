@@ -72,8 +72,8 @@ Which runner executes each tier is
   the stub components a fixture places under `frontend/tests/render/stubs/`; and a module's, in that
   module's own directory. Playwright's root is the frontend package and each population is named to
   it as patterns, so neither is reached by being the runner's default directory.
-- **Shared component** — `frontend/src/lib/*.spec.ts`, beside the component, mounted through host stubs
-  in `frontend/tests/render/stubs/`. A shared component's render spec tests the element against
+- **Shared component** — `frontend/src/lib/<component>/*.spec.ts`, beside the component, mounted through a
+  `.mock.svelte` beside the component. A shared component's render spec tests the element against
   itself; a module's render tests cover its integration with shared elements (its data reaches them,
   its settings pass through), not their internals.
 

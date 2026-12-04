@@ -1047,8 +1047,8 @@ violate any of them, so they are checks here rather than obligations there.
 - **The frontend build emits a static bundle**
   ([ADR 0018 rev 1](decisions/0018-frontend-svelte-vite-static-spa.md)). Exactly one HTML entry whose
   mount element is empty, no server-entry chunk, no SSR target or adapter declared in the build
-  configuration, and the npm packages in the emitted module graph a subset of a committed allowlist
-  manifest. The allowlist is deliberate: a denylist of named routers and meta-frameworks fails open
+  configuration, no test mock (`*.mock.svelte`) in the emitted module graph, and the npm packages in
+  it a subset of a committed allowlist manifest. The allowlist is deliberate: a denylist of named routers and meta-frameworks fails open
   the first time someone hand-rolls a hash router, and any new runtime dependency should fail until
   it is reviewed. **It is read in both directions**: a granted package that reaches no emitted module
   fails too, so a grant cannot outlive the dependency it was made for.

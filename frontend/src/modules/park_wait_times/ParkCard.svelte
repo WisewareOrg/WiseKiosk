@@ -9,10 +9,10 @@
     remainingRides,
     tourPadding as tourPaddingOf,
   } from './park_wait_times';
-  import Card from '../../lib/Card.svelte';
-  import CardClosed from '../../lib/CardClosed.svelte';
-  import ProgressBar from '../../lib/ProgressBar.svelte';
-  import type { MarqueeClock } from '../../lib/marquee-clock';
+  import Card from '../../lib/card/Card.svelte';
+  import CardClosed from '../../lib/card/CardClosed.svelte';
+  import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
+  import type { MarqueeClock } from '../../lib/marquee/marquee-clock';
 
   /**
    * One park's card (./README.md § The card), advancing on the placement's shared `tick`

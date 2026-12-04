@@ -1,10 +1,10 @@
 <!--
-  Hosts the shared card for `src/lib/Card.spec.ts`: three body lines, and a header band of two items
+  Mocks the shared card for `src/lib/card/Card.spec.ts`: three body lines, and a header band of two items
   where the placement's `header` option is true.
 -->
 <script lang="ts">
-  import Card from '../../../src/lib/Card.svelte';
-  import type { CommonProps } from '../../../src/lib/modules';
+  import Card from './Card.svelte';
+  import type { CommonProps } from '../modules';
 
   let { config }: CommonProps = $props();
   const withHeader = $derived((config as { header?: boolean }).header === true);

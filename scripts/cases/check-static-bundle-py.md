@@ -17,6 +17,7 @@ reverted; the two touching the module graph rebuild first, the graph being the b
 | Must fail | A server-entry chunk | an emitted `assets/entry-server-abc.js` |
 | Must fail | An SSR target declared in the build configuration | `ssr: { target: "node" }` added to `vite.config.ts` |
 | Must fail | A runtime dependency outside the allowlist | `main.ts` imports ajv's 2020 build — four packages reported, ajv and its three transitive dependencies |
+| Must fail | A test mock in the emitted graph | `src/lib/card/Card.mock.svelte` added to the graph — reported once, as a mock that is never shipped |
 | Must fail | An allowlist entry nothing ships | `some-router` added to `bundle-allowlist.json` |
 | Must fail | No module graph at all | the graph deleted — the build did not run, so nothing was judged |
 | Must fail | An empty module graph | the graph replaced with `[]` |

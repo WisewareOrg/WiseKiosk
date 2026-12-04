@@ -1,8 +1,9 @@
 /**
  * Files neither coverage tier instruments, and which `scripts/merge-coverage.ts`'s expected-file
  * glob does not require present: generated code, type-only declarations with no runtime statement to
- * instrument, and test/spec files themselves. Shared by `vite.config.render.ts`, `vitest.config.ts`
- * and `scripts/merge-coverage.ts` so the three populations can't drift apart.
+ * instrument, test/spec files themselves, and the `*.mock.svelte` components a spec mounts. Shared by
+ * `vite.config.render.ts`, `vitest.config.ts` and `scripts/merge-coverage.ts` so the three
+ * populations can't drift apart.
  */
 export const COVERAGE_EXCLUDE = [
   'src/lib/boundary/**',
@@ -12,5 +13,6 @@ export const COVERAGE_EXCLUDE = [
   'src/lib/payload.ts',
   '**/*.test.ts',
   '**/*.spec.ts',
+  '**/*.mock.svelte',
   '**/*.d.ts',
 ];

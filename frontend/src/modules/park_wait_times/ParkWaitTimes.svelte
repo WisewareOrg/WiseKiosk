@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { createMarqueeClock } from '../../lib/marquee-clock';
+  import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
 
   /** One clock for every park card on every placement of the module. */
   const clock = createMarqueeClock();

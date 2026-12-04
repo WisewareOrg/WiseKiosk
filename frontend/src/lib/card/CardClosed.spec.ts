@@ -1,4 +1,4 @@
-import { expect, render, test, type Fixture } from '../../tests/render/harness';
+import { expect, render, test, type Fixture } from '../../../tests/render/harness';
 
 /** The shared closed card against itself: its label and icon, and the footprint it keeps. */
 

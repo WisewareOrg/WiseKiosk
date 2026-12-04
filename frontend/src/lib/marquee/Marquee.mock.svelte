@@ -1,17 +1,17 @@
 <!--
-  Hosts the shared marquee action for `src/lib/marquee.spec.ts`. One column per entry of the
+  Mocks the shared marquee action for `src/lib/marquee/marquee.spec.ts`. One column per entry of the
   placement's `names` option, each a fixed width, so a name overflows or fits by its length alone.
   The swap button reverses the names in place, so a column's text changes without its node being
   replaced.
 -->
 <script module lang="ts">
-  import { createMarqueeClock } from '../../../src/lib/marquee-clock';
+  import { createMarqueeClock } from './marquee-clock';
 
   const clock = createMarqueeClock();
 </script>
 
 <script lang="ts">
-  import type { CommonProps } from '../../../src/lib/modules';
+  import type { CommonProps } from '../modules';
 
   let { config }: CommonProps = $props();
   let swapped = $state(false);

@@ -1,10 +1,10 @@
 <!--
-  Hosts the shared progress bar for `src/lib/ProgressBar.spec.ts`, its `count` and `current` taken
+  Mocks the shared progress bar for `src/lib/progress-bar/ProgressBar.spec.ts`, its `count` and `current` taken
   from the placement's options.
 -->
 <script lang="ts">
-  import type { CommonProps } from '../../../src/lib/modules';
-  import ProgressBar from '../../../src/lib/ProgressBar.svelte';
+  import type { CommonProps } from '../modules';
+  import ProgressBar from './ProgressBar.svelte';
 
   let { config }: CommonProps = $props();
   const { count, current } = $derived(config as { count: number; current: number });

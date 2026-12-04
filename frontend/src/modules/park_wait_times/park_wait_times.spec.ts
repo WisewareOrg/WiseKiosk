@@ -18,7 +18,7 @@ import {
   watchTraffic,
   type Fixture,
 } from '../../../tests/render/harness';
-import { HOLD_END_S, HOLD_HOME_S, MARQUEE_PX_PER_S } from '../../lib/marquee-clock';
+import { HOLD_END_S, HOLD_HOME_S, MARQUEE_PX_PER_S } from '../../lib/marquee/marquee-clock';
 
 /** Every case answers the module's route from the test, never a real source. */
 

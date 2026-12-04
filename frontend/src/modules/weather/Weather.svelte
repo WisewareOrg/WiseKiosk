@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Card from '../../lib/Card.svelte';
+  import Card from '../../lib/card/Card.svelte';
   import type { WeatherOptions } from '../../config/types';
   import type { WeatherPayload } from '../../lib/boundary/client';
   import type { CommonProps } from '../../lib/modules';

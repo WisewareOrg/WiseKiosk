@@ -1,4 +1,4 @@
-import { expect, render, test, type Fixture } from '../../tests/render/harness';
+import { expect, render, test, type Fixture } from '../../../tests/render/harness';
 
 /** The segmented progress bar against itself: its fixture props, not any module's data. */
 

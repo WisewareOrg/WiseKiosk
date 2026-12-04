@@ -119,10 +119,10 @@ The scroll runs **once per rotation tick**, not on a loop of its own: the tick t
 pages is the tick that returns every column home and starts it moving again, so a page turn and a
 name restarting are one event on one clock rather than two cadences drifting apart. A name needing
 more travel than its reach — `(rotation_interval_seconds − HOLD_HOME_S) × MARQUEE_PX_PER_S`, the
-distance travelled before the rotation tick (`frontend/src/lib/marquee-clock.ts`) — is cut short by
-that reset rather than scrolling faster to fit. At the schema's eight-second floor the reach covers
-the longest configured-park ride name measured at the deployed viewport, but a long enough name is
-read in part rather than in full.
+distance travelled before the rotation tick (`frontend/src/lib/marquee/marquee-clock.ts`) — is cut
+short by that reset rather than scrolling faster to fit. At the schema's eight-second floor the reach
+covers the longest configured-park ride name measured at the deployed viewport, but a long enough
+name is read in part rather than in full.
 
 ## Type and spacing
 

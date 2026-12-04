@@ -1,14 +1,14 @@
 <!--
-  Hosts the shared closed card for `src/lib/CardClosed.spec.ts`: a closed card beside a reference
+  Mocks the shared closed card for `src/lib/card/CardClosed.spec.ts`: a closed card beside a reference
   card holding the same three lines as live content, so the two heights can be read against each
   other. The `override` option sets a different gap on both cards, the way a consumer would; the
   `icon` option gives the closed card an icon. The host's own text alignment is left, so what is
   centred is centred by the component.
 -->
 <script lang="ts">
-  import Card from '../../../src/lib/Card.svelte';
-  import CardClosed from '../../../src/lib/CardClosed.svelte';
-  import type { CommonProps } from '../../../src/lib/modules';
+  import Card from './Card.svelte';
+  import CardClosed from './CardClosed.svelte';
+  import type { CommonProps } from '../modules';
 
   let { config }: CommonProps = $props();
   const options = $derived(config as { icon?: boolean; override?: boolean });

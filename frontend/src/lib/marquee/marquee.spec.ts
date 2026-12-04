@@ -1,4 +1,4 @@
-import { expect, holdHostClock, render, test, type Fixture } from '../../tests/render/harness';
+import { expect, holdHostClock, render, test, type Fixture } from '../../../tests/render/harness';
 import { HOLD_HOME_S } from './marquee-clock';
 
 /** The marquee action's DOM contract, which needs layout. The cycle's timing is the clock's own and
