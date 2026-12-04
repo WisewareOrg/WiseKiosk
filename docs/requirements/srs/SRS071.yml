@@ -34,7 +34,7 @@ rationale: |
   which SRS059's<!-- The park-wait-times module tours the remaining rides on an interval its
   configuration sets --> rotation stayed this module's.
 ref: ''
-reviewed: K7AviMbs5L65GTxfzj-kYsK3Y-CVEcb71ZT549aP2BA=
+reviewed: w0Rfntd2WHYyaaQEZVtGcB7VdYvF7r4iy6orKswy6cM=
 status: accepted
 text: |
   The park-wait-times module shall bring into view the part of a ride's name that the name's own column
@@ -44,7 +44,7 @@ verification-justification: |
   Read from a rendered page under a driven clock, over a fixture whose name genuinely overflows its own
   column - checked as part of the reading, so a column that never moves is a failure to reveal rather
   than a column with nothing to reveal. Two readings: the overflowing name leaves its
-  start and returns; and a name that fits, on a card
+  start, reaches the end of what the column does not show, and returns; and a name that fits, on a card
   beside it, never moves.
   What it does not settle. That a viewer reads the whole of a long name: the reveal is bounded by how
   long one pass runs, and a name longer than that pass covers is read in part, which is intended and is
