@@ -10,14 +10,14 @@ rationale: ''
 ref: ''
 references:
 - keyword: func TestARequestOverTheRateLimitIsRejected
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/rate_test.go
+  sha: 91ca93ac8377e992555be72b1ced23b57d46b2f40bb0853e3868e503f0b44324
   type: file
 - keyword: func TestEachSourceHasItsOwnBudget
-  path: backend/internal/upstream/proxy_test.go
-  sha: 6100f4804e0d137245120b3f2eb7497aaf55b563b0dce86aecf2035759233c06
+  path: backend/internal/upstream/get_test.go
+  sha: 2f0b50b70b3e043e93bada04990df562a9ce21411821b678bb8e721a8124f107
   type: file
-reviewed: ykHogPb7_x4S8DAFCPydvQksPzfi0BNRQ_QPb2XVvSs=
+reviewed: OtsXAMPQxNb_iF8fKTwwPEthJdudtMQ_L_4NN4bHOvQ=
 status: proposed
 text: |
   Test asserting a route's global rate limit rejects requests over the threshold without an upstream

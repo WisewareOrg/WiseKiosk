@@ -20,7 +20,6 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/router"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -66,23 +65,20 @@ func serve(t *testing.T, body string) *httptest.ResponseRecorder {
 	return recorder
 }
 
-// freshRoute gives the calling test its own route, so no cached answer or rate token leaks
-// between tests.
-func freshRoute(t *testing.T) {
+// freshSupplier gives the calling test its own supplier, so no cached answer or
+// rate token leaks between tests.
+func freshSupplier(t *testing.T) {
 	t.Helper()
-	freshRouteWithConfig(t, Config())
+	freshSupplierWithConfig(t, Config())
 }
 
-// A short real interval stands in: the router's fake clock is package-private.
-func freshRouteWithConfig(t *testing.T, cfg upstream.Config) {
+// A short real interval stands in: the supplier's fake clock is package-private
+// to upstream.
+func freshSupplierWithConfig(t *testing.T, cfg upstream.Config) {
 	t.Helper()
-	held := served
-	served = router.NewRoute(router.Entry{
-		Config: cfg,
-		Source: Source,
-		Shape:  func(body []byte) (any, error) { return shapeRides(body, noExclusion) },
-	})
-	t.Cleanup(func() { served = held })
+	held := themeParksWiki
+	themeParksWiki = upstream.NewSupplier(cfg)
+	t.Cleanup(func() { themeParksWiki = held })
 }
 
 var uuidShape = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -481,7 +477,7 @@ func TestLiveAndScheduleURLsNameTheParksEntity(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -589,7 +585,7 @@ func TestTST080_IntegrationParkKeysAreCachedIndependently(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = &transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	ctx := context.Background()
 
@@ -643,11 +639,11 @@ func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
 
-	// A short real interval: the router's fake clock is package-private.
+	// A short real interval: the supplier's fake clock is package-private to upstream.
 	const shrunkBound = 100 * time.Millisecond
 	cfg := Config()
 	cfg.NegativeTTL = shrunkBound
-	freshRouteWithConfig(t, cfg)
+	freshSupplierWithConfig(t, cfg)
 
 	ctx := context.Background()
 
@@ -695,7 +691,7 @@ func TestPostApiParkWaitTimesFansOutOverEveryConfiguredPark(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = &transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Epcot","Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -747,7 +743,7 @@ func TestTheProductRouteReachesTheSourceRatherThanAnEmbeddedFixture(t *testing.T
 	held := http.DefaultTransport
 	http.DefaultTransport = &transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -787,7 +783,7 @@ func TestPostApiParkWaitTimesPayloadCarriesNoParkID(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = liveTransport(live)
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -819,7 +815,7 @@ func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom","epcot"]}`)
 	if recorder.Code != http.StatusOK {
@@ -900,7 +896,7 @@ func TestColdStartFetchesEveryParkConcurrentlyNotSequentially(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = barrier
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom","Epcot","Hollywood Studios"]}`)
 
@@ -933,7 +929,7 @@ func TestAParkWhoseResponseCannotBeShapedIsUnavailable(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -943,8 +939,9 @@ func TestAParkWhoseResponseCannotBeShapedIsUnavailable(t *testing.T) {
 	if park.Available {
 		t.Error("available = true for a response that could not be shaped, want false")
 	}
-	if park.Message == nil || *park.Message != errMalformedPayload.Error() {
-		t.Errorf("Message = %v, want %q", park.Message, errMalformedPayload.Error())
+	const malformedMessage = "the source's response could not be read as this module's payload"
+	if park.Message == nil || *park.Message != malformedMessage {
+		t.Errorf("Message = %v, want %q", park.Message, malformedMessage)
 	}
 	if park.Name != "Magic Kingdom" {
 		t.Errorf("Name = %q, want the pretty name %q carried through the failure", park.Name, "Magic Kingdom")
@@ -962,7 +959,7 @@ func TestAParkWithNoOperatingScheduleEntryStillAnswersWithItsRides(t *testing.T)
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -1004,7 +1001,7 @@ func TestAParkWithANoWaitLandmarkStaysAvailable(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -1044,7 +1041,7 @@ func TestFetchParkDeliversHoursForATodayOperatingEntry(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -1073,7 +1070,7 @@ func TestFetchParkAnswersWithNilHoursWhenTheScheduleAnswersButCannotBeShaped(t *
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -1091,104 +1088,29 @@ func TestFetchParkAnswersWithNilHoursWhenTheScheduleAnswersButCannotBeShaped(t *
 	}
 }
 
-// The caller's context ending maps to the same 503 router.Route.Serve answers.
-func TestPostApiParkWaitTimesAnswersShuttingDownWhenTheCallersContextEnds(t *testing.T) {
-	// Never answers. upstream.Proxy.Do runs on context.Background(), so cleanup waits for the flight
-	// before restoring http.DefaultTransport.
-	block := make(chan struct{})
-	released := make(chan struct{})
-	transport := roundTrip(func(*http.Request) (*http.Response, error) {
-		defer close(released)
-		<-block
-		return nil, errors.New("unreachable: this test never lets the call finish")
-	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() {
-		close(block)
-		select {
-		case <-released:
-		case <-time.After(5 * time.Second):
-			t.Error("the flight this test released never returned")
-		}
-		http.DefaultTransport = held
-	})
-	freshRoute(t)
-
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	request := httptest.NewRequest(
-		http.MethodPost, "/api/park-wait-times", strings.NewReader(`{"parks":["Magic Kingdom"]}`),
-	).WithContext(ctx)
-	recorder := httptest.NewRecorder()
-
-	ParkWaitTimesRoute{}.PostApiParkWaitTimes(recorder, request)
-
-	if recorder.Code != http.StatusServiceUnavailable {
-		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusServiceUnavailable, recorder.Body)
-	}
-	var failure boundary.UpstreamFailure
-	if err := json.Unmarshal(recorder.Body.Bytes(), &failure); err != nil {
-		t.Fatalf("reading the failure body %q: %v", recorder.Body, err)
-	}
-	// The framework's exported constant, not this package's copy.
-	if failure.Cause != router.CauseShuttingDown {
-		t.Errorf("Cause = %q, want router.CauseShuttingDown (%q)", failure.Cause, router.CauseShuttingDown)
-	}
-}
-
 func TestDecodeRequestRejectsWhatItMustAndAdmitsTrailingBytes(t *testing.T) {
-	rejected := []string{
-		`{}`,
-		`{"parks":[]}`,
-		`{"parks":["epcot"],"region":"orlando"}`,
-		`not json`,
-		``,
-		`[]`,
-	}
-	for _, body := range rejected {
+	// A request naming no park is this module's own rejection. The decode every
+	// other malformed body fails is the shared route's, read in upstream.
+	for _, body := range []string{`{}`, `{"parks":[]}`} {
 		t.Run(fmt.Sprintf("rejects %q", body), func(t *testing.T) {
-			if _, err := decodeRequest([]byte(body)); err == nil {
-				t.Errorf("decodeRequest(%q): no error, want one", body)
+			asked := &atomic.Int64{}
+			held := http.DefaultTransport
+			http.DefaultTransport = roundTrip(func(*http.Request) (*http.Response, error) {
+				asked.Add(1)
+				return nil, errors.New("a request naming no park reached upstream")
+			})
+			t.Cleanup(func() { http.DefaultTransport = held })
+			freshSupplier(t)
+
+			recorder := serve(t, body)
+
+			if recorder.Code != http.StatusBadRequest {
+				t.Errorf("status = %d, want %d (%s)", recorder.Code, http.StatusBadRequest, recorder.Body)
+			}
+			if calls := asked.Load(); calls != 0 {
+				t.Errorf("upstream calls = %d, want none", calls)
 			}
 		})
-	}
-
-	admitted, err := decodeRequest([]byte(`{"parks":["epcot"]}trailing`))
-	if err != nil {
-		t.Fatalf("decodeRequest: unexpected error: %v", err)
-	}
-	if len(admitted.Parks) != 1 || admitted.Parks[0] != "epcot" {
-		t.Errorf("decodeRequest = %+v, want one park named epcot", admitted)
-	}
-}
-
-type errReadCloser struct{}
-
-func (errReadCloser) Read([]byte) (int, error) {
-	return 0, errors.New("errReadCloser: synthetic read failure")
-}
-
-func (errReadCloser) Close() error { return nil }
-
-func TestARequestBodyThatCannotBeReadIsRejected(t *testing.T) {
-	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest(http.MethodPost, "/api/park-wait-times", errReadCloser{})
-
-	ParkWaitTimesRoute{}.PostApiParkWaitTimes(recorder, request)
-
-	if recorder.Code != http.StatusBadRequest {
-		t.Errorf("status = %d, want %d (%s)", recorder.Code, http.StatusBadRequest, recorder.Body)
-	}
-}
-
-// Unreachable through the handler, so driven directly.
-func TestWriteJSONAnswersInternalServerErrorForAValueThatCannotBeEncoded(t *testing.T) {
-	recorder := httptest.NewRecorder()
-	writeJSON(recorder, http.StatusOK, make(chan int))
-
-	if recorder.Code != http.StatusInternalServerError {
-		t.Errorf("status = %d, want %d", recorder.Code, http.StatusInternalServerError)
 	}
 }
 
@@ -1249,23 +1171,6 @@ func FuzzShapeRides(f *testing.F) {
 }
 
 // check-fuzz (docs/CI.md § Backend fuzz).
-func FuzzDecodeRequest(f *testing.F) {
-	for _, body := range []string{
-		`{}`, `{"parks":[]}`, `{"parks":["epcot"],"region":"orlando"}`,
-		`not json`, ``, `[]`, `{"parks":["epcot"]}trailing`,
-	} {
-		f.Add([]byte(body))
-	}
-
-	f.Fuzz(func(t *testing.T, body []byte) {
-		runWithin(t, fuzzHangBudget, "FuzzDecodeRequest", func() error {
-			_, _ = decodeRequest(body)
-			return nil
-		})
-	})
-}
-
-// check-fuzz (docs/CI.md § Backend fuzz).
 func FuzzResolvePark(f *testing.F) {
 	for _, p := range knownParks {
 		f.Add(p.name)
@@ -1281,29 +1186,6 @@ func FuzzResolvePark(f *testing.F) {
 			return nil
 		})
 	})
-}
-
-func TestFailureMessageNamesEachOutcomeThePipelineDistinguishes(t *testing.T) {
-	for _, kind := range []upstream.Kind{
-		upstream.Unreachable,
-		upstream.Timeout,
-		upstream.UpstreamStatus,
-		upstream.Oversize,
-		upstream.RateLimited,
-		upstream.Success,
-	} {
-		message := failureMessage(upstream.Result{Kind: kind})
-		if message == "" {
-			t.Errorf("failureMessage(%s): empty text, want a reason a viewer can read", kind)
-		}
-	}
-}
-
-func TestFailureMessageNamesTheUpstreamsOwnStatus(t *testing.T) {
-	message := failureMessage(upstream.Result{Kind: upstream.UpstreamStatus, Status: http.StatusServiceUnavailable})
-	if !strings.Contains(message, fmt.Sprintf("%d", http.StatusServiceUnavailable)) {
-		t.Errorf("failureMessage = %q, want it to name the upstream's own status %d", message, http.StatusServiceUnavailable)
-	}
 }
 
 // --- Blacklist exclusion (boundary/openapi.yaml ParkWaitTimesRequest;
@@ -1423,7 +1305,7 @@ func TestBlacklistPreFilterDropsAPrebuiltIDAcrossEveryStatus(t *testing.T) {
 			held := http.DefaultTransport
 			http.DefaultTransport = liveTransport(blacklistFixture(t, c.row))
 			t.Cleanup(func() { http.DefaultTransport = held })
-			freshRoute(t)
+			freshSupplier(t)
 
 			recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 			if recorder.Code != http.StatusOK {
@@ -1464,7 +1346,7 @@ func TestUseDefaultBlacklistFalseIgnoresThePrebuiltList(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = liveTransport(live)
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"],"useDefaultBlacklist":false,"blacklist":["User Blacklisted Ride"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1491,7 +1373,7 @@ func TestBlacklistIsTheAdditiveUnionOfThePrebuiltAndUserLists(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = liveTransport(live)
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"],"blacklist":["Mad Tea Party"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1543,7 +1425,7 @@ func TestUserBlacklistNameMatchIsNormalizedExact(t *testing.T) {
 			held := http.DefaultTransport
 			http.DefaultTransport = liveTransport(live)
 			t.Cleanup(func() { http.DefaultTransport = held })
-			freshRoute(t)
+			freshSupplier(t)
 
 			body, err := json.Marshal(map[string]any{
 				"parks":     []string{"Magic Kingdom"},
@@ -1608,7 +1490,7 @@ func TestPrettyNameResolvesToItsUUID(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1643,7 +1525,7 @@ func TestPrettyNameMatchIsNormalized(t *testing.T) {
 			held := http.DefaultTransport
 			http.DefaultTransport = transport
 			t.Cleanup(func() { http.DefaultTransport = held })
-			freshRoute(t)
+			freshSupplier(t)
 
 			body, err := json.Marshal(boundary.ParkWaitTimesRequest{Parks: []string{name}})
 			if err != nil {
@@ -1674,7 +1556,7 @@ func TestUnrecognizedConfigStringPassesThroughAsIs(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["`+raw+`"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1703,7 +1585,7 @@ func TestUpstream404IsUnsupportedDistinctFromATransientFailure(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["unsupported-park","transient-park"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1732,14 +1614,6 @@ func TestUpstream404IsUnsupportedDistinctFromATransientFailure(t *testing.T) {
 		t.Fatal("transient-park: carries no message")
 	}
 
-	const wantUnsupportedMessage = "the source has no such park"
-	if *unsupported.Message != wantUnsupportedMessage {
-		t.Errorf("unsupported-park's message = %q, want the locked unsupported wording %q", *unsupported.Message, wantUnsupportedMessage)
-	}
-	wantTransientMessage := fmt.Sprintf("the source answered with status %d", http.StatusServiceUnavailable)
-	if *transientPark.Message != wantTransientMessage {
-		t.Errorf("transient-park's message = %q, want the existing transient wording %q unchanged", *transientPark.Message, wantTransientMessage)
-	}
 	if *unsupported.Message == *transientPark.Message {
 		t.Error("the 404 (unsupported) and the 503 (transient) park share the same message, want them distinct")
 	}
@@ -1779,7 +1653,7 @@ func TestAKnownParkShowsItsPrettyNameNotTheUpstreams(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = &transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1820,7 +1694,7 @@ func TestAKnownParkStaysAvailableWhenTheLiveResponseHasNoParkRow(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = liveTransport(live)
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["Universal Studios"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1850,7 +1724,7 @@ func TestAPassThroughParkRecognizedByItsEntityIDShowsThePrettyName(t *testing.T)
 	held := http.DefaultTransport
 	http.DefaultTransport = transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["`+magicKingdomEntityID+`"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1898,7 +1772,7 @@ func TestAPassThroughParkIsNamedFromTheSchedule(t *testing.T) {
 	held := http.DefaultTransport
 	http.DefaultTransport = &transport
 	t.Cleanup(func() { http.DefaultTransport = held })
-	freshRoute(t)
+	freshSupplier(t)
 
 	recorder := serve(t, `{"parks":["`+configured+`"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1955,7 +1829,7 @@ func TestAPassThroughParkFallsBackToTheConfiguredNameWhenTheSourceSuppliesNone(t
 			held := http.DefaultTransport
 			http.DefaultTransport = transport
 			t.Cleanup(func() { http.DefaultTransport = held })
-			freshRoute(t)
+			freshSupplier(t)
 
 			recorder := serve(t, `{"parks":["`+configured+`"]}`)
 			if recorder.Code != http.StatusOK {

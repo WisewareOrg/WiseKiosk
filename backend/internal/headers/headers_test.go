@@ -12,7 +12,6 @@ import (
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/health"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/registry"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 )
 
@@ -25,11 +24,27 @@ var wantCSPFile string
 //go:embed permissions-policy.txt
 var wantPermissionsPolicyFile string
 
-// schemaRoutes assembles the same schema surface backend/cmd wires into
-// newServer.
+// unimplemented answers the schema's module data routes. This package's cases
+// read the headers a response carries, not what a module makes of a request, so
+// the shared package names no module (docs/CI.md § Module and framework
+// structure).
+type unimplemented struct{}
+
+func (unimplemented) PostApiWeather(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+}
+
+func (unimplemented) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+}
+
+// schemaRoutes assembles the schema surface backend/cmd wires into newServer,
+// with the module data routes answered by the stand-in above.
 type schemaRoutes struct {
 	health.Route
-	registry.Modules
+	unimplemented
 }
 
 var _ boundary.ServerInterface = schemaRoutes{}
@@ -52,10 +67,10 @@ func assembled(t *testing.T) http.Handler {
 	return Wrap(mux)
 }
 
-// rejectedWeatherBody names a point outside the module's declared constraint,
-// which the module refuses before any upstream call — this test's route
-// coverage is about the headers a served response carries, not a forecast.
-const rejectedWeatherBody = `{"lat":999,"lon":0}`
+// weatherBody is the body the weather case posts; the stand-in route reads none
+// of it, since this test's route coverage is about the headers a served response
+// carries.
+const weatherBody = `{"lat":0,"lon":0}`
 
 func TestServesTheHeaderSetOnEveryRoute(t *testing.T) {
 	wantCSP := strings.TrimSpace(wantCSPFile)
@@ -73,10 +88,10 @@ func TestServesTheHeaderSetOnEveryRoute(t *testing.T) {
 		{name: "the configuration", method: http.MethodGet, target: "/config.json", contentType: "application/json"},
 		{name: "liveness", method: http.MethodGet, target: "/healthz", contentType: "text/plain; charset=utf-8"},
 		{
-			name:        "a rejected weather request",
+			name:        "a weather request",
 			method:      http.MethodPost,
 			target:      "/api/weather",
-			body:        rejectedWeatherBody,
+			body:        weatherBody,
 			contentType: "application/json",
 		},
 	}

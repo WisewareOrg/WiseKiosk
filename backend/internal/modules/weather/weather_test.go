@@ -1,11 +1,9 @@
 package weather
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -18,7 +16,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/router"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 // captured is the recorded response every shaping case runs against: one real
@@ -69,6 +67,17 @@ func serve(t *testing.T, body string) *httptest.ResponseRecorder {
 	return recorder
 }
 
+// freshSupplier gives the calling test its own supplier, so no cached answer or
+// rate token leaks into or out of it. The package's supplier is restored when
+// the test ends.
+func freshSupplier(t *testing.T) {
+	t.Helper()
+
+	held := openMeteo
+	openMeteo = upstream.NewSupplier(Config())
+	t.Cleanup(func() { openMeteo = held })
+}
+
 // roundTrip is a transport written as a function.
 type roundTrip func(*http.Request) (*http.Response, error)
 
@@ -109,7 +118,7 @@ var admitted = []struct {
 }
 
 // rejected is TST058's rejected request bodies, read through the module's own
-// handler, and FuzzDecodeRequest's seed corpus.
+// handler.
 var rejected = []struct {
 	name string
 	body string
@@ -176,13 +185,11 @@ func TestTST058_ThePatternAdmitsAPointAndRejectsEveryOtherValue(t *testing.T) {
 	// by anything refusing it short of the source.
 	t.Run("admits a body that names both coordinates as nought", func(t *testing.T) {
 		asked := stagedSource(t)
-		// The package's route is one per process, and this is the only case here
-		// that drives it to completion: it spends a rate token and holds the
-		// failure under this point for the negative TTL. A route of its own keeps
-		// both off whatever runs next.
-		held := served
-		served = router.NewRoute(entry())
-		t.Cleanup(func() { served = held })
+		// The package's supplier is one per process, and this is the only case
+		// here that drives it to completion: it spends a rate token and holds the
+		// failure under this point for the negative TTL. A supplier of its own
+		// keeps both off whatever runs next.
+		freshSupplier(t)
 
 		recorder := serve(t, `{"lat":0,"lon":0}`)
 
@@ -198,9 +205,7 @@ func TestTST058_ThePatternAdmitsAPointAndRejectsEveryOtherValue(t *testing.T) {
 	// object are left unread rather than refused.
 	t.Run("admits a body with bytes trailing a complete JSON value", func(t *testing.T) {
 		asked := stagedSource(t)
-		held := served
-		served = router.NewRoute(entry())
-		t.Cleanup(func() { served = held })
+		freshSupplier(t)
 
 		recorder := serve(t, `{"lat":25.2048,"lon":55.2708}trailing`)
 
@@ -636,7 +641,7 @@ func TestShapeReadsTheBodyWithoutWritingToIt(t *testing.T) {
 // the figures it registers, against what obliged them rather than against
 // themselves. What the framework then does with a cache interval — one upstream
 // call per interval for one location, and never a second in flight while a first
-// has not answered — is the router package's to read, against a fixture rather
+// has not answered — is the upstream package's to read, against a fixture rather
 // than against these numbers.
 //
 // The second clause reaches no value here. Single flight is the framework's for
@@ -670,7 +675,7 @@ func TestTST062_ThePolicyComesToFourRequestsAnHourForOneLocation(t *testing.T) {
 // SRS049<!-- The weather module asks a failing source no more often than once every five minutes -->:
 // the interval it registers, against what obliged it rather than against itself.
 // What the framework then does with that interval — one upstream call per
-// interval for one location while the source is down — is the router package's
+// interval for one location while the source is down — is the upstream package's
 // to read, against a fixture rather than against this number.
 func TestTST066_ThePolicyComesToOneRequestEveryFiveMinutesForOneLocation(t *testing.T) {
 	policy := Config()
@@ -795,22 +800,6 @@ func FuzzShape(f *testing.F) {
 	})
 }
 
-// FuzzDecodeRequest drives decodeRequest with the bytes a request body
-// carries (`check-fuzz`, docs/CI.md § Backend fuzz), seeded from the rejected
-// table above.
-func FuzzDecodeRequest(f *testing.F) {
-	for _, c := range rejected {
-		f.Add([]byte(c.body))
-	}
-
-	f.Fuzz(func(t *testing.T, body []byte) {
-		runWithin(t, fuzzHangBudget, "FuzzDecodeRequest", func() error {
-			_, _ = decodeRequest(body)
-			return nil
-		})
-	})
-}
-
 // FuzzValidate drives validate with the coordinate pairs a decoded request
 // carries (`check-fuzz`, docs/CI.md § Backend fuzz), seeded from the admitted
 // table above.
@@ -833,72 +822,5 @@ func FuzzValidate(f *testing.F) {
 func TestShapeRefusesABodyThatIsNotJSON(t *testing.T) {
 	if _, err := Shape([]byte("not json")); err == nil {
 		t.Error("Shape: no error for a body that is not JSON")
-	}
-}
-
-// TestASuccessfulSourceCallIsShapedThroughTheRoute covers route.go's Shape
-// closure, reached only when the pipeline serves an actual success — every
-// other case in this file either stops at validation or stages a failure.
-func TestASuccessfulSourceCallIsShapedThroughTheRoute(t *testing.T) {
-	want, err := Shape(response(t))
-	if err != nil {
-		t.Fatalf("Shape: unexpected error: %v", err)
-	}
-
-	held := http.DefaultTransport
-	http.DefaultTransport = roundTrip(func(*http.Request) (*http.Response, error) {
-		return &http.Response{
-			StatusCode: http.StatusOK,
-			Body:       io.NopCloser(bytes.NewReader(response(t))),
-			Header:     make(http.Header),
-		}, nil
-	})
-	t.Cleanup(func() { http.DefaultTransport = held })
-
-	heldRoute := served
-	served = router.NewRoute(entry())
-	t.Cleanup(func() { served = heldRoute })
-
-	recorder := serve(t, fmt.Sprintf(`{"lat":%v,"lon":%v}`, capturedLat, capturedLon))
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
-	}
-
-	wantEncoded, err := json.Marshal(want)
-	if err != nil {
-		t.Fatalf("encoding the expected payload: %v", err)
-	}
-	var got boundary.WeatherPayload
-	if err := json.Unmarshal(recorder.Body.Bytes(), &got); err != nil {
-		t.Fatalf("reading the served payload: %v", err)
-	}
-	gotEncoded, err := json.Marshal(got)
-	if err != nil {
-		t.Fatalf("encoding the served payload: %v", err)
-	}
-	if string(gotEncoded) != string(wantEncoded) {
-		t.Errorf("the served payload does not match Shape(response(t)) directly:\ngot:  %s\nwant: %s", gotEncoded, wantEncoded)
-	}
-}
-
-// errReadCloser is an io.ReadCloser whose Read always fails, the shape
-// PostApiWeather's io.ReadAll error path needs and a real request body cannot
-// otherwise be made to produce.
-type errReadCloser struct{}
-
-func (errReadCloser) Read([]byte) (int, error) {
-	return 0, errors.New("errReadCloser: synthetic read failure")
-}
-
-func (errReadCloser) Close() error { return nil }
-
-func TestARequestBodyThatCannotBeReadIsRejected(t *testing.T) {
-	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest(http.MethodPost, "/api/weather", errReadCloser{})
-
-	WeatherRoute{}.PostApiWeather(recorder, request)
-
-	if recorder.Code != http.StatusBadRequest {
-		t.Errorf("status = %d, want %d (%s)", recorder.Code, http.StatusBadRequest, recorder.Body)
 	}
 }

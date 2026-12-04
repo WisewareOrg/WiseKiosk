@@ -22,9 +22,9 @@ references:
   type: file
 - keyword: func TestTST061_TheCacheIntervalHoldsAnAnswerNoLongerThanTheFreshnessBound
   path: backend/internal/modules/weather/weather_test.go
-  sha: 0ae422ae9a98f690710763e09c120213bf77bad5f24795d4ddff2229db8ed154
+  sha: 346cf265beba5ebe1b8b7621e088329593bc6e7f6ee8d97a1a61fdd6833741ee
   type: file
-reviewed: jOdkixqfrO3gxuvV3z0m7gFRNmUieVl0nr8_zbsYgmU=
+reviewed: ffjTZETltUKqtp4drD63SDfSSLb0pclVf97Jc98u6tw=
 status: proposed
 text: |
   Two checks, one per half of what the bound is met between. A unit test over the module's registered

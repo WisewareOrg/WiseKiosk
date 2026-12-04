@@ -10,10 +10,10 @@ rationale: ''
 ref: ''
 references:
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
-  path: backend/internal/upstream/proxy_test.go
-  sha: 6100f4804e0d137245120b3f2eb7497aaf55b563b0dce86aecf2035759233c06
+  path: backend/internal/upstream/get_test.go
+  sha: 2f0b50b70b3e043e93bada04990df562a9ce21411821b678bb8e721a8124f107
   type: file
-reviewed: k-7dM8I4eaGCi8uBu6Sep-iCqd2UnaqzPcj5W4-Iuyg=
+reviewed: ejRyXzaUqylorWoWz8D106ver7MnrVPyYkXvny-PWzM=
 status: proposed
 text: |
   Test asserting an upstream failure is cached for a negative TTL shorter than the source's success
