@@ -20,9 +20,9 @@ import (
 )
 
 // DefaultTimeout is the outbound deadline a module's Config starts from,
-// defined here so the figure and the reasoning docs/ARCHITECTURE.md § Cache,
-// rate-limit and timeout defaults records for it are one value rather than two
-// that agree today.
+// defined here so the figure and the reasoning docs/ARCHITECTURE.md § Outbound
+// timeout default records for it are one value rather than two that agree
+// today.
 const DefaultTimeout = 15 * time.Second
 
 // Config is the policy one Supplier runs. Every field but Secret and Inject is
