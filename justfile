@@ -148,6 +148,7 @@ check-fuzz: _boundary-go-gen
     go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzShape$' -fuzztime 10s
     go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzValidate$' -fuzztime 10s
     go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeRides$' -fuzztime 10s
+    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeSchedule$' -fuzztime 10s
     go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzResolvePark$' -fuzztime 10s
 
 [group('checks')]

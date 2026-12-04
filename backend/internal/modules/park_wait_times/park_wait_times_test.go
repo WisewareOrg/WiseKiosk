@@ -1170,6 +1170,25 @@ func FuzzShapeRides(f *testing.F) {
 	})
 }
 
+// check-fuzz (docs/CI.md § Backend fuzz). The instant is fixed so a crasher's
+// corpus entry reproduces on any later day, and is the capture's own day so the
+// seed reaches the hours branch.
+func FuzzShapeSchedule(f *testing.F) {
+	seed, err := os.ReadFile(filepath.FromSlash(capturedSchedule))
+	if err != nil {
+		f.Fatalf("reading the captured schedule: %v", err)
+	}
+	f.Add(seed)
+	now := time.Date(2026, 9, 13, 12, 0, 0, 0, time.UTC)
+
+	f.Fuzz(func(t *testing.T, body []byte) {
+		runWithin(t, fuzzHangBudget, "FuzzShapeSchedule", func() error {
+			_, _, _ = shapeSchedule(body, now)
+			return nil
+		})
+	})
+}
+
 // check-fuzz (docs/CI.md § Backend fuzz).
 func FuzzResolvePark(f *testing.F) {
 	for _, p := range knownParks {
