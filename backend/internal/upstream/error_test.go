@@ -140,8 +140,8 @@ func TestAPayloadThatCannotBeEncodedIsMalformed(t *testing.T) {
 	}
 }
 
-// The payload is written as its encoding and nothing after it, which is what
-// the display has always been sent.
+// The payload is written as its encoding and nothing after it, which is the
+// body the display reads.
 func TestAPayloadIsWrittenAsItsEncodingAlone(t *testing.T) {
 	route := Route[stationRequest, map[string]any]{
 		Module: "readings",
