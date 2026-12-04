@@ -15,8 +15,8 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// Source names the cache namespace and rate bucket (the boundary path's final segment).
-const Source = "park_wait_times"
+// Module names this module in a failure body (the boundary path's final segment).
+const Module = "park_wait_times"
 
 // Config is the route's policy. SuccessTTL and NegativeTTL read the same figure
 // (SRS062<!-- The wait a viewer sees is no more than five minutes behind its source -->,

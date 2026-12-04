@@ -8,13 +8,15 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/headers"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/health"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/registry"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/router"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/park_wait_times"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/weather"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 const (
@@ -23,6 +25,9 @@ const (
 	// defaultStaticRoot is the bundle location for a run from the repository
 	// root; a container points -static-root at its own.
 	defaultStaticRoot = "frontend/dist"
+	// readHeaderTimeout bounds how long a connection may take to send its request
+	// headers. It is a free choice, recorded in docs/ARCHITECTURE.md § Backend.
+	readHeaderTimeout = 10 * time.Second
 )
 
 func main() {
@@ -51,7 +56,7 @@ func run(args []string, stderr io.Writer) int {
 
 // serve is the seam a test overrides to avoid binding the fixed port.
 var serve = func(addr string, h http.Handler) error {
-	return http.ListenAndServe(addr, h)
+	return (&http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: readHeaderTimeout}).ListenAndServe()
 }
 
 // newServer assembles the routes: the boundary schema's own, the seam over the
@@ -62,7 +67,7 @@ var serve = func(addr string, h http.Handler) error {
 //
 // A module data route's generated pattern is more specific than the /api/ seam,
 // so it takes that path — the schema decides where a route is and the module
-// embedded below decides what it does. The generated wrapper reads nothing of
+// embedded in schemaRoutes decides what it does. The generated wrapper reads nothing of
 // the request on the way: a module route's inputs are its JSON body, which the
 // module reads itself, so the wrapper binds nothing and has no rejection of its
 // own to write.
@@ -73,21 +78,23 @@ func newServer(static, seam http.Handler) http.Handler {
 	mux := http.NewServeMux()
 	boundary.HandlerFromMux(schemaRoutes{}, mux)
 	if seam == nil {
-		seam = router.NewFallback(mux)
+		seam = upstream.NewFallback(mux)
 	}
 	mux.Handle("/api/", seam)
 	mux.Handle("/", static)
 	return headers.Wrap(mux)
 }
 
-// schemaRoutes is the whole of the boundary schema's server interface. The
-// generated interface is one, and its two kinds of path are owned by different
-// packages — an infrastructure route by the package that answers it, every
-// module data route by the module itself through the registry — so the two are
-// composed at the assembly point rather than in either of them.
+// schemaRoutes is the whole of the boundary schema's server interface, and the
+// explicit list of the modules the backend serves. The generated interface is
+// one, and its two kinds of path are owned by different packages — an
+// infrastructure route by the package that answers it, every module data route
+// by the module itself — so the two are composed at the assembly point rather
+// than in either of them.
 type schemaRoutes struct {
 	health.Route
-	registry.Modules
+	weather.WeatherRoute
+	park_wait_times.ParkWaitTimesRoute
 }
 
 // The tie the composite exists for, asserted where it is read rather than at the

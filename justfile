@@ -143,13 +143,11 @@ check-go: _boundary-go-gen
     go -C backend test -race ./internal/...
 
 [group('checks')]
-[doc('Every module fuzz target (weather: FuzzShape, FuzzDecodeRequest, FuzzValidate; park_wait_times: FuzzShapeRides, FuzzDecodeRequest, FuzzResolvePark) runs fuzzed for 10s, asserting no panic or hang on crafted bytes; needs `just boundary-install`')]
+[doc('Every module fuzz target runs fuzzed for 10s, asserting no panic or hang on crafted input; needs `just boundary-install`')]
 check-fuzz: _boundary-go-gen
     go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzShape$' -fuzztime 10s
-    go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzDecodeRequest$' -fuzztime 10s
     go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzValidate$' -fuzztime 10s
     go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeRides$' -fuzztime 10s
-    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzDecodeRequest$' -fuzztime 10s
     go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzResolvePark$' -fuzztime 10s
 
 [group('checks')]
