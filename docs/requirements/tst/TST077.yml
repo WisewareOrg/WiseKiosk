@@ -11,9 +11,9 @@ references:
 - keyword: 'test(''TST077: lays its cards out in the column and row counts its configuration
     names, and a second shape re-lays them'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 47cc00b211005aa3bb51fede5a0c05991f91f41da56a31cdc81cd0db0481ea52
+  sha: de97045fb728924dede94305effd03ff8f8bbeb21538fda614ca5156f8e8dc20
   type: file
-reviewed: LfrtZSc4u0jmJ5GLd_uBoaIHXfTa8YcafxGJeenB6J0=
+reviewed: GOvTZ4kGtTk_ok-d2qzPNPNW1N8tNCgrcYPiygbsiu0=
 status: accepted
 text: |
   Render test that, under one grid-shape configuration and then a second naming the same parks, the

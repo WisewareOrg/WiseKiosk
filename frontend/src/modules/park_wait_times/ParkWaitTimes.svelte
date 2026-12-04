@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
+
+  /** One clock for every park card on every placement of the module. */
+  const clock = createMarqueeClock();
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte';
 
@@ -6,7 +13,6 @@
   import type { CommonProps } from '../../lib/modules';
   import type { Payload } from '../../lib/payload';
 
-  import { startMarqueeCycle } from './marquee-clock';
   import { iconFor, uniformCardWidth } from './park_wait_times';
   import ParkCard from './ParkCard.svelte';
 
@@ -23,10 +29,10 @@
   /** SRS072<!-- The park-wait-times module advances every card's tour together --> */
   let tick = $state(0);
   $effect(() => {
-    startMarqueeCycle();
+    clock.start();
     const toggle = setInterval(() => {
       tick++;
-      startMarqueeCycle();
+      clock.start();
     }, rotationSeconds * 1000);
     return () => clearInterval(toggle);
   });
@@ -50,10 +56,11 @@
     const grid = gridEl;
     if (grid === undefined || grid === null) return;
     // `.hours` is drawn only where the park has hours.
-    const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((card) => {
-      const identity = card.querySelector('.identity') as HTMLElement;
-      const header = card.querySelector('[data-pwt-header]') as HTMLElement;
-      const hours = card.querySelector('[data-pwt-hours]');
+    const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
+      const identity = cell.querySelector('.identity') as HTMLElement;
+      const card = cell.querySelector('[data-card]') as HTMLElement;
+      const header = cell.querySelector('[data-card-header]') as HTMLElement;
+      const hours = cell.querySelector('[data-pwt-hours]');
       const cardStyle = getComputedStyle(card);
       return {
         identityWidth: identity.getBoundingClientRect().width,
@@ -84,7 +91,7 @@
         use:gridShape={{ columns: gridColumns, rows: gridRows }}
       >
         {#each pwtPayload.data.parks as park, index (index)}
-          <ParkCard {park} icon={iconFor(park.name)} {tick} />
+          <ParkCard {park} icon={iconFor(park.name)} {tick} {clock} />
         {/each}
       </ol>
     {/if}

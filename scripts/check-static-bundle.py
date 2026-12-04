@@ -4,7 +4,7 @@
 [ADR 0018 rev 1](../docs/decisions/0018-frontend-svelte-vite-static-spa.md) decided a static SPA
 with no server-side rendering, no router and no meta-framework; this is the mechanical form of that
 sentence, and [`docs/CI.md`](../docs/CI.md) § *Module and framework structure* states what it
-asserts. Four properties, each read from what the build emitted rather than from what anyone
+asserts. Five properties, each read from what the build emitted rather than from what anyone
 declared:
 
 - **One HTML entry, and it carries no rendered content.** Exactly one HTML file at the root of the
@@ -15,6 +15,8 @@ declared:
   configuration and every local module it transitively imports, a population derived by walking
   those imports rather than listed, so a plugin file added and wired in is judged without anyone
   remembering to name it.
+- **No test mock in the emitted module graph.** A `*.mock.svelte` component exists for a spec to
+  mount and reaches the bundle only if something imports it.
 - **Every npm package in the emitted module graph is in the committed allowlist.** An allowlist
   rather than a denylist of named routers and meta-frameworks, which fails open the first time
   somebody hand-rolls a hash router: any new runtime dependency fails here until it is reviewed.
@@ -55,6 +57,9 @@ SERVER_RENDERING = re.compile(r"\bssr\b|\badapter\b|@sveltejs/kit", re.IGNORECAS
 
 # Emitted names that would be a server half rather than a client bundle.
 SERVER_CHUNK = re.compile(r"entry-server|[._-]server[._-]|\bssr\b")
+
+# A component a spec mounts, which no bundle carries.
+TEST_MOCK = re.compile(r"\.mock\.svelte$")
 
 # The npm package an emitted module id belongs to, scoped names included.
 PACKAGE = re.compile(r"node_modules/((?:@[^/]+/)?[^/]+)")
@@ -182,6 +187,10 @@ def check_module_graph(problems):
     if not ids:
         problems.append("the emitted module graph names no module — this judged nothing")
         return
+
+    for module in sorted(ids):
+        if TEST_MOCK.search(module):
+            problems.append(f"{module} is a test mock in the emitted module graph — a mock is never shipped")
 
     allowed = json.loads(ALLOWLIST.read_text(encoding="utf-8"))
     shipped = {found.group(1) for module in ids if (found := PACKAGE.search(module))}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Card from '../../lib/card/Card.svelte';
   import type { WeatherOptions } from '../../config/types';
   import type { WeatherPayload } from '../../lib/boundary/client';
   import type { CommonProps } from '../../lib/modules';
@@ -279,6 +280,10 @@
       <p class="waiting" data-module-unavailable>{weatherPayload.failure.message}</p>
     {:else}
       {@const reading = weatherPayload.data}
+      <!-- Not inline: an expression in Card's children compiles to an untestable `?? ''` branch. -->
+      {@const feelsLike = `${round(reading.current.apparentTemp)}°`}
+      {@const humidity = `${round(reading.current.humidity)}%`}
+      {@const wind = `${round(reading.current.windSpeed)} mph`}
       {@const unit = SERIES_UNIT[active]}
       {@const values = seriesValues(reading.hourly, active)}
       {@const scale = yAxisScale(values, unit)}
@@ -296,18 +301,18 @@
              condition word is dropped — the present glyph already carries the sky (SRS050), so a word
              for it beside the glyph is redundant on a surface where space is the scarce thing. -->
         <dl class="conditions" data-weather-detail>
-          <div class="stat card">
+          <Card>
             <dt class="stat-label section-label">Feels like</dt>
-            <dd class="stat-value tabular-figures">{round(reading.current.apparentTemp)}°</dd>
-          </div>
-          <div class="stat card">
+            <dd class="stat-value tabular-figures">{feelsLike}</dd>
+          </Card>
+          <Card>
             <dt class="stat-label section-label">Humidity</dt>
-            <dd class="stat-value tabular-figures">{round(reading.current.humidity)}%</dd>
-          </div>
-          <div class="stat card">
+            <dd class="stat-value tabular-figures">{humidity}</dd>
+          </Card>
+          <Card>
             <dt class="stat-label section-label">Wind</dt>
-            <dd class="stat-value tabular-figures">{round(reading.current.windSpeed)} mph</dd>
-          </div>
+            <dd class="stat-value tabular-figures">{wind}</dd>
+          </Card>
         </dl>
       </section>
 
@@ -378,11 +383,13 @@
         <h2 class="heading section-label">Next days</h2>
         <ol class="strip">
           {#each reading.daily as day (day.time)}
-            <li class="cell card" data-weather-day>
-              <span class="when daily-when">{dayName(day.time)}</span>
-              <span class="glyph glyph-daily" data-weather-glyph>{skyGlyph(day.weatherCode, true)}</span>
-              <span class="reading daily-reading tabular-figures">{round(day.max)}°/{round(day.min)}°</span>
-              <span class="reading daily-reading tabular-figures">{round(day.precipProbability)}%</span>
+            <li class="cell" data-weather-day>
+              <Card>
+                <span class="when daily-when">{dayName(day.time)}</span>
+                <span class="glyph glyph-daily" data-weather-glyph>{skyGlyph(day.weatherCode, true)}</span>
+                <span class="reading daily-reading tabular-figures">{round(day.max)}°/{round(day.min)}°</span>
+                <span class="reading daily-reading tabular-figures">{round(day.precipProbability)}%</span>
+              </Card>
             </li>
           {/each}
         </ol>
@@ -459,26 +466,12 @@
     margin: 0;
     /* The stats hug the module's own justified side, the same as the reading above them. */
     justify-content: var(--content-anchor, flex-start);
-  }
-
-  /* Each current-conditions reading is its own card, the same treatment as a day cell — content
-     centred within it, the card doing the grouping. It still hugs the module's justified side as
-     one of a row (`.conditions`), but centres its own label and value. */
-  .stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-sm) var(--space-md);
+    /* Each stat centres its own label and value. */
     text-align: center;
   }
 
-  /* The shared card chrome — a dim stroke a step heavier than the dividers, rounded — so a day cell
-     and a conditions stat read as the same kind of bound object. Weight and radius are local values:
-     two consumers, both inside this module, so no shared token is earned. */
-  .card {
-    border: calc(var(--divider-stroke-width) * 2) solid var(--emission-stroke);
-    border-radius: var(--space-sm);
+  .conditions > :global(.card) {
+    gap: var(--space-xs);
   }
 
   /* Names the stat, in the display's shared uppercase-tracked label idiom (`.section-label`) at the
@@ -696,18 +689,16 @@
     list-style: none;
   }
 
+  /* Stretches the card to the row's height, so the day cards are equal. */
   .cell {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm);
     text-align: center;
     font-size: var(--type-caption);
     font-weight: var(--type-caption-weight);
     line-height: 1;
-    /* Bounded as its own card (`.card`) so a day reads as one self-contained reading; interior
-       padding here so the content clears that border. The card border carries the grouping, so the
-       gap between cards (`.strip`) is only a small separation. */
+  }
+
+  .cell > :global(.card) {
     padding: var(--space-md) var(--space-sm);
   }
 

@@ -5,12 +5,13 @@ the module's specification — the composition the module's component (built in 
 reviewed against. It states composition — where each element sits, at what step, and how the groups
 are set apart — and cites the obligation each choice realises rather than restating it.
 
-![Reference render of the wait-times module: a grid of per-park cards, each a park icon and name over its hours, a three-ride leaderboard, a rotating "more waits" pair, and a segmented footer counter, drawn full-white on the black display. One park is shown closed for the evening.](./park_wait_times-composition.png)
+![Reference render of the wait-times module: a grid of six per-park cards, three across and two down, each a park icon and name with its hours at the right, a three-ride leaderboard, a divider, two more rides in the rotation (a state word such as CLOSED or DOWN in place of a wait where a ride is not operating), and a segmented footer counter with the first segment filled, drawn full-white on the black display.](./park_wait_times-composition.png)
 
-*Rendered with the bundled Inter face and this module's own park icons. The grid shape and region
-proportion are illustrative — the column/row count and where the module is placed are the
-configuration's, not this spec's. Sample data is Walt Disney World and Universal Orlando in the
-evening.*
+*Rendered at the kiosk viewport from the live configuration and the backend's live park feeds, with
+the bundled Inter face and this module's own park icons. The grid shape and region proportion are
+illustrative — the column/row count and where the module is placed are the configuration's, not this
+spec's. The data is Walt Disney World and Universal Orlando as the feeds reported it at render time,
+so which rides lead and which park is open vary with the day.*
 
 It is **not** a requirement. Composition is deliberately outside the requirements tree (the
 [display design study](../../../../docs/design/display-design-study.md), *What belongs in the
@@ -74,8 +75,8 @@ pace it was not drawn for.
 
 ### Footer — the rotation counter
 
-A single segmented bar across the foot of the card: one segment per rotation page, filled to the
-current position. It tells a viewer how far through the park's rides the rotation has come and that
+A single segmented bar across the foot of the card: one segment per rotation page, the current
+segment filled. It tells a viewer how far through the park's rides the rotation has come and that
 more are coming, without a floating icon or a number that would read as another datum. Its placement
 (pinned to the card foot) and its being one deliberate element rather than a scatter of ticks are
 what make it read as chrome, not content.
@@ -118,10 +119,10 @@ The scroll runs **once per rotation tick**, not on a loop of its own: the tick t
 pages is the tick that returns every column home and starts it moving again, so a page turn and a
 name restarting are one event on one clock rather than two cadences drifting apart. A name needing
 more travel than its reach — `(rotation_interval_seconds − HOLD_HOME_S) × MARQUEE_PX_PER_S`, the
-distance travelled before the rotation tick (`marquee-clock.ts`) — is cut short by that reset rather
-than scrolling faster to fit. At the schema's eight-second floor the reach covers the longest
-configured-park ride name measured at the deployed viewport, but a long enough name is read in part
-rather than in full.
+distance travelled before the rotation tick (`frontend/src/lib/marquee/marquee-clock.ts`) — is cut
+short by that reset rather than scrolling faster to fit. At the schema's eight-second floor the reach
+covers the longest configured-park ride name measured at the deployed viewport, but a long enough
+name is read in part rather than in full.
 
 ## Type and spacing
 
@@ -147,9 +148,10 @@ display never shifts the layout and the right-hand column stays aligned down a c
 traded for width here: the marquee is what a long ride name gives up its width for
 (owner ruling, #309), not the type scale — the header is what fixes the card's own width instead.
 
-Within a card, the header is set from the leaderboard by `md`; leaderboard rows and rotation rows from
-each other by `sm`; the More Waits divider from its rows by `md`; the footer bar from the rotation by
-`md`. Cards are set apart in the grid by `lg`.
+Within a card, the header, the leaderboard and the More Waits block are set apart by `sm`, the
+card's own gap; the header's text sits `xs` above its divider; leaderboard rows and rotation rows are
+set from each other by `sm`; the More Waits divider and the footer bar are set from the rotation rows
+by `sm`. Cards are set apart in the grid by `lg`.
 
 ## Grouping, and coherence with the rest of the display
 

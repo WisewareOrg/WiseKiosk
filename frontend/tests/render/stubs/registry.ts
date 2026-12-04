@@ -5,6 +5,9 @@ import Fits from './Fits.svelte';
 import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
+import LibCardHost from '../../../src/lib/card/Card.mock.svelte';
+import LibMarqueeHost from '../../../src/lib/marquee/Marquee.mock.svelte';
+import LibProgressBarHost from '../../../src/lib/progress-bar/ProgressBar.mock.svelte';
 import LitPanel from './LitPanel.svelte';
 import ModernColour from './ModernColour.svelte';
 import Outlined from './Outlined.svelte';
@@ -24,6 +27,11 @@ export const modules: Record<string, ModuleEntry> = {
   'bright-image': { component: BrightImage },
   unavailable: { component: Unavailable },
   throws: { component: Throws },
+
+  // Hosts for the shared components' own render specs: each `.mock.svelte` sits beside its component.
+  'lib-card': { component: LibCardHost },
+  'lib-marquee': { component: LibMarqueeHost },
+  'lib-progress-bar': { component: LibProgressBarHost },
 
   // Seeds. A fixture placing one of these is asserting that the emission scan reports it.
   'lit-panel': { component: LitPanel },

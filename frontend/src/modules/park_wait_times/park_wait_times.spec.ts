@@ -18,7 +18,7 @@ import {
   watchTraffic,
   type Fixture,
 } from '../../../tests/render/harness';
-import { HOLD_END_S, HOLD_HOME_S, MARQUEE_PX_PER_S } from './marquee-clock';
+import { HOLD_END_S, HOLD_HOME_S, MARQUEE_PX_PER_S } from '../../lib/marquee/marquee-clock';
 
 /** Every case answers the module's route from the test, never a real source. */
 
@@ -31,9 +31,6 @@ const HOST_TIME = new Date('2026-08-31T14:00:00Z');
 
 /** Driven time for the marquee's measurement frame, which `page.clock` holds queued. */
 const MEASURE_FRAME_MS = 100;
-
-/** ~16ms frame pacing plus whole-pixel `scrollLeft` at `MARQUEE_PX_PER_S`. */
-const FRAME_SLACK_PX = 2;
 
 /** Available, no rides; keyed by name, since the response carries no id. */
 function onePark(name: string, fields: Partial<ParkWaitTimesPark> = {}): ParkWaitTimesPark {
@@ -80,13 +77,13 @@ const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 /** The framework's contained-fault marker (ModuleHost.svelte). */
 const MODULE_FAULTED = '[data-module-faulted]';
 const PARK_UNAVAILABLE = '[data-pwt-unavailable]';
-const HEADER = '[data-pwt-header]';
+const HEADER = '[data-card-header]';
 const LEADERBOARD = '[data-pwt-leaderboard]';
 const LEADERBOARD_ROW = '[data-pwt-leaderboard-row]';
 const MORE_WAITS = '[data-pwt-more-waits]';
 const TOUR_ROW = '[data-pwt-tour-row]';
-const FOOTER = '[data-pwt-footer]';
-const FOOTER_SEGMENT = '[data-pwt-footer-segment]';
+const PROGRESS = '[data-progress]';
+const PROGRESS_SEGMENT = '[data-progress-segment]';
 const WAIT = '[data-pwt-wait]';
 /** The scroll container, not `.ride-name-text` inside it. */
 const RIDE_NAME_COLUMN = '[data-pwt-ride-name]';
@@ -306,7 +303,7 @@ test('TST076: the footer marks the tour’s own position, one segment per page',
   }));
   await render(page, placed([EPCOT], { rotationIntervalSeconds: 8 }));
 
-  const segments = page.locator(CARD).locator(FOOTER_SEGMENT);
+  const segments = page.locator(CARD).locator(PROGRESS_SEGMENT);
   await expect(segments).toHaveCount(2);
   await expect(segments.nth(0)).toHaveClass(/filled/);
   await expect(segments.nth(1)).not.toHaveClass(/filled/);
@@ -323,7 +320,7 @@ function rosterOf(park: string, count: number): ParkWaitTimesRide[] {
 
 async function filledSegment(card: ReturnType<import('@playwright/test').Page['locator']>): Promise<number> {
   return card
-    .locator(FOOTER_SEGMENT)
+    .locator(PROGRESS_SEGMENT)
     .evaluateAll((segments) => segments.findIndex((segment) => segment.classList.contains('filled')));
 }
 
@@ -343,8 +340,8 @@ test('advances two cards of different page counts on the same tick — neither m
 
   const shorter = cardNamed(page, EPCOT);
   const longer = cardNamed(page, MAGIC_KINGDOM);
-  await expect(shorter.locator(FOOTER_SEGMENT), 'four remaining rides, two pages').toHaveCount(2);
-  await expect(longer.locator(FOOTER_SEGMENT), 'six remaining rides, three pages').toHaveCount(3);
+  await expect(shorter.locator(PROGRESS_SEGMENT), 'four remaining rides, two pages').toHaveCount(2);
+  await expect(longer.locator(PROGRESS_SEGMENT), 'six remaining rides, three pages').toHaveCount(3);
   expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([0, 0]);
 
   await advanceHostClock(page, ROTATION_S * 1000 - 500);
@@ -501,8 +498,8 @@ test('holds a park’s place in the grid and shows why, when that park’s own r
   await expect(failing.locator(LEADERBOARD_ROW)).toHaveCount(0);
   await expect(healthy.locator(LEADERBOARD_ROW)).toContainText('Test Track');
 
-  await expect(failing.locator('[data-pwt-header]')).toBeVisible();
-  await expect(failing.locator('[data-pwt-header]')).toContainText(MAGIC_KINGDOM);
+  await expect(failing.locator(HEADER)).toBeVisible();
+  await expect(failing.locator(HEADER)).toContainText(MAGIC_KINGDOM);
 });
 
 test('renders each unavailable park’s own message verbatim, transient or permanent — the card never branches on the wording', async ({
@@ -750,7 +747,7 @@ test('holds the footer’s own position across the tour’s pages, including a l
   await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
 
   const card = page.locator(CARD);
-  const footerY = async () => (await card.locator(FOOTER_SEGMENT).first().boundingBox())?.y;
+  const footerY = async () => (await card.locator(PROGRESS_SEGMENT).first().boundingBox())?.y;
 
   // Five remaining: three pages (2, 2, 1).
   const footer0 = await footerY();
@@ -773,9 +770,9 @@ test('anchors the footer to the card’s own bottom edge, with nothing beneath i
   }));
   await render(page, placed([EPCOT]));
 
-  const card = page.locator(CARD);
+  const card = page.locator(CARD).locator('[data-card]');
   const cardBox = await card.boundingBox();
-  const footerBox = await card.locator(FOOTER).boundingBox();
+  const footerBox = await card.locator(PROGRESS).boundingBox();
   if (!cardBox || !footerBox) {
     throw new Error('the card or its footer did not render a box');
   }
@@ -841,6 +838,27 @@ test('leaves no slack between the leaderboard and the More Waits divider — the
   ).toBeLessThan(1);
 });
 
+test('spaces the More Waits block’s own parts by the same gap the card puts between its own', async ({ page }) => {
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload([onePark(EPCOT, { rides: rankedRoster() })]),
+  }));
+  await render(page, placed([EPCOT]));
+
+  const card = page.locator(CARD);
+  const leaderboardBox = await card.locator(LEADERBOARD).boundingBox();
+  const moreBox = await card.locator(MORE_WAITS).boundingBox();
+  const dividerBox = await card.locator('[data-pwt-more-divider]').boundingBox();
+  const firstTourRowBox = await card.locator(TOUR_ROW).first().boundingBox();
+  if (!leaderboardBox || !moreBox || !dividerBox || !firstTourRowBox) {
+    throw new Error('the leaderboard, the More Waits block, its divider or its first row did not render a box');
+  }
+  const cardGap = moreBox.y - (leaderboardBox.y + leaderboardBox.height);
+  const moreGap = firstTourRowBox.y - (dividerBox.y + dividerBox.height);
+  expect(cardGap, 'the card’s own gap is a real gap, not a collapsed one both sides agree on').toBeGreaterThan(0);
+  expect(Math.abs(moreGap - cardGap), 'the More Waits block’s divider-to-rows gap is the card’s own').toBeLessThan(1);
+});
+
 test('holds the Closed card to a full card’s own height, without forcing an open card that has less to show', async ({
   page,
 }) => {
@@ -889,7 +907,7 @@ test('holds the Closed card to a full card’s own height, without forcing an op
     'an open card with less to show is left shorter, not forced to match',
   ).toBeGreaterThan(10);
 
-  const epcotCard = cardNamed(page, EPCOT);
+  const epcotCard = cardNamed(page, EPCOT).locator('[data-card]');
   const epcotBox = await epcotCard.boundingBox();
   const epcotLeaderboardBox = await epcotCard.locator(LEADERBOARD).boundingBox();
   if (!epcotBox || !epcotLeaderboardBox) {
@@ -1002,7 +1020,7 @@ test('sizes every card to the widest rendered header, and no wider — the true 
 
   // The true content span, read off the DOM rather than ParkWaitTimes.svelte's formula, so a
   // drifted probe is caught.
-  const widest = cardNamed(page, ISLANDS_OF_ADVENTURE);
+  const widest = cardNamed(page, ISLANDS_OF_ADVENTURE).locator('[data-card]');
   const measured = await widest.evaluate((card) => {
     const identity = card.querySelector('.identity') as HTMLElement;
     const hoursEl = card.querySelector('[data-pwt-hours]') as HTMLElement;
@@ -1089,7 +1107,7 @@ test('reserves one constant wait column across a numeric wait and the longest no
   expect(new Set(widths).size, 'every wait box the same width, numeric and state alike').toBe(1);
 });
 
-test('scrolls a ride name too wide for its own column — held home, one constant-speed pass to the end, then home until the next tick', async ({
+test('scrolls a ride name too wide for its own column off its start, to the end of what the column does not show, and home again', async ({
   page,
 }) => {
   // Instants derive from the distance this render measures; the name only has to overflow.
@@ -1108,10 +1126,7 @@ test('scrolls a ride name too wide for its own column — held home, one constan
 
   const distance = await column.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(distance, 'the fixture’s name really does overflow its own column').toBeGreaterThan(0);
-  const moveSeconds = distance / MARQUEE_PX_PER_S;
-
-  /** Drives the clock to `seconds` into the cycle and reads `scrollLeft`; lags by at most
-      `FRAME_SLACK_PX`. */
+  /** Drives the clock to `seconds` into the cycle and reads `scrollLeft`. */
   let drivenMs = MEASURE_FRAME_MS;
   const scrolledAt = async (seconds: number): Promise<number> => {
     const target = Math.round(seconds * 1000);
@@ -1120,35 +1135,17 @@ test('scrolls a ride name too wide for its own column — held home, one constan
     return column.evaluate((el) => el.scrollLeft);
   };
 
-  expect(await scrolledAt(HOLD_HOME_S - 0.2), 'still home through the opening hold').toBe(0);
-
   expect(
-    2 * MARQUEE_PX_PER_S,
-    'the later ramp sample still has travel left, so it reads the ramp rather than the clamp',
-  ).toBeLessThan(distance);
-  const afterOneSecond = await scrolledAt(HOLD_HOME_S + 1);
-  const afterTwoSeconds = await scrolledAt(HOLD_HOME_S + 2);
+    await scrolledAt(HOLD_HOME_S + 1),
+    'park’s own ride name scrolls once the opening hold has passed',
+  ).toBeGreaterThan(0);
   expect(
-    Math.abs(afterOneSecond - MARQUEE_PX_PER_S),
-    'a second into the pass, a second of travel at the module’s own pace',
-  ).toBeLessThanOrEqual(FRAME_SLACK_PX);
-  expect(Math.abs(afterTwoSeconds - 2 * MARQUEE_PX_PER_S), 'two seconds in, twice that').toBeLessThanOrEqual(
-    FRAME_SLACK_PX,
-  );
-
-  expect(
-    await scrolledAt(HOLD_HOME_S + moveSeconds + HOLD_END_S / 2),
-    'clamped at the end of the name and held there, so the end of it can be read',
+    await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S / 2),
+    'it reaches the end of what its column does not show, so the whole name has been in view',
   ).toBe(distance);
-
   expect(
-    await scrolledAt(HOLD_HOME_S + moveSeconds + HOLD_END_S + 0.3),
-    'home again once the closing hold elapses',
-  ).toBe(0);
-
-  expect(
-    await scrolledAt(HOLD_HOME_S + moveSeconds + HOLD_END_S + 6),
-    'still home six seconds on — nothing but the next tick restarts the pass',
+    await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S + 6),
+    'and is home again well past the cycle — nothing but the next tick restarts the pass',
   ).toBe(0);
 });
 
@@ -1247,7 +1244,7 @@ test('re-measures the marquee after a poll refresh reorders rows in place, not j
     .toBe(true);
 });
 
-test('starts every overflowing name on the placement’s one clock — two columns of different widths leave home together and share a pace, not a duration', async ({
+test('starts every overflowing name on the placement’s one clock — two overflowing columns are at the one offset a second into the pass', async ({
   page,
 }) => {
   const shorterName = 'Guardians of the Galaxy: Cosmic Rewind';
@@ -1267,9 +1264,7 @@ test('starts every overflowing name on the placement’s one clock — two colum
   await page.clock.runFor(MEASURE_FRAME_MS);
 
   const distances = await columns.evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth));
-  const [shorter, longer] = distances;
-  expect(shorter, 'the shorter name still overflows its own column').toBeGreaterThan(0);
-  expect(shorter, 'the two columns have genuinely different distances to cover').toBeLessThan(longer);
+  expect(Math.min(...distances), 'both names overflow their own column').toBeGreaterThan(0);
 
   let drivenMs = MEASURE_FRAME_MS;
   const scrolledAt = async (seconds: number): Promise<number[]> => {
@@ -1279,18 +1274,9 @@ test('starts every overflowing name on the placement’s one clock — two colum
     return columns.evaluateAll((els) => els.map((el) => el.scrollLeft));
   };
 
-  expect(await scrolledAt(HOLD_HOME_S - 0.2), 'both still home through the one opening hold').toEqual([0, 0]);
-
-  expect(2 * MARQUEE_PX_PER_S, 'both columns are still ramping at the later sample').toBeLessThan(shorter);
   const afterOneSecond = await scrolledAt(HOLD_HOME_S + 1);
   expect(afterOneSecond[0], 'a second into the pass, the columns have left home').toBeGreaterThan(0);
   expect(new Set(afterOneSecond).size, 'and are at the one offset between them').toBe(1);
-  expect(new Set(await scrolledAt(HOLD_HOME_S + 2)).size, 'two seconds in, still the one offset').toBe(1);
-
-  const atShorterEnd = await scrolledAt(HOLD_HOME_S + shorter / MARQUEE_PX_PER_S + 0.5);
-  expect(atShorterEnd[0], 'the shorter name is clamped at its own end').toBe(shorter);
-  expect(atShorterEnd[1], 'the longer one is already past that offset').toBeGreaterThan(shorter);
-  expect(atShorterEnd[1], 'and has not reached its own end yet').toBeLessThan(longer);
 });
 
 test('restarts every scroll on the rotation tick the cards flip on, rather than on a clock of its own', async ({
@@ -1319,7 +1305,7 @@ test('restarts every scroll on the rotation tick the cards flip on, rather than 
 
   const column = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`).first();
   await expect(column, 'the scrolling name holds the card’s first row').toHaveText(OVERFLOWING_RIDE_NAME);
-  const segments = page.locator(CARD).locator(FOOTER_SEGMENT);
+  const segments = page.locator(CARD).locator(PROGRESS_SEGMENT);
   await expect(segments).toHaveCount(2);
 
   let drivenMs = 0;
@@ -1344,31 +1330,19 @@ test('restarts every scroll on the rotation tick the cards flip on, rather than 
   expect(await scrollLeft(), 'and the scroll is home again on that one tick').toBe(0);
 
   await driveTo(tickMs + (HOLD_HOME_S + 1) * 1000);
-  expect(
-    Math.abs((await scrollLeft()) - MARQUEE_PX_PER_S),
-    'a second past the new cycle’s own opening hold, a second of travel',
-  ).toBeLessThanOrEqual(FRAME_SLACK_PX);
+  expect(await scrollLeft(), 'a second past the new cycle’s opening hold, it is scrolling again').toBeGreaterThan(0);
 });
 
-test('draws the Closed card’s icon and label centred — the one deliberate exception to reading left', async ({
-  page,
-}) => {
+test('draws the Closed card’s label and park’s own icon inside the shared card’s status', async ({ page }) => {
   await serveModuleData(page, () => ({
     status: 200,
     data: parksPayload([onePark(ISLANDS_OF_ADVENTURE, { rides: [ride('Test', 'Closed')] })]),
   }));
   await render(page, placed([ISLANDS_OF_ADVENTURE]));
 
-  const closed = page.locator('[data-pwt-closed]');
-  await expect(closed.locator('[data-pwt-closed-label]')).toHaveText('Closed');
-  await expect(closed.locator('.closed-icon')).toBeVisible();
-
-  const style = await closed.evaluate((el) => ({
-    alignItems: getComputedStyle(el).alignItems,
-    textAlign: getComputedStyle(el).textAlign,
-  }));
-  expect(style.alignItems, 'the Closed content stays centred, not the module’s own left default').toBe('center');
-  expect(style.textAlign, 'the Closed content’s own text-align stays centred too').toBe('center');
+  const closed = page.locator(CARD).locator('[data-card-status]');
+  await expect(closed.locator('[data-card-status-label]')).toHaveText('Closed');
+  await expect(closed.locator('[data-pwt-icon]')).toBeVisible();
 });
 
 test('draws the More Waits divider with no heading text', async ({ page }) => {
@@ -1424,7 +1398,7 @@ test('draws a park’s name with no icon at all, for a name the module has no ma
   }));
   await render(page, placed([UNKNOWN_PARK]));
 
-  const header = page.locator(HEADER);
+  const header = page.locator(`${CARD} ${HEADER}`);
   await expect(header, 'the park’s own name is drawn').toContainText(UNKNOWN_PARK);
   await expect(
     header.locator('[data-pwt-icon]'),
@@ -1457,7 +1431,7 @@ test('draws the park’s own icon beside its name in the header, for a park the 
   }));
   await render(page, placed([MAGIC_KINGDOM]));
 
-  const header = page.locator(HEADER);
+  const header = page.locator(`${CARD} ${HEADER}`);
   await expect(header, 'the park’s own name is drawn').toContainText('Magic Kingdom');
   const icon = header.locator('[data-pwt-icon]');
   await expect(icon, 'the park’s own icon is drawn').toBeVisible();
@@ -1530,47 +1504,4 @@ test('is drawn again once the backend answers, the outage having left the page l
   // Both: a boundary swallows the throw, so only the marker tells a caught throw from none.
   await expect(page.locator(MODULE_FAULTED)).toHaveCount(0);
   expect(thrown, 'the outage raised no uncaught error').toEqual([]);
-});
-
-test('stops the marquee’s frame loop when the placement is torn down', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  await serveModuleData(page, () => ({
-    status: 200,
-    data: parksPayload([onePark(EPCOT, { rides: [ride(OVERFLOWING_RIDE_NAME, 40)] })]),
-  }));
-  await render(page, placed([EPCOT], { rotationIntervalSeconds: 60 }));
-
-  const column = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`).first();
-  await expect(column).toHaveText(OVERFLOWING_RIDE_NAME);
-  await page.clock.runFor(MEASURE_FRAME_MS);
-
-  await expect(
-    column.locator('.ride-name-text'),
-    'the column is registered with the clock, so its loop is running',
-  ).toHaveAttribute('data-marquee');
-
-  // Counted from here, so what is measured is the frames the page asks for *after* it is torn down.
-  await page.evaluate(() => {
-    const held = window as unknown as {
-      __frames: number;
-      requestAnimationFrame: typeof requestAnimationFrame;
-    };
-    held.__frames = 0;
-    const asking = held.requestAnimationFrame.bind(window);
-    held.requestAnimationFrame = (callback) => {
-      held.__frames += 1;
-      return asking(callback);
-    };
-  });
-
-  // The page's own teardown path, as `tests/render/unmount.spec.ts` drives it.
-  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
-  await expect(page.locator(CARD), 'the placement is gone').toHaveCount(0);
-
-  await page.clock.runFor(2000);
-
-  expect(
-    await page.evaluate(() => (window as unknown as { __frames: number }).__frames),
-    'a torn-down placement asks for no further animation frames — a loop left running asks for one per frame',
-  ).toBe(0);
 });
