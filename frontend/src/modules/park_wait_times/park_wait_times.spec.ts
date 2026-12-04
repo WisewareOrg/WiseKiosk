@@ -1107,7 +1107,7 @@ test('reserves one constant wait column across a numeric wait and the longest no
   expect(new Set(widths).size, 'every wait box the same width, numeric and state alike').toBe(1);
 });
 
-test('scrolls a ride name too wide for its own column — held home, one constant-speed pass to the end, then home until the next tick', async ({
+test('scrolls a ride name too wide for its own column off its start, and has it home again once the cycle has run', async ({
   page,
 }) => {
   // Instants derive from the distance this render measures; the name only has to overflow.
