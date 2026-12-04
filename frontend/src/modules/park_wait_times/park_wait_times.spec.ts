@@ -1107,7 +1107,7 @@ test('reserves one constant wait column across a numeric wait and the longest no
   expect(new Set(widths).size, 'every wait box the same width, numeric and state alike').toBe(1);
 });
 
-test('scrolls a ride name too wide for its own column off its start, and has it home again once the cycle has run', async ({
+test('scrolls a ride name too wide for its own column off its start, to the end of what the column does not show, and home again', async ({
   page,
 }) => {
   // Instants derive from the distance this render measures; the name only has to overflow.
@@ -1139,6 +1139,10 @@ test('scrolls a ride name too wide for its own column off its start, and has it 
     await scrolledAt(HOLD_HOME_S + 1),
     'park’s own ride name scrolls once the opening hold has passed',
   ).toBeGreaterThan(0);
+  expect(
+    await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S / 2),
+    'it reaches the end of what its column does not show, so the whole name has been in view',
+  ).toBe(distance);
   expect(
     await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S + 6),
     'and is home again well past the cycle — nothing but the next tick restarts the pass',
