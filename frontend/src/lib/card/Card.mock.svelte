@@ -1,10 +1,10 @@
 <!--
-  Mocks the shared card for `src/lib/card/Card.spec.ts`: three body lines, and a header band of two items
-  where the placement's `header` option is true. With the `status` option it renders a status card beside a
-  reference card holding the same three lines as live content, so the two heights can be read against each
-  other; the `icon` option gives the status card an icon, and the `override` option sets a different gap on
-  both cards, the way a consumer would. The mock's own text alignment is left, so what is centred is
-  centred by the component.
+  Mocks the shared card for `src/lib/card/Card.spec.ts`: three body lines, and a header band of two
+  items where the placement's `header` option is true. With the `status` option it renders a status
+  card beside a reference card holding the same three lines as live content, so the two heights can
+  be read against each other; the `icon` option gives the status card an icon, and the `override`
+  option sets a different gap on both cards, the way a consumer would. The mock's own text alignment
+  is left, so what is centred is centred by the component.
 -->
 <script lang="ts">
   import Card from './Card.svelte';

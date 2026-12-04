@@ -1,7 +1,7 @@
 import { expect, render, test, tokenPx, type Fixture } from '../../../tests/render/harness';
 
-/** The shared card against itself: its frame, its optional header band, its status state and the spacing between its
-    children, with fixture content and no module's data. */
+/** The shared card against itself: its frame, its optional header band, its status state and the
+    spacing between its children, with fixture content and no module's data. */
 
 const CARD = '[data-card]';
 const HEADER = '[data-card-header]';
