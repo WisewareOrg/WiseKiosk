@@ -108,10 +108,9 @@ themeparks.wiki — and a new module joins it the same way.
    governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
    burst, outbound timeout, and maximum accepted upstream response size — and the shared
    `upstream.Route` over the module's `Fetch`. Those values live in the `Config` and nowhere else in
-   code. **The two cache TTLs are read out
-   of the module's requirements**, which carry each value with its rationale; the rate limit and the
-   response size ceiling leave the enumeration by the other route, as the module's own free choices
-   with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
+   code. **The two cache TTLs are read out of the module's requirements**, which carry each value
+   with its rationale; the rate limit and the response size ceiling leave the enumeration by the
+   other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: both routes arrived at the same
@@ -207,9 +206,9 @@ Modules depend on the shared framework; the framework does not depend on a modul
 the exception is one file per side, and it is the registration those files hold.** On the backend it
 is the process's assembly file, which holds the route registration list of part 5
 ([ADR 0021 rev 5](../decisions/0021-repository-layout.md) places it): one field per module names that
-module's route type, and the file therefore imports that module's package; on the frontend it is the roster that binds each
-module's component, and its reading where it has one, to the name a configuration places into a
-region. No other shared source names a specific module, and no other shared package imports a
+module's route type, and the file therefore imports that module's package; on the frontend it is
+the roster that binds each module's component, and its reading where it has one, to the name a
+configuration places into a region. No other shared source names a specific module, and no other shared package imports a
 module's package.
 
 That the registration crosses at all is what a compile-time registration costs: a list of modules
