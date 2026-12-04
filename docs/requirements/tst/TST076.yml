@@ -11,19 +11,19 @@ references:
 - keyword: 'test(''TST076: tours the remaining rides two at a time, on the configured
     interval, reaching every one of them'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e5e9b5834c62eebdadf5b9bdbc94de0456dc9ab90e5dae244dd634243485ab86
+  sha: 088976fcf86b2c5a4e38bbc438f797d015ccac5f95e062aceb066a4cbe3aa7cf
   type: file
 - keyword: 'test(''TST076: the rotation interval is the configuration’s, not one fixed
     in the module'', async ({ page }) => {'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e5e9b5834c62eebdadf5b9bdbc94de0456dc9ab90e5dae244dd634243485ab86
+  sha: 088976fcf86b2c5a4e38bbc438f797d015ccac5f95e062aceb066a4cbe3aa7cf
   type: file
 - keyword: 'test(''TST076: the footer marks the tour’s own position, one segment per
     page'', async ({ page }) => {'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e5e9b5834c62eebdadf5b9bdbc94de0456dc9ab90e5dae244dd634243485ab86
+  sha: 088976fcf86b2c5a4e38bbc438f797d015ccac5f95e062aceb066a4cbe3aa7cf
   type: file
-reviewed: pPm1ErfqyiOydu_6TsuVAtoHdPbKPMc6s5eeSJrO8yo=
+reviewed: ApPlPSyfOofdHog0Ieh7XYc8xh7l9fdYj_Z44_lWppo=
 status: accepted
 text: |
   Render test that, handed a park with more rides than the leaderboard holds, under a driven clock and
