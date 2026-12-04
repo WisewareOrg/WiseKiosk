@@ -323,8 +323,8 @@ the parks a request names`" .-> ThemeParksWiki
 
 **Outbound timeout default.** One policy, the outbound timeout, starts from a framework default,
 `upstream.DefaultTimeout`. **The value lives there and only there;** what is here is what it is for,
-so the figure and its reasoning are one thing described twice rather than two figures that agree
-today. A module refines its policies against its source — the success-response TTL paired with that
+so the figure and its reasoning are one thing described twice rather than two figures that must
+agree. A module refines its policies against its source — the success-response TTL paired with that
 module's poll cadence ([the module contract](contracts/module-contract.md)) — but they are code
 constants, not configuration: the bound they hold is SRS011's<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->, which forbids raising it from outside the image.
 
