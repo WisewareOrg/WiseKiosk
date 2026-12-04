@@ -65,6 +65,22 @@ func serve(t *testing.T, body string) *httptest.ResponseRecorder {
 	return recorder
 }
 
+// swapTransport puts rt in front of every outbound call for the length of the
+// test.
+func swapTransport(t *testing.T, rt http.RoundTripper) {
+	t.Helper()
+	held := http.DefaultTransport
+	http.DefaultTransport = rt
+	t.Cleanup(func() { http.DefaultTransport = held })
+}
+
+// stage swaps the transport and gives the test its own supplier.
+func stage(t *testing.T, rt http.RoundTripper) {
+	t.Helper()
+	swapTransport(t, rt)
+	freshSupplier(t)
+}
+
 // freshSupplier gives the calling test its own supplier, so no cached answer or
 // rate token leaks between tests.
 func freshSupplier(t *testing.T) {
@@ -474,10 +490,7 @@ func TestShapeScheduleSelectsTheDayInTheOperatingEntrysOwnOffset(t *testing.T) {
 func TestLiveAndScheduleURLsNameTheParksEntity(t *testing.T) {
 	entityID := magicKingdomEntityID
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -582,10 +595,7 @@ func TestTST080_IntegrationParkKeysAreCachedIndependently(t *testing.T) {
 			return schedule
 		},
 	}
-	held := http.DefaultTransport
-	http.DefaultTransport = &transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, &transport)
 
 	ctx := context.Background()
 
@@ -635,9 +645,7 @@ func (f *failingTransport) RoundTrip(*http.Request) (*http.Response, error) {
 
 func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval(t *testing.T) {
 	transport := &failingTransport{}
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
+	swapTransport(t, transport)
 
 	// A short real interval: the supplier's fake clock is package-private to upstream.
 	const shrunkBound = 100 * time.Millisecond
@@ -688,10 +696,7 @@ func TestPostApiParkWaitTimesFansOutOverEveryConfiguredPark(t *testing.T) {
 		calls:   make(map[string]*atomic.Int64),
 		bodyFor: func(string) []byte { return live },
 	}
-	held := http.DefaultTransport
-	http.DefaultTransport = &transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, &transport)
 
 	recorder := serve(t, `{"parks":["Epcot","Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -740,10 +745,7 @@ func TestTheProductRouteReachesTheSourceRatherThanAnEmbeddedFixture(t *testing.T
 		calls:   make(map[string]*atomic.Int64),
 		bodyFor: func(string) []byte { return sentinelLive },
 	}
-	held := http.DefaultTransport
-	http.DefaultTransport = &transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, &transport)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -780,10 +782,7 @@ func TestTheProductRouteReachesTheSourceRatherThanAnEmbeddedFixture(t *testing.T
 // Read off the raw JSON, not the generated struct.
 func TestPostApiParkWaitTimesPayloadCarriesNoParkID(t *testing.T) {
 	live := liveResponseBytes(t)
-	held := http.DefaultTransport
-	http.DefaultTransport = liveTransport(live)
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, liveTransport(live))
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -812,10 +811,7 @@ func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(live)), Header: make(http.Header)}, nil
 	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom","epcot"]}`)
 	if recorder.Code != http.StatusOK {
@@ -893,10 +889,7 @@ func TestColdStartFetchesEveryParkConcurrentlyNotSequentially(t *testing.T) {
 	parks := []string{"Magic Kingdom", "Epcot", "Hollywood Studios"}
 	barrier := newBarrierTransport(len(parks), 2*time.Second)
 
-	held := http.DefaultTransport
-	http.DefaultTransport = barrier
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, barrier)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom","Epcot","Hollywood Studios"]}`)
 
@@ -926,10 +919,7 @@ func TestAParkWhoseResponseCannotBeShapedIsUnavailable(t *testing.T) {
 	transport := roundTrip(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader([]byte("not json"))), Header: make(http.Header)}, nil
 	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -956,10 +946,7 @@ func TestAParkWithNoOperatingScheduleEntryStillAnswersWithItsRides(t *testing.T)
 		}
 		return &http.Response{StatusCode: http.StatusServiceUnavailable, Body: io.NopCloser(bytes.NewReader(nil)), Header: make(http.Header)}, nil
 	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -998,10 +985,7 @@ func TestAParkWithANoWaitLandmarkStaysAvailable(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusServiceUnavailable, Body: io.NopCloser(bytes.NewReader(nil)), Header: make(http.Header)}, nil
 	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -1038,10 +1022,7 @@ func TestFetchParkDeliversHoursForATodayOperatingEntry(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(schedule)), Header: make(http.Header)}, nil
 	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -1067,10 +1048,7 @@ func TestFetchParkAnswersWithNilHoursWhenTheScheduleAnswersButCannotBeShaped(t *
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader([]byte("not json"))), Header: make(http.Header)}, nil
 	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	ctx := context.Background()
 	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
@@ -1088,19 +1066,16 @@ func TestFetchParkAnswersWithNilHoursWhenTheScheduleAnswersButCannotBeShaped(t *
 	}
 }
 
-func TestDecodeRequestRejectsWhatItMustAndAdmitsTrailingBytes(t *testing.T) {
+func TestARequestNamingNoParkIsRejectedWithNoUpstreamCall(t *testing.T) {
 	// A request naming no park is this module's own rejection. The decode every
 	// other malformed body fails is the shared route's, read in upstream.
 	for _, body := range []string{`{}`, `{"parks":[]}`} {
 		t.Run(fmt.Sprintf("rejects %q", body), func(t *testing.T) {
 			asked := &atomic.Int64{}
-			held := http.DefaultTransport
-			http.DefaultTransport = roundTrip(func(*http.Request) (*http.Response, error) {
+			stage(t, roundTrip(func(*http.Request) (*http.Response, error) {
 				asked.Add(1)
 				return nil, errors.New("a request naming no park reached upstream")
-			})
-			t.Cleanup(func() { http.DefaultTransport = held })
-			freshSupplier(t)
+			}))
 
 			recorder := serve(t, body)
 
@@ -1321,10 +1296,7 @@ func TestBlacklistPreFilterDropsAPrebuiltIDAcrossEveryStatus(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			held := http.DefaultTransport
-			http.DefaultTransport = liveTransport(blacklistFixture(t, c.row))
-			t.Cleanup(func() { http.DefaultTransport = held })
-			freshSupplier(t)
+			stage(t, liveTransport(blacklistFixture(t, c.row)))
 
 			recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 			if recorder.Code != http.StatusOK {
@@ -1362,10 +1334,7 @@ func TestUseDefaultBlacklistFalseIgnoresThePrebuiltList(t *testing.T) {
 		operatingRowWithWait("11111111-1111-1111-1111-111111111111", "User Blacklisted Ride", 4),
 	)
 
-	held := http.DefaultTransport
-	http.DefaultTransport = liveTransport(live)
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, liveTransport(live))
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"],"useDefaultBlacklist":false,"blacklist":["User Blacklisted Ride"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1389,10 +1358,7 @@ func TestBlacklistIsTheAdditiveUnionOfThePrebuiltAndUserLists(t *testing.T) {
 	junkID := defaultBlacklistIDs[0]
 	live := blacklistFixture(t, operatingRowWithWait(junkID, "Prebuilt Junk Ride", 3))
 
-	held := http.DefaultTransport
-	http.DefaultTransport = liveTransport(live)
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, liveTransport(live))
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"],"blacklist":["Mad Tea Party"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1441,10 +1407,7 @@ func TestUserBlacklistNameMatchIsNormalizedExact(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			live := blacklistFixture(t, operatingRowWithWait("22222222-2222-2222-2222-222222222222", c.rideName, 6))
 
-			held := http.DefaultTransport
-			http.DefaultTransport = liveTransport(live)
-			t.Cleanup(func() { http.DefaultTransport = held })
-			freshSupplier(t)
+			stage(t, liveTransport(live))
 
 			body, err := json.Marshal(map[string]any{
 				"parks":     []string{"Magic Kingdom"},
@@ -1506,10 +1469,7 @@ func (c *capturingTransport) sawURLContaining(substr string) bool {
 
 func TestPrettyNameResolvesToItsUUID(t *testing.T) {
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1541,10 +1501,7 @@ func TestPrettyNameMatchIsNormalized(t *testing.T) {
 	for _, name := range variants {
 		t.Run(fmt.Sprintf("%q", name), func(t *testing.T) {
 			transport := &capturingTransport{body: liveResponseBytes(t)}
-			held := http.DefaultTransport
-			http.DefaultTransport = transport
-			t.Cleanup(func() { http.DefaultTransport = held })
-			freshSupplier(t)
+			stage(t, transport)
 
 			body, err := json.Marshal(boundary.ParkWaitTimesRequest{Parks: []string{name}})
 			if err != nil {
@@ -1572,10 +1529,7 @@ func TestUnrecognizedConfigStringPassesThroughAsIs(t *testing.T) {
 	const raw = "not-a-known-pretty-name"
 
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	recorder := serve(t, `{"parks":["`+raw+`"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1601,10 +1555,7 @@ func TestUpstream404IsUnsupportedDistinctFromATransientFailure(t *testing.T) {
 			return nil, nil
 		}
 	})
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	recorder := serve(t, `{"parks":["unsupported-park","transient-park"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1633,6 +1584,9 @@ func TestUpstream404IsUnsupportedDistinctFromATransientFailure(t *testing.T) {
 		t.Fatal("transient-park: carries no message")
 	}
 
+	if *unsupported.Message != "the source has no such park" {
+		t.Errorf("unsupported-park: message = %q, want %q", *unsupported.Message, "the source has no such park")
+	}
 	if *unsupported.Message == *transientPark.Message {
 		t.Error("the 404 (unsupported) and the 503 (transient) park share the same message, want them distinct")
 	}
@@ -1669,10 +1623,7 @@ func TestAKnownParkShowsItsPrettyNameNotTheUpstreams(t *testing.T) {
 			return schedule
 		},
 	}
-	held := http.DefaultTransport
-	http.DefaultTransport = &transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, &transport)
 
 	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1710,10 +1661,7 @@ func TestAKnownParkStaysAvailableWhenTheLiveResponseHasNoParkRow(t *testing.T) {
 		}
 	}
 
-	held := http.DefaultTransport
-	http.DefaultTransport = liveTransport(live)
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, liveTransport(live))
 
 	recorder := serve(t, `{"parks":["Universal Studios"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1740,10 +1688,7 @@ func TestAKnownParkStaysAvailableWhenTheLiveResponseHasNoParkRow(t *testing.T) {
 
 func TestAPassThroughParkRecognizedByItsEntityIDShowsThePrettyName(t *testing.T) {
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	held := http.DefaultTransport
-	http.DefaultTransport = transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, transport)
 
 	recorder := serve(t, `{"parks":["`+magicKingdomEntityID+`"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1788,10 +1733,7 @@ func TestAPassThroughParkIsNamedFromTheSchedule(t *testing.T) {
 			return schedule
 		},
 	}
-	held := http.DefaultTransport
-	http.DefaultTransport = &transport
-	t.Cleanup(func() { http.DefaultTransport = held })
-	freshSupplier(t)
+	stage(t, &transport)
 
 	recorder := serve(t, `{"parks":["`+configured+`"]}`)
 	if recorder.Code != http.StatusOK {
@@ -1845,10 +1787,7 @@ func TestAPassThroughParkFallsBackToTheConfiguredNameWhenTheSourceSuppliesNone(t
 	}
 	for name, transport := range cases {
 		t.Run(name, func(t *testing.T) {
-			held := http.DefaultTransport
-			http.DefaultTransport = transport
-			t.Cleanup(func() { http.DefaultTransport = held })
-			freshSupplier(t)
+			stage(t, transport)
 
 			recorder := serve(t, `{"parks":["`+configured+`"]}`)
 			if recorder.Code != http.StatusOK {

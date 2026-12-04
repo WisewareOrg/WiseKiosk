@@ -135,8 +135,11 @@ func TestAPayloadThatCannotBeEncodedIsMalformed(t *testing.T) {
 	recorder := ask(asRoute(route), http.MethodPost, "/api/readings", `{}`)
 
 	const want = `{"cause":"malformed-payload","message":"the source's response could not be read as this module's payload","module":"readings"}`
-	if recorder.Code != http.StatusBadGateway || recorder.Body.String() != want {
-		t.Errorf("status = %d body = %s, want 502 and %s", recorder.Code, recorder.Body, want)
+	if recorder.Code != http.StatusBadGateway {
+		t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadGateway)
+	}
+	if got := recorder.Body.String(); got != want {
+		t.Errorf("body = %q, want %q", got, want)
 	}
 }
 
@@ -152,8 +155,11 @@ func TestAPayloadIsWrittenAsItsEncodingAlone(t *testing.T) {
 
 	recorder := ask(asRoute(route), http.MethodPost, "/api/readings", `{}`)
 
-	if recorder.Code != http.StatusOK || recorder.Body.String() != `{"reading":42}` {
-		t.Errorf("status = %d body = %q, want 200 and the payload's encoding alone", recorder.Code, recorder.Body)
+	if recorder.Code != http.StatusOK {
+		t.Errorf("status = %d, want %d", recorder.Code, http.StatusOK)
+	}
+	if got := recorder.Body.String(); got != `{"reading":42}` {
+		t.Errorf("body = %q, want %q", got, `{"reading":42}`)
 	}
 	if got := recorder.Header().Get("Content-Type"); got != "application/json" {
 		t.Errorf("Content-Type = %q, want application/json", got)
@@ -201,8 +207,11 @@ func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
 	recorder := answered(failingWith("readings", errors.New("a module bug")))
 
 	const want = `{"cause":"upstream-failure","message":"this source could not be served","module":"readings"}`
-	if recorder.Code != http.StatusBadGateway || recorder.Body.String() != want {
-		t.Errorf("status = %d body = %s, want 502 and %s", recorder.Code, recorder.Body, want)
+	if recorder.Code != http.StatusBadGateway {
+		t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadGateway)
+	}
+	if got := recorder.Body.String(); got != want {
+		t.Errorf("body = %q, want %q", got, want)
 	}
 	if !strings.Contains(logged.String(), "readings") {
 		t.Errorf("logged %q, want the module named", logged.String())
@@ -210,27 +219,21 @@ func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
 }
 
 func TestAFailedExchangeIsThisModulesFailure(t *testing.T) {
-	fake := stageSource(t)
-	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))),
-	})
+	rig := newRig(t, testConfig())
 
-	fake.answers(http.StatusServiceUnavailable, "upstream is down")
-	fields := wantFailure(t, askStation(handler, "readings", "one"), http.StatusBadGateway, "readings", "upstream-status")
+	rig.fake.answers(http.StatusServiceUnavailable, "upstream is down")
+	fields := wantFailure(t, rig.askStation("one"), http.StatusBadGateway, "readings", "upstream-status")
 	if message, _ := fields["message"].(string); !strings.Contains(message, "503") {
 		t.Errorf("message = %q, want the upstream status named", message)
 	}
 
-	fake.answers(http.StatusOK, "this is not JSON")
-	wantFailure(t, askStation(handler, "readings", "two"), http.StatusBadGateway, "readings", "malformed-payload")
+	rig.fake.answers(http.StatusOK, "this is not JSON")
+	wantFailure(t, rig.askStation("two"), http.StatusBadGateway, "readings", "malformed-payload")
 }
 
 func TestASourceThatCannotBeReachedIsThisModulesFailure(t *testing.T) {
-	fake := stageSource(t)
-	fake.fails(errors.New("dial tcp: connection refused"))
-	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))),
-	})
+	rig := newRig(t, testConfig())
+	rig.fake.fails(errors.New("dial tcp: connection refused"))
 
-	wantFailure(t, askStation(handler, "readings", "one"), http.StatusBadGateway, "readings", "unreachable")
+	wantFailure(t, rig.askStation("one"), http.StatusBadGateway, "readings", "unreachable")
 }

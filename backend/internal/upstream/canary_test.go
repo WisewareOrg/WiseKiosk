@@ -7,7 +7,6 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -66,20 +65,6 @@ func sweep(t *testing.T, surface string, recorder *httptest.ResponseRecorder, va
 			}
 		}
 	}
-}
-
-// queryOf returns the query parameter the last call carried.
-func (s *fakeSource) queryOf(name string) string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if len(s.urls) == 0 {
-		return ""
-	}
-	parsed, err := url.Parse(s.urls[len(s.urls)-1])
-	if err != nil {
-		return ""
-	}
-	return parsed.Query().Get(name)
 }
 
 // canaryConfig is the policy of a source needing secretName and placing it in
@@ -244,9 +229,4 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	if collected := logged.text(); strings.Contains(collected, canary) {
 		t.Errorf("the captured log output carries the secret value: %q", collected)
 	}
-}
-
-// stationURL is the URL the fake keyed module asks for a station at.
-func stationURL(station string) string {
-	return source + "?station=" + url.QueryEscape(station)
 }

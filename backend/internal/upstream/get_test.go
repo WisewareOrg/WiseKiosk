@@ -2,7 +2,6 @@ package upstream
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -16,235 +15,7 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
-
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 )
-
-// fakeClock is the clock a supplier reads, advanced by a test rather than waited
-// on: no test here sleeps for a TTL or for a refill.
-type fakeClock struct {
-	mu sync.Mutex
-	t  time.Time
-}
-
-func newFakeClock() *fakeClock {
-	return &fakeClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
-}
-
-func (c *fakeClock) now() time.Time {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.t
-}
-
-func (c *fakeClock) advance(d time.Duration) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.t = c.t.Add(d)
-}
-
-// roundTrip is a transport written as a function.
-type roundTrip func(*http.Request) (*http.Response, error)
-
-func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
-
-// swapTransport puts rt in front of every outbound call for the length of the
-// test. The outbound client names no Transport, so each call resolves
-// http.DefaultTransport as it is made.
-func swapTransport(t *testing.T, rt http.RoundTripper) {
-	t.Helper()
-
-	held := http.DefaultTransport
-	http.DefaultTransport = rt
-	t.Cleanup(func() { http.DefaultTransport = held })
-}
-
-// fakeSource is the source the suppliers under test call. It counts the calls
-// that reached it, which is how a test tells an answer that went upstream from
-// one that did not, and keeps what the last call carried.
-type fakeSource struct {
-	mu      sync.Mutex
-	calls   int
-	urls    []string
-	header  http.Header
-	status  int
-	body    string
-	failure error
-	release chan struct{}
-	active  int
-}
-
-// stageSource swaps in a source answering 200 with a small JSON object.
-func stageSource(t *testing.T) *fakeSource {
-	t.Helper()
-
-	source := &fakeSource{status: http.StatusOK, body: `{"reading":42}`}
-	swapTransport(t, source)
-	// Registered after the swap, so it runs before the swap is undone: a flight a
-	// caller left behind is let finish rather than read the transport as it is
-	// restored.
-	t.Cleanup(func() {
-		waitFor(t, "the calls still in the source to return", func() bool {
-			source.mu.Lock()
-			defer source.mu.Unlock()
-			return source.active == 0
-		})
-	})
-	return source
-}
-
-func (s *fakeSource) RoundTrip(r *http.Request) (*http.Response, error) {
-	s.mu.Lock()
-	s.calls++
-	s.active++
-	defer func() {
-		s.mu.Lock()
-		s.active--
-		s.mu.Unlock()
-	}()
-	s.urls = append(s.urls, r.URL.String())
-	s.header = r.Header.Clone()
-	status, body, failure, release := s.status, s.body, s.failure, s.release
-	s.mu.Unlock()
-
-	// Counted before the wait, so a call that reached the source is counted
-	// whether or not it has been let go.
-	if release != nil {
-		select {
-		case <-release:
-		case <-r.Context().Done():
-			return nil, r.Context().Err()
-		}
-	}
-	if failure != nil {
-		return nil, failure
-	}
-	return &http.Response{
-		StatusCode: status,
-		Body:       io.NopCloser(strings.NewReader(body)),
-		Header:     http.Header{},
-	}, nil
-}
-
-func (s *fakeSource) count() int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.calls
-}
-
-func (s *fakeSource) headerOf(name string) string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.header.Get(name)
-}
-
-func (s *fakeSource) answers(status int, body string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.status, s.body, s.failure = status, body, nil
-}
-
-func (s *fakeSource) fails(err error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.failure = err
-}
-
-// hold stages a slow source: every call reaches it and then waits, until the
-// returned function is called. Calling that function twice is harmless, so a
-// test releases the source itself and registers the same call as its cleanup.
-func (s *fakeSource) hold() func() {
-	release := make(chan struct{})
-
-	s.mu.Lock()
-	s.release = release
-	s.mu.Unlock()
-
-	return sync.OnceFunc(func() { close(release) })
-}
-
-// testConfig is the policy these tests run against. Every value is a fixture
-// and none is any module's, so a module changing its policy moves no test here.
-func testConfig() Config {
-	return Config{
-		SuccessTTL:        10 * time.Minute,
-		NegativeTTL:       time.Minute,
-		RequestsPerMinute: 10,
-		Burst:             10,
-		Timeout:           5 * time.Second,
-		MaxBytes:          1 << 20,
-	}
-}
-
-const (
-	// secretName is the logical name the keyed test supplier declares.
-	secretName = "WISEKIOSK_TEST_SOURCE_KEY"
-	// secretHeader is where the keyed test supplier places the value.
-	secretHeader = "X-Test-Source-Key"
-	// canary is the value planted through the delivery path and swept for.
-	canary = canarytest.Value
-)
-
-// keyedConfig is testConfig for a source needing secretName, placed as a header.
-func keyedConfig() Config {
-	cfg := testConfig()
-	cfg.Secret = secretName
-	cfg.Inject = func(request *http.Request, secretValue string) {
-		request.Header.Set(secretHeader, secretValue)
-	}
-	return cfg
-}
-
-// raw is the identity mapping: the body Get hands it is the body it returns.
-func raw(body []byte) ([]byte, error) { return body, nil }
-
-// object reads a body as a JSON object.
-func object(body []byte) (map[string]any, error) {
-	var decoded map[string]any
-	if err := json.Unmarshal(body, &decoded); err != nil {
-		return nil, err
-	}
-	return decoded, nil
-}
-
-// fetched runs one Get from a caller that stays.
-func fetched(s *Supplier, url string) ([]byte, error) {
-	return Get(context.Background(), s, url, raw)
-}
-
-// succeeded runs one Get from a caller that stays and fails the test where it
-// did not succeed.
-func succeeded(t *testing.T, s *Supplier, url string) []byte {
-	t.Helper()
-	body, err := fetched(s, url)
-	if err != nil {
-		t.Fatalf("Get(%q) returned %v, want a body", url, err)
-	}
-	return body
-}
-
-// failedWith runs one Get from a caller that stays and returns the failure Get
-// answered, failing the test where it succeeded or answered something that is
-// not an *Error.
-func failedWith(t *testing.T, s *Supplier, url string) *Error {
-	t.Helper()
-	_, err := fetched(s, url)
-	return asError(t, err)
-}
-
-func asError(t *testing.T, err error) *Error {
-	t.Helper()
-	if err == nil {
-		t.Fatal("Get returned no error, want a failure")
-	}
-	var failure *Error
-	if !errors.As(err, &failure) {
-		t.Fatalf("Get returned %T %v, want an *Error", err, err)
-	}
-	return failure
-}
-
-const source = "https://source.test/"
 
 // The standing liveness canary: an identical request inside the TTL costs
 // nothing upstream, and the first one after it costs exactly one call.
@@ -329,8 +100,11 @@ func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode(t *testing.T) {
 	}
 
 	again := failedWith(t, s, source+"q")
-	if again.Outcome != UpstreamStatus || fake.count() != 1 {
-		t.Errorf("repeat request: got %v after %d upstream calls, want upstream-status after 1", again.Outcome, fake.count())
+	if again.Outcome != UpstreamStatus {
+		t.Errorf("repeat request: outcome = %v, want upstream-status", again.Outcome)
+	}
+	if calls := fake.count(); calls != 1 {
+		t.Errorf("repeat request: upstream calls = %d, want 1", calls)
 	}
 }
 
@@ -538,8 +312,11 @@ func TestHangingFetchEndsAtTheDeadline(t *testing.T) {
 	}
 
 	again := failedWith(t, s, source+"q")
-	if again.Outcome != Timeout || fake.count() != 1 {
-		t.Errorf("repeat request: got %v after %d upstream calls, want timeout after 1", again.Outcome, fake.count())
+	if again.Outcome != Timeout {
+		t.Errorf("repeat request: outcome = %v, want timeout", again.Outcome)
+	}
+	if calls := fake.count(); calls != 1 {
+		t.Errorf("repeat request: upstream calls = %d, want 1", calls)
 	}
 }
 
@@ -605,21 +382,13 @@ func TestBodyOverTheSizeBoundFails(t *testing.T) {
 	}
 
 	again := failedWith(t, s, source+"oversize")
-	if again.Outcome != Oversize || fake.count() != before+1 {
-		t.Errorf("repeat request: got %v after %d upstream calls, want oversize after 1", again.Outcome, fake.count()-before)
+	if again.Outcome != Oversize {
+		t.Errorf("repeat request: outcome = %v, want oversize", again.Outcome)
+	}
+	if calls := fake.count() - before; calls != 1 {
+		t.Errorf("repeat request: upstream calls = %d, want 1", calls)
 	}
 }
-
-// errReadCloser is an io.ReadCloser whose Read always fails, the shape the
-// body-read error path needs and a real response body cannot otherwise be made
-// to produce.
-type errReadCloser struct{}
-
-func (errReadCloser) Read([]byte) (int, error) {
-	return 0, errors.New("errReadCloser: synthetic read failure")
-}
-
-func (errReadCloser) Close() error { return nil }
 
 // A response whose body cannot be read is classified the same as one that
 // never arrived: both are failed exchanges.

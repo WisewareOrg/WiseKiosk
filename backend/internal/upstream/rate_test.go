@@ -3,6 +3,7 @@ package upstream
 import (
 	"net/http"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -37,19 +38,19 @@ const (
 
 // held is the fixture these cases stage: a supplier under a cache interval long
 // enough for the polling below to spend most of it on the cache.
-func held(clock *fakeClock) http.Handler {
+func held(t *testing.T) *rig {
 	cfg := testConfig()
 	cfg.SuccessTTL = heldFor
-	return assemble(map[string]http.Handler{"readings": asRoute(stationRoute("readings", newSupplier(cfg, clock.now)))})
+	return newRig(t, cfg)
 }
 
 // failing is the fixture the failure-path case stages: the same source under the
 // interval a failure is held for, which is the only thing holding the rate down
 // when there is no answer to serve.
-func failing(clock *fakeClock) http.Handler {
+func failing(t *testing.T) *rig {
 	cfg := testConfig()
 	cfg.NegativeTTL = retriedEvery
-	return assemble(map[string]http.Handler{"readings": asRoute(stationRoute("readings", newSupplier(cfg, clock.now)))})
+	return newRig(t, cfg)
 }
 
 // The mechanism a success-path rate bound is met by. A display polling faster
@@ -58,30 +59,28 @@ func failing(clock *fakeClock) http.Handler {
 // more. Which interval a module registers, and what that comes to, is the
 // module's own package to assert.
 func TestASourceIsAskedOncePerCacheIntervalForOneLocation(t *testing.T) {
-	clock := newFakeClock()
-	fake := stageSource(t)
-	handler := held(clock)
+	rig := held(t)
 
 	for elapsed := time.Duration(0); elapsed < overOneHour; elapsed += polledEvery {
-		served := askStation(handler, "readings", "one")
+		served := rig.askStation("one")
 		if served.Code != http.StatusOK {
 			t.Fatalf("the poll at %s: status = %d, want %d (%s)", elapsed, served.Code, http.StatusOK, served.Body)
 		}
-		clock.advance(polledEvery)
+		rig.clock.advance(polledEvery)
 	}
 
 	// Exactly the window over the interval: more would be a cache not holding,
 	// and fewer would be one holding past its interval, which the same hour of
 	// polling is what shows.
 	want := int(overOneHour / heldFor)
-	if calls := fake.count(); calls != want {
+	if calls := rig.fake.count(); calls != want {
 		t.Errorf("upstream calls in %s at a %s interval = %d, want %d", overOneHour, heldFor, calls, want)
 	}
 
 	// The bound is per location: the cache is keyed on the URL, so a second place
 	// is a second conversation and the first having spent its budget is not a
 	// reason to starve it.
-	if served := askStation(handler, "readings", "two"); served.Code != http.StatusOK {
+	if served := rig.askStation("two"); served.Code != http.StatusOK {
 		t.Errorf("a second location: status = %d, want %d (%s)", served.Code, http.StatusOK, served.Body)
 	}
 }
@@ -91,52 +90,40 @@ func TestASourceIsAskedOncePerCacheIntervalForOneLocation(t *testing.T) {
 // top of a slow answer would multiply a route's rate exactly when the source is
 // least able to bear it.
 func TestASecondRequestIsNeverOutstandingWhileAFirstHasNotAnswered(t *testing.T) {
-	// How many ask at once, and how long the ones after the first are given to
-	// reach the supplier. The wait is scheduling slack rather than part of the
-	// property: what it buys is that the assertions below are made with all four
-	// still outstanding.
-	const (
-		callers = 4
-		joining = 100 * time.Millisecond
-	)
+	const callers = 4
 
-	fake := stageSource(t)
-	handler := held(newFakeClock())
+	synctest.Test(t, func(t *testing.T) {
+		rig := held(t)
 
-	release := fake.hold()
-	t.Cleanup(release)
+		release := rig.fake.hold()
+		t.Cleanup(release)
 
-	arrived := make(chan struct{}, callers)
-	answered := make(chan int, callers)
-	for range callers {
-		go func() {
-			arrived <- struct{}{}
-			answered <- askStation(handler, "readings", "one").Code
-		}()
-	}
-	for range callers {
-		<-arrived
-	}
-
-	waitFor(t, "the staged source to be reached", func() bool { return fake.count() >= 1 })
-	time.Sleep(joining)
-
-	if answers := len(answered); answers != 0 {
-		t.Errorf("%d of %d callers were answered while the source had not answered", answers, callers)
-	}
-	if calls := fake.count(); calls != 1 {
-		t.Errorf("outstanding upstream calls for one location = %d, want 1", calls)
-	}
-
-	release()
-	for range callers {
-		if code := <-answered; code != http.StatusOK {
-			t.Errorf("a caller waiting on the one flight: status = %d, want %d", code, http.StatusOK)
+		answered := make(chan int, callers)
+		for range callers {
+			go func() { answered <- rig.askStation("one").Code }()
 		}
-	}
-	if calls := fake.count(); calls != 1 {
-		t.Errorf("upstream calls for %d concurrent requests = %d, want the one they shared", callers, calls)
-	}
+
+		// Wait returns once every caller is durably blocked on the one flight, so
+		// the assertions below are made with all of them still outstanding.
+		synctest.Wait()
+
+		if answers := len(answered); answers != 0 {
+			t.Errorf("%d of %d callers were answered while the source had not answered", answers, callers)
+		}
+		if calls := rig.fake.count(); calls != 1 {
+			t.Errorf("outstanding upstream calls for one location = %d, want 1", calls)
+		}
+
+		release()
+		for range callers {
+			if code := <-answered; code != http.StatusOK {
+				t.Errorf("a caller waiting on the one flight: status = %d, want %d", code, http.StatusOK)
+			}
+		}
+		if calls := rig.fake.count(); calls != 1 {
+			t.Errorf("upstream calls for %d concurrent requests = %d, want the one they shared", callers, calls)
+		}
+	})
 }
 
 // The mechanism the failure path's bound is met by. It is the sibling of the
@@ -145,70 +132,46 @@ func TestASecondRequestIsNeverOutstandingWhileAFirstHasNotAnswered(t *testing.T)
 // interval instead. Which interval a module registers, and what that comes to,
 // is the module's own package to assert.
 func TestASourceIsAskedOncePerFailureIntervalForOneLocation(t *testing.T) {
-	clock := newFakeClock()
-	fake := stageSource(t)
-	handler := failing(clock)
+	rig := failing(t)
 
 	// The source is staged to fail rather than to be slow: a slow source that
 	// eventually answers is held for the success interval and measures nothing
 	// about this one.
-	fake.answers(http.StatusServiceUnavailable, "the source is down")
+	rig.fake.answers(http.StatusServiceUnavailable, "the source is down")
 
 	for elapsed := time.Duration(0); elapsed < overOneHour; elapsed += askedEvery {
-		refused := askStation(handler, "readings", "one")
+		refused := rig.askStation("one")
 		if refused.Code != http.StatusBadGateway {
 			t.Fatalf("the call at %s: status = %d, want %d (%s)", elapsed, refused.Code, http.StatusBadGateway, refused.Body)
 		}
-		clock.advance(askedEvery)
+		rig.clock.advance(askedEvery)
 	}
 
 	// Exactly the window over the interval, from a caller asking ten times as
 	// often: more would be a failure not held, and fewer would be one held past
 	// its interval, which a recovered source would then go unnoticed for.
 	want := int(overOneHour / retriedEvery)
-	if calls := fake.count(); calls != want {
+	if calls := rig.fake.count(); calls != want {
 		t.Errorf("upstream calls in %s at a %s failure interval = %d, want %d", overOneHour, retriedEvery, calls, want)
 	}
 }
 
 // TST027, TST029
 func TestARequestOverTheRateLimitIsRejected(t *testing.T) {
-	fake := stageSource(t)
 	cfg := testConfig()
 	cfg.RequestsPerMinute, cfg.Burst = 1, 1
-	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(cfg, newFakeClock().now))),
-	})
+	rig := newRig(t, cfg)
 
-	if served := askStation(handler, "readings", "one"); served.Code != http.StatusOK {
+	if served := rig.askStation("one"); served.Code != http.StatusOK {
 		t.Fatalf("the first request: status = %d, want %d (%s)", served.Code, http.StatusOK, served.Body)
 	}
 
 	// A second station, so the answer is decided by the bucket rather than by the
 	// cache.
-	refused := askStation(handler, "readings", "two")
+	refused := rig.askStation("two")
 
 	wantRejection(t, refused, http.StatusTooManyRequests, "rate-limited")
-	if calls := fake.count(); calls != 1 {
+	if calls := rig.fake.count(); calls != 1 {
 		t.Errorf("upstream calls = %d, want the one the bucket had a token for", calls)
-	}
-}
-
-// waitFor blocks until want holds, failing the test rather than hanging where it
-// does not.
-func waitFor(t *testing.T, what string, want func() bool) {
-	t.Helper()
-
-	const (
-		bound = 5 * time.Second
-		step  = time.Millisecond
-	)
-
-	deadline := time.Now().Add(bound)
-	for !want() {
-		if time.Now().After(deadline) {
-			t.Fatalf("waited %s for %s", bound, what)
-		}
-		time.Sleep(step)
 	}
 }

@@ -2,125 +2,13 @@ package upstream
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"strings"
 	"sync/atomic"
 	"testing"
-	"time"
 )
-
-// stationRequest is what a fake module's request names.
-type stationRequest struct {
-	Station string `json:"station"`
-}
-
-// stationRoute is a fake module: a request naming no station is the module's own
-// rejection, and one that names a station is served under that station from the
-// source the supplier calls.
-func stationRoute(module string, s *Supplier) Route[stationRequest, map[string]any] {
-	return Route[stationRequest, map[string]any]{
-		Module: module,
-		Fetch: func(ctx context.Context, request stationRequest) (map[string]any, error) {
-			if request.Station == "" {
-				return nil, Invalid("a station is required")
-			}
-			return Get(ctx, s, source+"?station="+url.QueryEscape(request.Station), object)
-		},
-	}
-}
-
-// assemble builds a mux the way the process builds one: a module data route per
-// handler, registered under the method the boundary schema declares them with,
-// and the framework's fallback over the rest of the API path space.
-func assemble(routes map[string]http.Handler) http.Handler {
-	mux := http.NewServeMux()
-	for module, route := range routes {
-		mux.Handle("POST /api/"+module, route)
-	}
-	mux.Handle("/api/", NewFallback(mux))
-	return mux
-}
-
-// ask runs one request against a handler.
-func ask(handler http.Handler, method, target, body string) *httptest.ResponseRecorder {
-	var reader io.Reader
-	if body != "" {
-		reader = strings.NewReader(body)
-	}
-	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder, httptest.NewRequest(method, target, reader))
-	return recorder
-}
-
-// askStation posts the station to the module at /api/<module>.
-func askStation(handler http.Handler, module, station string) *httptest.ResponseRecorder {
-	return ask(handler, http.MethodPost, "/api/"+module, `{"station":"`+station+`"}`)
-}
-
-// asRoute adapts a Route value to the handler a mux takes.
-func asRoute[Req, Resp any](route Route[Req, Resp]) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { route.ServeHTTP(w, r) })
-}
-
-// decoded reads a response as a JSON object, so a test asserts on the fields
-// that are there rather than on the type it expected.
-func decoded(t *testing.T, recorder *httptest.ResponseRecorder) map[string]any {
-	t.Helper()
-
-	if got := recorder.Header().Get("Content-Type"); got != "application/json" {
-		t.Errorf("Content-Type = %q, want %q", got, "application/json")
-	}
-	var fields map[string]any
-	if err := json.Unmarshal(recorder.Body.Bytes(), &fields); err != nil {
-		t.Fatalf("reading the body %q: %v", recorder.Body.String(), err)
-	}
-	return fields
-}
-
-// wantRejection asserts a client-rejection body: the cause, and the absence of
-// the module field that would make it an upstream failure instead.
-func wantRejection(t *testing.T, recorder *httptest.ResponseRecorder, status int, cause string) {
-	t.Helper()
-
-	if recorder.Code != status {
-		t.Errorf("status = %d, want %d (%s)", recorder.Code, status, recorder.Body)
-	}
-	fields := decoded(t, recorder)
-	if fields["cause"] != cause {
-		t.Errorf("cause = %v, want %q", fields["cause"], cause)
-	}
-	if message, _ := fields["message"].(string); message == "" {
-		t.Error("the rejection carries no message to render")
-	}
-	if _, carried := fields["module"]; carried {
-		t.Errorf("the rejection carries a module field: %v", fields)
-	}
-}
-
-// wantFailure asserts an upstream-failure body: the module it is contained to,
-// and the cause.
-func wantFailure(t *testing.T, recorder *httptest.ResponseRecorder, status int, module, cause string) map[string]any {
-	t.Helper()
-
-	if recorder.Code != status {
-		t.Errorf("status = %d, want %d (%s)", recorder.Code, status, recorder.Body)
-	}
-	fields := decoded(t, recorder)
-	if fields["module"] != module {
-		t.Errorf("module = %v, want %q", fields["module"], module)
-	}
-	if fields["cause"] != cause {
-		t.Errorf("cause = %v, want %q", fields["cause"], cause)
-	}
-	if message, _ := fields["message"].(string); message == "" {
-		t.Error("the failure carries no message to render")
-	}
-	return fields
-}
 
 // TestNonConformingParametersAreRejectedWithNoUpstreamCall reads the rejection
 // contract rather than any judgement: what the module makes of a request is the
@@ -129,23 +17,20 @@ func wantFailure(t *testing.T, recorder *httptest.ResponseRecorder, status int, 
 // it. Which values a source admits is that module's own item to fail.
 // TST029
 func TestNonConformingParametersAreRejectedWithNoUpstreamCall(t *testing.T) {
-	fake := stageSource(t)
-	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))),
-	})
+	rig := newRig(t, testConfig())
 
-	recorder := ask(handler, http.MethodPost, "/api/readings", `{}`)
+	recorder := ask(rig.handler, http.MethodPost, "/api/readings", `{}`)
 
 	wantRejection(t, recorder, http.StatusBadRequest, "invalid-parameters")
 	if got := decoded(t, recorder)["message"]; got != "a station is required" {
 		t.Errorf("message = %v, want the module's own text verbatim", got)
 	}
-	if calls := fake.count(); calls != 0 {
+	if calls := rig.fake.count(); calls != 0 {
 		t.Errorf("upstream calls = %d, want none", calls)
 	}
 
 	// The accepted variant: the same route, a request that names a station.
-	if served := askStation(handler, "readings", "one"); served.Code != http.StatusOK {
+	if served := rig.askStation("one"); served.Code != http.StatusOK {
 		t.Errorf("a request naming a station: status = %d, want %d (%s)", served.Code, http.StatusOK, served.Body)
 	}
 }
@@ -156,10 +41,7 @@ func TestNonConformingParametersAreRejectedWithNoUpstreamCall(t *testing.T) {
 func TestARequestBodyIsDecodedStrictlyIntoTheModulesOwnType(t *testing.T) {
 	const rejection = `{"cause":"invalid-parameters","message":"the request body could not be read as this source's parameters"}`
 
-	fake := stageSource(t)
-	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))),
-	})
+	rig := newRig(t, testConfig())
 
 	for name, body := range map[string]string{
 		"an unknown field":          `{"station":"one","altitude":10}`,
@@ -168,30 +50,39 @@ func TestARequestBodyIsDecodedStrictlyIntoTheModulesOwnType(t *testing.T) {
 		"a field of the wrong type": `{"station":1}`,
 	} {
 		t.Run("rejects "+name, func(t *testing.T) {
-			recorder := ask(handler, http.MethodPost, "/api/readings", body)
+			recorder := ask(rig.handler, http.MethodPost, "/api/readings", body)
 
-			if recorder.Code != http.StatusBadRequest || recorder.Body.String() != rejection {
-				t.Errorf("status = %d body = %q, want 400 and %q", recorder.Code, recorder.Body, rejection)
+			if recorder.Code != http.StatusBadRequest {
+				t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+			}
+			if got := recorder.Body.String(); got != rejection {
+				t.Errorf("body = %q, want %q", got, rejection)
 			}
 		})
 	}
 
 	t.Run("rejects no body at all", func(t *testing.T) {
-		recorder := ask(handler, http.MethodPost, "/api/readings", "")
-		if recorder.Code != http.StatusBadRequest || recorder.Body.String() != rejection {
-			t.Errorf("status = %d body = %q, want 400 and %q", recorder.Code, recorder.Body, rejection)
+		recorder := ask(rig.handler, http.MethodPost, "/api/readings", "")
+		if recorder.Code != http.StatusBadRequest {
+			t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+		}
+		if got := recorder.Body.String(); got != rejection {
+			t.Errorf("body = %q, want %q", got, rejection)
 		}
 	})
 
 	t.Run("rejects a body that cannot be read", func(t *testing.T) {
 		recorder := httptest.NewRecorder()
-		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/readings", errReadCloser{}))
-		if recorder.Code != http.StatusBadRequest || recorder.Body.String() != rejection {
-			t.Errorf("status = %d body = %q, want 400 and %q", recorder.Code, recorder.Body, rejection)
+		rig.handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/readings", errReadCloser{}))
+		if recorder.Code != http.StatusBadRequest {
+			t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+		}
+		if got := recorder.Body.String(); got != rejection {
+			t.Errorf("body = %q, want %q", got, rejection)
 		}
 	})
 
-	if calls := fake.count(); calls != 0 {
+	if calls := rig.fake.count(); calls != 0 {
 		t.Errorf("the rejected requests made %d upstream calls, want none", calls)
 	}
 
@@ -202,7 +93,7 @@ func TestARequestBodyIsDecodedStrictlyIntoTheModulesOwnType(t *testing.T) {
 		"bytes trailing a complete JSON value": `{"station":"two"}trailing`,
 	} {
 		t.Run("admits "+name, func(t *testing.T) {
-			if recorder := ask(handler, http.MethodPost, "/api/readings", body); recorder.Code != http.StatusOK {
+			if recorder := ask(rig.handler, http.MethodPost, "/api/readings", body); recorder.Code != http.StatusOK {
 				t.Errorf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 			}
 		})
@@ -316,13 +207,10 @@ func TestARequestBodyIsReadNoFurtherThanTheBound(t *testing.T) {
 
 // TST029
 func TestARouteAnswersTheModuleRouteMethodOnly(t *testing.T) {
-	fake := stageSource(t)
-	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))),
-	})
+	rig := newRig(t, testConfig())
 
 	for _, method := range []string{http.MethodGet, http.MethodHead, http.MethodPut, http.MethodDelete} {
-		recorder := ask(handler, method, "/api/readings", "")
+		recorder := ask(rig.handler, method, "/api/readings", "")
 
 		wantRejection(t, recorder, http.StatusMethodNotAllowed, "method-not-allowed")
 		if allow := recorder.Header().Get("Allow"); allow != "POST" {
@@ -330,29 +218,26 @@ func TestARouteAnswersTheModuleRouteMethodOnly(t *testing.T) {
 		}
 	}
 
-	if calls := fake.count(); calls != 0 {
+	if calls := rig.fake.count(); calls != 0 {
 		t.Errorf("upstream calls = %d, want none", calls)
 	}
 
 	// The method the 405 above advertises, so a route refusing it would be
 	// refusing the one method it names.
-	if served := askStation(handler, "readings", "one"); served.Code != http.StatusOK {
+	if served := rig.askStation("one"); served.Code != http.StatusOK {
 		t.Errorf("POST: status = %d, want %d (%s)", served.Code, http.StatusOK, served.Body)
 	}
 }
 
 // TST029
 func TestAPathNoEntryRegisteredIsUnknown(t *testing.T) {
-	fake := stageSource(t)
-	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))),
-	})
+	rig := newRig(t, testConfig())
 
 	for _, target := range []string{"/api/unknown", "/api/", "/api/readings/extra"} {
-		wantRejection(t, ask(handler, http.MethodPost, target, ""), http.StatusNotFound, "unknown-source")
+		wantRejection(t, ask(rig.handler, http.MethodPost, target, ""), http.StatusNotFound, "unknown-source")
 	}
 
-	if calls := fake.count(); calls != 0 {
+	if calls := rig.fake.count(); calls != 0 {
 		t.Errorf("upstream calls = %d, want none", calls)
 	}
 }
@@ -382,10 +267,5 @@ func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
 	// A flight the caller left behind reaches the source on its own goroutine;
 	// given the moment to, so this test's cleanup has a call to wait for rather
 	// than one still to start.
-	for range 500 {
-		if fake.count() >= 1 {
-			break
-		}
-		time.Sleep(time.Millisecond)
-	}
+	waitFor(t, "the abandoned flight to reach the source", func() bool { return fake.count() >= 1 })
 }

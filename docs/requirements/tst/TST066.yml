@@ -22,13 +22,13 @@ ref: ''
 references:
 - keyword: func TestASourceIsAskedOncePerFailureIntervalForOneLocation
   path: backend/internal/upstream/rate_test.go
-  sha: 91ca93ac8377e992555be72b1ced23b57d46b2f40bb0853e3868e503f0b44324
+  sha: 9e8d3fc6aabaff2ea7fe71b4889d43700f70f91ae711921ce766d1ab30880634
   type: file
 - keyword: func TestTST066_ThePolicyComesToOneRequestEveryFiveMinutesForOneLocation
   path: backend/internal/modules/weather/weather_test.go
   sha: 346cf265beba5ebe1b8b7621e088329593bc6e7f6ee8d97a1a61fdd6833741ee
   type: file
-reviewed: VtBD4E2O5_TJ85pRvjPiF17fF93XPeTHuSiKs4e62gQ=
+reviewed: rXwtKQJq4F8hz1UiKE88SG61Q8xf0DKfCR4w2fW_U5s=
 status: proposed
 text: |
   Integration test driving a route under a driven clock against a source staged to fail, calling it

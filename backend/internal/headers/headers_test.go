@@ -24,18 +24,17 @@ var wantCSPFile string
 //go:embed permissions-policy.txt
 var wantPermissionsPolicyFile string
 
-// unimplemented answers the schema's module data routes. This package's cases
+// stubModules answers the schema's module data routes. This package's cases
 // read the headers a response carries, not what a module makes of a request, so
 // the shared package names no module (docs/CI.md § Module and framework
 // structure).
-type unimplemented struct{}
+type stubModules struct{}
 
-func (unimplemented) PostApiWeather(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-}
+func (stubModules) PostApiWeather(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
-func (unimplemented) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) {
+func (stubModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+
+func answerJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 }
@@ -44,7 +43,7 @@ func (unimplemented) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request
 // with the module data routes answered by the stand-in above.
 type schemaRoutes struct {
 	health.Route
-	unimplemented
+	stubModules
 }
 
 var _ boundary.ServerInterface = schemaRoutes{}

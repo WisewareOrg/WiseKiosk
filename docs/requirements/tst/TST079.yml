@@ -11,14 +11,14 @@ references:
 - keyword: func TestTST079_ThePolicyHoldsAnAnswerNoLongerThanTheFreshnessBound(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 6d6d578c21b3d6316456c6d5ace9965451cb0a1fb8de795ef0b17386b6a9b5fb
+  sha: 90542ef231b3c84a2dcde90f069aa6c8e41ce766960fd2e6bbf1496b084bf55b
   type: file
 - keyword: 'test(''TST079: follows its source to a new reading inside the freshness
     bound, without reloading'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
   sha: de97045fb728924dede94305effd03ff8f8bbeb21538fda614ca5156f8e8dc20
   type: file
-reviewed: uzdV68d1FaQd1tfz9x8lmjX4XOqtsB39kbp9FDoVf74=
+reviewed: S0-QriYAmWzxBIQ45O_XE28hMVxVa9P240-KxeqZ0uM=
 status: accepted
 text: |
   Two checks. A unit test over the module's registered policy, asserting the interval a served answer
