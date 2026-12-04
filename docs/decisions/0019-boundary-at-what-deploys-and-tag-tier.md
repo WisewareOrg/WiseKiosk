@@ -14,7 +14,8 @@ Component; the binding rule 2026-08-08, #121 allocation completeness; the Deploy
   on, keeping the rules they illustrated: the list of component endpoints for boundary-crossing
   relationships, "one owner … asked, never asking", the backend owner's "second load", a Context
   clause and a registry clause. Records that "Only the framework half is drawn" met its reopen
-  premise when module needs landed: a module's component is drawn once its need is in the tree. The
+  premise when module needs landed: a module's component is drawn once its need is in the tree, and
+  the two Consequences that read the frontend's module half as undrawn are restated to match. The
   boundary, the earns-its-place test and the tag-tier rule are unchanged, so the `Decided` date
   stands (#346 backend one web-API path).
 - **rev 7** — 2026-09-03 — corrects two sentences left wrong by #220: the registration entry's list
@@ -581,16 +582,16 @@ copy. The trigger is #76 module-spec procedure, which writes
 the first module need. This is scope recorded, not an omission, exactly as the deferred upstream
 elements are.
 
-**A Frontend binding is container-depth only while the module half is undrawn.** An item quantifying
-over every element the page draws has no drawn component determining it until the module components
-land, and gains the finer half the composed-observable rule asks for when they do. Such items are bound
-throughout, so what is deferred is an element rather than a binding — the distinction the exemption
-record was rejected on.
+**A Frontend binding over every element the page draws sits on the container.** It gains a
+component-depth binding only where a drawn component determines it in part, which is the
+composed-observable rule's test rather than a consequence of which module components are drawn. Such
+items are bound throughout, so a module component not yet drawn defers an element rather than a
+binding — the distinction the exemption record was rejected on.
 
 **The frontend view names the Viewer explicitly.** What that container exists to do terminates at the
-Viewer, and that relationship's endpoint is the module component this record leaves undrawn, so
-`include *` reaches neither and the level would otherwise render without its purpose. A view predicate
-compensating for an undrawn element is a seam, and it closes when the module components land.
+Viewer, and that relationship is declared on the container rather than on any component inside it, so
+`include *` — which draws a container's children and what they relate to — does not reach it, and the
+level would otherwise render without its purpose.
 
 **No element carries a `link`.** No source exists, and where it will sit is
 [ADR 0021 rev 5](0021-repository-layout.md); each
