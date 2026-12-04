@@ -15,19 +15,11 @@
   <span data-host-header-end>End</span>
 {/snippet}
 
-{#if withHeader}
-  <Card {header}>
-    <p class="line" data-host-line>First line</p>
-    <p class="line" data-host-line>Second line</p>
-    <p class="line" data-host-line>Third line</p>
-  </Card>
-{:else}
-  <Card>
-    <p class="line" data-host-line>First line</p>
-    <p class="line" data-host-line>Second line</p>
-    <p class="line" data-host-line>Third line</p>
-  </Card>
-{/if}
+<Card header={withHeader ? header : undefined}>
+  <p class="line" data-host-line>First line</p>
+  <p class="line" data-host-line>Second line</p>
+  <p class="line" data-host-line>Third line</p>
+</Card>
 
 <style>
   .line {

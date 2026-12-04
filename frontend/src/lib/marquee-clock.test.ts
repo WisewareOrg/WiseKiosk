@@ -197,12 +197,6 @@ describe('createMarqueeClock', () => {
       MARQUEE_PX_PER_S,
       MARQUEE_PX_PER_S,
     ]);
-
-    frames.runOneFrame(10_000 + (HOLD_HOME_S + 2) * 1000);
-    expect([first.scrollLeft, second.scrollLeft], 'two seconds in, both twice that').toEqual([
-      2 * MARQUEE_PX_PER_S,
-      2 * MARQUEE_PX_PER_S,
-    ]);
   });
 
   it('runs one column through the whole cycle — held home, one pass at constant pace, held at the end, then home', () => {

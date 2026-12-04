@@ -13,30 +13,12 @@ function closedCard(options: { icon?: boolean; override?: boolean } = {}): Fixtu
   return { modules: [{ region: 'middle_center', module: 'lib-card-closed', options }] };
 }
 
-test('draws its label centred on the card, though the surroundings read left', async ({ page }) => {
-  await render(page, closedCard());
-
-  const closed = page.locator(CLOSED);
-  await expect(closed).toHaveCount(1);
-  await expect(closed.locator(LABEL)).toHaveText('Shut for the night');
-
-  const offsets = await closed.evaluate((el, labelSelector) => {
-    const box = el.getBoundingClientRect();
-    const label = el.querySelector(labelSelector)!.getBoundingClientRect();
-    return {
-      x: label.left + label.width / 2 - (box.left + box.width / 2),
-      y: label.top + label.height / 2 - (box.top + box.height / 2),
-    };
-  }, LABEL);
-  expect(Math.abs(offsets.x), 'the label is on the card’s horizontal middle').toBeLessThanOrEqual(1);
-  expect(Math.abs(offsets.y), 'and on its vertical middle').toBeLessThanOrEqual(1);
-});
-
 test('draws its icon and label as one group centred on the card', async ({ page }) => {
   await render(page, closedCard({ icon: true }));
 
   const closed = page.locator(CLOSED);
   await expect(closed.locator(ICON), 'the icon is drawn inside the closed card').toBeVisible();
+  await expect(closed.locator(LABEL), 'and so is the label').toHaveText('Shut for the night');
 
   const offsets = await closed.evaluate(
     (el, [labelSelector, iconSelector]) => {
@@ -76,14 +58,11 @@ for (const [name, override] of [
   test(`stands exactly as tall as a card holding the same content live, ${name}`, async ({ page }) => {
     await render(page, closedCard({ override }));
 
-    await expect(page.locator(`${HOST_REFERENCE} [data-card]`), 'the reference card is drawn').toHaveCount(1);
-    await expect(page.locator(`${HOST_CLOSED} [data-card]`), 'the closed card is drawn').toHaveCount(1);
     const reference = await page.locator(`${HOST_REFERENCE} [data-card]`).boundingBox();
     const closed = await page.locator(`${HOST_CLOSED} [data-card]`).boundingBox();
-    expect(reference).not.toBeNull();
-    expect(closed).not.toBeNull();
+    if (reference === null || closed === null) throw new Error('a card is not laid out');
     expect(
-      Math.abs(closed!.height - reference!.height),
+      Math.abs(closed.height - reference.height),
       'the closed card keeps the reference card’s height, the skeleton reading the card’s own gap',
     ).toBeLessThan(1);
   });

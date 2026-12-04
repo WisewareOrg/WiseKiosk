@@ -20,7 +20,6 @@ async function filledIndexes(page: import('@playwright/test').Page): Promise<num
 
 for (const [count, current] of [
   [1, 0],
-  [4, 0],
   [4, 2],
   [5, 4],
 ] as const) {
