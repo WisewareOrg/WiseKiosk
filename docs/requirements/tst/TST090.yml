@@ -4,7 +4,7 @@ header: |
   An overflowing ride name is revealed, and a still one stays still
 level: 112
 links:
-- SRS071: FnH-ftZqUa0MJ_iRWXFV4ky-APVRbSaB_3Trk1q4B88=
+- SRS071: tMqVpRTP3b6s4BaY42-MKTQ2wCTSZXn2xC_uD6IVb5M=
 normative: true
 rationale: |
   Two cases because the parent has two clauses and each is passed by a module that fails the other.
@@ -19,30 +19,32 @@ rationale: |
   oblige.
 ref: ''
 references:
-- keyword: test('scrolls a ride name too wide for its own column — held home, one
-    constant-speed pass to the end, then home until the next tick'
+- keyword: test('scrolls a ride name too wide for its own column off its start, and
+    has it home again once the cycle has run'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e97fcc252d38db4ccc73d3212565a4dc2b278f3e90465b214a2dd2d51e639171
+  sha: 93f76fe7c0417ab4e822a892f0a990a411f80f279a2d02770c316211b7f34b67
   type: file
 - keyword: test('leaves a ride name that already fits its own column unregistered,
     while an overflowing name on the same card scrolls'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e97fcc252d38db4ccc73d3212565a4dc2b278f3e90465b214a2dd2d51e639171
+  sha: 93f76fe7c0417ab4e822a892f0a990a411f80f279a2d02770c316211b7f34b67
   type: file
-reviewed: q0rnCEUJ-Y4bVs_YS5IF6jGb_Aa9SM2KhdutDTORM3s=
+reviewed: 2GWQzJkhfWmBDwcJFx2V4OQf08gv8dUp0H8NcTIxJkU=
 status: accepted
 text: |
   Render tests over a fixture carrying a ride name that overflows the column it is drawn in, asserting
-  under a driven clock that the name leaves its start, reaches the end of what the column does not show
-  and returns there; and that a name the column already holds, drawn on the same card as an
-  overflowing one, never leaves its start.
+  under a driven clock that the name leaves its start and is back there once the cycle has run; and
+  that a name the column already holds, drawn on the same card as an overflowing one, never leaves its
+  start.
 verification-justification: |
   Settles that an overflowing ride name is brought into view by moving through its column and that a
   name needing no reveal is left alone - each read off the column's own offset rather than off a marker
   the module sets, so a module that records the decision and then does the opposite is caught.
   Leaves unproven that a viewer reads the whole of a long name: the reveal is bounded by one pass, and
   a name longer than a pass covers is read in part, which is intended and asserted nowhere. Leaves
-  unproven anything about pace or the waits at either end, which the parent does not oblige. And it is
+  unproven that the name reaches the end of what the column does not show, and anything about pace or
+  the waits at either end: the shared marquee clock's tests own those, and the parent does not oblige
+  them here. And it is
   bounded by the names the fixtures carry and the viewports the tier renders at - a name that first
   fails to be revealed at a viewport nothing samples passes.
 verification-method: test

@@ -16,9 +16,9 @@ references:
 - keyword: 'test(''TST079: follows its source to a new reading inside the freshness
     bound, without reloading'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e97fcc252d38db4ccc73d3212565a4dc2b278f3e90465b214a2dd2d51e639171
+  sha: 93f76fe7c0417ab4e822a892f0a990a411f80f279a2d02770c316211b7f34b67
   type: file
-reviewed: 7Fw6PZsMi-MpF3YLoZ_kV3t7vtE0PYrxjKTb_fogv5E=
+reviewed: IaE9HbixitbW07WdZiXpC2FfTlgjjqhWPvN4JaHffS0=
 status: accepted
 text: |
   Two checks. A unit test over the module's registered policy, asserting the interval a served answer
