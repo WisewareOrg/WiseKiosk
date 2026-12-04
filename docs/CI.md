@@ -89,10 +89,10 @@ that reports without failing degrades to noise within a release.
 
 - Go: `golangci-lint`'s default linter set (errcheck, govet, ineffassign, staticcheck, unused), the
   production invocation, non-zero exit asserted; plus `depguard`, confining every non-test backend
-  file — generated code included — to the standard library and this module's own packages, the
-  structural enforcement of
-  [ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)'s zero-runtime-dependency
-  constraint ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The configuration disables
+  file — generated code included — to the standard library, `golang.org/x` and this module's own
+  packages. Its allow-list holds what passed
+  [ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)'s bounded-resource rule, so
+  a package outside it fails until it is judged against that rule. The configuration disables
   golangci-lint's generated-file skip outright and re-excludes a generated file from the five
   linters named above by path, so depguard alone still inspects one. Recorded in
   [`../scripts/cases/check-lint-go.md`](../scripts/cases/check-lint-go.md).
@@ -129,14 +129,11 @@ error is reported against it rather than buried under the test files' copy of th
   that decides it.
 
 - **The `-race` step makes the concurrency tests assert synchronisation rather than a count.**
-  `internal/ratelimit`'s mutex-guarded buckets and `internal/upstream`'s single flight are the
-  concurrency-bearing packages, and the tests over them create real contention rather than describing
-  it — 200 goroutines released at once onto one token bucket. A regression narrowing `Allow`'s
-  critical section so the bucket map stays guarded but the token arithmetic does not still returns the
-  right grant count: fifty consecutive executions of the seeded test pass without `-race`, where the
-  detector fails it on the first, reporting the unsynchronised read and write by source line. Counting
-  the outcome cannot separate a synchronised bucket from a lucky one; the detector reads the accesses
-  themselves. It is the recipe's one step needing a C toolchain — `-race` refuses to build under
+  `internal/upstream`'s shared flight, rate limit and cache are the concurrency-bearing code, and the
+  tests over them create real contention rather than describing it — 200 goroutines released at once
+  onto one supplier through `Get`. Counting the outcome cannot separate a synchronised supplier from a
+  lucky one; the detector reads the accesses themselves. It is the recipe's one step needing a C
+  toolchain — `-race` refuses to build under
   `CGO_ENABLED=0`, exiting 2 with `-race requires cgo` — which `ubuntu-latest` carries and a local run
   wants on `PATH`.
 
@@ -158,9 +155,8 @@ than from what a runner happened to execute, and this gate is no substitute for 
 **The race detector is a detector, not a proof.** It reports the unsynchronised accesses a run
 actually performs, so an unsynchronised path no test drives is invisible to it and a clean `-race` run
 is not a claim that the package is free of races. The step's value is borrowed entirely from the tests
-underneath it: run the seeded regression above under `-race` with every test but the concurrent one
-selected and it exits 0, the race present and undriven. It also says nothing about `cmd`, which the
-step excludes.
+underneath it: an unsynchronised access that only the concurrent test drives goes unreported when
+that test is not selected. It also says nothing about `cmd`, which the step excludes.
 
 What those tests must *prove* is [`TESTING.md`](TESTING.md)'s and the obligations they answer are the
 tree's; what is decided here is only that the tree builds, that `vet` is clean over it, that the tier
@@ -169,11 +165,12 @@ without a detected race.
 
 ## Backend fuzz
 
-Three targets — `FuzzShape`, `FuzzDecodeRequest`, `FuzzValidate` — each run under `go test -fuzz` for
-a fixed ten seconds, one invocation per target, in `check-fuzz`. Every target asserts no panic and no
-hang within the budget; `FuzzShape` additionally asserts its result is deterministic across two calls
-on the same bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the targets
-named, the rejected alternatives and the reopen premise are recorded on
+Every module's fuzz targets — over its shaping library's parsers and its own request validation —
+run under `go test -fuzz` for a fixed ten seconds, one invocation per target, in `check-fuzz`, whose
+recipe is the roster. Every target asserts no panic and no hang within the budget; a target over a
+shaping parser may additionally assert its result is deterministic across two calls on the same
+bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives
+and the reopen premise are recorded on
 [#267 backend fuzz tier](https://github.com/WisewareOrg/WiseKiosk/issues/267).
 
 **No panic is the engine's to catch; no hang is the target's own.** Go's fuzzing engine reports a
@@ -183,9 +180,8 @@ panic the moment it happens, which a ten-second search catches reliably. Its own
 but that detection did not resolve inside this tier's ten-second search in testing — the search's own
 graceful end-of-run reliably arrived first, silently dropping the hung input rather than reporting it
 (`scripts/cases/check-fuzz.md` records the runs this was measured against). So each target wraps its
-own call in a one-second per-input wall-clock deadline (`runWithin`,
-`backend/internal/modules/weather/weather_test.go`) that fails the test and names the target that
-hung, rather than leaning on a mechanism that arrives too late to help at this budget.
+own call in a one-second per-input wall-clock deadline (`runWithin`, in each module's own test file)
+that fails the test and names the target that hung, rather than leaning on a mechanism that arrives too late to help at this budget.
 
 - **The seed corpus is `f.Add` calls in the test file**, shared with the table tests that carry the
   same bounds rather than duplicated. Go's own default location, `testdata/fuzz/<FuzzFuncName>/`,
@@ -307,7 +303,7 @@ why it is not a `just verify` dependency either (§ *Gate wiring*).
 
 The one OpenAPI schema is hand-authored and both sides' wire contract — Go's **routes, server and
 types**, TypeScript's **client and types** — is generated from it
-([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
+([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
 generated file is absent, and never committed. A fresh checkout never carries either
 generated file, so every build regenerates both before anything downstream reads them: there is no
 committed copy for a schema edit, a hand-edit, or a generator version bump to drift from.
@@ -810,7 +806,7 @@ resolve, a citation to something that does not exist, an index that has drifted 
 - Every requirement identifier tagged in the architecture model names an item that exists, is active
   and accepted, and is spelled canonically; every declared tag is applied to something. A tag
   carrying anything other than an identifier fails rather than being passed over — the model's tags
-  carry requirement links ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so
+  carry requirement links ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so
   one carrying something else is a decision to take, not an exemption to add. A model naming no
   requirement at all fails too: it resolves every tag it carries, so an absent link and a sound one
   would read identically. A tag counts on four subject kinds — the logical model's elements and
@@ -822,7 +818,7 @@ resolve, a citation to something that does not exist, an index that has drifted 
   tagged element is the one that requirement obliges, and whether the tier suits the level; both are
   read at review.
 - **Every accepted, active `SYS` or `SRS` item is tagged somewhere in the architecture model**, on an
-  element or a relationship ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
+  element or a relationship ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
   There is no exemption record and nothing to add an item to: where one can bind nowhere, the model
   grows to draw what it obliges. The population is decided rather than filtered — a tier outside the
   obliging and verification sets fails, and so does a `status` outside `accepted` and `proposed`,
@@ -1011,9 +1007,10 @@ violate any of them, so they are checks here rather than obligations there.
   import graph or the frontend module graph. Runs on every commit rather than only on a module-adding
   change: a diff-scoped form cannot reliably classify which changes are module-adds, and passes
   vacuously on the rest while shared code accretes module knowledge (#12).
-- **Route registration has one call site.** A module is registered in exactly one file, which declares
-  the registry as a package-level struct type carrying one embedded field per upstream-backed module
-  and appearing in no append, index assignment, or map insertion — a registry is exactly a list
+- **Route registration has one call site.** A module is registered in exactly one file, `cmd/main.go`,
+  which declares the `schemaRoutes` composite as a package-level struct type carrying the
+  infrastructure routes' type and one embedded field per upstream-backed module, and appearing in no
+  append, index assignment, or map insertion — a registry is exactly a list
   something writes to at run time, so its absence is structural rather than a denylist of
   registry-shaped names. A schema route no field serves is a compile error where that value meets the
   generated server interface, so the discovery case is closed by the type checker rather than by

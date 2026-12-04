@@ -10,7 +10,7 @@ upstream-backed — adding one registration entry. There is no mechanism to regi
 
 The concrete locations — which directory holds a module's files, and where the registration list
 lives — are fixed by the repository layout
-([ADR 0021 rev 4](../decisions/0021-repository-layout.md)). This page names the parts, not their
+([ADR 0021 rev 5](../decisions/0021-repository-layout.md)). This page names the parts, not their
 paths.
 
 ## Two module shapes
@@ -78,7 +78,7 @@ themeparks.wiki — and a new module joins it the same way.
    rather than one declared by hand, **and so does whatever it renders a failure from**: the bodies a
    failing route answers with are declared in that same schema and generated on both sides, so a
    module reading a failure reads the generated type rather than a shape restated in the frontend
-   ([ADR 0008 rev 7](../decisions/0008-boundary-contract-openapi-codegen.md);
+   ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md);
    SRS016<!-- Both sides consume the generated types -->). A payload's field names, a request's field
    names and a failure body's field names are all values crossing the boundary, and none of the three
    is declared twice.
@@ -89,7 +89,7 @@ themeparks.wiki — and a new module joins it the same way.
    frontend/backend boundary.
 3. **Tests** *(every module).* A render test for the component, and — for an upstream-backed module —
    unit tests for the shaping library, and fuzz targets for the shaping library's parser and for the
-   route's request decode and validation, each run by `check-fuzz` and each wrapping its own call in
+   module's own request validation, each run by `check-fuzz` and each wrapping its own call in
    a per-input wall-clock deadline that fails the test and names the target if a hang reaches it
    ([`CI.md § Backend fuzz`](../CI.md#backend-fuzz)). What they must cover is
    [`TESTING.md`](../TESTING.md)'s, not this document's; that the tests exist and sit where the
@@ -103,34 +103,39 @@ themeparks.wiki — and a new module joins it the same way.
    what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
 5. **A route registration** *(upstream-backed only).* Exactly one entry in the static, compile-time
    list: one field naming the module's own route type, which is what binds the schema's path for this
-   source to the library above. The entry is written **in the module's own package**, beside the
-   shaping library it is assembled from, and carries every policy governing the route — success cache
-   TTL, negative cache TTL, rate limit, outbound timeout, and maximum accepted upstream response
-   size. Those values live in the entry and nowhere else in code. **The two cache TTLs are read out
+   source to the library above. Everything the route runs on is written **in the module's own
+   package**, beside the shaping library: the supplier's `Config`, which carries every policy
+   governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
+   burst, outbound timeout, and maximum accepted upstream response size — and the shared
+   `upstream.Route` over the module's `Fetch`. Those values live in the `Config` and nowhere else in
+   code. **The two cache TTLs are read out
    of the module's requirements**, which carry each value with its rationale; the rate limit and the
    response size ceiling leave the enumeration by the other route, as the module's own free choices
    with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: both routes arrived at the same
-   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The entry
+   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
    still names its timeout, normally that default, and a module may refine it against its source.
 
    The module provides, in that same package, **the route's schema handler**: the method the
-   generated server interface declares for this path, whose body reads the request and hands it to
-   the route built from the entry. Reading the request is the module's because what a request carries
+   generated server interface declares for this path, whose one-line body hands the request to the
+   module's `upstream.Route`. The route decodes the body into the module's generated request type and
+   calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
+   as often as the module needs. Judging the request is the module's because what a request carries
    is the module's — the constraint its location must satisfy, and the key its answer is cached and
    rate-budgeted under, are both named in the module's requirements and neither is a framework
    universal. **A field the schema fragment marks `required` obliges nothing on the Go side**: the
    generator emits a plain scalar, which has no spelling for absence, so a body that omits the field
    decodes to that type's zero and reaches the module's own judgement as a value the caller never
-   sent. Establishing that a request named a value is the handler's, before the value is judged.
+   sent. Establishing that a request named a value is the module's, before the value is judged; the
+   route's `New` pre-sets the request a body is decoded into for exactly that.
    **The registration entry of this part is that one route-type field**, and it is the whole of what
    the module costs the shared tree.
 6. **A boundary-schema fragment** *(upstream-backed only).* Declares what this module puts across the
    boundary **and what it reads back across it**, as named components in the one boundary schema —
    sections of that schema rather than files of their own, and nothing recomposes them
-   ([ADR 0008 rev 7](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
+   ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
    module's payload; the other is the request it answers, which the route carries as a JSON body
    rather than as request parameters. These are what make the module's generated payload and request
    types exist, on both sides.
@@ -200,8 +205,9 @@ SRS070<!-- The display comes back on its own when the backend does -->).
 
 Modules depend on the shared framework; the framework does not depend on a module. **The whole of
 the exception is one file per side, and it is the registration those files hold.** On the backend it
-is the route registration list of part 5, whose one field per module names that module's route type
-and which therefore imports that module's package; on the frontend it is the roster that binds each
+is the process's assembly file, which holds the route registration list of part 5
+([ADR 0021 rev 5](../decisions/0021-repository-layout.md) places it): one field per module names that
+module's route type, and the file therefore imports that module's package; on the frontend it is the roster that binds each
 module's component, and its reading where it has one, to the name a configuration places into a
 region. No other shared source names a specific module, and no other shared package imports a
 module's package.
@@ -209,7 +215,7 @@ module's package.
 That the registration crosses at all is what a compile-time registration costs: a list of modules
 that the compiler checks is a list that names them. The alternative — a module registering itself as
 the process starts — was weighed and rejected where a rejected alternative belongs
-([ADR 0008 rev 7](../decisions/0008-boundary-contract-openapi-codegen.md)). The crossing is bounded
+([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). The crossing is bounded
 to those two files, which is the property worth having, rather than removed.
 
 That is the property that keeps a module removable: deleting its files and its registration entry
@@ -418,7 +424,7 @@ their parent then.
 The architecture model is drawn in the same change that accepts the module's `SYS` and `SRS` items —
 they are written active, so the `status` flip is what the model waits on — because every accepted,
 active `SYS` or `SRS` item binds to something the model draws
-([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The `TST` stubs are
+([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The `TST` stubs are
 outside that rule, and activating one later owes the model nothing. While the items sit `proposed`,
 no model work is owed.
 
@@ -426,14 +432,14 @@ Every module gains a component under the frontend for its Svelte component; an u
 module gains one under the backend for its shaping library, one external system for the upstream it
 reads, and the relationship from the upstream client to that system — the edge that carries the
 source-reachability obligation as the module lands
-([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits),
+([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits),
 and without which the drawn system is a box nothing reaches.
 
 **That external system is named for the supplier, and the requirements above it are not.** The two
 say different kinds of thing about the same module and the difference is expected rather than a
 seam left open: the model draws what deploys and what it exchanges with, so the box is the service
 actually reached and drawing it unnamed would leave the level asserting an upstream exists while
-refusing to say which — the aggregate placeholder ADR 0019 rev 7 refuses. The specification says
+refusing to say which — the aggregate placeholder ADR 0019 rev 8 refuses. The specification says
 what a viewer is owed, which the supplier is not ([§ A module is its capability, not its
 supplier](#a-module-is-its-capability-not-its-supplier)). A supplier swap therefore moves the model
 element and the route key and touches no item in the tree, which is the property the split exists
@@ -473,14 +479,16 @@ UI design spec above.
    a captured upstream response.
 2. *(every module)* Add the module's section to the configuration schema and check an example
    configuration by loading it in the page.
-3. *(upstream-backed only)* Write the registration entry in the module's own package, carrying all
-   five of that route's policies — success TTL, negative TTL, rate limit, outbound timeout, maximum
-   response size. The two cache TTLs carry the values the module's requirements settled; the
-   outbound timeout starts from the framework default and may be refined; the rate limit and the
-   response size are free choices, and this step is where each one's record is owed ([§ Writing the
-   module's requirements](#writing-the-modules-requirements)). Write the route's schema handler
-   beside it, reading the request through the generated request type and handing it to the route the
-   entry builds; then add the one field naming that route type to the shared registration list.
+3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
+   every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
+   timeout, maximum response size. The two cache TTLs carry the values the module's requirements
+   settled; the outbound timeout starts from the framework default and may be refined; the rate
+   limit and the response size are free choices, and this step is where each one's record is owed
+   ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
+   `Fetch` beside it, judging the generated request and calling `upstream.Get` for each upstream
+   answer it needs, and the `upstream.Route` over it; write the route's schema handler as the one
+   line handing the request to that route; then add the one field naming the route type to the
+   shared registration list.
 4. *(upstream-backed only)* Add the module's payload and the request it answers to the boundary
    schema as named components, and tag the path `module-route`; the generated types both sides
    consume are emitted from them. Nothing in the build reads the tag, so it is not a step a red build
