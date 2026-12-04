@@ -23,11 +23,11 @@ import (
 const (
 	// canary is the value planted through the delivery path and swept for.
 	canary = canarytest.Value
-	// canarySecret is the logical name the keyed entry declares.
+	// canarySecret is the logical name the keyed source's config declares.
 	canarySecret = "WISEKIOSK_TEST_SERVER_KEY"
-	// canaryHeader is where the keyed entry places the value.
+	// canaryHeader is where the keyed source's config places the value.
 	canaryHeader = "X-Test-Source-Key"
-	// canaryParam is the second placement the keyed entry uses.
+	// canaryParam is the second placement the keyed source's config uses.
 	canaryParam = "apikey"
 	// configBody is the file served beside the index, standing for whatever an
 	// operator has mounted into the tree.
@@ -83,7 +83,7 @@ func sweep(t *testing.T, surface string, recorder *httptest.ResponseRecorder, va
 	}
 }
 
-// keyedSource is the upstream the keyed entry calls. It keeps the two
+// keyedSource is the upstream the keyed route calls. It keeps the two
 // placements the last call carried and answers what a test sets.
 type keyedSource struct {
 	server *httptest.Server

@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestNoSecretValueReachesAnyServedSurface
   path: backend/cmd/canary_test.go
-  sha: 0c010ef428e99cb7b117a2f002b4684fc7bbe9fa95face5743fecd8e7ce570c3
+  sha: 6d169bdfc08158d8ad7153ced73bb2c4d664a7d840f33e6a2e109e503eea5559
   type: file
 - keyword: func TestNoSecretValueReachesAnyResponseOrLog
   path: backend/internal/upstream/canary_test.go
   sha: 704edcdee662965abd1d653395981dd8bdaf160106169a59cc3d57ba4af281d5
   type: file
-reviewed: wqsKn1QN_3L036vwOR8GLwwdaSvwmAubtMQ03dU9pf4=
+reviewed: EioYe0lxNuEBIzTUma6mdDCvZegRqzDs6vFo_jcPBVo=
 status: proposed
 text: |
   Canary test planting a known secret value through <NAME>_FILE delivery, exercising every route

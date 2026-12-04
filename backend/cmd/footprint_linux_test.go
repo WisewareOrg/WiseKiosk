@@ -78,8 +78,8 @@ func station(name string) func(suffix string) string {
 
 // issue sends one request from the mix, with suffix making a varying request's
 // key new, and returns what it was answered.
-func issue(server http.Handler, spec int, suffix string) *httptest.ResponseRecorder {
-	request := requests[spec]
+func issue(server http.Handler, index int, suffix string) *httptest.ResponseRecorder {
+	request := requests[index]
 	if !request.vary {
 		suffix = ""
 	}
