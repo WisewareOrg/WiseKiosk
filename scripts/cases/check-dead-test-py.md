@@ -38,7 +38,7 @@ measures is the property it names.
 
 **Two runtime `t.Skip`s are reached, and that is the intended verdict.**
 `backend/internal/secret/secret_test.go` and `backend/internal/router/router_test.go` each skip
-conditionally at run time; both are in the 12 the baseline counts. The gate reads *discovery*, so a
+conditionally at run time; both are in the 12 the baseline counts. `router_test.go` was deleted by #346 one web-API path, and the skipping test (`TestAnUnresolvableSecretFailsOnlyItsOwnSource`, with its `t.Skip`) moved to `backend/internal/upstream/get_test.go`, which this record's run predates. The gate reads *discovery*, so a
 file that compiles and is enumerated is reached whatever it decides to do when executed. A
 config-level exclude is the "skip" this gate is about, which is the first row.
 
