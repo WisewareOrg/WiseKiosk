@@ -2,7 +2,7 @@
 // artifact (`just arch-export`).
 //
 // A view renders parallel relationships as one edge unless it asks for them
-// separately; `multiple true` is that request (ADR 0019 rev 7).
+// separately; `multiple true` is that request (ADR 0019 rev 8).
 
 views {
   // Named `index` so it is LikeC4's default landscape view — this avoids a
@@ -41,8 +41,35 @@ views {
 
     // `include *` draws this container's children and what they relate to, not
     // what the container itself relates to. Naming the Viewer draws it and the
-    // edge to it (ADR 0019 rev 7).
+    // edge to it (ADR 0019 rev 8).
     include viewer
+  }
+
+  // One weather request at component level: decode, Fetch, Get, write.
+  dynamic view weatherRequest {
+    title 'Backend — one weather request'
+    wisekiosk.frontend.moduleHost -> wisekiosk.backend.routeHandler 'POST /api/weather'
+    wisekiosk.backend.routeHandler -> wisekiosk.backend.routeHandler 'Decode: the body under the 1 KiB cap into a fresh request with both coordinates unset; an unreadable body is a 400'
+    wisekiosk.backend.routeHandler -> wisekiosk.backend.weatherShaping 'Fetch: calls the module with the request'
+    wisekiosk.backend.weatherShaping -> wisekiosk.backend.weatherShaping 'Judges the location; one outside the constraint is invalid'
+    wisekiosk.backend.weatherShaping -> wisekiosk.backend.upstreamClient 'Get: the answer at the location address: see getCall'
+    wisekiosk.backend.weatherShaping <- wisekiosk.backend.upstreamClient 'The payload, or a failure with its outcome'
+    wisekiosk.backend.routeHandler <- wisekiosk.backend.weatherShaping 'The payload, or the failure'
+    wisekiosk.backend.routeHandler -> wisekiosk.frontend.moduleHost 'Write: the payload, or the failure from the outcome table: 400, 429, 502, 503 or 504'
+  }
+
+  // One upstream call for weather, its steps numbered.
+  dynamic view getCall {
+    title 'Backend — one upstream call, weather'
+    wisekiosk.backend.weatherShaping -> wisekiosk.backend.upstreamClient 'Asks for the answer at the weather address, with its mapping'
+    wisekiosk.backend.upstreamClient -> wisekiosk.backend.upstreamClient 'Cache: an answer held for the address is used as is, success or failure'
+    wisekiosk.backend.upstreamClient -> wisekiosk.backend.upstreamClient 'Join: on a miss, joins the call in flight for the address, or starts one; a caller that leaves first ends shutting-down'
+    wisekiosk.backend.upstreamClient -> wisekiosk.backend.upstreamClient 'Rate: the call spends one token; with none it is rate-limited, makes no call and holds nothing'
+    wisekiosk.backend.upstreamClient -> wisekiosk.backend.secretResolution 'Bounded call: resolves the secret, where the supplier names one'
+    wisekiosk.backend.upstreamClient -> openMeteo 'Bounded call: GET under the timeout and size cap, no redirects'
+    wisekiosk.backend.upstreamClient -> wisekiosk.backend.upstreamClient 'Classification: unreachable, timeout, upstream status, oversize or secret unresolvable; the answer is held, a failure for the shorter interval'
+    wisekiosk.backend.upstreamClient -> wisekiosk.backend.weatherShaping 'Map: the module mapping shapes the body; a mapping error is malformed'
+    wisekiosk.backend.weatherShaping <- wisekiosk.backend.upstreamClient 'The payload, or a failure with its outcome'
   }
 
   deployment view deployment {

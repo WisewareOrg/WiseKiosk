@@ -15,7 +15,7 @@ The living structural description of WiseKiosk **as built**. It grows with the c
 
 One published container image serving a full-screen, config-driven smart-mirror display: a Go backend
 proxying public APIs and serving the built frontend, and a Svelte SPA rendering modules into regions of
-the page ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The product
+the page ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The product
 definition is the [README](../README.md); the intended architecture until this section describes the
 built one is SYS002<!-- The display's rendering keeps nothing from a viewer -->,
 SYS004<!-- Upstream data reaches the display only through the backend --> and
@@ -25,7 +25,7 @@ shape is a repository check, in [`CI.md`](CI.md), rather than a need.
 Those two containers project onto two package roots — `backend/` and `frontend/` — with the one
 boundary schema at `boundary/openapi.yaml` because it belongs to neither, and the release material in
 `deploy/` because it is outside the boundary
-([ADR 0021 rev 4](decisions/0021-repository-layout.md)).
+([ADR 0021 rev 5](decisions/0021-repository-layout.md)).
 
 Every diagram below is **generated from the validated [LikeC4 model](architecture/README.md)**, not
 drawn by hand. Edit `docs/architecture/model/` and run `just arch-export`, which regenerates each
@@ -37,7 +37,7 @@ overwritten on the next export, and drift fails the staleness gate. The workflow
 for, the boundary between them, which is what deploys — the published image and what it serves — and
 the one upstream outside it. An upstream data source is drawn individually and only once the module
 that reads it has a need in the tree
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so the level carries one
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so the level carries one
 box per such module and no aggregate standing in for the rest. The requirements name no supplier:
 which service a box is, is an edit to this repository rather than something the tree obliges.
 
@@ -73,7 +73,7 @@ the parks a request names`" .-> ThemeParksWiki
 **Containers (C4 L2)** — what runs inside the boundary: the backend process, and the frontend bundle
 executing in the browser on the display host. They share one origin, because the backend serves that
 bundle and the configuration file as static content it never interprets
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md),
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md),
 [ADR 0007 rev 2](decisions/0007-config-validation-allocation.md)). What parameterises a deployment
 (SYS003<!-- A deployment is parameterised from outside the image -->) reaches that filesystem as two
 separate supplies: the secret for each source, resolved per request
@@ -123,12 +123,12 @@ one failed, and mirrors the rest`" .-> Viewer
 The Component level (C4 L3) is drawn per container, in the two sections below, and the Deployment level
 in [§ Deployment](#deployment). The Backend container and each of its components carry a `link` to the
 source implementing it; where that source sits is
-[ADR 0021 rev 4](decisions/0021-repository-layout.md).
+[ADR 0021 rev 5](decisions/0021-repository-layout.md).
 
 **Every accepted, active `SYS` or `SRS` item binds somewhere in this model, and where one cannot, the
 model grows to draw what it obliges** — there is no exemption record, and which items are unbound is
 `check-arch-trace`'s answer rather than this document's
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The **kind** of absence is
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The **kind** of absence is
 what a reader needs, and there is one: an item whose subject the model does not draw at all. The worked
 example is the published image — neither container nor component, so the obligations on it sit at the
 Deployment level, which is the level drawn to carry them.
@@ -137,7 +137,7 @@ Deployment level, which is the level drawn to carry them.
 
 Its source root is `backend/`, the Go module root, holding the shared framework under `internal/` and
 each upstream-backed module's shaping library under `internal/modules/<name>/`
-([ADR 0021 rev 4](decisions/0021-repository-layout.md)). Language and
+([ADR 0021 rev 5](decisions/0021-repository-layout.md)). Language and
 boundary-contract decision: [ADR 0001 rev 1](decisions/0001-backend-language-go.md); config-blindness:
 [ADR 0007 rev 2](decisions/0007-config-validation-allocation.md). What the backend must do is the
 [requirements tree](requirements/README.md); which obligations bind this container is the
@@ -145,7 +145,7 @@ boundary-contract decision: [ADR 0001 rev 1](decisions/0001-backend-language-go.
 restated here.
 
 **One process, one port, three path spaces.** `cmd/` is the whole of the bootstrap: it builds the
-API handler from the route registration list and the served tree from the directory it is pointed
+API handler from its `schemaRoutes` composite and the served tree from the directory it is pointed
 at, then mounts the two beside liveness on one multiplexer — `/healthz`, `/api/`, and every other
 path served as a file from that tree. Nothing is read at start-up but its own flags, so there is no
 configuration to parse, no state held between requests and nothing to reload
@@ -162,7 +162,7 @@ that is down is that module's failure on the display rather than an unhealthy co
 image's `HEALTHCHECK` asks it with the image's own `wget`
 ([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)). It answers `GET`
 and `HEAD` alone, because the schema declares a `get:` and the generated registration is method-scoped
-([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)); another verb on that path
+([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)); another verb on that path
 falls through to the served tree and gets its 404 rather than a 405, since the `/` seam matches the
 path that the method-scoped pattern does not. A handler mounted on the bare multiplexer — which is
 what a package's own test assembles — answers 405 there instead, so the two disagree by exactly the
@@ -171,35 +171,37 @@ question through the generated client, and reports an unanswered one once for th
 standing its modules down rather than letting each report the outage as its own
 (SRS026<!-- The display says when the backend is gone -->).
 
-**Adding a route is adding one line.** The registration list is a package holding one type with one
-field per module, each field naming that module's own route; the composite of that list and the
-infrastructure routes is what the generated server interface is satisfied by, so a route the schema
-declares and no module has taken up is a compile error rather than a path answered from somewhere
-else. Everything the route runs on — its policies, the request it reads, the pipeline it hands to —
-is in the module's own package, and the framework refuses an entry it cannot serve where that
-package is initialised rather than at the first request that would fail. An incomplete registration
-therefore stops the process before it serves, instead of leaving one that boots, looks healthy and
-serves one broken route.
+**Adding a route is adding one line.** The `schemaRoutes` composite in `cmd/` embeds the
+infrastructure routes' type and one field per module, each field naming that module's own route
+type, and the composite is what the generated server interface is satisfied by. A route the schema
+declares and no module has taken up is therefore a compile error rather than a path answered from
+somewhere else. The module's method for its path is one line handing the request to its
+`upstream.Route`; everything that route runs on — the supplier's policies, the request type it
+decodes, the `Fetch` it calls — is in the module's own package.
 
-**Every request runs the same three bounds in the same order: cache, budget, call.** The pipeline
-answers from the held response where there is one, spends one of that source's tokens where there is
-not, and only then makes the outbound call under a deadline and a size ceiling
+**Every upstream answer runs the same bounds in the same order: cache, flight, budget, call.** A
+module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often as it needs. `Get`
+answers from the held response where there is one; where there is not, it joins the call already in
+flight for that URL or starts one, and the flight spends one of the supplier's tokens before it makes
+the outbound call under a deadline and a size ceiling
 (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). A cache hit spends no
 token and is never rejected, so the two bounds compose rather than compete
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and each
-source's bucket is its own, so one source's traffic never consumes another's budget. Concurrent callers
-of one uncached `(source, query)` share a single outbound call and its result, which is what makes
-several clients missing cache together at start-up cost one upstream request rather than one each; the
-exchange belongs to the pipeline rather than to any caller, so a caller that goes away neither cancels
-it nor denies its result to the rest. A rate-limited request is not held, being a fact about this
-moment's budget rather than about the source.
+supplier's bucket is its own, so one source's traffic never consumes another's budget. Concurrent
+callers of one uncached URL share a single outbound call, its one token and its result, which is what
+makes several clients missing cache together at start-up cost one upstream request rather than one
+each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
+cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
+this moment's budget rather than about the source. The URL is the cache key, and what the module's
+mapping makes of the body is never held.
 
-**Every outcome leaves as one named cause.** The pipeline classifies what happened — unreachable, timed
-out, a status outside 200–299, a body over the ceiling, no token — and the route handler maps that to
+**Every outcome leaves as one named cause.** The upstream client classifies what happened —
+unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
+module's mapping could not read — and the route handler maps that through the one outcome table to
 the boundary body the schema defines for it, under the status the frontend discriminates on
-([ADR 0026 rev 2](decisions/0026-boundary-error-body-shape.md)). What the framework itself refused —
-parameters it rejected, a source it does not serve, a method that source does not answer, no token —
-leaves as a client rejection. Everything else leaves as that module's upstream failure carrying the
+([ADR 0026 rev 2](decisions/0026-boundary-error-body-shape.md)). What was refused before any upstream
+call — a body the route could not decode, parameters the module rejected, a source the backend does
+not serve, a method that source does not answer — leaves as a client rejection, and so does no token. Everything else leaves as that module's upstream failure carrying the
 module's name, the source's secret being unresolvable included: a fault in serving this source rather
 than in the request that asked for it. A request whose context ended before an answer leaves that way
 too, under a 503 and a cause naming the shutdown; a client disconnecting is the only thing that ends
@@ -220,15 +222,15 @@ SRS008<!-- No secret value in any backend output -->).
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
 A module's own half of this container is its shaping library, drawn when that module's need lands
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)); that box serves its own
-route and hands the request to the framework pipeline, which calls back into it to parse the answer —
-so neither half serves a payload without the other. The framework/module seam is drawn rather than
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)); the route handler calls
+that box's `Fetch`, and the box asks the upstream client for each answer it needs, mapped by its own
+mapping — so neither half serves a payload without the other. The framework/module seam is drawn rather than
 inferred: one shaping box appears per upstream-backed module and every other box on this level is
 shared framework.
-A route's policies — both cache TTLs, rate limit, outbound timeout, maximum response size — are one
-entry, written in that module's own package and named once by the static registration list, and live
-nowhere else in code ([the module contract](contracts/module-contract.md)); that entry is data these
-components read rather than a component of its own. What a request carries is not among them: the
+A module's policies — both cache TTLs, rate limit and burst, outbound timeout, maximum response
+size — are its supplier's `Config`, written in that module's own package, and live nowhere else in
+code ([the module contract](contracts/module-contract.md)); that `Config` is data these components
+read rather than a component of its own. What a request carries is not among them: the
 module reads it through the type the boundary schema generates and judges it there.
 
 **How much of a request the framework reads is the framework's figure, and it is a free choice.** No
@@ -238,12 +240,12 @@ every module author walks by the free-choice route rather than into a requiremen
 route's request — a small JSON object naming what the answer is to be about — and against the cost of
 the alternative, which is an unauthenticated caller deciding how much this process buffers. A kilobyte
 is far above every request the boundary schema declares and far below a size worth reading from a
-caller that means nothing good by it. The value itself lives in the `router` package and nowhere else
+caller that means nothing good by it. The value itself lives in the `upstream` package and nowhere else
 in code; what is recorded here is the reasoning for it, which is what the constant's own comment
 points at.
 
 **How many connections the backend holds to one upstream host is the framework's figure, and it is a
-free choice.** It is one, set on the default transport in the `router` package so a module suite's
+free choice.** It is one, set on the default transport in the `upstream` package so a module suite's
 swap of that transport is unchanged; the value lives there and nowhere else in code. On the
 single-core display host under start-up load, concurrent cold TLS handshakes each ran long enough to
 exceed the outbound timeout (#402 park wait-time timeouts), where a single connection pays one
@@ -259,6 +261,16 @@ fixed, made permanent. Revisit it if an HTTP/1.1 source is added that fans out s
 calls per request, if the park source stops negotiating HTTP/2, or if a Go upgrade changes how the
 transport releases a dead connection's slot.
 
+**How long a connection may take to send its request headers is the server's figure, and it is a
+free choice.** No obligation names it. It is ten seconds, set where `cmd/` builds the server and
+nowhere else in code. The API is reachable from the LAN, so a client that opens connections and
+sends its headers slowly could hold them open without limit; the display's own headers arrive in
+milliseconds. Ten seconds is Go's conventional figure, far above anything a genuine client needs,
+and still stops slow-header connections piling up. It bounds the headers only: a slow body, an idle
+keep-alive connection and the number of connections stay unbounded, which
+[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md) records as an exception for a
+LAN with one display. Revisit it if the backend becomes reachable beyond the LAN.
+
 <!-- arch-export:begin generated/backendComponents.mmd -->
 
 ```mermaid
@@ -270,61 +282,52 @@ graph TB
   WisekioskFrontend@{ shape: rectangle, label: "Frontend" }
   subgraph WisekioskBackend["`Backend`"]
     WisekioskBackend.StaticServing@{ shape: rectangle, label: "Static serving" }
+    WisekioskBackend.ApiRouting@{ shape: rectangle, label: "API routing" }
     WisekioskBackend.RouteHandler@{ shape: rectangle, label: "Route handler" }
     WisekioskBackend.WeatherShaping@{ shape: rectangle, label: "Weather shaping" }
-    WisekioskBackend.ResponseCache@{ shape: rectangle, label: "Response cache" }
-    WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
-    WisekioskBackend.RequestRejection@{ shape: rectangle, label: "Request rejection" }
     WisekioskBackend.WaitTimesShaping@{ shape: rectangle, label: "Wait-times shaping" }
+    WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
+    WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
   Operator -. "`Places the configuration
 into the served tree`" .-> WisekioskBackend.StaticServing
   Operator -. "`Supplies the secret
-for each source`" .-> WisekioskBackend.UpstreamClient
+for each source`" .-> WisekioskBackend.SecretResolution
   WisekioskFrontend -. "`Fetches the configuration,
 served back unparsed`" .-> WisekioskBackend.StaticServing
   WisekioskFrontend -. "`Fetches the payload
 for each module`" .-> WisekioskBackend.RouteHandler
-  WisekioskBackend.RouteHandler -. "`Asks for a held answer,
-and stores what it gets`" .-> WisekioskBackend.ResponseCache
-  WisekioskBackend.RouteHandler -. "`Asks for a fresh response
-when nothing is held`" .-> WisekioskBackend.UpstreamClient
-  WisekioskBackend.WeatherShaping -. "`Answers a request it will not
-carry with the shared rejection`" .-> WisekioskBackend.RequestRejection
+  WisekioskBackend.ApiRouting -. "`Writes through the
+shared rejection`" .-> WisekioskBackend.RouteHandler
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WeatherShaping
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WaitTimesShaping
+  WisekioskBackend.UpstreamClient -. "`Resolves the secret,
+where one is named`" .-> WisekioskBackend.SecretResolution
+  WisekioskBackend.WeatherShaping -. "`Gets the answer for
+an address, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.WaitTimesShaping -. "`Gets live and schedule
+answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
   WisekioskBackend.UpstreamClient -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.ResponseCache,WisekioskBackend.UpstreamClient,WisekioskBackend.RequestRejection,WisekioskBackend.WaitTimesShaping,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/backendComponents.mmd -->
 
-**Cache, rate-limit and timeout defaults.** Four of the policies named above start from a default, and the
-defaults are the `upstream` package's exported constants — `DefaultSuccessTTL`, `DefaultNegativeTTL`,
-`DefaultRequestsPerMinute` and `DefaultTimeout`. **The value lives there and only there;** what is here is what each
-one is for, so a figure and its reasoning are one thing described twice rather than two figures that
-agree today. A route refines them against its source — the success-response TTL paired with that
+**Outbound timeout default.** One policy, the outbound timeout, starts from a framework default,
+`upstream.DefaultTimeout`. **The value lives there and only there;** what is here is what it is for,
+so the figure and its reasoning are one thing described twice rather than two figures that agree
+today. A module refines its policies against its source — the success-response TTL paired with that
 module's poll cadence ([the module contract](contracts/module-contract.md)) — but they are code
 constants, not configuration: the bound they hold is SRS011's<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->, which forbids raising it from outside the image.
 
-- **`DefaultSuccessTTL` — the fresh end of the display's tolerance for stale data.** A
-  `(source, query)` reaches upstream at most once per TTL however many clients ask and however often;
-  on a route serving few distinct queries, the TTL — not the route-global rate limit — is what
-  principally holds the upstream request rate down.
-- **`DefaultNegativeTTL` — deliberately shorter than the success TTL**, so a transient upstream
-  failure clears soon after the source recovers, yet long enough that a burst of requests during an
-  outage collapses to one retry per window against a source already failing.
-- **`DefaultRequestsPerMinute` — a route-global ceiling on requests that reach upstream**; a cache hit
-  is neither counted against it nor rejected. Steady state is roughly one upstream fetch per success
-  TTL, so the ceiling sits well above legitimate traffic — headroom for several clients missing cache
-  together at start-up — while still rejecting a client stuck in a fast retry loop. It reinforces the
-  TTL bound rather than replacing it.
 - **`DefaultTimeout` — the longest one outbound call is given, set for the host rather than for a
   source.** The display's single-core host, under the load of its browser starting, takes several
   seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
@@ -333,30 +336,30 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   sequential calls at that timeout, stays below the page's read deadline.
 
 **The response size ceiling and the bucket's burst have no framework default.**
-Each registration entry states its own, and nothing in the framework supplies one or checks that an
-entry did. The entry also names its outbound timeout, which starts from `DefaultTimeout`; the
-timeout and the ceiling
-SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the entry
-declaring them. The weather route declares all three, in the module's own package.
+Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
+that a `Config` did. The `Config` also names its outbound timeout, which starts from
+`DefaultTimeout`; the timeout and the ceiling
+SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the
+`Config` declaring them. Each module declares all three, in its own package.
 
-**Three of those figures multiply, which is the arithmetic a module author is choosing against.** The
-cache sweeps expired entries on every write, so what a route can hold is what it can write inside one
-success TTL: at most `RequestsPerMinute × SuccessTTL` entries of up to `MaxBytes` each. That product
-is the route's worst-case resident bytes, and it is where the two undefaulted figures land — a
-generous `MaxBytes` is multiplied by however many distinct queries the rate admits, not paid once.
+**The supplier's figures multiply, which is the arithmetic a module author is choosing against.** The
+cache sweeps expired entries on every write, and only a flight that spent a token writes, so what a
+supplier can hold is what its tokens can write before the oldest entry expires: at most
+`Burst + RequestsPerMinute × (max(SuccessTTL, NegativeTTL) + Timeout)` entries of up to `MaxBytes`
+each. Failures are held too, so the longer TTL governs, and a flight can hold its token for up to
+`Timeout` before it writes. That product is the supplier's worst-case resident bytes, and it is where
+the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
+the rate admits, not paid once.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
-
-None of the three cache and rate defaults can be proven against a source until one exists; each is a
-starting point a module revisits when its upstream lands.
 
 ## Frontend
 
 Its source root is `frontend/`, the npm package root, holding the
 framework half under `src/lib/`, each module's component under `src/modules/<name>/`, and the one
 configuration schema — carrying a named section per module, authored nowhere else — under
-`src/config/` ([ADR 0021 rev 4](decisions/0021-repository-layout.md)). Svelte 5 + Vite, a static single-page bundle
+`src/config/` ([ADR 0021 rev 5](decisions/0021-repository-layout.md)). Svelte 5 + Vite, a static single-page bundle
 served as static files ([ADR 0018 rev 1](decisions/0018-frontend-svelte-vite-static-spa.md)); each
 module's poll cadence is that module's own need
 ([the module contract](contracts/module-contract.md)); configuration validation is frontend-owned
@@ -367,7 +370,7 @@ restated here.
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
 A module's own half of this container is its Svelte component, drawn when that module's need lands
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The framework/module seam
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The framework/module seam
 is drawn rather than inferred: one component box appears per module whatever its shape — a local
 module has no other box anywhere in the model — and every other box on this level is shared
 framework. The edge to the Viewer still leaves this container rather than any one of those boxes,
@@ -486,17 +489,18 @@ One schema definition, both sides generated from it — the load-bearing structu
 whole system (SYS005<!-- Single-definition internal contract -->,
 SRS015<!-- One schema, all boundary value classes -->–SRS016<!-- Both sides consume the generated types -->,
 [ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The mechanism is
-[ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md): one hand-authored OpenAPI
+[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md): one hand-authored OpenAPI
 schema (3.0.3, with 3.1 the stated migration target), owned by neither package, the Go side
 generated by `oapi-codegen` and the TypeScript side by `orval`, both at build, when missing, and
 never committed. The schema owns every value crossing the boundary — the fields a request carries,
 success payloads, the structured upstream-failure and client-error rejection bodies, and the status
 codes the frontend discriminates on. A module data route carries its request as a JSON body rather
-than as parameters, which is what keeps both sides' field names generated and this backend's runtime
-dependency set empty ([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)).
+than as parameters, which is what keeps both sides' field names generated and keeps a parameter
+binder that reflects on every request out of this backend
+([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)).
 
 The one schema is `boundary/openapi.yaml`, and what is generated from it lands inside the package
-that compiles it ([ADR 0021 rev 4](decisions/0021-repository-layout.md)). What generation and
+that compiles it ([ADR 0021 rev 5](decisions/0021-repository-layout.md)). What generation and
 compilation between them assert, and what they leave unproven, is [`CI.md`](CI.md)
 § *Generated boundary contract*.
 
@@ -537,7 +541,7 @@ offers no secret-bearing key (SRS007<!-- Configuration schema offers no secret-b
 ## Deployment
 
 **Deployment** — what the project publishes, the hosts that run it, and the files the operator places
-beside them ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). It is not one
+beside them ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). It is not one
 of C4's four core levels: C4's fourth is Code, and deployment is a supplementary diagram mapping
 containers onto the infrastructure they run on.
 
@@ -596,12 +600,12 @@ the obligations on it are obligations on the artifact rather than on the process
 published image on the container host, and as a process of the host's own operating system on the
 native host. Both are instances of the same Backend container, so what differs is the Deployment-level
 subject rather than the software
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
 
 The hosts here are **roles, not machines**. The container host and the display host have different
 floors, and in the configuration this is built for they are necessarily separate machines. Why each of
 those is so, and why a host carries a tag only where an item obliges the operator, is
-[ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
+[ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
 
 **The image carries a CA trust store.** Every module's upstream is fetched by the backend rather than
 by the browser (SYS004<!-- Upstream data reaches the display only through the backend -->), over
