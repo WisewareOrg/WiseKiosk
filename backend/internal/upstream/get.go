@@ -91,8 +91,8 @@ func newSupplier(cfg Config, now func() time.Time) *Supplier {
 // the deadline is the one the supplier puts on the call's context.
 //
 // Its Transport is nil, so each call resolves http.DefaultTransport as it is
-// made. The per-host connection limit lives on the default transport for the
-// same reason (init below).
+// made. The per-host connection limit is set on http.DefaultTransport itself
+// (init below), which is the transport every call resolves.
 var outbound = &http.Client{
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }
