@@ -1333,15 +1333,15 @@ test('restarts every scroll on the rotation tick the cards flip on, rather than 
   expect(await scrollLeft(), 'a second past the new cycle’s opening hold, it is scrolling again').toBeGreaterThan(0);
 });
 
-test('draws the Closed card’s label and park’s own icon inside the shared closed card', async ({ page }) => {
+test('draws the Closed card’s label and park’s own icon inside the shared card’s status', async ({ page }) => {
   await serveModuleData(page, () => ({
     status: 200,
     data: parksPayload([onePark(ISLANDS_OF_ADVENTURE, { rides: [ride('Test', 'Closed')] })]),
   }));
   await render(page, placed([ISLANDS_OF_ADVENTURE]));
 
-  const closed = page.locator(CARD).locator('[data-closed]');
-  await expect(closed.locator('[data-closed-label]')).toHaveText('Closed');
+  const closed = page.locator(CARD).locator('[data-card-status]');
+  await expect(closed.locator('[data-card-status-label]')).toHaveText('Closed');
   await expect(closed.locator('[data-pwt-icon]')).toBeVisible();
 });
 

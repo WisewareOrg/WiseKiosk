@@ -5,7 +5,6 @@ import Fits from './Fits.svelte';
 import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
-import LibCardClosedHost from '../../../src/lib/card/CardClosed.mock.svelte';
 import LibCardHost from '../../../src/lib/card/Card.mock.svelte';
 import LibMarqueeHost from '../../../src/lib/marquee/Marquee.mock.svelte';
 import LibProgressBarHost from '../../../src/lib/progress-bar/ProgressBar.mock.svelte';
@@ -31,7 +30,6 @@ export const modules: Record<string, ModuleEntry> = {
 
   // Hosts for the shared components' own render specs: each `.mock.svelte` sits beside its component.
   'lib-card': { component: LibCardHost },
-  'lib-card-closed': { component: LibCardClosedHost },
   'lib-marquee': { component: LibMarqueeHost },
   'lib-progress-bar': { component: LibProgressBarHost },
 
