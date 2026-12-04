@@ -10,7 +10,6 @@
     tourPadding as tourPaddingOf,
   } from './park_wait_times';
   import Card from '../../lib/card/Card.svelte';
-  import CardClosed from '../../lib/card/CardClosed.svelte';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
   import type { MarqueeClock } from '../../lib/marquee/marquee-clock';
 
@@ -37,6 +36,7 @@
   const rides = $derived(park.rides ?? []);
   const held = $derived(heldRides(rides, HELD_COUNT));
   const noOpenRides = $derived(ridesAreClosed(rides));
+  const closed = $derived(park.available && noOpenRides);
   const remaining = $derived(remainingRides(rides, held));
   const pageCount = $derived(pageCountOf(remaining.length, TOUR_SIZE));
 
@@ -79,8 +79,13 @@
   </div>
 {/snippet}
 
+{#snippet closedIcon()}
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+  <span data-pwt-icon>{@html icon}</span>
+{/snippet}
+
 <li data-pwt-card data-pwt-park={park.name}>
-  <Card>
+  <Card status={closed ? 'Closed' : undefined} icon={icon ? closedIcon : undefined}>
     {#snippet header()}
       <div class="identity">
         {#if icon}
@@ -101,11 +106,7 @@
         <p class="unavailable" data-pwt-unavailable>{park.message}</p>
       </div>
     {:else if noOpenRides}
-      {#snippet closedIcon()}
-        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        <span data-pwt-icon>{@html icon}</span>
-      {/snippet}
-      <CardClosed label="Closed" icon={icon ? closedIcon : undefined} skeleton={fullCardSkeleton} />
+      {@render fullCardSkeleton()}
     {:else}
       <ol class="leaderboard" data-pwt-leaderboard>
         {#each held as ride, index (index)}
