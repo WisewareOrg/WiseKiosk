@@ -67,10 +67,10 @@ var serve = func(addr string, h http.Handler) error {
 //
 // A module data route's generated pattern is more specific than the /api/ seam,
 // so it takes that path — the schema decides where a route is and the module
-// embedded in schemaRoutes decides what it does. The generated wrapper reads nothing of
-// the request on the way: a module route's inputs are its JSON body, which the
-// module reads itself, so the wrapper binds nothing and has no rejection of its
-// own to write.
+// embedded in schemaRoutes decides what it does. The generated wrapper reads
+// nothing of the request on the way: a module route's inputs are its JSON body,
+// which the module's upstream.Route decodes, so the wrapper binds nothing and
+// has no rejection of its own to write.
 //
 // headers.Wrap sits over the whole mux, so every response — the served tree,
 // the seam and every schema route alike — carries the same response headers.

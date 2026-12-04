@@ -46,7 +46,7 @@ type Route[Req, Resp any] struct {
 // ServeHTTP reads at most 1 KiB of the request as the module's own type,
 // strictly: an unknown field, a body that is not one JSON value of that shape and
 // a body that cannot be read are the same rejection. Bytes trailing a complete
-// value are left unread.
+// value count toward the cap and are otherwise ignored.
 func (rt Route[Req, Resp]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var request Req
 	if rt.New != nil {
@@ -83,7 +83,12 @@ func (rt Route[Req, Resp]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // undistinguished failure.
 func (rt Route[Req, Resp]) fail(w http.ResponseWriter, err error) {
 	var failure *Error
-	if !errors.As(err, &failure) || outcomes[failure.Outcome].cause == "" {
+	var row wireRow
+	named := false
+	if errors.As(err, &failure) {
+		row, named = outcomes[failure.Outcome]
+	}
+	if !named {
 		log.Printf("upstream: module %s returned an error no outcome names: %v", rt.Module, err)
 		writeJSON(w, http.StatusBadGateway, boundary.UpstreamFailure{
 			Module:  rt.Module,
@@ -93,7 +98,6 @@ func (rt Route[Req, Resp]) fail(w http.ResponseWriter, err error) {
 		return
 	}
 
-	row := outcomes[failure.Outcome]
 	if row.rejection {
 		writeJSON(w, row.status, boundary.ClientRejection{Cause: row.cause, Message: failure.Error()})
 		return

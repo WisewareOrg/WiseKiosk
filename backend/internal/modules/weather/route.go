@@ -2,7 +2,6 @@ package weather
 
 import (
 	"context"
-	"errors"
 	"math"
 	"net/http"
 
@@ -39,20 +38,20 @@ func (WeatherRoute) PostApiWeather(w http.ResponseWriter, r *http.Request) {
 	route.ServeHTTP(w, r)
 }
 
-// errRequestMissingCoordinate is the rejection for a body that left a coordinate
+// errRequestMissingCoordinate is the rejection text for a body that left a coordinate
 // out. The NaN pre-fill is the load-bearing half of that judgement: validate
 // refuses an omitted coordinate on its own, and this buys the message naming
 // what the body left out rather than a range it never fell outside.
-var errRequestMissingCoordinate = errors.New("the request must name both a latitude and a longitude")
+const errRequestMissingCoordinate = "the request must name both a latitude and a longitude"
 
 // fetch judges the point a request names and asks the source about it. The
 // answer is held under the URL, which writes the decoded point this module's
-// one way, so two spellings of one place are one cache entry and one rate budget
-// rather than two
+// one way, so two spellings of one place are one cache entry rather
+// than two, and so one upstream call per TTL
 // (SRS047<!-- The weather module asks an answering source at most four times an hour for a location -->).
 func fetch(ctx context.Context, request boundary.WeatherRequest) (boundary.WeatherPayload, error) {
 	if math.IsNaN(request.Lat) || math.IsNaN(request.Lon) {
-		return boundary.WeatherPayload{}, upstream.Invalid(errRequestMissingCoordinate.Error())
+		return boundary.WeatherPayload{}, upstream.Invalid(errRequestMissingCoordinate)
 	}
 	if err := validate(request); err != nil {
 		return boundary.WeatherPayload{}, upstream.Invalid(err.Error())

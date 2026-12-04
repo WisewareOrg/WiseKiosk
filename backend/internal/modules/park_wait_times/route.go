@@ -38,15 +38,15 @@ func (ParkWaitTimesRoute) PostApiParkWaitTimes(w http.ResponseWriter, r *http.Re
 	route.ServeHTTP(w, r)
 }
 
-// errRequestNamesNoPark is the rejection for a request naming no park.
-var errRequestNamesNoPark = errors.New("the request must name at least one park")
+// errRequestNamesNoPark is the rejection text for a request naming no park.
+const errRequestNamesNoPark = "the request must name at least one park"
 
 // fetch answers one request: every park it names, in request order. A caller
 // whose context ended is the one failure that is the whole request's rather
 // than a park's.
 func fetch(ctx context.Context, request boundary.ParkWaitTimesRequest) (boundary.ParkWaitTimesPayload, error) {
 	if len(request.Parks) == 0 {
-		return boundary.ParkWaitTimesPayload{}, upstream.Invalid(errRequestNamesNoPark.Error())
+		return boundary.ParkWaitTimesPayload{}, upstream.Invalid(errRequestNamesNoPark)
 	}
 
 	excluded := newExclusion(request)

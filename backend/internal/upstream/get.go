@@ -9,7 +9,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"net/url"
 	"time"
 
 	"golang.org/x/sync/singleflight"
@@ -20,8 +19,8 @@ import (
 )
 
 // DefaultTimeout is the outbound deadline a module's Config starts from. The
-// figure here and the reasoning docs/ARCHITECTURE.md § Outbound timeout default
-// records for it must agree.
+// reasoning for the figure is docs/ARCHITECTURE.md § Outbound timeout default,
+// which holds no copy of it.
 const DefaultTimeout = 15 * time.Second
 
 // Config is the policy one Supplier runs. Every field but Secret and Inject is
@@ -91,8 +90,10 @@ func newSupplier(cfg Config, now func() time.Time) *Supplier {
 // the deadline is the one the supplier puts on the call's context.
 //
 // Its Transport is nil, so each call resolves http.DefaultTransport as it is
-// made. The per-host connection limit is set on http.DefaultTransport itself
-// (init below), which is the transport every call resolves.
+// made, which is how a test stages a source: by swapping that global. Naming a
+// Transport here, or limiting connections on a transport of its own, would
+// leave every such stub unreached. The per-host connection limit is therefore
+// set on http.DefaultTransport itself (init below).
 var outbound = &http.Client{
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }
@@ -201,13 +202,8 @@ func (s *Supplier) call(target string) answer {
 }
 
 // transportOutcome tells an exchange the deadline ended from one that failed on
-// its own. The *url.Error net/http returns renders the request URL, so only the
-// cause beneath it is read.
+// its own.
 func transportOutcome(ctx context.Context, err error) Outcome {
-	var wrapped *url.Error
-	if errors.As(err, &wrapped) {
-		err = wrapped.Err
-	}
 	if errors.Is(err, context.DeadlineExceeded) || errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return Timeout
 	}
