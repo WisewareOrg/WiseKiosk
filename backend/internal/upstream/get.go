@@ -19,10 +19,9 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/secret"
 )
 
-// DefaultTimeout is the outbound deadline a module's Config starts from,
-// defined here so the figure and the reasoning docs/ARCHITECTURE.md § Outbound
-// timeout default records for it are one value rather than two that agree
-// today.
+// DefaultTimeout is the outbound deadline a module's Config starts from. The
+// figure here and the reasoning docs/ARCHITECTURE.md § Outbound timeout default
+// records for it must agree.
 const DefaultTimeout = 15 * time.Second
 
 // Config is the policy one Supplier runs. Every field but Secret and Inject is
@@ -92,10 +91,8 @@ func newSupplier(cfg Config, now func() time.Time) *Supplier {
 // the deadline is the one the supplier puts on the call's context.
 //
 // Its Transport is nil, so each call resolves http.DefaultTransport as it is
-// made. A suite stages its source by swapping that global, so naming a
-// Transport here would leave those suites counting calls that no longer reach
-// them, with nothing failing to say so. The per-host connection limit lives on
-// the default transport for the same reason (init below).
+// made. The per-host connection limit lives on the default transport for the
+// same reason (init below).
 var outbound = &http.Client{
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }

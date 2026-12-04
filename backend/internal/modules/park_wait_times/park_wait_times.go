@@ -180,7 +180,7 @@ var defaultBlacklistIDs = []string{
 }
 
 // normalizeName folds a name — a ride's, or a config-named park's — to its
-// comparison key (ADR 0008 rev 8; #309 build spec decision 3, the same
+// comparison key (ADR 0008 rev 8; #309 wait-times module implementation, build spec decision 3, the same
 // convention reused for the pretty-name map).
 func normalizeName(name string) string {
 	name = strings.ToLower(strings.TrimSpace(name))

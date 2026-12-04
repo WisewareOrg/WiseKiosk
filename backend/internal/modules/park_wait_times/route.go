@@ -13,7 +13,7 @@ import (
 
 // themeParksWiki is the supplier every park request is answered through, one per
 // process. themeparks.wiki is keyless, so its policy names no secret. It is read
-// at call time, so a test may swap it for one of its own.
+// at call time.
 var themeParksWiki = upstream.NewSupplier(Config())
 
 // route is this module's data route.
@@ -97,7 +97,7 @@ func fetchParksConcurrently(ctx context.Context, configuredParks []string, exclu
 // its own response the failure touches --> for why hours failing costs this
 // park only its hours, not its rides. A 404 against the fetched identifier
 // is this park's own unsupported outcome — permanent, distinct from every
-// other failure, which stays transient/retryable (#309 build spec decisions
+// other failure, which stays transient/retryable (#309 wait-times module implementation, build spec decisions
 // 1-2). The error returned is only a caller whose context ended.
 func fetchPark(ctx context.Context, configured string, excluded exclusion) (boundary.ParkWaitTimesPark, error) {
 	name, entityID, known := resolvePark(configured)
@@ -173,5 +173,5 @@ func unavailable(name, message string) boundary.ParkWaitTimesPark {
 
 // errUnsupportedPark is a resolved-or-passed-through identifier the source
 // itself does not recognise (a 404) — this park's own permanent failure,
-// distinct from a transient one (#309 build spec decisions 1-2).
+// distinct from a transient one (#309 wait-times module implementation, build spec decisions 1-2).
 var errUnsupportedPark = errors.New("the source has no such park")

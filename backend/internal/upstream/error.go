@@ -71,15 +71,15 @@ type wireRow struct {
 
 // outcomes is the one place a failure becomes a status and a wire body.
 var outcomes = map[Outcome]wireRow{
-	InvalidParameters:  {http.StatusBadRequest, true, "invalid-parameters", ""},
-	RateLimited:        {http.StatusTooManyRequests, true, "rate-limited", "this source is being asked for more often than its limit allows"},
-	ShuttingDown:       {http.StatusServiceUnavailable, false, "shutting-down", "this backend stopped serving before this source could answer"},
-	Unreachable:        {http.StatusBadGateway, false, "unreachable", "the source could not be reached"},
-	Timeout:            {http.StatusGatewayTimeout, false, "timeout", "the source did not answer in time"},
-	UpstreamStatus:     {http.StatusBadGateway, false, "upstream-status", "the source answered with status %d"},
-	Oversize:           {http.StatusBadGateway, false, "oversize", "the source's response was larger than this route accepts"},
-	SecretUnresolvable: {http.StatusBadGateway, false, "secret-unresolvable", "the secret %s this source needs is not available"},
-	Malformed:          {http.StatusBadGateway, false, "malformed-payload", "the source's response could not be read as this module's payload"},
+	InvalidParameters:  {status: http.StatusBadRequest, rejection: true, cause: "invalid-parameters", message: ""},
+	RateLimited:        {status: http.StatusTooManyRequests, rejection: true, cause: "rate-limited", message: "this source is being asked for more often than its limit allows"},
+	ShuttingDown:       {status: http.StatusServiceUnavailable, rejection: false, cause: "shutting-down", message: "this backend stopped serving before this source could answer"},
+	Unreachable:        {status: http.StatusBadGateway, rejection: false, cause: "unreachable", message: "the source could not be reached"},
+	Timeout:            {status: http.StatusGatewayTimeout, rejection: false, cause: "timeout", message: "the source did not answer in time"},
+	UpstreamStatus:     {status: http.StatusBadGateway, rejection: false, cause: "upstream-status", message: "the source answered with status %d"},
+	Oversize:           {status: http.StatusBadGateway, rejection: false, cause: "oversize", message: "the source's response was larger than this route accepts"},
+	SecretUnresolvable: {status: http.StatusBadGateway, rejection: false, cause: "secret-unresolvable", message: "the secret %s this source needs is not available"},
+	Malformed:          {status: http.StatusBadGateway, rejection: false, cause: "malformed-payload", message: "the source's response could not be read as this module's payload"},
 }
 
 // Error is the message the wire carries for this failure.

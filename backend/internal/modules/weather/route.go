@@ -12,7 +12,7 @@ import (
 
 // openMeteo is the supplier every weather request is answered through, one per
 // process. Open-Meteo is keyless, so its policy names no secret. It is read at
-// call time, so a test may swap it for one of its own.
+// call time.
 var openMeteo = upstream.NewSupplier(Config())
 
 // route is this module's data route. The request is pre-set to NaN: a
