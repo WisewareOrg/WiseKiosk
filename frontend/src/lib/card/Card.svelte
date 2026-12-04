@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  const { header, children }: { header?: Snippet; children: Snippet } = $props();
+  const {
+    header,
+    children,
+  }: { header?: Snippet; status?: string; icon?: Snippet; children: Snippet } = $props();
 </script>
 
 <div class="card" data-card>
