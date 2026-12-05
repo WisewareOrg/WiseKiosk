@@ -192,16 +192,16 @@ model {
         #SRS044
         link ../../../backend/internal/modules/weather
         description '''
-          The weather module's half of this container. Serves the route the
-          boundary schema declares for it: reads the location out of the
-          request through the type generated from that schema, judges it
-          against the constraint this module declares, builds the request for
-          the weather source, and reshapes what comes back into the payload
-          the module puts across the boundary — the present weather, whether
-          it is day or night, and what is expected over the coming hours and
-          days. Carries the policies its route runs under and hands the
-          request to the framework pipeline that applies them. Its shaping is
-          pure, reading nothing and calling nothing.
+          The weather module's half of this container. Judges the location
+          the request carries, decoded through the type generated from the
+          boundary schema, against the constraint this module declares, builds
+          the weather source's address from it, and asks the upstream client
+          for that address's answer with its own mapping, which reshapes what
+          comes back into the payload the module puts across the boundary — the
+          present weather, whether it is day or night, and what is expected
+          over the coming hours and days. Owns the Config of the supplier it
+          asks through. Its mapping is pure, reading nothing and calling
+          nothing.
         '''
       }
 
@@ -212,16 +212,16 @@ model {
         #SRS068
         link ../../../backend/internal/modules/park_wait_times
         description '''
-          The park-wait-times module's half of this container. Serves the route
-          the boundary schema declares for it: reads the park out of the request
-          through the type generated from that schema, judges it against the
-          constraint this module declares, builds the request for the wait-times
-          source, and reshapes what comes back into the payload the module puts
-          across the boundary — each park's name and operating hours, and for
-          every ride its name with its current wait or its not-operating state.
-          Carries the policies its route runs under and hands the request to the
-          framework pipeline that applies them. Its shaping is pure, reading
-          nothing and calling nothing.
+          The park-wait-times module's half of this container. Judges the
+          parks the request names, decoded through the type generated from the
+          boundary schema, against the constraint this module declares, builds
+          the wait-times source's addresses from them, and asks the upstream
+          client for the live and schedule answers of each park with its own
+          mappings, which reshape what comes back into the payload the module
+          puts across the boundary — each park's name and operating hours, and
+          for every ride its name with its current wait or its not-operating
+          state. Owns the Config of the supplier it asks through. Its mappings
+          are pure, reading nothing and calling nothing.
         '''
       }
 
