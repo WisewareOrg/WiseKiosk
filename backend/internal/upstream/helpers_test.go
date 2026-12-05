@@ -48,14 +48,11 @@ type roundTrip func(*http.Request) (*http.Response, error)
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 // swapTransport puts rt in front of every outbound call for the length of the
-// test. The outbound client names no Transport, so each call resolves
-// http.DefaultTransport as it is made.
+// test.
 func swapTransport(t *testing.T, rt http.RoundTripper) {
 	t.Helper()
 
-	held := http.DefaultTransport
-	http.DefaultTransport = rt
-	t.Cleanup(func() { http.DefaultTransport = held })
+	t.Cleanup(SetTransport(rt))
 }
 
 // fakeSource is the source the suppliers under test call. It counts the calls

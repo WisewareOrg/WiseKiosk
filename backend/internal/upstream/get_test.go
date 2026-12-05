@@ -741,13 +741,13 @@ func (s *heldSource) connectionsOpened() int {
 // TestConcurrentFetchesToOneHostShareOneConnection fetches from a source that
 // holds each request until all have arrived, so that without a per-host limit
 // all four are in flight together and open four connections. It runs over the
-// real http.DefaultTransport: the limit lives there, and a swap would test the
+// client's own transport: the limit lives there, and a swap would test the
 // swap.
 func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
 	const fetches = 4
 
 	held := newHeldSource(t, fetches)
-	t.Cleanup(http.DefaultTransport.(*http.Transport).CloseIdleConnections)
+	t.Cleanup(outbound.CloseIdleConnections)
 
 	cfg := testConfig()
 	// The fetches queue behind one connection, each held up to a second, so the
