@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -153,6 +154,51 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 			}
 			if c.module != "" && !strings.Contains(recorder.Body.String(), c.module) {
 				t.Errorf("POST %s: body = %q, want it to carry %s", c.path, recorder.Body, c.module)
+			}
+		})
+	}
+}
+
+// moduleDataRoutes reads the module data routes from the boundary schema the
+// server's routes are generated from: the POST paths under /api/.
+func moduleDataRoutes(t *testing.T) []string {
+	t.Helper()
+
+	schema, err := os.ReadFile(filepath.Join("..", "..", "boundary", "openapi.yaml"))
+	if err != nil {
+		t.Fatalf("reading the boundary schema: %v", err)
+	}
+	var paths []string
+	for _, match := range regexp.MustCompile(`(?m)^  (/api/[^\s:]+):\n    post:`).FindAllStringSubmatch(string(schema), -1) {
+		paths = append(paths, match[1])
+	}
+	if len(paths) == 0 {
+		t.Fatal("the boundary schema declares no module data route")
+	}
+	return paths
+}
+
+// Every module data route the schema declares is served by a route the assembly
+// built. A route the assembly left unbuilt answers with the zero value of its
+// type, which has nothing to fetch with, so a request that no module rejects
+// would panic or fail rather than be refused by the module. An empty object
+// names no coordinate and no park, which is each module's own rejection.
+func TestEveryModuleRouteTheSchemaDeclaresIsBuiltByTheAssembly(t *testing.T) {
+	handler := assembled(t, refused, nil)
+
+	for _, path := range moduleDataRoutes(t) {
+		t.Run(path, func(t *testing.T) {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					t.Errorf("POST %s panicked: %v, want the module's own rejection", path, recovered)
+				}
+			}()
+
+			recorder := httptest.NewRecorder()
+			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, path, strings.NewReader("{}")))
+
+			if recorder.Code != http.StatusBadRequest || !strings.Contains(recorder.Body.String(), `"cause":"invalid-parameters"`) {
+				t.Errorf("POST %s: status = %d body = %q, want the module's rejection of a request naming nothing", path, recorder.Code, recorder.Body)
 			}
 		})
 	}
