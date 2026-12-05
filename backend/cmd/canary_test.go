@@ -157,8 +157,8 @@ func keyedConfig() upstream.Config {
 // It stands in for a module rather than using one: what these cases measure is
 // the assembled process, and a real module would tie them to that module's
 // source and its upstream.
-func keyedSeam(source *keyedSource) http.Handler {
-	supplier := upstream.NewSupplier(keyedConfig())
+func keyedSeam(transport http.RoundTripper, source *keyedSource) http.Handler {
+	supplier := upstream.NewSupplier(keyedConfig(), transport)
 	route := upstream.Route[keyedRequest, map[string]any]{
 		Module: "keyed",
 		Fetch: func(ctx context.Context, request keyedRequest) (map[string]any, error) {
@@ -227,7 +227,9 @@ func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
 	logged := captureLog(t)
 
 	source := newKeyedSource(t)
-	server := newServer(staticserve.New(http.Dir(servedTree(t))), keyedSeam(source))
+	transport := upstream.NewTransport()
+	t.Cleanup(transport.CloseIdleConnections)
+	server := newServer(transport, staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
 	served := sendJSON(server, http.MethodPost, "/api/keyed", `{"station":"one"}`)
 	if served.Code != http.StatusOK {

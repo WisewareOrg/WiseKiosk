@@ -56,45 +56,13 @@ func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) {
 	return f(r)
 }
 
-func serve(t *testing.T, body string) *httptest.ResponseRecorder {
+func serve(t *testing.T, route ParkWaitTimesRoute, body string) *httptest.ResponseRecorder {
 	t.Helper()
 
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodPost, "/api/park-wait-times", strings.NewReader(body))
-	ParkWaitTimesRoute{}.PostApiParkWaitTimes(recorder, request)
+	route.PostApiParkWaitTimes(recorder, request)
 	return recorder
-}
-
-// swapTransport puts rt in front of every outbound call for the length of the
-// test.
-func swapTransport(t *testing.T, rt http.RoundTripper) {
-	t.Helper()
-	t.Cleanup(upstream.SetTransport(rt))
-}
-
-// stage swaps the transport and gives the test its own supplier.
-func stage(t *testing.T, rt http.RoundTripper) {
-	t.Helper()
-	swapTransport(t, rt)
-	freshSupplier(t)
-}
-
-// freshSupplier gives the calling test its own supplier, so no cached answer or
-// rate token leaks between tests.
-func freshSupplier(t *testing.T) {
-	t.Helper()
-	held := themeParksWiki
-	themeParksWiki = newThemeParksWiki()
-	t.Cleanup(func() { themeParksWiki = held })
-}
-
-// A short real interval stands in: the supplier's fake clock is package-private
-// to upstream.
-func freshSupplierWithConfig(t *testing.T, cfg upstream.Config) {
-	t.Helper()
-	held := themeParksWiki
-	themeParksWiki = upstream.NewSupplier(cfg)
-	t.Cleanup(func() { themeParksWiki = held })
 }
 
 var uuidShape = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -490,9 +458,9 @@ func TestShapeScheduleSelectsTheDayInTheOperatingEntrysOwnOffset(t *testing.T) {
 func TestLiveAndScheduleURLsNameTheParksEntity(t *testing.T) {
 	entityID := magicKingdomEntityID
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	stage(t, transport)
+	staged := transport
 
-	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -595,14 +563,15 @@ func TestTST080_IntegrationParkKeysAreCachedIndependently(t *testing.T) {
 			return schedule
 		},
 	}
-	stage(t, &transport)
+	staged := &transport
+	supplier := upstream.NewSupplier(Config(), staged)
 
 	ctx := context.Background()
 
-	if _, err := fetchPark(ctx, "Magic Kingdom", noExclusion); err != nil {
+	if _, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion); err != nil {
 		t.Fatalf("fetchPark(Magic Kingdom) #1: unexpected error: %v", err)
 	}
-	if _, err := fetchPark(ctx, "Magic Kingdom", noExclusion); err != nil {
+	if _, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion); err != nil {
 		t.Fatalf("fetchPark(Magic Kingdom) #2: unexpected error: %v", err)
 	}
 
@@ -616,7 +585,7 @@ func TestTST080_IntegrationParkKeysAreCachedIndependently(t *testing.T) {
 		t.Errorf("magic kingdom's own two endpoints cost %d upstream calls across two fetches, want 2 (one live, one schedule, the second fetch served from cache)", magicKingdomCalls)
 	}
 
-	if _, err := fetchPark(ctx, "Epcot", noExclusion); err != nil {
+	if _, err := fetchPark(ctx, supplier, "Epcot", noExclusion); err != nil {
 		t.Fatalf("fetchPark(Epcot): unexpected error: %v", err)
 	}
 	epcotCalls := int64(0)
@@ -645,17 +614,16 @@ func (f *failingTransport) RoundTrip(*http.Request) (*http.Response, error) {
 
 func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval(t *testing.T) {
 	transport := &failingTransport{}
-	swapTransport(t, transport)
 
 	// A short real interval: the supplier's fake clock is package-private to upstream.
 	const shrunkBound = 100 * time.Millisecond
 	cfg := Config()
 	cfg.NegativeTTL = shrunkBound
-	freshSupplierWithConfig(t, cfg)
+	supplier := upstream.NewSupplier(cfg, transport)
 
 	ctx := context.Background()
 
-	first, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	first, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark #1: unexpected error: %v", err)
 	}
@@ -663,7 +631,7 @@ func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval
 		t.Fatalf("fetchPark #1: available = true against a failing source, want false")
 	}
 
-	second, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	second, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark #2: unexpected error: %v", err)
 	}
@@ -677,7 +645,7 @@ func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval
 
 	time.Sleep(shrunkBound + 150*time.Millisecond)
 
-	third, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	third, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark #3: unexpected error: %v", err)
 	}
@@ -696,9 +664,9 @@ func TestPostApiParkWaitTimesFansOutOverEveryConfiguredPark(t *testing.T) {
 		calls:   make(map[string]*atomic.Int64),
 		bodyFor: func(string) []byte { return live },
 	}
-	stage(t, &transport)
+	staged := &transport
 
-	recorder := serve(t, `{"parks":["Epcot","Magic Kingdom"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Epcot","Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -745,9 +713,9 @@ func TestTheProductRouteReachesTheSourceRatherThanAnEmbeddedFixture(t *testing.T
 		calls:   make(map[string]*atomic.Int64),
 		bodyFor: func(string) []byte { return sentinelLive },
 	}
-	stage(t, &transport)
+	staged := &transport
 
-	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -782,9 +750,9 @@ func TestTheProductRouteReachesTheSourceRatherThanAnEmbeddedFixture(t *testing.T
 // Read off the raw JSON, not the generated struct.
 func TestPostApiParkWaitTimesPayloadCarriesNoParkID(t *testing.T) {
 	live := liveResponseBytes(t)
-	stage(t, liveTransport(live))
+	staged := liveTransport(live)
 
-	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -811,9 +779,9 @@ func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(live)), Header: make(http.Header)}, nil
 	})
-	stage(t, transport)
+	staged := transport
 
-	recorder := serve(t, `{"parks":["Magic Kingdom","epcot"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom","epcot"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s) — one park's failure must not fail the whole request", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -851,14 +819,16 @@ func TestACallerWhoseContextEndedFailsTheRequestNotAPark(t *testing.T) {
 	entered := make(chan struct{}, 1)
 	release := make(chan struct{})
 	t.Cleanup(func() { close(release) })
-	stage(t, roundTrip(func(r *http.Request) (*http.Response, error) {
+	staged := roundTrip(func(r *http.Request) (*http.Response, error) {
 		entered <- struct{}{}
 		select {
 		case <-release:
 		case <-r.Context().Done():
 		}
 		return nil, errors.New("held until the test ended")
-	}))
+	})
+
+	route := NewRoute(staged)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	request := httptest.NewRequest(http.MethodPost, "/api/park-wait-times", strings.NewReader(`{"parks":["Magic Kingdom"]}`)).WithContext(ctx)
@@ -866,7 +836,7 @@ func TestACallerWhoseContextEndedFailsTheRequestNotAPark(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		ParkWaitTimesRoute{}.PostApiParkWaitTimes(recorder, request)
+		route.PostApiParkWaitTimes(recorder, request)
 	}()
 	<-entered
 	cancel()
@@ -929,9 +899,9 @@ func TestColdStartFetchesEveryParkConcurrentlyNotSequentially(t *testing.T) {
 	parks := []string{"Magic Kingdom", "Epcot", "Hollywood Studios"}
 	barrier := newBarrierTransport(len(parks), 2*time.Second)
 
-	stage(t, barrier)
+	staged := barrier
 
-	recorder := serve(t, `{"parks":["Magic Kingdom","Epcot","Hollywood Studios"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom","Epcot","Hollywood Studios"]}`)
 
 	if barrier.timedOut.Load() {
 		t.Fatal("fewer than three parks' own calls were ever in flight at once — parks were fetched one at a time, not concurrently")
@@ -959,10 +929,11 @@ func TestAParkWhoseResponseCannotBeShapedIsUnavailable(t *testing.T) {
 	transport := roundTrip(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader([]byte("not json"))), Header: make(http.Header)}, nil
 	})
-	stage(t, transport)
+	staged := transport
+	supplier := upstream.NewSupplier(Config(), staged)
 
 	ctx := context.Background()
-	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	park, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark: unexpected error: %v", err)
 	}
@@ -986,10 +957,11 @@ func TestAParkWithNoOperatingScheduleEntryStillAnswersWithItsRides(t *testing.T)
 		}
 		return &http.Response{StatusCode: http.StatusServiceUnavailable, Body: io.NopCloser(bytes.NewReader(nil)), Header: make(http.Header)}, nil
 	})
-	stage(t, transport)
+	staged := transport
+	supplier := upstream.NewSupplier(Config(), staged)
 
 	ctx := context.Background()
-	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	park, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark: unexpected error: %v", err)
 	}
@@ -1025,10 +997,11 @@ func TestAParkWithANoWaitLandmarkStaysAvailable(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusServiceUnavailable, Body: io.NopCloser(bytes.NewReader(nil)), Header: make(http.Header)}, nil
 	})
-	stage(t, transport)
+	staged := transport
+	supplier := upstream.NewSupplier(Config(), staged)
 
 	ctx := context.Background()
-	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	park, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark: unexpected error: %v", err)
 	}
@@ -1062,10 +1035,11 @@ func TestFetchParkDeliversHoursForATodayOperatingEntry(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(schedule)), Header: make(http.Header)}, nil
 	})
-	stage(t, transport)
+	staged := transport
+	supplier := upstream.NewSupplier(Config(), staged)
 
 	ctx := context.Background()
-	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	park, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark: unexpected error: %v", err)
 	}
@@ -1088,10 +1062,11 @@ func TestFetchParkAnswersWithNilHoursWhenTheScheduleAnswersButCannotBeShaped(t *
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader([]byte("not json"))), Header: make(http.Header)}, nil
 	})
-	stage(t, transport)
+	staged := transport
+	supplier := upstream.NewSupplier(Config(), staged)
 
 	ctx := context.Background()
-	park, err := fetchPark(ctx, "Magic Kingdom", noExclusion)
+	park, err := fetchPark(ctx, supplier, "Magic Kingdom", noExclusion)
 	if err != nil {
 		t.Fatalf("fetchPark: unexpected error: %v", err)
 	}
@@ -1112,12 +1087,12 @@ func TestARequestNamingNoParkIsRejectedWithNoUpstreamCall(t *testing.T) {
 	for _, body := range []string{`{}`, `{"parks":[]}`} {
 		t.Run(fmt.Sprintf("rejects %q", body), func(t *testing.T) {
 			asked := &atomic.Int64{}
-			stage(t, roundTrip(func(*http.Request) (*http.Response, error) {
+			staged := roundTrip(func(*http.Request) (*http.Response, error) {
 				asked.Add(1)
 				return nil, errors.New("a request naming no park reached upstream")
-			}))
+			})
 
-			recorder := serve(t, body)
+			recorder := serve(t, NewRoute(staged), body)
 
 			if recorder.Code != http.StatusBadRequest {
 				t.Errorf("status = %d, want %d (%s)", recorder.Code, http.StatusBadRequest, recorder.Body)
@@ -1336,9 +1311,9 @@ func TestBlacklistPreFilterDropsAPrebuiltIDAcrossEveryStatus(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			stage(t, liveTransport(blacklistFixture(t, c.row)))
+			staged := liveTransport(blacklistFixture(t, c.row))
 
-			recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
+			recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"]}`)
 			if recorder.Code != http.StatusOK {
 				t.Fatalf("status = %d, want %d (%s) — a blacklisted entity must not fail the park's shaping", recorder.Code, http.StatusOK, recorder.Body)
 			}
@@ -1374,9 +1349,9 @@ func TestUseDefaultBlacklistFalseIgnoresThePrebuiltList(t *testing.T) {
 		operatingRowWithWait("11111111-1111-1111-1111-111111111111", "User Blacklisted Ride", 4),
 	)
 
-	stage(t, liveTransport(live))
+	staged := liveTransport(live)
 
-	recorder := serve(t, `{"parks":["Magic Kingdom"],"useDefaultBlacklist":false,"blacklist":["User Blacklisted Ride"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"],"useDefaultBlacklist":false,"blacklist":["User Blacklisted Ride"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1398,9 +1373,9 @@ func TestBlacklistIsTheAdditiveUnionOfThePrebuiltAndUserLists(t *testing.T) {
 	junkID := defaultBlacklistIDs[0]
 	live := blacklistFixture(t, operatingRowWithWait(junkID, "Prebuilt Junk Ride", 3))
 
-	stage(t, liveTransport(live))
+	staged := liveTransport(live)
 
-	recorder := serve(t, `{"parks":["Magic Kingdom"],"blacklist":["Mad Tea Party"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"],"blacklist":["Mad Tea Party"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1447,7 +1422,7 @@ func TestUserBlacklistNameMatchIsNormalizedExact(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			live := blacklistFixture(t, operatingRowWithWait("22222222-2222-2222-2222-222222222222", c.rideName, 6))
 
-			stage(t, liveTransport(live))
+			staged := liveTransport(live)
 
 			body, err := json.Marshal(map[string]any{
 				"parks":     []string{"Magic Kingdom"},
@@ -1456,7 +1431,7 @@ func TestUserBlacklistNameMatchIsNormalizedExact(t *testing.T) {
 			if err != nil {
 				t.Fatalf("writing the request body: %v", err)
 			}
-			recorder := serve(t, string(body))
+			recorder := serve(t, NewRoute(staged), string(body))
 			if recorder.Code != http.StatusOK {
 				t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 			}
@@ -1509,9 +1484,9 @@ func (c *capturingTransport) sawURLContaining(substr string) bool {
 
 func TestPrettyNameResolvesToItsUUID(t *testing.T) {
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	stage(t, transport)
+	staged := transport
 
-	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s) — a pretty name must resolve, not be rejected", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1541,13 +1516,13 @@ func TestPrettyNameMatchIsNormalized(t *testing.T) {
 	for _, name := range variants {
 		t.Run(fmt.Sprintf("%q", name), func(t *testing.T) {
 			transport := &capturingTransport{body: liveResponseBytes(t)}
-			stage(t, transport)
+			staged := transport
 
 			body, err := json.Marshal(boundary.ParkWaitTimesRequest{Parks: []string{name}})
 			if err != nil {
 				t.Fatalf("encoding the request: %v", err)
 			}
-			recorder := serve(t, string(body))
+			recorder := serve(t, NewRoute(staged), string(body))
 			if recorder.Code != http.StatusOK {
 				t.Fatalf("status = %d, want %d (%s) — %q should still match the pretty name despite its case/whitespace", recorder.Code, http.StatusOK, recorder.Body, name)
 			}
@@ -1569,9 +1544,9 @@ func TestUnrecognizedConfigStringPassesThroughAsIs(t *testing.T) {
 	const raw = "not-a-known-pretty-name"
 
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	stage(t, transport)
+	staged := transport
 
-	recorder := serve(t, `{"parks":["`+raw+`"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["`+raw+`"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s) — an unrecognized park must not fail the request", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1595,9 +1570,9 @@ func TestUpstream404IsUnsupportedDistinctFromATransientFailure(t *testing.T) {
 			return nil, nil
 		}
 	})
-	stage(t, transport)
+	staged := transport
 
-	recorder := serve(t, `{"parks":["unsupported-park","transient-park"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["unsupported-park","transient-park"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s) — neither park's own failure may fail the whole request", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1663,9 +1638,9 @@ func TestAKnownParkShowsItsPrettyNameNotTheUpstreams(t *testing.T) {
 			return schedule
 		},
 	}
-	stage(t, &transport)
+	staged := &transport
 
-	recorder := serve(t, `{"parks":["Magic Kingdom"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Magic Kingdom"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1701,9 +1676,9 @@ func TestAKnownParkStaysAvailableWhenTheLiveResponseHasNoParkRow(t *testing.T) {
 		}
 	}
 
-	stage(t, liveTransport(live))
+	staged := liveTransport(live)
 
-	recorder := serve(t, `{"parks":["Universal Studios"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["Universal Studios"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1728,9 +1703,9 @@ func TestAKnownParkStaysAvailableWhenTheLiveResponseHasNoParkRow(t *testing.T) {
 
 func TestAPassThroughParkRecognizedByItsEntityIDShowsThePrettyName(t *testing.T) {
 	transport := &capturingTransport{body: liveResponseBytes(t)}
-	stage(t, transport)
+	staged := transport
 
-	recorder := serve(t, `{"parks":["`+magicKingdomEntityID+`"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["`+magicKingdomEntityID+`"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1773,9 +1748,9 @@ func TestAPassThroughParkIsNamedFromTheSchedule(t *testing.T) {
 			return schedule
 		},
 	}
-	stage(t, &transport)
+	staged := &transport
 
-	recorder := serve(t, `{"parks":["`+configured+`"]}`)
+	recorder := serve(t, NewRoute(staged), `{"parks":["`+configured+`"]}`)
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 	}
@@ -1827,9 +1802,9 @@ func TestAPassThroughParkFallsBackToTheConfiguredNameWhenTheSourceSuppliesNone(t
 	}
 	for name, transport := range cases {
 		t.Run(name, func(t *testing.T) {
-			stage(t, transport)
+			staged := transport
 
-			recorder := serve(t, `{"parks":["`+configured+`"]}`)
+			recorder := serve(t, NewRoute(staged), `{"parks":["`+configured+`"]}`)
 			if recorder.Code != http.StatusOK {
 				t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusOK, recorder.Body)
 			}

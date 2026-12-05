@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 // The run's shape, tunable from the command line so a longer observation is a
@@ -99,7 +100,9 @@ func issue(server http.Handler, index int, suffix string) *httptest.ResponseReco
 func TestRunningFootprintStaysBounded(t *testing.T) {
 	plant(t)
 	source := newKeyedSource(t)
-	server := newServer(staticserve.New(http.Dir(servedTree(t))), keyedSeam(source))
+	transport := upstream.NewTransport()
+	t.Cleanup(transport.CloseIdleConnections)
+	server := newServer(transport, staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
 	// Before preflight, not after: preflight's two upstream calls leave pooled
 	// sockets behind, and a baseline holding them counts them into itself

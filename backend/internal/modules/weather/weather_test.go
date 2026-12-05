@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 // captured is the recorded response every shaping case runs against: one real
@@ -58,24 +57,13 @@ func point(lat, lon float64) boundary.WeatherRequest {
 
 // serve runs one request against this module's own schema handler, which is what
 // judges a body and what answers a rejection.
-func serve(t *testing.T, body string) *httptest.ResponseRecorder {
+func serve(t *testing.T, route WeatherRoute, body string) *httptest.ResponseRecorder {
 	t.Helper()
 
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodPost, "/api/weather", strings.NewReader(body))
-	WeatherRoute{}.PostApiWeather(recorder, request)
+	route.PostApiWeather(recorder, request)
 	return recorder
-}
-
-// freshSupplier gives the calling test its own supplier, so no cached answer or
-// rate token leaks into or out of it. The package's supplier is restored when
-// the test ends.
-func freshSupplier(t *testing.T) {
-	t.Helper()
-
-	held := openMeteo
-	openMeteo = newOpenMeteo()
-	t.Cleanup(func() { openMeteo = held })
 }
 
 // roundTrip is a transport written as a function.
@@ -85,19 +73,17 @@ func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) {
 	return f(r)
 }
 
-// stagedSource puts a transport that answers nothing in front of every outbound
-// call for the length of the test, and returns the count of the calls that reach
-// it. The module's target is the source's own URL, so this is what a request that
-// got past the handler's judgement lands on rather than the network.
-func stagedSource(t *testing.T) *atomic.Int64 {
-	t.Helper()
-
+// stagedRoute is a route over a transport that answers nothing, and the count of
+// the calls that reach it. The module's target is the source's own URL, so this
+// is what a request that got past the handler's judgement lands on rather than
+// the network.
+func stagedRoute() (WeatherRoute, *atomic.Int64) {
 	var calls atomic.Int64
-	t.Cleanup(upstream.SetTransport(roundTrip(func(*http.Request) (*http.Response, error) {
+	route := NewRoute(roundTrip(func(*http.Request) (*http.Response, error) {
 		calls.Add(1)
 		return nil, errors.New("no case in this package asks the source")
-	})))
-	return &calls
+	}))
+	return route, &calls
 }
 
 // admitted is TST058's known-good points, read directly against the
@@ -177,19 +163,14 @@ func TestTST058_ThePatternAdmitsAPointAndRejectsEveryOtherValue(t *testing.T) {
 	// presence check the handler makes before it. This one drives an admitted
 	// body through the handler, where a guard reading a coordinate of nought as
 	// one the body did not carry would refuse a point on the prime meridian. The
-	// staged source answers nothing, so an admitted body reaches it and comes
+	// staged route answers nothing, so an admitted body reaches it and comes
 	// back as this module's upstream failure. The counter is what says the body
 	// got that far: a status that is merely not the rejection would be satisfied
 	// by anything refusing it short of the source.
 	t.Run("admits a body that names both coordinates as nought", func(t *testing.T) {
-		asked := stagedSource(t)
-		// The package's supplier is one per process, and this is the only case
-		// here that drives it to completion: it spends a rate token and holds the
-		// failure under this point for the negative TTL. A supplier of its own
-		// keeps both off whatever runs next.
-		freshSupplier(t)
+		route, asked := stagedRoute()
 
-		recorder := serve(t, `{"lat":0,"lon":0}`)
+		recorder := serve(t, route, `{"lat":0,"lon":0}`)
 
 		if calls := asked.Load(); calls == 0 {
 			t.Error("an admitted body reached no upstream call, so nothing says it got past the guard")
@@ -202,10 +183,9 @@ func TestTST058_ThePatternAdmitsAPointAndRejectsEveryOtherValue(t *testing.T) {
 	// The decoder reads one JSON value and stops, so bytes trailing a complete
 	// object are left unread rather than refused.
 	t.Run("admits a body with bytes trailing a complete JSON value", func(t *testing.T) {
-		asked := stagedSource(t)
-		freshSupplier(t)
+		route, asked := stagedRoute()
 
-		recorder := serve(t, `{"lat":25.2048,"lon":55.2708}trailing`)
+		recorder := serve(t, route, `{"lat":25.2048,"lon":55.2708}trailing`)
 
 		if calls := asked.Load(); calls == 0 {
 			t.Error("an admitted body reached no upstream call, so nothing says it got past the guard")
@@ -217,8 +197,8 @@ func TestTST058_ThePatternAdmitsAPointAndRejectsEveryOtherValue(t *testing.T) {
 
 	for _, c := range rejected {
 		t.Run("rejects "+c.name, func(t *testing.T) {
-			asked := stagedSource(t)
-			recorder := serve(t, c.body)
+			route, asked := stagedRoute()
+			recorder := serve(t, route, c.body)
 
 			// The counter reads what the status cannot. A recorder keeps the first
 			// code written, so a call made before the rejection is written shows
@@ -827,12 +807,11 @@ func TestShapeRefusesABodyThatIsNotJSON(t *testing.T) {
 // figure is read from Config, since nothing but the module's own choice sets it.
 // TST027<!-- Per-route rate-limit test -->
 func TestTheRouteIsLimitedByTheModulesBurst(t *testing.T) {
-	freshSupplier(t)
-	calls := stagedSource(t)
+	route, calls := stagedRoute()
 	burst := Config().Burst
 
 	for n := range burst {
-		recorder := serve(t, fmt.Sprintf(`{"lat":%d,"lon":0}`, n))
+		recorder := serve(t, route, fmt.Sprintf(`{"lat":%d,"lon":0}`, n))
 		if recorder.Code == http.StatusTooManyRequests {
 			t.Fatalf("request %d of %d was refused inside the burst: %s", n+1, burst, recorder.Body)
 		}
@@ -841,7 +820,7 @@ func TestTheRouteIsLimitedByTheModulesBurst(t *testing.T) {
 		t.Fatalf("calls that reached the source inside the burst = %d, want %d", got, burst)
 	}
 
-	recorder := serve(t, `{"lat":80,"lon":0}`)
+	recorder := serve(t, route, `{"lat":80,"lon":0}`)
 	if recorder.Code != http.StatusTooManyRequests {
 		t.Errorf("the request after the burst: status = %d, want %d (%s)", recorder.Code, http.StatusTooManyRequests, recorder.Body)
 	}
