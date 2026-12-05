@@ -175,7 +175,10 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	t.Run("an error no row names", func(t *testing.T) {
 		plant(t)
 
-		recorder := answered(failingWith("keyed", errors.New("no row names this")))
+		// The module's error text carries the secret verbatim, as an echoed
+		// upstream error would; the log sweep below reads the line written for it.
+		// A secret hashed, truncated or prefixed in the text is not caught.
+		recorder := answered(failingWith("keyed", errors.New("no row names this "+canary)))
 
 		sweep(t, "the undistinguished failure", recorder, canary)
 	})
