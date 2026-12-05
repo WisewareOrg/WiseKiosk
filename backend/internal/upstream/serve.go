@@ -18,14 +18,12 @@ const (
 	// moduleRouteMethod is the method the boundary schema declares every module
 	// data route under, and so the method the generated router registers each
 	// of them by. It is read here to tell a path the schema declares from one
-	// it does not, which is a question about the schema rather than about any
-	// module.
+	// it does not.
 	moduleRouteMethod = http.MethodPost
 	// maxRequestBytes is how much of a request body a route reads before
 	// refusing the rest. It is a free choice, argued in docs/ARCHITECTURE.md §
 	// Backend.
 	maxRequestBytes = 1 << 10
-	// contentTypeJSON is the type every body here is written as.
 	contentTypeJSON = "application/json"
 )
 
@@ -43,7 +41,7 @@ type Route[Req, Resp any] struct {
 	Fetch func(ctx context.Context, request Req) (Resp, error)
 }
 
-// ServeHTTP reads at most 1 KiB of the request as the module's own type,
+// ServeHTTP reads at most maxRequestBytes of the request as the module's own type,
 // strictly: an unknown field, a body that is not one JSON value of that shape and
 // a body that cannot be read are the same rejection. Bytes trailing a complete
 // value count toward the cap and are otherwise ignored.
@@ -121,9 +119,7 @@ type fallback struct {
 // ServeHTTP tells the two apart by asking the multiplexer the schema's routes
 // registered on which pattern would take this path under the method a module
 // data route is declared with. A pattern of its own is a route that exists and
-// refused the method; this handler's own pattern is a path no route declares. So
-// the set of sources is the schema's, rather than a list kept beside it naming
-// every module.
+// refused the method; this handler's own pattern is a path no route declares.
 func (f *fallback) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	probe := &http.Request{Method: moduleRouteMethod, URL: r.URL, Host: r.Host}
 	if _, pattern := f.mux.Handler(probe); pattern != apiPrefix {
@@ -140,7 +136,6 @@ func (f *fallback) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// writeJSON writes value as the response body under status.
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	encoded, err := json.Marshal(value)
 	if err != nil {
@@ -150,7 +145,6 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 	writeEncoded(w, status, encoded)
 }
 
-// writeEncoded writes an already-encoded body under status.
 func writeEncoded(w http.ResponseWriter, status int, encoded []byte) {
 	w.Header().Set("Content-Type", contentTypeJSON)
 	w.WriteHeader(status)
