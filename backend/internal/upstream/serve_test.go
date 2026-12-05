@@ -15,7 +15,7 @@ import (
 // module's, and what this asserts is that the answer it is given to write is the
 // client rejection the boundary declares and that nothing goes upstream behind
 // it. Which values a source admits is that module's own item to fail.
-// TST029
+// TST029<!-- Rejected-request client-contract test -->
 func TestNonConformingParametersAreRejectedWithNoUpstreamCall(t *testing.T) {
 	rig := newRig(t, testConfig())
 
@@ -205,7 +205,7 @@ func TestARequestBodyIsReadNoFurtherThanTheBound(t *testing.T) {
 	}
 }
 
-// TST029
+// TST029<!-- Rejected-request client-contract test -->
 func TestARouteAnswersTheModuleRouteMethodOnly(t *testing.T) {
 	rig := newRig(t, testConfig())
 
@@ -229,7 +229,7 @@ func TestARouteAnswersTheModuleRouteMethodOnly(t *testing.T) {
 	}
 }
 
-// TST029
+// TST029<!-- Rejected-request client-contract test -->
 func TestAPathNoEntryRegisteredIsUnknown(t *testing.T) {
 	rig := newRig(t, testConfig())
 

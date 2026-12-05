@@ -156,7 +156,7 @@ func TestASourceIsAskedOncePerFailureIntervalForOneLocation(t *testing.T) {
 	}
 }
 
-// TST027, TST029
+// TST027<!-- Per-route rate-limit test -->, TST029<!-- Rejected-request client-contract test -->
 func TestARequestOverTheRateLimitIsRejected(t *testing.T) {
 	cfg := testConfig()
 	cfg.RequestsPerMinute, cfg.Burst = 1, 1
