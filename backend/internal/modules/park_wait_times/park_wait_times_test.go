@@ -845,7 +845,6 @@ func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
 // A caller whose context ended while a park's call was held is the whole
 // request's failure, not that park's: the park does not fold into an available:false
 // entry in a 200 the viewer would take for the source's own answer.
-// TST085<!-- A park's own upstream failure does not withhold the parks that answered -->
 func TestACallerWhoseContextEndedFailsTheRequestNotAPark(t *testing.T) {
 	entered := make(chan struct{}, 1)
 	release := make(chan struct{})
