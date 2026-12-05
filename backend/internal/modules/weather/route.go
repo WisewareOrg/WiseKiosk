@@ -10,8 +10,9 @@ import (
 )
 
 // openMeteo is the supplier every weather request is answered through, one per
-// process. Open-Meteo is keyless, so its policy names no secret. It is read at
-// call time.
+// process. Open-Meteo is keyless, so its policy names no secret. fetch reads
+// the variable on every request, so a supplier assigned to it is the one every
+// later request is answered through.
 var openMeteo = upstream.NewSupplier(Config())
 
 // route is this module's data route. The request is pre-set to NaN: a
@@ -38,20 +39,21 @@ func (WeatherRoute) PostApiWeather(w http.ResponseWriter, r *http.Request) {
 	route.ServeHTTP(w, r)
 }
 
-// errRequestMissingCoordinate is the rejection text for a body that left a coordinate
-// out. The NaN pre-fill is the load-bearing half of that judgement: validate
-// refuses an omitted coordinate on its own, and this buys the message naming
-// what the body left out rather than a range it never fell outside.
-const errRequestMissingCoordinate = "the request must name both a latitude and a longitude"
+// errRequestMissingCoordinate is the rejection for a body that left a
+// coordinate out.
+var errRequestMissingCoordinate = upstream.Invalid("the request must name both a latitude and a longitude")
 
-// fetch judges the point a request names and asks the source about it. The
+// fetch judges the point a request names and asks the source about it. A
+// coordinate still NaN is one the body left out, and is refused before validate
+// so the rejection names what was omitted rather than a range it never fell
+// outside. The
 // answer is held under the URL, which writes the decoded point this module's
 // one way, so two spellings of one place are one cache entry rather
 // than two, and so one upstream call per TTL
 // (SRS047<!-- The weather module asks an answering source at most four times an hour for a location -->).
 func fetch(ctx context.Context, request boundary.WeatherRequest) (boundary.WeatherPayload, error) {
 	if math.IsNaN(request.Lat) || math.IsNaN(request.Lon) {
-		return boundary.WeatherPayload{}, upstream.Invalid(errRequestMissingCoordinate)
+		return boundary.WeatherPayload{}, errRequestMissingCoordinate
 	}
 	if err := validate(request); err != nil {
 		return boundary.WeatherPayload{}, upstream.Invalid(err.Error())

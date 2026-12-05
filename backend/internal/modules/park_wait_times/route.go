@@ -12,11 +12,11 @@ import (
 )
 
 // themeParksWiki is the supplier every park request is answered through, one per
-// process. themeparks.wiki is keyless, so its policy names no secret. It is read
-// at call time.
+// process. themeparks.wiki is keyless, so its policy names no secret. fetchPark
+// reads the variable on every call, so a supplier assigned to it is the one
+// every later request is answered through.
 var themeParksWiki = upstream.NewSupplier(Config())
 
-// route is this module's data route.
 var route = upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]{
 	Module: Module,
 	Fetch:  fetch,
@@ -38,15 +38,15 @@ func (ParkWaitTimesRoute) PostApiParkWaitTimes(w http.ResponseWriter, r *http.Re
 	route.ServeHTTP(w, r)
 }
 
-// errRequestNamesNoPark is the rejection text for a request naming no park.
-const errRequestNamesNoPark = "the request must name at least one park"
+// errRequestNamesNoPark is the rejection for a request naming no park.
+var errRequestNamesNoPark = upstream.Invalid("the request must name at least one park")
 
 // fetch answers one request: every park it names, in request order. A caller
 // whose context ended is the one failure that is the whole request's rather
 // than a park's.
 func fetch(ctx context.Context, request boundary.ParkWaitTimesRequest) (boundary.ParkWaitTimesPayload, error) {
 	if len(request.Parks) == 0 {
-		return boundary.ParkWaitTimesPayload{}, upstream.Invalid(errRequestNamesNoPark)
+		return boundary.ParkWaitTimesPayload{}, errRequestNamesNoPark
 	}
 
 	excluded := newExclusion(request)
@@ -86,19 +86,15 @@ func fetchParksConcurrently(ctx context.Context, configuredParks []string, exclu
 	return results
 }
 
-// fetchPark reads rides (live endpoint) and hours (schedule endpoint),
-// cached under distinct URLs, dropping any row excluded carries away. It
-// resolves the configured park to what its card shows and what its requests
-// fetch (resolvePark): a recognized park keeps its pretty name throughout;
-// an unrecognized one is fetched as configured and named from the schedule
-// answer's own park name, falling back to the configured string until that
-// answer arrives. See
-// SRS067<!-- The park-wait-times module confines a failure to the part of
-// its own response the failure touches --> for why hours failing costs this
-// park only its hours, not its rides. A 404 against the fetched identifier
-// is this park's own unsupported outcome — permanent, distinct from every
-// other failure, which stays transient/retryable (#309 wait-times module implementation, build spec decisions
-// 1-2). The error returned is only a caller whose context ended.
+// fetchPark reads rides (live endpoint) and hours (schedule endpoint) through
+// two Get calls, dropping any row excluded carries away. resolvePark gives the
+// park's card name and fetch identifier; an unrecognized park is named from the
+// schedule answer. A failed live read leaves the park unavailable, and a 404
+// there is its permanent unsupported outcome; a failed schedule read costs only
+// the hours
+// (SRS067<!-- The park-wait-times module confines a failure to the part of
+// its own response the failure touches -->). The error returned is only a
+// caller whose context ended.
 func fetchPark(ctx context.Context, configured string, excluded exclusion) (boundary.ParkWaitTimesPark, error) {
 	name, entityID, known := resolvePark(configured)
 	// label is the name shown until the schedule answer can better it: a known
@@ -157,7 +153,6 @@ func fetchPark(ctx context.Context, configured string, excluded exclusion) (boun
 	}, nil
 }
 
-// endedCaller reports whether err is a caller whose context ended.
 func endedCaller(err error) bool {
 	var failure *upstream.Error
 	return errors.As(err, &failure) && failure.Outcome == upstream.ShuttingDown
@@ -173,5 +168,5 @@ func unavailable(name, message string) boundary.ParkWaitTimesPark {
 
 // errUnsupportedPark is a resolved-or-passed-through identifier the source
 // itself does not recognise (a 404) — this park's own permanent failure,
-// distinct from a transient one (#309 wait-times module implementation, build spec decisions 1-2).
+// distinct from a transient one.
 var errUnsupportedPark = errors.New("the source has no such park")
