@@ -83,7 +83,9 @@ func stage(t *testing.T, rt http.RoundTripper) {
 // rate token leaks between tests.
 func freshSupplier(t *testing.T) {
 	t.Helper()
-	freshSupplierWithConfig(t, Config())
+	held := themeParksWiki
+	themeParksWiki = newThemeParksWiki()
+	t.Cleanup(func() { themeParksWiki = held })
 }
 
 // A short real interval stands in: the supplier's fake clock is package-private

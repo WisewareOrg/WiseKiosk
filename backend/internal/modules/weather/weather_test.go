@@ -74,7 +74,7 @@ func freshSupplier(t *testing.T) {
 	t.Helper()
 
 	held := openMeteo
-	openMeteo = upstream.NewSupplier(Config())
+	openMeteo = newOpenMeteo()
 	t.Cleanup(func() { openMeteo = held })
 }
 
