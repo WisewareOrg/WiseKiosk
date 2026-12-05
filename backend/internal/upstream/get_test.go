@@ -241,45 +241,52 @@ func TestARateLimitedAnswerIsNeverStored(t *testing.T) {
 // leaving neither cancels it nor denies its answer to the callers still waiting,
 // and the answer is held for whoever asks next.
 func TestALeavingCallerDoesNotCancelTheFlight(t *testing.T) {
-	fake := stageSource(t)
-	release := fake.hold()
-	t.Cleanup(release)
-	s := newSupplier(testConfig(), newFakeClock().now)
+	synctest.Test(t, func(t *testing.T) {
+		fake := stageSource(t)
+		release := fake.hold()
+		s := newSupplier(testConfig(), newFakeClock().now)
 
-	leaving, leave := context.WithCancel(context.Background())
-	left := make(chan error, 1)
-	go func() {
-		_, err := Get(leaving, s, source+"q", raw)
-		left <- err
-	}()
-	waitFor(t, "the first caller's flight to reach the source", func() bool { return fake.count() >= 1 })
+		leaving, leave := context.WithCancel(context.Background())
+		left := make(chan error, 1)
+		go func() {
+			_, err := Get(leaving, s, source+"q", raw)
+			left <- err
+		}()
+		synctest.Wait()
+		if fake.count() != 1 {
+			t.Fatalf("the first caller's flight made %d upstream calls before the second caller joined, want 1", fake.count())
+		}
 
-	staying := make(chan error, 1)
-	var stayed []byte
-	go func() {
-		var err error
-		stayed, err = fetched(s, source+"q")
-		staying <- err
-	}()
+		staying := make(chan error, 1)
+		var stayed []byte
+		go func() {
+			var err error
+			stayed, err = fetched(s, source+"q")
+			staying <- err
+		}()
+		// Both callers are now blocked on the one flight, so the stayer has joined
+		// before the leaver goes and before the source answers.
+		synctest.Wait()
 
-	leave()
-	if outcome := asError(t, <-left).Outcome; outcome != ShuttingDown {
-		t.Errorf("the caller whose context ended: got %v, want shutting-down", outcome)
-	}
+		leave()
+		if outcome := asError(t, <-left).Outcome; outcome != ShuttingDown {
+			t.Errorf("the caller whose context ended: got %v, want shutting-down", outcome)
+		}
 
-	release()
-	if err := <-staying; err != nil {
-		t.Fatalf("the caller that stayed returned %v, want the flight's answer", err)
-	}
-	if string(stayed) != `{"reading":42}` {
-		t.Errorf("the caller that stayed: got %q, want the source's body", stayed)
-	}
+		release()
+		if err := <-staying; err != nil {
+			t.Fatalf("the caller that stayed returned %v, want the flight's answer", err)
+		}
+		if string(stayed) != `{"reading":42}` {
+			t.Errorf("the caller that stayed: got %q, want the source's body", stayed)
+		}
 
-	// Held for the next caller: the flight completed and stored.
-	succeeded(t, s, source+"q")
-	if fake.count() != 1 {
-		t.Errorf("the flight the leaving caller started made %d upstream calls in total, want 1", fake.count())
-	}
+		// Held for the next caller: the flight completed and stored.
+		succeeded(t, s, source+"q")
+		if fake.count() != 1 {
+			t.Errorf("the flight the leaving caller started made %d upstream calls in total, want 1", fake.count())
+		}
+	})
 }
 
 // One flight spends one token and makes one call however many callers race it,
@@ -321,43 +328,35 @@ func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
 	}
 }
 
-// The outbound deadline is a real one, so this test's Timeout is a small
-// fixture: the fake clock governs TTL and refill, never a context.
+// The deadline is a context timer, so under synctest it runs in virtual time:
+// the hanging exchange ends when the bubble's clock reaches Timeout, with no wait
+// on the real one, and an exchange the deadline did not end leaves the bubble
+// deadlocked rather than the suite waiting out a bound.
 // TST030<!-- Upstream timeout & size-bound test -->
 func TestHangingFetchEndsAtTheDeadline(t *testing.T) {
-	fake := stageSource(t)
-	fake.hold()
-	cfg := testConfig()
-	cfg.Timeout = 50 * time.Millisecond
-	s := newSupplier(cfg, newFakeClock().now)
+	synctest.Test(t, func(t *testing.T) {
+		fake := stageSource(t)
+		fake.hold()
+		cfg := testConfig()
+		s := newSupplier(cfg, newFakeClock().now)
 
-	// Waited on under a bound of its own, generous against a loaded machine but
-	// far inside a deadline that is not being applied: an unbounded exchange
-	// fails this test rather than wedging the suite until the binary's timeout.
-	answered := make(chan error, 1)
-	go func() {
-		_, err := fetched(s, source+"q")
-		answered <- err
-	}()
+		start := time.Now()
+		failure := failedWith(t, s, source+"q")
+		if failure.Outcome != Timeout {
+			t.Fatalf("hanging fetch: got %v, want timeout", failure.Outcome)
+		}
+		if waited := time.Since(start); waited != cfg.Timeout {
+			t.Errorf("hanging fetch ended after %v, want its %v deadline", waited, cfg.Timeout)
+		}
 
-	var err error
-	select {
-	case err = <-answered:
-	case <-time.After(100 * cfg.Timeout):
-		t.Fatalf("hanging fetch had not returned after %v, want its %v deadline to end it", 100*cfg.Timeout, cfg.Timeout)
-	}
-
-	if failure := asError(t, err); failure.Outcome != Timeout {
-		t.Fatalf("hanging fetch: got %v, want timeout", failure.Outcome)
-	}
-
-	again := failedWith(t, s, source+"q")
-	if again.Outcome != Timeout {
-		t.Errorf("repeat request: outcome = %v, want timeout", again.Outcome)
-	}
-	if calls := fake.count(); calls != 1 {
-		t.Errorf("repeat request: upstream calls = %d, want 1", calls)
-	}
+		again := failedWith(t, s, source+"q")
+		if again.Outcome != Timeout {
+			t.Errorf("repeat request: outcome = %v, want timeout", again.Outcome)
+		}
+		if calls := fake.count(); calls != 1 {
+			t.Errorf("repeat request: upstream calls = %d, want 1", calls)
+		}
+	})
 }
 
 // A stalled exchange holds up its own request and nothing else: the healthy
