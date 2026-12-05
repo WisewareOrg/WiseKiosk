@@ -292,7 +292,6 @@ func TestALeavingCallerDoesNotCancelTheFlight(t *testing.T) {
 // A failure is handed to each caller as a value of its own: a caller that
 // rewrites the *Error it got changes nothing another caller is given, whether
 // that answer came from the cache or from the flight both callers shared.
-// TST031<!-- Negative-caching test -->
 func TestACallerModifyingItsFailureLeavesAnotherCallersUnchanged(t *testing.T) {
 	fake := stageSource(t)
 	fake.answers(http.StatusNotFound, "")
@@ -316,7 +315,6 @@ func TestACallerModifyingItsFailureLeavesAnotherCallersUnchanged(t *testing.T) {
 }
 
 // The same holds for callers that shared one flight rather than one cache entry.
-// TST031<!-- Negative-caching test -->
 func TestCallersSharingAFlightAreHandedFailuresOfTheirOwn(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		fake := stageSource(t)
@@ -378,7 +376,6 @@ func TestAFlightStartingAfterAnotherStoredReturnsTheHeldAnswer(t *testing.T) {
 // and ended. Each round is a fresh supplier asked for a fresh target by callers
 // released together, so the window between a caller's cache miss and its joining
 // a flight is crossed by some of them.
-// TST025<!-- TTL cache-behaviour test (liveness canary) -->
 func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
 	const (
 		rounds  = 2000
