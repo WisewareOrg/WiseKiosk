@@ -71,7 +71,7 @@ locked in `uv.lock`; it is dev tooling only, no application Python ships.
   to a file only proves the link is real — that the check *passes* is proven by `just verify` and the
   test suite. This division is deliberate and is the mental model to hold: Doorstop = the graph is
   complete and current; the runner = the checks in the graph actually pass.
-- **Python enters the dev toolchain.** A venv and a `pip` update-tracking entry are added. This is
+- **Python enters the dev toolchain.** A dependency and its update tracking join the root project. This is
   contained to dev tooling; the shipped artifact (a Go static binary) is untouched.
 - **Doorstop cannot reference files under dot-directories.** Its reference finder skips any path with
   a dot-prefixed component, so a `type: file` reference to `.github/workflows/checks.yml` (or anything

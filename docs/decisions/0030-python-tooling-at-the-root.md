@@ -19,9 +19,9 @@ own installer and install step, and the walls between them did not hold: two scr
 The walls were written as a gate — a depth-1 listing of the repository root holds no manifest —
 for a stated reason, that each tool could be removed as a unit. That reason does not hold, since
 deleting the requirements environment breaks two scripts outside it. The organization's Python
-standard, meanwhile, reads a `pyproject.toml` at the repository root, which the gate forbids. wise-ci
-now carries the reusable checks as pinned dependencies, so the per-tool silos no longer serve reuse
-either.
+floor, wise-ci's `check-python-floor`, requires a `pyproject.toml` at the repository root where
+Python is tracked, which the gate forbids. wise-ci carries the reusable checks as pinned
+dependencies, so the per-tool silos do not serve reuse either.
 
 ## Decision
 
@@ -31,8 +31,7 @@ check-reqs from wise-ci are dependencies of it. `docs/site/` keeps its npm manif
 explorer; this record decides the Python half only.
 
 **The project has one `[dependency-groups] dev`.** That is the format wise-ci documents for
-consuming its checks, and the one the organization's Python standard and the wise-ci migration add
-to.
+consuming its checks.
 
 **The environment is provisioned on use.** A recipe runs a tool through `uv run --locked`, which
 builds the root `.venv/` on first use and fails if the lock is out of date. CI syncs it explicitly
@@ -44,10 +43,10 @@ manifest is deleted, and nothing replaces it. A new manifest below the root show
 
 ## Alternatives considered
 
-- **Keep the per-tool silos.** Their stated reason, removal as a unit, does not hold today, and they
+- **Keep the per-tool silos.** Their stated reason, removal as a unit, does not hold, and they
   cost three environments, three installers and two unlocked dependency sets. Rejected, and it would
-  still leave the repository without the root `pyproject.toml` the organization's Python standard
-  reads.
+  still leave the repository without the root `pyproject.toml` the organization's Python floor
+  requires.
 - **A root `pyproject.toml` for the standard only, keeping the three silos.** It meets the standard
   but leaves the unlocked environments and the cross-silo imports where they are, and leaves
   wise-ci's dependencies pinned in two locks. Rejected.
@@ -65,8 +64,9 @@ manifest is deleted, and nothing replaces it. A new manifest below the root show
 - **A tool is run through `uv run --locked`.** Under bare `python3` a script that imports any
   non-standard-library package fails at once; under `uv run` it can also import a transitive
   dependency the root project does not declare, so review is the control for the library rule.
-- **Not every dependency sits under a lockfile manager yet.** A tool pinned inline, outside the root
-  project, is still outside this decision; moving it in is a later change.
+- **Not every dependency sits under a lockfile manager.** A tool pinned inline, outside the root
+  project, is outside this decision.
 - **Nothing gates the layout.** A manifest below the root, or a tool installed or run other
-  than through the root project (`uv run --locked`, or `uv sync --locked` in CI), is caught by review: the checklist question *Tooling environment* in
+  than through the root project (`uv run --locked`, or `uv sync --locked` in CI), is caught by
+  review: the checklist question *Tooling environment* in
   [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) carries it.

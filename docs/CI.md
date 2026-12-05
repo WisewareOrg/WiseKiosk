@@ -351,7 +351,7 @@ Whether a comment is narrative rather than mechanism, and whether added comment 
 place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned (owner,
 2026-08-16). The defect class it targeted is carried by the `review-diff.py` pre-commit hook, which
 surfaces [`CONTRIBUTING.md`](../CONTRIBUTING.md)'s *Comments* checklist questions before a commit, and by
-independent review — across the five-PR ADR 0016 rev 14 adoption wave this produced zero
+independent review — across the five-PR adoption wave that ADR 0016 rev 14 records this produced zero
 comment-discipline findings. Reopens if a narrative block or comment bloat reaches `main` past both.
 
 ## Dependency vulnerabilities
@@ -658,8 +658,8 @@ was decided by #71 release artifact set, which shipped no code.
 ## The exception register
 
 A committed register, `.vulnerability-exceptions.json` at the repository root, one entry per finding.
-Plain JSON rather than YAML: every plain-`python3` check in this tree is stdlib-only, and
-no venv wired into either target job carries a YAML parser. **There is no severity threshold.**
+Plain JSON rather than YAML: the check runs under plain `python3` and reads it with the standard
+library, which carries no YAML parser. **There is no severity threshold.**
 
 A threshold decides in advance that a whole class of finding is acceptable, sight unseen. That is the
 wrong shape here: a low-severity advisory with a published patch is a dependency shipping something

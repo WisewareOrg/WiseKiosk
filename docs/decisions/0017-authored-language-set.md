@@ -5,7 +5,7 @@
 the root tooling environment declares, by the owner ruling of 2026-12-02 at #613 root Python tooling
 project; CSS's product-stylesheet disposition added 2026-08-16; the audience rule itself taken
 2026-08-04 in #60 authored-language set, taken after
-[ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md) settled which authored checks survive at all)
+the decision [ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md) records settled which authored checks survive at all)
 **Rev:** 11
 
 ## Revisions
