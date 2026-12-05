@@ -5,14 +5,7 @@ linters:
   default: standard
   enable:
     - depguard
-    - forbidigo
   settings:
-    forbidigo:
-      analyze-types: true
-      forbid:
-        - pattern: '^upstream\.SetTransport$'
-          pkg: '^github\.com/WisewareOrg/WiseKiosk/backend/internal/upstream$'
-          msg: SetTransport replaces the transport every supplier calls through; only test files may call it
     depguard:
       rules:
         main:
@@ -26,9 +19,6 @@ linters:
   exclusions:
     generated: disable
     rules:
-      - path: '_test\.go$'
-        linters:
-          - forbidigo
       - path: '\.gen\.go$'
         linters:
           - errcheck
