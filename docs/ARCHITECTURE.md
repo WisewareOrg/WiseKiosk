@@ -145,7 +145,8 @@ boundary-contract decision: [ADR 0001 rev 1](decisions/0001-backend-language-go.
 restated here.
 
 **One process, one port, three path spaces.** `cmd/` is the whole of the bootstrap: it builds the
-API handler from its `schemaRoutes` composite and the served tree from the directory it is pointed
+API handler from its `schemaRoutes` composite, each module's route built over the one outbound
+transport it creates, and the served tree from the directory it is pointed
 at, then mounts the two beside liveness on one multiplexer — `/healthz`, `/api/`, and every other
 path served as a file from that tree. Nothing is read at start-up but its own flags, so there is no
 configuration to parse, no state held between requests and nothing to reload
@@ -171,13 +172,15 @@ question through the generated client, and reports an unanswered one once for th
 standing its modules down rather than letting each report the outage as its own
 (SRS026<!-- The display says when the backend is gone -->).
 
-**Adding a route is adding one line.** The `schemaRoutes` composite in `cmd/` embeds the
+**Adding a route takes two lines, both in `cmd/main.go`.** The `schemaRoutes` composite embeds the
 infrastructure routes' type and one field per module, each field naming that module's own route
-type, and the composite is what the generated server interface is satisfied by. A route the schema
-declares and no module has taken up is therefore a compile error rather than a path answered from
-somewhere else. The module's method for its path is one line handing the request to its
-`upstream.Route`; everything that route runs on — the supplier's policies, the request type it
-decodes, the `Fetch` it calls — is in the module's own package.
+type, and the composite is what the generated server interface is satisfied by. The composite's one
+value is written unkeyed, so a field given no route is a compile error. A route the schema declares
+and no module has taken up is therefore a compile error rather than a path answered from somewhere
+else. The module's method for its path is one line handing the request to its
+`upstream.Route`; everything that route runs on — the supplier's policies, the supplier built from them over the
+transport the route is given, the request type it decodes, the `Fetch` it calls — is in the module's
+own package.
 
 **Every upstream answer runs the same bounds in the same order: cache, flight, budget, call.** A
 module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often as it needs. `Get`
@@ -245,7 +248,8 @@ in code; what is recorded here is the reasoning for it, which is what the consta
 points at.
 
 **How many connections the backend holds to one upstream host is the framework's figure, and it is a
-free choice.** It is one, set on the transport the `upstream` package's outbound client owns; the value lives
+free choice.** It is one, set on the transport `upstream.NewTransport` builds, which `cmd/` builds once and gives every
+module's route; the value lives
 there and nowhere else in code. On the
 single-core display host under start-up load, concurrent cold TLS handshakes each ran long enough to
 exceed the outbound timeout (#402 park wait-time timeouts), where a single connection pays one
@@ -253,7 +257,7 @@ handshake and lets an HTTP/2 source carry the concurrent calls over it. The cost
 HTTP/1.1 source: while one exchange to a host is stalled, other calls to that host wait for the slot
 up to the stalled call's deadline, and fail only if their own deadline runs out first
 (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). The limit also makes
-a call through that client that neither closes the response body nor cancels its context hold the host's
+a call over that transport that neither closes the response body nor cancels its context hold the host's
 only connection for the life of the process. The limit relies on Go's transport releasing a host's
 connection slot when a connection dies (idle close, GOAWAY, server close); a Go upgrade that broke
 that would leave the host unreachable until restart, the failure that #402 park wait-time timeouts

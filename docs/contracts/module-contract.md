@@ -101,13 +101,15 @@ themeparks.wiki — and a new module joins it the same way.
    parses and reshapes the upstream response into the frontend payload. Pure functions, no I/O,
    exercisable in isolation against a captured upstream response without network access — which is
    what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
-5. **A route registration** *(upstream-backed only).* Exactly one entry in the static, compile-time
-   list: one field naming the module's own route type, which is what binds the schema's path for this
+5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
+   list in `cmd/main.go`: a field naming the module's own route type, and that route built in the
+   list's one value, which is what binds the schema's path for this
    source to the library above. Everything the route runs on is written **in the module's own
    package**, beside the shaping library: the supplier's `Config`, which carries every policy
    governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
-   burst, outbound timeout, and maximum accepted upstream response size — and the shared
-   `upstream.Route` over the module's `Fetch`. Those values live in the `Config` and nowhere else in
+   burst, outbound timeout, and maximum accepted upstream response size — the shared
+   `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
+   supplier from that `Config` over the transport it is given. Those values live in the `Config` and nowhere else in
    code. **The two cache TTLs are read out of the module's requirements**, which carry each value
    with its rationale; the rate limit and the response size ceiling leave the enumeration by the
    other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
@@ -487,8 +489,9 @@ UI design spec above.
    ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
    `Fetch` beside it, judging the generated request and calling `upstream.Get` for each upstream
    answer it needs, and the `upstream.Route` over it; write the route's schema handler as the one
-   line handing the request to that route; then add the one field naming the route type to the
-   shared registration list.
+   line handing the request to that route; write the route's constructor, which builds the supplier
+   from `Config` over the transport it is given; then add the field naming the route type to the
+   shared registration list, and the route built over the assembly's transport to its value.
 4. *(upstream-backed only)* Add the module's payload and the request it answers to the boundary
    schema as named components, and tag the path `module-route`; the generated types both sides
    consume are emitted from them. Nothing in the build reads the tag, so it is not a step a red build
