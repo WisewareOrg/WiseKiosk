@@ -23,9 +23,9 @@ import (
 // TST025<!-- TTL cache-behaviour test (liveness canary) -->
 func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL(t *testing.T) {
 	clock := newFakeClock()
-	fake := stageSource(t)
+	fake := newFakeSource()
 	cfg := testConfig()
-	s := newSupplier(cfg, clock.now)
+	s := newSupplier(cfg, fake, clock.now)
 
 	if got := succeeded(t, s, source+"q"); string(got) != `{"reading":42}` {
 		t.Fatalf("first request: got %q, want the source's body", got)
@@ -56,10 +56,10 @@ func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL(t *tes
 // TST031<!-- Negative-caching test -->
 func TestFailureIsServedFromCacheForTheNegativeTTL(t *testing.T) {
 	clock := newFakeClock()
-	fake := stageSource(t)
+	fake := newFakeSource()
 	fake.fails(errors.New("dial: no route to host"))
 	cfg := testConfig()
-	s := newSupplier(cfg, clock.now)
+	s := newSupplier(cfg, fake, clock.now)
 
 	if first := failedWith(t, s, source+"q"); first.Outcome != Unreachable {
 		t.Fatalf("failed request: got outcome %v, want unreachable", first.Outcome)
@@ -88,9 +88,9 @@ func TestFailureIsServedFromCacheForTheNegativeTTL(t *testing.T) {
 // A refused status is an outcome of its own, and carries the code a caller
 // needs to tell it from a source that could not be reached at all.
 func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode(t *testing.T) {
-	fake := stageSource(t)
+	fake := newFakeSource()
 	fake.answers(503, "upstream is down")
-	s := newSupplier(testConfig(), newFakeClock().now)
+	s := newSupplier(testConfig(), fake, newFakeClock().now)
 
 	failure := failedWith(t, s, source+"q")
 	if failure.Outcome != UpstreamStatus {
@@ -113,9 +113,9 @@ func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode(t *testing.T) {
 // of them gets that call's answer.
 func TestConcurrentIdenticalMissesShareOneUpstreamCall(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		fake := stageSource(t)
+		fake := newFakeSource()
 		release := fake.hold()
-		s := newSupplier(testConfig(), newFakeClock().now)
+		s := newSupplier(testConfig(), fake, newFakeClock().now)
 
 		// Deliberately more callers than the bucket holds: the one flight spends
 		// one token, so no caller here is refused for want of budget.
@@ -157,9 +157,9 @@ func TestConcurrentIdenticalMissesShareOneUpstreamCall(t *testing.T) {
 // TST027<!-- Per-route rate-limit test -->
 func TestEachSourceHasItsOwnBudget(t *testing.T) {
 	clock := newFakeClock()
-	fake := stageSource(t)
+	fake := newFakeSource()
 	cfg := testConfig()
-	s := newSupplier(cfg, clock.now)
+	s := newSupplier(cfg, fake, clock.now)
 
 	// A distinct URL each time, so every one of these reaches upstream.
 	for i := range cfg.Burst {
@@ -183,7 +183,7 @@ func TestEachSourceHasItsOwnBudget(t *testing.T) {
 	}
 
 	// Another supplier's bucket is untouched by the first one's traffic.
-	other := newSupplier(cfg, clock.now)
+	other := newSupplier(cfg, fake, clock.now)
 	succeeded(t, other, source+"q0")
 	if fake.count() != cfg.Burst+1 {
 		t.Errorf("second supplier brought the total to %d upstream calls, want %d", fake.count(), cfg.Burst+1)
@@ -212,10 +212,10 @@ func TestEachSourceHasItsOwnBudget(t *testing.T) {
 // upstream.
 func TestARateLimitedAnswerIsNeverStored(t *testing.T) {
 	clock := newFakeClock()
-	fake := stageSource(t)
+	fake := newFakeSource()
 	cfg := testConfig()
 	cfg.RequestsPerMinute, cfg.Burst = 60, 1
-	s := newSupplier(cfg, clock.now)
+	s := newSupplier(cfg, fake, clock.now)
 
 	succeeded(t, s, source+"first")
 
@@ -242,9 +242,9 @@ func TestARateLimitedAnswerIsNeverStored(t *testing.T) {
 // and the answer is held for whoever asks next.
 func TestALeavingCallerDoesNotCancelTheFlight(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		fake := stageSource(t)
+		fake := newFakeSource()
 		release := fake.hold()
-		s := newSupplier(testConfig(), newFakeClock().now)
+		s := newSupplier(testConfig(), fake, newFakeClock().now)
 
 		leaving, leave := context.WithCancel(context.Background())
 		left := make(chan error, 1)
@@ -293,9 +293,9 @@ func TestALeavingCallerDoesNotCancelTheFlight(t *testing.T) {
 // rewrites the *Error it got changes nothing another caller is given, whether
 // that answer came from the cache or from the flight both callers shared.
 func TestACallerModifyingItsFailureLeavesAnotherCallersUnchanged(t *testing.T) {
-	fake := stageSource(t)
+	fake := newFakeSource()
 	fake.answers(http.StatusNotFound, "")
-	s := newSupplier(testConfig(), newFakeClock().now)
+	s := newSupplier(testConfig(), fake, newFakeClock().now)
 
 	first := failedWith(t, s, source+"q")
 	wantOutcome, wantStatus := first.Outcome, first.Status
@@ -317,10 +317,10 @@ func TestACallerModifyingItsFailureLeavesAnotherCallersUnchanged(t *testing.T) {
 // The same holds for callers that shared one flight rather than one cache entry.
 func TestCallersSharingAFlightAreHandedFailuresOfTheirOwn(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		fake := stageSource(t)
+		fake := newFakeSource()
 		fake.answers(http.StatusNotFound, "")
 		release := fake.hold()
-		s := newSupplier(testConfig(), newFakeClock().now)
+		s := newSupplier(testConfig(), fake, newFakeClock().now)
 
 		failures := make([]error, 2)
 		var finished sync.WaitGroup
@@ -353,8 +353,8 @@ func TestCallersSharingAFlightAreHandedFailuresOfTheirOwn(t *testing.T) {
 func TestAFlightStartingAfterAnotherStoredReturnsTheHeldAnswer(t *testing.T) {
 	cfg := testConfig()
 	clock := newFakeClock()
-	fake := stageSource(t)
-	s := newSupplier(cfg, clock.now)
+	fake := newFakeSource()
+	s := newSupplier(cfg, fake, clock.now)
 
 	held := answer{body: []byte(`{"reading":7}`)}
 	s.results.Set(source+"q", held, cfg.SuccessTTL)
@@ -381,11 +381,11 @@ func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
 		rounds  = 2000
 		callers = 32
 	)
-	fake := stageSource(t)
+	fake := newFakeSource()
 
 	var doubled []string
 	for round := range rounds {
-		s := newSupplier(testConfig(), newFakeClock().now)
+		s := newSupplier(testConfig(), fake, newFakeClock().now)
 		target := source + strconv.Itoa(round)
 		before := fake.count()
 
@@ -416,10 +416,10 @@ func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
 // TST030<!-- Upstream timeout & size-bound test -->
 func TestHangingFetchEndsAtTheDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		fake := stageSource(t)
+		fake := newFakeSource()
 		fake.hold()
 		cfg := testConfig()
-		s := newSupplier(cfg, newFakeClock().now)
+		s := newSupplier(cfg, fake, newFakeClock().now)
 
 		start := time.Now()
 		failure := failedWith(t, s, source+"q")
@@ -446,7 +446,7 @@ func TestHangingFetchEndsAtTheDeadline(t *testing.T) {
 func TestOneHangingSourceDoesNotStallAnother(t *testing.T) {
 	release := make(chan struct{})
 	entered := make(chan struct{})
-	swapTransport(t, roundTrip(func(r *http.Request) (*http.Response, error) {
+	transport := roundTrip(func(r *http.Request) (*http.Response, error) {
 		if r.URL.Host == "hanging.test" {
 			close(entered)
 			select {
@@ -457,14 +457,14 @@ func TestOneHangingSourceDoesNotStallAnother(t *testing.T) {
 			}
 		}
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("payload")), Header: http.Header{}}, nil
-	}))
+	})
 
 	cfg := testConfig()
 	// Long enough that the hanging exchange is still hanging rather than timing
 	// out while the healthy one is served.
 	cfg.Timeout = time.Hour
 	clock := newFakeClock()
-	hanging, healthy := newSupplier(cfg, clock.now), newSupplier(cfg, clock.now)
+	hanging, healthy := newSupplier(cfg, transport, clock.now), newSupplier(cfg, transport, clock.now)
 
 	stalled := make(chan struct{})
 	go func() {
@@ -485,10 +485,10 @@ func TestOneHangingSourceDoesNotStallAnother(t *testing.T) {
 // the bound is not.
 // TST030<!-- Upstream timeout & size-bound test -->
 func TestBodyOverTheSizeBoundFails(t *testing.T) {
-	fake := stageSource(t)
+	fake := newFakeSource()
 	cfg := testConfig()
 	cfg.MaxBytes = 16
-	s := newSupplier(cfg, newFakeClock().now)
+	s := newSupplier(cfg, fake, newFakeClock().now)
 
 	fake.answers(200, strings.Repeat("a", int(cfg.MaxBytes)))
 	if within := succeeded(t, s, source+"atbound"); int64(len(within)) != cfg.MaxBytes {
@@ -513,10 +513,10 @@ func TestBodyOverTheSizeBoundFails(t *testing.T) {
 // A response whose body cannot be read is classified the same as one that
 // never arrived: both are failed exchanges.
 func TestABodyThatCannotBeReadIsClassifiedUnreachable(t *testing.T) {
-	swapTransport(t, roundTrip(func(*http.Request) (*http.Response, error) {
+	unreadable := roundTrip(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: 200, Body: errReadCloser{}, Header: http.Header{}}, nil
-	}))
-	s := newSupplier(testConfig(), newFakeClock().now)
+	})
+	s := newSupplier(testConfig(), unreadable, newFakeClock().now)
 
 	if failure := failedWith(t, s, source+"q"); failure.Outcome != Unreachable {
 		t.Errorf("Outcome = %v, want %v", failure.Outcome, Unreachable)
@@ -526,9 +526,9 @@ func TestABodyThatCannotBeReadIsClassifiedUnreachable(t *testing.T) {
 // A body the module's mapping cannot read is the module's failure, not a
 // success.
 func TestAMappingThatFailsIsAMalformedAnswer(t *testing.T) {
-	fake := stageSource(t)
+	fake := newFakeSource()
 	fake.answers(200, "this is not JSON")
-	s := newSupplier(testConfig(), newFakeClock().now)
+	s := newSupplier(testConfig(), fake, newFakeClock().now)
 
 	_, err := Get(context.Background(), s, source+"q", object)
 	if failure := asError(t, err); failure.Outcome != Malformed {
@@ -578,9 +578,9 @@ func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 			path := c.setUp(t)
 			t.Setenv(secretName+"_FILE", path)
 
-			fake := stageSource(t)
+			fake := newFakeSource()
 			clock := newFakeClock()
-			keyed, open := newSupplier(keyedConfig(), clock.now), newSupplier(testConfig(), clock.now)
+			keyed, open := newSupplier(keyedConfig(), fake, clock.now), newSupplier(testConfig(), fake, clock.now)
 
 			failure := failedWith(t, keyed, source+"q")
 			if failure.Outcome != SecretUnresolvable {
@@ -612,8 +612,8 @@ func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
 	plant(t)
 
-	fake := stageSource(t)
-	s := newSupplier(keyedConfig(), newFakeClock().now)
+	fake := newFakeSource()
+	s := newSupplier(keyedConfig(), fake, newFakeClock().now)
 
 	body := succeeded(t, s, source+"q")
 
@@ -633,7 +633,7 @@ func TestASecretDoesNotFollowARedirect(t *testing.T) {
 	var mu sync.Mutex
 	var hosts []string
 	var elsewhereSaw string
-	swapTransport(t, roundTrip(func(r *http.Request) (*http.Response, error) {
+	redirecting := roundTrip(func(r *http.Request) (*http.Response, error) {
 		mu.Lock()
 		defer mu.Unlock()
 		hosts = append(hosts, r.URL.Host)
@@ -646,8 +646,8 @@ func TestASecretDoesNotFollowARedirect(t *testing.T) {
 			Body:       http.NoBody,
 			Header:     http.Header{"Location": {"https://elsewhere.test/"}},
 		}, nil
-	}))
-	s := newSupplier(keyedConfig(), newFakeClock().now)
+	})
+	s := newSupplier(keyedConfig(), redirecting, newFakeClock().now)
 
 	if failure := failedWith(t, s, "https://redirecting.test/"); failure.Outcome != UpstreamStatus {
 		t.Fatalf("a redirect: got %v, want the 3xx answered as an upstream status", failure.Outcome)
@@ -682,13 +682,13 @@ func TestAnEntryTheFrameworkCannotServePanicsAtConstruction(t *testing.T) {
 					t.Error("construction returned, want a panic")
 				}
 			}()
-			NewSupplier(break_(testConfig()))
+			NewSupplier(break_(testConfig()), newFakeSource())
 		})
 	}
 
 	// Both halves declared is the supplier a keyed source builds, so the panics
 	// above are the half-declared pair and not every secret.
-	NewSupplier(keyedConfig())
+	NewSupplier(keyedConfig(), newFakeSource())
 }
 
 // heldSource is a test server that holds each request until `expected` have
@@ -741,20 +741,21 @@ func (s *heldSource) connectionsOpened() int {
 // TestConcurrentFetchesToOneHostShareOneConnection fetches from a source that
 // holds each request until all have arrived, so that without a per-host limit
 // all four are in flight together and open four connections. It runs over the
-// client's own transport: the limit lives there, and a swap would test the
-// swap.
+// transport NewTransport builds: the limit lives there, and a stand-in would
+// test the stand-in.
 func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
 	const fetches = 4
 
 	held := newHeldSource(t, fetches)
-	t.Cleanup(outbound.CloseIdleConnections)
+	transport := NewTransport()
+	t.Cleanup(transport.CloseIdleConnections)
 
 	cfg := testConfig()
 	// The fetches queue behind one connection, each held up to a second, so the
 	// run takes about four seconds; the margin keeps it clear of the per-call
 	// deadline on a slow runner.
 	cfg.Timeout = 30 * time.Second
-	s := NewSupplier(cfg)
+	s := NewSupplier(cfg, transport)
 
 	var wg sync.WaitGroup
 	errs := make([]error, fetches)
@@ -777,9 +778,9 @@ func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
 	}
 }
 
-// The per-host connection limit belongs to the transport the outbound client
-// owns. The process-wide default transport, which every other client in the
-// process resolves, keeps the standard library's unlimited setting.
+// The per-host connection limit belongs to the transport NewTransport builds.
+// The process-wide default transport, which every other client in the process
+// resolves, keeps the standard library's unlimited setting.
 func TestTheDefaultTransportCarriesNoConnectionLimit(t *testing.T) {
 	transport, ok := http.DefaultTransport.(*http.Transport)
 	if !ok {

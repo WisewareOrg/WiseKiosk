@@ -62,8 +62,8 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 
 	t.Run("a resolved secret reaches the upstream and no client surface", func(t *testing.T) {
 		plant(t)
-		fake := stageSource(t)
-		handler := canaryHandler(newSupplier(canaryConfig(), newFakeClock().now))
+		fake := newFakeSource()
+		handler := canaryHandler(newSupplier(canaryConfig(), fake, newFakeClock().now))
 
 		recorder := askStation(handler, "keyed", "one")
 		if recorder.Code != http.StatusOK {
@@ -86,9 +86,9 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 		for _, status := range []int{http.StatusUnauthorized, http.StatusInternalServerError} {
 			t.Run(fmt.Sprint(status), func(t *testing.T) {
 				plant(t)
-				fake := stageSource(t)
+				fake := newFakeSource()
 				fake.answers(status, `{"error":"key `+canary+` is not valid"}`)
-				handler := canaryHandler(newSupplier(canaryConfig(), newFakeClock().now))
+				handler := canaryHandler(newSupplier(canaryConfig(), fake, newFakeClock().now))
 
 				recorder := askStation(handler, "keyed", "one")
 
@@ -103,8 +103,8 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 
 	t.Run("a transport failure carries no URL-placed secret", func(t *testing.T) {
 		plant(t)
-		fake := stageSource(t)
-		s := newSupplier(canaryConfig(), newFakeClock().now)
+		fake := newFakeSource()
+		s := newSupplier(canaryConfig(), fake, newFakeClock().now)
 		handler := canaryHandler(s)
 
 		// The live call first, so the sweep below is known to be sweeping an error
@@ -139,8 +139,8 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 		// the ambient environment is set, and restored when the subtest ends.
 		t.Setenv(secretName+"_FILE", "")
 
-		fake := stageSource(t)
-		handler := canaryHandler(newSupplier(canaryConfig(), newFakeClock().now))
+		fake := newFakeSource()
+		handler := canaryHandler(newSupplier(canaryConfig(), fake, newFakeClock().now))
 
 		recorder := askStation(handler, "keyed", "one")
 
@@ -156,8 +156,8 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 
 	t.Run("the API paths no route serves", func(t *testing.T) {
 		plant(t)
-		stageSource(t)
-		handler := canaryHandler(newSupplier(canaryConfig(), newFakeClock().now))
+		fake := newFakeSource()
+		handler := canaryHandler(newSupplier(canaryConfig(), fake, newFakeClock().now))
 
 		requests := []struct{ method, target string }{
 			{http.MethodPost, "/api/unknown"},

@@ -53,8 +53,8 @@ func secretUnresolvable(t *testing.T) error {
 	// The path the secret was looked for at, which the wire message must not
 	// carry.
 	t.Setenv(secretName+"_FILE", filepath.Join(t.TempDir(), "no-such-secret"))
-	stageSource(t)
-	_, err := Get(context.Background(), newSupplier(keyedConfig(), newFakeClock().now), source+"q", raw)
+	fake := newFakeSource()
+	_, err := Get(context.Background(), newSupplier(keyedConfig(), fake, newFakeClock().now), source+"q", raw)
 	if err == nil {
 		t.Fatal("a keyed Get with no secret to read answered no error")
 	}

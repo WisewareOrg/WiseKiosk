@@ -104,7 +104,6 @@ func TestARequestBodyIsDecodedStrictlyIntoTheModulesOwnType(t *testing.T) {
 // value: what a body omits is what New gave, and nothing one request decodes is
 // there for the next.
 func TestAnOmittedFieldTakesTheValueNewGaveAndNilNewIsTheZeroValue(t *testing.T) {
-	stageSource(t)
 	var seen []string
 	var made atomic.Int64
 	route := Route[stationRequest, map[string]any]{
@@ -173,9 +172,9 @@ func (d *drawn) Read(p []byte) (int, error) {
 func TestARequestBodyIsReadNoFurtherThanTheBound(t *testing.T) {
 	const bound = 1 << 10
 
-	stageSource(t)
+	fake := newFakeSource()
 	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))),
+		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), fake, newFakeClock().now))),
 	})
 	padded := func(size int) string {
 		valid := `{"station":"one"}`
@@ -247,14 +246,14 @@ func TestAPathNoEntryRegisteredIsUnknown(t *testing.T) {
 // where returning unwritten would emit an empty 200 and reusing an upstream
 // cause would blame an upstream that was never answering.
 func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
-	fake := stageSource(t)
+	fake := newFakeSource()
 
-	// The staged source holds every call, so there is no answer to hand back and
+	// The fake source holds every call, so there is no answer to hand back and
 	// the ended context is what decides the response.
 	release := fake.hold()
 	t.Cleanup(release)
 
-	route := stationRoute("readings", newSupplier(testConfig(), newFakeClock().now))
+	route := stationRoute("readings", newSupplier(testConfig(), fake, newFakeClock().now))
 	ended, cancel := context.WithCancel(context.Background())
 	cancel()
 
@@ -264,8 +263,7 @@ func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
 
 	wantFailure(t, recorder, http.StatusServiceUnavailable, "readings", "shutting-down")
 
-	// A flight the caller left behind reaches the source on its own goroutine, so
-	// the test waits for that call here; otherwise its cleanup could run before
-	// the call starts and find nothing to wait for.
+	// The flight the caller left behind still reaches the source, on its own
+	// goroutine.
 	waitFor(t, "the abandoned flight to reach the source", func() bool { return fake.count() >= 1 })
 }

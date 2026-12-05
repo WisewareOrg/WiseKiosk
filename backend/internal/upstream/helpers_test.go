@@ -47,14 +47,6 @@ type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-// swapTransport puts rt in front of every outbound call for the length of the
-// test.
-func swapTransport(t *testing.T, rt http.RoundTripper) {
-	t.Helper()
-
-	t.Cleanup(SetTransport(rt))
-}
-
 // fakeSource is the source the suppliers under test call. It counts the calls
 // that reached it, which is how a test tells an answer that went upstream from
 // one that did not, and keeps what the last call carried.
@@ -67,37 +59,16 @@ type fakeSource struct {
 	body    string
 	failure error
 	release chan struct{}
-	active  int
 }
 
-// stageSource swaps in a source answering 200 with a small JSON object.
-func stageSource(t *testing.T) *fakeSource {
-	t.Helper()
-
-	source := &fakeSource{status: http.StatusOK, body: `{"reading":42}`}
-	swapTransport(t, source)
-	// Registered after the swap, so it runs before the swap is undone: a flight a
-	// caller left behind is let finish rather than read the transport as it is
-	// restored.
-	t.Cleanup(func() {
-		waitFor(t, "the calls still in the source to return", func() bool {
-			source.mu.Lock()
-			defer source.mu.Unlock()
-			return source.active == 0
-		})
-	})
-	return source
+// newFakeSource is a source answering 200 with a small JSON object.
+func newFakeSource() *fakeSource {
+	return &fakeSource{status: http.StatusOK, body: `{"reading":42}`}
 }
 
 func (s *fakeSource) RoundTrip(r *http.Request) (*http.Response, error) {
 	s.mu.Lock()
 	s.calls++
-	s.active++
-	defer func() {
-		s.mu.Lock()
-		s.active--
-		s.mu.Unlock()
-	}()
 	s.urls = append(s.urls, r.URL.String())
 	s.header = r.Header.Clone()
 	status, body, failure, release := s.status, s.body, s.failure, s.release
@@ -401,7 +372,7 @@ func stationURL(station string) string {
 }
 
 // rig is a fixture supplier behind a fake module's route, on a clock the test
-// advances and over a staged source it counts.
+// advances and over a fake source it counts.
 type rig struct {
 	clock   *fakeClock
 	fake    *fakeSource
@@ -412,11 +383,12 @@ func newRig(t *testing.T, cfg Config) *rig {
 	t.Helper()
 
 	clock := newFakeClock()
+	fake := newFakeSource()
 	return &rig{
 		clock: clock,
-		fake:  stageSource(t),
+		fake:  fake,
 		handler: assemble(map[string]http.Handler{
-			"readings": asRoute(stationRoute("readings", newSupplier(cfg, clock.now))),
+			"readings": asRoute(stationRoute("readings", newSupplier(cfg, fake, clock.now))),
 		}),
 	}
 }
