@@ -8,10 +8,9 @@ page is the contract: what a module is made of, and what an author does to add o
 A module is added by editing the repository: writing the module's files, and — where it is
 upstream-backed — adding one registration entry. There is no mechanism to register with at runtime.
 
-The concrete locations — which directory holds a module's files, and where the registration list
-lives — are fixed by the repository layout
-([ADR 0021 rev 4](../decisions/0021-repository-layout.md)). This page names the parts, not their
-paths.
+The concrete location — which directory holds a module's files — is fixed by the repository
+layout ([ADR 0021 rev 4](../decisions/0021-repository-layout.md)). This page names the parts, not
+their paths.
 
 ## Two module shapes
 
