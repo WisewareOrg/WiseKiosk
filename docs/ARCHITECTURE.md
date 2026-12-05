@@ -178,9 +178,9 @@ type, and the composite is what the generated server interface is satisfied by. 
 value is written unkeyed, so a field given no route is a compile error. A route the schema declares
 and no module has taken up is therefore a compile error rather than a path answered from somewhere
 else. The module's method for its path is one line handing the request to its
-`upstream.Route`; everything that route runs on — the supplier's policies, the supplier built from them over the
-transport the route is given, the request type it decodes, the `Fetch` it calls — is in the module's
-own package.
+`upstream.Route`; everything that route runs on — the supplier's policies, the supplier built from
+them over the transport the route is given, the request type it decodes, the `Fetch` it calls — is
+in the module's own package.
 
 **Every upstream answer runs the same bounds in the same order: cache, flight, budget, call.** A
 module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often as it needs. `Get`
@@ -248,17 +248,16 @@ in code; what is recorded here is the reasoning for it, which is what the consta
 points at.
 
 **How many connections the backend holds to one upstream host is the framework's figure, and it is a
-free choice.** It is one, set on the transport `upstream.NewTransport` builds, which `cmd/` builds once and gives every
-module's route; the value lives
-there and nowhere else in code. On the
+free choice.** It is one, set on the transport `upstream.NewTransport` builds, which `cmd/` builds
+once and gives every module's route; the value lives there and nowhere else in code. On the
 single-core display host under start-up load, concurrent cold TLS handshakes each ran long enough to
 exceed the outbound timeout (#402 park wait-time timeouts), where a single connection pays one
 handshake and lets an HTTP/2 source carry the concurrent calls over it. The cost falls on an
 HTTP/1.1 source: while one exchange to a host is stalled, other calls to that host wait for the slot
-up to the stalled call's deadline, and fail only if their own deadline runs out first
-(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). The limit also makes
-a call over that transport that neither closes the response body nor cancels its context hold the host's
-only connection for the life of the process. The limit relies on Go's transport releasing a host's
+up to the stalled call's deadline, and fail only if their own deadline runs out first (SRS014<!-- No
+single upstream exchange can stall or exhaust the backend -->). The limit also makes a call over
+that transport that neither closes the response body nor cancels its context hold the host's only
+connection for the life of the process. The limit relies on Go's transport releasing a host's
 connection slot when a connection dies (idle close, GOAWAY, server close); a Go upgrade that broke
 that would leave the host unreachable until restart, the failure that #402 park wait-time timeouts
 fixed, made permanent. Revisit it if an HTTP/1.1 source is added that fans out several concurrent

@@ -109,8 +109,8 @@ themeparks.wiki — and a new module joins it the same way.
    governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
    burst, outbound timeout, and maximum accepted upstream response size — the shared
    `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
-   supplier from that `Config` over the transport it is given. Those values live in the `Config` and nowhere else in
-   code. **The two cache TTLs are read out of the module's requirements**, which carry each value
+   supplier from that `Config` over the transport it is given. Those values live in the `Config` and
+   nowhere else in code. **The two cache TTLs are read out of the module's requirements**, which carry each value
    with its rationale; the rate limit and the response size ceiling leave the enumeration by the
    other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
@@ -132,8 +132,8 @@ themeparks.wiki — and a new module joins it the same way.
    decodes to that type's zero and reaches the module's own judgement as a value the caller never
    sent. Establishing that a request named a value is the module's, before the value is judged; the
    route's `New` pre-sets the request a body is decoded into for exactly that.
-   **The registration entry of this part is that one route-type field**, and it is the whole of what
-   the module costs the shared tree.
+   **The registration entry of this part is that route-type field and the route's construction in
+   the list's one value**, and it is the whole of what the module costs the shared tree.
 6. **A boundary-schema fragment** *(upstream-backed only).* Declares what this module puts across the
    boundary **and what it reads back across it**, as named components in the one boundary schema —
    sections of that schema rather than files of their own, and nothing recomposes them
