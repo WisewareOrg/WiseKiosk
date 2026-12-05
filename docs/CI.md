@@ -806,7 +806,7 @@ resolve, a citation to something that does not exist, an index that has drifted 
 - Every requirement identifier tagged in the architecture model names an item that exists, is active
   and accepted, and is spelled canonically; every declared tag is applied to something. A tag
   carrying anything other than an identifier fails rather than being passed over — the model's tags
-  carry requirement links ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so
+  carry requirement links ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so
   one carrying something else is a decision to take, not an exemption to add. A model naming no
   requirement at all fails too: it resolves every tag it carries, so an absent link and a sound one
   would read identically. A tag counts on four subject kinds — the logical model's elements and
@@ -818,7 +818,7 @@ resolve, a citation to something that does not exist, an index that has drifted 
   tagged element is the one that requirement obliges, and whether the tier suits the level; both are
   read at review.
 - **Every accepted, active `SYS` or `SRS` item is tagged somewhere in the architecture model**, on an
-  element or a relationship ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
+  element or a relationship ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
   There is no exemption record and nothing to add an item to: where one can bind nowhere, the model
   grows to draw what it obliges. The population is decided rather than filtered — a tier outside the
   obliging and verification sets fails, and so does a `status` outside `accepted` and `proposed`,

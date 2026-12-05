@@ -78,7 +78,7 @@ Which runner executes each tier is
   its settings pass through), not their internals.
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
-part 3; [ADR 0021 rev 5](decisions/0021-repository-layout.md) fixes the directory), which is inside
+part 3; [ADR 0021 rev 4](decisions/0021-repository-layout.md) fixes the directory), which is inside
 the unit glob for a shaping library's tests and is why the render runner's population is stated as
 two patterns rather than one place — a module's render test is reached by the same runner from a
 different place.

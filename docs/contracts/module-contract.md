@@ -10,7 +10,7 @@ upstream-backed — adding one registration entry. There is no mechanism to regi
 
 The concrete locations — which directory holds a module's files, and where the registration list
 lives — are fixed by the repository layout
-([ADR 0021 rev 5](../decisions/0021-repository-layout.md)). This page names the parts, not their
+([ADR 0021 rev 4](../decisions/0021-repository-layout.md)). This page names the parts, not their
 paths.
 
 ## Two module shapes
@@ -208,7 +208,7 @@ SRS070<!-- The display comes back on its own when the backend does -->).
 Modules depend on the shared framework; the framework does not depend on a module. **The whole of
 the exception is one file per side, and it is the registration those files hold.** On the backend it
 is the process's assembly file, which holds the route registration list of part 5
-([ADR 0021 rev 5](../decisions/0021-repository-layout.md) places it): one field per module names that
+([ADR 0021 rev 4](../decisions/0021-repository-layout.md) places it): one field per module names that
 module's route type, and the file therefore imports that module's package; on the frontend it is
 the roster that binds each module's component, and its reading where it has one, to the name a
 configuration places into a region. No other shared source names a specific module, and no other shared package imports a
@@ -426,7 +426,7 @@ their parent then.
 The architecture model is drawn in the same change that accepts the module's `SYS` and `SRS` items —
 they are written active, so the `status` flip is what the model waits on — because every accepted,
 active `SYS` or `SRS` item binds to something the model draws
-([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The `TST` stubs are
+([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The `TST` stubs are
 outside that rule, and activating one later owes the model nothing. While the items sit `proposed`,
 no model work is owed.
 
@@ -434,14 +434,14 @@ Every module gains a component under the frontend for its Svelte component; an u
 module gains one under the backend for its shaping library, one external system for the upstream it
 reads, and the relationship from the upstream client to that system — the edge that carries the
 source-reachability obligation as the module lands
-([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits),
+([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits),
 and without which the drawn system is a box nothing reaches.
 
 **That external system is named for the supplier, and the requirements above it are not.** The two
 say different kinds of thing about the same module and the difference is expected rather than a
 seam left open: the model draws what deploys and what it exchanges with, so the box is the service
 actually reached and drawing it unnamed would leave the level asserting an upstream exists while
-refusing to say which — the aggregate placeholder ADR 0019 rev 8 refuses. The specification says
+refusing to say which — the aggregate placeholder ADR 0019 rev 7 refuses. The specification says
 what a viewer is owed, which the supplier is not ([§ A module is its capability, not its
 supplier](#a-module-is-its-capability-not-its-supplier)). A supplier swap therefore moves the model
 element and the route key and touches no item in the tree, which is the property the split exists

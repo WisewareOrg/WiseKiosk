@@ -6,18 +6,10 @@ level the same day, #97 C4 phase 2 Container; the Component level 2026-08-05, #9
 Component; the binding rule 2026-08-08, #121 allocation completeness; the Deployment level
 2026-08-09, #123 C4 phase 4 Deployment; the disclaimer and composed-observable rules 2026-08-10,
 #135 bind the mirror and legibility requirements)
-**Rev:** 8
+**Rev:** 7
 
 ## Revisions
 
-- **rev 8** — 2026-12-04 — removes descriptions of current wiring that the decision does not rest
-  on, keeping the rules they illustrated: the list of component endpoints for boundary-crossing
-  relationships, "one owner … asked, never asking", the backend owner's "second load", a Context
-  clause and a registry clause. Records that "Only the framework half is drawn" met its reopen
-  premise when module needs landed: a module's component is drawn once its need is in the tree, and
-  the two Consequences that read the frontend's module half as undrawn are restated to match. The
-  boundary, the earns-its-place test and the tag-tier rule are unchanged, so the `Decided` date
-  stands (#346 backend one web-API path).
 - **rev 7** — 2026-09-03 — corrects two sentences left wrong by #220: the registration entry's list
   no longer includes parameter validation, which is the schema handler's, in the same package
   ([the module contract](../contracts/module-contract.md) part 5); and a module data route answers
@@ -96,8 +88,8 @@ the system and of ten thousand others.
 **A second seam is already written down, and its vocabulary collides with the Component level's.**
 [`../contracts/module-contract.md`](../contracts/module-contract.md) states a module's six parts, the
 direction modules and framework depend in, and that both cache TTLs, its rate limit, its outbound
-timeout and its maximum response size live in one supplier `Config` *and nowhere else*. That is
-structure in prose. The level either adopts it or derives boundaries
+timeout and its maximum response size live in one registration entry *and nowhere else* — a route's
+parameter validation is the schema handler's, in the same package. That is structure in prose. The level either adopts it or derives boundaries
 beside it — and it must do so in a repository where *module* is the product's unit, *component* is
 already a Svelte file, and *container* already needed disambiguating once.
 
@@ -158,8 +150,9 @@ transiting the component forbidden to interpret them.
 **Each relationship is declared once, at its true endpoints.** The Context level's two actor
 relationships are therefore replaced by their container-depth decomposition rather than kept alongside
 it, which would assert one fact twice under two labels that can drift. The same rule reaches the
-Component level: the boundary-crossing relationships are re-declared at the component each one ends
-on.
+Component level: the boundary-crossing relationships are re-declared at their component endpoints —
+the configuration and bundle exchanges terminating at static serving, each module payload at the route
+handler, and the operator's secret supply at the upstream client.
 
 **Where two relationships share endpoints, the view asks for them separately.** A view renders
 parallel relationships as one edge labelled `[...]`, losing every label, and that merge happens in the
@@ -176,25 +169,31 @@ the predicate names the *system*, which the level already draws.
 
 **A component is a responsibility with a nameable interface** — what it exposes, and who calls it.
 This is Brown's own test, applied as a test for what earns a place rather than quoted, and it is what
-decides the one candidate the module contract most loudly suggests: **the `schemaRoutes` list is
-not a component.** The contract's "those values live in the `Config` and nowhere else in code" is a
-real and load-bearing commitment, but nothing calls the list or the `Config`. Each is data the other
-components read, and drawing either would put the source tree's shape on a diagram of what runs.
+decides the one candidate the module contract most loudly suggests: **the route registry is not a
+component.** The contract's "those values live in the entry and nowhere else" is a real and
+load-bearing commitment, but nothing calls the registry. It is data the other components read, built
+into handlers at startup, and drawing it would put the source tree's shape on a diagram of what runs.
 The commitment is recorded in the contract and in [`../ARCHITECTURE.md`](../ARCHITECTURE.md), which is
 where a fact about where policy is *written* belongs.
 
-**What executes the route is a component.** The
+**What executes that entry is a component, and it is the one the registry's absence obscured.** The
 same test that excludes the data admits the code reading it: a route handler answers
 `POST /api/<source>`, which is what the source-reachability obligation names and what the frontend's
-payload fetch terminates on. Without the component an outside request ends on, a level has no
-subject for a relationship label and its parts appear to call each other, which is a sequence no
-document states.
+payload fetch terminates on. **Each container has
+exactly one such owner** — the route handler in the backend, the page shell in the frontend — and the
+remaining components are asked, never asking. Without one, a level has no subject for a relationship
+label and its parts appear to call each other, which is a sequence no document states.
+
+The backend's owner carries a second load the frontend's does not: it is where framework code calls
+the module's shaping functions, before the upstream request to build it and after to parse the answer.
+**So the framework half of the backend cannot serve a payload alone** — a fact this level would
+otherwise leave invisible, since the module half it reaches is undrawn.
 
 **The framework/module seam is the contract's, not this record's judgement.** A module's half of a
 container is code a module author writes *that runs in that container*: part 4's shaping library in
 the backend, part 1's Svelte component in the frontend. Everything else is shared framework,
-parameterised by part 5's supplier `Config`. Those six policy values are per-module **data**, and treating
-them as per-module structure would make request validation, the response cache and
+parameterised per route by part 5's entry. Those six policy values are per-route **data**, and treating
+per-route configuration as per-module structure would make request validation, the response cache and
 the upstream client all module-owned and leave the framework half empty — against the contract's own
 dependency direction, under which framework code "is shared code from the moment it is written". Parts
 2 and 6 earn no component either: a module's configuration is a section of the one schema the frontend
@@ -202,11 +201,11 @@ validates against, and the boundary-schema fragment belongs to the one schema, w
 [ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md) gives to neither side. Part 3 is
 tests, which run nowhere in either container and are [`../TESTING.md`](../TESTING.md)'s.
 
-**A module's component is drawn once that module's need is in the tree, and not before.**
-[ADR 0012 rev 2](0012-module-requirements-in-tree.md) makes a module a need, so a module component
-traces to that need and to nothing before it. This is the ground for deferring an upstream element,
-reached one level down and by the same route: the roster in [`../../README.md`](../../README.md) names
-all five modules, and naming them is not what earns them a place.
+**Only the framework half is drawn.** [ADR 0012 rev 2](0012-module-requirements-in-tree.md) makes a
+module a need, and the tree holds no module need, so nothing obliges a module component. This is the
+ground for deferring an upstream element, reached one level down and by the same route: the roster in
+[`../../README.md`](../../README.md) names all five modules, and naming them is not what earns them a
+place.
 
 ### What the Deployment level draws
 
@@ -420,11 +419,12 @@ would be one statement and could never drift. Rejected because the six parts des
 *a container*. The framework machinery the tree spends most of its backend obligations on — rate bounding, parameter
 validation, the rejection contract, and the stall and exhaustion limits — would have no box to sit on, and the level would draw the half of the backend the specification says least about.
 
-**Per-module components immediately.** Architecturally these are real components: five modules, five
-payload shapes, five configuration sections, and the contract states their interface precisely.
-Rejected on sequencing: a box drawn before its module's need is written traces to nothing — the same
-position the upstreams met, answered the same way. Its premise, the first module need landing, has
-been met, and the rule above draws each module's component as its need lands.
+**Per-module components immediately.** Architecturally these are real components and they will be
+drawn: five modules, five payload shapes, five configuration sections, and the contract states their
+interface precisely. Rejected on sequencing.
+[ADR 0012 rev 2](0012-module-requirements-in-tree.md) makes a module a need and none is written, so each
+box would trace to nothing — the same position the upstreams met, answered the same way. **Premise that
+would reopen it:** the first module need lands.
 
 **A generic module or shaping placeholder box**, one per container, replaced by the real ones later.
 Rejected on the argument against the aggregate external system: it belongs to no module, so it can
@@ -582,19 +582,19 @@ copy. The trigger is #76 module-spec procedure, which writes
 the first module need. This is scope recorded, not an omission, exactly as the deferred upstream
 elements are.
 
-**A Frontend binding over every element the page draws sits on the container.** It gains a
-component-depth binding only where a drawn component determines it in part, which is the
-composed-observable rule's test rather than a consequence of which module components are drawn. Such
-items are bound throughout, so a module component not yet drawn defers an element rather than a
-binding — the distinction the exemption record was rejected on.
+**A Frontend binding is container-depth only while the module half is undrawn.** An item quantifying
+over every element the page draws has no drawn component determining it until the module components
+land, and gains the finer half the composed-observable rule asks for when they do. Such items are bound
+throughout, so what is deferred is an element rather than a binding — the distinction the exemption
+record was rejected on.
 
 **The frontend view names the Viewer explicitly.** What that container exists to do terminates at the
-Viewer, and that relationship is declared on the container rather than on any component inside it, so
-`include *` — which draws a container's children and what they relate to — does not reach it, and the
-level would otherwise render without its purpose.
+Viewer, and that relationship's endpoint is the module component this record leaves undrawn, so
+`include *` reaches neither and the level would otherwise render without its purpose. A view predicate
+compensating for an undrawn element is a seam, and it closes when the module components land.
 
 **No element carries a `link`.** No source exists, and where it will sit is
-[ADR 0021 rev 5](0021-repository-layout.md); each
+[ADR 0021 rev 4](0021-repository-layout.md); each
 container and component gains one when the code it describes is written, which is the review obligation
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) carries as its architecture-links question.
 

@@ -4,15 +4,11 @@
 **Decided:** 2026-08-30 (the configuration-schema fragment dropped from the module directory,
 #156 config-schema composer; the layout itself taken 2026-08-12 at #5 repo layout, once #97 C4
 phase 2 Container closed and the decomposition this projects landed as
-[ADR 0019 rev 8](0019-boundary-at-what-deploys-and-tag-tier.md))
-**Rev:** 5
+[ADR 0019 rev 7](0019-boundary-at-what-deploys-and-tag-tier.md))
+**Rev:** 4
 
 ## Revisions
 
-- **rev 5** — 2026-12-04 — the single route registration moves from `backend/internal/registry/` to
-  the `schemaRoutes` composite in `backend/cmd/main.go`, still outside `modules/` on the same
-  population argument. What was chosen is unchanged, so the `Decided` date does not move
-  (#346 backend one web-API path).
 - **rev 4** — 2026-09-15 — drops the "committed" clause and the "committed because the gate is a
   `git diff`" causal sentence: [ADR 0008 rev 6](0008-boundary-contract-openapi-codegen.md) generates
   the boundary types at build rather than committing them. The layout claim itself — which package
@@ -55,11 +51,11 @@ What is left to decide is what the roots are called, what sits in neither, and w
 go.
 
 **A repository layout is a projection of the container decomposition onto directories**, which is why
-this decision waited on one. [ADR 0019 rev 8](0019-boundary-at-what-deploys-and-tag-tier.md) decided
+this decision waited on one. [ADR 0019 rev 7](0019-boundary-at-what-deploys-and-tag-tier.md) decided
 two containers behind one origin, and that the provisioning material shipped beside the image falls
 outside the boundary altogether. The third thing the projection has to hold is older: the boundary
 schema belongs to neither container, which is
-[ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)'s and which ADR 0019 rev 8 reasons from
+[ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)'s and which ADR 0019 rev 7 reasons from
 rather than decides.
 
 **The module is where the projection stops being obvious.** A module is "added and removed as a unit",
@@ -111,7 +107,7 @@ name and is identical in both trees, which is what lets a check pair the halves 
 table to maintain.
 
 **The single route registration is framework code and sits outside `modules/`**, in
-`backend/cmd/main.go`, beside the server it composes. The reason is the populations above: every child of `modules/` is a module,
+`backend/internal/registry/`. The reason is the populations above: every child of `modules/` is a module,
 so a check that walks it is reading a directory listing rather than a listing minus the entries it
 knows to skip — and a listing minus known exceptions is the shape that goes quietly wrong when
 somebody adds a second exception.
@@ -212,7 +208,7 @@ the second one to be invented would have to argue against the first rather than 
   where the Dockerfile's root placement lands.
 - **The model's `link` properties gain their targets with the source they point at.** This record
   supplies the layout a `link` needs; no source exists, and that is what keeps every element without
-  one. How ADR 0019 rev 8 words its own deferral is that record's to change, so this one does not
+  one. How ADR 0019 rev 7 words its own deferral is that record's to change, so this one does not
   count its reasons — a claim about another record's argument goes stale when that record is revised,
   and a pinned citation is green either way, the pin being current while what it is attached to is
   not.
