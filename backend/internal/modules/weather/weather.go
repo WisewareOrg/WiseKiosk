@@ -28,8 +28,7 @@ const (
 	maxLongitude = 180
 )
 
-// Config is the policy this route runs under, carried here so the supplier
-// is built from the module rather than restating it.
+// Config is the policy this module's supplier runs under.
 //
 // SuccessTTL is how long an answer is served from cache however often the
 // display asks, which is where

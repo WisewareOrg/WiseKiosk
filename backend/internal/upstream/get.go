@@ -1,7 +1,8 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, and Route serves a module's request around it.
+// outbound call, and Route serves a module's request around it. NewFallback
+// answers the API paths no route takes.
 package upstream
 
 import (
@@ -19,13 +20,12 @@ import (
 )
 
 // DefaultTimeout is the outbound deadline a module's Config starts from. The
-// reasoning for the figure is docs/ARCHITECTURE.md § Outbound timeout default,
-// which holds no copy of it.
+// reasoning for the figure is docs/ARCHITECTURE.md § Outbound timeout default.
 const DefaultTimeout = 15 * time.Second
 
 // Config is the policy one Supplier runs. Every field but Secret and Inject is
-// required: Burst and MaxBytes have no default in the tree, so each module
-// decides its own.
+// required, and only Timeout has a framework default (docs/ARCHITECTURE.md §
+// Backend).
 type Config struct {
 	// SuccessTTL is how long a success is served from cache.
 	SuccessTTL time.Duration
@@ -90,10 +90,7 @@ func newSupplier(cfg Config, now func() time.Time) *Supplier {
 // the deadline is the one the supplier puts on the call's context.
 //
 // Its Transport is nil, so each call resolves http.DefaultTransport as it is
-// made, which is how a test stages a source: by swapping that global. Naming a
-// Transport here, or limiting connections on a transport of its own, would
-// leave every such stub unreached. The per-host connection limit is therefore
-// set on http.DefaultTransport itself (init below).
+// made, and the per-host connection limit is set there (init below).
 var outbound = &http.Client{
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }
@@ -141,9 +138,8 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 
 // fly produces the answer for one flight and stores it, or returns the one a
 // finished flight stored since the caller's cache read. A rate-limited answer
-// is not stored: it is a fact about this moment's budget rather than about the
-// source, and storing it would outlast the refill that ends it. Only a flight
-// that spent a token stores, which is what bounds the cache.
+// is not stored (docs/ARCHITECTURE.md § Backend). Only a flight that spent a
+// token stores.
 func (s *Supplier) fly(target string) answer {
 	if held, ok := s.results.Get(target); ok {
 		return held
@@ -162,9 +158,8 @@ func (s *Supplier) fly(target string) answer {
 }
 
 // call makes the outbound call under the deadline and the size bound, and
-// classifies what comes back. No failure it returns carries the request URL: an
-// injector may place its secret in the query string, and the answer is held for
-// the negative TTL.
+// classifies what comes back. No failure it returns carries the request URL
+// (SRS008<!-- No secret value in any backend output -->).
 func (s *Supplier) call(target string) answer {
 	ctx, cancel := context.WithTimeout(context.Background(), s.cfg.Timeout)
 	defer cancel()

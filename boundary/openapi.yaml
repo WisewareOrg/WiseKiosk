@@ -420,7 +420,7 @@ components:
             (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating
             state it is handed -->).
     # A $reffed bare-string enum rather than a oneOf: generates a plain string type and constants,
-    # pulling none of the runtime dependency a union would (ADR 0008 rev 8).
+    # pulling none of the runtime dependency a union would.
     ParkWaitTimesState:
       type: string
       enum:

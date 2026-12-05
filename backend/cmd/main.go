@@ -86,11 +86,8 @@ func newServer(static, seam http.Handler) http.Handler {
 }
 
 // schemaRoutes is the whole of the boundary schema's server interface, and the
-// explicit list of the modules the backend serves. The generated interface is
-// one, and its two kinds of path are owned by different packages — an
-// infrastructure route by the package that answers it, every module data route
-// by the module itself — so the two are composed at the assembly point rather
-// than in either of them.
+// explicit list of the modules the backend serves: the infrastructure route and
+// each module's route embedded here (ADR 0008 rev 8).
 type schemaRoutes struct {
 	health.Route
 	weather.WeatherRoute
