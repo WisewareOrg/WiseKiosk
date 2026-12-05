@@ -11,25 +11,25 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// themeParksWiki is the supplier every park request is answered through, one per
-// process. themeparks.wiki is keyless, so its policy names no secret. fetchPark
-// reads the variable on every call, so a supplier assigned to it is the one
-// every later request is answered through.
-var themeParksWiki = newThemeParksWiki()
-
-// newThemeParksWiki is the one place the supplier is built from Config, so a
-// test builds its own supplier the way the module builds the package's.
-func newThemeParksWiki() *upstream.Supplier { return upstream.NewSupplier(Config()) }
-
-var route = upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]{
-	Module: Module,
-	Fetch:  fetch,
+// ParkWaitTimesRoute is this module's whole footprint in the shared tree: the
+// generated server interface is what obliges the method below to exist. Build
+// one with NewRoute.
+type ParkWaitTimesRoute struct {
+	route upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]
 }
 
-// ParkWaitTimesRoute is this module's whole footprint in the shared tree: the
-// generated server interface is what obliges the method below to exist. It is
-// usable at its zero value.
-type ParkWaitTimesRoute struct{}
+// NewRoute returns the module's route, answered through a supplier built from
+// Config over transport. themeparks.wiki is keyless, so the policy names no
+// secret.
+func NewRoute(transport http.RoundTripper) ParkWaitTimesRoute {
+	themeParksWiki := upstream.NewSupplier(Config(), transport)
+	return ParkWaitTimesRoute{route: upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]{
+		Module: Module,
+		Fetch: func(ctx context.Context, request boundary.ParkWaitTimesRequest) (boundary.ParkWaitTimesPayload, error) {
+			return fetch(ctx, themeParksWiki, request)
+		},
+	}}
+}
 
 // PostApiParkWaitTimes serves the schema's POST /api/park-wait-times. A
 // request may name several parks
@@ -38,8 +38,8 @@ type ParkWaitTimesRoute struct{}
 // upstream.Get calls
 // (SRS067<!-- The park-wait-times module confines a failure to the part of
 // its own response the failure touches -->).
-func (ParkWaitTimesRoute) PostApiParkWaitTimes(w http.ResponseWriter, r *http.Request) {
-	route.ServeHTTP(w, r)
+func (pr ParkWaitTimesRoute) PostApiParkWaitTimes(w http.ResponseWriter, r *http.Request) {
+	pr.route.ServeHTTP(w, r)
 }
 
 // errRequestNamesNoPark is the rejection for a request naming no park.
@@ -48,13 +48,13 @@ var errRequestNamesNoPark = upstream.Invalid("the request must name at least one
 // fetch answers one request: every park it names, in request order. A caller
 // whose context ended is the one failure that is the whole request's rather
 // than a park's.
-func fetch(ctx context.Context, request boundary.ParkWaitTimesRequest) (boundary.ParkWaitTimesPayload, error) {
+func fetch(ctx context.Context, themeParksWiki *upstream.Supplier, request boundary.ParkWaitTimesRequest) (boundary.ParkWaitTimesPayload, error) {
 	if len(request.Parks) == 0 {
 		return boundary.ParkWaitTimesPayload{}, errRequestNamesNoPark
 	}
 
 	excluded := newExclusion(request)
-	fetched := fetchParksConcurrently(ctx, request.Parks, excluded)
+	fetched := fetchParksConcurrently(ctx, themeParksWiki, request.Parks, excluded)
 
 	payload := boundary.ParkWaitTimesPayload{Parks: make([]boundary.ParkWaitTimesPark, 0, len(fetched))}
 	for _, result := range fetched {
@@ -75,14 +75,14 @@ type fetchedPark struct {
 // fetchParksConcurrently runs fetchPark per park concurrently, returns
 // outcomes in request order; each goroutine writes its own pre-sized slice
 // index (race-free, no mutex).
-func fetchParksConcurrently(ctx context.Context, configuredParks []string, excluded exclusion) []fetchedPark {
+func fetchParksConcurrently(ctx context.Context, themeParksWiki *upstream.Supplier, configuredParks []string, excluded exclusion) []fetchedPark {
 	results := make([]fetchedPark, len(configuredParks))
 	var wg sync.WaitGroup
 	for i, configured := range configuredParks {
 		wg.Add(1)
 		go func(i int, configured string) {
 			defer wg.Done()
-			park, err := fetchPark(ctx, configured, excluded)
+			park, err := fetchPark(ctx, themeParksWiki, configured, excluded)
 			results[i] = fetchedPark{park: park, err: err}
 		}(i, configured)
 	}
@@ -99,7 +99,7 @@ func fetchParksConcurrently(ctx context.Context, configuredParks []string, exclu
 // (SRS067<!-- The park-wait-times module confines a failure to the part of
 // its own response the failure touches -->). The error returned is only a
 // caller whose context ended.
-func fetchPark(ctx context.Context, configured string, excluded exclusion) (boundary.ParkWaitTimesPark, error) {
+func fetchPark(ctx context.Context, themeParksWiki *upstream.Supplier, configured string, excluded exclusion) (boundary.ParkWaitTimesPark, error) {
 	name, entityID, known := resolvePark(configured)
 	// label is the name shown until the schedule answer can better it: a known
 	// park's pretty name, or the configured string for a pass-through park.

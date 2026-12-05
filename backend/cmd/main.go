@@ -49,7 +49,7 @@ func run(args []string, stderr io.Writer) int {
 		return 2
 	}
 
-	err := serve(addr, newServer(staticserve.New(http.Dir(*root)), nil))
+	err := serve(addr, newServer(upstream.NewTransport(), staticserve.New(http.Dir(*root)), nil))
 	_, _ = fmt.Fprintln(stderr, err)
 	return 1
 }
@@ -72,11 +72,19 @@ var serve = func(addr string, h http.Handler) error {
 // which the module's upstream.Route decodes, so the wrapper binds nothing and
 // has no rejection of its own to write.
 //
+// Every module's route calls its source over transport.
+//
 // headers.Wrap sits over the whole mux, so every response — the served tree,
 // the seam and every schema route alike — carries the same response headers.
-func newServer(static, seam http.Handler) http.Handler {
+func newServer(transport http.RoundTripper, static, seam http.Handler) http.Handler {
+	// Unkeyed, so a field schemaRoutes gains without its route here fails to compile.
+	routes := schemaRoutes{
+		health.Route{},
+		weather.NewRoute(transport),
+		park_wait_times.NewRoute(transport),
+	}
 	mux := http.NewServeMux()
-	boundary.HandlerFromMux(schemaRoutes{}, mux)
+	boundary.HandlerFromMux(routes, mux)
 	if seam == nil {
 		seam = upstream.NewFallback(mux)
 	}
