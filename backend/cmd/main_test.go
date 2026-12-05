@@ -94,6 +94,46 @@ func TestApiSeamReceivesEveryApiPath(t *testing.T) {
 	}
 }
 
+// An empty body is each module's own rejection, which neither the served tree
+// nor the framework fallback can produce, so a request answered with it reached
+// that module's route through the real assembly.
+func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
+	handler := assembled(t, nil)
+
+	for _, path := range []string{"/api/weather", "/api/park-wait-times"} {
+		t.Run(path, func(t *testing.T) {
+			recorder := httptest.NewRecorder()
+			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, path, strings.NewReader("{}")))
+
+			if recorder.Code != http.StatusBadRequest {
+				t.Fatalf("POST %s: status = %d, want %d (%s)", path, recorder.Code, http.StatusBadRequest, recorder.Body)
+			}
+			if body := recorder.Body.String(); !strings.Contains(body, `"cause":"invalid-parameters"`) {
+				t.Errorf("POST %s: body = %q, want the module's own rejection", path, body)
+			}
+		})
+	}
+}
+
+// The framework's fallback tells a path no route serves from a route reached by
+// the wrong method, through the mux the process builds.
+func TestTheFallbackAnswersUnroutedApiRequestsThroughTheAssembly(t *testing.T) {
+	handler := assembled(t, nil)
+
+	notFound := get(handler, "/api/nope")
+	if notFound.Code != http.StatusNotFound || !strings.Contains(notFound.Body.String(), `"cause":"unknown-source"`) {
+		t.Errorf("GET /api/nope: status = %d body = %q, want 404 unknown-source", notFound.Code, notFound.Body)
+	}
+
+	wrongMethod := get(handler, "/api/weather")
+	if wrongMethod.Code != http.StatusMethodNotAllowed || !strings.Contains(wrongMethod.Body.String(), `"cause":"method-not-allowed"`) {
+		t.Errorf("GET /api/weather: status = %d body = %q, want 405 method-not-allowed", wrongMethod.Code, wrongMethod.Body)
+	}
+	if allow := wrongMethod.Header().Get("Allow"); allow != http.MethodPost {
+		t.Errorf("GET /api/weather: Allow = %q, want %q", allow, http.MethodPost)
+	}
+}
+
 func TestRunReturnsTwoOnABadFlag(t *testing.T) {
 	var stderr bytes.Buffer
 	if code := run([]string{"-no-such-flag"}, &stderr); code != 2 {
