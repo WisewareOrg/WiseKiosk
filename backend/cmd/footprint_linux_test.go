@@ -170,7 +170,7 @@ func preflight(t *testing.T, server http.Handler) {
 
 // drive issues the request mix in rotation until stop closes, counting what it
 // issued. A varying station is a fresh cache key, so those requests reach the
-// pipeline's miss path rather than its cache.
+// supplier's miss path rather than its cache.
 func drive(server http.Handler, worker int, stop <-chan struct{}, issued *atomic.Int64) {
 	for n := worker; ; n++ {
 		select {

@@ -638,14 +638,14 @@ func TestShapeReadsTheBodyWithoutWritingToIt(t *testing.T) {
 // TestTST062_ThePolicyComesToFourRequestsAnHourForOneLocation reads this
 // module's half of
 // SRS047<!-- The weather module asks an answering source at most four times an hour for a location -->:
-// the figures it registers, against what obliged them rather than against
+// the figures its `Config` sets, against what obliged them rather than against
 // themselves. What the framework then does with a cache interval — one upstream
 // call per interval for one location, and never a second in flight while a first
 // has not answered — is the upstream package's to read, against a fixture rather
 // than against these numbers.
 //
-// The second clause reaches no value here. Single flight is the framework's for
-// every entry alike, so there is nothing this module could set that would meet
+// The second clause reaches no value here. Single flight is `Get`'s for every
+// supplier alike, so there is nothing this module could set that would meet
 // or miss it.
 func TestTST062_ThePolicyComesToFourRequestsAnHourForOneLocation(t *testing.T) {
 	policy := Config()
@@ -673,7 +673,7 @@ func TestTST062_ThePolicyComesToFourRequestsAnHourForOneLocation(t *testing.T) {
 // TestTST066_ThePolicyComesToOneRequestEveryFiveMinutesForOneLocation reads this
 // module's half of
 // SRS049<!-- The weather module asks a failing source no more often than once every five minutes -->:
-// the interval it registers, against what obliged it rather than against itself.
+// the interval its `Config` sets, against what obliged it rather than against itself.
 // What the framework then does with that interval — one upstream call per
 // interval for one location while the source is down — is the upstream package's
 // to read, against a fixture rather than against this number.
@@ -707,16 +707,15 @@ func TestTST061_TheCacheIntervalHoldsAnAnswerNoLongerThanTheFreshnessBound(t *te
 	}
 }
 
-// TestThePolicyIsCompleteAndItsFailureRetryIsSooner reads what an entry requires
-// of any policy, and the one relation between two of this module's figures that
+// TestThePolicyIsCompleteAndItsFailureRetryIsSooner reads what any `Config` requires
+// of a policy, and the one relation between two of this module's figures that
 // no requirement states.
 func TestThePolicyIsCompleteAndItsFailureRetryIsSooner(t *testing.T) {
 	policy := Config()
 
-	// Every value is required of an entry, and nothing in the framework supplies
-	// one or checks that an entry declared it
-	// (docs/ARCHITECTURE.md § Backend), so a zero one is caught here — SuccessTTL
-	// excepted, which the two interval bounds above hold from either side.
+	// Every value of `Config` is required, so a zero one is caught here —
+	// SuccessTTL excepted, which the two interval bounds above hold from either
+	// side.
 	if policy.NegativeTTL <= 0 || policy.RequestsPerMinute <= 0 ||
 		policy.Burst <= 0 || policy.Timeout <= 0 || policy.MaxBytes <= 0 {
 		t.Errorf("the policy leaves a value unset: %+v", policy)

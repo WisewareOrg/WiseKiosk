@@ -264,8 +264,8 @@ func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
 
 	wantFailure(t, recorder, http.StatusServiceUnavailable, "readings", "shutting-down")
 
-	// A flight the caller left behind reaches the source on its own goroutine;
-	// given the moment to, so this test's cleanup has a call to wait for rather
-	// than one still to start.
+	// A flight the caller left behind reaches the source on its own goroutine, so
+	// the test waits for that call here; otherwise its cleanup could run before
+	// the call starts and find nothing to wait for.
 	waitFor(t, "the abandoned flight to reach the source", func() bool { return fake.count() >= 1 })
 }

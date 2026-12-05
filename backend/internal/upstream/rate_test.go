@@ -56,7 +56,7 @@ func failing(t *testing.T) *rig {
 // The mechanism a success-path rate bound is met by. A display polling faster
 // than the route holds its answer spends the surplus on the cache, so what
 // reaches the source over a window is that window divided by the interval and no
-// more. Which interval a module registers, and what that comes to, is the
+// more. Which interval a module sets in its `Config`, and what that comes to, is the
 // module's own package to assert.
 func TestASourceIsAskedOncePerCacheIntervalForOneLocation(t *testing.T) {
 	rig := held(t)
@@ -129,7 +129,7 @@ func TestASecondRequestIsNeverOutstandingWhileAFirstHasNotAnswered(t *testing.T)
 // The mechanism the failure path's bound is met by. It is the sibling of the
 // first case above and not the same one: what holds the rate down here is the
 // interval a failure is held for, and a source that answers exercises the other
-// interval instead. Which interval a module registers, and what that comes to,
+// interval instead. Which interval a module sets in its `Config`, and what that comes to,
 // is the module's own package to assert.
 func TestASourceIsAskedOncePerFailureIntervalForOneLocation(t *testing.T) {
 	rig := failing(t)
