@@ -20,13 +20,13 @@ ref: ''
 references:
 - keyword: func TestTST059_ShapingTheCapturedResponseCarriesEverythingAViewerIsOwed
   path: backend/internal/modules/weather/weather_test.go
-  sha: 0ae422ae9a98f690710763e09c120213bf77bad5f24795d4ddff2229db8ed154
+  sha: d2838d2cb1c692b9f19ecf3ca8c0a29ca65f5bde79248df6df3fee9d5d1d0998
   type: file
 - keyword: func TestTST059_AResponseMissingAValueThePayloadNeedsIsNotShaped
   path: backend/internal/modules/weather/weather_test.go
-  sha: 0ae422ae9a98f690710763e09c120213bf77bad5f24795d4ddff2229db8ed154
+  sha: d2838d2cb1c692b9f19ecf3ca8c0a29ca65f5bde79248df6df3fee9d5d1d0998
   type: file
-reviewed: vGap4nALhlPWrgr3BScKOL1xJqb43WDJB828x8WPqGQ=
+reviewed: jFepVvaNjGNNP9xAQuq7zruf_oSwCgpKkOCJnBGUWPw=
 status: proposed
 text: |
   Unit test running the module's shaping over a captured response from its source, with no network,

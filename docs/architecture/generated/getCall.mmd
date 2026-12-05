@@ -1,0 +1,34 @@
+---
+title: "Backend — one upstream call, weather"
+---
+graph LR
+  WisekioskBackendWeatherShaping@{ shape: rectangle, label: "Weather shaping" }
+  WisekioskBackendUpstreamClient@{ shape: rectangle, label: "Upstream client" }
+  WisekioskBackendSecretResolution@{ shape: rectangle, label: "Secret resolution" }
+  OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
+  WisekioskBackendWeatherShaping -. "`Asks for the answer at the weather 
+address, with its mapping`" .-> WisekioskBackendUpstreamClient
+  WisekioskBackendUpstreamClient -. "`Cache: an answer held for the address is 
+used as is, success or failure`" .-> WisekioskBackendUpstreamClient
+  WisekioskBackendUpstreamClient -. "`Join: on a miss, joins the call in 
+flight for the address, or starts one; a 
+caller that leaves first ends 
+shutting-down`" .-> WisekioskBackendUpstreamClient
+  WisekioskBackendUpstreamClient -. "`Rate: the call spends one token; with 
+none it is rate-limited, makes no call 
+and holds nothing`" .-> WisekioskBackendUpstreamClient
+  WisekioskBackendUpstreamClient -. "`Bounded call: resolves the secret, where 
+the supplier names one`" .-> WisekioskBackendSecretResolution
+  WisekioskBackendUpstreamClient -. "`Bounded call: GET under the timeout and 
+size cap, no redirects`" .-> OpenMeteo
+  WisekioskBackendUpstreamClient -. "`Classification: unreachable, timeout, 
+upstream status, oversize or secret 
+unresolvable; the answer is held, a 
+failure for the negative TTL`" .-> WisekioskBackendUpstreamClient
+  WisekioskBackendUpstreamClient -. "`Map: the module mapping shapes the body; 
+a mapping error is malformed`" .-> WisekioskBackendWeatherShaping
+  WisekioskBackendUpstreamClient -. "`The payload, or a failure with its 
+outcome`" .-> WisekioskBackendWeatherShaping
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class WisekioskBackendWeatherShaping,WisekioskBackendUpstreamClient,WisekioskBackendSecretResolution,OpenMeteo primary
+  linkStyle 0,1,2,3,4,5,6,7,8 stroke:#8D8D8D,stroke-dasharray:8 4

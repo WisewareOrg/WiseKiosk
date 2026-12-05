@@ -22,7 +22,7 @@ Each tier states what it **guarantees** and when it runs.
 | **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
 | **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
 | **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path |
-| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to the parsers the module contract names for fuzzing: a shaping library's response parser, and a route's request decode and validation, within a fixed ten-second search budget | this document | Every commit, in CI |
+| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to the parsers the module contract names for fuzzing: a shaping library's response parsers, and a module's own request validation, within a fixed ten-second search budget | this document | Every commit, in CI |
 
 The canary tier's guarantee rests on planting: a sweep that never proves the value *reached* the
 backend passes on a backend that never held one, so each canary case asserts the upstream saw the
@@ -43,20 +43,20 @@ sampling, which reads open descriptors from `/proc` and live heap from the Go ru
 statistics, and is confined to Linux by its filename; the predicates it judges with are not.
 
 - **Package mechanics** — beside the package, `backend/internal/<package>/*_test.go`. What one
-  package's own logic does, decided without a server: the cache against its clock, the rate limiter
-  against its bucket, the secret type against its own formatting paths.
-- **Route and integration behaviour** — `backend/internal/router/`. Anything answered in terms of a
+  package's own logic does, decided without a server: the cache against its clock, the secret
+  type against its own formatting paths.
+- **Route and integration behaviour** — `backend/internal/upstream/`. Anything answered in terms of a
   request and a response: status, cause, which module a failure names, what reached upstream and what
-  did not. This is the altitude the pipeline's bounds compose at, so a test about cache *and* limit
-  *and* the outbound call sits here rather than with any one of them.
+  did not. This is the altitude `Get` and the supplier's bounds compose at, so a test about cache
+  *and* limit *and* the outbound call sits here rather than with any one of them.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
   the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
   and not of a package.
 
-The canary tier is deliberately in two of those three places at once, `internal/router/` and `cmd/`,
-because the surfaces it sweeps are different: one is what a route returns, the other is what the
-assembled process emits. Their shared vocabulary — the planted value itself — is one exported
+The canary tier is deliberately in two of those three places at once, `internal/upstream/` and
+`cmd/`, because the surfaces it sweeps are different: one is what a route returns, the other is what
+the assembled process emits. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the two tiers cannot drift into sweeping for different
 things while reading as one mechanism.
 
@@ -78,7 +78,7 @@ Which runner executes each tier is
   its settings pass through), not their internals.
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
-part 3; [ADR 0021 rev 4](decisions/0021-repository-layout.md) fixes the directory), which is inside
+part 3; [ADR 0021 rev 5](decisions/0021-repository-layout.md) fixes the directory), which is inside
 the unit glob for a shaping library's tests and is why the render runner's population is stated as
 two patterns rather than one place — a module's render test is reached by the same runner from a
 different place.
@@ -107,7 +107,7 @@ scheduled run decides whether the fixtures still describe reality.
 **Rejected: an encrypted CI secret scoped to one workflow, running live on every pull request.** It
 costs quota against a rate limit nobody watches, and it inherits upstream availability on the merge
 path, which trains an author to ignore red. Few upstream sources need a credential at all — which
-ones is the [module roster](../README.md)'s and each module's registration entry — so this would have
+ones is the [module roster](../README.md)'s and each module's supplier `Config` — so this would have
 been a general solution to a narrow case. Confining the credentialed job to the schedule, off the merge
 path, is the narrower answer to the nested module
 [ADR 0010 rev 3](decisions/0010-runtime-materialised-gate-fixtures.md) found leaky.
@@ -132,7 +132,7 @@ The backend is Go and the frontend is TypeScript, so they share no types
 ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The tier is therefore not a pair of
 hand-maintained type declarations checked for agreement by a test — it is **one schema, with both
 sides generated from it at build, when missing, and never committed**
-([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
+([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
 to prove the generation is real and that what is compiled is what was generated:
 
 - Generation from the one schema by the codegen mechanism, under each side's own toolchain, with
@@ -155,7 +155,7 @@ to prove the generation is real and that what is compiled is what was generated:
   possibly-stale copy could stand in for it instead.
 - That the frontend adds no second, runtime validator over proxied payloads, so agreement rests on
   generation and compilation rather than a bundled re-check —
-  [ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
+  [ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
   and its premise. No requirement states this: it was deleted as a prohibition against a case that
   does not exist.
 
@@ -290,7 +290,7 @@ is a defect in the suite's architecture, not a neutral choice.
 
 The test architecture is reviewed **whenever a module is added** and **whenever the boundary
 transport** (the OpenAPI schema / codegen mechanism,
-[ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
+[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
 scheduled deliberately: removing or reshaping a test feels like a regression even when the test
 proves nothing, so without a scheduled review the suite silently becomes permanent architecture
 nobody revisits. Code gets that review by default; tests must be given it explicitly.

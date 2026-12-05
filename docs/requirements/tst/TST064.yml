@@ -21,9 +21,9 @@ ref: ''
 references:
 - keyword: func TestTST064_TheOutlooksAreAsLongAsTheRequirementStates
   path: backend/internal/modules/weather/weather_test.go
-  sha: 0ae422ae9a98f690710763e09c120213bf77bad5f24795d4ddff2229db8ed154
+  sha: d2838d2cb1c692b9f19ecf3ca8c0a29ca65f5bde79248df6df3fee9d5d1d0998
   type: file
-reviewed: REQG37_UByRuzuIz7yzheKBVyjTceNI4ugE16oW173Q=
+reviewed: MRbWw0deHPJc0Rb5mXQBS0xnEAaruXYh9Jvq97Yms-o=
 status: proposed
 text: |
   Unit test running the module's shaping over a captured response carrying more hours and more days

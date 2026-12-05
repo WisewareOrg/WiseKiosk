@@ -8,13 +8,15 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/headers"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/health"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/registry"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/router"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/park_wait_times"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/weather"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 const (
@@ -23,6 +25,9 @@ const (
 	// defaultStaticRoot is the bundle location for a run from the repository
 	// root; a container points -static-root at its own.
 	defaultStaticRoot = "frontend/dist"
+	// readHeaderTimeout bounds how long a connection may take to send its request
+	// headers. It is a free choice, recorded in docs/ARCHITECTURE.md § Backend.
+	readHeaderTimeout = 10 * time.Second
 )
 
 func main() {
@@ -44,50 +49,57 @@ func run(args []string, stderr io.Writer) int {
 		return 2
 	}
 
-	err := serve(addr, newServer(staticserve.New(http.Dir(*root)), nil))
+	err := serve(addr, newServer(upstream.NewTransport(), staticserve.New(http.Dir(*root)), nil))
 	_, _ = fmt.Fprintln(stderr, err)
 	return 1
 }
 
 // serve is the seam a test overrides to avoid binding the fixed port.
 var serve = func(addr string, h http.Handler) error {
-	return http.ListenAndServe(addr, h)
+	return (&http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: readHeaderTimeout}).ListenAndServe()
 }
 
 // newServer assembles the routes: the boundary schema's own, the seam over the
 // rest of the API path space, and the served tree for everything else. A nil
 // seam is the framework's own, which answers for every API path the schema
 // declares no route at. The schema's paths are registered by the generated
-// router, so no path it declares is written here (ADR 0008 rev 7).
+// router, so no path it declares is written here (ADR 0008 rev 8).
 //
 // A module data route's generated pattern is more specific than the /api/ seam,
 // so it takes that path — the schema decides where a route is and the module
-// embedded below decides what it does. The generated wrapper reads nothing of
-// the request on the way: a module route's inputs are its JSON body, which the
-// module reads itself, so the wrapper binds nothing and has no rejection of its
-// own to write.
+// embedded in schemaRoutes decides what it does. The generated wrapper reads
+// nothing of the request on the way: a module route's inputs are its JSON body,
+// which the module's upstream.Route decodes, so the wrapper binds nothing and
+// has no rejection of its own to write.
+//
+// Every module's route calls its source over transport.
 //
 // headers.Wrap sits over the whole mux, so every response — the served tree,
 // the seam and every schema route alike — carries the same response headers.
-func newServer(static, seam http.Handler) http.Handler {
+func newServer(transport http.RoundTripper, static, seam http.Handler) http.Handler {
+	// Unkeyed, so a field schemaRoutes gains without its route here fails to compile.
+	routes := schemaRoutes{
+		health.Route{},
+		weather.NewRoute(transport),
+		park_wait_times.NewRoute(transport),
+	}
 	mux := http.NewServeMux()
-	boundary.HandlerFromMux(schemaRoutes{}, mux)
+	boundary.HandlerFromMux(routes, mux)
 	if seam == nil {
-		seam = router.NewFallback(mux)
+		seam = upstream.NewFallback(mux)
 	}
 	mux.Handle("/api/", seam)
 	mux.Handle("/", static)
 	return headers.Wrap(mux)
 }
 
-// schemaRoutes is the whole of the boundary schema's server interface. The
-// generated interface is one, and its two kinds of path are owned by different
-// packages — an infrastructure route by the package that answers it, every
-// module data route by the module itself through the registry — so the two are
-// composed at the assembly point rather than in either of them.
+// schemaRoutes is the whole of the boundary schema's server interface, and the
+// explicit list of the modules the backend serves: the infrastructure route and
+// each module's route embedded here (ADR 0008 rev 8).
 type schemaRoutes struct {
 	health.Route
-	registry.Modules
+	weather.WeatherRoute
+	park_wait_times.ParkWaitTimesRoute
 }
 
 // The tie the composite exists for, asserted where it is read rather than at the

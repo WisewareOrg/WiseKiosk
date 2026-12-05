@@ -6,34 +6,38 @@ graph TB
   WisekioskFrontend@{ shape: rectangle, label: "Frontend" }
   subgraph WisekioskBackend["`Backend`"]
     WisekioskBackend.StaticServing@{ shape: rectangle, label: "Static serving" }
+    WisekioskBackend.ApiRouting@{ shape: rectangle, label: "API routing" }
     WisekioskBackend.RouteHandler@{ shape: rectangle, label: "Route handler" }
     WisekioskBackend.WeatherShaping@{ shape: rectangle, label: "Weather shaping" }
-    WisekioskBackend.ResponseCache@{ shape: rectangle, label: "Response cache" }
-    WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
-    WisekioskBackend.RequestRejection@{ shape: rectangle, label: "Request rejection" }
     WisekioskBackend.WaitTimesShaping@{ shape: rectangle, label: "Wait-times shaping" }
+    WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
+    WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
   Operator -. "`Places the configuration
 into the served tree`" .-> WisekioskBackend.StaticServing
   Operator -. "`Supplies the secret
-for each source`" .-> WisekioskBackend.UpstreamClient
+for each source`" .-> WisekioskBackend.SecretResolution
   WisekioskFrontend -. "`Fetches the configuration,
 served back unparsed`" .-> WisekioskBackend.StaticServing
   WisekioskFrontend -. "`Fetches the payload
 for each module`" .-> WisekioskBackend.RouteHandler
-  WisekioskBackend.RouteHandler -. "`Asks for a held answer,
-and stores what it gets`" .-> WisekioskBackend.ResponseCache
-  WisekioskBackend.RouteHandler -. "`Asks for a fresh response
-when nothing is held`" .-> WisekioskBackend.UpstreamClient
-  WisekioskBackend.WeatherShaping -. "`Answers a request it will not
-carry with the shared rejection`" .-> WisekioskBackend.RequestRejection
+  WisekioskBackend.ApiRouting -. "`Writes through the
+shared rejection`" .-> WisekioskBackend.RouteHandler
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WeatherShaping
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WaitTimesShaping
+  WisekioskBackend.UpstreamClient -. "`Resolves the secret,
+where one is named`" .-> WisekioskBackend.SecretResolution
+  WisekioskBackend.WeatherShaping -. "`Gets the answer for
+an address, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.WaitTimesShaping -. "`Gets live and schedule
+answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
   WisekioskBackend.UpstreamClient -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.ResponseCache,WisekioskBackend.UpstreamClient,WisekioskBackend.RequestRejection,WisekioskBackend.WaitTimesShaping,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#8D8D8D,stroke-dasharray:8 4

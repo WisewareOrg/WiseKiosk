@@ -17,9 +17,9 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// Source names this module's cache namespace and its rate bucket. It is the same
+// Module names this module in a failure body. It is the same
 // word the boundary schema's path ends in.
-const Source = "weather"
+const Module = "weather"
 
 // The bounds a point on the earth's surface lies within
 // (SRS043<!-- The weather module declares the known-good constraint the location it is asked about must satisfy -->).
@@ -28,8 +28,7 @@ const (
 	maxLongitude = 180
 )
 
-// Config is the policy this route runs under, carried here so the registration
-// entry assembles it from the module rather than restating it.
+// Config is the policy this module's supplier runs under.
 //
 // SuccessTTL is how long an answer is served from cache however often the
 // display asks, which is where
@@ -74,8 +73,8 @@ func inRange(name string, given, bound float64) error {
 	return nil
 }
 
-// degrees writes a coordinate the one way this module writes one, so the upstream
-// request and the key an answer is held under agree on what a point is called.
+// degrees writes a coordinate the one way this module writes one, so two
+// spellings of one point are one upstream URL.
 func degrees(given float64) string {
 	return strconv.FormatFloat(given, 'f', -1, 64)
 }
