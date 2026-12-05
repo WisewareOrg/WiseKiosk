@@ -347,6 +347,32 @@ func TestCallersSharingAFlightAreHandedFailuresOfTheirOwn(t *testing.T) {
 	})
 }
 
+// A flight that starts after another stored its answer finds it held: it makes
+// no upstream call and spends no token. This is the cache read inside the flight,
+// which closes the window between a caller's cache miss and its joining a flight,
+// and it is asserted directly so it holds on any core count.
+// TST025<!-- TTL cache-behaviour test (liveness canary) -->
+func TestAFlightStartingAfterAnotherStoredReturnsTheHeldAnswer(t *testing.T) {
+	cfg := testConfig()
+	clock := newFakeClock()
+	fake := stageSource(t)
+	s := newSupplier(cfg, clock.now)
+
+	held := answer{body: []byte(`{"reading":7}`)}
+	s.results.Set(source+"q", held, cfg.SuccessTTL)
+
+	got := s.fly(source + "q")
+	if string(got.body) != `{"reading":7}` || got.failure != nil {
+		t.Errorf("the flight returned %+v, want the held answer", got)
+	}
+	if calls := fake.count(); calls != 0 {
+		t.Errorf("the flight made %d upstream calls, want none", calls)
+	}
+	if !s.limiter.AllowN(clock.now(), cfg.Burst) {
+		t.Error("the flight spent a token, want the whole burst still available")
+	}
+}
+
 // One flight spends one token and makes one call however many callers race it,
 // including a caller that missed the cache just before a flight stored its answer
 // and ended. Each round is a fresh supplier asked for a fresh target by callers
