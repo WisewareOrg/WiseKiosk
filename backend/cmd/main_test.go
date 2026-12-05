@@ -7,11 +7,11 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
 
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 )
 
@@ -159,26 +159,39 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 	}
 }
 
-// moduleDataRoutes reads the module data routes from the boundary schema the
-// server's routes are generated from: the POST paths under /api/.
+// registrations records the patterns the generated routes register, which the
+// generator derives from the boundary schema.
+type registrations struct {
+	http.ServeMux
+	patterns []string
+}
+
+func (r *registrations) HandleFunc(pattern string, handler func(http.ResponseWriter, *http.Request)) {
+	r.patterns = append(r.patterns, pattern)
+	r.ServeMux.HandleFunc(pattern, handler)
+}
+
+// moduleDataRoutes is the path of every module data route the generated
+// registration declares: the POST routes under /api/.
 func moduleDataRoutes(t *testing.T) []string {
 	t.Helper()
 
-	schema, err := os.ReadFile(filepath.Join("..", "..", "boundary", "openapi.yaml"))
-	if err != nil {
-		t.Fatalf("reading the boundary schema: %v", err)
-	}
+	var recorded registrations
+	boundary.HandlerFromMux(schemaRoutes{}, &recorded)
+
 	var paths []string
-	for _, match := range regexp.MustCompile(`(?m)^  (/api/[^\s:]+):\n    post:`).FindAllStringSubmatch(string(schema), -1) {
-		paths = append(paths, match[1])
+	for _, pattern := range recorded.patterns {
+		if path, ok := strings.CutPrefix(pattern, http.MethodPost+" "); ok && strings.HasPrefix(path, "/api/") {
+			paths = append(paths, path)
+		}
 	}
 	if len(paths) == 0 {
-		t.Fatal("the boundary schema declares no module data route")
+		t.Fatal("the generated registration declares no module data route")
 	}
 	return paths
 }
 
-// Every module data route the schema declares is served by a route the assembly
+// Every module data route the generated registration declares is served by a route the assembly
 // built. A route the assembly left unbuilt answers with the zero value of its
 // type, which has nothing to fetch with, so a request that no module rejects
 // would panic or fail rather than be refused by the module. An empty object
