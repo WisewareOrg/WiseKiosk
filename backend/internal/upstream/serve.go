@@ -87,7 +87,7 @@ func (rt Route[Req, Resp]) fail(w http.ResponseWriter, err error) {
 		row, named = outcomes[failure.Outcome]
 	}
 	if !named {
-		log.Printf("upstream: module %s returned an error no outcome names: %v", rt.Module, err)
+		log.Printf("upstream: module %s returned an error no outcome names", rt.Module)
 		writeJSON(w, http.StatusBadGateway, boundary.UpstreamFailure{
 			Module:  rt.Module,
 			Cause:   "upstream-failure",
