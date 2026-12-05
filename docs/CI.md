@@ -658,7 +658,7 @@ was decided by #71 release artifact set, which shipped no code.
 ## The exception register
 
 A committed register, `.vulnerability-exceptions.json` at the repository root, one entry per finding.
-Plain JSON rather than YAML: every plain-`python3` check in this tree is stdlib-only by decision, and
+Plain JSON rather than YAML: every plain-`python3` check in this tree is stdlib-only, and
 no venv wired into either target job carries a YAML parser. **There is no severity threshold.**
 
 A threshold decides in advance that a whole class of finding is acceptable, sight unseen. That is the
@@ -891,8 +891,9 @@ changed, which the citation resolver above decides without anyone declaring anyt
   [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
   behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
-  — installed by `uv sync` and `uv run`, and covered by Renovate's `uv` lock maintenance; each hook repository is pinned by commit SHA in the config, which no
-  Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit autoupdate`, run by
+  — installed by `uv sync` and `uv run`, and covered by Renovate's `pep621` manager for the pin and
+  its lock maintenance for `uv.lock`; each hook repository is pinned by commit SHA in the config,
+  which no Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit autoupdate`, run by
   hand, is its updater.
 - **The pull-request title is a Conventional Commit** —
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s

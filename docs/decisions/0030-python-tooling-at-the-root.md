@@ -26,9 +26,8 @@ either.
 ## Decision
 
 **The repository's Python tooling is one uv-locked virtual project at the root**: a
-`pyproject.toml` with `[tool.uv] package = false`, and its `uv.lock`. Every Python tool the
-repository runs on itself — pre-commit, the Sphinx stack, check-reqs from wise-ci — is a dependency
-of it. `docs/site/` keeps its npm manifest for the API explorer; this record decides the Python half
+`pyproject.toml` with `[tool.uv] package = false`, and its `uv.lock`. pre-commit, the Sphinx stack and
+check-reqs from wise-ci are dependencies of it. `docs/site/` keeps its npm manifest for the API explorer; this record decides the Python half
 only.
 
 **The project has one `[dependency-groups] dev`.** That is the format wise-ci documents for
@@ -63,8 +62,9 @@ manifest is deleted, and nothing replaces it. A new manifest below the root show
 
 - **A Python tool is added or removed in one place**, one line in the root `pyproject.toml`, and
   `uv.lock` records the resolution for every job.
-- **A tool is run through `uv run --locked`.** A script that imports a library the root environment
-  does not declare fails at once under bare `python3`, so the library rule enforces itself.
+- **A tool is run through `uv run --locked`.** Under bare `python3` a script that imports any
+  non-standard-library package fails at once; under `uv run` it can also import a transitive
+  dependency the root project does not declare, so review is the control for the library rule.
 - **Not every dependency sits under a lockfile manager yet.** A tool pinned inline, outside the root
   project, is still outside this decision; moving it in is a later change.
 - **Nothing gates the layout.** A manifest below the root, or a tool installed outside

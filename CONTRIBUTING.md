@@ -156,7 +156,8 @@ appended for the same reason; inserting one is permitted
     nothing enumerates the ADRs allocating a rule to one place, so a list here would be wrong as soon
     as another one does.
 26. **Tooling environment.** Does the change put a Python tool or dependency in a manifest below the
-    repository root, or install or run one outside `uv run --locked`
+    repository root, or install or run one other than through the root project (`uv run --locked`,
+    or `uv sync --locked` in CI)
     ([ADR 0030 rev 1](docs/decisions/0030-python-tooling-at-the-root.md))? The root `pyproject.toml`
     and `uv.lock` are the one place, and no gate reads the layout.
 

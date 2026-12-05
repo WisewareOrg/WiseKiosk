@@ -58,7 +58,7 @@ the single documentation toolchain.
   concession Sphinx demands, the root `toctree`, is confined to the site silo's shim files; it
   never touches a canonical document.
 - **Pinned.** The Python half of the toolchain is exact-pinned in the root `pyproject.toml`'s `dev`
-  group and locked in `uv.lock`; its dependency updates are tracked by Renovate's `uv` manager. Theme
+  group and locked in `uv.lock`; its dependency updates are tracked by Renovate's `pep621` manager. Theme
   selection (e.g.
   `sphinx-immaterial`) is an implementation choice inside the silo, not part of this decision.
 - **Built identically local and CI.** A `just` recipe builds the site with warnings-as-errors;
