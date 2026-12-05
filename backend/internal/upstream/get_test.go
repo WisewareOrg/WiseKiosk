@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -278,6 +279,45 @@ func TestALeavingCallerDoesNotCancelTheFlight(t *testing.T) {
 	succeeded(t, s, source+"q")
 	if fake.count() != 1 {
 		t.Errorf("the flight the leaving caller started made %d upstream calls in total, want 1", fake.count())
+	}
+}
+
+// One flight spends one token and makes one call however many callers race it,
+// including a caller that missed the cache just before a flight stored its answer
+// and ended. Each round is a fresh supplier asked for a fresh target by callers
+// released together, so the window between a caller's cache miss and its joining
+// a flight is crossed by some of them.
+// TST025
+func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
+	const (
+		rounds  = 2000
+		callers = 32
+	)
+	fake := stageSource(t)
+
+	var doubled []string
+	for round := range rounds {
+		s := newSupplier(testConfig(), newFakeClock().now)
+		target := source + strconv.Itoa(round)
+		before := fake.count()
+
+		start := make(chan struct{})
+		var callersDone sync.WaitGroup
+		for range callers {
+			callersDone.Go(func() {
+				<-start
+				_, _ = fetched(s, target)
+			})
+		}
+		close(start)
+		callersDone.Wait()
+
+		if calls := fake.count() - before; calls != 1 {
+			doubled = append(doubled, fmt.Sprintf("%s: %d calls", target, calls))
+		}
+	}
+	if len(doubled) > 0 {
+		t.Errorf("%d of %d targets did not make exactly one upstream call, first: %s", len(doubled), rounds, doubled[0])
 	}
 }
 
