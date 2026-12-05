@@ -286,7 +286,7 @@ jobs:
       - name: Every module fuzz target runs fuzzed for 10s, asserting no panic or hang
         run: just check-fuzz
 
-      - name: The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list
+      - name: The backend Go tree is clean under golangci-lint's default linter set, depguard's standard-library-and-module allow-list and forbidigo's confinement of upstream.SetTransport to test files
         run: just check-lint-go
 
       - name: Exactly one non-test reference unwraps the confined secret type

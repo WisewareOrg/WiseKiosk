@@ -94,9 +94,10 @@ that reports without failing degrades to noise within a release.
   [ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)'s bounded-resource rule, so
   a package outside it fails until it is judged against that rule. The configuration disables
   golangci-lint's generated-file skip outright and re-excludes a generated file from the five
-  linters named above by path, so depguard alone still inspects one. `forbidigo` confines
+  linters named above by path, so depguard and forbidigo still inspect one. `forbidigo` confines
   `upstream.SetTransport`, the one handle on the transport every supplier calls through, to test
-  files; a call from a non-test file fails. Recorded in
+  files, resolving the call by type so an aliased import or a method value is caught too; a call from
+  a non-test file fails. Recorded in
   [`../scripts/cases/check-lint-go.md`](../scripts/cases/check-lint-go.md).
 - Frontend: `eslint` (flat config, recommended sets), non-zero exit asserted; `svelte-check`
   (`--tsgo`), non-zero exit asserted; and the whole-project TypeScript typecheck (`tsc --noEmit`,

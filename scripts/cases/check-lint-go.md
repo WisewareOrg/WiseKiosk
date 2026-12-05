@@ -24,10 +24,11 @@ without it the seed fails at `typecheck` on a missing `go.sum` entry rather than
 | Must pass | The same import in a test file | `github.com/google/uuid` imported and used in a new `_test.go` file — the `main` rule excludes `$test`, `depguard` reports nothing |
 | Must pass | An unchecked error return in the generated file | `func seedUnchecked() { os.Remove("") }` added to `boundary.gen.go` — `errcheck` is excluded from `*.gen.go` by path, reports nothing |
 | Must fail | The same unchecked error return, hand-written | the same `seedUnchecked` function added to `health.go` — `errcheck` exits 1 naming the line, the pairing that shows the generated-file exclusion for the five linters is a path-scoped rule rather than an engine-wide skip |
-| Must fail | `upstream.SetTransport` called from a non-test file | `backend/cmd/zzseed.go` (`package main`) declaring `func zzseed() { _ = upstream.SetTransport(nil) }` and `var _ = zzseed`, added to the tracked tree at the commit that introduced the rule, with `just check-lint-go` run in place — `forbidigo` exits 1 naming the line. The seed is referenced so `unused` does not report it ahead of `forbidigo` |
-| Must pass | The same call from a test file | the same file named `zzseed_test.go` — `forbidigo` is excluded for `_test.go` by path, reports nothing |
+| Must fail | `upstream.SetTransport` called from a non-test file | `backend/cmd/zzseed.go` (`package main`) declaring `func zzseed() { _ = upstream.SetTransport(nil) }` and `var _ = zzseed`, added to the tree at `68adfcdf` with this change's `backend/.golangci.yml`, `just check-lint-go` run in place — `forbidigo` exits 1 naming the line. The seed is referenced so `unused` does not report it ahead of `forbidigo` |
+| Must fail | The same through an aliased import and as a method value | the same file with `import u ".../internal/upstream"`, `_ = u.SetTransport(nil)` and `var zzMethodValue = u.SetTransport` (referenced) — `forbidigo` exits 1 naming both lines. Under the first form of the rule, a source-text pattern `^upstream\.SetTransport$` without type analysis, this row passed the lint; `analyze-types` with a `pkg` match on the import path closes it |
+| Must pass | The same call from a test file | the plain form in `zzseed_test.go` — `forbidigo` is excluded for `_test.go` by path, reports nothing |
 
-The two `forbidigo` rows were run in place on the tree carrying the rule, with golangci-lint 2.15.0
+The three `forbidigo` rows were run in place on the tree carrying the rule, with golangci-lint 2.15.0
 as pinned by `backend/go.mod`'s tool directive, not on the `git archive` copy the rows above name.
 
 **Known gaps.** `golangci-lint`'s own default `max-same-issues: 3` caps identical-message findings at

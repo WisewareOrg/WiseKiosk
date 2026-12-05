@@ -8,8 +8,10 @@ linters:
     - forbidigo
   settings:
     forbidigo:
+      analyze-types: true
       forbid:
         - pattern: '^upstream\.SetTransport$'
+          pkg: '^github\.com/WisewareOrg/WiseKiosk/backend/internal/upstream$'
           msg: SetTransport replaces the transport every supplier calls through; only test files may call it
     depguard:
       rules:
