@@ -776,3 +776,16 @@ func TestConcurrentFetchesToOneHostShareOneConnection(t *testing.T) {
 		t.Errorf("connections opened to one host by %d concurrent fetches = %d, want 1", fetches, got)
 	}
 }
+
+// The per-host connection limit belongs to the transport the outbound client
+// owns. The process-wide default transport, which every other client in the
+// process resolves, keeps the standard library's unlimited setting.
+func TestTheDefaultTransportCarriesNoConnectionLimit(t *testing.T) {
+	transport, ok := http.DefaultTransport.(*http.Transport)
+	if !ok {
+		t.Fatalf("http.DefaultTransport is a %T, want the standard library's *http.Transport", http.DefaultTransport)
+	}
+	if transport.MaxConnsPerHost != 0 {
+		t.Errorf("http.DefaultTransport.MaxConnsPerHost = %d, want 0", transport.MaxConnsPerHost)
+	}
+}
