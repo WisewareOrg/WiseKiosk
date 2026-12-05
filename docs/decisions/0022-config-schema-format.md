@@ -68,7 +68,7 @@ the one-in-page-enforcer this ADR builds on.)
   above need: a standard the generator, a future editor, the docsite renderer, and validators in any
   language can consume without executing the project's own code.
 - **One authored schema, with a section per module.** The configuration schema is a single JSON
-  Schema document under `frontend/src/config/` ([ADR 0021 rev 4](0021-repository-layout.md)),
+  Schema document under `frontend/src/config/` ([ADR 0021 rev 5](0021-repository-layout.md)),
   hand-authored and hand-edited. Each module's keys are a named section within it; there is no
   per-module file, nothing recomposes, and no gate regenerates the schema and compares it — there
   is no generated form of it to compare against. This is the same single-authored-file rule
@@ -161,7 +161,7 @@ SRS002<!-- A module-scoped configuration error is reported at that module -->.
   is the same generated-not-hand-written pattern the boundary contract carries — one more pinned
   generator to keep current.
 - JSON Schema is authored data, not a new authored language: it is a format a tool consumes, which
-  [ADR 0017 rev 10](0017-authored-language-set.md) counts as invoking rather than authoring, so the
+  [ADR 0017 rev 11](0017-authored-language-set.md) counts as invoking rather than authoring, so the
   authored-language set is unchanged.
 - The `additionalProperties: false` discipline the sample shows is what lets an unknown key be a
   rejection an operator sees, rather than a silently ignored typo — the schema is the finite

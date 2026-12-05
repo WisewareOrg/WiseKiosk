@@ -96,7 +96,7 @@ to name; drift is still carried by the entry's file `sha`. Every reference to a 
 test carries a declaration-anchored keyword.
 
 This reaffirms
-[ADR 0002 rev 4](0002-requirements-management-doorstop.md): a `TST` item's `references` point at the
+[ADR 0002 rev 5](0002-requirements-management-doorstop.md): a `TST` item's `references` point at the
 real verifying files, for every verification method, and rev 1's partial supersession of that
 mechanism is withdrawn.
 
@@ -200,7 +200,7 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
   from the diff against the tree — a PR-body ID either restates that or contradicts it, and in a
   contradiction the diff is the truth. PR metadata lives outside the checked zone: no scanner reads
   it, no page renders it, nothing fails when it rots. Issues remain as scheduling views over the
-  backlog; branch shape is process-gated by [ADR 0006 rev 6](0006-process-gates.md) but stays outside the
+  backlog; branch shape is process-gated by [ADR 0006 rev 7](0006-process-gates.md) but stays outside the
   traceability evidence channel — the rejection here stands.
   The partition once obliged gate 4's claim mechanism to reach files Doorstop references cannot —
   paths under dot-directories, a limit 0002 records — but that gate is retired, so the obligation
@@ -231,14 +231,14 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
 - **Editing a verified test costs a re-review.** The drift hook hashes whole files, so a comment, an
   import reorder or a lint fix in a referenced spec unreviews every item referencing it, and
   `doorstop review <UID>` is the only way to clear it. That is deliberate pressure in the direction
-  [ADR 0002 rev 4](0002-requirements-management-doorstop.md) warns about — re-blessing is a human act
+  [ADR 0002 rev 5](0002-requirements-management-doorstop.md) warns about — re-blessing is a human act
   and must not become a reflex — and it is the cost this rev accepts in exchange for the tree
   noticing when its evidence moves.
 - **Gate 1 is the tool's, configured; gate 3 is mixed.** The drift hook is the extension point
   Doorstop documents, not a sibling script, so gate 1 stays configured rather than authored. Gate 3's
   backend half is `go-test-coverage`, likewise configured; its frontend half is
   `scripts/merge-coverage.ts` — the per-file four-metric union and the completeness guard below are
-  this repository's own rule, so [ADR 0016 rev 13](0016-maintained-tools-for-standard-artifacts.md)'s
+  this repository's own rule, so [ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md)'s
   authored/configured line runs through gate 3 rather than around it. Vitest itself carries no
   coverage thresholds (`vitest.config.ts` states none); the one number gate 3 enforces is
   externalised to `frontend/coverage-thresholds.json`, a config an authored script reads, not a

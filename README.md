@@ -81,7 +81,7 @@ explain, orient, and cite rather than oblige.
 - [`docs/README.md`](docs/README.md) — the documentation index: which document guarantees which kind
   of fact, and what each one excludes. Read this before adding to any document.
 - [`docs/requirements/`](docs/requirements/README.md) — the specification, and how the tree is gated
-  ([ADR 0002 rev 4](docs/decisions/0002-requirements-management-doorstop.md),
+  ([ADR 0002 rev 5](docs/decisions/0002-requirements-management-doorstop.md),
   [ADR 0005 rev 4](docs/decisions/0005-traceability-gating.md)).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — the living description of the system as built
   (a skeleton until code lands).

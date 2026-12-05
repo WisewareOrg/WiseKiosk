@@ -5,10 +5,16 @@
 #156 config-schema composer; the layout itself taken 2026-08-12 at #5 repo layout, once #97 C4
 phase 2 Container closed and the decomposition this projects landed as
 [ADR 0019 rev 7](0019-boundary-at-what-deploys-and-tag-tier.md))
-**Rev:** 4
+**Rev:** 5
 
 ## Revisions
 
+- **rev 5** — 2026-12-05 — drops the tooling-silo rule as a premise. The Python tooling lives in one
+  root project and the root-manifest assertion is gone, so nothing forces the package roots off the
+  repository root, and the passages that argued from the rule are restated on the grounds that stand
+  independently: the repository is not a Go project with documentation inside it, and a Dockerfile is
+  not a dependency manifest. The layout itself is unchanged, so the `Decided` date does not move
+  (#613 root Python tooling project).
 - **rev 4** — 2026-09-15 — drops the "committed" clause and the "committed because the gate is a
   `git diff`" causal sentence: [ADR 0008 rev 6](0008-boundary-contract-openapi-codegen.md) generates
   the boundary types at build rather than committing them. The layout claim itself — which package
@@ -40,13 +46,9 @@ boundary-contract codegen from building it. No element of the architecture model
 than a matter of tidiness,
 and what it unblocks is a set of paths other work resolves.
 
-**Half the answer is already forced, by a rule written for another reason.**
-[`../CI.md`](../CI.md) § *Repository shape* gates that a depth-1 listing of the root holds no
-`go.mod`, `package.json`, `pyproject.toml`, `requirements*.txt` or `.venv/` — tooling is siloed with
-the feature it serves — and that the root `renovate.json` parses as JSON and names the pinned
-`wise-renovate` preset. Manifests live in their package-root directories, which Renovate discovers
-there without any per-directory configuration. Neither package root can therefore be the repository
-root.
+**The package roots are not the repository root.** A repository whose specification and architecture
+precede its code is not a Go project with documentation inside it. Manifests live in their
+package-root directories, which Renovate discovers there without any per-directory configuration.
 What is left to decide is what the roots are called, what sits in neither, and where a module's files
 go.
 
@@ -94,9 +96,8 @@ product rather than running in it.
   the places left, the root is the one a build finds without being told, `PATH/Dockerfile` being what
   `docker build <PATH>` reads by default. That is a convention rather than a constraint — `-f` names a
   Dockerfile anywhere and `COPY` resolves against the context regardless — and it is chosen because
-  the default is what a reader and an unfamiliar builder both reach for first. The root-manifest rule
-  above does not reach it: a Dockerfile is not a dependency manifest, and nothing resolves it by
-  walking up from a package.
+  the default is what a reader and an unfamiliar builder both reach for first. A Dockerfile is not a
+  dependency manifest, and nothing resolves it by walking up from a package.
 
 **A module's files sit in each package that runs one, under the same name.**
 `backend/internal/modules/<name>/` holds the shaping library and its unit tests;
@@ -136,15 +137,15 @@ roster's contents, which is [`../../README.md`](../../README.md)'s.
 **One `modules/<name>/` root holding both halves of a module.** The strongest rival, and it makes the
 module contract's *"added and removed as a unit"* literal rather than a property two checks maintain:
 one directory to add, one to delete, both halves visible together. Rejected on what it costs to reach.
-Go source has to be inside a Go module, so this needs either a root `go.mod` — which
-[`../CI.md`](../CI.md) § *Repository shape* forbids — or a second module plus a workspace, and a Vite
-build reaching outside its own root. Then the population argument runs the other way: a local module
+Go source has to be inside a Go module, so this needs either a root `go.mod` or a second
+module plus a workspace, and a Vite build reaching outside its own root. Then the population
+argument runs the other way: a local module
 has no backend half, so its directory would hold frontend files only while the shared name promises
 both. What actually keeps a module removable is the dependency direction the
 contract states and the bijection checks that enforce it, neither of which is adjacency on disk.
 
 **The repository root as the Go module root**, with the frontend nested under it. It is what a Go
-project looks like when Go is the only language. Rejected by the silo rule above, and independently by
+project looks like when Go is the only language. Rejected by
 what it would say: a repository whose specification and architecture precede its code is not a Go
 project with documentation inside it.
 
@@ -191,10 +192,8 @@ the second one to be invented would have to argue against the first rather than 
 - **#7 boundary-contract codegen and #8 config schema format unblock**, each gaining a location and
   neither gaining a format: the schema files have homes, the generated packages have homes, and what
   goes in them is still those tickets' to decide.
-- **Each package root becomes a tooling silo** with its own manifest, lockfile and install step,
-  joining `docs/requirements/`, `docs/site/` and `docs/architecture/`. That is the existing pattern
-  rather than a new one, and it is why the root-manifest rule reads as a constraint here instead of an
-  obstacle.
+- **Each package root carries its own manifest, lockfile and install step**, as `docs/site/` and
+  `docs/architecture/` do for their npm packages.
 - **Renovate discovers a new package root's manifest without any entry to add.** Manifests live in
   their package-root directories, and Renovate discovers them there without per-directory
   configuration, so nothing in `renovate.json` needs updating when a package root's manifest arrives.
@@ -202,7 +201,7 @@ the second one to be invented would have to argue against the first rather than 
   [ADR 0014 rev 4](0014-documentation-index-claims-documents.md) a row is the only thing that claims a
   document, the sole exception being a top-level dot-directory, and none of these roots is one. A new
   top-level directory is cheap; a document inside one is not, and that is deliberate.
-- **The Dockerfile's base-image reference needs no home under the rule above.** It sits at the
+- **The Dockerfile's base-image reference needs no manifest to live in.** It sits at the
   repository root, and Renovate's `docker` manager tracks it there directly, with no per-ecosystem
   entry mapping a directory to a manifest. Recorded for #54 container build and publish, which is
   where the Dockerfile's root placement lands.
@@ -212,8 +211,7 @@ the second one to be invented would have to argue against the first rather than 
   count its reasons — a claim about another record's argument goes stale when that record is revised,
   and a pinned citation is green either way, the pin being current while what it is attached to is
   not.
-- **Almost none of this is gated.** The root-manifest half is enforced today; the rest is a convention
-  that becomes checkable as the module and framework structure checks
+- **None of this is gated.** It is a convention that becomes checkable as the module and framework structure checks
   [`../CI.md`](../CI.md) describes are built against these paths. Until then review is the control,
   which is the ordinary division here rather than a weakness of this record.
 
