@@ -44,9 +44,9 @@ check-citations:
     uv run --locked --project docs/requirements python scripts/check-citations.py
 
 [group('checks')]
-[doc('No manifest or .venv/ at the repository root, no recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset')]
-check-repo-silo:
-    python3 scripts/check-repo-silo.py
+[doc('No recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset')]
+check-repo-shape:
+    python3 scripts/check-repo-shape.py
 
 [group('docs')]
 [doc('First-time setup: install the pinned Sphinx toolchain into docs/site/, and swagger-ui-dist (locked) for the API explorer page')]
@@ -331,4 +331,4 @@ check-publish-permissions:
 
 [group('checks')]
 [doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation nor the network; secret scanning, pr-title and repo-floor (wise-ci actions with no local form at all), the link check (lychee, from a digest-pinned image) and the workflow audit (zizmor, actionlint) are CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, the image-swap check against the previous published release and a release directory is `just check-image-swap`, and the two online dependency-vulnerability checks are `just check-vulns-go` and `just check-vulns-npm`')]
-verify: check-hooks check-reqs check-citations check-arch check-arch-trace check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-typecheck-frontend check-unit check-render check-render-policy check-site check-repo-silo check-dead-test check-restart-policy check-publish-permissions check-coverage
+verify: check-hooks check-reqs check-citations check-arch check-arch-trace check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-typecheck-frontend check-unit check-render check-render-policy check-site check-repo-shape check-dead-test check-restart-policy check-publish-permissions check-coverage

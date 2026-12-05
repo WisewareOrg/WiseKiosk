@@ -70,8 +70,8 @@ jobs:
       - name: Every pre-commit-stage hook passes over every tracked file
         run: just check-hooks
 
-      - name: No manifest at the repository root, no recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset
-        run: just check-repo-silo
+      - name: No recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset
+        run: just check-repo-shape
 
       - name: Workflow supply-chain and privilege audit (zizmor, pedantic persona, offline audit set)
         uses: docker://ghcr.io/zizmorcore/zizmor@sha256:863026d54f91271b10b60b67ad8054cb37120167e162482597db102b3026a284 # 1.29.0

@@ -949,9 +949,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   script, and a script is siloed under `scripts/` where a case can be recorded against it, like every
   other kind of tooling. Detected from `just`'s own dump rather than from the file's text, so the
   shape is whatever `just` resolves it to.
-- A depth-1 listing of the repository root holds no `package.json`, `go.mod`, `pyproject.toml`,
-  `requirements*.txt` or `.venv/` — tooling is siloed with the feature it serves. The root
-  `renovate.json` parses as JSON and its `extends` list names the `github>WisewareOrg/wise-renovate`
+- The root `renovate.json` parses as JSON and its `extends` list names the `github>WisewareOrg/wise-renovate`
   preset, pinned to a tag — the one dependency-update configuration the repository carries directly,
   the policy itself living in the preset the runner repository publishes. The gate stops at that: it
   does not verify that a manifest exists wherever a dependency lives, because Renovate discovers

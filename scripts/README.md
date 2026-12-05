@@ -27,7 +27,7 @@ when a link breaks. Nothing enforces this — a wrong success line fails no buil
 | Check | Record |
 |---|---|
 | the workflow audit (`zizmor` + `actionlint`) | [cases](cases/workflow-audit.md) |
-| `check-repo-silo.py` | [cases](cases/check-repo-silo-py.md) |
+| `check-repo-shape.py` | [cases](cases/check-repo-shape-py.md) |
 | `check-arch / splice-arch-diagrams.py` | [cases](cases/check-arch.md) |
 | `check-arch-trace.py` | [cases](cases/check-arch-trace-py.md) |
 | `check-go` | [cases](cases/check-go.md) |

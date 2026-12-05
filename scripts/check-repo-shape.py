@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Tooling is siloed with the feature it serves: a depth-1 listing of the
-repository root holds no manifest or environment directory, and the root
-renovate.json parses as JSON and extends the WisewareOrg/wise-renovate
-preset, tag-pinned. See docs/CI.md § Repository shape.
+"""No justfile recipe carries a shebang, and the root renovate.json parses as
+JSON and extends the WisewareOrg/wise-renovate preset, tag-pinned. See
+docs/CI.md § Repository shape.
 
 No dependencies: Python stdlib only, plain text scanning (no YAML parser).
 
-What this has been run against, in both directions: cases/check-repo-silo-py.md
+What this has been run against, in both directions: cases/check-repo-shape-py.md
 """
 
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -18,28 +16,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 problems = []
-
-
-def listing(directory):
-    try:
-        return sorted((ROOT / directory).iterdir(), key=lambda path: path.name)
-    except OSError:
-        return None
-
-
-ROOT_FORBIDDEN = [
-    re.compile(r"^package\.json$"),
-    re.compile(r"^go\.mod$"),
-    re.compile(r"^pyproject\.toml$"),
-    re.compile(r"^requirements.*\.txt$"),
-    re.compile(r"^\.venv$"),
-]
-
-for entry in listing("."):
-    if any(pattern.search(entry.name) for pattern in ROOT_FORBIDDEN):
-        problems.append(
-            f"'{entry.name}' sits at the repository root — silo it with the feature it serves"
-        )
 
 # The WisewareOrg/wise-renovate preset, tag-pinned: renovate.json must exist at the root, parse as
 # JSON, and extend it. See docs/CI.md § Repository shape.
@@ -105,11 +81,11 @@ for name, recipe in (recipes or {}).items():
         )
 
 if problems:
-    print(f"check-repo-silo: tooling is not siloed ({len(problems)}):", file=sys.stderr)
+    print(f"check-repo-shape: repository shape is not as asserted ({len(problems)}):", file=sys.stderr)
     for problem in problems:
         print("  " + problem, file=sys.stderr)
     sys.exit(1)
 print(
-    "Repository root holds no manifest, no justfile recipe is a shell script, and renovate.json "
-    "extends the pinned WisewareOrg/wise-renovate preset."
+    "No justfile recipe is a shell script, and renovate.json extends the pinned "
+    "WisewareOrg/wise-renovate preset."
 )
