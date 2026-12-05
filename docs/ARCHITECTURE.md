@@ -224,11 +224,10 @@ source's upstream failure, naming the secret and neither its value nor the path 
 SRS008<!-- No secret value in any backend output -->).
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
-A module's own half of this container is its shaping library, drawn when that module's need lands
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)); the route handler calls
-that box's `Fetch`, and the box asks the upstream client for each answer it needs, mapped by its own
-mapping — so neither half serves a payload without the other. The framework/module seam is drawn rather than
-inferred: one shaping box appears per upstream-backed module and every other box on this level is
+A module's own half of this container is its shaping library, drawn when that module's need lands; the route
+handler calls that box's `Fetch`, and the box asks the upstream client for each answer it needs, mapped
+by its own mapping — so neither half serves a payload without the other. The framework/module seam is
+drawn rather than inferred: one shaping box appears per upstream-backed module and every other box on this level is
 shared framework.
 A module's policies — both cache TTLs, rate limit and burst, outbound timeout, maximum response
 size — are its supplier's `Config`, written in that module's own package, and live nowhere else in

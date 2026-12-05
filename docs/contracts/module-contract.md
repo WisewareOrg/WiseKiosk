@@ -207,12 +207,11 @@ SRS070<!-- The display comes back on its own when the backend does -->).
 
 Modules depend on the shared framework; the framework does not depend on a module. **The whole of
 the exception is one file per side, and it is the registration those files hold.** On the backend it
-is the process's assembly file, which holds the route registration list of part 5
-([ADR 0021 rev 4](../decisions/0021-repository-layout.md) places it): one field per module names that
-module's route type, and the file therefore imports that module's package; on the frontend it is
-the roster that binds each module's component, and its reading where it has one, to the name a
-configuration places into a region. No other shared source names a specific module, and no other shared package imports a
-module's package.
+is the process's assembly file, which holds the route registration list of part 5: one field per
+module names that module's route type, and the file therefore imports that module's package; on the
+frontend it is the roster that binds each module's component, and its reading where it has one, to
+the name a configuration places into a region. No other shared source names a specific module, and no
+other shared package imports a module's package.
 
 That the registration crosses at all is what a compile-time registration costs: a list of modules
 that the compiler checks is a list that names them. The alternative — a module registering itself as
