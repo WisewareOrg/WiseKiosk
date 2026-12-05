@@ -126,7 +126,8 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 		}
 	}
 	if held.failure != nil {
-		return zero, held.failure
+		failure := *held.failure
+		return zero, &failure
 	}
 
 	mapped, err := mapFn(held.body)
