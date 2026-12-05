@@ -11,7 +11,13 @@ import (
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
+
+// roundTripFunc is a transport written as a function.
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 const indexBody = "<!doctype html><div id=\"app\"></div>"
 
@@ -94,22 +100,44 @@ func TestApiSeamReceivesEveryApiPath(t *testing.T) {
 	}
 }
 
-// An empty body is each module's own rejection, which neither the served tree
-// nor the framework fallback can produce, so a request answered with it reached
-// that module's route through the real assembly.
+// Each module route is reached by the body only its own module admits, and the
+// body the other module admits is that module's own rejection. A response that
+// names the module is the module's failure, which only a request admitted past
+// its judgement can produce; a 400 is a rejection. Wiring either path to the
+// other module's handler changes one of the two, so a swap fails here. The
+// source answers nothing, so no request leaves the process.
 func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
+	t.Cleanup(upstream.SetTransport(roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return nil, errors.New("no source in this test")
+	})))
 	handler := assembled(t, nil)
 
-	for _, path := range []string{"/api/weather", "/api/park-wait-times"} {
-		t.Run(path, func(t *testing.T) {
+	const (
+		weatherBody = `{"lat":0,"lon":0}`
+		parkBody    = `{"parks":["Magic Kingdom"]}`
+	)
+	cases := []struct {
+		name   string
+		path   string
+		body   string
+		status int
+		module string
+	}{
+		{"weather path, the body weather admits", "/api/weather", weatherBody, http.StatusBadGateway, `"module":"weather"`},
+		{"weather path, the body park admits", "/api/weather", parkBody, http.StatusBadRequest, ""},
+		{"park path, the body park admits", "/api/park-wait-times", parkBody, http.StatusOK, `"parks"`},
+		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
 			recorder := httptest.NewRecorder()
-			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, path, strings.NewReader("{}")))
+			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, c.path, strings.NewReader(c.body)))
 
-			if recorder.Code != http.StatusBadRequest {
-				t.Fatalf("POST %s: status = %d, want %d (%s)", path, recorder.Code, http.StatusBadRequest, recorder.Body)
+			if recorder.Code != c.status {
+				t.Fatalf("POST %s: status = %d, want %d (%s)", c.path, recorder.Code, c.status, recorder.Body)
 			}
-			if body := recorder.Body.String(); !strings.Contains(body, `"cause":"invalid-parameters"`) {
-				t.Errorf("POST %s: body = %q, want the module's own rejection", path, body)
+			if c.module != "" && !strings.Contains(recorder.Body.String(), c.module) {
+				t.Errorf("POST %s: body = %q, want it to carry %s", c.path, recorder.Body, c.module)
 			}
 		})
 	}
