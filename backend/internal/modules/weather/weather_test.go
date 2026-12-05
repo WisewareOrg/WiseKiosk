@@ -825,6 +825,7 @@ func TestShapeRefusesABodyThatIsNotJSON(t *testing.T) {
 // The module's own policy is what limits its route: the request after the burst
 // is refused, and exactly the burst's worth of calls reached the source. The
 // figure is read from Config, since nothing but the module's own choice sets it.
+// TST027<!-- Per-route rate-limit test -->
 func TestTheRouteIsLimitedByTheModulesBurst(t *testing.T) {
 	freshSupplier(t)
 	calls := stagedSource(t)
