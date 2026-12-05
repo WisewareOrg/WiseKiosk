@@ -11,14 +11,14 @@ references:
 - keyword: func TestTST080_ThePolicyComesToOnceEveryFiveMinutesForAPark(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 90542ef231b3c84a2dcde90f069aa6c8e41ce766960fd2e6bbf1496b084bf55b
+  sha: 0d73a6207a256d238a0fc28bf9eb229578e32640d84f25415925ecb9bbc1319a
   type: file
 - keyword: func TestTST080_IntegrationParkKeysAreCachedIndependently(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 90542ef231b3c84a2dcde90f069aa6c8e41ce766960fd2e6bbf1496b084bf55b
+  sha: 0d73a6207a256d238a0fc28bf9eb229578e32640d84f25415925ecb9bbc1319a
   type: file
-reviewed: Sgf4r1pA9JZutFAC97OgUQNsKtyl7NyFpjcyxeQ9A7g=
+reviewed: dbUQaHbae0bop1zpbaoph1-K1P1nXLUHhaPePTakzp0=
 status: accepted
 text: |
   Unit test over the module's registered policy — the cache interval and the rate/burst figures it
