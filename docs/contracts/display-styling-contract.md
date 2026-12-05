@@ -215,7 +215,7 @@ this map is drawn from sit above the emission ceiling besides (**Calibrated boun
 
 Shared design tokens — the scales above — live as `:root` custom properties in
 `frontend/src/app.css` (frontend source sits under `frontend/src/`,
-[ADR 0021 rev 4](../decisions/0021-repository-layout.md)); this contract states their values, not
+[ADR 0021 rev 5](../decisions/0021-repository-layout.md)); this contract states their values, not
 the file. Two role-named stroke-width tokens live beside them — a dim grouping divider and a
 full-white content curve stroke — deliberately provisional pixel figures an author confirms in
 place rather than a calibrated bound this contract fixes, so their values stay in `app.css` alone.
@@ -227,7 +227,7 @@ the clock module's own recompose (ticket #236, "recompose the clock module") the
 (owner, 2026-09-03). A module's own layout, and anything not shared by name with another module,
 stays in that module's own Svelte `<style>` block, never in a standalone stylesheet of its own. A
 standalone product `.css` file is a disposition
-[ADR 0017 rev 10](../decisions/0017-authored-language-set.md) grants; this contract's shared tokens
+[ADR 0017 rev 11](../decisions/0017-authored-language-set.md) grants; this contract's shared tokens
 and classes are what it holds.
 
 **Considered and set aside:**
@@ -238,7 +238,7 @@ and classes are what it holds.
   coherence both modules are built for otherwise lives as two copies kept in sync by a comment
   rather than in one place.
 - All shared styling in the root component's global `<style>` block — real, and needs no
-  [ADR 0017 rev 10](../decisions/0017-authored-language-set.md) disposition at all, but couples
+  [ADR 0017 rev 11](../decisions/0017-authored-language-set.md) disposition at all, but couples
   every module to `App.svelte` rather than to a token sheet each imports from.
 - A utility-first CSS framework (Tailwind or similar) — extra weight against the bundle ceiling
   SRS021<!-- Frontend runs on a Pi Zero-class browser host --> holds the frontend to, for a handful

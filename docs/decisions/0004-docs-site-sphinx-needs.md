@@ -2,10 +2,14 @@
 
 **Status:** accepted
 **Decided:** 2026-07-22 (issue #21)
-**Rev:** 2
+**Rev:** 3
 
 ## Revisions
 
+- **rev 3** — 2026-12-05 — the Python half of the toolchain is pinned in the root `pyproject.toml`
+  and run through `uv run --locked`, in place of a `docs/site/` requirements file and local venv, and
+  the passages that called it a silo are restated; what was chosen is unchanged, so the Decided date
+  does not move (#613 root Python tooling project).
 - **rev 2** — 2026-09-04 — replaces two stale references to a `pip` Dependabot ecosystem with
   timeless statements of the `pip` update-tracking entry; what was chosen is unchanged, so the
   Decided date does not move (#223 renovate cutover).
@@ -30,8 +34,7 @@ Constraints the discussion under issue #21 made hard:
 - **No frontmatter, anywhere, ever.** The repo's Markdown and YAML are read first-class by AI
   tooling and humans; sources stay byte-identical GFM. Anything a site needs beyond the sources
   lives in its own files elsewhere in the repo — never embedded metadata.
-- **Siloed toolchain** (per [`CI.md`](../CI.md)'s repository-shape gate): own directory,
-  exact-pinned, local venv — the [`docs/requirements/`](../requirements/README.md) pattern.
+- **Pinned toolchain**: exact-pinned in the root `pyproject.toml`, run through `uv run --locked`.
 - The site is a *generated view*: the repo stays self-contained and loses nothing if Pages
   disappears; no document may reference the published site.
 
@@ -46,7 +49,7 @@ the single documentation toolchain.
   This machinery is mature, maintained, and purpose-built for exactly the SYS→SRS→TST shape; on
   every alternative it would be bespoke code owned here forever.
 - **Doorstop stays canonical.** This does **not** supersede
-  [ADR 0002 rev 4](0002-requirements-management-doorstop.md): the YAML items under
+  [ADR 0002 rev 5](0002-requirements-management-doorstop.md): the YAML items under
   `docs/requirements/` remain the requirements source and `doorstop --error-all` remains the gate.
   A **thin, presentation-free transform** generates need objects from the YAML at build time
   (generated, gitignored — never hand-authored); only Doorstop's HTML render is retired.
@@ -54,8 +57,8 @@ the single documentation toolchain.
   frontmatter (MyST requires none), no conversion, no in-source directives. The one structural
   concession Sphinx demands, the root `toctree`, is confined to the site silo's shim files; it
   never touches a canonical document.
-- **Siloed and pinned.** The toolchain lives in `docs/site/` with an exact-pinned requirements
-  file and a local venv; its dependency updates are tracked by a `pip` entry pointing at it. Theme
+- **Pinned.** The Python half of the toolchain is exact-pinned in the root `pyproject.toml`'s `dev`
+  group and locked in `uv.lock`; its dependency updates are tracked by Renovate's `pep621` manager. Theme
   selection (e.g.
   `sphinx-immaterial`) is an implementation choice inside the silo, not part of this decision.
 - **Built identically local and CI.** A `just` recipe builds the site with warnings-as-errors;
@@ -91,7 +94,7 @@ the single documentation toolchain.
 
 Sphinx was the only candidate where the traceability machinery — the actual problem — is
 third-party, mature, and maintained, while every constraint (no frontmatter, GFM sources
-unchanged, Python silo, single toolchain) is still met.
+unchanged, pinned Python toolchain, single toolchain) is still met.
 
 ## Consequences
 
@@ -107,7 +110,8 @@ unchanged, Python silo, single toolchain) is still met.
   hand-authored `needtable`/`needflow`/matrix directives — are legitimate silo content, distinct
   from both the transform output and the toctree shims; hand-authoring them does not violate this
   boundary.
-- **Second Python silo.** Another pinned requirements file, venv, and `pip` update-tracking entry.
+- **More pinned Python dependencies.** The site's packages join the root project's `dev` group and
+  its lockfile.
 - **First workflow with elevated permissions.** `checks.yml` stays read-only; the Pages workflow
   alone holds `write` scopes, kept separate so the verification pipeline's blast radius does not
   grow.

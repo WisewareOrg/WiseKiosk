@@ -12,7 +12,7 @@ references:
 - path: scripts/native/smoke.py
   sha: ccd65d2466202e8ed16bdbbf5ddd2a070c9979e43f67a5818f9eba840f24f9e2
   type: file
-reviewed: -5IuNn6uFEiMCLVc-pcBP94CkG2dDuYRkqL4gJGjrdg=
+reviewed: xKAMicWK94uQficz-U250jwUY8EQQE3jgBGcSBK3MXU=
 status: accepted
 text: |
   A CI job builds the application from source for armv6l — the frontend bundle, and the backend
@@ -22,7 +22,7 @@ text: |
   is first read for the architecture and ARM revision it was to be built for, the header carrying the
   one and the toolchain's recorded build setting the other. A held
   address is reported as having judged nothing rather than probed. The CI wiring lives under .github/
-  (not Doorstop-referenceable, ADR 0002 rev 4) and is cited here; the non-dot-dir smoke harness it
+  (not Doorstop-referenceable, ADR 0002 rev 5) and is cited here; the non-dot-dir smoke harness it
   invokes is the references target.
 verification-justification: |
   Settles that a 32-bit ARM binary the toolchain built for ARMv6 starts and serves the application it

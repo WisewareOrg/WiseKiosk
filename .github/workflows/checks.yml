@@ -51,13 +51,11 @@ jobs:
           version: 2026.12.1
           add_shims_to_path: false
 
-      - name: Install pre-commit into a local venv (siloed under scripts/)
-        run: |
-          python3 -m venv scripts/.venv
-          scripts/.venv/bin/pip install -r scripts/requirements-dev.txt
+      - name: Install the Python tooling environment, locked
+        run: uv sync --locked
 
       # lychee runs offline from the digest-pinned official image over the tracked Markdown set
-      # (ADR 0016 rev 13); docker is not assumed on a contributor machine, so the step is a named
+      # (ADR 0016 rev 14); docker is not assumed on a contributor machine, so the step is a named
       # CI-only exception (docs/CI.md § Gate wiring) rather than a `just verify` check.
       # The file list is materialised and tested non-empty before lychee runs: a failed or empty
       # listing has judged nothing and must not read as a clean scan.
@@ -70,8 +68,8 @@ jobs:
       - name: Every pre-commit-stage hook passes over every tracked file
         run: just check-hooks
 
-      - name: No manifest at the repository root, no recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset
-        run: just check-repo-silo
+      - name: No recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset
+        run: just check-repo-shape
 
       - name: Workflow supply-chain and privilege audit (zizmor, pedantic persona, offline audit set)
         uses: docker://ghcr.io/zizmorcore/zizmor@sha256:863026d54f91271b10b60b67ad8054cb37120167e162482597db102b3026a284 # 1.29.0
@@ -95,7 +93,6 @@ jobs:
     # identifier. Runs `just check-reqs` and `just check-citations`, the recipes
     # the local gate runs, which read the tree through the same venv; which
     # commands those are is the recipes' own bodies.
-    # The tool is siloed under docs/requirements/ with the feature it serves.
     # No secrets: pure tree validation.
     runs-on: ubuntu-latest
     steps:
@@ -108,8 +105,8 @@ jobs:
           version: 2026.12.1
           add_shims_to_path: false
 
-      - name: Install Doorstop into a uv-managed venv (siloed under docs/requirements/)
-        run: uv sync --project docs/requirements --locked
+      - name: Install the Python tooling environment, locked
+        run: uv sync --locked
 
       - name: Every requirements-tree check passes, and the proposed-item backlog prints (reports; not a gate)
         run: just check-reqs
@@ -133,10 +130,8 @@ jobs:
           version: 2026.12.1
           add_shims_to_path: false
 
-      - name: Install the docs-site toolchain into a local venv (siloed under docs/site/)
-        run: |
-          python -m venv docs/site/.venv
-          docs/site/.venv/bin/pip install -r docs/site/requirements-dev.txt
+      - name: Install the Python tooling environment, locked
+        run: uv sync --locked
 
       - name: Install swagger-ui-dist into the silo (docs/site/), locked
         run: npm --prefix docs/site ci
@@ -152,8 +147,8 @@ jobs:
     # --exit-code`): the staleness gate that mirrors the repo's "CI fails on
     # stale generated code" rule for the architecture layer. Then the model and
     # the Doorstop tree are resolved against each other in both directions.
-    # Doorstop is read through the requirements silo's venv and LikeC4 through
-    # the architecture silo's node_modules, each with the feature it serves.
+    # Doorstop is read through the root tooling environment and LikeC4 through
+    # the architecture silo's node_modules.
     # Browser-free:
     # bundled WASM graphviz, no chromium. No secrets: pure model validation +
     # codegen.
@@ -171,8 +166,8 @@ jobs:
       - name: Install LikeC4 into the silo (docs/architecture/), locked
         run: npm --prefix docs/architecture ci
 
-      - name: Install Doorstop into a uv-managed venv (siloed under docs/requirements/)
-        run: uv sync --project docs/requirements --locked
+      - name: Install the Python tooling environment, locked
+        run: uv sync --locked
 
       - name: Architecture model validates and generated artifacts are neither stale, orphaned, nor uncommitted
         run: just check-arch

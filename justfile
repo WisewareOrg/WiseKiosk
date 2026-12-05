@@ -2,16 +2,10 @@
 default:
     @just --list
 
-[group('setup')]
-[doc('First-time setup: install the pinned pre-commit toolchain into scripts/')]
-hooks-install:
-    python3 -m venv scripts/.venv
-    scripts/.venv/bin/pip install -r scripts/requirements-dev.txt
-
 [group('checks')]
 [doc('Every pre-commit-stage hook in .pre-commit-config.yaml passes over every tracked file: no private key, no oversized file, YAML and JSON parse, no merge-conflict marker mid-merge, no mixed line endings; the commitlint hook runs at its own stage, not here')]
 check-hooks:
-    scripts/.venv/bin/pre-commit run --all-files
+    uv run --locked pre-commit run --all-files
 
 [group('checks')]
 [doc('Runs wise-ci check-branch at the SHA pinned in .github/workflows/process-gates.yml')]
@@ -36,31 +30,29 @@ check-adrs:
 [group('checks')]
 [doc('Requirements tree validates: refs resolve, no suspect/unreviewed/orphan items, methods consistent, headers non-empty and prefix-free, no identifier cited in an item statement; the proposed backlog prints on a passing run (reports; not a gate)')]
 check-reqs:
-    uv run --locked --project docs/requirements check-reqs --root docs/requirements
+    uv run --locked check-reqs --root docs/requirements
 
 [group('checks')]
 [doc('Every requirement identifier and ADR number cited outside .claude/ resolves, and every requirement citation carries its item header')]
 check-citations:
-    uv run --locked --project docs/requirements python scripts/check-citations.py
+    uv run --locked python scripts/check-citations.py
 
 [group('checks')]
-[doc('No manifest or .venv/ at the repository root, no recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset')]
-check-repo-silo:
-    python3 scripts/check-repo-silo.py
+[doc('No recipe is a shell script, and renovate.json extends the pinned WisewareOrg/wise-renovate preset')]
+check-repo-shape:
+    python3 scripts/check-repo-shape.py
 
 [group('docs')]
-[doc('First-time setup: install the pinned Sphinx toolchain into docs/site/, and swagger-ui-dist (locked) for the API explorer page')]
+[doc('First-time setup: install swagger-ui-dist (locked) for the API explorer page')]
 site-install:
-    python3 -m venv docs/site/.venv
-    docs/site/.venv/bin/pip install -r docs/site/requirements-dev.txt
     npm --prefix docs/site ci
 
 [group('docs')]
 [doc('Regenerate the needs pages from Doorstop, copy the API explorer assets, and build the docs site (warnings-as-errors)')]
 site-build:
-    docs/site/.venv/bin/python docs/site/doorstop_to_needs.py
-    docs/site/.venv/bin/python docs/site/copy_explorer_assets.py
-    docs/site/.venv/bin/sphinx-build -W -b html -c docs/site docs docs/site/_build/html
+    uv run --locked python docs/site/doorstop_to_needs.py
+    uv run --locked python docs/site/copy_explorer_assets.py
+    uv run --locked sphinx-build -W -b html -c docs/site docs docs/site/_build/html
 
 [group('checks')]
 [doc('Docs site builds clean with warnings-as-errors')]
@@ -95,7 +87,7 @@ check-arch:
 [group('checks')]
 [doc('Every requirement identifier tagged in the architecture model resolves to an accepted item, and every accepted, active SYS or SRS item is tagged somewhere in the model')]
 check-arch-trace:
-    uv run --locked --project docs/requirements python scripts/check-arch-trace.py
+    uv run --locked python scripts/check-arch-trace.py
 
 [group('docs')]
 [doc('Live-preview the architecture model in a local dev server (browser; not a gate)')]
@@ -331,4 +323,4 @@ check-publish-permissions:
 
 [group('checks')]
 [doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation nor the network; secret scanning, pr-title and repo-floor (wise-ci actions with no local form at all), the link check (lychee, from a digest-pinned image) and the workflow audit (zizmor, actionlint) are CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, the image-swap check against the previous published release and a release directory is `just check-image-swap`, and the two online dependency-vulnerability checks are `just check-vulns-go` and `just check-vulns-npm`')]
-verify: check-hooks check-reqs check-citations check-arch check-arch-trace check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-typecheck-frontend check-unit check-render check-render-policy check-site check-repo-silo check-dead-test check-restart-policy check-publish-permissions check-coverage
+verify: check-hooks check-reqs check-citations check-arch check-arch-trace check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-typecheck-frontend check-unit check-render check-render-policy check-site check-repo-shape check-dead-test check-restart-policy check-publish-permissions check-coverage

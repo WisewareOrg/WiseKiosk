@@ -29,8 +29,7 @@ just                # the gate roster: every check, beside what it asserts or wh
 just verify         # every check the PR gate runs that has a local form — the wise-ci checks with
                     # a local form are excluded, and pr-title and repo-floor have no local form at
                     # all (docs/CI.md § Gate wiring)
-just hooks-install  # once per clone: the pinned pre-commit toolchain, into scripts/.venv
-scripts/.venv/bin/pre-commit install  # once per clone: advisory hooks at commit, commit message and push
+uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
 
 `mise.toml` and `mise.lock` pin the toolchain `just verify` runs on, and CI installs from the same
@@ -51,7 +50,7 @@ configured, this repo's hook layer on demand via `just check-hooks`, and the bin
 ## Tickets, branches, and titles
 
 Open an issue from a template first: the branch name is derived from it. Enforced by
-`process-gates.yml`'s `check-branch` job ([ADR 0006 rev 6](docs/decisions/0006-process-gates.md)),
+`process-gates.yml`'s `check-branch` job ([ADR 0006 rev 7](docs/decisions/0006-process-gates.md)),
 wise-ci's action at a pinned commit, with `just check-branch` the same script run locally once a
 PR exists. Nothing checks branch shape before that: there is no local pre-push mirror. **Nothing
 checks the name at `git switch -c`**, which is where it is chosen and where it goes wrong, and the
@@ -103,7 +102,7 @@ reviewer is the mechanism ([ADR 0011 rev 2](docs/decisions/0011-requirement-or-c
 **Cite a question by number *and* name** — `question 8, *Generality*`. A bare number resolves silently
 to whatever occupies it after a renumber, in documents no sweep reliably reaches. New questions are
 appended for the same reason; inserting one is permitted
-([ADR 0017 rev 10](docs/decisions/0017-authored-language-set.md)) and renumbers everything below.
+([ADR 0017 rev 11](docs/decisions/0017-authored-language-set.md)) and renumbers everything below.
 
 **Documentation**
 
@@ -145,7 +144,7 @@ appended for the same reason; inserting one is permitted
     narrowing reachable by the defect the check exists to catch? An exemption is the first place a
     bypass gets spelled, and the reasoning that produces one reads as caution.
 12. **Languages.** Three things the language decision leaves to review, each one yours
-    ([ADR 0017 rev 10](docs/decisions/0017-authored-language-set.md)): Does the change
+    ([ADR 0017 rev 11](docs/decisions/0017-authored-language-set.md)): Does the change
     author a program for the wrong audience — a repository check in TypeScript passes on a declared
     extension? Is any file's content something other than the kind its path declares? Does it author
     control flow inside a derived format, a workflow `run:` block or a hook `entry:`, where no
@@ -156,6 +155,11 @@ appended for the same reason; inserting one is permitted
     the divergence surfaces as one accepting what the other rejects. That instance is an example:
     nothing enumerates the ADRs allocating a rule to one place, so a list here would be wrong as soon
     as another one does.
+26. **Tooling environment.** Does the change put a Python tool or dependency in a manifest below the
+    repository root, or install or run one other than through the root project (`uv run --locked`,
+    or `uv sync --locked` in CI)
+    ([ADR 0030 rev 1](docs/decisions/0030-python-tooling-at-the-root.md))? The root `pyproject.toml`
+    and `uv.lock` are the one place, and no gate reads the layout.
 
 **Requirements**
 

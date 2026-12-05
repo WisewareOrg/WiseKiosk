@@ -10,7 +10,7 @@ expected to weigh and change, so gating one would assert a recommendation as an 
 docs/CI.md § Deployment and bring-up, which is also why this is not a recipe linter.
 
 No dependencies: Python stdlib only, plain text scanning (no YAML parser), matching
-scripts/check-repo-silo.py's idiom.
+scripts/check-repo-shape.py's idiom.
 
 What this has been run against, in both directions: cases/check-restart-policy-py.md
 """

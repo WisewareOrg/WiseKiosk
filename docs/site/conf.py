@@ -1,4 +1,4 @@
-"""Sphinx configuration for the WiseKiosk documentation site (ADR 0004 rev 2).
+"""Sphinx configuration for the WiseKiosk documentation site (ADR 0004 rev 3).
 
 srcdir is docs/, confdir is docs/site/ (see docs/site/README.md).
 """
@@ -24,9 +24,7 @@ root_doc = "site/index"
 exclude_patterns = [
     "architecture/node_modules",
     "architecture/model",
-    "requirements/.venv",
     "requirements/_published",
-    "site/.venv",
     "site/_build",
     "site/node_modules",
     "site/vendor",

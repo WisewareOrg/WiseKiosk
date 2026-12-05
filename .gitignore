@@ -22,11 +22,10 @@ docs/architecture/embed/
 *.local
 secrets/
 
-# Doorstop venv
-docs/requirements/.venv/
+# Python tooling venv
+.venv/
 
-# Sphinx docs site: venv, generated needs, built HTML
-docs/site/.venv/
+# Sphinx docs site: generated needs, built HTML
 docs/site/generated/
 docs/site/_build/
 
@@ -35,9 +34,6 @@ docs/site/node_modules/
 
 # Swagger UI assets, copied by copy_explorer_assets.py each build
 docs/site/vendor/
-
-# pre-commit venv
-scripts/.venv/
 
 # Generated boundary and config types, built on demand (ADR 0008 rev 7, ADR 0022 rev 3).
 backend/internal/boundary/boundary.gen.go

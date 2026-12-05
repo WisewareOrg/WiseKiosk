@@ -47,9 +47,8 @@ attributes.
 So author it **active**, stamp it, and flip it inactive as a text edit:
 
 ```sh
-D=docs/requirements/.venv/bin/doorstop
 # file authored with `active: true`
-$D link TST0NN SRS0MM && $D review TST0NN && $D clear TST0NN
+uv run --locked doorstop link TST0NN SRS0MM && uv run --locked doorstop review TST0NN && uv run --locked doorstop clear TST0NN
 # then flip line 1 to `active: false` as plain text
 ```
 
