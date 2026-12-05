@@ -245,15 +245,15 @@ in code; what is recorded here is the reasoning for it, which is what the consta
 points at.
 
 **How many connections the backend holds to one upstream host is the framework's figure, and it is a
-free choice.** It is one, set on the default transport in the `upstream` package so a module suite's
-swap of that transport is unchanged; the value lives there and nowhere else in code. On the
+free choice.** It is one, set on the transport the `upstream` package's outbound client owns; the value lives
+there and nowhere else in code. On the
 single-core display host under start-up load, concurrent cold TLS handshakes each ran long enough to
 exceed the outbound timeout (#402 park wait-time timeouts), where a single connection pays one
 handshake and lets an HTTP/2 source carry the concurrent calls over it. The cost falls on an
 HTTP/1.1 source: while one exchange to a host is stalled, other calls to that host wait for the slot
 up to the stalled call's deadline, and fail only if their own deadline runs out first
 (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). The limit also makes
-an outbound caller that neither closes the response body nor cancels its context hold the host's
+a call through that client that neither closes the response body nor cancels its context hold the host's
 only connection for the life of the process. The limit relies on Go's transport releasing a host's
 connection slot when a connection dies (idle close, GOAWAY, server close); a Go upgrade that broke
 that would leave the host unreachable until restart, the failure that #402 park wait-time timeouts

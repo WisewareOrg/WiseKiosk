@@ -89,16 +89,29 @@ func newSupplier(cfg Config, now func() time.Time) *Supplier {
 // redirect, returning the 3xx as the response, and sets no timeout of its own:
 // the deadline is the one the supplier puts on the call's context.
 //
-// Its Transport is nil, so each call resolves http.DefaultTransport as it is
-// made, and the per-host connection limit is set there (init below).
+// Its transport is a clone of http.DefaultTransport limited to one connection
+// per upstream host, the figure and reasoning docs/ARCHITECTURE.md § Backend
+// records.
 var outbound = &http.Client{
+	Transport:     limitedTransport(),
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 }
 
-// init limits the default transport to one connection per upstream host, the
-// figure and reasoning docs/ARCHITECTURE.md § Backend records.
-func init() {
-	http.DefaultTransport.(*http.Transport).MaxConnsPerHost = 1
+// limitedTransport returns a clone of the default transport that holds at most
+// one connection to a host.
+func limitedTransport() *http.Transport {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.MaxConnsPerHost = 1
+	return transport
+}
+
+// SetTransport makes rt the transport every supplier's call is made with, in
+// place of the client's own, and returns the function that puts back the one it
+// replaced. It is not synchronised with calls in flight.
+func SetTransport(rt http.RoundTripper) (restore func()) {
+	previous := outbound.Transport
+	outbound.Transport = rt
+	return func() { outbound.Transport = previous }
 }
 
 // Get returns what mapFn makes of the body the source answers target with, calling
