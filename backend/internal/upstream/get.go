@@ -54,64 +54,53 @@ type answer struct {
 	failure *Error
 }
 
-// Supplier is the policy and state one data source is called under. It is safe
-// for concurrent use, and one is built per source.
+// Supplier is the policy and state one data source is called under, and the
+// transport its calls are made over. It is safe for concurrent use, and one is
+// built per source.
 type Supplier struct {
 	cfg     Config
+	client  *http.Client
 	now     func() time.Time
 	results *cache.Cache[answer]
 	limiter *rate.Limiter
 	flights singleflight.Group
 }
 
-// NewSupplier returns a Supplier running cfg against the wall clock. A cfg
-// naming a secret without a way to place it, or placing one without naming it,
-// panics here rather than at the request it would fail.
-func NewSupplier(cfg Config) *Supplier {
-	return newSupplier(cfg, time.Now)
+// NewSupplier returns a Supplier running cfg against the wall clock, calling its
+// source over transport. A cfg naming a secret without a way to place it, or
+// placing one without naming it, panics here rather than at the request it
+// would fail.
+func NewSupplier(cfg Config, transport http.RoundTripper) *Supplier {
+	return newSupplier(cfg, transport, time.Now)
 }
 
 // newSupplier builds the supplier against the clock now, which its cache TTLs
-// and its rate limit are measured on.
-func newSupplier(cfg Config, now func() time.Time) *Supplier {
+// and its rate limit are measured on. Its client follows no redirect, returning
+// the 3xx as the response, and sets no timeout of its own: the deadline is the
+// one the supplier puts on the call's context.
+func newSupplier(cfg Config, transport http.RoundTripper, now func() time.Time) *Supplier {
 	if (cfg.Secret == "") != (cfg.Inject == nil) {
 		panic("upstream: a config must name a secret and a way to place it, or neither")
 	}
 	return &Supplier{
-		cfg:     cfg,
+		cfg: cfg,
+		client: &http.Client{
+			Transport:     transport,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
 		now:     now,
 		results: cache.New[answer](now),
 		limiter: rate.NewLimiter(rate.Limit(float64(cfg.RequestsPerMinute)/time.Minute.Seconds()), cfg.Burst),
 	}
 }
 
-// outbound is the client every supplier's call is made with. It follows no
-// redirect, returning the 3xx as the response, and sets no timeout of its own:
-// the deadline is the one the supplier puts on the call's context.
-//
-// Its transport is a clone of http.DefaultTransport limited to one connection
-// per upstream host, the figure and reasoning docs/ARCHITECTURE.md § Backend
-// records.
-var outbound = &http.Client{
-	Transport:     limitedTransport(),
-	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-}
-
-// limitedTransport returns a clone of the default transport that holds at most
-// one connection to a host.
-func limitedTransport() *http.Transport {
+// NewTransport returns a clone of the default transport that holds at most one
+// connection to an upstream host, the figure and reasoning docs/ARCHITECTURE.md
+// § Backend records. Suppliers given the one transport share that limit.
+func NewTransport() *http.Transport {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.MaxConnsPerHost = 1
 	return transport
-}
-
-// SetTransport makes rt the transport every supplier's call is made with, in
-// place of the client's own, and returns the function that puts back the one it
-// replaced. It is not synchronised with calls in flight.
-func SetTransport(rt http.RoundTripper) (restore func()) {
-	previous := outbound.Transport
-	outbound.Transport = rt
-	return func() { outbound.Transport = previous }
 }
 
 // Get returns what mapFn makes of the body the source answers target with, calling
@@ -192,7 +181,7 @@ func (s *Supplier) call(target string) answer {
 		s.cfg.Inject(request, resolved.Reveal())
 	}
 
-	response, err := outbound.Do(request)
+	response, err := s.client.Do(request)
 	if err != nil {
 		return answer{failure: &Error{Outcome: transportOutcome(ctx, err)}}
 	}
