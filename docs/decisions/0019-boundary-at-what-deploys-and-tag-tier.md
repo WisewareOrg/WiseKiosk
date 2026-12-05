@@ -176,14 +176,14 @@ the predicate names the *system*, which the level already draws.
 
 **A component is a responsibility with a nameable interface** — what it exposes, and who calls it.
 This is Brown's own test, applied as a test for what earns a place rather than quoted, and it is what
-decides the one candidate the module contract most loudly suggests: **the `schemaRoutes`
-list is not a component.** The contract's "those values live in the `Config` and nowhere else in code" is a real
-and load-bearing commitment, but nothing calls the list or the `Config`. Each is data the other
+decides the one candidate the module contract most loudly suggests: **the `schemaRoutes` list is
+not a component.** The contract's "those values live in the `Config` and nowhere else in code" is a
+real and load-bearing commitment, but nothing calls the list or the `Config`. Each is data the other
 components read, and drawing either would put the source tree's shape on a diagram of what runs.
 The commitment is recorded in the contract and in [`../ARCHITECTURE.md`](../ARCHITECTURE.md), which is
 where a fact about where policy is *written* belongs.
 
-**What executes the route is a component, and it is the one the exclusion above obscured.** The
+**What executes the route is a component.** The
 same test that excludes the data admits the code reading it: a route handler answers
 `POST /api/<source>`, which is what the source-reachability obligation names and what the frontend's
 payload fetch terminates on. Without the component an outside request ends on, a level has no

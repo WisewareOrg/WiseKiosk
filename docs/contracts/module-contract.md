@@ -122,8 +122,10 @@ themeparks.wiki — and a new module joins it the same way.
    module's `upstream.Route`. The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
    as often as the module needs. Judging the request is the module's because what a request carries
-   is the module's — the constraint its location must satisfy, and the URL its answer is cached under, are
-   both named in the module's requirements and neither is a framework universal. **A field the schema fragment marks `required` obliges nothing on the Go side**: the
+   is the module's — the constraint its location must satisfy, and the location its answer is about,
+   are both named in the module's requirements and neither is a framework universal; the URL the
+   module writes from that location is the key its answer is cached under. **A field the schema
+   fragment marks `required` obliges nothing on the Go side**: the
    generator emits a plain scalar, which has no spelling for absence, so a body that omits the field
    decodes to that type's zero and reaches the module's own judgement as a value the caller never
    sent. Establishing that a request named a value is the module's, before the value is judged; the
