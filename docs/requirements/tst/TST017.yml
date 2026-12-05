@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestAnUnresolvableSecretFailsOnlyItsOwnSource
   path: backend/internal/upstream/get_test.go
-  sha: 5849239e461b064da3502c4a381a57198be19a744ede2abb8a1d306d0a5ec8e5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: YiIjmvtG6tdUgRywzfyJ8pPuoUEGM4bPpcfPWxSXl00=
+reviewed: tD5lY5HVvnq-A-Pzg9PKmCy2uWW23LFEdAaCBZhd2BU=
 status: proposed
 text: |
   Route test asserting the backend boots with no secrets delivered, and that a request to a source

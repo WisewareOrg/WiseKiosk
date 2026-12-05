@@ -11,28 +11,28 @@ references:
 - keyword: func TestTST073_ShapingBuildsTheParksRidesFromTheCapturedResponse(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 5519c52315903d49e575b2efea88ed43ba77168e0f979a343e6f57aeb9c48a02
+  sha: 16f10a51b3440e80776a85a3f0b93586380ced5cf5af477b2fbb55e2291c5f93
   type: file
 - keyword: func TestTST073_AResponseMissingAValueTheRideNeedsIsNotShaped(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 5519c52315903d49e575b2efea88ed43ba77168e0f979a343e6f57aeb9c48a02
+  sha: 16f10a51b3440e80776a85a3f0b93586380ced5cf5af477b2fbb55e2291c5f93
   type: file
 - keyword: func TestTST073_ShapingBuildsTheParksHoursFromTheCapturedResponse(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 5519c52315903d49e575b2efea88ed43ba77168e0f979a343e6f57aeb9c48a02
+  sha: 16f10a51b3440e80776a85a3f0b93586380ced5cf5af477b2fbb55e2291c5f93
   type: file
 - keyword: func TestShapeRidesFiltersAnOperatingRowWithNoPostedWait(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 5519c52315903d49e575b2efea88ed43ba77168e0f979a343e6f57aeb9c48a02
+  sha: 16f10a51b3440e80776a85a3f0b93586380ced5cf5af477b2fbb55e2291c5f93
   type: file
 - keyword: func TestAParkWithANoWaitLandmarkStaysAvailable(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 5519c52315903d49e575b2efea88ed43ba77168e0f979a343e6f57aeb9c48a02
+  sha: 16f10a51b3440e80776a85a3f0b93586380ced5cf5af477b2fbb55e2291c5f93
   type: file
-reviewed: IXrNipcjHyJZvUShakYMO9r-gzD617IE1S7Hpr7no9I=
+reviewed: mzhLiP6AWyWwCCUqeYAdXCa6oXXSiHiErc5CCT-0k1g=
 status: accepted
 text: |
   Unit test that shapeRides and shapeHours, run against a captured live-data and schedule response with
