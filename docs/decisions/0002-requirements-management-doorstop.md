@@ -6,9 +6,10 @@
 
 ## Revisions
 
-- **rev 5** — 2026-12-05 — the pin lives in the root `pyproject.toml`, where the Python tooling is now
-  held, in place of a requirements file under `docs/requirements/` that no longer exists; what was
-  chosen is unchanged, so the Decided date does not move (#613 root Python tooling project).
+- **rev 5** — 2026-12-05 — Doorstop is a dependency of the root `pyproject.toml`, its version pinned by
+  wise-ci's check-reqs manifest and locked in `uv.lock`, in place of a requirements file under
+  `docs/requirements/` that no longer exists; what was chosen is unchanged, so the Decided date does
+  not move (#613 root Python tooling project).
 - **rev 4** — 2026-09-04 — replaces the stale claim that a `pip` Dependabot ecosystem entry is what
   tracks the venv's dependencies with a timeless statement of the update-tracking entry itself; what
   was chosen is unchanged, so the Decided date does not move (#223 renovate cutover).
@@ -41,8 +42,9 @@ three-document V-model tree: `SYS` (needs) → `SRS` (shall statements) → `TST
 whose `references` point at the real verifying files). Validation is wired into the same gate
 developers and CI already run: a strict `just check-reqs` (`doorstop --error-all`) that fails on any
 suspect, unreviewed, orphaned, or unresolved-reference item, mirrored exactly by the `requirements`
-job in [`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml). The pin lives in
-the root `pyproject.toml`; it is dev tooling only, no application Python ships.
+job in [`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml). Doorstop is a
+dependency of the root `pyproject.toml`, its version pinned by wise-ci's check-reqs manifest and
+locked in `uv.lock`; it is dev tooling only, no application Python ships.
 
 ## Alternatives considered
 

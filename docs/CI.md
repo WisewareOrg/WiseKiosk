@@ -893,8 +893,8 @@ changed, which the citation resolver above decides without anyone declaring anyt
   behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
   — installed by `uv sync` and `uv run`, and covered by Renovate's `pep621` manager for the pin and
   its lock maintenance for `uv.lock`; each hook repository is pinned by commit SHA in the config,
-  which no Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit autoupdate`, run by
-  hand, is its updater.
+  which no Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit
+  autoupdate`, run by hand, is its updater.
 - **The pull-request title is a Conventional Commit** —
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-009), not restated here — and so is each local commit message, a separate obligation

@@ -27,8 +27,8 @@ either.
 
 **The repository's Python tooling is one uv-locked virtual project at the root**: a
 `pyproject.toml` with `[tool.uv] package = false`, and its `uv.lock`. pre-commit, the Sphinx stack and
-check-reqs from wise-ci are dependencies of it. `docs/site/` keeps its npm manifest for the API explorer; this record decides the Python half
-only.
+check-reqs from wise-ci are dependencies of it. `docs/site/` keeps its npm manifest for the API
+explorer; this record decides the Python half only.
 
 **The project has one `[dependency-groups] dev`.** That is the format wise-ci documents for
 consuming its checks, and the one the organization's Python standard and the wise-ci migration add
@@ -67,6 +67,6 @@ manifest is deleted, and nothing replaces it. A new manifest below the root show
   dependency the root project does not declare, so review is the control for the library rule.
 - **Not every dependency sits under a lockfile manager yet.** A tool pinned inline, outside the root
   project, is still outside this decision; moving it in is a later change.
-- **Nothing gates the layout.** A manifest below the root, or a tool installed outside
-  `uv run --locked`, is caught by review: the checklist question *Tooling environment* in
+- **Nothing gates the layout.** A manifest below the root, or a tool installed or run other
+  than through the root project (`uv run --locked`, or `uv sync --locked` in CI), is caught by review: the checklist question *Tooling environment* in
   [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) carries it.
