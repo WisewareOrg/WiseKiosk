@@ -122,9 +122,8 @@ themeparks.wiki — and a new module joins it the same way.
    module's `upstream.Route`. The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
    as often as the module needs. Judging the request is the module's because what a request carries
-   is the module's — the constraint its location must satisfy, and the key its answer is cached and
-   rate-budgeted under, are both named in the module's requirements and neither is a framework
-   universal. **A field the schema fragment marks `required` obliges nothing on the Go side**: the
+   is the module's — the constraint its location must satisfy, and the URL its answer is cached under, are
+   both named in the module's requirements and neither is a framework universal. **A field the schema fragment marks `required` obliges nothing on the Go side**: the
    generator emits a plain scalar, which has no spelling for absence, so a body that omits the field
    decodes to that type's zero and reaches the module's own judgement as a value the caller never
    sent. Establishing that a request named a value is the module's, before the value is judged; the
@@ -390,7 +389,7 @@ moves slower than the freshness figure, or that will not be asked as often as th
 allows, is a source this module cannot use.
 
 The route's two cache TTLs and the module's poll cadence are read out of those items rather than
-picked at the keyboard. Its rate limit is not: what the entry's rate figure is, is a free choice with
+picked at the keyboard. Its rate limit is not: what the supplier `Config`'s rate figure is, is a free choice with
 the record above, and what a module does not restate is that the rate is bounded at all and not left
 for an operator to tune
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->) — the

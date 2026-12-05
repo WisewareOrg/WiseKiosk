@@ -1086,7 +1086,7 @@ what runs where, and what each is allowed to let through, is here.
   a third party is having a bad afternoon is a gate authors learn to ignore.
 - **That scheduled job holds every upstream credential the module roster needs, and it is the only
   job that does.** Which upstreams those are is [`../README.md`](../README.md)'s roster and each
-  module's registration entry; a count here would be falsified by adding a module, by someone with no
+  module's supplier `Config`; a count here would be falsified by adding a module, by someone with no
   reason to open this document. The credentials are scoped to that workflow and reach no other job,
   and no fixture, log or failure output carries a value —
   [`../SECURITY.md`](../SECURITY.md) rests on that, and

@@ -205,9 +205,9 @@ and judges every package against it.
   The verb is a consequence rather than a choice: a body is what carries generated field names, and
   `GET` is not the method to carry one under. What is given up is the idiom of a read being a `GET`,
   which costs this system nothing it has — nothing between the display and the backend caches, and
-  the response cache is in the process. What is gained beyond the above is a cache key over
-  **decoded values** rather than over a query string, so two spellings of one location stop being
-  two cache entries and two rate budgets.
+  the response cache is in the process. What is gained beyond the above is a request the module
+  reads as **decoded values** rather than as a query string, so the module writes the upstream URL,
+  which is the cache key, one way and two spellings of one location are one cache entry.
 - **The backend holds a bounded-resource rule for the Pi Zero W it is to run on natively** — ARMv6,
   one core, memory shared with the display's browser. It is what a package is judged on:
 
@@ -231,9 +231,9 @@ and judges every package against it.
   `encoding/json` v1 is not an exception. It walks each value through reflection as it encodes or
   decodes, but the per-type mapping it walks is built once and cached, which the rule allows.
 
-  **The trade study.** Each option was measured on the repository's real payloads under ARMv6
-  emulation, built statically for that target. The backend makes about 1.8 JSON operations a
-  minute, so no difference in speed or allocation between the options matters at that rate;
+  **The trade study.** Each option was measured on the repository's real payloads as of
+  `origin/main` `3cbf584e` under ARMv6 emulation, built statically for that target. The backend
+  makes about 1.8 JSON operations a minute, so no difference in speed or allocation between the options matters at that rate;
   simplicity and the fewest dependencies decided each row.
 
   | Concern | Choice | Why |

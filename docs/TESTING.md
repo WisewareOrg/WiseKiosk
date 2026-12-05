@@ -43,12 +43,12 @@ sampling, which reads open descriptors from `/proc` and live heap from the Go ru
 statistics, and is confined to Linux by its filename; the predicates it judges with are not.
 
 - **Package mechanics** — beside the package, `backend/internal/<package>/*_test.go`. What one
-  package's own logic does, decided without a server: the cache against its clock, the rate limiter
-  against its bucket, the secret type against its own formatting paths.
+  package's own logic does, decided without a server: the cache against its clock, the secret
+  type against its own formatting paths.
 - **Route and integration behaviour** — `backend/internal/upstream/`. Anything answered in terms of a
   request and a response: status, cause, which module a failure names, what reached upstream and what
-  did not. This is the altitude the pipeline's bounds compose at, so a test about cache *and* limit
-  *and* the outbound call sits here rather than with any one of them.
+  did not. This is the altitude `Get` and the supplier's bounds compose at, so a test about cache
+  *and* limit *and* the outbound call sits here rather than with any one of them.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
   the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
@@ -107,7 +107,7 @@ scheduled run decides whether the fixtures still describe reality.
 **Rejected: an encrypted CI secret scoped to one workflow, running live on every pull request.** It
 costs quota against a rate limit nobody watches, and it inherits upstream availability on the merge
 path, which trains an author to ignore red. Few upstream sources need a credential at all — which
-ones is the [module roster](../README.md)'s and each module's registration entry — so this would have
+ones is the [module roster](../README.md)'s and each module's supplier `Config` — so this would have
 been a general solution to a narrow case. Confining the credentialed job to the schedule, off the merge
 path, is the narrower answer to the nested module
 [ADR 0010 rev 3](decisions/0010-runtime-materialised-gate-fixtures.md) found leaky.

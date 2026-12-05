@@ -335,12 +335,12 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout, stays below the page's read deadline.
 
-**The response size ceiling and the bucket's burst have no framework default.**
+**Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
 that a `Config` did. The `Config` also names its outbound timeout, which starts from
 `DefaultTimeout`; the timeout and the ceiling
 SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the
-`Config` declaring them. Each module declares all three, in its own package.
+`Config` declaring them. Each module declares every one of them, in its own package.
 
 **The supplier's figures multiply, which is the arithmetic a module author is choosing against.** The
 cache sweeps expired entries on every write, and only a flight that spent a token writes, so what a

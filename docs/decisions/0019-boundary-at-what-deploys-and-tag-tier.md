@@ -176,14 +176,14 @@ the predicate names the *system*, which the level already draws.
 
 **A component is a responsibility with a nameable interface** — what it exposes, and who calls it.
 This is Brown's own test, applied as a test for what earns a place rather than quoted, and it is what
-decides the one candidate the module contract most loudly suggests: **the route registry is not a
-component.** The contract's "those values live in the `Config` and nowhere else in code" is a real
-and load-bearing commitment, but nothing calls the registry or the `Config`. Each is data the other
+decides the one candidate the module contract most loudly suggests: **the `schemaRoutes`
+list is not a component.** The contract's "those values live in the `Config` and nowhere else in code" is a real
+and load-bearing commitment, but nothing calls the list or the `Config`. Each is data the other
 components read, and drawing either would put the source tree's shape on a diagram of what runs.
 The commitment is recorded in the contract and in [`../ARCHITECTURE.md`](../ARCHITECTURE.md), which is
 where a fact about where policy is *written* belongs.
 
-**What executes the route is a component, and it is the one the registry's absence obscured.** The
+**What executes the route is a component, and it is the one the exclusion above obscured.** The
 same test that excludes the data admits the code reading it: a route handler answers
 `POST /api/<source>`, which is what the source-reachability obligation names and what the frontend's
 payload fetch terminates on. Without the component an outside request ends on, a level has no
@@ -193,8 +193,8 @@ document states.
 **The framework/module seam is the contract's, not this record's judgement.** A module's half of a
 container is code a module author writes *that runs in that container*: part 4's shaping library in
 the backend, part 1's Svelte component in the frontend. Everything else is shared framework,
-parameterised per module by part 5's supplier `Config`. Those six policy values are per-route **data**, and treating
-per-route configuration as per-module structure would make request validation, the response cache and
+parameterised by part 5's supplier `Config`. Those six policy values are per-module **data**, and treating
+them as per-module structure would make request validation, the response cache and
 the upstream client all module-owned and leave the framework half empty — against the contract's own
 dependency direction, under which framework code "is shared code from the moment it is written". Parts
 2 and 6 earn no component either: a module's configuration is a section of the one schema the frontend
