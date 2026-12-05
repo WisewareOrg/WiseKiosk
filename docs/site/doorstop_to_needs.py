@@ -12,7 +12,7 @@ structure needed to make every generated page reachable (ADR 0004 rev 3: the
 transform copies fields and wires structure, it does not decide how needs
 look — that stays in docs/site/traceability.md).
 
-Usage: docs/site/.venv/bin/python docs/site/doorstop_to_needs.py
+Usage: uv run --locked python docs/site/doorstop_to_needs.py
 Output is generated and gitignored.
 """
 

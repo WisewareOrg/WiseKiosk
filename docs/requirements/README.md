@@ -204,16 +204,9 @@ then, never before, never scripted.
 
 ## Running the gate
 
-Requires a local venv — siloed here beside the requirements it serves — with the pinned tool
-([`pyproject.toml`](pyproject.toml), [`WisewareOrg/wise-ci`](https://github.com/WisewareOrg/wise-ci)'s
-`check-reqs` at a pinned commit). Create it from the
-repo root:
-
-```sh
-uv sync --project docs/requirements
-```
-
-Then:
+Requires the pinned tool ([`../../pyproject.toml`](../../pyproject.toml),
+[`WisewareOrg/wise-ci`](https://github.com/WisewareOrg/wise-ci)'s `check-reqs` at a pinned commit),
+which `uv run --locked` provisions on first use. From the repo root:
 
 ```sh
 just check-reqs   # wise-ci's check-reqs, running its seven stages in their fixed order
@@ -262,7 +255,7 @@ directory is the requirements' canonical source and gate, not its presentation.
 
 ## Adding or changing requirements
 
-Run all commands with the venv (`docs/requirements/.venv/bin/doorstop …`).
+Run all commands through `uv run --locked` (`uv run --locked doorstop …`).
 
 | Task | Command | The rule that comes with it |
 |---|---|---|

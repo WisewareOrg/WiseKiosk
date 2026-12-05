@@ -890,9 +890,8 @@ changed, which the citation resolver above decides without anyone declaring anyt
   success** — pre-commit's own behaviour, which ADR 0016 rev 14's empty-population ruling permits;
   [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
-  behaviour, not restated here. pre-commit itself is pinned in `scripts/requirements-dev.txt`
-  — installed into `scripts/.venv` by `just hooks-install` and by CI's install step, and covered by
-  Renovate's `pip` manager; each hook repository is pinned by commit SHA in the config, which no
+  behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
+  — installed by `uv sync` and `uv run`, and covered by Renovate's `uv` lock maintenance; each hook repository is pinned by commit SHA in the config, which no
   Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit autoupdate`, run by
   hand, is its updater.
 - **The pull-request title is a Conventional Commit** —
@@ -938,7 +937,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   [ADR 0013 rev 5](decisions/0013-work-tracking-invariants.md)'s, not restated here.
 - The Docker build context excludes `.git` and `node_modules`, which the committed `.dockerignore`
   does, along with `.github/`, `.claude/`, `docs/`, the frontend's build and test output, and the
-  `scripts/` virtualenv. That is the whole of what it excludes rather than everything a build of the
+  root `.venv`. That is the whole of what it excludes rather than everything a build of the
   two source silos reads nothing from: `deploy/`, `boundary/`, the rest of `scripts/`, the justfile
   and the root's Markdown are unread and in the context. Neither `.git` nor `node_modules` is secret
   material; both are build hygiene, and a smaller context is a faster and more predictable build. No gate reads that file — this line rather than a check is what records the exclusions, and

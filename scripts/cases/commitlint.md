@@ -17,7 +17,7 @@ locally only:
 
 ```sh
 printf '%s\n' "<message>" > "$f"
-scripts/.venv/bin/pre-commit run commitlint --hook-stage commit-msg --commit-msg-filename "$f"
+uv run --locked pre-commit run commitlint --hook-stage commit-msg --commit-msg-filename "$f"
 ```
 
 | Direction (retired check) | Input | Result |

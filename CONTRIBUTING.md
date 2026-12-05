@@ -29,8 +29,7 @@ just                # the gate roster: every check, beside what it asserts or wh
 just verify         # every check the PR gate runs that has a local form — the wise-ci checks with
                     # a local form are excluded, and pr-title and repo-floor have no local form at
                     # all (docs/CI.md § Gate wiring)
-just hooks-install  # once per clone: the pinned pre-commit toolchain, into scripts/.venv
-scripts/.venv/bin/pre-commit install  # once per clone: advisory hooks at commit, commit message and push
+uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
 
 `mise.toml` and `mise.lock` pin the toolchain `just verify` runs on, and CI installs from the same
@@ -156,6 +155,10 @@ appended for the same reason; inserting one is permitted
     the divergence surfaces as one accepting what the other rejects. That instance is an example:
     nothing enumerates the ADRs allocating a rule to one place, so a list here would be wrong as soon
     as another one does.
+26. **Tooling environment.** Does the change put a Python tool or dependency in a manifest below the
+    repository root, or install or run one outside `uv run --locked`
+    ([ADR 0030 rev 1](docs/decisions/0030-python-tooling-at-the-root.md))? The root `pyproject.toml`
+    and `uv.lock` are the one place, and no gate reads the layout.
 
 **Requirements**
 

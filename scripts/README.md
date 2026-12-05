@@ -80,7 +80,7 @@ Where a case is keyed on what the tree holds, extract a named commit rather than
 ```sh
 d=$(mktemp -d)
 ( cd "$REPO" && git archive <commit> | tar -x -C "$d" )
-ln -s "$REPO/docs/requirements/.venv"        "$d/docs/requirements/.venv"
+ln -s "$REPO/.venv"                          "$d/.venv"
 ln -s "$REPO/docs/architecture/node_modules" "$d/docs/architecture/node_modules"
 cp "$REPO/scripts/<check>" "$d/scripts/"   # fresh: the archive carries that commit's copy
 md5sum "$d/scripts/<check>"                # assert against the section's pin before reading a result

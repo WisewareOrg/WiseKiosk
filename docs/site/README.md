@@ -7,15 +7,14 @@ generated, click-through view of the Doorstop requirements tree
 ([`../requirements/`](../requirements/README.md),
 [ADR 0002 rev 5](../decisions/0002-requirements-management-doorstop.md)).
 
-**Dev-only and siloed here** (per [`CI.md`](../CI.md)'s repository-shape gate): its pinned
-requirements file and venv live in this directory; nothing depends on it at app build or runtime.
+**Dev-only**: its Python packages are pinned in the root `pyproject.toml`, and its npm packages in the
+`package.json` in this directory; nothing depends on it at app build or runtime.
 Doorstop is the canonical requirements source and gate — this silo only renders it.
 
 ## Layout
 
 ```
 docs/site/
-  requirements-dev.txt   exact-pinned Sphinx + MyST + sphinx-needs + theme
   conf.py                Sphinx configuration (srcdir is docs/, confdir is here)
   index.md               root toctree shim: an {include} of ../../README.md plus the site's toctrees
   contributing.md        {include} shim for ../../CONTRIBUTING.md
@@ -27,7 +26,6 @@ docs/site/
     requirements/items/   one page per requirement item — the definition every id link resolves to
     requirements/{sys,srs,tst}.md  one sheet per document, pulling its items together via needextract
   _build/                 built HTML, gitignored
-  .venv/                  local venv, gitignored
 ```
 
 `index.md`, `contributing.md`, and `security.md` are the only structural concession Sphinx demands
@@ -41,18 +39,11 @@ resolves in the repository, not in the built site.
 
 ## Building
 
-Requires a local venv — siloed here beside the tooling it serves — with the pinned packages
-([`requirements-dev.txt`](requirements-dev.txt)):
+Requires the pinned Python packages ([`../../pyproject.toml`](../../pyproject.toml)), which
+`uv run --locked` provisions on first use, and the npm packages, installed once from the repo root:
 
 ```sh
-python3 -m venv docs/site/.venv
-docs/site/.venv/bin/pip install -r docs/site/requirements-dev.txt
-```
-
-Then, from the repo root:
-
-```sh
-just site-install    # the two commands above
+just site-install    # swagger-ui-dist, locked
 just site-build      # regenerate generated/, then build the site with -W
 just check-site      # the CI gate: just site-build, part of `just verify`
 ```
