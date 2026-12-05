@@ -7,6 +7,7 @@ package main
 import (
 	"flag"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"runtime"
 	"strconv"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 // The run's shape, tunable from the command line so a longer observation is a
@@ -50,10 +52,12 @@ const (
 // a served file, a served miss, a cached API answer, an API answer whose
 // station varies so it misses the cache, and two rejections. want is the status
 // the preflight pass asserts, so the mix is known to reach those paths before
-// any of it is driven at volume.
+// any of it is driven at volume. A request's body is what names its station,
+// and a varying one is given the number that makes its cache key new.
 var requests = []struct {
 	method string
 	target string
+	body   func(suffix string) string
 	want   int
 	vary   bool
 }{
@@ -61,10 +65,30 @@ var requests = []struct {
 	{method: http.MethodGet, target: "/", want: http.StatusOK},
 	{method: http.MethodGet, target: "/config.json", want: http.StatusOK},
 	{method: http.MethodGet, target: "/no-such-asset.js", want: http.StatusNotFound},
-	{method: http.MethodPost, target: "/api/keyed?station=cached", want: http.StatusOK},
-	{method: http.MethodPost, target: "/api/keyed?station=varied-", want: http.StatusOK, vary: true},
-	{method: http.MethodPost, target: "/api/unknown?station=one", want: http.StatusNotFound},
+	{method: http.MethodPost, target: "/api/keyed", body: station("cached"), want: http.StatusOK},
+	{method: http.MethodPost, target: "/api/keyed", body: station("varied-"), want: http.StatusOK, vary: true},
+	{method: http.MethodPost, target: "/api/unknown", body: station("one"), want: http.StatusNotFound},
 	{method: http.MethodPost, target: "/api/keyed", want: http.StatusBadRequest},
+}
+
+// station is the body naming one station, followed by the suffix a varying
+// request is given.
+func station(name string) func(suffix string) string {
+	return func(suffix string) string { return `{"station":"` + name + suffix + `"}` }
+}
+
+// issue sends one request from the mix, with suffix making a varying request's
+// key new, and returns what it was answered.
+func issue(server http.Handler, index int, suffix string) *httptest.ResponseRecorder {
+	request := requests[index]
+	if !request.vary {
+		suffix = ""
+	}
+	body := ""
+	if request.body != nil {
+		body = request.body(suffix)
+	}
+	return sendJSON(server, request.method, request.target, body)
 }
 
 // TestRunningFootprintStaysBounded drives the assembled server under sustained
@@ -76,7 +100,9 @@ var requests = []struct {
 func TestRunningFootprintStaysBounded(t *testing.T) {
 	plant(t)
 	source := newKeyedSource(t)
-	server := newServer(staticserve.New(http.Dir(servedTree(t))), keyedSeam(source))
+	transport := upstream.NewTransport()
+	t.Cleanup(transport.CloseIdleConnections)
+	server := newServer(transport, staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
 	// Before preflight, not after: preflight's two upstream calls leave pooled
 	// sockets behind, and a baseline holding them counts them into itself
@@ -138,20 +164,16 @@ func TestRunningFootprintStaysBounded(t *testing.T) {
 func preflight(t *testing.T, server http.Handler) {
 	t.Helper()
 
-	for _, spec := range requests {
-		target := spec.target
-		if spec.vary {
-			target += "preflight"
-		}
-		if recorder := send(server, spec.method, target); recorder.Code != spec.want {
-			t.Fatalf("%s %s: status = %d, want %d (%s)", spec.method, target, recorder.Code, spec.want, recorder.Body)
+	for n, spec := range requests {
+		if recorder := issue(server, n, "preflight"); recorder.Code != spec.want {
+			t.Fatalf("%s %s: status = %d, want %d (%s)", spec.method, spec.target, recorder.Code, spec.want, recorder.Body)
 		}
 	}
 }
 
 // drive issues the request mix in rotation until stop closes, counting what it
 // issued. A varying station is a fresh cache key, so those requests reach the
-// pipeline's miss path rather than its cache.
+// supplier's miss path rather than its cache.
 func drive(server http.Handler, worker int, stop <-chan struct{}, issued *atomic.Int64) {
 	for n := worker; ; n++ {
 		select {
@@ -160,12 +182,7 @@ func drive(server http.Handler, worker int, stop <-chan struct{}, issued *atomic
 		default:
 		}
 
-		spec := requests[n%len(requests)]
-		target := spec.target
-		if spec.vary {
-			target += strconv.Itoa(n)
-		}
-		send(server, spec.method, target)
+		issue(server, n%len(requests), strconv.Itoa(n))
 		issued.Add(1)
 		time.Sleep(requestPause)
 	}

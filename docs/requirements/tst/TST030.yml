@@ -10,18 +10,18 @@ rationale: ''
 ref: ''
 references:
 - keyword: func TestHangingFetchEndsAtTheDeadline
-  path: backend/internal/upstream/proxy_test.go
-  sha: 6100f4804e0d137245120b3f2eb7497aaf55b563b0dce86aecf2035759233c06
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
 - keyword: func TestOneHangingSourceDoesNotStallAnother
-  path: backend/internal/upstream/proxy_test.go
-  sha: 6100f4804e0d137245120b3f2eb7497aaf55b563b0dce86aecf2035759233c06
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
 - keyword: func TestBodyOverTheSizeBoundFails
-  path: backend/internal/upstream/proxy_test.go
-  sha: 6100f4804e0d137245120b3f2eb7497aaf55b563b0dce86aecf2035759233c06
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: sLv6x0O8qnw4GTe_PHN_Yc0XpXUfJX39It11WCLO1Hk=
+reviewed: 7n_73Sg3MOTy6wIkn-4YGtw30zeJC6tth8t92uBXME4=
 status: proposed
 text: |
   Test asserting an upstream that hangs past the outbound timeout, or returns a response over the

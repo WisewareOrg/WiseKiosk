@@ -3,16 +3,17 @@ package headers
 import (
 	_ "embed"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/health"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/registry"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 )
 
@@ -25,11 +26,31 @@ var wantCSPFile string
 //go:embed permissions-policy.txt
 var wantPermissionsPolicyFile string
 
-// schemaRoutes assembles the same schema surface backend/cmd wires into
-// newServer.
+// stubModules answers the schema's module data routes. This package's cases
+// read the headers a response carries, not what a module makes of a request, so
+// the shared package names no module (docs/CI.md § Module and framework
+// structure).
+type stubModules struct{}
+
+func (stubModules) PostApiWeather(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+
+// PostApiParkWaitTimes answers the way a module's failure does: an error status
+// carrying a JSON body.
+func (stubModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusBadGateway)
+}
+
+func answerJSON(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+}
+
+// schemaRoutes assembles the schema surface backend/cmd wires into newServer,
+// with the module data routes answered by the stand-in above.
 type schemaRoutes struct {
 	health.Route
-	registry.Modules
+	stubModules
 }
 
 var _ boundary.ServerInterface = schemaRoutes{}
@@ -52,34 +73,40 @@ func assembled(t *testing.T) http.Handler {
 	return Wrap(mux)
 }
 
-// rejectedWeatherBody names a point outside the module's declared constraint,
-// which the module refuses before any upstream call — this test's route
-// coverage is about the headers a served response carries, not a forecast.
-const rejectedWeatherBody = `{"lat":999,"lon":0}`
+// weatherBody is the body the weather case posts; the stand-in route reads none
+// of it, since this test's route coverage is about the headers a served response
+// carries.
+const weatherBody = `{"lat":0,"lon":0}`
+
+// headerCase is one request to the assembled server and the content type its
+// response carries.
+type headerCase struct {
+	name        string
+	method      string
+	target      string
+	body        string
+	contentType string
+	// file marks a response the file server writes, which adds the validators and
+	// length it owns to the four.
+	file bool
+}
+
+// servedSurfaces is every kind of response the server gives: the served tree,
+// the configuration, liveness, a module's success and a module's failure.
+var servedSurfaces = []headerCase{
+	{name: "the served tree", method: http.MethodGet, target: "/", contentType: "text/html; charset=utf-8", file: true},
+	{name: "the configuration", method: http.MethodGet, target: "/config.json", contentType: "application/json", file: true},
+	{name: "liveness", method: http.MethodGet, target: "/healthz", contentType: "text/plain; charset=utf-8"},
+	{name: "a weather request", method: http.MethodPost, target: "/api/weather", body: weatherBody, contentType: "application/json"},
+	{name: "a module's failure", method: http.MethodPost, target: "/api/park-wait-times", body: weatherBody, contentType: "application/json"},
+}
 
 func TestServesTheHeaderSetOnEveryRoute(t *testing.T) {
 	wantCSP := strings.TrimSpace(wantCSPFile)
 	wantPermissionsPolicy := strings.TrimSpace(wantPermissionsPolicyFile)
 	handler := assembled(t)
 
-	cases := []struct {
-		name        string
-		method      string
-		target      string
-		body        string
-		contentType string
-	}{
-		{name: "the served tree", method: http.MethodGet, target: "/", contentType: "text/html; charset=utf-8"},
-		{name: "the configuration", method: http.MethodGet, target: "/config.json", contentType: "application/json"},
-		{name: "liveness", method: http.MethodGet, target: "/healthz", contentType: "text/plain; charset=utf-8"},
-		{
-			name:        "a rejected weather request",
-			method:      http.MethodPost,
-			target:      "/api/weather",
-			body:        rejectedWeatherBody,
-			contentType: "application/json",
-		},
-	}
+	cases := servedSurfaces
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -104,6 +131,33 @@ func TestServesTheHeaderSetOnEveryRoute(t *testing.T) {
 			}
 			if got := recorder.Header().Get("Content-Type"); got != c.contentType {
 				t.Errorf("Content-Type = %q, want %q", got, c.contentType)
+			}
+		})
+	}
+}
+
+// The header set of a response the backend itself writes is the four every
+// response carries and nothing else: a header added to any of them must be added
+// here knowingly.
+func TestEveryResponseCarriesTheFourHeadersAndNoOthers(t *testing.T) {
+	handler := assembled(t)
+	want := []string{"Content-Security-Policy", "Content-Type", "Permissions-Policy", "X-Content-Type-Options"}
+
+	for _, c := range servedSurfaces {
+		if c.file {
+			continue
+		}
+		t.Run(c.name, func(t *testing.T) {
+			var body io.Reader
+			if c.body != "" {
+				body = strings.NewReader(c.body)
+			}
+			recorder := httptest.NewRecorder()
+			handler.ServeHTTP(recorder, httptest.NewRequest(c.method, c.target, body))
+
+			got := slices.Sorted(maps.Keys(recorder.Header()))
+			if !slices.Equal(got, want) {
+				t.Errorf("response headers = %v, want exactly %v", got, want)
 			}
 		})
 	}

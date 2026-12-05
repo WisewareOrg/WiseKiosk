@@ -283,7 +283,7 @@ jobs:
       - name: The backend Go tree builds, passes vet, its tests pass, and internal/ is race-free
         run: just check-go
 
-      - name: FuzzShape, FuzzDecodeRequest and FuzzValidate each run fuzzed for 10s
+      - name: Every module fuzz target runs fuzzed for 10s, asserting no panic or hang
         run: just check-fuzz
 
       - name: The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list

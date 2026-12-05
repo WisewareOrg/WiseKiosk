@@ -123,10 +123,11 @@ rendered label moves the generated artifact and the staleness gate reads the dif
 **An element earns a place where the system exchanges something with it, and an upstream once the
 module that reads it has a need** ([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
 
-**A component earns a place by its interface — what it exposes, and who calls it — and each container
-holds only its framework half** ([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
-A module's half of a container is the code a module author writes that runs there, and it arrives per
-module as that module's need lands, on the same ground that defers an upstream.
+**A component earns a place by its interface — what it exposes, and who calls it — and a module's
+component is drawn once its need is in the tree**
+([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). A module's half of a
+container is the code a module author writes that runs there, and it is drawn on the same ground that
+defers an upstream.
 
 **Source `link`s** wire the model to real code: once the package roots
 [ADR 0021 rev 4](../decisions/0021-repository-layout.md) fixes hold source, a `link` property

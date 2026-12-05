@@ -10,34 +10,34 @@ rationale: ''
 ref: ''
 references:
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/serve_test.go
+  sha: f3c535639ad248d70a16663c569f3f148550f9cdd510a7dc28f4c7efbf22ce9b
   type: file
 - keyword: func TestARouteAnswersTheModuleRouteMethodOnly
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/serve_test.go
+  sha: f3c535639ad248d70a16663c569f3f148550f9cdd510a7dc28f4c7efbf22ce9b
   type: file
 - keyword: func TestAPathNoEntryRegisteredIsUnknown
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/serve_test.go
+  sha: f3c535639ad248d70a16663c569f3f148550f9cdd510a7dc28f4c7efbf22ce9b
   type: file
 - keyword: func TestARequestOverTheRateLimitIsRejected
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/rate_test.go
+  sha: 36e749bcaa2d49f7e0bea967b46534b785cfed33e000ba439158cec8e8a21cea
   type: file
 - keyword: func TestEveryOutcomeCarriesItsOwnStatusAndCause
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/error_test.go
+  sha: 8eaf7fde3211bfbfeedcb69973c4ee2d984322df462b03c9a86da09806e0e9b6
   type: file
 - keyword: func TestNoTwoCausesShareASpelling
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/error_test.go
+  sha: 8eaf7fde3211bfbfeedcb69973c4ee2d984322df462b03c9a86da09806e0e9b6
   type: file
 - keyword: func TestAnOutcomeNoCaseNamesIsStillRenderable
-  path: backend/internal/router/router_test.go
-  sha: 38b161f44f93341fbeba328b2cd198c65e0308ca3507e87d2135794d80f7579a
+  path: backend/internal/upstream/error_test.go
+  sha: 8eaf7fde3211bfbfeedcb69973c4ee2d984322df462b03c9a86da09806e0e9b6
   type: file
-reviewed: QU6UlYOisMoEDSzmtrh7dYZoYY4_8GMcoTK1d7eopUs=
+reviewed: jq-J4jc48jkj1gm38EQtTy-lRaXM8A1uMlsvksVMiIE=
 status: proposed
 text: |
   Test asserting the backend returns 400 (invalid parameter), 404 (unknown source), 405 (a method

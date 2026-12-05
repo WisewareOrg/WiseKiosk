@@ -4,7 +4,7 @@ header: |
   Pending: two clients, one request, one answer
 level: 66
 links:
-- SRS009: 0fsjr6HeZ2_yYr929zdWhCBsgoBUf__ydDIYCaHHK30=
+- SRS009: ajkfoNp6PUEjUkywqCnoTDOAPLm9CeE8NN5unyWwfhw=
 normative: true
 rationale: |
   SRS023's<!-- The backend establishes no client identity and gates no route on one --> three

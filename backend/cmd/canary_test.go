@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -15,7 +16,6 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/router"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -23,11 +23,11 @@ import (
 const (
 	// canary is the value planted through the delivery path and swept for.
 	canary = canarytest.Value
-	// canarySecret is the logical name the keyed entry declares.
+	// canarySecret is the logical name the keyed source's config declares.
 	canarySecret = "WISEKIOSK_TEST_SERVER_KEY"
-	// canaryHeader is where the keyed entry places the value.
+	// canaryHeader is where the keyed source's config places the value.
 	canaryHeader = "X-Test-Source-Key"
-	// canaryParam is the second placement the keyed entry uses.
+	// canaryParam is the second placement the keyed source's config uses.
 	canaryParam = "apikey"
 	// configBody is the file served beside the index, standing for whatever an
 	// operator has mounted into the tree.
@@ -83,7 +83,7 @@ func sweep(t *testing.T, surface string, recorder *httptest.ResponseRecorder, va
 	}
 }
 
-// keyedSource is the upstream the keyed entry calls. It keeps the two
+// keyedSource is the upstream the keyed route calls. It keeps the two
 // placements the last call carried and answers what a test sets.
 type keyedSource struct {
 	server *httptest.Server
@@ -125,32 +125,27 @@ func (s *keyedSource) answers(status int, answer string) {
 	s.status, s.body = status, answer
 }
 
-// keyedEntry registers a source needing canarySecret and placing it in both an
-// outbound header and an outbound query parameter.
-func keyedEntry(source *keyedSource) router.Entry {
-	return router.Entry{
-		Config: upstream.Config{
-			SuccessTTL:        10 * time.Minute,
-			NegativeTTL:       time.Minute,
-			RequestsPerMinute: 60,
-			Burst:             10,
-			Timeout:           5 * time.Second,
-			MaxBytes:          1 << 16,
-		},
-		Source: "keyed",
-		Secret: canarySecret,
-		InjectSecret: func(request *http.Request, secretValue string) {
+// keyedRequest is what the keyed route's body names.
+type keyedRequest struct {
+	Station string `json:"station"`
+}
+
+// keyedConfig is the policy of a source needing canarySecret and placing it in
+// both an outbound header and an outbound query parameter.
+func keyedConfig() upstream.Config {
+	return upstream.Config{
+		SuccessTTL:        10 * time.Minute,
+		NegativeTTL:       time.Minute,
+		RequestsPerMinute: 60,
+		Burst:             10,
+		Timeout:           5 * time.Second,
+		MaxBytes:          1 << 16,
+		Secret:            canarySecret,
+		Inject: func(request *http.Request, secretValue string) {
 			request.Header.Set(canaryHeader, secretValue)
 			query := request.URL.Query()
 			query.Set(canaryParam, secretValue)
 			request.URL.RawQuery = query.Encode()
-		},
-		Shape: func(payload []byte) (any, error) {
-			var decoded map[string]any
-			if err := json.Unmarshal(payload, &decoded); err != nil {
-				return nil, err
-			}
-			return decoded, nil
 		},
 	}
 }
@@ -162,20 +157,36 @@ func keyedEntry(source *keyedSource) router.Entry {
 // It stands in for a module rather than using one: what these cases measure is
 // the assembled process, and a real module would tie them to that module's
 // source and its upstream.
-func keyedSeam(source *keyedSource) http.Handler {
-	route := router.NewRoute(keyedEntry(source))
+func keyedSeam(transport http.RoundTripper, source *keyedSource) http.Handler {
+	supplier := upstream.NewSupplier(keyedConfig(), transport)
+	route := upstream.Route[keyedRequest, map[string]any]{
+		Module: "keyed",
+		Fetch: func(ctx context.Context, request keyedRequest) (map[string]any, error) {
+			if request.Station == "" {
+				return nil, upstream.Invalid("a station is required")
+			}
+			return upstream.Get(ctx, supplier, source.server.URL+"/?station="+url.QueryEscape(request.Station),
+				func(body []byte) (map[string]any, error) {
+					var decoded map[string]any
+					if err := json.Unmarshal(body, &decoded); err != nil {
+						return nil, err
+					}
+					return decoded, nil
+				})
+		},
+	}
 
 	seam := http.NewServeMux()
-	seam.HandleFunc("POST /api/keyed", func(w http.ResponseWriter, r *http.Request) {
-		station := r.URL.Query().Get("station")
-		if station == "" {
-			router.Reject(w, router.InvalidParameters, "a station is required")
-			return
-		}
-		route.Serve(w, r, station, source.server.URL+"/?station="+url.QueryEscape(station))
-	})
-	seam.Handle("/api/", router.NewFallback(seam))
+	seam.HandleFunc("POST /api/keyed", func(w http.ResponseWriter, r *http.Request) { route.ServeHTTP(w, r) })
+	seam.Handle("/api/", upstream.NewFallback(seam))
 	return seam
+}
+
+// sendJSON runs one request carrying body against a handler.
+func sendJSON(handler http.Handler, method, target, body string) *httptest.ResponseRecorder {
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, httptest.NewRequest(method, target, strings.NewReader(body)))
+	return recorder
 }
 
 // servedTree writes an index and a configuration file into a temporary
@@ -210,15 +221,17 @@ func plant(t *testing.T) {
 // answers on — liveness, the served tree, the API route and its upstream
 // failure — for it, in every response body, every response header value and
 // the captured log output (ADR 0023 rev 2).
-// TST022
+// TST022<!-- Canary-secret leak test -->
 func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
 	plant(t)
 	logged := captureLog(t)
 
 	source := newKeyedSource(t)
-	server := newServer(staticserve.New(http.Dir(servedTree(t))), keyedSeam(source))
+	transport := upstream.NewTransport()
+	t.Cleanup(transport.CloseIdleConnections)
+	server := newServer(transport, staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
-	served := send(server, http.MethodPost, "/api/keyed?station=one")
+	served := sendJSON(server, http.MethodPost, "/api/keyed", `{"station":"one"}`)
 	if served.Code != http.StatusOK {
 		t.Fatalf("POST /api/keyed: status = %d, want %d (%s)", served.Code, http.StatusOK, served.Body)
 	}
@@ -236,7 +249,7 @@ func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
 	// A second station, so the failure is fetched rather than served from the
 	// first answer's cache entry.
 	source.answers(http.StatusUnauthorized, `{"error":"key `+canary+` is not valid"}`)
-	failed := send(server, http.MethodPost, "/api/keyed?station=two")
+	failed := sendJSON(server, http.MethodPost, "/api/keyed", `{"station":"two"}`)
 
 	// The status each surface is swept under, so a surface answering something
 	// other than what it serves cannot pass the sweep on an empty body.
