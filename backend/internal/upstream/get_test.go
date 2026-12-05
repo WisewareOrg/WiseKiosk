@@ -289,6 +289,64 @@ func TestALeavingCallerDoesNotCancelTheFlight(t *testing.T) {
 	})
 }
 
+// A failure is handed to each caller as a value of its own: a caller that
+// rewrites the *Error it got changes nothing another caller is given, whether
+// that answer came from the cache or from the flight both callers shared.
+// TST031<!-- Negative-caching test -->
+func TestACallerModifyingItsFailureLeavesAnotherCallersUnchanged(t *testing.T) {
+	fake := stageSource(t)
+	fake.answers(http.StatusNotFound, "")
+	s := newSupplier(testConfig(), newFakeClock().now)
+
+	first := failedWith(t, s, source+"q")
+	wantOutcome, wantStatus := first.Outcome, first.Status
+	first.Outcome, first.Status = Malformed, 999
+
+	cached := failedWith(t, s, source+"q")
+	if cached.Outcome != wantOutcome || cached.Status != wantStatus {
+		t.Errorf("a failure served from the cache after another caller rewrote its own: got %v/%d, want %v/%d",
+			cached.Outcome, cached.Status, wantOutcome, wantStatus)
+	}
+	if cached == first {
+		t.Error("two callers were handed the same *Error")
+	}
+	if calls := fake.count(); calls != 1 {
+		t.Errorf("upstream calls = %d, want 1: the second caller should be served the held failure", calls)
+	}
+}
+
+// The same holds for callers that shared one flight rather than one cache entry.
+// TST031<!-- Negative-caching test -->
+func TestCallersSharingAFlightAreHandedFailuresOfTheirOwn(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		fake := stageSource(t)
+		fake.answers(http.StatusNotFound, "")
+		release := fake.hold()
+		s := newSupplier(testConfig(), newFakeClock().now)
+
+		failures := make([]error, 2)
+		var finished sync.WaitGroup
+		for i := range failures {
+			finished.Go(func() { _, failures[i] = fetched(s, source+"q") })
+		}
+		synctest.Wait()
+		release()
+		finished.Wait()
+
+		first, second := asError(t, failures[0]), asError(t, failures[1])
+		if first == second {
+			t.Fatal("two callers of one flight were handed the same *Error")
+		}
+		first.Outcome = Malformed
+		if second.Outcome != UpstreamStatus {
+			t.Errorf("the other caller's failure after the first rewrote its own: got %v, want %v", second.Outcome, UpstreamStatus)
+		}
+		if calls := fake.count(); calls != 1 {
+			t.Errorf("upstream calls = %d, want one flight", calls)
+		}
+	})
+}
+
 // One flight spends one token and makes one call however many callers race it,
 // including a caller that missed the cache just before a flight stored its answer
 // and ended. Each round is a fresh supplier asked for a fresh target by callers
