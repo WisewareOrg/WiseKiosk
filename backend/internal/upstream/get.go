@@ -139,11 +139,15 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 	return mapped, nil
 }
 
-// fly produces the answer for one flight and stores it. A rate-limited answer
+// fly produces the answer for one flight and stores it, or returns the one a
+// finished flight stored since the caller's cache read. A rate-limited answer
 // is not stored: it is a fact about this moment's budget rather than about the
 // source, and storing it would outlast the refill that ends it. Only a flight
 // that spent a token stores, which is what bounds the cache.
 func (s *Supplier) fly(target string) answer {
+	if held, ok := s.results.Get(target); ok {
+		return held
+	}
 	if !s.limiter.AllowN(s.now(), 1) {
 		return answer{failure: &Error{Outcome: RateLimited}}
 	}
