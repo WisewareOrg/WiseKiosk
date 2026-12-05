@@ -101,9 +101,8 @@ themeparks.wiki — and a new module joins it the same way.
    exercisable in isolation against a captured upstream response without network access — which is
    what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
 5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
-   list in `cmd/main.go`: a field naming the module's own route type, and that route built in the
-   list's one value, which is what binds the schema's path for this
-   source to the library above. Everything the route runs on is written **in the module's own
+   list: a field naming the module's own route type, and that route built in the list's one value,
+   which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
    package**, beside the shaping library: the supplier's `Config`, which carries every policy
    governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
    burst, outbound timeout, and maximum accepted upstream response size — the shared
