@@ -93,12 +93,10 @@ func stagedSource(t *testing.T) *atomic.Int64 {
 	t.Helper()
 
 	var calls atomic.Int64
-	held := http.DefaultTransport
-	http.DefaultTransport = roundTrip(func(*http.Request) (*http.Response, error) {
+	t.Cleanup(upstream.SetTransport(roundTrip(func(*http.Request) (*http.Response, error) {
 		calls.Add(1)
 		return nil, errors.New("no case in this package asks the source")
-	})
-	t.Cleanup(func() { http.DefaultTransport = held })
+	})))
 	return &calls
 }
 
@@ -821,5 +819,32 @@ func FuzzValidate(f *testing.F) {
 func TestShapeRefusesABodyThatIsNotJSON(t *testing.T) {
 	if _, err := Shape([]byte("not json")); err == nil {
 		t.Error("Shape: no error for a body that is not JSON")
+	}
+}
+
+// The module's own policy is what limits its route: the request after the burst
+// is refused, and exactly the burst's worth of calls reached the source. The
+// figure is read from Config, since nothing but the module's own choice sets it.
+func TestTheRouteIsLimitedByTheModulesBurst(t *testing.T) {
+	freshSupplier(t)
+	calls := stagedSource(t)
+	burst := Config().Burst
+
+	for n := range burst {
+		recorder := serve(t, fmt.Sprintf(`{"lat":%d,"lon":0}`, n))
+		if recorder.Code == http.StatusTooManyRequests {
+			t.Fatalf("request %d of %d was refused inside the burst: %s", n+1, burst, recorder.Body)
+		}
+	}
+	if got := calls.Load(); got != int64(burst) {
+		t.Fatalf("calls that reached the source inside the burst = %d, want %d", got, burst)
+	}
+
+	recorder := serve(t, `{"lat":80,"lon":0}`)
+	if recorder.Code != http.StatusTooManyRequests {
+		t.Errorf("the request after the burst: status = %d, want %d (%s)", recorder.Code, http.StatusTooManyRequests, recorder.Body)
+	}
+	if got := calls.Load(); got != int64(burst) {
+		t.Errorf("calls that reached the source after the refusal = %d, want still %d", got, burst)
 	}
 }

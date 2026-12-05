@@ -69,9 +69,7 @@ func serve(t *testing.T, body string) *httptest.ResponseRecorder {
 // test.
 func swapTransport(t *testing.T, rt http.RoundTripper) {
 	t.Helper()
-	held := http.DefaultTransport
-	http.DefaultTransport = rt
-	t.Cleanup(func() { http.DefaultTransport = held })
+	t.Cleanup(upstream.SetTransport(rt))
 }
 
 // stage swaps the transport and gives the test its own supplier.
@@ -841,6 +839,46 @@ func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
 	}
 	if epcot.Rides == nil || len(*epcot.Rides) == 0 {
 		t.Error("epcot: carries no rides despite its own source serving")
+	}
+}
+
+// A caller whose context ended while a park's call was held is the whole
+// request's failure, not that park's: the park does not fold into an available:false
+// entry in a 200 the viewer would take for the source's own answer.
+func TestACallerWhoseContextEndedFailsTheRequestNotAPark(t *testing.T) {
+	entered := make(chan struct{}, 1)
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	stage(t, roundTrip(func(r *http.Request) (*http.Response, error) {
+		entered <- struct{}{}
+		select {
+		case <-release:
+		case <-r.Context().Done():
+		}
+		return nil, errors.New("held until the test ended")
+	}))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	request := httptest.NewRequest(http.MethodPost, "/api/park-wait-times", strings.NewReader(`{"parks":["Magic Kingdom"]}`)).WithContext(ctx)
+	recorder := httptest.NewRecorder()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ParkWaitTimesRoute{}.PostApiParkWaitTimes(recorder, request)
+	}()
+	<-entered
+	cancel()
+	<-done
+
+	if recorder.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusServiceUnavailable, recorder.Body)
+	}
+	var failure struct{ Cause, Module string }
+	if err := json.Unmarshal(recorder.Body.Bytes(), &failure); err != nil {
+		t.Fatalf("reading the failure body %q: %v", recorder.Body, err)
+	}
+	if failure.Cause != "shutting-down" || failure.Module != "park_wait_times" {
+		t.Errorf("cause = %q, module = %q, want shutting-down from park_wait_times", failure.Cause, failure.Module)
 	}
 }
 
