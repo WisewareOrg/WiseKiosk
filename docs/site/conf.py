@@ -24,9 +24,7 @@ root_doc = "site/index"
 exclude_patterns = [
     "architecture/node_modules",
     "architecture/model",
-    "requirements/.venv",
     "requirements/_published",
-    "site/.venv",
     "site/_build",
     "site/node_modules",
     "site/vendor",
