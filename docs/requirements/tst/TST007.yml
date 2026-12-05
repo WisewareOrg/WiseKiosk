@@ -12,7 +12,7 @@ references:
 - path: scripts/image/smoke.py
   sha: f7f6ed91e47e6df2227e7712c118cfe329b55ca4e96d33e92f04ecbf1e07006a
   type: file
-reviewed: kB62l5xEGrm5Mm0y55tXTgIk_vuEMtJGZaOwEMT6vSM=
+reviewed: dy1HqhsxMaY-A8wmxodJ6oG5C1H5rSY1xUq-QZ72qlU=
 status: accepted
 text: |
   A CI matrix builds the published image on amd64 and arm64, one architecture per leg, and runs the
