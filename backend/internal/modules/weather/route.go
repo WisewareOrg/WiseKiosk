@@ -13,7 +13,11 @@ import (
 // process. Open-Meteo is keyless, so its policy names no secret. fetch reads
 // the variable on every request, so a supplier assigned to it is the one every
 // later request is answered through.
-var openMeteo = upstream.NewSupplier(Config())
+var openMeteo = newOpenMeteo()
+
+// newOpenMeteo is the one place the supplier is built from Config, so a test
+// builds its own supplier the way the module builds the package's.
+func newOpenMeteo() *upstream.Supplier { return upstream.NewSupplier(Config()) }
 
 // route is this module's data route. The request is pre-set to NaN: a
 // coordinate still NaN after a decode is one the body did not carry, JSON

@@ -15,7 +15,11 @@ import (
 // process. themeparks.wiki is keyless, so its policy names no secret. fetchPark
 // reads the variable on every call, so a supplier assigned to it is the one
 // every later request is answered through.
-var themeParksWiki = upstream.NewSupplier(Config())
+var themeParksWiki = newThemeParksWiki()
+
+// newThemeParksWiki is the one place the supplier is built from Config, so a
+// test builds its own supplier the way the module builds the package's.
+func newThemeParksWiki() *upstream.Supplier { return upstream.NewSupplier(Config()) }
 
 var route = upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]{
 	Module: Module,
