@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -424,4 +427,57 @@ func newRig(t *testing.T, cfg Config) *rig {
 // askStation posts the station to the rig's module.
 func (r *rig) askStation(station string) *httptest.ResponseRecorder {
 	return askStation(r.handler, "readings", station)
+}
+
+// writeSecretFile writes contents to a named file under a fresh directory at
+// the given mode and returns the path. The mode is the case's subject where it
+// denies the read, so it is set on the write rather than after it.
+func writeSecretFile(t *testing.T, name, contents string, mode os.FileMode) string {
+	t.Helper()
+
+	path := filepath.Join(t.TempDir(), name)
+	if err := os.WriteFile(path, []byte(contents), mode); err != nil {
+		t.Fatalf("writing %s: %v", path, err)
+	}
+	return path
+}
+
+// plant writes the canary value to a file and points the delivery variable at
+// that file.
+func plant(t *testing.T) {
+	t.Helper()
+
+	t.Setenv(secretName+"_FILE", writeSecretFile(t, "source-key", canary+"\n", 0o600))
+}
+
+// logSink collects the standard logger's output behind a lock, so a reader of
+// the collected text takes the same one every Write takes.
+type logSink struct {
+	mu        sync.Mutex
+	collected strings.Builder
+}
+
+func (s *logSink) Write(line []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.collected.Write(line)
+}
+
+func (s *logSink) text() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.collected.String()
+}
+
+// captureLog points the standard logger at a sink for the test's duration and
+// restores the writer it replaced, which is not necessarily os.Stderr: an outer
+// harness redirecting the logger keeps its redirect.
+func captureLog(t *testing.T) *logSink {
+	t.Helper()
+
+	sink := &logSink{}
+	previous := log.Writer()
+	log.SetOutput(sink)
+	t.Cleanup(func() { log.SetOutput(previous) })
+	return sink
 }

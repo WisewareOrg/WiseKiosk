@@ -456,19 +456,6 @@ func TestAMappingThatFailsIsAMalformedAnswer(t *testing.T) {
 	}
 }
 
-// writeSecretFile writes contents to a named file under a fresh directory at
-// the given mode and returns the path. The mode is the case's subject where it
-// denies the read, so it is set on the write rather than after it.
-func writeSecretFile(t *testing.T, name, contents string, mode os.FileMode) string {
-	t.Helper()
-
-	path := filepath.Join(t.TempDir(), name)
-	if err := os.WriteFile(path, []byte(contents), mode); err != nil {
-		t.Fatalf("writing %s: %v", path, err)
-	}
-	return path
-}
-
 // TST017<!-- Unresolvable-secret failure-path test -->
 func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 	// One row per cause secret.Resolve distinguishes, so a cause given its own
@@ -543,11 +530,7 @@ func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 }
 
 func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "source-key")
-	if err := os.WriteFile(path, []byte(canary+"\n"), 0o600); err != nil {
-		t.Fatalf("planting the secret: %v", err)
-	}
-	t.Setenv(secretName+"_FILE", path)
+	plant(t)
 
 	fake := stageSource(t)
 	s := newSupplier(keyedConfig(), newFakeClock().now)
@@ -565,11 +548,7 @@ func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
 }
 
 func TestASecretDoesNotFollowARedirect(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "source-key")
-	if err := os.WriteFile(path, []byte(canary+"\n"), 0o600); err != nil {
-		t.Fatalf("planting the secret: %v", err)
-	}
-	t.Setenv(secretName+"_FILE", path)
+	plant(t)
 
 	var mu sync.Mutex
 	var hosts []string
