@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: the configuration refuses a craft's count and window just past their bounds, as the backend does
+level: 117
+links:
+- SRS074: hQXbKhN_OM-DZPOZTt7QGA7R39GCofTHOwB6sOt4gGQ=
+normative: true
+rationale: |
+  At the configuration-validation tier, the tier of
+  SRS002<!-- A module-scoped configuration error is reported at that module -->. How the figures the
+  configuration admits are held to the figures the backend judges is the implementation's to choose;
+  this states only that they are held to one set.
+ref: ''
+reviewed: r3cxCMJ7KtzFpHrKY1cJSj-85Ch_ZKNovdeE2X4bn5g=
+status: proposed
+text: |
+  Pending: configuration-validation test asserting the configuration admits a craft's count and window
+  at each bound, and refuses a count of 17, a window of 51 and a window below the count; and that the
+  figures the configuration admits and the figures the backend judges are one set, so that a change to
+  either side alone fails. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles that a configuration outside the bounds is refused where it is applied, at the same figures
+  the backend judges. Leaves unproven the same cost of the largest permitted reply on the device, which
+  no check here measures.
+verification-method: test

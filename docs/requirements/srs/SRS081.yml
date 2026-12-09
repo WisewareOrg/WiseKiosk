@@ -1,0 +1,40 @@
+active: true
+derived: false
+header: |
+  The crafting module confines a craft's feed failure to that craft
+level: 84
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a
+  failure requires, and SRS001<!-- A failed module shows why, and only that module --> reads it
+  between modules. Neither reaches inside one module's own reply, and the crafting module's reply is
+  built from three feeds that can each fail apart from the rest: a feed that cannot be fetched, cannot
+  be parsed or is over the size ceiling leaves the other two crafts with everything they need.
+  This sits here rather than as a framework item on the owner's ruling of 2026-12-03, because each
+  module defines its own unit of acceptable failure: for the crafting module it is a craft's feed, for
+  the park-wait-times module a park or a part of one park's answer
+  (SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure
+  touches -->). This is the second module needing the sentence, which is the point
+  module-contract.md's Writing the module's requirements gives for promoting it to a framework item;
+  the owner declined promotion, and the reason is carried here rather than in a decision record.
+  What draws in a failed craft's place is a different item's: this states only that the failure stays
+  with the craft it touched.
+ref: ''
+reviewed: 7XwEyVkCHUfRWCP9dC1OblAD6Y6JJSqzPfWn7pPln0Q=
+status: accepted
+text: |
+  The crafting module shall confine a craft's feed failure - its feed failing to be fetched, failing to
+  parse, or exceeding the size ceiling - to that craft, carrying every other craft's projects
+  unaffected.
+verification-justification: |
+  Read from the module's shaping and its handler, with one craft's feed staged to fail by status and
+  then by parse while the others answer: the failed craft carries its failure and every other craft
+  carries its projects unchanged. Read again at the route against a staged feed host, with one craft's
+  feed one byte over the route's size ceiling, the ceiling read from the route rather than restated:
+  that craft alone fails and the others are served.
+  What it does not settle is a failure that is not one craft's - the source down for every feed at once
+  is three confined failures rather than one, and no check stages it - nor how a failed craft is drawn
+  on a rendered page, which is a different item's.
+verification-method: test

@@ -1,0 +1,53 @@
+active: true
+derived: false
+header: |
+  A viewer can see a day's choice of recent craft projects without looking elsewhere
+level: 17
+links: []
+normative: true
+rationale: |
+  The display's roster is a product decision, and crafting is on it; a module is a need, so the crafting
+  module gets one need of its own decomposed by items carrying what is true of this module and of
+  nothing else (ADR 0012 rev 2).
+  The obligation is a capability rather than an unconditional guarantee, and the configuration is the
+  difference. A framework need holds whatever the display is asked to show, nothing being able to switch
+  it off. A module is configured in or left out, so a need obliging the display to show craft projects
+  outright would go unmet by every deployment that configures none - a permitted deployment rather than
+  a defect, and a need no conforming display can be built to meet is not a want but a mistake. What is
+  owed is that the display can do this when it is asked to.
+  What a viewer gets is stated rather than how it is produced. Which projects are chosen, from how far
+  back, where they are taken from, how often the source is asked, what crosses the boundary and how a
+  project is drawn are the decomposition beneath, not clauses of the want: a need listing its own
+  children is a hat over them rather than a want.
+  Which crafts are read - knitting, sewing and quilting - is not part of the want either. The crafts are
+  the feeds the module reads, fixed in its code, so changing them is an edit to this repository rather
+  than a change to what a viewer is owed.
+  What the want is for bounds what is beneath it. The display is an inspiration tool: a viewer is shown
+  real projects that people made, not AI-written ones, as something to look at rather than somewhere to
+  go - so nothing a viewer sees names the source, and there is no QR code or link to follow - and the
+  display is not put to a business use.
+  No supplier is named, here or anywhere beneath. Which service the projects are taken from is an
+  implementation the repository is edited to change, and a want naming one would make that edit a
+  specification change and would tie a viewer's want to a party the viewer has never heard of.
+  Nothing here says how large the projects are drawn or which region carries them: the size figure is
+  the styling contract's and the region is the configuration's, both already obliged of every module by
+  SYS002<!-- The display's rendering keeps nothing from a viewer --> and its children.
+ref: ''
+reviewed: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+status: accepted
+text: |
+  The display shall be capable of showing a selection of recently published craft projects, chosen
+  afresh each day.
+verification-justification: |
+  Its children are read from a rendered page whose configuration asks for crafting, and from the shaping
+  that feeds it: where the projects are taken from, which of them are chosen for a day and from how
+  recent a window, what crosses the boundary, how far behind the source the choice may be, how often
+  that source is asked and what a viewer is shown in the region. A capability is settled by exercising
+  it, so the evidence is a display configured to show crafting; one configured without it is outside
+  what this claims rather than a failure of it.
+  What none of them can reach is whether a project shown is real, made by a person, in season or
+  inspiring. The source is another party's system and lies outside this one, so a check can establish
+  that what is shown is what the source published and how far behind it the choice may fall, never that
+  the source told the truth about it. A display faithfully showing an AI-made image the source published
+  as a project is this need met.
+verification-method: test

@@ -1,0 +1,52 @@
+active: true
+derived: false
+header: |
+  The crafting module answers each read within the page's time for one read, however slowly its source answers
+level: 83
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  A read the page has stopped waiting for shows a viewer nothing, however much it would have carried.
+  The crafting module's read is three feeds and then a day's photos one at a time, so left to run until
+  its work was done it could outlast the page's patience, and the module would report as unavailable
+  while holding most of what it needed.
+  How long the page gives one read is the framework's figure rather than the module's: the module
+  confirms it fits inside it rather than arguing it, and a module whose source is slow keeps its
+  route's worst case below that deadline (module-contract.md, Writing the module's requirements). The
+  crafting module fits by giving itself a time for filling a read, measured from the read's start so it
+  contains the feed fetches, and stopping there. What that time is, is a free choice with a written
+  record kept beside the route's other policy figures rather than argued in an item, because nothing in
+  the specification could have been read to produce a different one.
+  The first photo that does not answer in time ends that read's filling, because a photo that times out
+  has spent the whole of the time the route waits for its source, and a second such wait would leave the
+  read no time to answer in. What the read has filled by then is carried, spread across the crafts in
+  turn so a short read thins every craft rather than emptying one, and later reads fill the rest of the
+  day's photos.
+  The item states that the read is answered in time and does not say how: the check reads the figures
+  the route declares and the reserve they leave, rather than a mechanism.
+ref: ''
+reviewed: lgKg4tUcQnK0-hzwyxbzCSuAaY54NEQ4MQG1lOCLe-c=
+status: accepted
+text: |
+  The crafting module shall answer each read within the time the page gives one read, however slowly
+  its source answers. It shall start no photo fetch once the time it allows itself for filling a read is
+  spent, and the first photo that fails to answer in time shall end that read's filling. The read shall
+  carry the photos it has, spread across the crafts in turn, and later reads shall fill the rest of the
+  day's photos.
+verification-justification: |
+  Read at the route against a slow staged source: once the filling time is spent no further photo fetch
+  starts, each photo's wait is cut to what remains of it, the first real timeout ends that read's
+  filling with its project's next candidate not requested in that read, a photo already filled is
+  carried, and a photo the filling time cut off is not requested again - the next read finds the
+  outcome its first request produced. Read again from the figures the route declares, against figures
+  stated in the check: the filling time is no shorter than the time the route waits for its source, and
+  the filling time plus a 15 s reserve is no longer than the page's 35 s read deadline. The reserve is
+  what is left for shaping, encoding and the reply's transfer to the device, which is 35 s less the
+  route's 20 s filling time.
+  What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long a reply
+  takes to reach a Pi Zero-class device, and how long a cold TLS handshake to the source takes, are
+  unmeasured. And the page's half of the deadline is not pinned: the figure check catches the route's
+  figures drifting up, but the 35 s it is held against is a literal stated in the check, so the page's
+  own constant moving is unseen by it.
+verification-method: test

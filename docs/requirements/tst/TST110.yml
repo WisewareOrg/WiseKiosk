@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: a photo that answered is asked once a day, and photo requests within a read never overlap
+level: 132
+links:
+- SRS085: 5uri01VPAmMZmoy9trfY20_bCQA8AYMAx2eL_GJyVas=
+normative: true
+rationale: |
+  The day rollover and the holds' expiry are asserted beneath the route, where the holds are kept, by
+  TST111<!-- Pending: a photo's success and failure holds last until the day ends, and only a real
+  outcome is held -->.
+ref: ''
+reviewed: SibGhW47fF6psjbDTGOKUhqK5HX8VlFQ0RDOLRExgAM=
+status: proposed
+text: |
+  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged
+  image host, asserting that within one day a photo that answered is requested once, and that within a
+  single read photo requests are never concurrent, counted at the host. The test drives one read; the
+  day rollover is asserted elsewhere. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles the once-a-day bound for an answered photo and the one-at-a-time bound within a read. Leaves
+  unproven the overlap across reads, where a request the read's filling time cut off can still be
+  completing as another read's request starts, which is the parent's stated residual; and the bound
+  across a backend restart.
+verification-method: test

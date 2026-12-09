@@ -1,0 +1,54 @@
+active: true
+derived: false
+header: |
+  The crafting module asks for any one photo at most once a day, and for one photo at a time within a read
+level: 88
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  Two halves reach the same figure independently, which is why one item carries both.
+  The answered half: a project's photo does not change once it is published, so asking for it again
+  within the day buys a viewer nothing. The hold lasts until the backend's day ends rather than for a
+  fixed time from the fetch, because the day's choice is made per day; the owner's twenty-four-hour
+  ruling is about feeds and does not reach photos.
+  The failed half: holding a photo's failure for the day is what lets its slot fill with the next
+  candidate rather than being retried on every read, and a source's image host that has failed a photo
+  is not asked for it again within the day. A photo that did not answer in time counts as failed, and
+  is held like any other failure.
+  Two things are not a request's failure and are not held. The module's own rate limit refusing a photo
+  sends no request at all, so nothing was asked of the source and the photo is asked on a later read.
+  And the read's own filling time running out is no answer from the source: the request carries on to
+  its own end, its real outcome - the photo, or a failure - is held like any other, and a later read
+  finds it without asking a second time. That is the owner's ruling of 2026-12-09.
+  One photo request in flight at a time within a read is politeness towards a single image host, on the
+  owner's ruling of 2026-12-09: the photos all come from one host, and a read that asked for a day's
+  worth at once would put its whole load on that host in one moment.
+  What is not restated is that the rate is bounded at all and not left for an operator to raise
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+ref: ''
+reviewed: PDAjBRj-FOriheXYYGQaglKnMwJAbHw7gEB4fJQU8Bs=
+status: accepted
+text: |
+  The crafting module shall issue no more than one request for any one photo in a backend day, whether
+  that photo answered or failed, and shall have no more than one photo request in flight at a time
+  within a read. A photo that does not answer in time shall count as failed. A request the read's
+  filling time ran out on shall remain that one request: it shall complete, and its outcome - the photo,
+  or a failure held for the day - shall be what a later read finds, with no second request. A photo the
+  module's own rate limit refused was never requested, and shall be requested on a later read.
+verification-justification: |
+  Read over the requests the module's route issues against a staged image host: within one day a photo
+  that answered is requested once, and within a single read photo requests are never concurrent,
+  counted at the host. Read again beneath the route, where the day holds are kept, under a clock the
+  check drives across the day boundary: a held failure, a timeout included, is stepped past; a hold,
+  answered or failed, expires by date and the photo is then asked again; a refusal by the rate limit is
+  never held; and a photo the read's filling time cut off stores no failure on that account, its request
+  carrying on to its own end and that outcome being what is held.
+  What it cannot settle. Across reads the one-in-flight bound does not hold: a request the read's
+  filling time cut off, still completing in the background, can overlap one new request, such as another
+  display's read; the check drives a single read. The bound also holds over one run of the backend: the
+  holds are kept in memory, so a restart asks again, the same limit as the feeds' bounds
+  (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
+  craft's feed -->). And what the source's image host makes of the rate is its own policy and not
+  decidable here.
+verification-method: test

@@ -1,0 +1,37 @@
+active: true
+derived: false
+header: |
+  The crafting module brings the hidden part of a project's title into view
+level: 90
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  A photograph a viewer cannot put a name to is half of what the card is for, and a title permanently
+  cut off defeats it. The card has no room to give the title instead: it is one width whatever the
+  region, and the alternatives that keep the card are a second line every card must then reserve, or a
+  title shown in part with no way to see the rest. Moving the title is the one response that keeps the
+  card and still reaches the end of the title - the argument the park-wait-times module makes for a
+  ride's name
+  (SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->).
+  It does not oblige the whole title to be read. The reveal runs once per turn, so a title longer than
+  one pass covers is read in part, and that is intended. At the rotation interval's floor every title
+  among the newest twelve of each feed was revealed in full when it was measured; the floor and its
+  basis are the module's UI design spec's.
+  The pace the title moves at and how long it waits at each end are composition, and the UI design
+  spec's rather than this item's.
+ref: ''
+reviewed: 9mQ4y02CcDwP-xVe-zfZerPBi5y0f8i8Qkiw19qXcjg=
+status: accepted
+text: |
+  The crafting module shall bring into view the part of a project's title that its header cannot hold
+  at once, by moving the title; a title the header already holds shall not move.
+verification-justification: |
+  Read from a rendered page under a driven clock, over a fixture whose title genuinely overflows the
+  header - checked as part of the reading, so a header that never moves is a failure to reveal rather
+  than one with nothing to reveal: the overflowing title leaves its start, reaches the end of what the
+  header does not show, and returns; and a title that fits never moves.
+  What it does not settle is that a viewer reads the whole of a long title, which the reveal does not
+  oblige; nor how fast the title moves or how long it waits, which no check reads against a figure
+  here. It is bounded by the titles the suite supplies and the viewports it renders at.
+verification-method: test

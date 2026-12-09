@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: a feed one byte over the size ceiling fails that craft alone
+level: 128
+links:
+- SRS081: 192G7Q31JdFCwvDdEjD23zI0ZVeHMDe_icNcar6txbA=
+normative: true
+rationale: ''
+ref: ''
+reviewed: FIqV6DohavVptW1B0f6kSwjM5NmEZYU7QZ33jZhPDEg=
+status: proposed
+text: |
+  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
+  host, with one craft's feed body one byte over the route's size ceiling, the ceiling read from the
+  route's declared policy rather than restated, asserting that that craft alone fails and the other
+  crafts are served. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles that an over-ceiling feed is confined to its craft at the route. Leaves unproven any ceiling
+  but the one the route declares, which is a free choice rather than a figure the item states.
+verification-method: test

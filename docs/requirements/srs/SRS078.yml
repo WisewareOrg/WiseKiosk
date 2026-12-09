@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  The crafting module admits a photo only when its bytes are a JPEG or a PNG image
+level: 81
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  JPEG and PNG are the types the module's design names, and the owner ruled the admitted set to be those
+  two and no other. A type outside them, an SVG image included, is refused, and a refused photo is
+  passed over like any photo that cannot be shown.
+  The type is judged on the photo's bytes, not on the type its source declares for it. The declared type
+  is not reliable: in a sample of the source's feeds, the type the feed declared was wrong for every one
+  of the three WebP photos it carried. A photo admitted on its label could therefore be a type the
+  module never meant to admit, so the label is not what decides.
+ref: ''
+reviewed: ZspoGNtUYBZEr57XfZyYhQ2QREuj028hirkrfAIP3yU=
+status: accepted
+text: |
+  The crafting module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall
+  refuse any other photo, an SVG image included.
+verification-justification: |
+  Read from the module's shaping over photo bodies, without a network: a JPEG and a PNG are admitted
+  and carried as the type their bytes show; an SVG, a WebP and a GIF are refused; and a body declared as
+  one type whose bytes are another is judged on its bytes.
+  What it cannot settle is that an admitted photo decodes and displays on the device a viewer looks at,
+  which is a property of that browser rather than of the shaping; nor that a body whose opening bytes
+  are a JPEG's or a PNG's is a whole, well-formed image beyond them.
+verification-method: test

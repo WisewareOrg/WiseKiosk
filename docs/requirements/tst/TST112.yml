@@ -1,0 +1,23 @@
+active: false
+derived: false
+header: |
+  Pending: projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
+level: 134
+links:
+- SRS086: BGqww28QUrsiM6QMj6y6u9O-KZtwMODQgx1Dya8vNT4=
+normative: true
+rationale: ''
+ref: ''
+reviewed: ByF19RJ0rYwjpZNHeejBv5I68iIDZjah_f77FAf8vsQ=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, asserting
+  that one project is shown at a time, in the order handed, its title over the photo from the reply,
+  advancing at each of two configured intervals; and that a new reply landing mid-rotation does not
+  restart it, the turn after it being the clock's next rather than the first entry. Lands with crafting
+  phase 3 (#628).
+verification-justification: |
+  Settles one-at-a-time display in the handed order, the configured interval, and the rotation running
+  on its own clock. Leaves unproven the interval to the second, and the payloads and configurations the
+  suite does not supply.
+verification-method: test

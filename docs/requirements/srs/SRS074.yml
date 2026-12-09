@@ -1,0 +1,48 @@
+active: true
+derived: false
+header: |
+  The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count
+level: 77
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  The framework obliges the validating and the rejecting, and hands the constraint itself to the
+  module (SRS012<!-- Request parameters validated against known-good per-source constraints -->);
+  this is that hand-off taken up, the one overlap with the framework a module's decomposition
+  legitimately carries.
+  Sixteen a craft is the figure that makes the rotation's ceiling hold by construction. The module
+  reads three crafts, so sixteen apiece is forty-eight at most, and forty-eight is where the rotation
+  bar stops reading as segments: past about forty-eight items it reads as dots (the crafting UI design
+  spec, Foot). A craft's failure entry
+  takes the place of that craft's projects rather than adding to them, so it counts inside the
+  forty-eight rather than beyond it.
+  Fifty is the owner's bound on how far back a day's choice may reach. The window is no smaller than
+  the count because the day's count is chosen from the window, and a window smaller than the count
+  could not supply it.
+  The same figures are judged in two places, for two different callers. The page's own validator
+  refuses a configuration outside them where it is applied (ADR 0007 rev 2), and the backend refuses
+  a request outside them that the page never made, under the framework's obligation above, so a bound
+  held by one side alone would hold against only one of the two.
+  The keys' names and their defaults belong to the module's section of the configuration schema and
+  not here.
+ref: ''
+reviewed: crSs-avF1oOYDX8is3JdnekaltaoQI51fybOH2NTbSk=
+status: accepted
+text: |
+  The crafting module shall admit, for each craft, in its configuration and in the requests it judges,
+  a daily count from 1 to 16 and a recent window from 1 to 50 that is no smaller than the daily count,
+  and no other values; a request carrying any other value shall be rejected with nothing sent upstream.
+verification-justification: |
+  Read against the backend's judgement of a request without a network, at each bound and just past it:
+  a count of 1 and 16, a window of 1 and 50 and a window equal to the count are admitted, and a count of
+  0 or 17, a window of 51 and a window below the count are rejected with nothing sent upstream. Read
+  again against the configuration's validation at the same cases, with the two sides held to one set of
+  figures so a change on one side alone fails.
+  What it cannot settle is what the largest reply these bounds permit costs the browser that holds it.
+  Forty-eight photos at no more than one MiB each come to a worst case of about 64 MiB of encoded reply,
+  against a typical 3 to 5 MB from observed photos of 40 to 241 KB; what decoding and holding that costs
+  a Pi Zero-class browser is unproven, and nothing in the tree measures it -
+  TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> never sees a crafting
+  reply.
+verification-method: test

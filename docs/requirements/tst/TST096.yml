@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: the page asks for and draws the projects its configured count and window select
+level: 118
+links:
+- SRS075: qjFrV4dJVsLYlO8-nLq1OnZYpD33KMy6Rqmi4FxStSM=
+normative: true
+rationale: |
+  The first of a pair. The window is never drawn, so this half observes it through a staged backend
+  whose answer depends on it, and the second half holds that stage to the real shaping.
+ref: ''
+reviewed: SDE3HKmn_quqT2sWkto02F9rc1KlAp9ZRDNEd7xOCD0=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/crafting/crafting.spec.ts against a staged backend whose
+  answer is a function of the posted count and window over a shared fixture feed, asserting that at two
+  values each of the count and the window the page posts the configured values and draws the different
+  projects the stage selects; and that the tight corner, sixteen a craft with the window at sixteen,
+  renders without overflow. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles that what the configuration names is what the page asks for and draws, at more than one
+  value of each key. Leaves unproven that the stage selects as the real shaping does, which the pair's
+  other half reaches over the shared fixture only; and there is no earlier check in the tree for a key
+  whose two ends are both configured to lean on as a precedent.
+verification-method: test

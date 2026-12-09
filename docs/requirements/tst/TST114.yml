@@ -1,0 +1,22 @@
+active: false
+derived: false
+header: |
+  Pending: an overflowing project title is revealed, and a title that fits stays still
+level: 136
+links:
+- SRS087: 5JQr_I3JJJxpUivS9PIxJ61IM5Xb5sUCY4QP29MXF_4=
+normative: true
+rationale: |
+  The shape of TST090<!-- An overflowing ride name is revealed, and a still one stays still -->.
+ref: ''
+reviewed: 0fD5m5aw8TESzuASEtO2UA8BVF8fQZGu33Mj8ZnF2p0=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, over a
+  fixture whose title genuinely overflows the header, asserting that the overflowing title is revealed -
+  it leaves its start, reaches the end of what the header does not show, and returns - and that a title
+  that fits never moves. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles the reveal and the stillness of a title that fits. Leaves unproven that a long title is read
+  in full, which is not obliged, and the titles and viewports the suite does not supply.
+verification-method: test

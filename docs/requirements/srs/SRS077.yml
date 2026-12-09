@@ -1,0 +1,46 @@
+active: true
+derived: false
+header: |
+  The crafting module leaves out posts with no photo or filed under a category that holds no project
+level: 80
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  A craft feed carries more than projects. Beside the things people made it posts tutorials and tips,
+  profiles of companies and designers, charity lists and collections, and a post that files no project
+  answers nothing a viewer looking for something to make is asking. A post with no photo has nothing
+  the card can show. Both are left out before the window is taken, so the window is counted in projects
+  rather than in posts.
+  The module names the categories that file no project, and a post's category is matched as a whole:
+  the category string, trimmed and case-folded, compared exactly against the module's set - never a
+  substring or a word within it. A word match would cut real projects, because a category named for
+  tutorials or basics can hold real patterns.
+  Some categories are deliberately not left out. The video-tutorial categories mostly hold real patterns
+  with a project's photo, and the miscellaneous categories hold both kinds; the error that costs a
+  viewer a real project is the worse of the two, so they are kept. The imperfection runs the other way
+  as well and is accepted: a category left out can also hold a real project.
+  Which categories the set holds is the module's code and is not written here, since a second copy with
+  nothing checking that it agrees with the first would go stale silently. The set is in code and is not
+  a configuration key, so
+  SRS024<!-- Every offered configuration key is exercised at a non-default value --> does not reach it.
+  This is a refinement of what the module puts across the boundary rather than a competing obligation,
+  in the shape of
+  SRS066<!-- The park-wait-times module excludes entities its configuration or its own defaults name
+  -->: it says what does not count as a project in the first place.
+ref: ''
+reviewed: lI-Yw2Ko8TZFixBzEBYhGpZTeul02bK57qQZR5AQU5U=
+status: accepted
+text: |
+  The crafting module shall leave out of each feed's candidates any post with no photo, and any post
+  filed under a category the module names as holding no project.
+verification-justification: |
+  Read from the module's shaping against captured feeds, without a network: a post with no photo and a
+  post filed under a category the module names are absent from the candidates, a post filed under a
+  similar-looking category the module does not name is kept, and the match is whole-string and
+  case-folded.
+  What it cannot settle is that the set names every category the source files non-projects under, or
+  will - a category the captures do not hold, or one the source adds, is unproven here - nor that a
+  kept category holds only projects, which is the accepted imperfection rather than a defect. It is
+  bounded by the captures the suite holds.
+verification-method: test
