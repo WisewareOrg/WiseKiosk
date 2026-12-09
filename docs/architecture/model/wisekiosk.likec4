@@ -28,6 +28,7 @@ specification {
   tag SYS009
   tag SYS010
   tag SYS011
+  tag SYS012
   tag SRS001
   tag SRS002
   tag SRS003
@@ -95,6 +96,22 @@ specification {
   tag SRS070
   tag SRS071
   tag SRS072
+  tag SRS073
+  tag SRS074
+  tag SRS075
+  tag SRS076
+  tag SRS077
+  tag SRS078
+  tag SRS079
+  tag SRS080
+  tag SRS081
+  tag SRS082
+  tag SRS083
+  tag SRS084
+  tag SRS085
+  tag SRS086
+  tag SRS087
+  tag SRS088
 }
 
 model {
@@ -222,6 +239,32 @@ model {
           for every ride its name with its current wait or its not-operating
           state. Owns the Config of the supplier it asks through. Its mappings
           are pure, reading nothing and calling nothing.
+        '''
+      }
+
+      craftingShaping = component 'Crafting shaping' {
+        #SRS074
+        #SRS076
+        #SRS077
+        #SRS078
+        #SRS079
+        #SRS080
+        #SRS081
+        description '''
+          The crafting module's half of this container. Judges the daily count
+          and recent window the request carries for each craft, decoded through
+          the type generated from the boundary schema, against the constraint
+          this module declares, and asks the upstream client for each craft's
+          feed and for the photos it names with its own mappings. Chooses each
+          craft's projects for the backend's day from the newest in its window,
+          leaving out posts with no photo or filed under a category that holds
+          no project, and admits a photo only when its bytes are a JPEG or a
+          PNG image. Puts across the boundary, interleaved by position, each
+          craft's chosen projects with their photos carried inside the reply,
+          or that craft's failure in its place, and answers within the time
+          the page gives one read however slowly the source answers. Owns the
+          Config of the supplier it asks through. Its mappings are pure,
+          reading nothing and calling nothing.
         '''
       }
 
@@ -382,6 +425,31 @@ model {
           stands this module down.
         '''
       }
+
+      crafting = component 'Crafting' {
+        #SYS012
+        #SRS074
+        #SRS075
+        #SRS082
+        #SRS086
+        #SRS087
+        #SRS088
+        description '''
+          Renders a day's choice of recent craft projects into the region the
+          configuration gives it, one project at a time, each as its title
+          over the photo carried in the reply, advancing on its own clock at
+          the interval its configuration sets rather than restarting when a
+          new reply lands. A title its header cannot hold at once is moved to
+          bring the rest of it into view. A craft whose feed failed is drawn
+          as the entry it is handed, a turn of its own in that craft's place,
+          rather than the module deciding for itself that a craft is empty.
+          Reports on each craft in the daily count and recent window its
+          configuration names. It draws what it is given and fetches nothing:
+          the reading is its host's, on the cadence that keeps what a viewer
+          reads from falling far behind the source, and a backend that is gone
+          stands this module down.
+        '''
+      }
     }
 
     // Deliberately server->client, terminating on a container (../../ARCHITECTURE.md § Frontend).
@@ -395,8 +463,10 @@ model {
 
     routeHandler -> weatherShaping 'Calls Fetch'
     routeHandler -> waitTimesShaping 'Calls Fetch'
+    routeHandler -> craftingShaping 'Calls Fetch'
     weatherShaping -> upstreamClient 'Gets the answer for an address, mapped'
     waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
+    craftingShaping -> upstreamClient 'Gets each craft feed and the photos it names, mapped'
     apiRouting -> routeHandler 'Writes through the shared rejection'
     upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 
@@ -444,6 +514,25 @@ model {
     #SRS065
     #SRS063
     #SRS064
+    technology 'HTTPS'
+  }
+
+  allFree = system 'AllFree' {
+    description '''
+      The craft-feed service the crafting module reads: a family of pattern
+      sites sharing one publisher, one feed format and one image host. Run by
+      somebody else and outside the boundary. Which service this is, is an
+      edit to this repository: no requirement names it, and the module's
+      obligations are written against a craft-project source rather than
+      against this one.
+    '''
+  }
+
+  upstreamClient -> allFree 'Fetches the craft feeds, and the photos they name' {
+    #SRS073
+    #SRS083
+    #SRS084
+    #SRS085
     technology 'HTTPS'
   }
 
