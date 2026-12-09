@@ -28,22 +28,34 @@ rationale: |
   reply that changes how many entries there are can shift the next turn by one, and that is accepted,
   because keeping the same project on screen across a reply would be new state the module does not
   otherwise hold.
+  A project's turn shows its title and photo and nothing else that names where it came from: no craft,
+  category or source, and no link or QR code to follow. That is the bound
+  SYS012<!-- A viewer can see a day's choice of recent craft projects without looking elsewhere --> sets
+  on what a viewer sees, and no other item carries it. It is stated of a project's turn because a
+  failure's turn names its craft, which is what tells a viewer which feed it stands for
+  (SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's
+  place -->).
 ref: ''
-reviewed: 5rdPafr46Lxqokn-ZIRT2sVHIbwiXJZOg846VBebzg4=
+reviewed: -adf6pRMaS35Ax0np15_oczoKEKh2fVZxfrGyzxPb_E=
 status: accepted
 text: |
   The crafting module shall show the day's projects one at a time, each as its title over the photo
   carried in the reply, in the order the reply carries them, advancing at the interval its
   configuration names, on its own clock: a new reply shall neither restart the rotation nor be waited
-  on by it.
+  on by it. A project's turn shall name no craft, category or source, and shall carry no link or QR
+  code.
 verification-justification: |
   Read from a rendered page under a driven clock, at two configured intervals: one project is shown at
   a time, in the order handed, its title over the photo from the reply, advancing when each interval
   elapses and not before; and a new reply landing mid-rotation does not restart it, the turn after it
   being the clock's next rather than the first entry. Read again from the served page under the
-  policy it ships with: a photo carried in the reply decodes and displays.
+  policy it ships with: a photo carried in the reply decodes and displays. Read from the rendered page
+  as well: a project's turn renders the title as its only text, holds no link, and holds no image but
+  the photo carried in the reply.
   What it cannot settle is that the interval is the configured number to the second, a driven-clock
   render reading before and after a boundary rather than a stopwatch; nor whether a photo decodes on
-  the device a viewer looks at, the served-page check running in the harness's browser. It is bounded
+  the device a viewer looks at, the served-page check running in the harness's browser; nor a name, a
+  link or a QR code drawn inside the photo itself, or carried in a channel the check does not read,
+  such as an alt or title attribute. It is bounded
   by the payloads and configurations the suite supplies.
 verification-method: test

@@ -4,7 +4,7 @@ header: |
   Pending: a failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: Ku5RGMc6lL-amC-eJQdog9Qjp6TNRgX7V-pSE7U5J1Y=
+- SRS076: 5C7dnvKn7JlpVvp9K0K4ZWQaKpyYCBcGJyxHALkr1rs=
 normative: true
 rationale: |
   An undecodable photo is a refused type, so it is not listed apart. The real timeout's effect on the
@@ -16,15 +16,16 @@ rationale: |
   SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time
   within a read -->.
 ref: ''
-reviewed: MeAAS0re6YtTgsu0Vw_5vnRLG_ulwGIKfSVaUYYe19I=
+reviewed: nkFx8coj9bfIRNgD-GrdOKg_FVeFWugmn4cFqT3noXk=
 status: proposed
 text: |
-  Pending: integration test in backend/internal/modules/crafting/crafting_test.go over the real
-  supplier against a staged image host, asserting that a photo failing by status, by a refused type,
-  by being over the size ceiling or by a refused host is passed over for the next candidate; that two
-  reads in one day against the same held feed carry the same set; and that a photo the rate limit
-  refused ends that read's filling, no later photo being requested in that read. Lands with crafting
-  phase 3 (#628).
+  Pending: integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
+  against a staged image host, asserting that a photo failing by status, by a refused type, by being one
+  byte over the route's declared size ceiling, read from the route rather than restated, by a refused
+  host, or by the image host answering with a redirect to another host, is
+  passed over for the next candidate; that two reads in one day against the same held feed carry the
+  same set; and that a photo the rate limit refused ends that read's filling, no later photo being
+  requested in that read. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles the walk over a day's candidates at the route, for each way a photo can fail that the module
   package can stage. Leaves unproven the walk's behaviour on a timeout and on the read's own filling

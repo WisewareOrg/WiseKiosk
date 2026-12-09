@@ -7,19 +7,18 @@ links:
 - SRS073: 4IRXfAGUrVoSJfbZpFbnZrt6QSBwnLyDX5BVHtz3rQo=
 normative: true
 rationale: |
-  The shape of TST082<!-- The park-wait-times module reads one external source and no other -->. It
-  also carries the origin half of the photo clause of
-  SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at
-  the interval its configuration sets -->: that the page reaches no origin for a photo is asserted here,
-  and the served-page check beneath that item asserts only that the photo decodes and displays.
+  The shape of TST082<!-- The park-wait-times module reads one external source and no other -->. No
+  request for a photo leaves the page either, the image host included, so the photo it draws is the one
+  its route carried. That such a photo decodes and displays on the served page is
+  TST113's<!-- Pending: a photo carried in the reply decodes and displays on the served page under its shipped policy -->.
 ref: ''
-reviewed: RKY83sW44648V04HY_ifkQytqG9260DVL3Ad1GWtI78=
+reviewed: 9gACRu81RSFPZlC_552y4qtJmyr76ka39EgpgAqangU=
 status: proposed
 text: |
   Pending: render test in frontend/src/modules/crafting/crafting.spec.ts driving the module against a
   staged route, asserting it draws only what that route answered, and observing the traffic the page
-  causes to assert that no request leaves the page except to the module's own route - none to the
-  source's image host included. Lands with crafting phase 3 (#628).
+  causes to assert that no request leaves the page except to the module's own route, and none to the
+  source's image host. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles that the page asks one party, its own route, and draws that party's answer, photos included.
   Leaves unproven that no second source sits behind the route, which the shaping checks reach rather

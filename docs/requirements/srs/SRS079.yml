@@ -12,8 +12,8 @@ rationale: |
   reply rather than as an address the page would have to reach out to.
   Only the projects the module holds a photo for are carried. A chosen project whose photo has not been
   fetched yet is held back rather than sent bare, and a later read carries it once its photo is held.
-  A craft whose feed failed, or was read and left no project with a photo, is carried as that feed's
-  failure in its place, saying why. The failure entry is the backend's to make because only the
+  A craft whose feed failed, or was read and left no chosen project whose photo it holds, is carried as
+  that feed's failure in its place, saying why. The failure entry is the backend's to make because only the
   backend's walk over the photos knows a craft was left without one; a page deciding from an empty list
   that a craft had failed would be deriving a state it was never handed.
   The crafts are interleaved by position - each craft's first entry, then each craft's second, and so
@@ -23,20 +23,20 @@ rationale: |
   The names of the fields and how the photo is encoded are the boundary schema's; a requirement fixing
   either would settle an interface that record is the record of.
 ref: ''
-reviewed: tXp_uBHTtAwWZfSGQMP5m3ETQUZg3j_2zRBdg67IAFI=
+reviewed: TO-TrRW2dI9j7PZeZumlWAyxcCOQams8g-joxWWalr8=
 status: accepted
 text: |
   The crafting module shall put across the boundary, for each craft, the day's chosen projects it holds
   a photo for, each as the project's title with its photo carried inside the reply. A craft whose feed
-  failed, or was read and left no project with a photo, shall be carried as that feed's failure in its
-  place, with why. The crafts shall be interleaved by position, a failure counting as one entry.
+  failed, or was read and left no chosen project whose photo it holds, shall be carried as that feed's
+  failure in its place, with why. The crafts shall be interleaved by position, a failure counting as one entry.
 verification-justification: |
   Read from the module's shaping run against captured feeds, without a network: what it produces
   carries each chosen project's title with its photo inside; the crafts are interleaved by position, a
   craft's failure taking one entry, so that a knitting feed of three, a failed sewing feed and a
   quilting feed of two come out as the first knitting, the sewing failure, the first quilting, the
-  second knitting, the second quilting and the third knitting; and a feed read but left with no project
-  with a photo is carried as that feed's failure.
+  second knitting, the second quilting and the third knitting; and a feed read but left with no chosen
+  project whose photo it holds is carried as that feed's failure.
   What it cannot settle is that a title or a photo is true of the project, the source being another
   party's system and outside this one. It is bounded by the captures the suite holds, and how a failure
   is drawn on a rendered page is a different item's.

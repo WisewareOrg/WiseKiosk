@@ -12,8 +12,8 @@ rationale: |
   published buys a viewer nothing they would miss, so the bound is loose by design: it is argued from
   how little a feed's newest posts matter to a viewer glancing at one project at a time, not from how
   often the source publishes.
-  The figure is what two ruled figures compose into, as module-contract.md's Cadence and TTL are chosen
-  together has them compose: a feed's answer is held for twenty-four hours from its fetch, on the
+  The figure is what two ruled figures compose into, as module-contract.md's section on choosing cadence
+  and TTL together has them compose: a feed's answer is held for twenty-four hours from its fetch, on the
   owner's ruling, and the page reads every five minutes, so a feed refetched the moment its hold lapses
   reaches the display at most one read later. A bound of one day would be false by up to five minutes;
   this one is the arithmetic of the two, not a third choice.
@@ -29,7 +29,7 @@ rationale: |
   No supplier is named. The figure is a criterion a candidate source is held to rather than a number
   read off one.
 ref: ''
-reviewed: YuVOSyUt_DQghzpNy__LcHokYLk4VksMrBoIulCsDG4=
+reviewed: -qZ7ToUllzZCtEWrkjMmVRthEFEFP66Vgd9NL1b4etI=
 status: accepted
 text: |
   What the crafting module chooses its projects from shall be no more than twenty-four hours and five

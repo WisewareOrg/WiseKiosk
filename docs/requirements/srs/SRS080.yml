@@ -26,7 +26,7 @@ rationale: |
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: lgKg4tUcQnK0-hzwyxbzCSuAaY54NEQ4MQG1lOCLe-c=
+reviewed: ygx4LJP7ezESb2VLo-pePa_U4SixzY2LwRGZVr7kAp4=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
@@ -36,7 +36,7 @@ text: |
   day's photos.
 verification-justification: |
   Read at the route against a slow staged source: once the filling time is spent no further photo fetch
-  starts, each photo's wait is cut to what remains of it, the first real timeout ends that read's
+  starts, each photo's wait is cut to what remains of the filling time, the first real timeout ends that read's
   filling with its project's next candidate not requested in that read, a photo already filled is
   carried, and a photo the filling time cut off is not requested again - the next read finds the
   outcome its first request produced. Read again from the figures the route declares, against figures

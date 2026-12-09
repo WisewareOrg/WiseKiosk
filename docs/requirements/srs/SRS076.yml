@@ -23,30 +23,28 @@ rationale: |
   without a photo has nothing to draw, and leaving its slot empty would show a viewer less than the
   window can supply.
   This item states only what the walk over a day's candidates does with each one. Two things that
-  shape the walk are carried elsewhere and cited rather than restated. That a photo which did not
-  answer in time has its next candidate taken on a later read follows from a real timeout ending that
-  read's filling, which is
-  SRS080's<!-- The crafting module answers each read within the page's time for one read, however
-  slowly its source answers -->. What becomes of a photo the read's filling time ran out on - its
-  request completes and a later read finds its outcome - is
+  shape the walk are other items' obligations, cited here rather than stated. That a photo which does
+  not answer in time counts as failed, and that a photo the read's filling time ran out on has not
+  failed - its one request completes and a later read finds its outcome - are
   SRS085's<!-- The crafting module asks for any one photo at most once a day, and for one photo at a
-  time within a read -->.
+  time within a read -->. That a real timeout ends that read's filling, so a timed-out photo's next
+  candidate waits for a later read, is
+  SRS080's<!-- The crafting module answers each read within the page's time for one read, however
+  slowly its source answers -->.
   A refusal by the module's own rate limit says nothing about the photo, so it is not passed over: the
   photo was never asked for, and passing it over would drop a project for a reason that is the
   backend's rather than the project's. The walk stops there because the limit has no room left, and
   asking for the next candidate would only be refused the same way. No other item carries this.
 ref: ''
-reviewed: r4uBII1V4GMkSZOd7I7Cw3ondcxgw-ZLZZIQjCuU8u8=
+reviewed: FSj2aqlNi1mwGXgY3nfWaebkbnrJNmFDt8dZ9xnF4ko=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
   from the recent window of that feed's newest projects, shall make the same choice for every read of
   that day while the feed it chose from is held, and shall make it afresh when the day changes. It shall
   pass over a project whose photo fails, is refused for its type or its host, or is over the size
-  ceiling, and take the next in the day's order; a photo that does not answer in time shall be passed
-  over too, its next candidate taken on a later read. A photo the module's own rate limit refused shall
-  not be passed over, and that read's filling shall end there; a photo the read's filling time ran out
-  on shall not be passed over in that read.
+  ceiling, and take the next in the day's order. A photo the module's own rate limit refused shall not
+  be passed over, and that read's filling shall end there.
 verification-justification: |
   Read from the module's shaping over a fixture feed, without a network: the same feed, window and date
   give the same choice, different dates give different choices where the window is larger than the
@@ -55,10 +53,6 @@ verification-justification: |
   or by its host is passed over for the next candidate; two reads in one day against the same held feed
   carry the same set; and a photo the rate limit refused ends that read's filling, no later photo being
   requested in it.
-  The clauses on a photo that did not answer in time, and on one the read's filling time ran out on, are
-  read by the fill-budget check beneath
-  SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly
-  its source answers -->, because a check at the module's own package cannot let that time pass.
   What it cannot settle is the choice across a feed refetched mid-day or a backend restart, which is
   the stated residual above rather than something a check holds; nor that the day changes when a viewer
   would say it does, the backend's clock being the host's and outside what the tree can be failed

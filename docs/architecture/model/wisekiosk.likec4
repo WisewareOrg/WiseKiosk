@@ -443,8 +443,8 @@ model {
           bring the rest of it into view. A craft whose feed failed is drawn
           as the entry it is handed, a turn of its own in that craft's place,
           rather than the module deciding for itself that a craft is empty.
-          Reports on each craft in the daily count and recent window its
-          configuration names. It draws what it is given and fetches nothing:
+          Reports on each craft at the daily count and from the recent window
+          its configuration names for it. It draws what it is given and fetches nothing:
           the reading is its host's, on the cadence that keeps what a viewer
           reads from falling far behind the source, and a backend that is gone
           stands this module down.

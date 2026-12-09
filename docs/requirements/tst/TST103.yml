@@ -4,24 +4,21 @@ header: |
   Pending: the read's filling stops on time against a slow source and carries what it filled
 level: 125
 links:
-- SRS080: JdqHmT6CGTOf9nnsjTZaCNsNJO1N9xTAYERyr8qnocY=
+- SRS080: RvSctMwa1V33Dwb1ZV9tjLc9sfuwgogNSdWEbyYsNwQ=
 normative: true
 rationale: |
   The tier is named and the file is not: it is the file beside wherever the implementation puts the
-  filling time. Clauses (a), (c) and (e) also verify the clauses of
-  SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its
-  window --> on a photo that did not answer in time and one the read's filling time ran out on, which
-  the module's package cannot reach.
+  filling time.
 ref: ''
-reviewed: SnXnjQifWkurwnrFKggizJc4MIi2NWPCWezOIZU9e50=
+reviewed: 2wuJlV0eMtgPSa6HJbbv3X9STWYX95b2MROLFmkbE-U=
 status: proposed
 text: |
   Pending: integration test against a slow staged source, asserting (a) that once the read's filling
-  time is spent no further photo fetch starts; (b) that each photo's wait is cut to what remains of
-  it; (c) that the first real timeout ends that read's filling, its project's next candidate not
-  requested in that read; (d) that a photo already filled is carried; and (e) that a photo the filling
-  time cut off is not requested again, the next read finding the outcome its first request produced.
-  Lands with crafting phase 3 (#628).
+  time is spent no further photo fetch starts; (b) that each photo's wait is cut to what remains of the filling time;
+  (c) that the first real timeout ends that read's filling, its project's next candidate not requested
+  in that read and requested on a later one; (d) that a photo already filled is carried; and (e) that a
+  photo the filling time cut off is not requested again, the next read finding the outcome its first
+  request produced. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles how the filling behaves against a source slower than the read allows. Leaves unproven how
   long the reply then takes to reach a Pi Zero-class device, and cold TLS latency to the source, which

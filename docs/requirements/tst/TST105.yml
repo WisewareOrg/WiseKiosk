@@ -4,7 +4,7 @@ header: |
   Pending: one craft's feed failing by status or by parse leaves the other crafts unchanged
 level: 127
 links:
-- SRS081: 5MjtMUw1oLopskQ3vKbbemXWvAP7lH5oBCxwpOtujDA=
+- SRS081: T7PdxJBE4-_93MRwVpNtqcUWGxLQGEKVMn232hXqI3s=
 normative: true
 rationale: |
   The shape of TST085<!-- A park's own upstream failure does not withhold the parks that answered -->.

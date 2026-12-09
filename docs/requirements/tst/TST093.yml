@@ -12,15 +12,15 @@ rationale: |
   SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its
   window -->, not here.
 ref: ''
-reviewed: xpQB8Vj4TbbxixGYd_ieTtyHiPD2FTz8LJyHjQYCHr0=
+reviewed: wKitwuc4gs4CW94XpOAjmPQJcwpsMhw0OVDeRxS9hLA=
 status: proposed
 text: |
   Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
   without a network, asserting a photo address is refused for each of: an http scheme; a loopback or
-  internal address; a user-information trick, the image host written before an at-sign and another
-  host after it; a suffix trick, the image host followed by another domain; a different port; and an
-  unrelated host. The valid variant, the image host spelled in a different case, is admitted. Lands with
-  crafting phase 3 (#628).
+  internal address; a user-information trick, the image host written before an at-sign and another host
+  after it; a suffix trick, the image host followed by another domain; a different port; and an
+  unrelated host, by name and as a public IP literal. The valid variant, the image host spelled in a
+  different case, is admitted. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
   https, across the hostile spellings listed. Leaves unproven that a refused address is never
