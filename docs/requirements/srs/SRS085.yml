@@ -27,7 +27,7 @@ rationale: |
   What is not restated is that the rate is bounded at all and not left for an operator to raise
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: PDAjBRj-FOriheXYYGQaglKnMwJAbHw7gEB4fJQU8Bs=
+reviewed: ijRkRhohCsiNgLPUte436aItPsf7RkfYctVRt-jMvY8=
 status: accepted
 text: |
   The crafting module shall issue no more than one request for any one photo in a backend day, whether
@@ -43,7 +43,8 @@ verification-justification: |
   check drives across the day boundary: a held failure, a timeout included, is stepped past; a hold,
   answered or failed, expires by date and the photo is then asked again; a refusal by the rate limit is
   never held; and a photo the read's filling time cut off stores no failure on that account, its request
-  carrying on to its own end and that outcome being what is held.
+  carrying on to its own end and that outcome being what is held, and a later call for that photo
+  finds that outcome without a second request.
   What it cannot settle. Across reads the one-in-flight bound does not hold: a request the read's
   filling time cut off, still completing in the background, can overlap one new request, such as another
   display's read; the check drives a single read. The bound also holds over one run of the backend: the

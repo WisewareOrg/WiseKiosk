@@ -4,7 +4,7 @@ header: |
   Pending: a photo that answered is asked once a day, and photo requests within a read never overlap
 level: 132
 links:
-- SRS085: 5uri01VPAmMZmoy9trfY20_bCQA8AYMAx2eL_GJyVas=
+- SRS085: Oc-QyDmKxfjxfreFS8gqauKmTInuNTJ0f1WbvYKlsGQ=
 normative: true
 rationale: |
   The day rollover and the holds' expiry are asserted beneath the route, where the holds are kept, by

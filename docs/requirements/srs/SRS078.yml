@@ -12,10 +12,10 @@ rationale: |
   passed over like any photo that cannot be shown.
   The type is judged on the photo's bytes, not on the type its source declares for it. The declared type
   is not reliable: in 21 photos sampled from the source's feeds on 2026-12-09, the type the feed
-  declared was wrong for every one of the three WebP photos among them. A photo admitted on its label could therefore be a type the
-  module never meant to admit, so the label is not what decides.
+  declared was wrong for every one of the three WebP photos among them. A photo admitted on its label
+  could therefore be a type the module never meant to admit, so the label is not what decides.
 ref: ''
-reviewed: ecGRhFGumj_VISFFlSqAzVXlfKDQh4F9j_CwqlGYymo=
+reviewed: 8Qo2O3e6v6CO1tU1ieUe9iJO0xKUsa80R301GRNCMKk=
 status: accepted
 text: |
   The crafting module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall

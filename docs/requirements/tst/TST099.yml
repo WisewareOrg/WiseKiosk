@@ -8,15 +8,15 @@ links:
 normative: true
 rationale: |
   An undecodable photo is a refused type, so it is not listed apart. The real timeout's effect on the
-  walk, and a photo the read's filling time cut off, are asserted beneath
+  walk is asserted beneath
   SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly
-  its source answers -->, because the module's package cannot let that time pass. That the rate-limited
-  photo is asked again on a later read needs the limit to refill, and is asserted with the day holds
-  beneath
+  its source answers -->, because the module's package cannot let that time pass. A photo the read's
+  filling time cut off, and that the rate-limited photo is asked again on a later read, which needs the
+  limit to refill, are asserted with the day holds beneath
   SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time
   within a read -->.
 ref: ''
-reviewed: nkFx8coj9bfIRNgD-GrdOKg_FVeFWugmn4cFqT3noXk=
+reviewed: -8iYpT2zbaaTKWfqCgLvJMN2OHUOHuogBKcgmMKZfX8=
 status: proposed
 text: |
   Pending: integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier

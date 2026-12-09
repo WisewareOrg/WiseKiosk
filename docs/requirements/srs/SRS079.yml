@@ -13,9 +13,13 @@ rationale: |
   Only the projects the module holds a photo for are carried. A chosen project whose photo has not been
   fetched yet is held back rather than sent bare, and a later read carries it once its photo is held.
   A craft whose feed failed, or was read and left no chosen project whose photo it holds, is carried as
-  that feed's failure in its place, saying why. The failure entry is the backend's to make because only the
-  backend's walk over the photos knows a craft was left without one; a page deciding from an empty list
-  that a craft had failed would be deriving a state it was never handed.
+  that feed's failure in its place, saying why. That one entry kind covers a feed that failed, a feed
+  read empty, and a feed read whose photos are not fetched yet. The reason drawn is one wording for all
+  three, by the UI design spec's ruling under its failed-feed card, because a viewer across a room
+  cannot act on the difference; this item does not state what that wording says.
+  The failure entry is the backend's to make because only the backend's walk over the photos knows a
+  craft was left without one; a page deciding from an empty list that a craft had failed would be
+  deriving a state it was never handed.
   The crafts are interleaved by position - each craft's first entry, then each craft's second, and so
   on, a craft that has run out dropping out of later rounds - with a failure counting as one entry.
   That is how a read that holds only some of the day's photos thins every craft rather than emptying
@@ -23,21 +27,25 @@ rationale: |
   The names of the fields and how the photo is encoded are the boundary schema's; a requirement fixing
   either would settle an interface that record is the record of.
 ref: ''
-reviewed: TO-TrRW2dI9j7PZeZumlWAyxcCOQams8g-joxWWalr8=
+reviewed: xIjkXJ7iC7k83G2Qopqpax7MR6idTMX5q2xHFss5mgc=
 status: accepted
 text: |
   The crafting module shall put across the boundary, for each craft, the day's chosen projects it holds
   a photo for, each as the project's title with its photo carried inside the reply. A craft whose feed
   failed, or was read and left no chosen project whose photo it holds, shall be carried as that feed's
-  failure in its place, with why. The crafts shall be interleaved by position, a failure counting as one entry.
+  failure in its place, with why. The crafts shall be interleaved by position, a failure counting as
+  one entry.
 verification-justification: |
   Read from the module's shaping run against captured feeds, without a network: what it produces
-  carries each chosen project's title with its photo inside; the crafts are interleaved by position, a
-  craft's failure taking one entry, so that a knitting feed of three, a failed sewing feed and a
-  quilting feed of two come out as the first knitting, the sewing failure, the first quilting, the
-  second knitting, the second quilting and the third knitting; and a feed read but left with no chosen
-  project whose photo it holds is carried as that feed's failure.
+  carries each chosen project's title with its photo inside; and the crafts are interleaved by
+  position, a craft's failure taking one entry, so that a knitting feed of three, a failed sewing feed
+  and a quilting feed of two come out as the first knitting, the sewing failure, the first quilting,
+  the second knitting, the second quilting and the third knitting. Read again at the module's route
+  over the real supplier against a staged image host: on a read where none of a craft's chosen projects
+  has a photo held, a cold read or every candidate passed over, that craft is carried as that feed's
+  failure with why, while another craft whose photos are held is served.
   What it cannot settle is that a title or a photo is true of the project, the source being another
-  party's system and outside this one. It is bounded by the captures the suite holds, and how a failure
-  is drawn on a rendered page is a different item's.
+  party's system and outside this one; nor whether the one wording drawn for a failure reads right to
+  a viewer, which stays a human judgement. It is bounded by the captures the suite holds, and how a
+  failure is drawn on a rendered page is a different item's.
 verification-method: test

@@ -8,15 +8,15 @@ links:
 normative: true
 rationale: |
   A craft project does not change once it is published, and a day's choice draws on a window that, in
-  the feeds as read on 2026-12-09, reached back weeks to months of a feed's posts. A new post reaching the display up to a day after it was
-  published buys a viewer nothing they would miss, so the bound is loose by design: it is argued from
-  how little a feed's newest posts matter to a viewer glancing at one project at a time, not from how
-  often the source publishes.
+  the feeds as read on 2026-12-09, reached back weeks to months of a feed's posts. A new post reaching
+  the display up to a day after it was published buys a viewer nothing they would miss, so the bound
+  is loose by design: it is argued from how little a feed's newest posts matter to a viewer glancing
+  at one project at a time, not from how often the source publishes.
   The figure is what two ruled figures compose into, as module-contract.md's section on choosing cadence
-  and TTL together has them compose: a feed's answer is held for twenty-four hours from its fetch, on the
-  owner's ruling, and the page reads every five minutes, so a feed refetched the moment its hold lapses
-  reaches the display at most one read later. A bound of one day would be false by up to five minutes;
-  this one is the arithmetic of the two, not a third choice.
+  and TTL together has them compose: a feed's answer is held for twenty-four hours from its fetch, on
+  the owner's ruling, and the page reads every five minutes, so a feed refetched the moment its hold
+  lapses reaches the display at most one read later. A bound of one day would be false by up to five
+  minutes; this one is the arithmetic of the two, not a third choice.
   The hold lapses twenty-four hours after a feed's fetch rather than when the day changes, and the
   owner accepted what follows from that on 2026-12-09. A refetch in the middle of a day can move the
   recent window and change the rest of that day's choice, and because the cache is held in memory, a
@@ -29,7 +29,7 @@ rationale: |
   No supplier is named. The figure is a criterion a candidate source is held to rather than a number
   read off one.
 ref: ''
-reviewed: -qZ7ToUllzZCtEWrkjMmVRthEFEFP66Vgd9NL1b4etI=
+reviewed: 4zOvUOjUmpPhciYwNjqhyVEKwfLz28LFA9SuVW7x9sY=
 status: accepted
 text: |
   What the crafting module chooses its projects from shall be no more than twenty-four hours and five

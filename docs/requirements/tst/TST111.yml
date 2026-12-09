@@ -4,17 +4,15 @@ header: |
   Pending: a photo's success and failure holds last until the day ends, and only a real outcome is held
 level: 133
 links:
-- SRS085: 5uri01VPAmMZmoy9trfY20_bCQA8AYMAx2eL_GJyVas=
+- SRS085: Oc-QyDmKxfjxfreFS8gqauKmTInuNTJ0f1WbvYKlsGQ=
 normative: true
 rationale: |
   It lives beneath the route because the day holds are kept there, and the clock that drives them can
-  be stepped only from inside that package. Of the case of a photo the read's filling time cut off, it
-  alone asserts that no failure is stored on that account; that no second request is sent and a later
-  read finds the outcome is
-  TST103's<!-- Pending: the read's filling stops on time against a slow source and carries what it filled -->.
-  Feeds carry no day-end hold, so it covers photos only.
+  be stepped only from inside that package. It is the one home of the case of a photo the read's
+  filling time cut off: that no failure is stored on that account, and that a later call finds the
+  outcome without a second request. Feeds carry no day-end hold, so it covers photos only.
 ref: ''
-reviewed: 0Cw1GYxuTUXYCatOTiDP5065XbjyZ445Grv1vqIFrX8=
+reviewed: vdbDn-olhci21Wl5YEFcALWLfcY5b07yspm94PjDwOM=
 status: proposed
 text: |
   Pending: integration test in backend/internal/upstream/ under an in-package fake clock, asserting for
@@ -23,7 +21,8 @@ text: |
   after which the photo is asked again; that a refusal by the rate limit is never held, and that a photo
   so refused is requested once the limit has room again, on a later read; and that a photo the read's
   filling time cut off stores no failure on that account, its request carrying on to its own end and
-  that real outcome, the photo or a failure, being what is held. Lands with crafting phase 3 (#628).
+  that real outcome, the photo or a failure, being what is held, and a later call for that photo finds
+  that outcome without a second request. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles the day holds' lifetime and what they hold, across a driven day boundary. Leaves unproven
   that the backend's day changes when a viewer would say it does, the host's clock being outside what

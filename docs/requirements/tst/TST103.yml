@@ -4,21 +4,20 @@ header: |
   Pending: the read's filling stops on time against a slow source and carries what it filled
 level: 125
 links:
-- SRS080: RvSctMwa1V33Dwb1ZV9tjLc9sfuwgogNSdWEbyYsNwQ=
+- SRS080: tKzSy5uYLy78FIedIncktgCSg6_RiXJRrrLQLsIPggA=
 normative: true
 rationale: |
   The tier is named and the file is not: it is the file beside wherever the implementation puts the
   filling time.
 ref: ''
-reviewed: 2wuJlV0eMtgPSa6HJbbv3X9STWYX95b2MROLFmkbE-U=
+reviewed: UXANJ9h6LZt3DxnSGmEnqKpHMu-QfJstyoUrEsKxuKo=
 status: proposed
 text: |
   Pending: integration test against a slow staged source, asserting (a) that once the read's filling
-  time is spent no further photo fetch starts; (b) that each photo's wait is cut to what remains of the filling time;
-  (c) that the first real timeout ends that read's filling, its project's next candidate not requested
-  in that read and requested on a later one; (d) that a photo already filled is carried; and (e) that a
-  photo the filling time cut off is not requested again, the next read finding the outcome its first
-  request produced. Lands with crafting phase 3 (#628).
+  time is spent no further photo fetch starts; (b) that each photo's wait is cut to what remains of
+  the filling time; (c) that the first real timeout ends that read's filling, its project's next
+  candidate not requested in that read and requested on a later one; and (d) that a photo already
+  filled is carried. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles how the filling behaves against a source slower than the read allows. Leaves unproven how
   long the reply then takes to reach a Pi Zero-class device, and cold TLS latency to the source, which

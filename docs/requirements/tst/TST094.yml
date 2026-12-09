@@ -8,14 +8,15 @@ links:
 normative: true
 rationale: ''
 ref: ''
-reviewed: J2tRAxxFtEaTprpjCe8DoPVrmsXTtRfYkx4N1STaKR4=
+reviewed: PyY3Y3lwrnZGwiYdxhIrTbeaWtqu_Pm5DQtLGyUMu5E=
 status: proposed
 text: |
   Pending: unit test over the backend's judgement of a request in
   backend/internal/modules/crafting/crafting_test.go, reading the figures the parent states against
   values declared in the test, asserting that per craft a count of 1 and 16, a window of 1 and 50, and a
-  window equal to the count are admitted, and that a count of 0 or 17, a window of 51, and a window
-  below the count are rejected with nothing sent upstream. Lands with crafting phase 3 (#628).
+  window equal to the count are admitted, and that a count of 0, 17 or a negative, a window of 51 or a
+  negative, and a window below the count are rejected with nothing sent upstream. Lands with crafting
+  phase 3 (#628).
 verification-justification: |
   Settles the bounds the backend admits for a request the page may never have made, at each end and
   just past it. Leaves unproven what the largest reply these bounds permit costs the browser that holds
