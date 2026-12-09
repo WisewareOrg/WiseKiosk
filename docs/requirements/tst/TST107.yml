@@ -4,7 +4,7 @@ header: |
   Pending: the feed hold and read cadence keep the choice within a day and five minutes of the source
 level: 129
 links:
-- SRS082: PVHxL9VYgYgo8Gi-XdAQ6omSELqJ3JcY0GYOkQGb16U=
+- SRS082: EK5LgQzONtNFdxPP4yp9X5M7W5P3mhR6P48hVpCf5iE=
 normative: true
 rationale: |
   Two halves in one item, the split of

@@ -1,9 +1,9 @@
 # Crafting — UI design spec
 
 How the crafting module composes its content on the display. This is the visual half of the module's
-specification — the composition the module's component (built in phase 3) is built to and reviewed
-against. It states composition — where each element sits, at what step, and how the groups are set
-apart — and traces each choice to the obligation it realises.
+specification — the composition the module's component is built to and reviewed against. It states
+composition — where each element sits, at what step, and how the groups are set apart — and traces
+each choice to the obligation it realises.
 
 ![Reference render of the crafting module in the bottom row of the display: at the left a closed theme-park card, a park icon and park name with hours above a dim divider and the word CLOSED under a park icon; in the middle column a crafting card with an empty header band over its divider, the words SEWING FEED UNAVAILABLE centred in a black body and a nine-segment bar at its foot with the second segment lit; at the right a crafting card whose header reads MAGICAL QUILT: ENGLISH PAPER PIECING, cut off at the card's edge, over a square full-colour photograph of a red and white quilt, with the same nine-segment bar and the third segment lit.](./crafting-composition.png)
 
@@ -24,9 +24,8 @@ is reduced to 256 colours to stay under the repository's file-size limit.*
 
 It is **not** a requirement. Composition is deliberately outside the requirements tree (the
 [display design study](../../../../docs/design/display-design-study.md), *What belongs in the
-specification*); what the tree owns is the behaviour, authored in phase 2 — the requirements
-sub-issue of the #612 crafting module epic — which the *Realises* column in *What each choice
-realises* below traces each composition choice to. Where this spec and the
+specification*); what the tree owns is the behaviour, which the *Realises* column in *What each
+choice realises* below traces each composition choice to. Where this spec and the
 [display styling contract](../../../../docs/contracts/display-styling-contract.md) meet, the contract
 owns the shared design language (the type and spacing scales, the emission rule, the card and
 grouping vocabulary) and this spec owns only how this module reaches for it. Its card, marquee and
@@ -246,7 +245,7 @@ better than a park's failure screen. What differs from a live card:
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so it cannot draw this; the render's mock draws the bar over the failed card, in the footprint
-  the card holds for it. Giving the card a footer its status does not hide is phase 3's.
+  the card holds for it. Giving the card a footer its status does not hide is #628 crafting phase 3's.
 
 A feed that is read but ends with no usable items — a feed left without photos this read included — is
 the same card, so even when all three feeds are empty the region shows three of them rather than

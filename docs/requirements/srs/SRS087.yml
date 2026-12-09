@@ -15,13 +15,13 @@ rationale: |
   ride's name
   (SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->).
   It does not oblige the whole title to be read. The reveal runs once per turn, so a title longer than
-  one pass covers is read in part, and that is intended. At the rotation interval's floor every title
-  among the newest twelve of each feed was revealed in full when it was measured; the floor and its
-  basis are the module's UI design spec's.
+  one pass covers is read in part, and that is intended. The rotation interval's floor is set so that
+  the titles among each feed's newest are revealed in full; the floor, its basis and what it covers are
+  the module's UI design spec's.
   The pace the title moves at and how long it waits at each end are composition, and the UI design
   spec's rather than this item's.
 ref: ''
-reviewed: 9mQ4y02CcDwP-xVe-zfZerPBi5y0f8i8Qkiw19qXcjg=
+reviewed: g45SBbF7ZNGrwmxa6WA99Rd5d0qedMvpIM_lXX5tCNc=
 status: accepted
 text: |
   The crafting module shall bring into view the part of a project's title that its header cannot hold

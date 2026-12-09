@@ -7,8 +7,8 @@ links:
 - SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
 normative: true
 rationale: |
-  A craft project does not change once it is published, and a day's choice draws on a window reaching
-  back weeks to months of a feed's posts. A new post reaching the display up to a day after it was
+  A craft project does not change once it is published, and a day's choice draws on a window that, in
+  the feeds as read on 2026-12-09, reached back weeks to months of a feed's posts. A new post reaching the display up to a day after it was
   published buys a viewer nothing they would miss, so the bound is loose by design: it is argued from
   how little a feed's newest posts matter to a viewer glancing at one project at a time, not from how
   often the source publishes.
@@ -29,7 +29,7 @@ rationale: |
   No supplier is named. The figure is a criterion a candidate source is held to rather than a number
   read off one.
 ref: ''
-reviewed: xUizk3uJg77TtPAoz4v9weeBFKb0r9f9KmbZtCwUkNs=
+reviewed: YuVOSyUt_DQghzpNy__LcHokYLk4VksMrBoIulCsDG4=
 status: accepted
 text: |
   What the crafting module chooses its projects from shall be no more than twenty-four hours and five

@@ -19,8 +19,7 @@ rationale: |
   per-client state. Keyed on the upstream address it asks, and holding the failures it caches as well
   as the answers, it is the one state allowed to shape a reply while it holds: a reply may differ from
   an earlier one because the cache holds an answer or a failure for that address, never because of who
-  asked or of anything else an earlier request left behind. Weather's and park's held failures already
-  shape replies this way, and the crafting module's day-long photo holds do the same.
+  asked or of anything else an earlier request left behind.
 
   Verification lands with the first module end-to-end (#12) rather than with the backend skeleton:
   every observable stated here — a source reachable, a payload determined by the request alone —
@@ -28,7 +27,7 @@ rationale: |
   is decomposed but carries no active verifying item, a gap in evidence rather than in
   decomposition.
 ref: ''
-reviewed: wut8P2HJHUCpec5JPurGlrLO219_s9ungmUT3dF_DT0=
+reviewed: YuLPKpryjruYxJEh4e6Oyv2d6-BiWR9WWJ5NAxchnac=
 status: accepted
 text: |
   Every supported external source shall be reachable through the backend, by the

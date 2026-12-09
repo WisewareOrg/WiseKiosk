@@ -12,11 +12,9 @@ rationale: |
   the framework does not otherwise reach.
   SRS001<!-- A failed module shows why, and only that module --> comes closest and stops at
   module-to-module, with nothing to say about the parts one module's own payload is built from. It sits
-  here rather than as a framework item because each module defines its own unit of acceptable failure.
-  A second module with such a response, crafting, carries its own confinement item,
-  SRS081<!-- The crafting module confines a craft's feed failure to that craft -->, and its unit is a
-  craft's feed. When that second instance arrived, the owner ruled (2026-12-03) not to promote the
-  sentence to a framework item.
+  here rather than as a framework item on the owner's ruling of 2026-12-03, whose reason the crafting
+  module's own confinement item carries
+  (SRS081<!-- The crafting module confines a craft's feed failure to that craft -->).
 
   Today this module has two such instances: a park among the parks a request names, and a field within
   one park's own answer (its hours against its rides, two separate upstream calls). Neither is named
@@ -27,7 +25,7 @@ rationale: |
   What draws in a confined part's place is a different item's: this states only that a failure stays
   confined to what it touched.
 ref: ''
-reviewed: xFh-2KANMe7DhlQG2Kc0zrMCZ7gv0K5TMvX6o90YmQ0=
+reviewed: B8T0oexkGxzygevapfeEnKlGX1gtK10E2nKQ10NprXs=
 status: accepted
 text: |
   Where the park-wait-times module's own response has a part that can fail apart from the rest, the

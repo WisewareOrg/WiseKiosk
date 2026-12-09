@@ -27,7 +27,7 @@ rationale: |
   The keys' names and their defaults belong to the module's section of the configuration schema and
   not here.
 ref: ''
-reviewed: crSs-avF1oOYDX8is3JdnekaltaoQI51fybOH2NTbSk=
+reviewed: wT4wUQ_KNqAE1TFi5Bm6Osa7rhqJ9f0wfYsveR_nrzk=
 status: accepted
 text: |
   The crafting module shall admit, for each craft, in its configuration and in the requests it judges,
@@ -41,8 +41,9 @@ verification-justification: |
   figures so a change on one side alone fails.
   What it cannot settle is what the largest reply these bounds permit costs the browser that holds it.
   Forty-eight photos at no more than one MiB each come to a worst case of about 64 MiB of encoded reply,
-  against a typical 3 to 5 MB from observed photos of 40 to 241 KB; what decoding and holding that costs
-  a Pi Zero-class browser is unproven, and nothing in the tree measures it -
+  against a typical 3 to 5 MB, the design's estimate for four projects per craft; the JPEG photos
+  sampled from the source on 2026-12-09 were 40 to 241 KB each. What decoding and holding that costs a
+  Pi Zero-class browser is unproven, and nothing in the tree measures it -
   TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> never sees a crafting
   reply.
 verification-method: test

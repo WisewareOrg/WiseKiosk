@@ -4,11 +4,11 @@ header: |
   Pending: the backend admits a craft's count and window at their bounds and rejects them just past
 level: 116
 links:
-- SRS074: hQXbKhN_OM-DZPOZTt7QGA7R39GCofTHOwB6sOt4gGQ=
+- SRS074: 6ObBUrn_-pkYtz0YlygiW3UuumjrZbb3L6mSBySVXX0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 13-4hLbnWLJEbkYreZHWqcNrPqA7vMNWbO4W_TNeE9o=
+reviewed: J2tRAxxFtEaTprpjCe8DoPVrmsXTtRfYkx4N1STaKR4=
 status: proposed
 text: |
   Pending: unit test over the backend's judgement of a request in
@@ -19,6 +19,7 @@ text: |
 verification-justification: |
   Settles the bounds the backend admits for a request the page may never have made, at each end and
   just past it. Leaves unproven what the largest reply these bounds permit costs the browser that holds
-  it: about 64 MiB of encoded reply at the worst case against a typical 3 to 5 MB, whose decode and hold
+  it: about 64 MiB of encoded reply at the worst case against a typical 3 to 5 MB, the design's estimate
+  for four projects per craft, whose decode and hold
   cost on a Pi Zero-class device nothing measures.
 verification-method: test
