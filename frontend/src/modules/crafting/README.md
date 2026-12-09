@@ -203,10 +203,11 @@ never a blank region (the styling contract; the
 - **A project** — the composition above.
 - **A feed failed, or was read and ended with no usable items** — the **failed-feed card**, below,
   in place of that feed's turns.
-- **Loading** — a plain line (*Reading projects…*) at the `body` step. A module asked for but
+- **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
+  region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.
-- **Unavailable** — the failure's own plain-language message at the `body` step, in the module's own
-  place, affecting no other module. This is the whole module having no reading; a single feed failing
+- **Unavailable** — the failure's own plain-language message at the `body` step, left-aligned whatever
+  the region's anchor, in the module's own place, affecting no other module. This is the whole module having no reading; a single feed failing
   is the failed-feed card, not this.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable
