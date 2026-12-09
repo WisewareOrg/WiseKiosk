@@ -9,7 +9,8 @@ apart — and traces each choice to the obligation it will realise once the requ
 
 *Rendered at the kiosk viewport (1920×1080) with the bundled Inter face and the live configuration's
 `edge_band` of 3, which makes a column 618.4 px wide. The closed park card is the real
-[park wait-times](../park_wait_times/README.md) card for a park with no open rides. The two crafting
+[park wait-times](../park_wait_times/README.md) component drawn from a stubbed reply in which every
+ride of one park is closed, so the park's name, hours and rides are not live data. The two crafting
 cards are one card drawn in two states, side by side so they can be read against each other, which is
 why they touch where one placed module's card never would. Their placement is illustrative, as park's
 is — where the module goes is the configuration's, not this spec's — and so is their rotation: nine
@@ -57,8 +58,8 @@ Stated here so the spec reads whole; the dates are the owner's.
   segment** (2026-12-06).
 - **In a region shared with other modules, the card takes the height left; the photo fills what the
   header and bar leave** (2026-12-06).
-- **The module composes inside whatever region it is handed** and does not choose or size its place
-  on the display; a sensible configuration is the operator's responsibility.
+- **The module composes inside whatever region it is handed** (2026-12-03) and does not choose or
+  size its place on the display; a sensible configuration is the operator's responsibility.
 
 ## The reading — one card, cycling in place
 
@@ -103,14 +104,14 @@ anchor, as every full-width region is anchored.
   takes it: at the tallest a third gets, 338.4 px, the card is 618.4 × 338.4 px and the photograph
   fills what the header and bar leave, **582.0 × 254.8 px**. The card is the same width as in a
   column; only the body gives height up. A third shorter than that gives a shorter body at the same
-  width. Below what the header, gaps and bar need (83.6 px of chrome) the frame decides: content
-  larger than its band leaves the frame, which is what the frame is for.
+  width. Below what the card's chrome needs (83.6 px: border, padding, header band, two gaps and the bar)
+  the frame decides: content larger than its band overflows the frame rather than being clipped.
 - **A region shared with other modules** — the card takes the height the other modules leave, and the
   photograph fills what the header and bar leave of it, as in a third.
 
 The photograph is **cropped to fill**, never letterboxed or squeezed: `object-fit: cover`, anchored at
 the centre. A square, a 3:4 portrait and a 3:2 landscape product shot, all of which the feeds carry
-in one feed, take the same crop. In a column or bar a portrait loses its top and bottom; in a third's
+in one feed, are cropped by the same rule. In a column or bar a portrait loses its top and bottom; in a third's
 wide 2.28:1 body a square shot shows a centre strip, a little under half of its height. This is the
 composition, not a fault to correct per item. The photograph sits inside the card's padding and does
 not bleed to the border.
@@ -147,8 +148,8 @@ reveal at the deployed viewport, and the figures — the floor and the default �
 
 The project's photograph, full colour and not dimmed, filling the card's body as above. Nothing is drawn
 over it: the card's own text is the title and, in the failed state, the reason. A product shot on white
-lights a patch of glass as large as the body it fills; imagery as content is allowed to (the emission
-rule above), and how large that patch is is the placement's.
+lights a patch of glass as large as the body it fills; imagery as content is allowed to (see
+*The rulings this composition rests on*, above), and how large that patch is, is the placement's.
 
 ### Foot — the rotation bar
 
@@ -168,8 +169,8 @@ calibrated bounds).
 
 | Element | Step |
 |---|---|
-| project title | `body` (uppercase, tracked), weight 700 |
-| failed-feed reason | `body` (uppercase, tracked) |
+| project title | `body` (uppercase, tracked), at `--type-section-header-weight` |
+| failed-feed reason | `body` (uppercase, tracked), at `--type-section-header-weight` |
 | loading line | `body` |
 | unavailable message | `body` |
 
@@ -241,8 +242,7 @@ nothing. The wording of the reason for a feed left without photos is phase 2's.
 ## What each choice realises
 
 The composition choices this spec makes, each traced to the obligation the requirements tree writes
-for it. The *Realises* column is authored when the requirements tree lands — phase 2, the requirements
-sub-issue of the #612 crafting module epic, and is deliberately open before that.
+for it. The *Realises* column is deliberately open at phase 1 and authored in phase 2.
 Where a choice realises a framework obligation rather than one of this module's own, the column cites
 the framework item when it is filled.
 
@@ -258,6 +258,7 @@ the framework item when it is filled.
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | authored in phase 2 |
 | the loading line, the unavailable message and standing down when the backend is unreachable | authored in phase 2 |
 | full-white text, dim strokes only, hierarchy by size and weight | authored in phase 2 |
+| every type step at or above the type-size floor | authored in phase 2 |
 
 ## To confirm in situ
 
