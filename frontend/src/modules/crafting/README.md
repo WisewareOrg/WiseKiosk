@@ -3,7 +3,7 @@
 How the crafting module composes its content on the display. This is the visual half of the module's
 specification — the composition the module's component (built in phase 3) is built to and reviewed
 against. It states composition — where each element sits, at what step, and how the groups are set
-apart — and traces each choice to the obligation it will realise once the requirements land.
+apart — and traces each choice to the obligation it realises.
 
 ![Reference render of the crafting module in the bottom row of the display: at the left a closed theme-park card, a park icon and park name with hours above a dim divider and the word CLOSED under a park icon; in the middle column a crafting card with an empty header band over its divider, the words SEWING FEED UNAVAILABLE centred in a black body and a nine-segment bar at its foot with the second segment lit; at the right a crafting card whose header reads MAGICAL QUILT: ENGLISH PAPER PIECING, cut off at the card's edge, over a square full-colour photograph of a red and white quilt, with the same nine-segment bar and the third segment lit.](./crafting-composition.png)
 
@@ -15,7 +15,7 @@ cards are one card drawn in two states, side by side so they can be read against
 why they touch where one placed module's card never would. Their placement is illustrative, as park's
 is — where the module goes is the configuration's, not this spec's — and so is their rotation: nine
 turns, which is four items from each of two feeds and one failed-feed card, with the failed card in
-its feed's first slot (how the turns interleave when a feed's count differs is phase 2's). The live
+its feed's first slot, as the turns interleave (*The failed-feed card*, below). The live
 card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock:
 the shared card hides everything under its status, so it cannot draw the bar (*The failed-feed
 card*, below). The title is a real feed title; the photograph is a stand-in, the Wikimedia Commons
@@ -141,8 +141,13 @@ title of overflow *d* px is `HOLD_HOME_S + HOLD_END_S + d / MARQUEE_PX_PER_S`. I
 the title's room is 582.0 px; the long title shown is 729.5 px wide, so it overflows by 147.5 px and
 needs 8.9 s. A title longer than the interval's reach is cut short by the turn and read in part rather
 than in full, as a wait-times ride name is. The rotation interval is a configuration key with a floor,
-as weather's and park's are; the floor is measured against the longest title the module is meant to
-reveal at the deployed viewport, and the figures — the floor and the default — are phase 2's.
+as weather's and park's are, and the floor is measured against the longest title the module is meant
+to reveal at the deployed viewport. **The floor is 11 s and the default equals it** (the owner's
+ruling, 2026-12-09). The basis is the longest recent real project title across the three live feeds,
+measured on 2026-12-09 at the kiosk viewport at this header's step: 791.3 px wide in the 582.0 px
+title room, an overflow of 209.3 px, so the floor is `4 s + 209.3 / 30` = 11.0 s. At 11 s every title
+among the newest 12 of each feed is revealed in full; a longer title is read in part. The floor was
+measured against the feeds as they stood that day, and nothing re-checks it.
 
 ### Body — the photograph
 
@@ -158,8 +163,11 @@ The shared progress bar, as it is: one `flex: 1` segment per item in the day's r
 `--divider-stroke-width` thick. It is the card's chrome rather than a datum — it tells a viewer how far
 through the day's projects the rotation has come, and that more are coming, without a number. At 582 px
 inside the card a segment is 59.9 px wide at 9 items, 43.5 px at 12, 19.1 px at 24 and 6.8 px at 48.
-A rotation larger than about 48 items reads as dots rather than segments; the ceiling that avoids it is
-phase 2's, and this spec draws no second form for it.
+A rotation larger than about 48 items reads as dots rather than segments. The ceiling that avoids it is
+16 items per craft, so a rotation of the three crafts holds at most 48 by construction
+(SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->); a failed
+feed's card stands in place of its craft's items, so it counts inside the 48. This spec draws no second
+form for a longer rotation.
 
 ## Type and spacing
 
@@ -229,8 +237,12 @@ better than a park's failure screen. What differs from a live card:
 - **No icon.** Park's closed card carries the park's own glyph; crafting has no identity glyph and no
   craft icon, and park draws its closed look without one where a park has no glyph.
 - **One turn, one segment.** The card takes the feed's place in the rotation, one turn and one bar
-  segment. Which slot it takes when a feed's count differs from the others is phase 2's; the render
-  draws it in the feed's first slot.
+  segment, in the feed's first slot. The turns interleave by position
+  (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->):
+  round by round, each craft's next entry in the order knitting, sewing, quilting, a craft that has
+  run out dropping out of later rounds. A failed feed is one entry, so it takes its craft's turn in
+  the first round and its craft then drops out. With knitting at three, sewing failed and quilting at
+  two, the turns are K1, S (failed), Q1, K2, Q2, K3, and the bar has six segments.
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so it cannot draw this; the render's mock draws the bar over the failed card, in the footprint
@@ -238,28 +250,29 @@ better than a park's failure screen. What differs from a live card:
 
 A feed that is read but ends with no usable items — a feed left without photos this read included — is
 the same card, so even when all three feeds are empty the region shows three of them rather than
-nothing. The wording of the reason for a feed left without photos is phase 2's.
+nothing. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
+wording: a viewer across a room cannot act on the difference between a failed fetch and an empty
+result.
 
 ## What each choice realises
 
 The composition choices this spec makes, each traced to the obligation the requirements tree writes
-for it. The *Realises* column is deliberately open at phase 1 and authored in phase 2.
-Where a choice realises a framework obligation rather than one of this module's own, the column cites
-the framework item when it is filled.
+for it. Where a choice realises a framework obligation rather than one of this module's own, the
+column cites the framework item.
 
 | Composition choice | Realises |
 |---|---|
-| one card, cycling through the day's projects in place | authored in phase 2 |
-| the header is the project's title; no craft, category or source anywhere on the card | authored in phase 2 |
-| a title too wide for the card scrolls to reveal itself, once per turn | authored in phase 2 |
-| the photograph in full colour filling the body, cropped to fill | authored in phase 2 |
-| a rotation bar of one segment per item, the current one lit | authored in phase 2 |
-| a failed feed shows one closed-look card with a plain-language reason, in place of its turns | authored in phase 2 |
-| the card is one column wide, filling a column region and centred in a full-width one | authored in phase 2 |
-| in a third or a shared region the card takes the height it is given and the photograph fills the rest | authored in phase 2 |
-| the loading line, the unavailable message and standing down when the backend is unreachable | authored in phase 2 |
-| full-white text, dim strokes only, hierarchy by size and weight | authored in phase 2 |
-| every type step at or above the type-size floor | authored in phase 2 |
+| one card, cycling through the day's projects in place | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> (the title is what is shown); the rest is composition |
+| a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
+| the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
+| a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
+| the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
+| in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
+| the loading line, the unavailable message and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |
+| full-white text, dim strokes only, hierarchy by size and weight | SRS032<!-- Readable text is carried at full emission --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
+| every type step at or above the type-size floor | SRS033<!-- Text holds a minimum size against the display, at every resolution --> |
 
 ## To confirm in situ
 
