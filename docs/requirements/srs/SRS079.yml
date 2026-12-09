@@ -27,7 +27,7 @@ rationale: |
   The names of the fields and how the photo is encoded are the boundary schema's; a requirement fixing
   either would settle an interface that record is the record of.
 ref: ''
-reviewed: xIjkXJ7iC7k83G2Qopqpax7MR6idTMX5q2xHFss5mgc=
+reviewed: 1r4yFSaOyG8vrVjQ_BHlrK-ksnjBlaw69t-gMmxibGY=
 status: accepted
 text: |
   The crafting module shall put across the boundary, for each craft, the day's chosen projects it holds
@@ -42,8 +42,9 @@ verification-justification: |
   and a quilting feed of two come out as the first knitting, the sewing failure, the first quilting,
   the second knitting, the second quilting and the third knitting. Read again at the module's route
   over the real supplier against a staged image host: on a read where none of a craft's chosen projects
-  has a photo held, a cold read or every candidate passed over, that craft is carried as that feed's
-  failure with why, while another craft whose photos are held is served.
+  has a photo held, a cold read whose filling ends before any of that craft's photos is fetched or
+  every candidate passed over, that craft is carried as that feed's failure with why, while another
+  craft whose photos are held is served.
   What it cannot settle is that a title or a photo is true of the project, the source being another
   party's system and outside this one; nor whether the one wording drawn for a failure reads right to
   a viewer, which stays a human judgement. It is bounded by the captures the suite holds, and how a

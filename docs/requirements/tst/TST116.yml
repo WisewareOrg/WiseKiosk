@@ -4,21 +4,23 @@ header: |
   Pending: a craft left with no chosen project whose photo is held is carried as that feed's failure
 level: 138
 links:
-- SRS079: S3rWjmumSgBYxfEdaBzUicIeS6a9ANMeWpVJHbDw-p0=
+- SRS079: jVp9p2hpZ4cX7QE4Pnj-fdUgjIbu5wxI7VYu8YY3jIU=
 normative: true
 rationale: |
   It lives at the route because only the walk over the photos knows a craft was left without one, and
   whether the shaping is handed the photos held is crafting phase 3's design, not decided here.
 ref: ''
-reviewed: KmKifxnYo-kDLmN4HG5acihatd0nvcKT1CqUMOwO5ac=
+reviewed: FOwSrDtGlXE8w6IXHSh-6_6zd3FxTt0FMupO6yH5iH0=
 status: proposed
 text: |
   Pending: integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
   against a staged image host, asserting that on a read where none of a craft's chosen projects has a
-  photo held (a cold read, or every candidate passed over) that craft is carried as that feed's failure
-  with why, while another craft whose photos are held is served. Lands with crafting phase 3 (#628).
+  photo held (a cold read whose filling ends before any of that craft's photos is fetched, or every
+  candidate passed over) that craft is carried as that feed's failure with why, while another craft
+  whose photos are held is served. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles that the route carries a craft holding no chosen project's photo as that feed's failure, for
-  a cold read and for every candidate passed over. Leaves unproven the shaping's own handling of that
-  case, which crafting phase 3 designs.
+  a cold read whose filling ends before any of that craft's photos is fetched and for every candidate
+  passed over. Leaves unproven the shaping's own handling of that case, which crafting phase 3
+  designs.
 verification-method: test
