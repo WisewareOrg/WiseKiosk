@@ -25,6 +25,11 @@ const LOST_ROOT =
   'the churn watch lost its root: #app is no longer in the document, so the check cannot answer';
 const NOT_ATTACHED =
   "render() will not load a page the element-churn check is not attached to: the harness's churn fixture did not set up for this test (overridden or bypassed)";
+const LOADED_OUTSIDE_RENDER = 'a page was loaded outside render(); the churn check could not watch it';
+const REPLACED_OUTSIDE_RENDER =
+  'the watched document was replaced outside render(); the churn check cannot answer for it';
+const PAGE_CLOSED =
+  'the page was closed before the churn check read it; the churn check cannot answer for it';
 const RELABEL = placing('churn-relabel');
 const REBUILD = placing('churn-rebuild');
 const REBUILD_MARKED = placing('churn-rebuild-marked');
@@ -103,7 +108,7 @@ const REFUSALS: {
     load: async (page) => {
       await page.goto('/');
     },
-    refusal: 'a page was loaded outside render(); the churn check could not watch it',
+    refusal: LOADED_OUTSIDE_RENDER,
   },
   {
     name: 'a document replaced after render()',
@@ -111,7 +116,7 @@ const REFUSALS: {
       await render(page, RELABEL);
       await page.reload();
     },
-    refusal: 'the watched document was replaced outside render(); the churn check cannot answer for it',
+    refusal: REPLACED_OUTSIDE_RENDER,
   },
 ];
 
@@ -122,6 +127,63 @@ for (const row of REFUSALS) {
     await expect(takeChurnRecord(page)).rejects.toThrow(row.refusal);
   });
 }
+
+test('does not hide an earlier document’s churn behind a refusal', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await render(page, REBUILD);
+  await expect(page.locator('[data-churn-before]')).toBeVisible();
+  await advanceHostClock(page, TICK_MS);
+  await expect(page.locator('[data-churn-after]')).toBeVisible();
+  await render(page, RELABEL);
+  await page.reload();
+
+  await expect(takeChurnRecord(page)).rejects.toThrow(REPLACED_OUTSIDE_RENDER);
+
+  const record = await takeChurnRecord(page);
+  expect([...record].sort(), JSON.stringify(record)).toEqual([
+    '+aside[data-churn-after]',
+    '-p[data-churn-before]',
+  ]);
+});
+
+/** One row each: a document replaced, and a page loaded, before the `render()` that has to refuse. */
+const RENDER_REFUSALS: {
+  name: string;
+  before: (page: Parameters<typeof render>[0]) => Promise<void>;
+  refusal: string;
+}[] = [
+  {
+    name: 'a document replaced after render()',
+    before: async (page) => {
+      await render(page, RELABEL);
+      await page.reload();
+    },
+    refusal: REPLACED_OUTSIDE_RENDER,
+  },
+  {
+    name: 'a page loaded without render()',
+    before: async (page) => {
+      await page.goto('/');
+    },
+    refusal: LOADED_OUTSIDE_RENDER,
+  },
+];
+
+for (const row of RENDER_REFUSALS) {
+  test(`render() refuses to load over ${row.name}`, async ({ page }) => {
+    await row.before(page);
+
+    await expect(render(page, RELABEL)).rejects.toThrow(row.refusal);
+  });
+}
+
+test('rejects a page closed before it was read', async ({ page }) => {
+  await render(page, RELABEL);
+
+  await page.close();
+
+  await expect(takeChurnRecord(page)).rejects.toThrow(PAGE_CLOSED);
+});
 
 test.fail('fails the test that drove a rebuild', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
