@@ -785,13 +785,10 @@ test('draws the five day cards at one height', async ({ page }) => {
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
 
-  // One day is made taller than the rest, so equal heights come from the strip stretching the
-  // cards and not from five cards that happen to hold the same content.
+  // One day is held taller by a minimum height than the rest, so equal heights come from the strip
+  // stretching the cards and not from five cards that happen to hold the same content.
   await page.locator(DAY_CARD).first().evaluate((card) => {
-    const extra = document.createElement('span');
-    extra.style.display = 'block';
-    extra.style.height = '60px';
-    card.append(extra);
+    (card as HTMLElement).style.minHeight = `${card.getBoundingClientRect().height + 60}px`;
   });
 
   const heights = await page
