@@ -7,7 +7,7 @@
     pageCount as pageCountOf,
     pageSlice,
     remainingRides,
-    tourPadding as tourPaddingOf,
+    tourSlots as tourSlotsOf,
   } from './park_wait_times';
   import Card from '../../lib/card/Card.svelte';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
@@ -44,25 +44,25 @@
       end. */
   const page = $derived(tick % pageCount);
   const shown = $derived(pageSlice(remaining, page, TOUR_SIZE));
-  const tourPadding = $derived(tourPaddingOf(shown.length, TOUR_SIZE));
+  const tourSlots = $derived(tourSlotsOf(shown, TOUR_SIZE));
 </script>
 
-{#snippet rideRow(ride: ParkWaitTimesRide)}
-  <span class="ride-name" data-pwt-ride-name>
+{#snippet rideRow(ride: ParkWaitTimesRide | null)}
+  <span class="ride-name" data-pwt-ride-name={ride ? '' : undefined}>
     <span
       class="ride-name-text"
       /* SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> */
-      use:clock.marquee={ride.name}
-    >{ride.name}</span>
+      use:clock.marquee={ride?.name ?? ''}
+    >{ride ? ride.name : '\u00a0'}</span>
   </span>
   <!-- One element for either answer: ./README.md § The wait slot. -->
-  {@const kind = ride.state === ParkWaitTimesState.Operating ? 'minutes' : 'state'}
+  {@const kind = ride === null ? null : ride.state === ParkWaitTimesState.Operating ? 'minutes' : 'state'}
   <span
     class="wait"
     class:tabular-figures={kind === 'minutes'}
     class:state={kind === 'state'}
-    data-pwt-wait
-    data-pwt-wait-kind={kind}>{kind === 'minutes' ? ride.waitMinutes : ride.state}</span
+    data-pwt-wait={ride ? '' : undefined}
+    data-pwt-wait-kind={kind ?? undefined}>{ride === null ? '' : kind === 'minutes' ? ride.waitMinutes : ride.state}</span
   >
 {/snippet}
 
@@ -124,14 +124,14 @@
         <div class="more" data-pwt-more-waits>
           <div class="more-divider" data-pwt-more-divider aria-hidden="true"></div>
           <ol class="tour">
-            {#each shown as ride, index (index)}
-              <li class="row" data-pwt-tour-row>
+            {#each tourSlots as ride, index (index)}
+              <li
+                class="row"
+                data-pwt-tour-row={ride ? '' : undefined}
+                data-pwt-tour-placeholder={ride ? undefined : ''}
+                aria-hidden={ride ? undefined : 'true'}
+              >
                 {@render rideRow(ride)}
-              </li>
-            {/each}
-            {#each tourPadding as index (index)}
-              <li class="row" data-pwt-tour-placeholder aria-hidden="true">
-                <span class="ride-name">&nbsp;</span>
               </li>
             {/each}
           </ol>
