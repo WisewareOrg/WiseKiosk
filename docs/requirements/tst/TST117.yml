@@ -4,25 +4,21 @@ header: |
   A routine update neither adds nor removes an element
 level: 114
 links:
-- SRS021: 7nEzVmpTVtRhoierS0yqNmv9yDvUsOV76E8gLsVCGEo=
+- SRS021: iPCEVqFeTCz1ZtjqDQiDdCIzshwLD7JrcWN7DQ4ZUXs=
 normative: true
 rationale: |
-  This check exists because one defect recurred: a list keyed by a value an update changes, or a
-  branch between two elements an update crosses, redraws on each such update what it could have
-  changed in place. PR #378 park leaderboard found it in a re-sort; #664 update in place found it in
-  the weather series switch and the park tour tick, where a runtime upgrade slowed every update and
-  the redrawing multiplied the cost. PR #378 also built and then dropped a gate on the allocation
-  rate - a figure per second nobody had decided, aimed at neither incident's cause - so this check
-  carries no figure: its expectation is that nothing was added or removed.
+  The defect this catches is a list keyed by a value an update changes, or a branch between two
+  elements an update crosses: each redraws on every such update what it could have changed in place.
+  Its expectation is that nothing was added or removed, so it carries no figure to tune.
   It watches every render test rather than tests written for it, because a check placed where someone
-  suspected the defect sees only those places; watching the whole suite, it found one of the cases
-  #664 update in place's sweep measured in a test written for something else, with no new test code.
-  A change of state is told apart in the page, by the markers the text names, rather than declared by
-  the test, because a test-declared exemption would also hide routine churn in the very test that
-  drives a state change; whatever carries no marker is judged, so the check fails closed.
-  Each test that alone drives one of the routine updates that sweep enumerated is cited, so deleting
-  or renaming it fails the trace rather than leaving the watch passing over an update nobody drives.
-  A test another item already cites is guarded by that citation and is not cited again.
+  suspected the defect sees only those places.
+  A change of state is told apart in the page, by the markers the render harness lists as
+  STATE_MARKERS, rather than declared by the test, because a test-declared exemption would also hide
+  routine churn in the very test that drives a state change; whatever carries no marker is judged, so
+  the check fails closed.
+  Each test that alone drives a routine update is cited, so deleting or renaming it fails the trace
+  rather than leaving the watch passing over an update nobody drives. A test another item already
+  cites is guarded by that citation and is not cited again.
 ref: ''
 references:
 - keyword: test('passes a change made in place'
@@ -71,7 +67,7 @@ references:
   path: frontend/src/modules/clock/clock.spec.ts
   sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
   type: file
-reviewed: ZwWgCmzVJl25IOiXuKF_W0SNGRd43oG2_oiyUDJNqRw=
+reviewed: tkpVEt8-WPTw52kgb_YX6pl-3eHwHIRibfP7-qheNqw=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment

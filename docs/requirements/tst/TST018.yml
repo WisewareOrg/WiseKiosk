@@ -4,7 +4,7 @@ header: |
   Pending: emulated Pi Zero-class host, and performance bounds
 level: 1.16
 links:
-- SRS021: 7nEzVmpTVtRhoierS0yqNmv9yDvUsOV76E8gLsVCGEo=
+- SRS021: iPCEVqFeTCz1ZtjqDQiDdCIzshwLD7JrcWN7DQ4ZUXs=
 normative: true
 rationale: |
   SRS021's<!-- Frontend runs on a Pi Zero-class browser host --> justification rested on both

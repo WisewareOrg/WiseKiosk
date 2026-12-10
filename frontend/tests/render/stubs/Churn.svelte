@@ -1,6 +1,4 @@
-<!-- Updates once a second, as the placement's `update` option says: `relabel` changes its text in
-     place, `rebuild` swaps one element for another, and `marked` makes that swap with a state marker
-     inside what it swaps in. -->
+<!-- Updates once a second, in the way its placement's `update` option names. -->
 <script lang="ts">
   import type { CommonProps } from '../../../src/lib/modules';
 
