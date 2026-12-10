@@ -12,9 +12,9 @@ references:
 - keyword: 'test(''TST070: shows the temperature expected for each hour and each day
     of the outlook'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 885250f6f7ef10f983e473ebb769a64293aebbf464e33d1b352024afeaf5cbfd
+  sha: ba93ed189243275dbc77e3157b162a920f7ebba43f48b4bf196ac6477a1387df
   type: file
-reviewed: bbMtY2-xpkihPSJxTew-_IGVMD8hCMPfWhlIFy792zE=
+reviewed: r0iKsh5DRoh7GFlai3scOKsxEbmRFFt1QDeSYfOAGBE=
 status: accepted
 text: |
   Render test handing the component a payload whose hours and days each carry a temperature figure,

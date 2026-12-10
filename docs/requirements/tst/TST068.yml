@@ -12,9 +12,9 @@ references:
 - keyword: 'test(''TST068: shows the chance of precipitation expected for each hour
     and each day of the outlook'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 885250f6f7ef10f983e473ebb769a64293aebbf464e33d1b352024afeaf5cbfd
+  sha: ba93ed189243275dbc77e3157b162a920f7ebba43f48b4bf196ac6477a1387df
   type: file
-reviewed: xDIRluEbjPHoR96RFcT-JIwoOFvbThAoM2enD6lF3Mo=
+reviewed: 0cHD8aNRRbo0exFcDf8ghdyTjo5v-pzCbrs-xPaNlh4=
 status: accepted
 text: |
   Render test handing the component a payload whose hours and days each carry a precipitation figure,

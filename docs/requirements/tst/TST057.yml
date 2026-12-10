@@ -18,9 +18,9 @@ references:
 - keyword: 'test(''TST057: reports on the point its configuration names, in the region
     it names'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 885250f6f7ef10f983e473ebb769a64293aebbf464e33d1b352024afeaf5cbfd
+  sha: ba93ed189243275dbc77e3157b162a920f7ebba43f48b4bf196ac6477a1387df
   type: file
-reviewed: eIxV_JIXj23IYy_ftvGwVxS2Er6jOiIxorMdTP0zeHQ=
+reviewed: aBbPKwaA6mZO4ED03iHBb_lXz68Wx4uZ0UKQQMBqgyE=
 status: proposed
 text: |
   Render test loading the page under two configurations naming two locations, against a source staged
