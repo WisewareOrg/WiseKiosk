@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type JSHandle, type Page } from '@playwright/test';
 import istanbulLibCoverage, { type CoverageMap } from 'istanbul-lib-coverage';
 
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
@@ -58,7 +58,10 @@ async function collectFromPage(page: Page, coverageMap: CoverageMap): Promise<vo
  * teardown; `coverage-teardown.ts` merges every worker's file into one report once all of them have
  * exited.
  */
-export const test = base.extend<{ collectPageCoverage: void }, { coverageMap: CoverageMap | undefined }>({
+export const test = base.extend<
+  { collectPageCoverage: void; churn: void },
+  { coverageMap: CoverageMap | undefined }
+>({
   coverageMap: [
     // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form even when a fixture depends on none of the others
     async ({}, use, workerInfo) => {
@@ -91,7 +94,192 @@ export const test = base.extend<{ collectPageCoverage: void }, { coverageMap: Co
     },
     { auto: true },
   ],
+
+  churn: [
+    async ({ page }, use) => {
+      const state: ChurnState = { ended: false, navigating: false, record: [] };
+      churnStates.set(page, state);
+      await use();
+      try {
+        await judgeChurn(page, state);
+      } finally {
+        churnStates.delete(page);
+      }
+    },
+    { auto: true },
+  ],
 });
+
+const STATE_MARKERS = [
+  'data-backend-unreachable',
+  'data-module-faulted',
+  'data-module-loading',
+  'data-module-unavailable',
+  'data-configuration-error',
+] as const;
+
+const APP_SELECTOR = '#app';
+
+const LOST_ROOT = 'the churn watch lost its root: #app is no longer in the document, so the check cannot answer';
+const LOADED_OUTSIDE_RENDER = 'a page was loaded outside render(); the churn check could not watch it';
+const REPLACED_OUTSIDE_RENDER =
+  'the watched document was replaced outside render(); the churn check cannot answer for it';
+const RENDER_FAILED_BEFORE_ARMING =
+  'render() failed before arming the churn watch; the first error reported is the cause';
+const NOT_ATTACHED =
+  "render() will not load a page the element-churn check is not attached to: the harness's churn fixture did not set up for this test (overridden or bypassed)";
+
+/** The in-page half of the watch: one observer over `#app`, and the entries it has kept. */
+interface Watch {
+  root: Element;
+  observer: MutationObserver;
+  log: string[];
+  settle(records: MutationRecord[]): void;
+}
+
+/**
+ * Observes the mount element for elements added or removed. One delivery of records is one batch,
+ * and a batch adding or removing an element that is, or contains, a state marker is excused whole.
+ */
+function watchApp({ selector, markers }: { selector: string; markers: readonly string[] }): Watch {
+  const root = document.querySelector(selector);
+  if (!root) {
+    throw new Error(`index.html carries no ${selector} mount element`);
+  }
+  const excusing = markers.map((marker) => `[${marker}]`).join(',');
+  const log: string[] = [];
+  const settle = (records: MutationRecord[]): void => {
+    const changes: { sign: string; element: Element }[] = [];
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) changes.push({ sign: '+', element: node });
+      }
+      for (const node of record.removedNodes) {
+        if (node instanceof Element) changes.push({ sign: '-', element: node });
+      }
+    }
+    if (changes.some(({ element }) => element.matches(excusing) || element.querySelector(excusing))) {
+      return;
+    }
+    for (const { sign, element } of changes) {
+      const hooks = element
+        .getAttributeNames()
+        .filter((name) => name.startsWith('data-'))
+        .map((name) => `[${name}]`)
+        .join('');
+      log.push(`${sign}${element.localName}${hooks}`);
+    }
+  };
+  const observer = new MutationObserver(settle);
+  observer.observe(root, { childList: true, subtree: true });
+  return { root, observer, log, settle };
+}
+
+/** What the harness holds Node-side about one page's churn watch. */
+interface ChurnState {
+  watch?: JSHandle<Watch>;
+  ended: boolean;
+  navigating: boolean;
+  record: string[];
+  settled?: JSHandle<Document>;
+}
+
+/** The pages the `churn` fixture is attached to; `render` refuses any other. */
+const churnStates = new WeakMap<Page, ChurnState>();
+
+function churnStateOf(page: Page): ChurnState {
+  const state = churnStates.get(page);
+  if (!state) {
+    throw new Error(NOT_ATTACHED);
+  }
+  return state;
+}
+
+/** What the watched document recorded since the last read, or why it cannot be read. */
+async function readWatch(page: Page, state: ChurnState): Promise<string[]> {
+  if (!state.watch) {
+    if (page.url() === 'about:blank') {
+      return [];
+    }
+    throw new Error(state.navigating ? RENDER_FAILED_BEFORE_ARMING : LOADED_OUTSIDE_RENDER);
+  }
+  if (state.ended) {
+    return [];
+  }
+  const drained = await state.watch
+    .evaluate((watch) => {
+      if (!watch.root.isConnected) {
+        return null;
+      }
+      watch.settle(watch.observer.takeRecords());
+      return watch.log.splice(0);
+    })
+    .catch(() => {
+      throw new Error(REPLACED_OUTSIDE_RENDER);
+    });
+  if (drained === null) {
+    throw new Error(LOST_ROOT);
+  }
+  return drained;
+}
+
+/** Whether a rejected read already settled the document the page holds now. */
+async function isSettled(page: Page, state: ChurnState): Promise<boolean> {
+  if (!state.settled) {
+    return false;
+  }
+  return page.evaluate((settled) => settled === document, state.settled).catch(() => false);
+}
+
+/**
+ * Hands the test its page's churn record so far, every document folded in, and clears it, so the
+ * suite-wide check judges only what is recorded after. A test that takes the record decides its own
+ * verdict on it. Rejects where the check cannot answer — no watch armed on a loaded page, a watched
+ * document replaced outside `render()`, a watched root detached — and the rejection settles that
+ * document (see teardown).
+ */
+export async function takeChurnRecord(page: Page): Promise<string[]> {
+  const state = churnStateOf(page);
+  try {
+    const record = [...state.record, ...(await readWatch(page, state))];
+    state.record = [];
+    return record;
+  } catch (error) {
+    state.settled = await page.evaluateHandle(() => document).catch(() => undefined);
+    throw error;
+  }
+}
+
+/**
+ * Ends the watch, handing what it saw on to the teardown verdict, then runs the app's own teardown
+ * so that does not count as churn.
+ */
+export async function unmountApp(page: Page): Promise<void> {
+  const state = churnStateOf(page);
+  state.record.push(...(await readWatch(page, state)));
+  await state.watch?.evaluate((watch) => watch.observer.disconnect());
+  state.ended = true;
+  // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
+  // not one `tsc` can resolve as a module specifier of this file's own.
+  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
+}
+
+/** The verdict on one test's page: it fails when the record is not empty or cannot be read. */
+async function judgeChurn(page: Page, state: ChurnState): Promise<void> {
+  if (await isSettled(page, state)) {
+    return;
+  }
+  const churned = [...state.record, ...(await readWatch(page, state))];
+  if (churned.length > 0) {
+    throw new Error(
+      `${churned.length} element(s) were added or removed by an update that changed no state:\n` +
+        churned.map((element) => `  ${element}`).join('\n') +
+        `\nA routine update changes the elements already drawn instead of replacing them (TST117). ` +
+        `An update that deliberately changes state is excused only when it adds or removes an element ` +
+        `carrying one of: ${STATE_MARKERS.join(', ')}.`,
+    );
+  }
+}
 
 /** A configuration the page is driven with, in the shape `config.json` carries. */
 export interface Fixture {
@@ -180,6 +368,15 @@ export async function render(
     configResponse,
   }: { healthz?: Liveness; configResponse?: { status: number; body: string } } = {},
 ): Promise<void> {
+  const churnState = churnStateOf(page);
+  if (churnState.watch && !(await isSettled(page, churnState))) {
+    churnState.record.push(...(await readWatch(page, churnState)));
+  }
+  churnState.watch = undefined;
+  churnState.ended = false;
+  churnState.settled = undefined;
+  churnState.navigating = true;
+
   const underPolicy = underPolicyProject();
   const violations: string[] = [];
   if (underPolicy) {
@@ -221,6 +418,11 @@ export async function render(
   await expect(settled).toBeVisible();
   // The bundled face is loaded blocking, so text is not laid out at its final size until it arrives.
   await page.evaluate(() => document.fonts.ready);
+  churnState.watch = await page.evaluateHandle(watchApp, {
+    selector: APP_SELECTOR,
+    markers: STATE_MARKERS,
+  });
+  churnState.navigating = false;
 
   if (underPolicy) {
     expect(violations, JSON.stringify(violations, null, 2)).toHaveLength(0);
