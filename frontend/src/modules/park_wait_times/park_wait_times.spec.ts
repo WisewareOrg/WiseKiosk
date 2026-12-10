@@ -279,8 +279,7 @@ test('a tour tick relabels each row’s wait in place as the ride changes betwee
   }));
   await render(page, placed([EPCOT], { rotationIntervalSeconds: 8 }));
 
-  // ./README.md § The wait slot: one element whatever its answer, so a tick stays inside a frame on
-  // the Pi Zero. A mark set on each element survives the tick only if the element does.
+  // ./README.md § The wait slot. A mark set on each element survives the tick only if the element does.
   const waits = page.locator(`${TOUR_ROW} ${WAIT}`);
   const kinds = () => waits.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-pwt-wait-kind')));
   await expect(waits).toHaveCount(2);
@@ -288,7 +287,7 @@ test('a tour tick relabels each row’s wait in place as the ride changes betwee
   await waits.evaluateAll((elements) => elements.forEach((element, index) => ((element as Element & { mark?: number }).mark = index)));
 
   await advanceHostClock(page, 8 * 1000);
-  expect(await waits.allTextContents()).toEqual(['Down', '3']);
+  expect(await waits.allTextContents(), 'each wait reads the new page').toEqual(['Down', '3']);
   expect(await kinds(), 'each row changed between a wait and a state').toEqual(['state', 'minutes']);
   const marks = await waits.evaluateAll((elements) => elements.map((element) => (element as Element & { mark?: number }).mark));
   expect(marks, 'each wait is the element drawn before the tick').toEqual([0, 1]);

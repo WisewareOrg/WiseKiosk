@@ -11,9 +11,9 @@ references:
 - keyword: 'test(''TST071: reports on the parks its configuration names, in the region
     it names, and moves with a second configuration'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 1e4b25ffaf8e764b9665d8519025f3bc578749203258e4e8465da563d1c579c7
+  sha: f00ad3c5b89ddd734ce316f6007b3cb255ac78914dbbba4038a54e5b4cc4e6c9
   type: file
-reviewed: D_zDuKLjg-txn6kRl1vieiWqGWenrV3FIFycQcA3ZFE=
+reviewed: u4ChnAR4VKu__UTBm0bQBZwpzQGpAcV-d7zabjBjRVc=
 status: accepted
 text: |
   Render test loading the page under two placements, each naming a different park, against a source

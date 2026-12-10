@@ -18,9 +18,9 @@ references:
 - keyword: 'test(''TST060: draws what it is doing now, the hours to come and the days
     to come, each separably'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 283601f3009ea63c2e57cb7222ac4461d91388f68251f7b9823ce13553ca744b
+  sha: 885250f6f7ef10f983e473ebb769a64293aebbf464e33d1b352024afeaf5cbfd
   type: file
-reviewed: F0afhcBYAwyZvY8VIOnRBigsiaD8QMRKGiuh0TwHo7I=
+reviewed: 4soxs9o7puH59x5shxSAw9PZnyfP_1M38apeoTuiQO0=
 status: proposed
 text: |
   Render test handing the component a payload and asserting the present weather and both forward

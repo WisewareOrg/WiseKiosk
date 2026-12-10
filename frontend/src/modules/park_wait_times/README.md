@@ -94,8 +94,8 @@ with no ride reporting a length of time is not read row by row at all — see *P
 *States*.
 
 The slot is one element whatever its answer. A tour page that changes a ride between a wait and a
-state relabels the slot rather than replacing it, which keeps the tick inside a frame on the Pi Zero,
-whose JavaScript runs without a JIT (issue #664, the tour tick stalling frames).
+state relabels the slot rather than replacing it: replacing it was most of the tick's cost on a Pi
+Zero-class host (SRS021<!-- Frontend runs on a Pi Zero-class browser host -->).
 
 ## The grid — constant card, configured shape
 

@@ -358,8 +358,7 @@ test('a series switch relabels the five y-axis labels already drawn rather than 
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, 4));
 
-  // ./README.md § Next hours: the switch keeps the labels' elements, so it stays inside a frame on
-  // the Pi Zero. A mark set on each element survives the switch only if the element does.
+  // ./README.md § Next hours. A mark set on each element survives the switch only if the element does.
   const labels = page.locator('[data-weather-yaxis-tick]');
   await expect(labels).toHaveCount(5);
   const temperature = await labels.allTextContents();
