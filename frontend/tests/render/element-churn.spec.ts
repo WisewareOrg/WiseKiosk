@@ -134,13 +134,10 @@ test.fail('fails the test that drove a rebuild', async ({ page }) => {
 });
 
 const unattached = test.extend({
-  churn: [
-    // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form even when a fixture depends on none of the others
-    async ({}, use) => {
-      await use();
-    },
-    { auto: true },
-  ],
+  // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form even when a fixture depends on none of the others
+  churn: async ({}, use) => {
+    await use();
+  },
 });
 
 unattached(
