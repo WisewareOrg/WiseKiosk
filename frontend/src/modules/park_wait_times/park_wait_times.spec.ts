@@ -800,6 +800,52 @@ test('holds the footer’s own position across the tour’s pages, including a l
   expect(await footerY()).toBe(footer0);
 });
 
+test('TST117: C1: the tour into a page short a ride and back out', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload([
+      onePark(MAGIC_KINGDOM, {
+        rides: [
+          ride('Seven Dwarfs Mine Train', 90),
+          ride('Big Thunder Mountain Railroad', 45),
+          ride('Pirates of the Caribbean', 30),
+          ride("Walt Disney's Carousel of Progress", 10),
+          ride('Tomorrowland Speedway', 8),
+          ride('Jungle Cruise', 6),
+          ride("It's a Small World", 4),
+          ride('Haunted Mansion', 2),
+        ],
+      }),
+    ]),
+  }));
+  await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
+
+  const card = page.locator(CARD);
+  const placeholder = card.locator('[data-pwt-tour-placeholder]');
+
+  // Five remaining: three pages (2, 2, 1).
+  await expect(card.locator(TOUR_ROW)).toHaveCount(2);
+  await expect(placeholder).toHaveCount(0);
+  expect(await rideNamesIn(card, TOUR_ROW)).toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
+
+  await advanceHostClock(page, 8 * 1000);
+  expect(await rideNamesIn(card, TOUR_ROW), 'the tour reached the second page').toEqual(['Jungle Cruise', "It's a Small World"]);
+
+  await advanceHostClock(page, 8 * 1000);
+  expect(await rideNamesIn(card, TOUR_ROW), 'the tour reached the short page').toEqual(['Haunted Mansion']);
+  await expect(card.locator(TOUR_ROW), 'the short page holds one ride').toHaveCount(1);
+  await expect(placeholder, 'the slot short of a ride is drawn blank').toHaveCount(1);
+  await expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+  await expect(placeholder.locator(RIDE_NAME_COLUMN), 'a blank is not a ride').toHaveCount(0);
+  await expect(placeholder.locator(WAIT), 'a blank has no wait').toHaveCount(0);
+
+  await advanceHostClock(page, 8 * 1000);
+  expect(await rideNamesIn(card, TOUR_ROW), 'the tour came back to the first page').toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
+  await expect(card.locator(TOUR_ROW), 'the blank slot is a ride again').toHaveCount(2);
+  await expect(placeholder).toHaveCount(0);
+});
+
 test('anchors the footer to the card’s own bottom edge, with nothing beneath it', async ({ page }) => {
   await serveModuleData(page, () => ({
     status: 200,
