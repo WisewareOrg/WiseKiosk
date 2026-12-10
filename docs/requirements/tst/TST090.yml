@@ -22,14 +22,14 @@ references:
 - keyword: test('scrolls a ride name too wide for its own column off its start, to
     the end of what the column does not show, and home again'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: b59e2d2224dfe3774a2ac3b4ad5580533e76601ce577a3a7bf837a05a8c57f81
+  sha: 23f1fc787bc98c6b24e87c0d4219d0e3886328c1bfdde8d0ca943fcb7feece78
   type: file
 - keyword: test('leaves a ride name that already fits its own column unregistered,
     while an overflowing name on the same card scrolls'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: b59e2d2224dfe3774a2ac3b4ad5580533e76601ce577a3a7bf837a05a8c57f81
+  sha: 23f1fc787bc98c6b24e87c0d4219d0e3886328c1bfdde8d0ca943fcb7feece78
   type: file
-reviewed: HB_llW0mWDX5TVHud6AV42_sKixk0cDN7HnK51dUw2g=
+reviewed: Z5bou9EujVgFkPyitVBDpDH8A84bQR1zHhgvr4Ow8Do=
 status: accepted
 text: |
   Render tests over a fixture carrying a ride name that overflows the column it is drawn in, asserting
