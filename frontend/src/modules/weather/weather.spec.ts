@@ -67,7 +67,7 @@ function hourTime(index: number): string {
  * content and not only by its place. The hourly range runs to twelve so a case can read the whole of
  * what the module draws rather than a shorter stand-in for it.
  */
-function forecast(temp: number): WeatherPayload {
+function forecast(temp: number, { hoursFrom = 0, daysFrom = 0 } = {}): WeatherPayload {
   return {
     current: {
       temp,
@@ -77,20 +77,28 @@ function forecast(temp: number): WeatherPayload {
       weatherCode: 0,
       isDay: true,
     },
-    hourly: Array.from({ length: 12 }, (_, index) => ({
-      time: hourTime(index),
-      temp: temp + index,
-      weatherCode: 61,
-      precipProbability: 5 * index,
-      isDay: true,
-    })),
-    daily: Array.from({ length: 5 }, (_, index) => ({
-      time: `2026-09-0${index + 1}T00:00:00-04:00`,
-      weatherCode: 71,
-      max: temp + 20 + index,
-      min: temp - 20 - index,
-      precipProbability: 5 * index,
-    })),
+    // Each hour's and day's values follow from its absolute position, so a window that moved on reads
+    // differently from the one it replaced and not only from where it starts.
+    hourly: Array.from({ length: 12 }, (_, index) => {
+      const hour = hoursFrom + index;
+      return {
+        time: hourTime(hour),
+        temp: temp + hour,
+        weatherCode: 61,
+        precipProbability: 5 * hour,
+        isDay: true,
+      };
+    }),
+    daily: Array.from({ length: 5 }, (_, index) => {
+      const day = daysFrom + index;
+      return {
+        time: `2026-09-0${day + 1}T00:00:00-04:00`,
+        weatherCode: 71,
+        max: temp + 20 + day,
+        min: temp - 20 - day,
+        precipProbability: 5 * day,
+      };
+    }),
   };
 }
 
@@ -437,6 +445,66 @@ test('TST061: follows its source to a new reading inside the freshness bound, wi
     await page.evaluate(() => (window as unknown as { standing?: boolean }).standing),
     'the page never reloaded',
   ).toBe(true);
+});
+
+/** A switch interval longer than the read interval, so no series switch falls inside a refresh. */
+const NO_SWITCH_SECONDS = 3600;
+
+test('TST117: C2: a refresh after the forecast hour turns', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
+  await render(page, placedWithSwitch(HERE, NO_SWITCH_SECONDS));
+
+  const ticks = page.locator('[data-weather-yaxis-tick]');
+  await expect(page.locator(SERIES)).toHaveText('Temperature');
+  await expect(page.locator('[data-weather-hour]')).toHaveCount(12);
+  await expect(ticks.first()).toHaveText(`${WARM}°`);
+  await expect(ticks.last()).toHaveText(`${WARM + 11}°`);
+
+  // The forecast hour turns: the next answer's window starts one hour on.
+  const afterTheHourTurns = await serveModuleData(page, () => ({
+    status: 200,
+    data: forecast(WARM, { hoursFrom: 1 }),
+  }));
+  await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
+  await advanceHostClock(page, ALMOST);
+
+  await expect(ticks.first(), 'the first hour drawn is the one that was second').toHaveText(`${WARM + 1}°`);
+  await expect(ticks.last()).toHaveText(`${WARM + 12}°`);
+  await expect(page.locator(SERIES), 'no series switch fell inside the refresh').toHaveText('Temperature');
+  await expect(page.locator('[data-weather-hour]')).toHaveCount(12);
+  expect(afterTheHourTurns.urls, 'the module asked again').toHaveLength(1);
+});
+
+test('TST117: C3: a refresh after the local day turns', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
+  await render(page, placed(HERE));
+
+  const days = page.locator('[data-weather-day]');
+  const names = () => days.locator('.daily-when').allTextContents();
+  await expect(days).toHaveCount(5);
+  const before = await names();
+  expect(new Set(before).size, 'five consecutive days read as five different names').toBe(5);
+  await expect(days.first().locator('.daily-reading').first()).toHaveText(`${WARM + 20}°/${WARM - 20}°`);
+
+  // The local day turns: the next answer's window starts one day on.
+  const afterTheDayTurns = await serveModuleData(page, () => ({
+    status: 200,
+    data: forecast(WARM, { daysFrom: 1 }),
+  }));
+  await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
+  await advanceHostClock(page, ALMOST);
+
+  await expect(days.first().locator('.daily-when'), 'the first day drawn is the one that was second').toHaveText(
+    before[1],
+  );
+  expect(afterTheDayTurns.urls, 'the module asked again').toHaveLength(1);
+  const after = await names();
+  expect(after.slice(0, 4), 'each day moved up one place').toEqual(before.slice(1));
+  expect(before, 'the last day is one the strip did not hold').not.toContain(after[4]);
+  await expect(days.first().locator('.daily-reading').first()).toHaveText(`${WARM + 21}°/${WARM - 21}°`);
+  await expect(days).toHaveCount(5);
 });
 
 test('stands down to nothing while the backend is unreachable, and stops asking it', async ({
