@@ -49,19 +49,19 @@
 </script>
 
 {#snippet rideRow(ride: ParkWaitTimesRide | null)}
-  <span class="ride-name" data-pwt-ride-name={ride === null ? undefined : ''}>
+  <span class="ride-name" data-pwt-ride-name>
     <span
       class="ride-name-text"
       /* SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> */
-      use:clock.marquee={ride === null ? '' : ride.name}
-    >{ride === null ? '\u00a0' : ride.name}</span>
+      use:clock.marquee={ride?.name ?? ''}
+    >{ride?.name ?? '\u00a0'}</span>
   </span>
   {@const wait = waitSlot(ride)}
   <span
     class="wait"
     class:tabular-figures={wait.kind === 'minutes'}
     class:state={wait.kind === 'state'}
-    data-pwt-wait={ride === null ? undefined : ''}
+    data-pwt-wait
     data-pwt-wait-kind={wait.kind ?? undefined}>{wait.text}</span
   >
 {/snippet}
@@ -125,12 +125,7 @@
           <div class="more-divider" data-pwt-more-divider aria-hidden="true"></div>
           <ol class="tour">
             {#each tourSlots as ride, index (index)}
-              <li
-                class="row"
-                data-pwt-tour-row={ride ? '' : undefined}
-                data-pwt-tour-placeholder={ride ? undefined : ''}
-                aria-hidden={ride ? undefined : 'true'}
-              >
+              <li class="row" data-pwt-tour-row aria-hidden={ride ? undefined : 'true'}>
                 {@render rideRow(ride)}
               </li>
             {/each}
