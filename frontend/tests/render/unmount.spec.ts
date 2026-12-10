@@ -1,5 +1,13 @@
 import { LIVENESS_INTERVAL_MS } from '../../src/lib/liveness';
-import { advanceHostClock, expect, holdHostClock, render, test, type Fixture } from './harness';
+import {
+  advanceHostClock,
+  expect,
+  holdHostClock,
+  render,
+  test,
+  unmountApp,
+  type Fixture,
+} from './harness';
 
 /**
  * The page's real teardown path: `main.ts`'s re-exported `unmount`, called on the instance its own
@@ -38,9 +46,7 @@ test('stops polling the backend, and stops a module’s own interval, once unmou
   const askedBeforeUnmount = await healthzAsks();
   expect(askedBeforeUnmount).toBeGreaterThan(0);
 
-  // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
-  // not one `tsc` can resolve as a module specifier of this file's own.
-  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
+  await unmountApp(page);
 
   await advanceHostClock(page, LIVENESS_INTERVAL_MS * 3);
   const askedAfterUnmount = await healthzAsks();
