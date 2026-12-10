@@ -81,7 +81,9 @@ const HEADER = '[data-card-header]';
 const LEADERBOARD = '[data-pwt-leaderboard]';
 const LEADERBOARD_ROW = '[data-pwt-leaderboard-row]';
 const MORE_WAITS = '[data-pwt-more-waits]';
-const TOUR_ROW = '[data-pwt-tour-row]';
+/** A tour slot holding a ride; a slot short of one is `BLANK_TOUR_SLOT`. */
+const TOUR_ROW = '[data-pwt-tour-row]:not([aria-hidden])';
+const BLANK_TOUR_SLOT = '[data-pwt-tour-row][aria-hidden="true"]';
 const PROGRESS = '[data-progress]';
 const PROGRESS_SEGMENT = '[data-progress-segment]';
 const WAIT = '[data-pwt-wait]';
@@ -792,7 +794,7 @@ test('holds the footer’s own position across the tour’s pages, including a l
 
   await advanceHostClock(page, 8 * 1000);
   await expect(card.locator(TOUR_ROW)).toHaveCount(1);
-  await expect(card.locator('[data-pwt-tour-placeholder]')).toHaveCount(1);
+  await expect(card.locator(BLANK_TOUR_SLOT)).toHaveCount(1);
   expect(await footerY()).toBe(footer0);
 });
 
@@ -818,11 +820,11 @@ test('TST117: tours into a last page short a ride, drawing its empty slot blank,
   await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
 
   const card = page.locator(CARD);
-  const placeholder = card.locator('[data-pwt-tour-placeholder]');
+  const blank = card.locator(BLANK_TOUR_SLOT);
 
   // Five remaining: three pages (2, 2, 1).
   await expect(card.locator(TOUR_ROW)).toHaveCount(2);
-  await expect(placeholder).toHaveCount(0);
+  await expect(blank).toHaveCount(0);
   expect(await rideNamesIn(card, TOUR_ROW)).toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
 
   await advanceHostClock(page, 8 * 1000);
@@ -831,15 +833,14 @@ test('TST117: tours into a last page short a ride, drawing its empty slot blank,
   await advanceHostClock(page, 8 * 1000);
   expect(await rideNamesIn(card, TOUR_ROW), 'the tour reached the short page').toEqual(['Haunted Mansion']);
   await expect(card.locator(TOUR_ROW), 'the short page holds one ride').toHaveCount(1);
-  await expect(placeholder, 'the slot short of a ride is drawn blank').toHaveCount(1);
-  await expect(placeholder).toHaveAttribute('aria-hidden', 'true');
-  await expect(placeholder.locator(RIDE_NAME_COLUMN), 'a blank is not a ride').toHaveCount(0);
-  await expect(placeholder.locator(WAIT), 'a blank has no wait').toHaveCount(0);
+  await expect(blank, 'the slot short of a ride is drawn blank').toHaveCount(1);
+  await expect(blank.locator(RIDE_NAME_COLUMN), 'a blank names no ride').toHaveText(/^\s*$/);
+  await expect(blank.locator(WAIT), 'a blank has no wait').toHaveText('');
 
   await advanceHostClock(page, 8 * 1000);
   expect(await rideNamesIn(card, TOUR_ROW), 'the tour came back to the first page').toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
   await expect(card.locator(TOUR_ROW), 'the blank slot is a ride again').toHaveCount(2);
-  await expect(placeholder).toHaveCount(0);
+  await expect(blank).toHaveCount(0);
 });
 
 test('anchors the footer to the card’s own bottom edge, with nothing beneath it', async ({ page }) => {
