@@ -60,6 +60,16 @@ function hourTime(index: number): string {
   return `${y}-${m}-${d}T${h}:00:00-04:00`;
 }
 
+/** The ISO-8601 timestamp for the `index`th day after 2026-08-31, at the fixture's own -04:00
+    offset, built from a plain `Date` so a run past a month's end rolls over rather than mis-spells. */
+function dayTime(index: number): string {
+  const at = new Date(2026, 8, 1 + index);
+  const y = at.getFullYear();
+  const m = String(at.getMonth() + 1).padStart(2, '0');
+  const d = String(at.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}T00:00:00-04:00`;
+}
+
 /**
  * An answer for one point. Every figure is a whole number, the module rounding what it draws, so a
  * case reads the value it wrote rather than the value it wrote as the module would have rounded it.
@@ -92,7 +102,7 @@ function forecast(temp: number, { hoursFrom = 0, daysFrom = 0 } = {}): WeatherPa
     daily: Array.from({ length: 5 }, (_, index) => {
       const day = daysFrom + index;
       return {
-        time: `2026-09-0${day + 1}T00:00:00-04:00`,
+        time: dayTime(day),
         weatherCode: 71,
         max: temp + 20 + day,
         min: temp - 20 - day,
