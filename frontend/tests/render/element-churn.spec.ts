@@ -5,6 +5,7 @@ import {
   render,
   takeChurnRecord,
   test,
+  unmountApp,
   type Fixture,
 } from './harness';
 
@@ -28,6 +29,8 @@ const NOT_ATTACHED =
 const LOADED_OUTSIDE_RENDER = 'a page was loaded outside render(); the churn check could not watch it';
 const REPLACED_OUTSIDE_RENDER =
   'the watched document was replaced outside render(); the churn check cannot answer for it';
+const RENDER_FAILED_BEFORE_ARMING =
+  'render() failed before arming the churn watch; the first error reported is the cause';
 const PAGE_CLOSED =
   'the page was closed before the churn check read it; the churn check cannot answer for it';
 const RELABEL = placing('churn-relabel');
@@ -71,6 +74,24 @@ test('excuses the same rebuild once its swapped-in branch contains a state marke
   expect(await takeChurnRecord(page), 'a swap that adds a state marker below its root').toEqual([]);
 });
 
+test('does not excuse an unmarked batch after an excused one', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await render(page, REBUILD_MARKED);
+  await advanceHostClock(page, TICK_MS);
+  await expect(page.locator('[data-churn-after]')).toBeVisible();
+
+  await page.evaluate(() => {
+    const plain = document.createElement('div');
+    plain.dataset.churnPlain = '';
+    document.querySelector('#app')?.append(plain);
+  });
+  await expect(page.locator('[data-churn-plain]')).toBeAttached();
+
+  expect(await takeChurnRecord(page), 'only the unmarked batch is reported').toEqual([
+    '+div[data-churn-plain]',
+  ]);
+});
+
 test('rejects when the watched root is lost', async ({ page }) => {
   await render(page, RELABEL);
   await expect(page.locator('[data-churn-relabel]')).toBeVisible();
@@ -81,28 +102,43 @@ test('rejects when the watched root is lost', async ({ page }) => {
   await expect(takeChurnRecord(page)).rejects.toThrow(LOST_ROOT);
 });
 
-test('still reports churn from before a second render', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  await render(page, REBUILD);
-  await advanceHostClock(page, TICK_MS);
-  await expect(page.locator('[data-churn-after]')).toBeVisible();
+const PRIOR_DOCUMENT_ENDS: { name: string; end: (page: Parameters<typeof render>[0]) => Promise<void> }[] = [
+  {
+    name: 'a second render',
+    end: async (page) => {
+      await render(page, REBUILD);
+      await expect(page.locator('[data-churn-before]')).toBeVisible();
+    },
+  },
+  {
+    name: 'an unmount',
+    end: async (page) => {
+      await unmountApp(page);
+    },
+  },
+];
 
-  await render(page, REBUILD);
-  await expect(page.locator('[data-churn-before]')).toBeVisible();
+for (const row of PRIOR_DOCUMENT_ENDS) {
+  test(`still reports churn from before ${row.name}`, async ({ page }) => {
+    await holdHostClock(page, HOST_TIME);
+    await render(page, REBUILD);
+    await advanceHostClock(page, TICK_MS);
+    await expect(page.locator('[data-churn-after]')).toBeVisible();
 
-  const record = await takeChurnRecord(page);
-  expect([...record].sort(), JSON.stringify(record)).toEqual([
-    '+aside[data-churn-after]',
-    '-p[data-churn-before]',
-  ]);
-});
+    await row.end(page);
+
+    const record = await takeChurnRecord(page);
+    expect([...record].sort(), JSON.stringify(record)).toEqual([
+      '+aside[data-churn-after]',
+      '-p[data-churn-before]',
+    ]);
+  });
+}
+
+type Loader = (page: Parameters<typeof render>[0]) => Promise<void>;
 
 /** One row each: a page the check was never armed over, and a document it was armed over, replaced. */
-const REFUSALS: {
-  name: string;
-  load: (page: Parameters<typeof render>[0]) => Promise<void>;
-  refusal: string;
-}[] = [
+const LOADS_OUTSIDE_RENDER: { name: string; load: Loader; refusal: string }[] = [
   {
     name: 'a page loaded without render()',
     load: async (page) => {
@@ -117,6 +153,19 @@ const REFUSALS: {
       await page.reload();
     },
     refusal: REPLACED_OUTSIDE_RENDER,
+  },
+];
+
+const REFUSALS: { name: string; load: Loader; refusal: string }[] = [
+  ...LOADS_OUTSIDE_RENDER,
+  {
+    name: 'a render() that failed before arming',
+    load: async (page) => {
+      await expect(
+        render(page, RELABEL, 'frame', { configResponse: { status: 500, body: '' } }),
+      ).rejects.toThrow();
+    },
+    refusal: RENDER_FAILED_BEFORE_ARMING,
   },
 ];
 
@@ -146,32 +195,9 @@ test('does not hide an earlier document’s churn behind a refusal', async ({ pa
   ]);
 });
 
-/** One row each: a document replaced, and a page loaded, before the `render()` that has to refuse. */
-const RENDER_REFUSALS: {
-  name: string;
-  before: (page: Parameters<typeof render>[0]) => Promise<void>;
-  refusal: string;
-}[] = [
-  {
-    name: 'a document replaced after render()',
-    before: async (page) => {
-      await render(page, RELABEL);
-      await page.reload();
-    },
-    refusal: REPLACED_OUTSIDE_RENDER,
-  },
-  {
-    name: 'a page loaded without render()',
-    before: async (page) => {
-      await page.goto('/');
-    },
-    refusal: LOADED_OUTSIDE_RENDER,
-  },
-];
-
-for (const row of RENDER_REFUSALS) {
+for (const row of LOADS_OUTSIDE_RENDER) {
   test(`render() refuses to load over ${row.name}`, async ({ page }) => {
-    await row.before(page);
+    await row.load(page);
 
     await expect(render(page, RELABEL)).rejects.toThrow(row.refusal);
   });
