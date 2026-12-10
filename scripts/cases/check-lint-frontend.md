@@ -28,4 +28,4 @@ both blocking) run inside the copy. eslint 10.10.0, typescript-eslint 8.69.0, es
 | Must fail | an import whose module is computed | `await import(name)`; `no-restricted-syntax` |
 | Must fail | the self-test taking a Playwright value | `element-churn.spec.ts` gains `import { test } from '@playwright/test'`; `no-restricted-imports` |
 | Must fail | a page loaded outside `render()` | a module spec gains `await page.goto('/')`; `no-restricted-syntax`, eslint exits 1 |
-| Must pass | the tree as it stands | type imports (`import type { Page }`, `import { type Locator }`, `import('@playwright/test').Page`), the harness's and the configs' value imports, the self-test's `takeChurnRecord`, its `goto` and `reload`, and the unit tests' literal dynamic imports (`src/main.test.ts:15`); eslint exits 0 |
+| Must pass | the tree as it stands | type imports (`import type { Page }`, `import { type Locator }`, `import('@playwright/test').Page`), the harness's and the configs' value imports, the self-test's `takeChurnRecord`, its `goto` and `reload`, and the unit tests' literal dynamic imports (for example in `src/main.test.ts`); eslint exits 0 |
