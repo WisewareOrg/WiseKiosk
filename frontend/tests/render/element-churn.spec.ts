@@ -21,13 +21,13 @@ const HOST_TIME = new Date('2026-08-30T12:00:00Z');
 const placing = (module: string): Fixture => ({
   modules: [{ region: 'middle_center', module }],
 });
+const LOST_ROOT =
+  'the churn watch lost its root: #app is no longer in the document, so the check cannot answer';
+const NOT_ATTACHED =
+  "render() will not load a page the element-churn check is not attached to: the harness's churn fixture did not set up for this test (overridden or bypassed)";
 const RELABEL = placing('churn-relabel');
 const REBUILD = placing('churn-rebuild');
 const REBUILD_MARKED = placing('churn-rebuild-marked');
-
-/** The element a rebuild stub swaps out, and the one it swaps in, as a record names them. */
-const REMOVED = /^-p.*data-churn-before/;
-const ADDED = /^\+aside.*data-churn-after/;
 
 test('passes a change made in place', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
@@ -49,15 +49,10 @@ test('reports a rebuild, naming the element removed and the element added', asyn
 
   await expect(page.locator('[data-churn-after]'), 'the update happened').toBeVisible();
   const record = await takeChurnRecord(page);
-  expect(record, JSON.stringify(record)).toHaveLength(2);
-  expect(
-    record.filter((entry) => REMOVED.test(entry)),
-    JSON.stringify(record),
-  ).toHaveLength(1);
-  expect(
-    record.filter((entry) => ADDED.test(entry)),
-    JSON.stringify(record),
-  ).toHaveLength(1);
+  expect([...record].sort(), JSON.stringify(record)).toEqual([
+    '+aside[data-churn-after]',
+    '-p[data-churn-before]',
+  ]);
 });
 
 test('excuses the same rebuild once its swapped-in branch contains a state marker', async ({ page }) => {
@@ -78,15 +73,7 @@ test('rejects when the watched root is lost', async ({ page }) => {
 
   await page.evaluate(() => document.querySelector('#app')?.remove());
 
-  const rejection = await takeChurnRecord(page).then(
-    () => undefined,
-    (error: unknown) => error,
-  );
-  expect(rejection, 'the read answered where it could not').toBeInstanceOf(Error);
-  expect(
-    (rejection as Error).message,
-    'a lost root is not a page loaded or replaced outside render()',
-  ).not.toMatch(/outside render\(\)/);
+  await expect(takeChurnRecord(page)).rejects.toThrow(LOST_ROOT);
 });
 
 test('still reports churn from before a second render', async ({ page }) => {
@@ -99,29 +86,24 @@ test('still reports churn from before a second render', async ({ page }) => {
   await expect(page.locator('[data-churn-before]')).toBeVisible();
 
   const record = await takeChurnRecord(page);
-  expect(record, JSON.stringify(record)).toHaveLength(2);
-  expect(
-    record.filter((entry) => REMOVED.test(entry)),
-    JSON.stringify(record),
-  ).toHaveLength(1);
-  expect(
-    record.filter((entry) => ADDED.test(entry)),
-    JSON.stringify(record),
-  ).toHaveLength(1);
+  expect([...record].sort(), JSON.stringify(record)).toEqual([
+    '+aside[data-churn-after]',
+    '-p[data-churn-before]',
+  ]);
 });
 
 /** One row each: a page the check was never armed over, and a document it was armed over, replaced. */
 const REFUSALS: {
   name: string;
   load: (page: Parameters<typeof render>[0]) => Promise<void>;
-  refusal: RegExp;
+  refusal: string;
 }[] = [
   {
     name: 'a page loaded without render()',
     load: async (page) => {
       await page.goto('/');
     },
-    refusal: /loaded outside render\(\)/,
+    refusal: 'a page was loaded outside render(); the churn check could not watch it',
   },
   {
     name: 'a document replaced after render()',
@@ -129,7 +111,7 @@ const REFUSALS: {
       await render(page, RELABEL);
       await page.reload();
     },
-    refusal: /replaced outside render\(\)/,
+    refusal: 'the watched document was replaced outside render(); the churn check cannot answer for it',
   },
 ];
 
@@ -164,6 +146,6 @@ const unattached = test.extend({
 unattached(
   'refuses to load a page under a test whose churn fixture was overridden away',
   async ({ page }) => {
-    await expect(render(page, RELABEL)).rejects.toThrow(/not attached/);
+    await expect(render(page, RELABEL)).rejects.toThrow(NOT_ATTACHED);
   },
 );
