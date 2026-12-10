@@ -7,17 +7,42 @@ links:
 - SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
 normative: true
 rationale: |
-  Decomposes SYS007's<!-- The declared minimum host, and staying within it --> minimum-host claim
-  on the browser side; demonstrated on reference hardware, sharing evidence with
-  SRS022's<!-- A bounded running footprint --> bounded-growth observation.
+  Decomposes SYS007's<!-- The declared minimum host, and staying within it --> minimum-host claim on
+  the browser side. Running on a host includes running there in time, so the second clause is the
+  same claim rather than a second one: a frontend that boots on the declared host but holds the
+  display up on every update has not met it.
+
+  The second clause was added when a check on the frontend's routine updates was found to decompose
+  from no clause of the text, while this item's own verification-justification already bounded
+  performance and the documents citing it already priced the frontend's weight and work against it -
+  the text was the part that had not caught up (#664 update in place).
+
+  The time is read two ways because driving the display asks two things: at load, how soon the
+  display is up; after it, how long an update may take without the display falling behind. Routine
+  updates are the ones the frontend makes on its own while showing a reading - a tick, a switch
+  between series, a refresh - as against a change of state such as loading, an outage or a failure,
+  which redraws what it changes by design. The clause states no figure; the figure is the checks' to
+  tune. It claims nothing about memory: a bound on the frontend's footprint is a separate want no
+  item states, kept out of scope by #664 update in place.
 ref: ''
-reviewed: URnPluCm9638hKZ_0zjlhNW9ImfGJo58kl7VSKADiNw=
+reviewed: -H-SQMQi6u2Ad3itOxBiXXjAzqIJp7hwt3qsCf_9D5o=
 status: accepted
 text: |
-  The frontend shall operate on a Raspberry Pi Zero-class browser host
-  driving the display.
+  The frontend shall operate on a Raspberry Pi Zero-class browser host driving the display, and
+  shall load and carry out its own routine updates there in the time that driving the display
+  allows.
 verification-justification: |
-  An emulated ARM boot renders the page and drives the display, and CPU-throttled render timing plus a
-  bundle ceiling bound performance. Emulation does not decide device timing — the emulator's clock is
-  not the device's — so the performance claim rests entirely on the proxies.
+  The first clause rests on an emulated ARM boot. The second is a claim about time on the device,
+  bounded by three proxies rather than by a reading of it: throttled render timing and a bundle
+  ceiling, pending with the boot as
+  TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds -->, and element churn on
+  routine updates,
+  TST117<!-- A routine update neither adds nor removes an element -->. Until TST018 lands, nothing
+  that runs settles the first clause or the load, and the routine updates are bounded by TST117
+  alone.
+  What the three leave unproven together is the time itself. None reads it on the device - TST018
+  says why emulation cannot, and that this is accepted - and how much time driving the display allows
+  is a figure the checks choose rather than one this item states, so a budget set loose passes a
+  frontend that holds the display up. What each proxy misses beyond that is stated on the item that
+  carries it.
 verification-method: test
