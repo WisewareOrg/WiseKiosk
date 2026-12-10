@@ -796,7 +796,7 @@ test('holds the footer’s own position across the tour’s pages, including a l
   expect(await footerY()).toBe(footer0);
 });
 
-test('TST117: C1: the tour into a page short a ride and back out', async ({ page }) => {
+test('TST117: tours into a last page short a ride, drawing its empty slot blank, and back out to the first page', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({
     status: 200,

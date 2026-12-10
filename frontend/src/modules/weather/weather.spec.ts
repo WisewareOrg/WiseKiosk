@@ -446,7 +446,7 @@ test('TST061: follows its source to a new reading inside the freshness bound, wi
 /** A switch interval longer than the read interval, so no series switch falls inside a refresh. */
 const NO_SWITCH_SECONDS = 3600;
 
-test('TST117: C2: a refresh after the forecast hour turns', async ({ page }) => {
+test('TST117: moves every hour up one place when a refresh after the forecast hour turns starts the window an hour on', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, NO_SWITCH_SECONDS));
@@ -472,7 +472,7 @@ test('TST117: C2: a refresh after the forecast hour turns', async ({ page }) => 
   expect(afterTheHourTurns.urls, 'the module asked again').toHaveLength(1);
 });
 
-test('TST117: C3: a refresh after the local day turns', async ({ page }) => {
+test('TST117: moves every day up one place when a refresh after the local day turns starts the range a day on', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
