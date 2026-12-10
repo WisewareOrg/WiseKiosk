@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ParkWaitTimesState, type ParkWaitTimesPark, type ParkWaitTimesRide } from '../../lib/boundary/client';
+  import type { ParkWaitTimesPark, ParkWaitTimesRide } from '../../lib/boundary/client';
   import {
     heldRides,
     hoursText,
@@ -8,6 +8,7 @@
     pageSlice,
     remainingRides,
     tourSlots as tourSlotsOf,
+    waitSlot,
   } from './park_wait_times';
   import Card from '../../lib/card/Card.svelte';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
@@ -48,20 +49,20 @@
 </script>
 
 {#snippet rideRow(ride: ParkWaitTimesRide | null)}
-  <span class="ride-name" data-pwt-ride-name={ride ? '' : undefined}>
+  <span class="ride-name" data-pwt-ride-name={ride === null ? undefined : ''}>
     <span
       class="ride-name-text"
       /* SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> */
-      use:clock.marquee={ride?.name ?? ''}
-    >{ride ? ride.name : '\u00a0'}</span>
+      use:clock.marquee={ride === null ? '' : ride.name}
+    >{ride === null ? '\u00a0' : ride.name}</span>
   </span>
-  {@const kind = ride === null ? null : ride.state === ParkWaitTimesState.Operating ? 'minutes' : 'state'}
+  {@const wait = waitSlot(ride)}
   <span
     class="wait"
-    class:tabular-figures={kind === 'minutes'}
-    class:state={kind === 'state'}
-    data-pwt-wait={ride ? '' : undefined}
-    data-pwt-wait-kind={kind ?? undefined}>{ride === null ? '' : kind === 'minutes' ? ride.waitMinutes : ride.state}</span
+    class:tabular-figures={wait.kind === 'minutes'}
+    class:state={wait.kind === 'state'}
+    data-pwt-wait={ride === null ? undefined : ''}
+    data-pwt-wait-kind={wait.kind ?? undefined}>{wait.text}</span
   >
 {/snippet}
 

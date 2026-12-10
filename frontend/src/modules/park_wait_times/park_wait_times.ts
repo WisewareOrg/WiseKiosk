@@ -64,6 +64,14 @@ export function tourSlots(shown: ParkWaitTimesRide[], tourSize: number): (ParkWa
   return Array.from({ length: tourSize }, (_unused, index) => shown[index] ?? null);
 }
 
+/** The kind and text of a ride's wait slot: minutes while the ride operates, its state otherwise,
+    nothing for a blank slot. */
+export function waitSlot(ride: ParkWaitTimesRide | null): { kind: 'minutes' | 'state' | null; text: string } {
+  if (ride === null) return { kind: null, text: '' };
+  if (ride.state === ParkWaitTimesState.Operating) return { kind: 'minutes', text: ride.waitMinutes?.toString() ?? '' };
+  return { kind: 'state', text: ride.state };
+}
+
 /** The `HH:MM` a header draws off a timestamp's own local clock, dropped straight from the string
     rather than re-read against the host's zone; an unparseable value is shown whole. */
 export function clockTime(iso: string): string {
