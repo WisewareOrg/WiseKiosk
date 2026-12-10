@@ -762,26 +762,29 @@ test('leaves a park’s leaderboard at its own real row count — no permanent b
   await expect(card.locator('[data-pwt-leaderboard-placeholder]')).toHaveCount(0);
 });
 
+/** Eight rides, so the tour behind the leaderboard runs three pages: two, two and one. */
+const EIGHT_RIDES_AT_MAGIC_KINGDOM = parksPayload([
+  onePark(MAGIC_KINGDOM, {
+    rides: [
+      ride('Seven Dwarfs Mine Train', 90),
+      ride('Big Thunder Mountain Railroad', 45),
+      ride('Pirates of the Caribbean', 30),
+      ride("Walt Disney's Carousel of Progress", 10),
+      ride('Tomorrowland Speedway', 8),
+      ride('Jungle Cruise', 6),
+      ride("It's a Small World", 4),
+      ride('Haunted Mansion', 2),
+    ],
+  }),
+]);
+
 test('holds the footer’s own position across the tour’s pages, including a last page short a ride', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({
     status: 200,
-    data: parksPayload([
-      onePark(MAGIC_KINGDOM, {
-        rides: [
-          ride('Seven Dwarfs Mine Train', 90),
-          ride('Big Thunder Mountain Railroad', 45),
-          ride('Pirates of the Caribbean', 30),
-          ride("Walt Disney's Carousel of Progress", 10),
-          ride('Tomorrowland Speedway', 8),
-          ride('Jungle Cruise', 6),
-          ride("It's a Small World", 4),
-          ride('Haunted Mansion', 2),
-        ],
-      }),
-    ]),
+    data: EIGHT_RIDES_AT_MAGIC_KINGDOM,
   }));
   await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
 
@@ -806,20 +809,7 @@ test('TST117: tours into a last page short a ride, drawing its empty slot blank,
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({
     status: 200,
-    data: parksPayload([
-      onePark(MAGIC_KINGDOM, {
-        rides: [
-          ride('Seven Dwarfs Mine Train', 90),
-          ride('Big Thunder Mountain Railroad', 45),
-          ride('Pirates of the Caribbean', 30),
-          ride("Walt Disney's Carousel of Progress", 10),
-          ride('Tomorrowland Speedway', 8),
-          ride('Jungle Cruise', 6),
-          ride("It's a Small World", 4),
-          ride('Haunted Mansion', 2),
-        ],
-      }),
-    ]),
+    data: EIGHT_RIDES_AT_MAGIC_KINGDOM,
   }));
   await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
 
@@ -844,7 +834,7 @@ test('TST117: tours into a last page short a ride, drawing its empty slot blank,
   await advanceHostClock(page, 8 * 1000);
   expect(await rideNamesIn(card, TOUR_ROW), 'the tour came back to the first page').toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
   await expect(card.locator(TOUR_ROW), 'the blank slot is a ride again').toHaveCount(2);
-  await expect(blank).toHaveCount(0);
+  await expect(blank, 'the first page holds no blank').toHaveCount(0);
 });
 
 test('anchors the footer to the card’s own bottom edge, with nothing beneath it', async ({ page }) => {

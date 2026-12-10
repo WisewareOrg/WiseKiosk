@@ -11,9 +11,9 @@ references:
 - keyword: 'test(''TST074: draws every configured park at once, none absent awaiting
     a rotation between parks'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: c146c579a18823bb6efaff55956b34f36ee3bcdb673660be87bf29c763267e05
+  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
   type: file
-reviewed: f4as7B-yRN0MPAgYYFJk18VOc767HEb_9u_Wrxrrjwc=
+reviewed: Abw3zsDngBcpZnp9k2tMBMuG4O7bNQH4YgjZO1rWiS0=
 status: accepted
 text: |
   Render test that, under a configuration naming four parks, every named park's card is present on

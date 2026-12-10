@@ -66,8 +66,8 @@ export function tourSlots(shown: ParkWaitTimesRide[], tourSize: number): (ParkWa
 
 /** The kind and text of a ride's wait slot: minutes while the ride operates, its state otherwise,
     nothing for a blank slot. */
-export function waitSlot(ride: ParkWaitTimesRide | null): { kind: 'minutes' | 'state' | null; text: string } {
-  if (ride === null) return { kind: null, text: '' };
+export function waitSlot(ride: ParkWaitTimesRide | null): { kind: 'minutes' | 'state' | undefined; text: string } {
+  if (ride === null) return { kind: undefined, text: '' };
   if (ride.state === ParkWaitTimesState.Operating) return { kind: 'minutes', text: ride.waitMinutes?.toString() ?? '' };
   return { kind: 'state', text: ride.state };
 }

@@ -62,7 +62,7 @@
     class:tabular-figures={wait.kind === 'minutes'}
     class:state={wait.kind === 'state'}
     data-pwt-wait
-    data-pwt-wait-kind={wait.kind ?? undefined}>{wait.text}</span
+    data-pwt-wait-kind={wait.kind}>{wait.text}</span
   >
 {/snippet}
 

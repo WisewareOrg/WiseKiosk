@@ -141,7 +141,7 @@ describe('waitSlot', () => {
   });
 
   it('reads a blank slot as no kind and no text', () => {
-    expect(waitSlot(null)).toEqual({ kind: null, text: '' });
+    expect(waitSlot(null)).toEqual({ kind: undefined, text: '' });
   });
 });
 

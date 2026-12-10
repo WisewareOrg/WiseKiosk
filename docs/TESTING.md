@@ -192,8 +192,9 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   local module and is not expected to have one. The render test drives the module's routine updates,
   including the data that moves what the module draws
   (SRS021<!-- Frontend runs on a Pi Zero-class browser host --> /
-  TST117<!-- A routine update neither adds nor removes an element -->). When that item's gate fails
-  on a count that legitimately changed, the module is what changes: draw the same elements and vary
+  TST117<!-- A routine update neither adds nor removes an element -->). When
+  TST117<!-- A routine update neither adds nor removes an element --> fails on a count that
+  legitimately changed, the module is what changes: draw the same elements and vary
   what they show, or make the change a state change the gate's failure message names; a case neither
   route fits is a change to SRS021<!-- Frontend runs on a Pi Zero-class browser host -->, not to the
   test. A module missing either is an incomplete module, not a passing one. What they must cover is

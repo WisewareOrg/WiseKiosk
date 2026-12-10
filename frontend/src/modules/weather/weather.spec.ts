@@ -53,21 +53,18 @@ const HOST_TIME = new Date('2026-08-31T14:00:00Z');
     hand, so a twelve-hour run crossing midnight is not twelve hand-typed strings to keep straight. */
 function hourTime(index: number): string {
   const at = new Date(2026, 7, 31, 14 + index);
-  const y = at.getFullYear();
-  const m = String(at.getMonth() + 1).padStart(2, '0');
-  const d = String(at.getDate()).padStart(2, '0');
-  const h = String(at.getHours()).padStart(2, '0');
-  return `${y}-${m}-${d}T${h}:00:00-04:00`;
+  return `${localDate(at)}T${String(at.getHours()).padStart(2, '0')}:00:00-04:00`;
 }
 
 /** The ISO-8601 timestamp for the `index`th day from 2026-09-01, at the fixture's own -04:00
     offset, built from a plain `Date` so a run past a month's end rolls over rather than mis-spells. */
 function dayTime(index: number): string {
-  const at = new Date(2026, 8, 1 + index);
-  const y = at.getFullYear();
-  const m = String(at.getMonth() + 1).padStart(2, '0');
-  const d = String(at.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}T00:00:00-04:00`;
+  return `${localDate(new Date(2026, 8, 1 + index))}T00:00:00-04:00`;
+}
+
+/** `at`'s calendar date in the runner's own time zone, as `YYYY-MM-DD`. */
+function localDate(at: Date): string {
+  return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
 }
 
 /**
@@ -445,11 +442,11 @@ test('TST117: moves every hour up one place when a refresh after the forecast ho
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, NO_SWITCH_SECONDS));
 
-  const ticks = page.locator('[data-weather-yaxis-tick]');
+  const yAxisTicks = page.locator('[data-weather-yaxis-tick]');
   await expect(page.locator(SERIES)).toHaveText('Temperature');
   await expect(page.locator('[data-weather-hour]')).toHaveCount(12);
-  await expect(ticks.first()).toHaveText(`${WARM}°`);
-  await expect(ticks.last()).toHaveText(`${WARM + 11}°`);
+  await expect(yAxisTicks.first()).toHaveText(`${WARM}°`);
+  await expect(yAxisTicks.last()).toHaveText(`${WARM + 11}°`);
 
   // The forecast hour turns: the next answer's window starts one hour on.
   const afterTheHourTurns = await serveModuleData(page, () => ({
@@ -459,10 +456,10 @@ test('TST117: moves every hour up one place when a refresh after the forecast ho
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   await advanceHostClock(page, ALMOST);
 
-  await expect(ticks.first(), 'the first hour drawn is the one that was second').toHaveText(`${WARM + 1}°`);
-  await expect(ticks.last()).toHaveText(`${WARM + 12}°`);
+  await expect(yAxisTicks.first(), 'the first hour drawn is the one that was second').toHaveText(`${WARM + 1}°`);
+  await expect(yAxisTicks.last(), 'the last hour drawn is the one the window gained').toHaveText(`${WARM + 12}°`);
   await expect(page.locator(SERIES), 'no series switch fell inside the refresh').toHaveText('Temperature');
-  await expect(page.locator('[data-weather-hour]')).toHaveCount(12);
+  await expect(page.locator('[data-weather-hour]'), 'the window still holds twelve hours').toHaveCount(12);
   expect(afterTheHourTurns.urls, 'the module asked again').toHaveLength(1);
 });
 
@@ -493,8 +490,8 @@ test('TST117: moves every day up one place when a refresh after the local day tu
   const after = await names();
   expect(after.slice(0, 4), 'each day moved up one place').toEqual(before.slice(1));
   expect(before, 'the last day is one the strip did not hold').not.toContain(after[4]);
-  await expect(days.first().locator('.daily-reading').first()).toHaveText(`${WARM + 21}°/${WARM - 21}°`);
-  await expect(days).toHaveCount(5);
+  await expect(days.first().locator('.daily-reading').first(), 'the first day drawn reads as the one that was second').toHaveText(`${WARM + 21}°/${WARM - 21}°`);
+  await expect(days, 'the strip still holds five days').toHaveCount(5);
 });
 
 test('stands down to nothing while the backend is unreachable, and stops asking it', async ({

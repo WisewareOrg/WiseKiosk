@@ -17,8 +17,11 @@
   <p data-churn>Tick {ticks}</p>
 {:else if ticks === 0}
   <p data-churn-before>Before</p>
-{:else if update === 'marked'}
-  <aside data-churn-after><span data-module-unavailable>After</span></aside>
-{:else}
+{:else if update === 'rebuild'}
   <aside data-churn-after>After</aside>
+{:else}
+  <aside data-churn-after><span data-module-unavailable>After</span></aside>
+{/if}
+{#if update === 'marked-then-plain' && ticks >= 2}
+  <div data-churn-plain></div>
 {/if}

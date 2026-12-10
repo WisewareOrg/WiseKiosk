@@ -10,45 +10,45 @@ ref: ''
 references:
 - keyword: it('keeps only numeric waits, longest first', () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('leaves a park with no numeric wait ranking nothing', () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('holds the count longest numeric waits, in descending order', () =>
     {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('holds fewer than the count when the park has fewer numeric waits',
     () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('is true for a park whose every ride reports a not-operating state',
     () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('is true for a park with no rides at all', () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('is false as soon as one ride reports a numeric wait', () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('is everything the leaderboard does not hold, in the source’s own order
     — not re-sorted', () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
 - keyword: it('a not-operating ride, never held, tours in the remainder', () => {
   path: frontend/src/modules/park_wait_times/park_wait_times.test.ts
-  sha: f1acf5fade6ad9e614999e3c3e79e92c54c9ec446714ed56249ee43cf89af868
+  sha: 77fdc214f4f75bee4443892dc0ac13efb0d67194c50e9f3f262140aa44b5b737
   type: file
-reviewed: qahaS4178fGxBOmPqZGtAcIfq8iLLEOr0qu8T7WyxQA=
+reviewed: lEBR8qWmcWFu1LU_Z7uzp_1R2LYelAfH9HWELLptSXc=
 status: accepted
 text: |
   Unit test of ranked, heldRides, remainingRides and noOpenRides, the pure functions the leaderboard is

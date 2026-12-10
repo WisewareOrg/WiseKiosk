@@ -29,9 +29,9 @@ references:
 - keyword: test('advances two cards of different page counts on the same tick — neither
     moves early, and the shorter wraps home as the longer takes its last page'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: c146c579a18823bb6efaff55956b34f36ee3bcdb673660be87bf29c763267e05
+  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
   type: file
-reviewed: EfiH-pQ4xEfJBTOrPqpL_DcRMVuBG65OAzOAdCg0QNU=
+reviewed: kV8Vb7f6_2VOK33FbqfyXjBgXEZT9m1LET-_P73Ob-s=
 status: accepted
 text: |
   A render test over a configuration placing two parks whose payloads give them different numbers of
