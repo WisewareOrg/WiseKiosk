@@ -60,7 +60,7 @@ function hourTime(index: number): string {
   return `${y}-${m}-${d}T${h}:00:00-04:00`;
 }
 
-/** The ISO-8601 timestamp for the `index`th day after 2026-08-31, at the fixture's own -04:00
+/** The ISO-8601 timestamp for the `index`th day from 2026-09-01, at the fixture's own -04:00
     offset, built from a plain `Date` so a run past a month's end rolls over rather than mis-spells. */
 function dayTime(index: number): string {
   const at = new Date(2026, 8, 1 + index);
