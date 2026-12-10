@@ -55,14 +55,14 @@
       use:clock.marquee={ride.name}
     >{ride.name}</span>
   </span>
-  <!-- One element whose kind changes, so a tour tick relabels the wait rather than rebuilding it. -->
-  {@const operating = ride.state === ParkWaitTimesState.Operating}
+  <!-- One element for either answer: ./README.md § The wait slot. -->
+  {@const kind = ride.state === ParkWaitTimesState.Operating ? 'minutes' : 'state'}
   <span
     class="wait"
-    class:tabular-figures={operating}
-    class:state={!operating}
+    class:tabular-figures={kind === 'minutes'}
+    class:state={kind === 'state'}
     data-pwt-wait
-    data-pwt-wait-kind={operating ? 'minutes' : 'state'}>{operating ? ride.waitMinutes : ride.state}</span
+    data-pwt-wait-kind={kind}>{kind === 'minutes' ? ride.waitMinutes : ride.state}</span
   >
 {/snippet}
 
