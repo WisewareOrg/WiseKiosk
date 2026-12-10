@@ -53,17 +53,17 @@ references:
 - keyword: 'test(''TST117: tours into a last page short a ride, drawing its empty
     slot blank, and back out to the first page'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 23f1fc787bc98c6b24e87c0d4219d0e3886328c1bfdde8d0ca943fcb7feece78
+  sha: c146c579a18823bb6efaff55956b34f36ee3bcdb673660be87bf29c763267e05
   type: file
 - keyword: 'test(''TST117: a tour tick relabels each row’s wait in place as the ride
     changes between a wait and a state'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 23f1fc787bc98c6b24e87c0d4219d0e3886328c1bfdde8d0ca943fcb7feece78
+  sha: c146c579a18823bb6efaff55956b34f36ee3bcdb673660be87bf29c763267e05
   type: file
 - keyword: 'test(''TST117: re-measures the marquee after a poll refresh reorders rows
     in place, not just at mount'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 23f1fc787bc98c6b24e87c0d4219d0e3886328c1bfdde8d0ca943fcb7feece78
+  sha: c146c579a18823bb6efaff55956b34f36ee3bcdb673660be87bf29c763267e05
   type: file
 - keyword: 'test(''TST117: moves every hour up one place when a refresh after the
     forecast hour turns starts the window an hour on'''
@@ -80,7 +80,7 @@ references:
   path: frontend/src/modules/clock/clock.spec.ts
   sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
   type: file
-reviewed: -F46mK87l4SAAlvvcD24f0Ah-qMLv8lTe1tJPhowu_E=
+reviewed: 08_vTQYqYjDwfYutWsFZdNReM9saLp1iIkac2Qmz9kg=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment
