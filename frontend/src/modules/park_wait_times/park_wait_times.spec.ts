@@ -86,9 +86,13 @@ const TOUR_ROW = '[data-pwt-tour-row]:not([aria-hidden])';
 const BLANK_TOUR_SLOT = '[data-pwt-tour-row][aria-hidden="true"]';
 const PROGRESS = '[data-progress]';
 const PROGRESS_SEGMENT = '[data-progress-segment]';
-const WAIT = '[data-pwt-wait]';
-/** The scroll container, not `.ride-name-text` inside it. */
-const RIDE_NAME_COLUMN = '[data-pwt-ride-name]';
+/** A ride's wait, and its name's scroll container (not `.ride-name-text` inside it). A blank tour
+    slot carries both elements too, so these exclude whatever sits inside one. */
+const WAIT = `[data-pwt-wait]:not(${BLANK_TOUR_SLOT} *)`;
+const RIDE_NAME_COLUMN = `[data-pwt-ride-name]:not(${BLANK_TOUR_SLOT} *)`;
+/** The same elements within a blank slot, which `WAIT` and `RIDE_NAME_COLUMN` leave out. */
+const BLANK_WAIT = `${BLANK_TOUR_SLOT} [data-pwt-wait]`;
+const BLANK_RIDE_NAME_COLUMN = `${BLANK_TOUR_SLOT} [data-pwt-ride-name]`;
 
 /** Keyed by name, the one identity the wire carries (boundary/openapi.yaml's
     ParkWaitTimesPark.name). */
@@ -834,8 +838,8 @@ test('TST117: tours into a last page short a ride, drawing its empty slot blank,
   expect(await rideNamesIn(card, TOUR_ROW), 'the tour reached the short page').toEqual(['Haunted Mansion']);
   await expect(card.locator(TOUR_ROW), 'the short page holds one ride').toHaveCount(1);
   await expect(blank, 'the slot short of a ride is drawn blank').toHaveCount(1);
-  await expect(blank.locator(RIDE_NAME_COLUMN), 'a blank names no ride').toHaveText(/^\s*$/);
-  await expect(blank.locator(WAIT), 'a blank has no wait').toHaveText('');
+  await expect(card.locator(BLANK_RIDE_NAME_COLUMN), 'a blank names no ride').toHaveText(/^\s*$/);
+  await expect(card.locator(BLANK_WAIT), 'a blank has no wait').toHaveText('');
 
   await advanceHostClock(page, 8 * 1000);
   expect(await rideNamesIn(card, TOUR_ROW), 'the tour came back to the first page').toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
