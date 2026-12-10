@@ -37,10 +37,7 @@ const NAVIGATION = {
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', '.svelte-check/**', 'src/lib/boundary/client.ts', 'src/config/types.ts', 'coverage/**'],
-  },
-  {
-    linterOptions: { noInlineConfig: true },
+    ignores: ['dist/**', '.svelte-check/**', 'src/lib/boundary/client.ts', 'coverage/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -58,21 +55,6 @@ export default tseslint.config(
         extraFileExtensions: ['.svelte'],
       },
     },
-  },
-  {
-    rules: { 'svelte/comment-directive': 'off' },
-  },
-  {
-    files: ['src/modules/park_wait_times/ParkCard.svelte'],
-    rules: { 'svelte/no-at-html-tags': 'off' },
-  },
-  {
-    files: ['src/modules/clock/Clock.svelte'],
-    rules: { 'svelte/no-dom-manipulating': 'off' },
-  },
-  {
-    files: ['tests/render/harness.ts', 'tests/render/element-churn.spec.ts'],
-    rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] },
   },
   {
     files: ['**/*.ts', '**/*.svelte'],

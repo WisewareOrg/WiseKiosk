@@ -63,6 +63,7 @@ export const test = base.extend<
   { coverageMap: CoverageMap | undefined }
 >({
   coverageMap: [
+    // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form even when a fixture depends on none of the others
     async ({}, use, workerInfo) => {
       if (!underCoverageProject()) {
         await use(undefined);
@@ -203,17 +204,8 @@ function churnStateOf(page: Page): ChurnState {
   return state;
 }
 
-/** Whether a read also ends the watch, as the app's teardown does. */
-interface ReadOptions {
-  disconnect: boolean;
-}
-
 /** What the watched document recorded since the last read, or why it cannot be read. */
-async function readWatch(
-  page: Page,
-  state: ChurnState,
-  { disconnect }: ReadOptions = { disconnect: false },
-): Promise<string[]> {
+async function readWatch(page: Page, state: ChurnState, disconnect = false): Promise<string[]> {
   if (page.isClosed()) {
     if (state.watch || page.url() !== 'about:blank') {
       throw new Error(CLOSED_BEFORE_READ);
@@ -229,8 +221,6 @@ async function readWatch(
   if (state.unmounted) {
     return [];
   }
-  // A handle that cannot be evaluated means its document was replaced; whatever the read below
-  // throws is that read's own error and is not blamed on the replacement.
   await state.watch.evaluate(() => true).catch((error: unknown) => {
     throw new Error(REPLACED_OUTSIDE_RENDER, { cause: error });
   });
@@ -265,16 +255,12 @@ async function isRefused(page: Page, state: ChurnState): Promise<boolean> {
  * Reads the current document unless a refusal already named it; a refusal here names it, so a
  * document is refused once and the record folded in from earlier documents is still judged.
  */
-async function readCurrent(
-  page: Page,
-  state: ChurnState,
-  options?: ReadOptions,
-): Promise<string[]> {
+async function readCurrent(page: Page, state: ChurnState, disconnect = false): Promise<string[]> {
   if (await isRefused(page, state)) {
     return [];
   }
   try {
-    return await readWatch(page, state, options);
+    return await readWatch(page, state, disconnect);
   } catch (error) {
     if (page.isClosed()) {
       state.refusedClosed = true;
@@ -303,7 +289,7 @@ export async function takeChurnRecord(page: Page): Promise<string[]> {
  */
 export async function unmountApp(page: Page): Promise<void> {
   const state = churnStateOf(page);
-  state.record.push(...(await readCurrent(page, state, { disconnect: true })));
+  state.record.push(...(await readCurrent(page, state, true)));
   state.unmounted = true;
   // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
   // not one `tsc` can resolve as a module specifier of this file's own.

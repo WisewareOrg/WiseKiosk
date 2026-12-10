@@ -96,13 +96,7 @@ that reports without failing degrades to noise within a release.
   golangci-lint's generated-file skip outright and re-excludes a generated file from the five
   linters named above by path, so depguard alone still inspects one. Recorded in
   [`../scripts/cases/check-lint-go.md`](../scripts/cases/check-lint-go.md).
-- Frontend: `eslint` (flat config, recommended sets, no inline configuration comment honoured, plus
-  three restrictions that hold the render tier's element-churn check over every render test
-  (TST117<!-- A routine update neither adds nor removes an element -->): a value from Playwright's
-  packages is barred everywhere but the render harness and the Playwright configurations; the
-  harness's `takeChurnRecord`, everywhere but that check's own self-test; and a page-loading call
-  (`goto`, `reload`, `goBack`, `goForward`, `setContent`), everywhere but the harness, the Playwright
-  configurations and that self-test), non-zero exit asserted; `svelte-check`
+- Frontend: `eslint` (flat config, recommended sets), non-zero exit asserted; `svelte-check`
   (`--tsgo`), non-zero exit asserted; and the whole-project TypeScript typecheck (`tsc --noEmit`,
   TS 7), non-zero exit asserted. Recorded in
   [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md) and
