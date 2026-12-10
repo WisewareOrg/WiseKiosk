@@ -327,7 +327,9 @@
                the strips below are outside the bracket, reading as the axis's own tick labels. -->
           <div class="plot">
             <div class="yaxis">
-              {#each ticks as tick (tick.value)}
+              <!-- Keyed by position: the two series share no tick values, so a value key would
+                   rebuild every label on each switch rather than move and relabel it. -->
+              {#each ticks as tick, index (index)}
                 <span
                   class="tick-label tabular-figures"
                   data-weather-yaxis-tick

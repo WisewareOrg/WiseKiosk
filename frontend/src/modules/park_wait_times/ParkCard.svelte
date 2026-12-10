@@ -55,11 +55,15 @@
       use:clock.marquee={ride.name}
     >{ride.name}</span>
   </span>
-  {#if ride.state === ParkWaitTimesState.Operating}
-    <span class="wait tabular-figures" data-pwt-wait data-pwt-wait-kind="minutes">{ride.waitMinutes}</span>
-  {:else}
-    <span class="wait state" data-pwt-wait data-pwt-wait-kind="state">{ride.state}</span>
-  {/if}
+  <!-- One element whose kind changes, so a tour tick relabels the wait rather than rebuilding it. -->
+  {@const operating = ride.state === ParkWaitTimesState.Operating}
+  <span
+    class="wait"
+    class:tabular-figures={operating}
+    class:state={!operating}
+    data-pwt-wait
+    data-pwt-wait-kind={operating ? 'minutes' : 'state'}>{operating ? ride.waitMinutes : ride.state}</span
+  >
 {/snippet}
 
 {#snippet fullCardSkeleton()}
