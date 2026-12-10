@@ -12,10 +12,9 @@ rationale: |
   same claim rather than a second one: a frontend that boots on the declared host but holds the
   display up on every update has not met it.
 
-  The second clause was added when a check on the frontend's routine updates was found to decompose
-  from no clause of the text, while this item's own verification-justification already bounded
-  performance and the documents citing it already priced the frontend's weight and work against it -
-  the text was the part that had not caught up (#664 update in place).
+  The second clause states the performance this item's verification-justification bounds and the
+  documents citing it price the frontend's weight and work against; without it, a check on the
+  frontend's routine updates would decompose from no clause of the text (#664 update in place).
 
   The time is read two ways because driving the display asks two things: at load, how soon the
   display is up; after it, how long an update may take without the display falling behind. Routine
@@ -25,7 +24,7 @@ rationale: |
   tune. It claims nothing about memory: a bound on the frontend's footprint is a separate want no
   item states, kept out of scope by #664 update in place.
 ref: ''
-reviewed: 6bD1ONE0lpcYBvrBptALWyjNmq-VRPhUVToCt8r1BOs=
+reviewed: 8Ma_hHfjqfJfEv6ZzhLWSoVOnNoFkMKgNm9aOmDQFLA=
 status: accepted
 text: |
   The frontend shall operate on a Raspberry Pi Zero-class browser host driving the display, and
@@ -37,7 +36,7 @@ verification-justification: |
   ceiling, pending with the boot as
   TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds -->, and element churn on
   routine updates,
-  TST117<!-- A routine update neither adds nor removes an element -->. Until TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> lands, nothing
+  TST117<!-- A routine update neither adds nor removes an element -->. While TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> is pending, nothing
   that runs settles the first clause or the load, and the routine updates are bounded by
   TST117<!-- A routine update neither adds nor removes an element --> alone.
   What the three leave unproven together is the time itself. None reads it on the device - TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds -->
