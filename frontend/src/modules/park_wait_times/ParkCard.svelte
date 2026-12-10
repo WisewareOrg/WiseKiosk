@@ -55,7 +55,6 @@
       use:clock.marquee={ride?.name ?? ''}
     >{ride ? ride.name : '\u00a0'}</span>
   </span>
-  <!-- One element for either answer: ./README.md § The wait slot. -->
   {@const kind = ride === null ? null : ride.state === ParkWaitTimesState.Operating ? 'minutes' : 'state'}
   <span
     class="wait"

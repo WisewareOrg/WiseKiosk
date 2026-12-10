@@ -93,11 +93,6 @@ sharing the column. A park
 with no ride reporting a length of time is not read row by row at all — see *Park closed* under
 *States*.
 
-The slot is one element whatever its answer. A tour page that changes a ride between a wait and a
-state relabels the slot rather than replacing it: on a Pi Zero-class host
-(SRS021<!-- Frontend runs on a Pi Zero-class browser host -->), replacing it costs the tick more
-script work than relabelling it does.
-
 ## The grid — constant card, configured shape
 
 The card is **identical at every park count** and a **fixed width**: the widest a park's own header

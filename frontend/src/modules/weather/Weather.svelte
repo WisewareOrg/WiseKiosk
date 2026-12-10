@@ -327,7 +327,6 @@
                the strips below are outside the bracket, reading as the axis's own tick labels. -->
           <div class="plot">
             <div class="yaxis">
-              <!-- Keyed by position: ./README.md § Next hours. -->
               {#each ticks as tick, index (index)}
                 <span
                   class="tick-label tabular-figures"

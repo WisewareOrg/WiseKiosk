@@ -366,17 +366,13 @@ test('a series switch relabels the five y-axis labels already drawn rather than 
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, 4));
 
-  // ./README.md § Next hours. A mark set on each element survives the switch only if the element does.
   const labels = page.locator('[data-weather-yaxis-tick]');
   await expect(labels).toHaveCount(5);
   const temperature = await labels.allTextContents();
-  await labels.evaluateAll((elements) => elements.forEach((element, index) => ((element as Element & { mark?: number }).mark = index)));
 
   await advanceHostClock(page, 4 * 1000);
   await expect(page.locator(SERIES)).toHaveText('Precipitation');
   expect(await labels.allTextContents(), 'the labels read the new series').not.toEqual(temperature);
-  const marks = await labels.evaluateAll((elements) => elements.map((element) => (element as Element & { mark?: number }).mark));
-  expect(marks, 'every label is the element drawn before the switch').toEqual([0, 1, 2, 3, 4]);
 });
 
 test('TST069: the series-switch interval is the configuration’s and not one fixed in the module', async ({

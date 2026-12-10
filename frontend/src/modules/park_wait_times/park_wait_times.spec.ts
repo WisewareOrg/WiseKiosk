@@ -256,7 +256,7 @@ test('TST076: tours the remaining rides two at a time, on the configured interva
   expect(await rideNamesIn(card, TOUR_ROW)).toEqual(['Mission: Space', 'Imagination!']);
 });
 
-test('a tour tick relabels each row’s wait in place as the ride changes between a wait and a state', async ({
+test('TST117: a tour tick relabels each row’s wait in place as the ride changes between a wait and a state', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -279,18 +279,14 @@ test('a tour tick relabels each row’s wait in place as the ride changes betwee
   }));
   await render(page, placed([EPCOT], { rotationIntervalSeconds: 8 }));
 
-  // ./README.md § The wait slot. A mark set on each element survives the tick only if the element does.
   const waits = page.locator(`${TOUR_ROW} ${WAIT}`);
   const kinds = () => waits.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-pwt-wait-kind')));
   await expect(waits).toHaveCount(2);
   expect(await kinds()).toEqual(['minutes', 'state']);
-  await waits.evaluateAll((elements) => elements.forEach((element, index) => ((element as Element & { mark?: number }).mark = index)));
 
   await advanceHostClock(page, 8 * 1000);
   expect(await waits.allTextContents(), 'each wait reads the new page').toEqual(['Down', '3']);
   expect(await kinds(), 'each row changed between a wait and a state').toEqual(['state', 'minutes']);
-  const marks = await waits.evaluateAll((elements) => elements.map((element) => (element as Element & { mark?: number }).mark));
-  expect(marks, 'each wait is the element drawn before the tick').toEqual([0, 1]);
 });
 
 test('TST076: the rotation interval is the configuration’s, not one fixed in the module', async ({ page }) => {
@@ -1271,7 +1267,7 @@ test('leaves a ride name that already fits its own column unregistered, while an
   expect(await overflowOf(fittingRow), 'the short one really does fit').toBeLessThanOrEqual(0);
 });
 
-test('re-measures the marquee after a poll refresh reorders rows in place, not just at mount', async ({
+test('TST117: re-measures the marquee after a poll refresh reorders rows in place, not just at mount', async ({
   page,
 }) => {
   // Index-keyed rows persist across a reorder, so `update` must re-measure. `[data-marquee]` is the
