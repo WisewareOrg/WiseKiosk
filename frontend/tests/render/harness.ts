@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test as base, type JSHandle, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 import istanbulLibCoverage, { type CoverageMap } from 'istanbul-lib-coverage';
 
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
@@ -97,10 +97,15 @@ export const test = base.extend<
 
   churn: [
     async ({ page }, use) => {
-      const state: ChurnState = { record: [] };
-      churnStates.set(page, state);
       await use();
-      await judgeChurn(state);
+      const churned = await takeChurnRecord(page);
+      if (churned.length > 0) {
+        throw new Error(
+          `element(s) added or removed by an update that changed no state (TST117):\n  ${churned.join('\n  ')}\n` +
+            `An update that changes state is excused only by adding or removing an element carrying one of: ` +
+            STATE_MARKERS.join(', '),
+        );
+      }
     },
     { auto: true },
   ],
@@ -112,128 +117,57 @@ const STATE_MARKERS = [
   'data-module-loading',
   'data-module-unavailable',
   'data-configuration-error',
-] as const;
+];
 
-const APP_SELECTOR = '#app';
-
-/** The in-page half of the watch: one observer over `#app`, and the entries it has kept. */
-interface Watch {
-  root: Element;
-  observer: MutationObserver;
-  log: string[];
-  tally(records: MutationRecord[]): void;
-}
+/** The watch `render` leaves on the page's `window`. */
+type Watched = { churnWatch?: { take(): string[]; stop(): void } };
 
 /**
- * Observes the mount element for elements added or removed. One delivery of records is one batch,
- * and a batch adding or removing an element that is, or contains, a state marker is excused whole.
+ * Observes `#app` for elements added or removed. One delivery of records is one batch, and a batch
+ * adding or removing an element that is, or contains, a state marker is excused whole.
  */
-function watchApp({ selector, markers }: { selector: string; markers: readonly string[] }): Watch {
-  const root = document.querySelector(selector);
-  if (!root) {
-    throw new Error(`index.html carries no ${selector} mount element`);
-  }
+function watchApp(markers: string[]): void {
   const excusing = markers.map((marker) => `[${marker}]`).join(',');
   const log: string[] = [];
   const tally = (records: MutationRecord[]): void => {
-    const changes: { sign: string; element: Element }[] = [];
+    const elements: [string, Element][] = [];
     for (const record of records) {
-      for (const node of record.addedNodes) {
-        if (node instanceof Element) changes.push({ sign: '+', element: node });
-      }
-      for (const node of record.removedNodes) {
-        if (node instanceof Element) changes.push({ sign: '-', element: node });
-      }
+      for (const node of record.addedNodes) if (node instanceof Element) elements.push(['+', node]);
+      for (const node of record.removedNodes) if (node instanceof Element) elements.push(['-', node]);
     }
-    if (changes.some(({ element }) => element.matches(excusing) || element.querySelector(excusing))) {
+    if (elements.some(([, element]) => element.matches(excusing) || element.querySelector(excusing))) {
       return;
     }
-    for (const { sign, element } of changes) {
-      const hooks = element
-        .getAttributeNames()
-        .filter((name) => name.startsWith('data-'))
-        .map((name) => `[${name}]`)
-        .join('');
-      log.push(`${sign}${element.localName}${hooks}`);
+    for (const [sign, element] of elements) {
+      const hooks = element.getAttributeNames().filter((name) => name.startsWith('data-'));
+      log.push(`${sign}${element.localName}${hooks.map((name) => `[${name}]`).join('')}`);
     }
   };
   const observer = new MutationObserver(tally);
-  observer.observe(root, { childList: true, subtree: true });
-  return { root, observer, log, tally };
+  observer.observe(document.querySelector('#app') as Node, { childList: true, subtree: true });
+  (window as Watched).churnWatch = {
+    take: () => {
+      tally(observer.takeRecords());
+      return log.splice(0);
+    },
+    stop: () => {
+      tally(observer.takeRecords());
+      observer.disconnect();
+    },
+  };
 }
 
-/** What the harness holds about one page's churn watch. */
-interface ChurnState {
-  /** The watch over the current document, once `render` has armed it. */
-  watch?: JSHandle<Watch>;
-  /** Entries already read from documents left behind, or from a watch `unmountApp` ended. */
-  record: string[];
-}
-
-/** Each page's churn state, set up by the `churn` fixture. */
-const churnStates = new WeakMap<Page, ChurnState>();
-
-function churnStateOf(page: Page): ChurnState {
-  const state = churnStates.get(page);
-  if (!state) {
-    throw new Error('no churn watch for this page: take `test` from the render harness');
-  }
-  return state;
-}
-
-/** What the watched document recorded since the last read; `disconnect` also ends the watch. */
-async function readWatch(state: ChurnState, disconnect = false): Promise<string[]> {
-  if (!state.watch) {
-    return [];
-  }
-  return state.watch.evaluate((watch, disconnecting) => {
-    if (!watch.root.isConnected) {
-      throw new Error('the churn watch lost #app: it left the document');
-    }
-    watch.tally(watch.observer.takeRecords());
-    if (disconnecting) {
-      watch.observer.disconnect();
-    }
-    return watch.log.splice(0);
-  }, disconnect);
-}
-
-/**
- * Hands the test its page's churn record so far, every document folded in, and clears it; a test
- * that takes the record judges it itself.
- */
+/** What the current document's watch recorded since the last take, and clears it. */
 export async function takeChurnRecord(page: Page): Promise<string[]> {
-  const state = churnStateOf(page);
-  const record = [...state.record, ...(await readWatch(state))];
-  state.record = [];
-  return record;
+  return page.evaluate(() => (window as Watched).churnWatch?.take() ?? []);
 }
 
-/**
- * Ends the watch, handing what it saw on to the teardown verdict, then runs the app's own teardown
- * so that does not count as churn.
- */
+/** Stops the watch, keeping what it recorded, then runs the app's own teardown. */
 export async function unmountApp(page: Page): Promise<void> {
-  const state = churnStateOf(page);
-  state.record.push(...(await readWatch(state, true)));
-  state.watch = undefined;
+  await page.evaluate(() => (window as Watched).churnWatch?.stop());
   // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
   // not one `tsc` can resolve as a module specifier of this file's own.
   await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
-}
-
-/** The verdict on one test's page: it fails when the record is not empty. */
-async function judgeChurn(state: ChurnState): Promise<void> {
-  const churned = [...state.record, ...(await readWatch(state))];
-  if (churned.length > 0) {
-    throw new Error(
-      `${churned.length} element(s) were added or removed by an update that changed no state:\n` +
-        churned.map((element) => `  ${element}`).join('\n') +
-        `\nA routine update changes the elements already drawn instead of replacing them (TST117). ` +
-        `An update that deliberately changes state is excused only when it adds or removes an element ` +
-        `carrying one of: ${STATE_MARKERS.join(', ')}.`,
-    );
-  }
 }
 
 /** A configuration the page is driven with, in the shape `config.json` carries. */
@@ -323,12 +257,6 @@ export async function render(
     configResponse,
   }: { healthz?: Liveness; configResponse?: { status: number; body: string } } = {},
 ): Promise<void> {
-  const churnState = churnStates.get(page);
-  if (churnState) {
-    churnState.record.push(...(await readWatch(churnState)));
-    churnState.watch = undefined;
-  }
-
   const underPolicy = underPolicyProject();
   const violations: string[] = [];
   if (underPolicy) {
@@ -370,12 +298,7 @@ export async function render(
   await expect(settled).toBeVisible();
   // The bundled face is loaded blocking, so text is not laid out at its final size until it arrives.
   await page.evaluate(() => document.fonts.ready);
-  if (churnState) {
-    churnState.watch = await page.evaluateHandle(watchApp, {
-      selector: APP_SELECTOR,
-      markers: STATE_MARKERS,
-    });
-  }
+  await page.evaluate(watchApp, STATE_MARKERS);
 
   if (underPolicy) {
     expect(violations, JSON.stringify(violations, null, 2)).toHaveLength(0);

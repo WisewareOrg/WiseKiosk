@@ -1,9 +1,7 @@
 import { modules as product, type ModuleEntry } from '../../../src/lib/modules';
 import BrightImage from './BrightImage.svelte';
 import Card from './Card.svelte';
-import ChurnRebuild from './ChurnRebuild.svelte';
-import ChurnRebuildMarked from './ChurnRebuildMarked.svelte';
-import ChurnRelabel from './ChurnRelabel.svelte';
+import Churn from './Churn.svelte';
 import Fits from './Fits.svelte';
 import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
@@ -46,10 +44,8 @@ export const modules: Record<string, ModuleEntry> = {
   'gradient-scrim': { component: GradientScrim },
   'modern-colour': { component: ModernColour },
 
-  // Seeds for the element-churn check's own self-test (`element-churn.spec.ts`).
-  'churn-relabel': { component: ChurnRelabel },
-  'churn-rebuild': { component: ChurnRebuild },
-  'churn-rebuild-marked': { component: ChurnRebuildMarked },
+  // Seed for the element-churn check's own self-test (`element-churn.spec.ts`).
+  churn: { component: Churn },
 
   ...product,
 };

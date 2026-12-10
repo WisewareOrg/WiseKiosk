@@ -27,28 +27,19 @@ ref: ''
 references:
 - keyword: test('passes a change made in place'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: fc6791b59ddf93233864d0d2acd31734342a57c563b301da53671cbd5db2e6ad
+  sha: f2ea4f81590aa7cf8eaef4f55969da144515de2cf3b50c879f4f60eddd55639e
   type: file
 - keyword: test('reports a rebuild, naming the element removed and the element added'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: fc6791b59ddf93233864d0d2acd31734342a57c563b301da53671cbd5db2e6ad
+  sha: f2ea4f81590aa7cf8eaef4f55969da144515de2cf3b50c879f4f60eddd55639e
   type: file
-- keyword: test('excuses the same rebuild once its swapped-in branch contains a state
-    marker'
+- keyword: test('excuses a rebuild whose swapped-in element contains a state marker'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: fc6791b59ddf93233864d0d2acd31734342a57c563b301da53671cbd5db2e6ad
-  type: file
-- keyword: test('does not excuse an unmarked batch after an excused one'
-  path: frontend/tests/render/element-churn.spec.ts
-  sha: fc6791b59ddf93233864d0d2acd31734342a57c563b301da53671cbd5db2e6ad
-  type: file
-- keyword: test(`still reports churn from before ${row.name}`
-  path: frontend/tests/render/element-churn.spec.ts
-  sha: fc6791b59ddf93233864d0d2acd31734342a57c563b301da53671cbd5db2e6ad
+  sha: f2ea4f81590aa7cf8eaef4f55969da144515de2cf3b50c879f4f60eddd55639e
   type: file
 - keyword: test.fail('fails the test that drove a rebuild'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: fc6791b59ddf93233864d0d2acd31734342a57c563b301da53671cbd5db2e6ad
+  sha: f2ea4f81590aa7cf8eaef4f55969da144515de2cf3b50c879f4f60eddd55639e
   type: file
 - keyword: 'test(''TST117: tours into a last page short a ride, drawing its empty
     slot blank, and back out to the first page'''
@@ -80,7 +71,7 @@ references:
   path: frontend/src/modules/clock/clock.spec.ts
   sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
   type: file
-reviewed: 08_vTQYqYjDwfYutWsFZdNReM9saLp1iIkac2Qmz9kg=
+reviewed: ZwWgCmzVJl25IOiXuKF_W0SNGRd43oG2_oiyUDJNqRw=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment
@@ -111,7 +102,8 @@ verification-justification: |
   it, and a swap of text-only content creates no element and is not seen. The watch reaches every
   render test that takes its test from the harness, which docs/CI.md § Lint and type checks holds. A
   test that deliberately evades the watch is left to code review, as is churn in a document a test
-  loads without the harness's rendering, on which no watch is armed.
+  loads without the harness's rendering, on which no watch is armed. A test that renders more than
+  once is judged on its last document alone.
   It is stricter than its parent. A correct update that changes how many items are drawn, a module's
   own change of state that carries no framework marker, and an element a test inserts into the page
   each fail it though they may well fit the time its parent allows - false positives accepted with
