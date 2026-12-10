@@ -216,7 +216,7 @@ async function readWatch(page: Page, state: ChurnState, disconnect = false): Pro
     if (page.url() === 'about:blank') {
       return [];
     }
-    throw new Error(LOADED_OUTSIDE_RENDER);
+    throw new Error(state.navigating ? RENDER_FAILED_BEFORE_ARMING : LOADED_OUTSIDE_RENDER);
   }
   if (state.unmounted) {
     return [];
