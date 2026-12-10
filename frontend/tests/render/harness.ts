@@ -264,11 +264,9 @@ async function readCurrent(page: Page, state: ChurnState): Promise<string[]> {
 }
 
 /**
- * Hands the test its page's churn record so far, every document folded in, and clears it, so the
- * suite-wide check judges only what is recorded after. A test that takes the record decides its own
- * verdict on it. Rejects where the check cannot answer — no watch armed on a loaded page, a watched
- * document replaced outside `render()`, a watched root detached — and the rejection settles that
- * document (see teardown).
+ * Hands the test its page's churn record so far, every document folded in, and clears it; a test
+ * that takes the record judges it itself. Rejects where the check cannot answer for the page's
+ * current document, and that document is then judged no further.
  */
 export async function takeChurnRecord(page: Page): Promise<string[]> {
   const state = churnStateOf(page);

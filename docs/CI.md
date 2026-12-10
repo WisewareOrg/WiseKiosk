@@ -96,24 +96,17 @@ that reports without failing degrades to noise within a release.
   golangci-lint's generated-file skip outright and re-excludes a generated file from the five
   linters named above by path, so depguard alone still inspects one. Recorded in
   [`../scripts/cases/check-lint-go.md`](../scripts/cases/check-lint-go.md).
-- Frontend: `eslint` (flat config, recommended sets, plus three configured restrictions that hold the
-  render tier's element-churn check
-  (TST117<!-- A routine update neither adds nor removes an element -->) over every render test: no file
-  but the render harness and the Playwright configurations takes a value from Playwright's packages, so
-  every render test runs under the harness's own `test` and its suite-wide fixtures; no file but that
-  check's own self-test imports the harness's `takeChurnRecord`, which hands a test its churn record
-  and would silence the check for it; and no file but the harness, the Playwright configurations and
-  that self-test calls a page-loading method (`goto`, `reload`, `goBack`, `goForward`, `setContent`),
-  so a page is loaded only through the harness's `render()`, which refuses to load one the check is not
-  attached to. The first two are read over imports, re-exports and dynamic `import()` alike, a dynamic
-  `import()` must name its module literally, and `require` is already refused by the recommended set;
-  the third is read by method name), non-zero exit asserted; `svelte-check`
+- Frontend: `eslint` (flat config, recommended sets, plus three restrictions that hold the render
+  tier's element-churn check over every render test
+  (TST117<!-- A routine update neither adds nor removes an element -->): a value from Playwright's
+  packages is barred everywhere but the render harness and the Playwright configurations; the
+  harness's `takeChurnRecord`, everywhere but that check's own self-test; and a page-loading call
+  (`goto`, `reload`, `goBack`, `goForward`, `setContent`), everywhere but the harness, the Playwright
+  configurations and that self-test), non-zero exit asserted; `svelte-check`
   (`--tsgo`), non-zero exit asserted; and the whole-project TypeScript typecheck (`tsc --noEmit`,
   TS 7), non-zero exit asserted. Recorded in
   [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md) and
-  [`../scripts/cases/check-typecheck-frontend.md`](../scripts/cases/check-typecheck-frontend.md). What
-  these rules and the churn fixture leave unproven is stated in
-  TST117<!-- A routine update neither adds nor removes an element -->'s verification-justification.
+  [`../scripts/cases/check-typecheck-frontend.md`](../scripts/cases/check-typecheck-frontend.md).
 
 **TypeScript runs two versions side by side.** `typescript-eslint` refuses TS 7 and `svelte-check`'s
 own `--tsgo` mode requires TS 6 installed beside it — Microsoft's documented TS 7 side-by-side
