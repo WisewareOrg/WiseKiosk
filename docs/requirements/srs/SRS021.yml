@@ -25,7 +25,7 @@ rationale: |
   tune. It claims nothing about memory: a bound on the frontend's footprint is a separate want no
   item states, kept out of scope by #664 update in place.
 ref: ''
-reviewed: -H-SQMQi6u2Ad3itOxBiXXjAzqIJp7hwt3qsCf_9D5o=
+reviewed: 6bD1ONE0lpcYBvrBptALWyjNmq-VRPhUVToCt8r1BOs=
 status: accepted
 text: |
   The frontend shall operate on a Raspberry Pi Zero-class browser host driving the display, and
@@ -37,10 +37,10 @@ verification-justification: |
   ceiling, pending with the boot as
   TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds -->, and element churn on
   routine updates,
-  TST117<!-- A routine update neither adds nor removes an element -->. Until TST018 lands, nothing
-  that runs settles the first clause or the load, and the routine updates are bounded by TST117
-  alone.
-  What the three leave unproven together is the time itself. None reads it on the device - TST018
+  TST117<!-- A routine update neither adds nor removes an element -->. Until TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> lands, nothing
+  that runs settles the first clause or the load, and the routine updates are bounded by
+  TST117<!-- A routine update neither adds nor removes an element --> alone.
+  What the three leave unproven together is the time itself. None reads it on the device - TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds -->
   says why emulation cannot, and that this is accepted - and how much time driving the display allows
   is a figure the checks choose rather than one this item states, so a budget set loose passes a
   frontend that holds the display up. What each proxy misses beyond that is stated on the item that
