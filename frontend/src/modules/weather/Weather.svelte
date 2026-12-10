@@ -343,7 +343,7 @@
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
-                {#each gridlines(ticks) as y (y)}
+                {#each gridlines(ticks) as y, index (index)}
                   <line
                     class="gridline"
                     x1="0"
@@ -355,13 +355,13 @@
                 {/each}
                 <polyline class="curve-line" points={curvePoints(vertices)} vector-effect="non-scaling-stroke" />
               </svg>
-              {#each reading.hourly as hour, index (hour.time)}
+              {#each reading.hourly, index (index)}
                 <span class="vertex" data-weather-vertex style={vertexStyle(vertices[index])}></span>
               {/each}
             </div>
             <div class="xaxis-spacer" aria-hidden="true"></div>
             <div class="xaxis">
-              {#each reading.hourly as hour, index (hour.time)}
+              {#each reading.hourly, index (index)}
                 <span class="xaxis-label tabular-figures" data-weather-xaxis-tick style={columnStyle(vertices[index])}
                   >+{index + 1}</span
                 >
@@ -369,7 +369,7 @@
             </div>
             <div class="glyph-spacer" aria-hidden="true"></div>
             <div class="glyph-row">
-              {#each reading.hourly as hour, index (hour.time)}
+              {#each reading.hourly as hour, index (index)}
                 <span class="glyph-column" data-weather-hour style={columnStyle(vertices[index])}>
                   <span class="glyph" data-weather-glyph>{skyGlyph(hour.weatherCode, hour.isDay)}</span>
                 </span>
@@ -383,7 +383,7 @@
       <section class="series" data-weather-daily>
         <h2 class="heading section-label">Next days</h2>
         <ol class="strip">
-          {#each reading.daily as day (day.time)}
+          {#each reading.daily as day, index (index)}
             <li class="cell" data-weather-day>
               <Card>
                 <span class="when daily-when">{dayName(day.time)}</span>
