@@ -25,6 +25,8 @@ both blocking) run inside the copy. eslint 10.10.0, typescript-eslint 8.69.0, es
 | Must fail | the harness as a namespace | `import * as h from '../../../tests/render/harness'`; `no-restricted-imports` |
 | Must fail | the churn record, re-exported | a non-spec helper gains `export { takeChurnRecord } from '../../../tests/render/harness'`; `no-restricted-imports` |
 | Must fail | the harness reached dynamically | `await import('../../../tests/render/harness')`; `no-restricted-syntax` |
+| Must fail | the churn record under the `.js` spelling | a module spec gains `import { takeChurnRecord } from '../../../tests/render/harness.js'`; `no-restricted-imports` |
+| Must fail | a page loaded through a computed call | a module spec gains `await page['goto']('/')`; `no-restricted-syntax` |
 | Must fail | an import whose module is computed | `await import(name)`; `no-restricted-syntax` |
 | Must fail | the self-test taking a Playwright value | `element-churn.spec.ts` gains `import { test } from '@playwright/test'`; `no-restricted-imports` |
 | Must fail | a page loaded outside `render()` | a module spec gains `await page.goto('/')`; `no-restricted-syntax`, eslint exits 1 |

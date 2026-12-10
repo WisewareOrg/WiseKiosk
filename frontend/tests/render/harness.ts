@@ -97,7 +97,7 @@ export const test = base.extend<
 
   churn: [
     async ({ page }, use) => {
-      const state: ChurnState = { ended: false, navigating: false, record: [], settledClosed: false };
+      const state: ChurnState = { unmounted: false, navigating: false, record: [], refusedClosed: false };
       churnStates.set(page, state);
       await use();
       try {
@@ -136,7 +136,7 @@ interface Watch {
   root: Element;
   observer: MutationObserver;
   log: string[];
-  settle(records: MutationRecord[]): void;
+  tally(records: MutationRecord[]): void;
 }
 
 /**
@@ -150,7 +150,7 @@ function watchApp({ selector, markers }: { selector: string; markers: readonly s
   }
   const excusing = markers.map((marker) => `[${marker}]`).join(',');
   const log: string[] = [];
-  const settle = (records: MutationRecord[]): void => {
+  const tally = (records: MutationRecord[]): void => {
     const changes: { sign: string; element: Element }[] = [];
     for (const record of records) {
       for (const node of record.addedNodes) {
@@ -172,19 +172,25 @@ function watchApp({ selector, markers }: { selector: string; markers: readonly s
       log.push(`${sign}${element.localName}${hooks}`);
     }
   };
-  const observer = new MutationObserver(settle);
+  const observer = new MutationObserver(tally);
   observer.observe(root, { childList: true, subtree: true });
-  return { root, observer, log, settle };
+  return { root, observer, log, tally };
 }
 
 /** What the harness holds Node-side about one page's churn watch. */
 interface ChurnState {
+  /** The in-page watch, set once render() arms it. */
   watch?: JSHandle<Watch>;
-  ended: boolean;
+  /** The app's teardown has begun, so the watch is disconnected and reads nothing more. */
+  unmounted: boolean;
+  /** render() is loading a page and has not yet armed the watch. */
   navigating: boolean;
+  /** Entries taken from earlier documents and not yet handed to a test or the verdict. */
   record: string[];
-  settled?: JSHandle<Document>;
-  settledClosed: boolean;
+  /** The document a read last refused, which is judged no further. */
+  refused?: JSHandle<Document>;
+  /** A read refused the page's document and the page has since closed, so it cannot be compared. */
+  refusedClosed: boolean;
 }
 
 /** The pages the `churn` fixture is attached to; `render` refuses any other. */
@@ -199,7 +205,7 @@ function churnStateOf(page: Page): ChurnState {
 }
 
 /** What the watched document recorded since the last read, or why it cannot be read. */
-async function readWatch(page: Page, state: ChurnState): Promise<string[]> {
+async function readWatch(page: Page, state: ChurnState, disconnect = false): Promise<string[]> {
   if (page.isClosed()) {
     if (state.watch || page.url() !== 'about:blank') {
       throw new Error(CLOSED_BEFORE_READ);
@@ -210,54 +216,56 @@ async function readWatch(page: Page, state: ChurnState): Promise<string[]> {
     if (page.url() === 'about:blank') {
       return [];
     }
-    throw new Error(state.navigating ? RENDER_FAILED_BEFORE_ARMING : LOADED_OUTSIDE_RENDER);
+    throw new Error(LOADED_OUTSIDE_RENDER);
   }
-  if (state.ended) {
+  if (state.unmounted) {
     return [];
   }
-  const drained = await state.watch
-    .evaluate((watch) => {
-      if (!watch.root.isConnected) {
-        return null;
-      }
-      watch.settle(watch.observer.takeRecords());
-      return watch.log.splice(0);
-    })
-    .catch(() => {
-      throw new Error(REPLACED_OUTSIDE_RENDER);
-    });
+  await state.watch.evaluate(() => true).catch((error: unknown) => {
+    throw new Error(REPLACED_OUTSIDE_RENDER, { cause: error });
+  });
+  const drained = await state.watch.evaluate((watch, disconnecting) => {
+    if (!watch.root.isConnected) {
+      return null;
+    }
+    watch.tally(watch.observer.takeRecords());
+    if (disconnecting) {
+      watch.observer.disconnect();
+    }
+    return watch.log.splice(0);
+  }, disconnect);
   if (drained === null) {
     throw new Error(LOST_ROOT);
   }
   return drained;
 }
 
-/** Whether a rejected read already settled the document the page holds now. */
-async function isSettled(page: Page, state: ChurnState): Promise<boolean> {
+/** Whether a rejected read already refused the document the page holds now. */
+async function isRefused(page: Page, state: ChurnState): Promise<boolean> {
   if (page.isClosed()) {
-    return state.settledClosed;
+    return state.refusedClosed;
   }
-  if (!state.settled) {
+  if (!state.refused) {
     return false;
   }
-  return page.evaluate((settled) => settled === document, state.settled).catch(() => false);
+  return page.evaluate((refused) => refused === document, state.refused).catch(() => false);
 }
 
 /**
- * Reads the current document unless a refusal already settled it; a refusal here settles it, so a
+ * Reads the current document unless a refusal already named it; a refusal here names it, so a
  * document is refused once and the record folded in from earlier documents is still judged.
  */
-async function readCurrent(page: Page, state: ChurnState): Promise<string[]> {
-  if (await isSettled(page, state)) {
+async function readCurrent(page: Page, state: ChurnState, disconnect = false): Promise<string[]> {
+  if (await isRefused(page, state)) {
     return [];
   }
   try {
-    return await readWatch(page, state);
+    return await readWatch(page, state, disconnect);
   } catch (error) {
     if (page.isClosed()) {
-      state.settledClosed = true;
+      state.refusedClosed = true;
     } else {
-      state.settled = await page.evaluateHandle(() => document).catch(() => undefined);
+      state.refused = await page.evaluateHandle(() => document).catch(() => undefined);
     }
     throw error;
   }
@@ -281,9 +289,8 @@ export async function takeChurnRecord(page: Page): Promise<string[]> {
  */
 export async function unmountApp(page: Page): Promise<void> {
   const state = churnStateOf(page);
-  state.record.push(...(await readCurrent(page, state)));
-  await state.watch?.evaluate((watch) => watch.observer.disconnect());
-  state.ended = true;
+  state.record.push(...(await readCurrent(page, state, true)));
+  state.unmounted = true;
   // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
   // not one `tsc` can resolve as a module specifier of this file's own.
   await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
@@ -393,8 +400,8 @@ export async function render(
   const churnState = churnStateOf(page);
   churnState.record.push(...(await readCurrent(page, churnState)));
   churnState.watch = undefined;
-  churnState.ended = false;
-  churnState.settled = undefined;
+  churnState.unmounted = false;
+  churnState.refused = undefined;
   churnState.navigating = true;
 
   const underPolicy = underPolicyProject();
