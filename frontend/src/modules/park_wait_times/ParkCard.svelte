@@ -84,7 +84,6 @@
 {/snippet}
 
 {#snippet closedIcon()}
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   <span data-pwt-icon>{@html icon}</span>
 {/snippet}
 
@@ -94,7 +93,6 @@
       <div class="identity">
         {#if icon}
           <!-- A bundled .svg inlined via Vite's `?raw`, never network or configuration input. -->
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
           <span class="icon" data-pwt-icon aria-hidden="true">{@html icon}</span>
         {/if}
         <span class="name section-label">{park.name}</span>

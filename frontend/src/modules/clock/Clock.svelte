@@ -30,7 +30,6 @@
   $effect(() => {
     const write = (): void => {
       const d = new Date();
-      // eslint-disable-next-line svelte/no-dom-manipulating
       if (secondsEl) secondsEl.textContent = pad2(d.getSeconds());
       if (d.getHours() !== minuteDate.getHours() || d.getMinutes() !== minuteDate.getMinutes()) {
         minuteDate = d;
