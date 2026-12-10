@@ -97,7 +97,7 @@ export const test = base.extend<
 
   churn: [
     async ({ page }, use) => {
-      const state: ChurnState = { ended: false, navigating: false, record: [] };
+      const state: ChurnState = { ended: false, navigating: false, record: [], settledClosed: false };
       churnStates.set(page, state);
       await use();
       try {
@@ -126,6 +126,8 @@ const REPLACED_OUTSIDE_RENDER =
   'the watched document was replaced outside render(); the churn check cannot answer for it';
 const RENDER_FAILED_BEFORE_ARMING =
   'render() failed before arming the churn watch; the first error reported is the cause';
+const CLOSED_BEFORE_READ =
+  'the page was closed before the churn check read it; the churn check cannot answer for it';
 const NOT_ATTACHED =
   "render() will not load a page the element-churn check is not attached to: the harness's churn fixture did not set up for this test (overridden or bypassed)";
 
@@ -182,6 +184,7 @@ interface ChurnState {
   navigating: boolean;
   record: string[];
   settled?: JSHandle<Document>;
+  settledClosed: boolean;
 }
 
 /** The pages the `churn` fixture is attached to; `render` refuses any other. */
@@ -197,6 +200,12 @@ function churnStateOf(page: Page): ChurnState {
 
 /** What the watched document recorded since the last read, or why it cannot be read. */
 async function readWatch(page: Page, state: ChurnState): Promise<string[]> {
+  if (page.isClosed()) {
+    if (state.watch || page.url() !== 'about:blank') {
+      throw new Error(CLOSED_BEFORE_READ);
+    }
+    return [];
+  }
   if (!state.watch) {
     if (page.url() === 'about:blank') {
       return [];
@@ -225,10 +234,33 @@ async function readWatch(page: Page, state: ChurnState): Promise<string[]> {
 
 /** Whether a rejected read already settled the document the page holds now. */
 async function isSettled(page: Page, state: ChurnState): Promise<boolean> {
+  if (page.isClosed()) {
+    return state.settledClosed;
+  }
   if (!state.settled) {
     return false;
   }
   return page.evaluate((settled) => settled === document, state.settled).catch(() => false);
+}
+
+/**
+ * Reads the current document unless a refusal already settled it; a refusal here settles it, so a
+ * document is refused once and the record folded in from earlier documents is still judged.
+ */
+async function readCurrent(page: Page, state: ChurnState): Promise<string[]> {
+  if (await isSettled(page, state)) {
+    return [];
+  }
+  try {
+    return await readWatch(page, state);
+  } catch (error) {
+    if (page.isClosed()) {
+      state.settledClosed = true;
+    } else {
+      state.settled = await page.evaluateHandle(() => document).catch(() => undefined);
+    }
+    throw error;
+  }
 }
 
 /**
@@ -240,14 +272,9 @@ async function isSettled(page: Page, state: ChurnState): Promise<boolean> {
  */
 export async function takeChurnRecord(page: Page): Promise<string[]> {
   const state = churnStateOf(page);
-  try {
-    const record = [...state.record, ...(await readWatch(page, state))];
-    state.record = [];
-    return record;
-  } catch (error) {
-    state.settled = await page.evaluateHandle(() => document).catch(() => undefined);
-    throw error;
-  }
+  const record = [...state.record, ...(await readCurrent(page, state))];
+  state.record = [];
+  return record;
 }
 
 /**
@@ -256,7 +283,7 @@ export async function takeChurnRecord(page: Page): Promise<string[]> {
  */
 export async function unmountApp(page: Page): Promise<void> {
   const state = churnStateOf(page);
-  state.record.push(...(await readWatch(page, state)));
+  state.record.push(...(await readCurrent(page, state)));
   await state.watch?.evaluate((watch) => watch.observer.disconnect());
   state.ended = true;
   // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
@@ -266,10 +293,7 @@ export async function unmountApp(page: Page): Promise<void> {
 
 /** The verdict on one test's page: it fails when the record is not empty or cannot be read. */
 async function judgeChurn(page: Page, state: ChurnState): Promise<void> {
-  if (await isSettled(page, state)) {
-    return;
-  }
-  const churned = [...state.record, ...(await readWatch(page, state))];
+  const churned = [...state.record, ...(await readCurrent(page, state))];
   if (churned.length > 0) {
     throw new Error(
       `${churned.length} element(s) were added or removed by an update that changed no state:\n` +
@@ -369,9 +393,7 @@ export async function render(
   }: { healthz?: Liveness; configResponse?: { status: number; body: string } } = {},
 ): Promise<void> {
   const churnState = churnStateOf(page);
-  if (churnState.watch && !(await isSettled(page, churnState))) {
-    churnState.record.push(...(await readWatch(page, churnState)));
-  }
+  churnState.record.push(...(await readCurrent(page, churnState)));
   churnState.watch = undefined;
   churnState.ended = false;
   churnState.settled = undefined;
