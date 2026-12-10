@@ -51,9 +51,9 @@ The hours are drawn as the one place a shape reads faster than a column of figur
   so the reading stays one shape rather than two overlaid ones;
 - a **y-axis** to its left, always five labels over four equal bands regardless of the active series
   or its own range, so the scale reads the same shape every render. They are the same five elements
-  whichever series is drawn: a switch relabels them rather than drawing new ones, since drawing new
-  ones was most of the switch's cost on a Pi Zero-class host
-  (SRS021<!-- Frontend runs on a Pi Zero-class browser host -->);
+  whichever series is drawn: a switch relabels them rather than drawing new ones, since on a Pi
+  Zero-class host (SRS021<!-- Frontend runs on a Pi Zero-class browser host -->) drawing new ones
+  costs the switch more script work than relabelling them does;
 - beneath the curve, an **x-axis** of relative hour labels (`+1`…`+12`, not clock time) and, below
   that, each hour's condition glyph (day or night,
   SRS050<!-- The weather module draws day and night apart -->) — the curve's vertices, the x-axis
