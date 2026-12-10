@@ -12,14 +12,14 @@ references:
 - keyword: 'test(''TST069: draws one forecast measure at a time for the hours next
     to come, switching on its configured interval'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 0d4d42bd908e7d36739a6f96c566f94bbbbfbb8e94e4cf2e7856682afed682cb
+  sha: 283601f3009ea63c2e57cb7222ac4461d91388f68251f7b9823ce13553ca744b
   type: file
 - keyword: 'test(''TST069: the series-switch interval is the configuration’s and not
     one fixed in the module'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 0d4d42bd908e7d36739a6f96c566f94bbbbfbb8e94e4cf2e7856682afed682cb
+  sha: 283601f3009ea63c2e57cb7222ac4461d91388f68251f7b9823ce13553ca744b
   type: file
-reviewed: zRhtggJFGe1fPRLPthgl3KDLNwzL8MeyLf1YHBR5piE=
+reviewed: RywOfkaFP-tMFp31VVOREo0dcPFpDG-Mcr_nrAjBB0o=
 status: accepted
 text: |
   Two render tests. The first drives the page under a driven clock and asserts exactly one of the
