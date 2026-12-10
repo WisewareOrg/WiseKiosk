@@ -13,6 +13,7 @@ import {
   remainingRides,
   tourSlots,
   uniformCardWidth,
+  waitSlot,
 } from './park_wait_times';
 
 /** A ride fixture: a number sets an Operating wait in minutes; a state word sets that state with
@@ -127,6 +128,20 @@ describe('tourSlots', () => {
     const a = ride('a', 1);
     const b = ride('b', 2);
     expect(tourSlots([a, b], 2)).toEqual([a, b]);
+  });
+});
+
+describe('waitSlot', () => {
+  it('reads an operating ride as minutes, with the wait as its text', () => {
+    expect(waitSlot(ride('a', 45))).toEqual({ kind: 'minutes', text: '45' });
+  });
+
+  it('reads a ride that is not operating as a state, with the state as its text', () => {
+    expect(waitSlot(ride('a', ParkWaitTimesState.Down))).toEqual({ kind: 'state', text: 'Down' });
+  });
+
+  it('reads a blank slot as no kind and no text', () => {
+    expect(waitSlot(null)).toEqual({ kind: null, text: '' });
   });
 });
 
