@@ -2,8 +2,8 @@
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
 // outbound call, Held answers from the hold alone, never calling, and Route
-// serves a module's request around it. NewFallback
-// answers the API paths no route takes.
+// serves a module's request around it. NewFallback answers the API paths no
+// route takes.
 package upstream
 
 import (
@@ -24,8 +24,8 @@ import (
 // reasoning for the figure is docs/ARCHITECTURE.md § Outbound timeout default.
 const DefaultTimeout = 15 * time.Second
 
-// Config is the policy one Supplier runs. Every field but Secret and Inject is
-// required, and only Timeout has a framework default (docs/ARCHITECTURE.md §
+// Config is the policy one Supplier runs. Every field but Secret, Inject and
+// HoldUntil is required, and only Timeout has a framework default (docs/ARCHITECTURE.md §
 // Backend).
 type Config struct {
 	// SuccessTTL is how long a success is served from cache.

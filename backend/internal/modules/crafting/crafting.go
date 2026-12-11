@@ -4,6 +4,7 @@
 package crafting
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
@@ -89,7 +90,7 @@ func parseFeed(body []byte) ([]project, error) {
 }
 
 // admitPhotoURL reports whether raw is an https address on the image host, with
-// no userinfo and no explicit port (SRS073).
+// no userinfo and no explicit port.
 func admitPhotoURL(raw string) bool {
 	address, err := url.Parse(raw)
 	if err != nil {
@@ -105,9 +106,9 @@ func admitPhotoURL(raw string) bool {
 func photoURI(body []byte) (string, error) {
 	var mime string
 	switch {
-	case strings.HasPrefix(string(body), "\xFF\xD8\xFF"):
+	case bytes.HasPrefix(body, []byte("\xFF\xD8\xFF")):
 		mime = "image/jpeg"
-	case strings.HasPrefix(string(body), "\x89PNG\r\n\x1a\n"):
+	case bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")):
 		mime = "image/png"
 	default:
 		return "", fmt.Errorf("the photo is neither a JPEG nor a PNG")
@@ -174,7 +175,7 @@ func failureEntry(c craft) boundary.CraftingEntry {
 }
 
 // payloadOf interleaves each craft's carried entries by position, a craft that
-// carries none standing as its failure entry (SRS079).
+// carries none standing as its failure entry.
 func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 	longest := 0
 	for i := range carried {
@@ -186,16 +187,17 @@ func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 
 	entries := make([]boundary.CraftingEntry, 0, len(carried[0])+len(carried[1])+len(carried[2]))
 	for round := range longest {
-		for _, entry := range carried {
-			if round < len(entry) {
-				entries = append(entries, entry[round])
+		for _, craftEntries := range carried {
+			if round < len(craftEntries) {
+				entries = append(entries, craftEntries[round])
 			}
 		}
 	}
 	return boundary.CraftingPayload{Entries: entries}
 }
 
-// fillBudget bounds how long a read spends fetching photos it does not hold
+// fillBudget bounds how long a read spends fetching photos it does not hold,
+// measured from the read's start, so the feed fetches are inside it
 // (SRS080<!-- The crafting module answers each read within the page's time for one read, however
 // slowly its source answers -->); the figure's record is on Config.
 const fillBudget = 20 * time.Second
@@ -209,8 +211,8 @@ const fillBudget = 20 * time.Second
 //     minutes for a craft's feed -->).
 //   - HoldUntil holds a photo's outcome to the end of the backend's day
 //     (SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo
-//     at a time within a read -->). The day is in time.Local: UTC unless the host's
-//     /etc/localtime is mounted.
+//     at a time within a read -->). The day is in time.Local: docs/DEPLOYMENT.md says
+//     what sets it.
 //   - RequestsPerMinute 10 is park's figure and a catch on a runaway, not a
 //     pacing the source needs.
 //   - Burst 64 is 3 feeds, 48 photos at the largest configuration and 13 spare.

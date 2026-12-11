@@ -26,7 +26,7 @@ func NewRoute(transport http.RoundTripper) CraftingRoute {
 
 // routeOver builds the route over a supplier the caller keeps, which is how the
 // tests share the route's own supplier to warm its holds and spend its tokens.
-// There is no zero-value constructor: a zero request is outside every bound.
+// Route.New is left unset: a field the body omits decodes to 0, which validate refuses.
 func routeOver(allFree *upstream.Supplier) CraftingRoute {
 	return CraftingRoute{route: upstream.Route[boundary.CraftingRequest, boundary.CraftingPayload]{
 		Module: Module,
@@ -170,32 +170,32 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 			return &entry, true, nil
 		}
 		var failure *upstream.Error
-		if !errors.As(err, &failure) {
-			return nil, false, nil
-		}
-		switch {
-		case failure.Outcome == upstream.ShuttingDown && w.ctx.Err() != nil:
+		errors.As(err, &failure)
+		if failure.Outcome == upstream.ShuttingDown && w.ctx.Err() != nil {
 			return nil, false, err
-		case failure.Outcome == upstream.ShuttingDown, failure.Outcome == upstream.RateLimited:
+		}
+		if failure.Outcome == upstream.ShuttingDown || failure.Outcome == upstream.RateLimited {
 			w.filling = false
 			return nil, true, nil
-		case failure.Outcome == upstream.Timeout && !failure.Held:
+		}
+		if failure.Outcome == upstream.Timeout && !failure.Held {
 			w.filling = false
 		}
 		return nil, false, nil
 	}
 
 	photo, hit, err := upstream.Held(w.allFree, p.photo, photoURI)
-	switch {
-	case !hit:
+	if !hit {
 		return nil, true, nil
-	case err == nil:
-		entry := projectEntry(p, photo)
-		return &entry, true, nil
 	}
-	return nil, false, nil
+	if err != nil {
+		return nil, false, nil
+	}
+	entry := projectEntry(p, photo)
+	return &entry, true, nil
 }
 
+// endedCaller reports whether err is the caller's own context ending.
 func endedCaller(err error) bool {
 	var failure *upstream.Error
 	return errors.As(err, &failure) && failure.Outcome == upstream.ShuttingDown
