@@ -22,6 +22,9 @@ const HOST_TIME = new Date('2026-08-30T15:04:05Z');
 
 const HOST_DATE_PARTS = ['August', '30', '2026'];
 
+/** Two seconds short of midnight, so the clock's own ticks carry it into the next day. */
+const BEFORE_MIDNIGHT = new Date('2026-08-30T23:59:58Z');
+
 const SECOND_TIME = new Date('2027-01-15T09:20:00Z');
 const SECOND_DATE_PARTS = ['January', '15', '2027'];
 
@@ -115,6 +118,32 @@ test('TST054: shows the date when its configuration asks and omits it when it do
 
   await expect(page.locator(`[data-region="${REGION}"] ${TIME}`)).toBeVisible();
   await expect(page.locator(`[data-region="${REGION}"] ${DATE}`)).toHaveCount(0);
+});
+
+test('TST117: rolls the time, the meridiem and the date over on its own ticks across midnight', async ({
+  page,
+}) => {
+  await holdHostClock(page, BEFORE_MIDNIGHT);
+  await render(page, placed({ show_date: true, show_seconds: true }));
+
+  await expect(page.locator(CLOCK)).toContainText(/11:59\D*58/);
+  await expect(page.locator(CLOCK)).toContainText('PM');
+  const before = (await page.locator(DATE).innerText()).trim();
+  for (const part of HOST_DATE_PARTS) {
+    expect(before, `the date carries ${part} before midnight`).toContain(part);
+  }
+
+  await advanceHostClock(page, 4000);
+
+  await expect(page.locator(CLOCK), 'the hour, minute and seconds rolled over together').toContainText(
+    /12:00\D*02/,
+  );
+  await expect(page.locator(CLOCK), 'the meridiem flipped').toContainText('AM');
+  const after = (await page.locator(DATE).innerText()).trim();
+  for (const part of ['August', '31', '2026']) {
+    expect(after, `the date carries ${part} after midnight`).toContain(part);
+  }
+  expect(after, 'the old day is gone').not.toContain('30');
 });
 
 test('TST063: shows seconds when its configuration asks and omits them when it does not', async ({

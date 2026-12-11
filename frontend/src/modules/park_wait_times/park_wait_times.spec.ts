@@ -81,12 +81,18 @@ const HEADER = '[data-card-header]';
 const LEADERBOARD = '[data-pwt-leaderboard]';
 const LEADERBOARD_ROW = '[data-pwt-leaderboard-row]';
 const MORE_WAITS = '[data-pwt-more-waits]';
-const TOUR_ROW = '[data-pwt-tour-row]';
+/** A tour slot holding a ride; a slot short of one is `BLANK_TOUR_SLOT`. */
+const TOUR_ROW = '[data-pwt-tour-row]:not([aria-hidden])';
+const BLANK_TOUR_SLOT = '[data-pwt-tour-row][aria-hidden="true"]';
 const PROGRESS = '[data-progress]';
 const PROGRESS_SEGMENT = '[data-progress-segment]';
-const WAIT = '[data-pwt-wait]';
-/** The scroll container, not `.ride-name-text` inside it. */
-const RIDE_NAME_COLUMN = '[data-pwt-ride-name]';
+/** A ride's wait, and its name's scroll container (not `.ride-name-text` inside it). A blank tour
+    slot carries both elements too, so these exclude whatever sits inside one. */
+const WAIT = `[data-pwt-wait]:not(${BLANK_TOUR_SLOT} *)`;
+const RIDE_NAME_COLUMN = `[data-pwt-ride-name]:not(${BLANK_TOUR_SLOT} *)`;
+/** The same elements within a blank slot, which `WAIT` and `RIDE_NAME_COLUMN` leave out. */
+const BLANK_WAIT = `${BLANK_TOUR_SLOT} [data-pwt-wait]`;
+const BLANK_RIDE_NAME_COLUMN = `${BLANK_TOUR_SLOT} [data-pwt-ride-name]`;
 
 /** Keyed by name, the one identity the wire carries (boundary/openapi.yaml's
     ParkWaitTimesPark.name). */
@@ -254,6 +260,39 @@ test('TST076: tours the remaining rides two at a time, on the configured interva
 
   await advanceHostClock(page, 8 * 1000);
   expect(await rideNamesIn(card, TOUR_ROW)).toEqual(['Mission: Space', 'Imagination!']);
+});
+
+test('TST117: a tour tick relabels each row’s wait in place as the ride changes between a wait and a state', async ({
+  page,
+}) => {
+  await holdHostClock(page, HOST_TIME);
+  // Held: Test Track, Soarin, Spaceship Earth. Toured: a wait then a state, and a state then a wait.
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload([
+      onePark(EPCOT, {
+        rides: [
+          ride('Test Track', 80),
+          ride('Soarin', 50),
+          ride('Spaceship Earth', 20),
+          ride('Mission: Space', 10),
+          ride('Imagination!', ParkWaitTimesState.Closed),
+          ride('The Seas', ParkWaitTimesState.Down),
+          ride('Living with the Land', 3),
+        ],
+      }),
+    ]),
+  }));
+  await render(page, placed([EPCOT], { rotationIntervalSeconds: 8 }));
+
+  const waits = page.locator(`${TOUR_ROW} ${WAIT}`);
+  const kinds = () => waits.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-pwt-wait-kind')));
+  await expect(waits).toHaveCount(2);
+  expect(await kinds()).toEqual(['minutes', 'state']);
+
+  await advanceHostClock(page, 8 * 1000);
+  expect(await waits.allTextContents(), 'each wait reads the new page').toEqual(['Down', '3']);
+  expect(await kinds(), 'each row changed between a wait and a state').toEqual(['state', 'minutes']);
 });
 
 test('TST076: the rotation interval is the configuration’s, not one fixed in the module', async ({ page }) => {
@@ -723,26 +762,29 @@ test('leaves a park’s leaderboard at its own real row count — no permanent b
   await expect(card.locator('[data-pwt-leaderboard-placeholder]')).toHaveCount(0);
 });
 
+/** Eight rides, so the tour behind the leaderboard runs three pages: two, two and one. */
+const EIGHT_RIDES_AT_MAGIC_KINGDOM = parksPayload([
+  onePark(MAGIC_KINGDOM, {
+    rides: [
+      ride('Seven Dwarfs Mine Train', 90),
+      ride('Big Thunder Mountain Railroad', 45),
+      ride('Pirates of the Caribbean', 30),
+      ride("Walt Disney's Carousel of Progress", 10),
+      ride('Tomorrowland Speedway', 8),
+      ride('Jungle Cruise', 6),
+      ride("It's a Small World", 4),
+      ride('Haunted Mansion', 2),
+    ],
+  }),
+]);
+
 test('holds the footer’s own position across the tour’s pages, including a last page short a ride', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({
     status: 200,
-    data: parksPayload([
-      onePark(MAGIC_KINGDOM, {
-        rides: [
-          ride('Seven Dwarfs Mine Train', 90),
-          ride('Big Thunder Mountain Railroad', 45),
-          ride('Pirates of the Caribbean', 30),
-          ride("Walt Disney's Carousel of Progress", 10),
-          ride('Tomorrowland Speedway', 8),
-          ride('Jungle Cruise', 6),
-          ride("It's a Small World", 4),
-          ride('Haunted Mansion', 2),
-        ],
-      }),
-    ]),
+    data: EIGHT_RIDES_AT_MAGIC_KINGDOM,
   }));
   await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
 
@@ -759,8 +801,40 @@ test('holds the footer’s own position across the tour’s pages, including a l
 
   await advanceHostClock(page, 8 * 1000);
   await expect(card.locator(TOUR_ROW)).toHaveCount(1);
-  await expect(card.locator('[data-pwt-tour-placeholder]')).toHaveCount(1);
+  await expect(card.locator(BLANK_TOUR_SLOT)).toHaveCount(1);
   expect(await footerY()).toBe(footer0);
+});
+
+test('TST117: tours into a last page short a ride, drawing its empty slot blank, and back out to the first page', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: EIGHT_RIDES_AT_MAGIC_KINGDOM,
+  }));
+  await render(page, placed([MAGIC_KINGDOM], { rotationIntervalSeconds: 8 }));
+
+  const card = page.locator(CARD);
+  const blank = card.locator(BLANK_TOUR_SLOT);
+
+  // Five remaining: three pages (2, 2, 1).
+  await expect(card.locator(TOUR_ROW)).toHaveCount(2);
+  await expect(blank).toHaveCount(0);
+  expect(await rideNamesIn(card, TOUR_ROW)).toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
+
+  await advanceHostClock(page, 8 * 1000);
+  expect(await rideNamesIn(card, TOUR_ROW), 'the tour reached the second page').toEqual(['Jungle Cruise', "It's a Small World"]);
+
+  await advanceHostClock(page, 8 * 1000);
+  expect(await rideNamesIn(card, TOUR_ROW), 'the tour reached the short page').toEqual(['Haunted Mansion']);
+  await expect(card.locator(TOUR_ROW), 'the short page holds one ride').toHaveCount(1);
+  await expect(blank, 'the slot short of a ride is drawn blank').toHaveCount(1);
+  await expect(card.locator(BLANK_RIDE_NAME_COLUMN), 'a blank names no ride').toHaveText(/^\s*$/);
+  await expect(card.locator(BLANK_WAIT), 'a blank has no wait').toHaveText('');
+
+  await advanceHostClock(page, 8 * 1000);
+  expect(await rideNamesIn(card, TOUR_ROW), 'the tour came back to the first page').toEqual(["Walt Disney's Carousel of Progress", 'Tomorrowland Speedway']);
+  await expect(card.locator(TOUR_ROW), 'the blank slot is a ride again').toHaveCount(2);
+  await expect(blank, 'the first page holds no blank').toHaveCount(0);
 });
 
 test('anchors the footer to the card’s own bottom edge, with nothing beneath it', async ({ page }) => {
@@ -1188,7 +1262,7 @@ test('leaves a ride name that already fits its own column unregistered, while an
   expect(await overflowOf(fittingRow), 'the short one really does fit').toBeLessThanOrEqual(0);
 });
 
-test('re-measures the marquee after a poll refresh reorders rows in place, not just at mount', async ({
+test('TST117: re-measures the marquee after a poll refresh reorders rows in place, not just at mount', async ({
   page,
 }) => {
   // Index-keyed rows persist across a reorder, so `update` must re-measure. `[data-marquee]` is the
