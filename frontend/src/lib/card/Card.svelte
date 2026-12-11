@@ -29,7 +29,7 @@
       {#if icon}
         <span class="status-icon" aria-hidden="true">{@render icon()}</span>
       {/if}
-      <span class="status-label section-label" data-card-status-label>{status ?? ''}</span>
+      <span class="status-label section-label" data-card-status-label={status !== undefined ? '' : undefined}>{status ?? ''}</span>
     </div>
   </div>
   {#if footer}
