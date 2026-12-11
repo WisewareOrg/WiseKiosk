@@ -222,7 +222,7 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   an absent item is visible to the gate and this is not.
 - **A test's declaration is its trace, and the item owns that trace.** The `TST` item that a test
   discharges names *it* — one `references` entry per verifying site, keyed on the line that declares
-  the test ([ADR 0005 rev 4](decisions/0005-traceability-gating.md)). **The citation is the trace and
+  the test ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)). **The citation is the trace and
   nothing reads a test's name**, so reading a test's obligation means reading the item that cites it.
 
   **A module's cited tests carry the citing item's id in the name they declare as well** —
@@ -247,7 +247,7 @@ construction, so a high number buys confidence it has not earned. Gate on the st
 above; read coverage to find what they missed.
 
 **`just check-coverage` gates a chosen coverage bar over first-party product source**
-(gate 3, [ADR 0005 rev 4](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
+(gate 3, [ADR 0005 rev 5](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
 it proves source is exercised, not that a `TST` item claims it. Each language's own config holds the
 number — `backend/.testcoverage.yml`, `frontend/coverage-thresholds.json` — never this record. One
 tool for the backend, an authored script over two tools for the frontend:

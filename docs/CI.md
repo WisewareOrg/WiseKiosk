@@ -10,7 +10,7 @@ an edit here and a change to the check, not a specification change.
 
 **Most of what follows is not built yet.** The gates are described in the tense they will run in;
 where a gate is unbuilt its ticket is named. That is how this project records scoped work
-([ADR 0005 rev 4](decisions/0005-traceability-gating.md)).
+([ADR 0005 rev 5](decisions/0005-traceability-gating.md)).
 
 ## What CI provides
 
@@ -204,7 +204,7 @@ Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 
 ## Unit-test coverage
 
-`check-coverage` is gate 3 ([ADR 0005 rev 4](decisions/0005-traceability-gating.md)): a coverage bar
+`check-coverage` is gate 3 ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)): a coverage bar
 over first-party product source, tree-blind — it proves source is exercised, not that a `TST` item
 claims it. `go-test-coverage` for the backend, configured
 ([ADR 0016 rev 13](decisions/0016-maintained-tools-for-standard-artifacts.md)); an authored script
@@ -651,7 +651,7 @@ landed with #139 example-configuration check, against the page it renders; the
 documented-procedure check landed with #138 bring-up check, against a release rather
 than the tracked tree; the image-swap check landed with #140 image-swap check, against two
 releases — which is how this project records scoped work
-([ADR 0005 rev 4](decisions/0005-traceability-gating.md)); what each asserts
+([ADR 0005 rev 5](decisions/0005-traceability-gating.md)); what each asserts
 was decided by #71 release artifact set, which shipped no code.
 
 ## The exception register
@@ -1198,7 +1198,7 @@ specification rather than of the repository, so they are stated where the specif
 
 **A passing `check-reqs` run also prints the proposed-item backlog** — the count of `proposed` items
 and their identifiers, per tier, against the population each tier holds.
-[ADR 0005 rev 4](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
+[ADR 0005 rev 5](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
 report, never a blocking failure, so this line reports and exits zero whatever the tree holds — like
 `just rev-reach` below, it is not a gate, and what the tree holds never moves the run's exit status.
 Two shapes it asserts against its own output: a tier with nothing proposed prints its zero rather

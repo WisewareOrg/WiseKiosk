@@ -1,4 +1,4 @@
-# go-test-coverage's own configuration (ADR 0005 rev 4, gate 3: the unit-test coverage bar).
+# go-test-coverage's own configuration (ADR 0005 rev 5, gate 3: the unit-test coverage bar).
 # Profile is produced by `just check-coverage`'s backend command, run from backend/ (this file's
 # own directory), so the path is relative to that.
 profile: cover.out
