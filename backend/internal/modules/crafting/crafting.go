@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 // Module names this module in a failure body (the boundary path's final segment).
@@ -114,6 +115,13 @@ func photoURI(body []byte) (string, error) {
 	return "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(body), nil
 }
 
+// dayEnd is the next midnight in at's own location, which is the backend's local
+// time where the caller hands it time.Now().
+func dayEnd(at time.Time) time.Time {
+	y, m, d := at.Date()
+	return time.Date(y, m, d+1, 0, 0, 0, 0, at.Location())
+}
+
 // dayNumber numbers the date of at, read in at's own location.
 func dayNumber(at time.Time) int64 {
 	y, m, d := at.Date()
@@ -185,4 +193,62 @@ func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 		}
 	}
 	return boundary.CraftingPayload{Entries: entries}
+}
+
+// fillBudget bounds how long a read spends fetching photos it does not hold
+// (SRS080<!-- The crafting module answers each read within the page's time for one read, however
+// slowly its source answers -->); the figure's record is on Config.
+const fillBudget = 20 * time.Second
+
+// Config is the route's policy. Each figure that no requirement or contract
+// names is a free choice, recorded here:
+//   - SuccessTTL holds a feed 24 hours
+//     (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours
+//     for a craft's feed -->), and NegativeTTL holds a failure 5 minutes
+//     (SRS084<!-- The crafting module asks a failing source no more often than once every five
+//     minutes for a craft's feed -->).
+//   - HoldUntil holds a photo's outcome to the end of the backend's day
+//     (SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo
+//     at a time within a read -->). The day is in time.Local: UTC unless the host's
+//     /etc/localtime is mounted.
+//   - RequestsPerMinute 10 is park's figure and a catch on a runaway, not a
+//     pacing the source needs.
+//   - Burst 64 is 3 feeds, 48 photos at the largest configuration and 13 spare.
+//   - MaxBytes 1 MiB is one cap for a feed and a photo
+//     (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent
+//     window of 1 to 50 no smaller than the count -->,
+//     SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
+//     in its window -->). It refuses most of the publisher's PNG photos, which the walk steps past.
+//     The owner kept it because the host has 512 MB in all.
+//   - The fill budget is 20 s and the reserve behind it 15 s, against the page's 35 s read
+//     deadline (SRS080).
+//   - The page reads every 5 minutes
+//     (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours
+//     and five minutes behind its source -->).
+//   - Resident memory is about 99 MiB for one configuration and about 303 MiB at the maximums,
+//     with no cap: the cache holds one entry per target, 3 feed bodies, and the photo bodies
+//     held as successes within a backend day, where a feed can be held in two versions across
+//     the day (2 x 3 x 16 = 96 photos for one configuration, 2 x 3 x 50 = 300 at the maximums),
+//     failures holding no body, all at 1 MiB. It excludes each read's reply, built transiently:
+//     its base64 strings are about 1.33 times the carried photo bytes and json.Marshal's buffer
+//     is about the same again, so about 64 MiB plus about 64 MiB per concurrent read at the bounds.
+func Config() upstream.Config {
+	return upstream.Config{
+		SuccessTTL:        24 * time.Hour,
+		NegativeTTL:       5 * time.Minute,
+		HoldUntil:         holdPhotos,
+		RequestsPerMinute: 10,
+		Burst:             64,
+		Timeout:           upstream.DefaultTimeout,
+		MaxBytes:          1 << 20,
+	}
+}
+
+// holdPhotos holds a photo's outcome, success or failure, to the end of the day
+// it was stored on, and leaves every other target to the TTLs.
+func holdPhotos(target string, stored time.Time) (time.Time, bool) {
+	if !admitPhotoURL(target) {
+		return time.Time{}, false
+	}
+	return dayEnd(stored), true
 }

@@ -1,0 +1,202 @@
+package crafting
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"sync"
+	"time"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
+)
+
+// CraftingRoute is this module's whole footprint in the shared tree: the
+// generated server interface is what obliges the method below to exist. Build
+// one with NewRoute.
+type CraftingRoute struct {
+	route upstream.Route[boundary.CraftingRequest, boundary.CraftingPayload]
+}
+
+// NewRoute returns the module's route, answered through a supplier built from
+// Config over transport.
+func NewRoute(transport http.RoundTripper) CraftingRoute {
+	return routeOver(upstream.NewSupplier(Config(), transport))
+}
+
+// routeOver builds the route over a supplier the caller keeps, which is how the
+// tests share the route's own supplier to warm its holds and spend its tokens.
+// There is no zero-value constructor: a zero request is outside every bound.
+func routeOver(allFree *upstream.Supplier) CraftingRoute {
+	return CraftingRoute{route: upstream.Route[boundary.CraftingRequest, boundary.CraftingPayload]{
+		Module: Module,
+		Fetch: func(ctx context.Context, request boundary.CraftingRequest) (boundary.CraftingPayload, error) {
+			return fetch(ctx, allFree, request)
+		},
+	}}
+}
+
+// PostApiCrafting serves the schema's POST /api/crafting.
+func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) {
+	cr.route.ServeHTTP(w, r)
+}
+
+// fetch answers one request: each craft's projects, or its failure, interleaved.
+func fetch(ctx context.Context, allFree *upstream.Supplier, request boundary.CraftingRequest) (boundary.CraftingPayload, error) {
+	if err := validate(request); err != nil {
+		return boundary.CraftingPayload{}, upstream.Invalid(err.Error())
+	}
+
+	start := time.Now()
+	asked := feedsAsked(request)
+	orders, err := readFeeds(ctx, allFree, asked, start)
+	if err != nil {
+		return boundary.CraftingPayload{}, err
+	}
+	carried, err := walk(ctx, start.Add(fillBudget), allFree, orders, asked)
+	if err != nil {
+		return boundary.CraftingPayload{}, err
+	}
+	return payloadOf(carried), nil
+}
+
+// readFeeds reads the three feeds concurrently and gives each craft's order for
+// the day at. A feed that fails for any reason but the caller leaving gives its
+// craft no order, which is the craft's failure (SRS081<!-- The crafting module
+// confines a craft's feed failure to that craft -->).
+func readFeeds(ctx context.Context, allFree *upstream.Supplier, asked [3]boundary.CraftingFeed, at time.Time) ([3][]project, error) {
+	var orders [3][]project
+	var errs [3]error
+	var wg sync.WaitGroup
+	for i, c := range crafts {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			candidates, err := upstream.Get(ctx, allFree, c.feedURL, parseFeed)
+			if err != nil {
+				errs[i] = err
+				return
+			}
+			orders[i] = todaysOrder(candidates, asked[i], at)
+		}()
+	}
+	wg.Wait()
+
+	for _, err := range errs {
+		if endedCaller(err) {
+			return orders, err
+		}
+	}
+	return orders, nil
+}
+
+// lane is one craft's progress through its order.
+type lane struct {
+	order       []project
+	perDay      int
+	next, taken int
+	carried     []boundary.CraftingEntry
+}
+
+// walk fills each craft's day from its order, one slot per craft in turn, so a
+// slow fill is shared across the crafts rather than spent on the first. A
+// candidate that cannot be carried gives its slot to the craft's next; once the
+// fill context ends, the candidates left are judged from the hold alone. The one
+// error is a caller who left.
+func walk(ctx context.Context, deadline time.Time, allFree *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
+	fill, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
+	w := &walker{ctx: ctx, fill: fill, allFree: allFree, filling: true}
+
+	var lanes [3]lane
+	for i := range lanes {
+		lanes[i] = lane{order: orders[i], perDay: asked[i].PerDay}
+	}
+	for open := true; open; {
+		open = false
+		for i := range lanes {
+			l := &lanes[i]
+			for l.taken < l.perDay && l.next < len(l.order) {
+				open = true
+				p := l.order[l.next]
+				l.next++
+				carried, settles, err := w.judge(p)
+				if err != nil {
+					return [3][]boundary.CraftingEntry{}, err
+				}
+				if carried != nil {
+					l.carried = append(l.carried, *carried)
+				}
+				if settles {
+					l.taken++
+					break
+				}
+			}
+		}
+	}
+
+	var out [3][]boundary.CraftingEntry
+	for i := range lanes {
+		out[i] = lanes[i].carried
+	}
+	return out, nil
+}
+
+// walker is what every judgement of a walk reads: the caller's context, the
+// fill context under the budget, the supplier, and whether photos are still
+// being fetched or only read from the hold.
+type walker struct {
+	ctx, fill context.Context
+	allFree   *upstream.Supplier
+	filling   bool
+}
+
+// judge decides one candidate. carried is its entry where it is shown, and
+// settles is whether it takes its craft's slot, shown or not. A candidate stepped
+// past is (nil, false, nil). The error is only a caller who left.
+func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool, err error) {
+	if !admitPhotoURL(p.photo) {
+		return nil, false, nil
+	}
+
+	if w.filling && w.fill.Err() != nil {
+		w.filling = false
+	}
+
+	if w.filling {
+		photo, err := upstream.Get(w.fill, w.allFree, p.photo, photoURI)
+		if err == nil {
+			entry := projectEntry(p, photo)
+			return &entry, true, nil
+		}
+		var failure *upstream.Error
+		if !errors.As(err, &failure) {
+			return nil, false, nil
+		}
+		switch {
+		case failure.Outcome == upstream.ShuttingDown && w.ctx.Err() != nil:
+			return nil, false, err
+		case failure.Outcome == upstream.ShuttingDown, failure.Outcome == upstream.RateLimited:
+			w.filling = false
+			return nil, true, nil
+		case failure.Outcome == upstream.Timeout && !failure.Held:
+			w.filling = false
+		}
+		return nil, false, nil
+	}
+
+	photo, hit, err := upstream.Held(w.allFree, p.photo, photoURI)
+	switch {
+	case !hit:
+		return nil, true, nil
+	case err == nil:
+		entry := projectEntry(p, photo)
+		return &entry, true, nil
+	}
+	return nil, false, nil
+}
+
+func endedCaller(err error) bool {
+	var failure *upstream.Error
+	return errors.As(err, &failure) && failure.Outcome == upstream.ShuttingDown
+}
