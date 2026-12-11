@@ -399,7 +399,7 @@ figures, #677 camping implementation.
 draw is eligible with probability p = 326 / 665 ≈ 0.49, so a day falls short of its count c when
 fewer than c of its D draws are eligible: P(short) = P(X < c) for X ~ Binomial(D, p).
 
-| D | P(short) at c = 24, the count ceiling | about one short day in | P(short) at c = 8, the default |
+| D | P(short) at c = the count ceiling (SRS091<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground -->) = 24 | about one short day in | P(short) at c = 8, the default |
 |---|---|---|---|
 | 80 | 1.8 × 10⁻⁴ | 5,571 (about 15 years) | 1 × 10⁻¹⁴ |
 | **88** | **9.7 × 10⁻⁶** | **103,000 (about 280 years)** | 9 × 10⁻¹⁷ |
@@ -456,8 +456,8 @@ silently never drawing the positions past it.
   storm on every position at once, and a request the bucket refuses ends the read's filling. A
   re-walk at the count ceiling is about 1 + 24 / 0.49 + 24 ≈ 74 requests, which the rate refills
   within any success hold of 6.2 min or more; the hold is twenty-four hours.
-- **Photos: 10 a minute, burst 336.** The burst is the count ceiling times the photo ceiling,
-  24 × 14, so a cold day's photos at the ceilings fit it. A worst day's photo requests, D × 14 = 1,232
+- **Photos: 10 a minute, burst 336.** The burst is count ceiling × photo ceiling = 24 × 14,
+  so a cold day's photos at the ceilings fit it. A worst day's photo requests, D × 14 = 1,232
   at one try each, drain at the rate in about two hours. The image host is asked without a key and
   states no quota.
 
@@ -493,10 +493,10 @@ photos, each at the sample's maximum; cap-worst takes every photo at the 896 KiB
 The cap-worst reply cannot be reached on the source's data as read, which has at most 14 photos for
 one campground and photos of 215.4 KB or less; it is the bounds' unproven residual, stated as such
 where the count and photo ceilings are verified. Fitting the data-worst reply at the ceilings, with
-its parse, inside the 15 s reserve would need more than 35 Mbit/s to a Pi Zero-class device. That is
-what the board check at the bring-up of #611 camping module epic measures, at the defaults and at
-the ceilings; it does not cover a photo's decode during the rotation. If it fails, the levers are
-lower ceilings or a smaller W.
+its parse, inside the 15 s reserve would need more than 34 Mbit/s (64.6 MB × 8 / 15 s ≈ 34.5) to a
+Pi Zero-class device. That is what the board check at the bring-up of #611 camping module epic
+measures, at the defaults and at the ceilings; it does not cover a photo's decode during the
+rotation. If it fails, the levers are lower ceilings or a smaller W.
 
 ## Frontend
 
