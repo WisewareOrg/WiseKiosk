@@ -1,0 +1,8 @@
+{
+  "rows": [
+    {"perDay": 2, "fromNewest": 6, "date": "2026-12-10", "titles": {"knitting": [], "sewing": [], "quilting": []}},
+    {"perDay": 2, "fromNewest": 6, "date": "2026-12-11", "titles": {"knitting": [], "sewing": [], "quilting": []}},
+    {"perDay": 3, "fromNewest": 8, "date": "2026-12-10", "titles": {"knitting": [], "sewing": [], "quilting": []}},
+    {"perDay": 1, "fromNewest": 1, "date": "2026-12-10", "titles": {"knitting": [], "sewing": [], "quilting": []}}
+  ]
+}
