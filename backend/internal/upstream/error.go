@@ -44,8 +44,9 @@ type Error struct {
 	// Status is the upstream response status, carried by UpstreamStatus and
 	// zero otherwise.
 	Status int
-	// Held is true where the failure was served from the cache, and false for
-	// one from the call a request made or joined.
+	// Held is true where the failure is one the cache stored, and false for any
+	// other: one from a call the request made or joined, or Malformed, which the
+	// mapping produces afresh on every read.
 	Held bool
 
 	// text is the module's own message, carried by InvalidParameters.

@@ -218,9 +218,18 @@
           "minimum": 11,
           "default": 11
         },
-        "knitting": { "$ref": "#/$defs/craftingFeedOptions", "default": {} },
-        "sewing": { "$ref": "#/$defs/craftingFeedOptions", "default": {} },
-        "quilting": { "$ref": "#/$defs/craftingFeedOptions", "default": {} }
+        "knitting": {
+          "allOf": [{ "$ref": "#/$defs/craftingFeedOptions" }, { "$ref": "#/$defs/craftingWindowAtLeastCount" }],
+          "default": {}
+        },
+        "sewing": {
+          "allOf": [{ "$ref": "#/$defs/craftingFeedOptions" }, { "$ref": "#/$defs/craftingWindowAtLeastCount" }],
+          "default": {}
+        },
+        "quilting": {
+          "allOf": [{ "$ref": "#/$defs/craftingFeedOptions" }, { "$ref": "#/$defs/craftingWindowAtLeastCount" }],
+          "default": {}
+        }
       }
     },
     "craftingFeedOptions": {
@@ -245,7 +254,11 @@
           "maximum": 50,
           "default": 30
         }
-      },
+      }
+    },
+    "craftingWindowAtLeastCount": {
+      "$comment": "A craft's window is no smaller than its count. It is applied after craftingFeedOptions, which fills an omitted count or window with its default first, so an omitted count is held at its default.",
+      "type": "object",
       "allOf": [
         {
           "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 2 } } },

@@ -51,7 +51,7 @@ func fetch(ctx context.Context, source *upstream.Supplier, request boundary.Craf
 	defer cancel()
 
 	orders := readFeeds(ctx, source, request, backendDay(time.Now()))
-	projects := (&walk{ctx: ctx, source: source, filling: true}).fill(request, orders)
+	projects := fill(ctx, source, request, orders)
 
 	perCraft := make([][]boundary.CraftingEntry, len(craftFeeds))
 	for i, c := range craftFeeds {
@@ -83,16 +83,6 @@ func readFeeds(ctx context.Context, source *upstream.Supplier, request boundary.
 	return orders
 }
 
-// walk fills one read's photo slots. While filling, a photo is asked of the
-// source; once filling has ended, only what the cache already holds is taken
-// and nothing is requested
-// (SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->).
-type walk struct {
-	ctx     context.Context
-	source  *upstream.Supplier
-	filling bool
-}
-
 // attempt is what became of one candidate.
 type attempt int
 
@@ -103,16 +93,22 @@ const (
 	// next in the day's order
 	// (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->).
 	passedOver
-	// heldBack is a candidate with no photo held once filling has ended: it
-	// takes its slot, and a later read carries it once its photo is held.
-	heldBack
+	// deferred is a candidate with no photo held once filling has ended: it
+	// keeps its slot, and a later read carries it once its photo is held.
+	deferred
 )
 
 // fill takes the day's slots in interleave order, one try per candidate, and
-// returns each craft's projects in craftFeeds' order.
-func (w *walk) fill(request boundary.CraftingRequest, orders [][]candidate) [][]boundary.CraftingEntry {
+// returns each craft's projects in craftFeeds' order. While filling, a photo is
+// requested from the source; once filling has ended, only what the cache already
+// holds is taken and nothing is requested
+// (SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->).
+// A photo addressed anywhere but the image host is passed over without a request
+// (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host -->).
+func fill(ctx context.Context, source *upstream.Supplier, request boundary.CraftingRequest, orders [][]candidate) [][]boundary.CraftingEntry {
 	projects := make([][]boundary.CraftingEntry, len(craftFeeds))
 	next := make([]int, len(craftFeeds))
+	filling := true
 	for slot := range maxPerDay {
 		for i, c := range craftFeeds {
 			if slot >= c.asked(request).PerDay {
@@ -121,7 +117,19 @@ func (w *walk) fill(request boundary.CraftingRequest, orders [][]candidate) [][]
 			for next[i] < len(orders[i]) {
 				chosen := orders[i][next[i]]
 				next[i]++
-				photo, outcome := w.try(chosen)
+				target, ok := photoTarget(chosen.photo)
+				if !ok {
+					continue
+				}
+
+				var photo string
+				var outcome attempt
+				filling = filling && ctx.Err() == nil
+				if filling {
+					photo, outcome, filling = requestPhoto(ctx, source, target)
+				} else {
+					photo, outcome = heldPhoto(source, target)
+				}
 				if outcome == passedOver {
 					continue
 				}
@@ -135,41 +143,35 @@ func (w *walk) fill(request boundary.CraftingRequest, orders [][]candidate) [][]
 	return projects
 }
 
-// try asks for one candidate's photo. A photo addressed anywhere but the image
-// host is passed over without a request
-// (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host -->).
-// Filling ends at the read's first fresh timeout, at a refusal by the rate limit,
-// which is never a photo's failure, and once the filling time is spent.
-func (w *walk) try(chosen candidate) (string, attempt) {
-	target, ok := photoTarget(chosen.photo)
-	if !ok {
-		return "", passedOver
+// requestPhoto asks the source for the photo at target and reports whether the
+// read is still filling. Filling ends at the read's first fresh timeout; at a
+// refusal by the rate limit, which is never a photo's failure; and at
+// ShuttingDown, which is what Get answers once ctx, the read's filling time, is
+// spent.
+func requestPhoto(ctx context.Context, source *upstream.Supplier, target string) (photo string, outcome attempt, filling bool) {
+	photo, err := upstream.Get(ctx, source, target, photoData)
+	if err == nil {
+		return photo, filled, true
 	}
-
-	if w.filling && w.ctx.Err() == nil {
-		photo, err := upstream.Get(w.ctx, w.source, target, photoData)
-		if err == nil {
-			return photo, filled
-		}
-		var failure *upstream.Error
-		if !errors.As(err, &failure) {
-			return "", passedOver
-		}
+	var failure *upstream.Error
+	if errors.As(err, &failure) {
 		switch {
 		case failure.Outcome == upstream.RateLimited, failure.Outcome == upstream.ShuttingDown:
-			w.filling = false
-			return "", heldBack
+			return "", deferred, false
 		case failure.Outcome == upstream.Timeout && !failure.Held:
-			w.filling = false
+			return "", passedOver, false
 		}
-		return "", passedOver
 	}
+	return "", passedOver, true
+}
 
-	w.filling = false
-	photo, held, err := upstream.Held(w.source, target, photoData)
+// heldPhoto takes the photo at target from what the cache holds, making no
+// request.
+func heldPhoto(source *upstream.Supplier, target string) (string, attempt) {
+	photo, held, err := upstream.Held(source, target, photoData)
 	switch {
 	case !held:
-		return "", heldBack
+		return "", deferred
 	case err != nil:
 		return "", passedOver
 	}
