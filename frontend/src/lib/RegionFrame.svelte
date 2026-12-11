@@ -4,7 +4,7 @@
   import type { ModulePlacement, Region, WiseKioskDisplayConfiguration } from '../config/types';
   import ModuleHost from './ModuleHost.svelte';
   import { modules } from './modules';
-  import { FRAME_COLUMNS, FRAME_ROWS, placementStyle } from './regions';
+  import { FRAME_COLUMN_WIDTH, FRAME_COLUMNS, FRAME_ROWS, placementStyle } from './regions';
 
   /**
    * `reachable` is the page shell's answer about the backend, forwarded to every module: one fed by
@@ -37,6 +37,7 @@
   const frameStyle = [
     `grid-template-columns:${FRAME_COLUMNS}`,
     `grid-template-rows:${FRAME_ROWS}`,
+    `--frame-column-width:${FRAME_COLUMN_WIDTH}`,
   ].join(';');
 </script>
 

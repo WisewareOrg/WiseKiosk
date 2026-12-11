@@ -12,6 +12,17 @@ export interface RegionPlacement {
   readonly vertical: 'start' | 'center' | 'end';
 }
 
+const FRAME_COLUMN_COUNT = 3;
+
+/**
+ * One frame column's width, computed once by the frame and consumed by a module, never recomputed.
+ * It holds on three premises: the frame spans the viewport (`html` and `body` have no margin and
+ * `.page` no horizontal inset), its grid has no gap, and the page does not scroll, since a classic
+ * scrollbar would widen the value by about a third of its width. It is `vw` rather than `%` because
+ * a custom property's `%` resolves at the consumer, not at the frame.
+ */
+export const FRAME_COLUMN_WIDTH = `calc((100vw - 2 * var(--edge-band)) / ${FRAME_COLUMN_COUNT})`;
+
 /**
  * The frame's tracks. The three full-width centre bands each take an equal share of what the
  * bars and the corner rows leave, which is what makes `upper_third`, `middle_center` and
@@ -20,7 +31,7 @@ export interface RegionPlacement {
  * an automatic minimum and grows to its content, which would make a third as tall as whatever it
  * was given.
  */
-export const FRAME_COLUMNS = 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)';
+export const FRAME_COLUMNS = `repeat(${FRAME_COLUMN_COUNT}, minmax(0, 1fr))`;
 export const FRAME_ROWS = 'auto auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto auto';
 
 /**

@@ -171,6 +171,11 @@ right-edge region reading right, one in a left-edge region reading left — the 
 frame and exposed as a value a module consumes, never recomputed per module. A module is not required
 to use either.
 
+`--frame-column-width` is the same kind of value: one frame column's width, `(100vw - 2 * --edge-band)`
+divided by the frame's three columns, computed once by the frame (`FRAME_COLUMN_WIDTH` in
+`frontend/src/lib/regions.ts`) and inherited by every region. A module that sizes itself to a column
+reads it and never recomputes it.
+
 ## Typeface
 
 Inter, bundled and self-hosted from the backend's own origin — the display page reaches no other
