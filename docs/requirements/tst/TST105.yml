@@ -12,9 +12,9 @@ ref: ''
 references:
 - keyword: func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 23ee8ecac553fd3d264d62571c840d1d35f8a4d135aa587d7ac4b6d7866a02c3
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
   type: file
-reviewed: OBkal8XrXJh8XRZeHKf7qS3Qff7Qe4_e_Dda3EZCz68=
+reviewed: dLPiwtv53rJofY6smHVcPA4LK9I-CfozaiFmttaZ594=
 status: accepted
 text: |
   Unit test over the module's shaping and its handler in

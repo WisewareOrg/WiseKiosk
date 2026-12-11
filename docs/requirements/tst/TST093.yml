@@ -15,9 +15,9 @@ ref: ''
 references:
 - keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 23ee8ecac553fd3d264d62571c840d1d35f8a4d135aa587d7ac4b6d7866a02c3
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
   type: file
-reviewed: r4EG6vYsK1FOa-WcvehpwOkfbN6yWMxis7jFn-mtvTs=
+reviewed: Fw_UpFn6wHx_qefjHyhQYtnEZDd8tkRquFXuSNDjG98=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
