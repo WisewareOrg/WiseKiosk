@@ -65,8 +65,7 @@ describe('the liveness check', () => {
 });
 
 describe('a module read', () => {
-  // The page's half of the crafting route's budget: the route's filling time plus its reserve is
-  // held against 35 s, so the page's deadline is pinned at that figure, not merely above it.
+  // TST104.
   it('is given 35 seconds before the page abandons it', () => {
     expect(REQUEST_TIMEOUT_MS).toBe(35_000);
   });
