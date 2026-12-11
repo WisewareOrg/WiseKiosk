@@ -376,7 +376,6 @@ func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T
 		}{
 			{"a JPEG", jpegOf("a"), "image/jpeg"},
 			{"a PNG", pngOf("a"), "image/png"},
-			{"JPEG bytes from a body declared as a PNG", jpegOf("declared.png"), "image/jpeg"},
 		}
 		for _, row := range rows {
 			t.Run(row.name, func(t *testing.T) {
@@ -391,6 +390,30 @@ func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T
 				}
 			})
 		}
+	})
+
+	t.Run("a body declared as another type is judged on its bytes", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+			w.stage.answer(photoURL("k1"), response{body: pngOf("k1"), contentType: "image/jpeg"})
+
+			recorder := w.post(context.Background(), standardAsk)
+
+			if recorder.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200 (%s)", recorder.Code, recorder.Body)
+			}
+			var payload boundary.CraftingPayload
+			if err := json.Unmarshal(recorder.Body.Bytes(), &payload); err != nil {
+				t.Fatalf("reading the reply %s: %v", recorder.Body, err)
+			}
+			if len(payload.Entries) == 0 || payload.Entries[0].Photo == nil {
+				t.Fatalf("the first entry carries no photo: %s", recorder.Body)
+			}
+			want := "data:image/png;base64," + base64.StdEncoding.EncodeToString(pngOf("k1"))
+			if got := *payload.Entries[0].Photo; got != want {
+				t.Errorf("the first entry's photo = %.60q, want %.60q", got, want)
+			}
+		})
 	})
 
 	t.Run("anything else is refused", func(t *testing.T) {
@@ -564,6 +587,8 @@ type response struct {
 	status   int
 	body     []byte
 	location string
+	// contentType is the Content-Type the answer declares; empty declares none.
+	contentType string
 	// delay holds the answer back, and ends early where the request's context ends.
 	delay time.Duration
 	// hang never answers, until the request's context ends.
@@ -660,6 +685,9 @@ func (s *stage) RoundTrip(r *http.Request) (*http.Response, error) {
 	header := http.Header{}
 	if answered.location != "" {
 		header.Set("Location", answered.location)
+	}
+	if answered.contentType != "" {
+		header.Set("Content-Type", answered.contentType)
 	}
 	s.mu.Lock()
 	s.sent[address] = answered.body
