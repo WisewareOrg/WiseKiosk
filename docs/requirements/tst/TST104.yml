@@ -16,13 +16,13 @@ ref: ''
 references:
 - keyword: func TestTST104_TheFillingTimeFitsInsideThePagesReadDeadlineWithItsReserve
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
 - keyword: it('is given 35 seconds before the page abandons it', () => {
   path: frontend/src/lib/liveness.test.ts
-  sha: f7c6dccb29b9ce8f356098e3e3c4e33f201419ae19968d986e86b7a0fdb3065b
+  sha: 10591af30fb64cd062631f885be074f576df8ae2aa5a237051845a29bab6d847
   type: file
-reviewed: ndJDqMfJWokrWMJ-df3-5jziI7K6A4XW9yvZTS-hPek=
+reviewed: qL5_mlFulPK93url0w6l6khwB39nd9CPjjrLLPFQ2wI=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared figures
