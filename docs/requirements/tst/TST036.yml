@@ -1,4 +1,4 @@
-active: true
+active: false
 derived: false
 header: |
   Pending: page fetches same-origin only, statically and at runtime

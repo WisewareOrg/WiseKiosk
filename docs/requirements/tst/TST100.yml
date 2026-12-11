@@ -1,4 +1,4 @@
-active: true
+active: false
 derived: false
 header: |
   Pending: posts with no photo or in a named category are dropped, and a similar category is kept

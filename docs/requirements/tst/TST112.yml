@@ -1,4 +1,4 @@
-active: true
+active: false
 derived: false
 header: |
   Pending: projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
