@@ -13,18 +13,18 @@ ref: ''
 references:
 - keyword: '])(''admits %s'', (_name, feed) => {'
   path: frontend/src/config/validate.test.ts
-  sha: f14b9787b73f03f020f9b9f71e92a8de77617032a8cff33d7e8155c0cb6a3ab4
+  sha: 69819cb23daea1f0bf5cf738fb23eac345751f295bbd7b952cf12e71c5ac50a8
   type: file
 - keyword: '])(''refuses %s, at that craft'', (_name, feed) => {'
   path: frontend/src/config/validate.test.ts
-  sha: f14b9787b73f03f020f9b9f71e92a8de77617032a8cff33d7e8155c0cb6a3ab4
+  sha: 69819cb23daea1f0bf5cf738fb23eac345751f295bbd7b952cf12e71c5ac50a8
   type: file
 - keyword: it('refuses a window one below the count at every count the schema admits',
     () => {
   path: frontend/src/config/validate.test.ts
-  sha: f14b9787b73f03f020f9b9f71e92a8de77617032a8cff33d7e8155c0cb6a3ab4
+  sha: 69819cb23daea1f0bf5cf738fb23eac345751f295bbd7b952cf12e71c5ac50a8
   type: file
-reviewed: FAVBGcJS7isFEb4sYps8uSbFIEP5xvGw2gRIu9hAqzA=
+reviewed: W7O1MTt5sfxBpIUnqBKjeAKJTW0JAgAOpNpocTX6ZkU=
 status: accepted
 text: |
   Configuration-validation test asserting the configuration admits a craft's count and window at each

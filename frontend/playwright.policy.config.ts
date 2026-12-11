@@ -15,8 +15,8 @@ const VIEWPORTS = {
 /**
  * Previews the render tier's production build, through `vite.config.render.ts`
  * (#266 security response headers), running `example-configuration.spec.ts`,
- * `content-emission.spec.ts`, `emitting-surfaces.spec.ts`, `policy/*.spec.ts` and the crafting
- * module's `crafting.policy.spec.ts` against it. `preview.headers` is set
+ * `content-emission.spec.ts`, `emitting-surfaces.spec.ts`, `policy/*.spec.ts` and every module's
+ * `*.policy.spec.ts` against it. `preview.headers` is set
  * from the backend's tracked `csp.txt` and `permissions-policy.txt`, carried over by
  * `vite.config.render.ts`'s own `mergeConfig` of `vite.config.ts`. `harness.ts`'s `render` asserts no
  * console warning of a rejected directive or an unrecognised feature while these run.
@@ -28,7 +28,7 @@ export default defineConfig({
     'tests/render/content-emission.spec.ts',
     'tests/render/emitting-surfaces.spec.ts',
     'tests/render/policy/*.spec.ts',
-    'src/modules/crafting/crafting.policy.spec.ts',
+    'src/modules/*/*.policy.spec.ts',
   ],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

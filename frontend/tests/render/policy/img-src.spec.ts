@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { Page } from '@playwright/test';
 
-import { expect, POLICY_VIOLATION, render, test, watchPolicyViolations } from '../harness';
+import { expect, imagesDecoded, POLICY_VIOLATION, render, test, watchPolicyViolations } from '../harness';
 
 /**
  * The render-policy gate's own self-test for images: under the shipped policy a `data:` image
@@ -30,9 +30,7 @@ async function renderImage(page: Page, src: string): Promise<string[]> {
 test('a data: image is admitted by the policy the page ships with', async ({ page }) => {
   const violations = await renderImage(page, DATA_IMAGE);
 
-  await expect
-    .poll(() => page.locator('[data-stub="image-source"] img').evaluate((image) => (image as HTMLImageElement).naturalWidth))
-    .toBeGreaterThan(0);
+  await imagesDecoded(page.locator('[data-stub="image-source"] img'));
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 });
 

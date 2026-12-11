@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import istanbulLibCoverage, { type CoverageMap } from 'istanbul-lib-coverage';
 
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
@@ -492,6 +492,23 @@ export async function regionBoxes(page: Page): Promise<Map<string, Box>> {
     }),
   );
   return new Map(measured.map(({ region, box }) => [region, box]));
+}
+
+/** The box the browser gave `locator`, which must be laid out. */
+export async function boxOf(locator: Locator): Promise<Box> {
+  const box = await locator.boundingBox();
+  expect(box, 'laid out').not.toBeNull();
+  return { left: box!.x, top: box!.y, right: box!.x + box!.width, bottom: box!.y + box!.height };
+}
+
+/** Waits until every image `locator` matches has decoded, so a layout read is not of a frame still waiting on one. */
+export async function imagesDecoded(locator: Locator): Promise<void> {
+  await expect
+    .poll(
+      () => locator.evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)),
+      'every matched image decodes',
+    )
+    .toBe(true);
 }
 
 /**
