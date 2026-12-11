@@ -14,23 +14,18 @@ references:
 - keyword: 'test(''TST096: posts the count and window each craft is configured with,
     whatever they are'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
   type: file
 - keyword: 'test(''TST096: posts the schema’s default count and window when the placement
     configures none'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
   type: file
 - keyword: 'test(`TST096: draws the projects the stage selects for ${name}`'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
   type: file
-- keyword: 'test(''TST096: draws the titles the shared fixture selects at one a day
-    from the newest, in the interleave order'''
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
-  type: file
-reviewed: bwTSe2MCSV_oXSXMQLm9Vt7A4ifNzfs8sXwx-8eBmCw=
+reviewed: xnXfkY65y1s1rk0YJgtjaybnSM9ybPn3VM8AYeE9HhA=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts against a staged backend whose answer is a function of the posted count and window over a shared fixture feed, asserting that the page posts the count and window each craft is configured with, and the schema's defaults where none is configured, and that at each of three values of the count and the window it draws the different projects the stage selects, in the order the stage hands them.

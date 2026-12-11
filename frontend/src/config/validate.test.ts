@@ -373,9 +373,33 @@ interface FeedOptions {
   from_newest?: number;
 }
 
+interface SchemaNumber {
+  default?: number;
+  minimum?: number;
+}
+
+/** The figures the schema owns for the crafting module, read from it rather than restated here. */
+const CRAFTING_SCHEMA = (() => {
+  const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8')) as {
+    $defs?: Record<string, { properties?: Record<string, SchemaNumber> }>;
+  };
+  const feed = schema.$defs?.craftingFeedOptions?.properties;
+  const interval = schema.$defs?.craftingOptions?.properties?.rotation_interval_seconds;
+  const stated = (name: string, value: number | undefined): number => {
+    if (value === undefined) throw new Error(`the schema states no ${name}`);
+    return value;
+  };
+  return {
+    perDay: stated('per_day default', feed?.per_day?.default),
+    fromNewest: stated('from_newest default', feed?.from_newest?.default),
+    intervalFloor: stated('rotation_interval_seconds minimum', interval?.minimum),
+    intervalDefault: stated('rotation_interval_seconds default', interval?.default),
+  };
+})();
+
 /** A crafting placement asking `craft` for `feed` and every other craft for an admitted count and window. */
 function craftingPlacement(craft: Craft, feed: FeedOptions, options: Record<string, unknown> = {}) {
-  const admitted: FeedOptions = { per_day: 4, from_newest: 30 };
+  const admitted: FeedOptions = { per_day: CRAFTING_SCHEMA.perDay, from_newest: CRAFTING_SCHEMA.fromNewest };
   return {
     modules: [
       {
@@ -400,7 +424,6 @@ describe('the crafting module’s configuration', () => {
     it.each([
       ['a count of 1', { per_day: 1, from_newest: 1 }],
       ['a count of 16', { per_day: 16, from_newest: 16 }],
-      ['a window of 1', { per_day: 1, from_newest: 1 }],
       ['a window of 50', { per_day: 4, from_newest: 50 }],
       ['a window equal to the count', { per_day: 7, from_newest: 7 }],
     ])('admits %s', (_name, feed) => {
@@ -410,6 +433,8 @@ describe('the crafting module’s configuration', () => {
     });
 
     it.each([
+      ['a count of 0', { per_day: 0, from_newest: 1 }],
+      ['a window of 0', { per_day: 1, from_newest: 0 }],
       ['a count of 17', { per_day: 17, from_newest: 50 }],
       ['a window of 51', { per_day: 4, from_newest: 51 }],
       ['a window below the count', { per_day: 5, from_newest: 4 }],
@@ -449,7 +474,8 @@ describe('the crafting module’s configuration', () => {
     expect(wrong).toEqual([]);
   });
 
-  it('fills a craft left unconfigured with a count of 4 from the newest 30', () => {
+  it('fills a craft left unconfigured with the schema’s default count and window', () => {
+    const { perDay, fromNewest } = CRAFTING_SCHEMA;
     const configuration = {
       modules: [{ region: 'middle_center', module: 'crafting', options: { sewing: { per_day: 2 } } }],
     };
@@ -458,9 +484,9 @@ describe('the crafting module’s configuration', () => {
 
     expect(result.valid).toBe(true);
     expect(configuration.modules[0].options).toMatchObject({
-      knitting: { per_day: 4, from_newest: 30 },
-      sewing: { per_day: 2, from_newest: 30 },
-      quilting: { per_day: 4, from_newest: 30 },
+      knitting: { per_day: perDay, from_newest: fromNewest },
+      sewing: { per_day: 2, from_newest: fromNewest },
+      quilting: { per_day: perDay, from_newest: fromNewest },
     });
   });
 
@@ -480,9 +506,10 @@ describe('the crafting module’s configuration', () => {
     ).toContain('from_newset');
   });
 
-  it('rejects a crafting rotation interval below the eleven-second floor', () => {
+  it('rejects a crafting rotation interval below the schema’s floor', () => {
+    const { intervalFloor } = CRAFTING_SCHEMA;
     const result = validateConfiguration(
-      craftingPlacement('knitting', {}, { rotation_interval_seconds: 10 }),
+      craftingPlacement('knitting', {}, { rotation_interval_seconds: intervalFloor - 1 }),
     );
 
     expect(result.valid).toBe(false);
@@ -491,16 +518,18 @@ describe('the crafting module’s configuration', () => {
     }
     expect(result.faults).toContainEqual({
       where: '/modules/0/options/rotation_interval_seconds',
-      what: 'must be >= 11',
+      what: `must be >= ${intervalFloor}`,
     });
   });
 
-  it('fills an unset crafting rotation interval with the eleven-second floor', () => {
+  it('fills an unset crafting rotation interval with the schema’s default', () => {
     const configuration = craftingPlacement('knitting', {});
 
     const result = validateConfiguration(configuration);
 
     expect(result.valid).toBe(true);
-    expect(configuration.modules[0].options).toMatchObject({ rotation_interval_seconds: 11 });
+    expect(configuration.modules[0].options).toMatchObject({
+      rotation_interval_seconds: CRAFTING_SCHEMA.intervalDefault,
+    });
   });
 });

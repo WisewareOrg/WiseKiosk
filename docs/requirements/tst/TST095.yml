@@ -15,22 +15,22 @@ ref: ''
 references:
 - keyword: '])(''admits %s'', (_name, feed) => {'
   path: frontend/src/config/validate.test.ts
-  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  sha: c32c36762efb122c2c2cedc794ca42f82d6eb6a8f039c19121c0bdcba895af9a
   type: file
 - keyword: '])(''refuses %s, at that craft'', (_name, feed) => {'
   path: frontend/src/config/validate.test.ts
-  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  sha: c32c36762efb122c2c2cedc794ca42f82d6eb6a8f039c19121c0bdcba895af9a
   type: file
 - keyword: it('refuses a window one below the count at every count the schema admits',
     () => {
   path: frontend/src/config/validate.test.ts
-  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  sha: c32c36762efb122c2c2cedc794ca42f82d6eb6a8f039c19121c0bdcba895af9a
   type: file
 - keyword: func TestTST095_TheBackendJudgesACraftByTheFiguresTheConfigurationAdmits
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
+  sha: beb080231307955dc4d2d633f872e8ec560b31aac0493a525d3271de060d3711
   type: file
-reviewed: 8ocnJRAji9zJLtb1XDNygVO0O8bHRXs6aErmRULIVTg=
+reviewed: cr4T5lfgjiN0GzszG67Iu43pez0GgnaHz_nKR2Hb6eE=
 status: accepted
 text: |
   Configuration-validation test asserting the configuration admits a craft's count and window at each

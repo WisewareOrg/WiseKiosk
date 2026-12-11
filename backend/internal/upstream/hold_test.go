@@ -10,9 +10,9 @@ import (
 	"time"
 )
 
-// photoPrefix marks the targets the stand-in hold governs, as a module's own
+// governedPrefix marks the targets the stand-in hold governs, as a module's own
 // judge of which targets it governs would.
-const photoPrefix = "https://photos.test/"
+const governedPrefix = "https://photos.test/"
 
 // endOfUTCDay is the stand-in day end the tests give a supplier: the start of
 // the day after stored's, in UTC.
@@ -21,9 +21,9 @@ func endOfUTCDay(stored time.Time) time.Time {
 	return time.Date(y, m, d+1, 0, 0, 0, 0, time.UTC)
 }
 
-// holdingPhotos is a HoldUntil governing the photoPrefix targets and no other.
-func holdingPhotos(target string, stored time.Time) (time.Time, bool) {
-	if !strings.HasPrefix(target, photoPrefix) {
+// holdingGoverned is a HoldUntil governing the governedPrefix targets and no other.
+func holdingGoverned(target string, stored time.Time) (time.Time, bool) {
+	if !strings.HasPrefix(target, governedPrefix) {
 		return time.Time{}, false
 	}
 	return endOfUTCDay(stored), true
@@ -31,7 +31,7 @@ func holdingPhotos(target string, stored time.Time) (time.Time, bool) {
 
 func holdConfig() Config {
 	cfg := testConfig()
-	cfg.HoldUntil = holdingPhotos
+	cfg.HoldUntil = holdingGoverned
 	return cfg
 }
 
@@ -52,19 +52,21 @@ func TestASuccessIsHeldUntilTheDayEndsAndThenAskedAgain(t *testing.T) {
 	clock := atTenOClock()
 	fake := newFakeSource()
 	s := newSupplier(holdConfig(), fake, clock.now)
-	photo := photoPrefix + "a.jpg"
+	governed := governedPrefix + "a.bin"
 
-	succeeded(t, s, photo)
+	succeeded(t, s, governed)
 	untilJustBeforeMidnight(clock)
-	succeeded(t, s, photo)
-	if fake.count() != 1 {
-		t.Fatalf("the photo was requested %d times by 23:59:59, want 1: the hold outlasts SuccessTTL", fake.count())
-	}
-
+	succeeded(t, s, governed)
+	requestedBeforeMidnight := fake.count()
 	clock.advance(time.Second)
-	succeeded(t, s, photo)
-	if fake.count() != 2 {
-		t.Errorf("the photo was requested %d times at 00:00:00 the next day, want 2: the hold ends with the day", fake.count())
+	succeeded(t, s, governed)
+	requestedAtMidnight := fake.count()
+
+	if requestedBeforeMidnight != 1 {
+		t.Errorf("the governed target was requested %d times by 23:59:59, want 1: the hold outlasts SuccessTTL", requestedBeforeMidnight)
+	}
+	if requestedAtMidnight != 2 {
+		t.Errorf("the governed target was requested %d times at 00:00:00 the next day, want 2: the hold ends with the day", requestedAtMidnight)
 	}
 }
 
@@ -73,24 +75,28 @@ func TestAFailureIsHeldUntilTheDayEndsAndThenAskedAgain(t *testing.T) {
 	fake := newFakeSource()
 	fake.answers(http.StatusInternalServerError, "")
 	s := newSupplier(holdConfig(), fake, clock.now)
-	photo := photoPrefix + "a.jpg"
+	governed := governedPrefix + "a.bin"
 
-	_ = failedWith(t, s, photo)
+	_ = failedWith(t, s, governed)
 	untilJustBeforeMidnight(clock)
-	if failure := failedWith(t, s, photo); failure.Outcome != UpstreamStatus {
-		t.Errorf("the held failure: got %v, want upstream-status", failure.Outcome)
-	}
-	if fake.count() != 1 {
-		t.Fatalf("the photo was requested %d times by 23:59:59, want 1: the failure's hold outlasts NegativeTTL", fake.count())
-	}
-
+	heldFailure := failedWith(t, s, governed)
+	requestedBeforeMidnight := fake.count()
 	fake.answers(http.StatusOK, "image")
 	clock.advance(time.Second)
-	if body := succeeded(t, s, photo); string(body) != "image" {
-		t.Errorf("the photo after the day boundary: got %q, want the source's body", body)
+	bodyAtMidnight := succeeded(t, s, governed)
+	requestedAtMidnight := fake.count()
+
+	if heldFailure.Outcome != UpstreamStatus {
+		t.Errorf("the held failure: got %v, want upstream-status", heldFailure.Outcome)
 	}
-	if fake.count() != 2 {
-		t.Errorf("the photo was requested %d times at 00:00:00 the next day, want 2", fake.count())
+	if requestedBeforeMidnight != 1 {
+		t.Errorf("the governed target was requested %d times by 23:59:59, want 1: the failure's hold outlasts NegativeTTL", requestedBeforeMidnight)
+	}
+	if string(bodyAtMidnight) != "image" {
+		t.Errorf("the governed target after the day boundary: got %q, want the source's body", bodyAtMidnight)
+	}
+	if requestedAtMidnight != 2 {
+		t.Errorf("the governed target was requested %d times at 00:00:00 the next day, want 2", requestedAtMidnight)
 	}
 }
 
@@ -103,17 +109,19 @@ func TestATargetTheHoldDoesNotGovernKeepsTheConfiguredTTLs(t *testing.T) {
 	succeeded(t, s, feed)
 	clock.advance(testConfig().SuccessTTL)
 	succeeded(t, s, feed)
-	if fake.count() != 2 {
-		t.Errorf("a target outside the hold was requested %d times after SuccessTTL, want 2", fake.count())
-	}
-
+	requestedAfterSuccessTTL := fake.count()
 	fake.answers(http.StatusInternalServerError, "")
 	other := source + "other"
 	_ = failedWith(t, s, other)
 	clock.advance(testConfig().NegativeTTL)
 	_ = failedWith(t, s, other)
-	if fake.count() != 4 {
-		t.Errorf("a failing target outside the hold was requested %d times in all after NegativeTTL, want 4", fake.count())
+	requestedInAll := fake.count()
+
+	if requestedAfterSuccessTTL != 2 {
+		t.Errorf("a target outside the hold was requested %d times after SuccessTTL, want 2", requestedAfterSuccessTTL)
+	}
+	if requestedInAll != 4 {
+		t.Errorf("a failing target outside the hold was requested %d times in all after NegativeTTL, want 4", requestedInAll)
 	}
 }
 
@@ -129,36 +137,36 @@ func TestTheHoldIsAskedWithTheTargetAndTheInstantItWasStored(t *testing.T) {
 		defer mu.Unlock()
 		targets = append(targets, target)
 		instants = append(instants, at)
-		return holdingPhotos(target, at)
+		return holdingGoverned(target, at)
 	}
 	s := newSupplier(cfg, newFakeSource(), clock.now)
-	photo := photoPrefix + "a.jpg"
+	governed := governedPrefix + "a.bin"
 
-	succeeded(t, s, photo)
+	succeeded(t, s, governed)
 
 	mu.Lock()
 	defer mu.Unlock()
 	if len(targets) == 0 {
 		t.Fatal("HoldUntil was never consulted")
 	}
-	if targets[0] != photo || !instants[0].Equal(stored) {
-		t.Errorf("HoldUntil(%q, %v), want (%q, %v)", targets[0], instants[0], photo, stored)
+	if targets[0] != governed || !instants[0].Equal(stored) {
+		t.Errorf("HoldUntil(%q, %v), want (%q, %v)", targets[0], instants[0], governed, stored)
 	}
 }
 
-func TestARateLimitedPhotoIsNeverHeldAndIsRequestedOnceTheLimitHasRoom(t *testing.T) {
+func TestARateLimitedTargetIsNeverHeldAndIsRequestedOnceTheLimitHasRoom(t *testing.T) {
 	clock := atTenOClock()
 	fake := newFakeSource()
 	cfg := holdConfig()
 	cfg.RequestsPerMinute, cfg.Burst = 1, 1
 	s := newSupplier(cfg, fake, clock.now)
 
-	succeeded(t, s, photoPrefix+"a.jpg")
-	refused := photoPrefix + "b.jpg"
+	succeeded(t, s, governedPrefix+"a.bin")
+	refused := governedPrefix + "b.bin"
 	for range 2 {
 		failure := failedWith(t, s, refused)
 		if failure.Outcome != RateLimited {
-			t.Fatalf("the photo over the limit: got %v, want rate-limited", failure.Outcome)
+			t.Fatalf("the governed target over the limit: got %v, want rate-limited", failure.Outcome)
 		}
 		if failure.Held {
 			t.Error("a rate-limited refusal reads as held, want fresh")
@@ -177,7 +185,7 @@ func TestARateLimitedPhotoIsNeverHeldAndIsRequestedOnceTheLimitHasRoom(t *testin
 
 func TestAHeldFailureIsMarkedHeldAndAFreshOneIsNot(t *testing.T) {
 	for name, target := range map[string]string{
-		"under the hold":         photoPrefix + "a.jpg",
+		"under the hold":         governedPrefix + "a.bin",
 		"under the negative TTL": source + "feed",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -204,15 +212,15 @@ func TestAHeldTimeoutIsMarkedHeldAndTheFreshOneIsNot(t *testing.T) {
 		fake := newFakeSource()
 		fake.hold()
 		s := newSupplier(holdConfig(), fake, clock.now)
-		photo := photoPrefix + "a.jpg"
+		governed := governedPrefix + "a.bin"
 
-		fresh := failedWith(t, s, photo)
+		fresh := failedWith(t, s, governed)
 		if fresh.Outcome != Timeout || fresh.Held {
-			t.Fatalf("the photo that did not answer: got outcome %v held %v, want timeout, fresh", fresh.Outcome, fresh.Held)
+			t.Fatalf("the governed target that did not answer: got outcome %v held %v, want timeout, fresh", fresh.Outcome, fresh.Held)
 		}
 
 		clock.advance(time.Hour)
-		cached := failedWith(t, s, photo)
+		cached := failedWith(t, s, governed)
 		if cached.Outcome != Timeout || !cached.Held {
 			t.Errorf("the timeout a later call finds: got outcome %v held %v, want timeout, held", cached.Outcome, cached.Held)
 		}
@@ -228,13 +236,13 @@ func TestCallersJoiningOneFailingFlightAllReadItAsFresh(t *testing.T) {
 		fake.answers(http.StatusInternalServerError, "")
 		release := fake.hold()
 		s := newSupplier(holdConfig(), fake, atTenOClock().now)
-		photo := photoPrefix + "a.jpg"
+		governed := governedPrefix + "a.bin"
 
 		const callers = 3
 		results := make(chan *Error, callers)
 		for range callers {
 			go func() {
-				_, err := fetched(s, photo)
+				_, err := fetched(s, governed)
 				results <- asError(t, err)
 			}()
 		}
@@ -247,7 +255,7 @@ func TestCallersJoiningOneFailingFlightAllReadItAsFresh(t *testing.T) {
 				t.Error("a caller joined to the failing flight reads it as held, want fresh")
 			}
 		}
-		if later := failedWith(t, s, photo); !later.Held {
+		if later := failedWith(t, s, governed); !later.Held {
 			t.Error("a call after the flight stored its failure reads it as fresh, want held")
 		}
 		if fake.count() != 1 {
@@ -256,55 +264,65 @@ func TestCallersJoiningOneFailingFlightAllReadItAsFresh(t *testing.T) {
 	})
 }
 
-func TestAPhotoTheReadCutOffStoresNoFailureAndItsRealOutcomeIsWhatIsFound(t *testing.T) {
-	cases := map[string]struct {
-		status   int
-		body     string
-		wantBody string
-		wantHeld Outcome
-	}{
-		"photo":   {status: http.StatusOK, body: "image", wantBody: "image"},
-		"failure": {status: http.StatusInternalServerError, wantHeld: UpstreamStatus},
-	}
-	for name, c := range cases {
-		t.Run(name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				fake := newFakeSource()
-				fake.answers(c.status, c.body)
-				release := fake.hold()
-				s := newSupplier(holdConfig(), fake, atTenOClock().now)
-				photo := photoPrefix + "a.jpg"
+// cancelledMidFlight cancels the caller's context while the source holds its
+// answer to a governed target, then lets the source answer. It returns the
+// supplier, the source and the target, with the cancelled call's failure. It runs
+// inside a synctest bubble.
+func cancelledMidFlight(t *testing.T, status int, body string) (*Supplier, *fakeSource, string, *Error) {
+	t.Helper()
 
-				ctx, cutOff := context.WithCancel(context.Background())
-				left := make(chan error, 1)
-				go func() {
-					_, err := Get(ctx, s, photo, raw)
-					left <- err
-				}()
-				synctest.Wait()
-				cutOff()
-				leaving := asError(t, <-left)
-				if leaving.Outcome != ShuttingDown || leaving.Held {
-					t.Fatalf("the cut-off call: got outcome %v held %v, want shutting-down, fresh", leaving.Outcome, leaving.Held)
-				}
+	fake := newFakeSource()
+	fake.answers(status, body)
+	release := fake.hold()
+	s := newSupplier(holdConfig(), fake, atTenOClock().now)
+	governed := governedPrefix + "a.bin"
 
-				release()
-				synctest.Wait()
+	ctx, cancel := context.WithCancel(context.Background())
+	left := make(chan error, 1)
+	go func() {
+		_, err := Get(ctx, s, governed, raw)
+		left <- err
+	}()
+	synctest.Wait()
+	cancel()
+	cancelled := asError(t, <-left)
+	release()
+	synctest.Wait()
+	return s, fake, governed, cancelled
+}
 
-				if c.wantHeld == 0 {
-					if body := succeeded(t, s, photo); string(body) != c.wantBody {
-						t.Errorf("the later call: got %q, want the flight's body", body)
-					}
-				} else {
-					later := failedWith(t, s, photo)
-					if later.Outcome != c.wantHeld || !later.Held {
-						t.Errorf("the later call: got outcome %v held %v, want %v, held", later.Outcome, later.Held, c.wantHeld)
-					}
-				}
-				if fake.count() != 1 {
-					t.Errorf("the source saw %d requests, want 1: the later call finds the outcome", fake.count())
-				}
-			})
-		})
-	}
+func TestACancelledCallersTargetThatTheSourceAnsweredIsFoundAsTheAnswer(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s, fake, governed, cancelled := cancelledMidFlight(t, http.StatusOK, "image")
+
+		later := succeeded(t, s, governed)
+
+		if cancelled.Outcome != ShuttingDown || cancelled.Held {
+			t.Errorf("the cancelled call: got outcome %v held %v, want shutting-down, fresh", cancelled.Outcome, cancelled.Held)
+		}
+		if string(later) != "image" {
+			t.Errorf("the later call: got %q, want the flight's body", later)
+		}
+		if fake.count() != 1 {
+			t.Errorf("the source saw %d requests, want 1: the later call finds the outcome", fake.count())
+		}
+	})
+}
+
+func TestACancelledCallersTargetThatTheSourceFailedIsFoundAsTheHeldFailureNotACancellation(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s, fake, governed, cancelled := cancelledMidFlight(t, http.StatusInternalServerError, "")
+
+		later := failedWith(t, s, governed)
+
+		if cancelled.Outcome != ShuttingDown || cancelled.Held {
+			t.Errorf("the cancelled call: got outcome %v held %v, want shutting-down, fresh", cancelled.Outcome, cancelled.Held)
+		}
+		if later.Outcome != UpstreamStatus || !later.Held {
+			t.Errorf("the later call: got outcome %v held %v, want upstream-status, held", later.Outcome, later.Held)
+		}
+		if fake.count() != 1 {
+			t.Errorf("the source saw %d requests, want 1: the later call finds the outcome", fake.count())
+		}
+	})
 }

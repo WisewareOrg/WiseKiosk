@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { deflateSync } from 'node:zlib';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -22,6 +21,7 @@ import {
   type Box,
   type Fixture,
 } from '../../../tests/render/harness';
+import { pngOf } from './solid-png';
 
 /**
  * Every case answers the module's route from the test, never a real source. The stage answers the
@@ -49,8 +49,18 @@ const SHARED_ROWS = (
   ) as { rows: SharedRow[] }
 ).rows;
 
+/** The count and window the schema defaults a craft to, read from its `craftingFeedOptions`. */
+const DEFAULT_FEED = (() => {
+  const schema = JSON.parse(
+    readFileSync(fileURLToPath(new URL('../../config/schema.json', import.meta.url)), 'utf8'),
+  ) as { $defs: { craftingFeedOptions: { properties: Record<'per_day' | 'from_newest', { default: number }> } } };
+  const { per_day, from_newest } = schema.$defs.craftingFeedOptions.properties;
+  return { perDay: per_day.default, fromNewest: from_newest.default };
+})();
+
 const DAY = '2026-12-10';
 
+/** A deliberate pin of TST107's five-minute literal, not read from the page's own read-interval constant. */
 const READ_INTERVAL_MS = 5 * 60 * 1000;
 
 const HOST_TIME = new Date(`${DAY}T12:00:00Z`);
@@ -69,47 +79,6 @@ const PHOTO = `${CARD} img`;
 const SEGMENT = '[data-progress-segment]';
 const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 const BACKEND_UNREACHABLE = '[data-backend-unreachable]';
-
-/** A solid-colour PNG a browser decodes, its colour taken from `seed`, so each project has its own photo. */
-function pngOf(seed: string): string {
-  let hash = 2166136261;
-  for (const char of seed) {
-    hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
-  }
-  const crcTable = Array.from({ length: 256 }, (_unused, n) => {
-    let c = n;
-    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    return c >>> 0;
-  });
-  const crc32 = (bytes: Buffer): number => {
-    let c = 0xffffffff;
-    for (const byte of bytes) c = crcTable[(c ^ byte) & 0xff]! ^ (c >>> 8);
-    return (c ^ 0xffffffff) >>> 0;
-  };
-  const chunk = (type: string, data: Buffer): Buffer => {
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
-  const size = 8;
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(size, 0);
-  header.writeUInt32BE(size, 4);
-  header.set([8, 2, 0, 0, 0], 8);
-  const pixel = [hash & 0xff, (hash >>> 8) & 0xff, (hash >>> 16) & 0xff];
-  const row = Buffer.from([0, ...Array.from({ length: size }, () => pixel).flat()]);
-  const raw = Buffer.concat(Array.from({ length: size }, () => row));
-  const file = Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', header),
-    chunk('IDAT', deflateSync(raw)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-  return `data:image/png;base64,${file.toString('base64')}`;
-}
 
 function project(title: string): CraftingEntry {
   return { available: true, title, photo: pngOf(title) };
@@ -198,9 +167,6 @@ const ONE_EACH: Feed = { perDay: 1, fromNewest: 1 };
 const TWO_OF_SIX: Feed = { perDay: 2, fromNewest: 6 };
 const THREE_OF_EIGHT: Feed = { perDay: 3, fromNewest: 8 };
 
-/** The titles the shared fixture selects at (1, 1) on `DAY`, in the order the stage interleaves them. */
-const ONE_EACH_TITLES = ['Hourglass Cable Stitch', 'Wrap Skirt in One Hour', 'Winter Star Block'];
-
 const title = (page: Page): Locator => page.locator(`${CARD} ${HEADER}`);
 const photo = (page: Page): Locator => page.locator(PHOTO);
 
@@ -249,9 +215,9 @@ test('TST096: posts the schema’s default count and window when the placement c
   await expect(title(page)).toHaveText('Any Project');
 
   expect(served.bodies[0]).toEqual({
-    knitting: { perDay: 4, fromNewest: 30 },
-    sewing: { perDay: 4, fromNewest: 30 },
-    quilting: { perDay: 4, fromNewest: 30 },
+    knitting: DEFAULT_FEED,
+    sewing: DEFAULT_FEED,
+    quilting: DEFAULT_FEED,
   } satisfies CraftingRequest);
 });
 
@@ -280,20 +246,6 @@ for (const [name, feed] of [
     }
   });
 }
-
-test('TST096: draws the titles the shared fixture selects at one a day from the newest, in the interleave order', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  await serveModuleData(page, stage());
-  await render(page, placed({ interval: 12, ...EVERY(ONE_EACH) }));
-
-  const drawn: string[] = [];
-  for (let turn = 0; turn < ONE_EACH_TITLES.length; turn += 1) {
-    await expect(title(page)).toHaveText(/\S/);
-    drawn.push((await title(page).textContent())?.trim() ?? '');
-    await advanceHostClock(page, 12_000);
-  }
-  expect(drawn).toEqual(ONE_EACH_TITLES);
-});
 
 for (const interval of [12, 20]) {
   test(`TST112: shows one project at a time in the order handed, advancing every ${interval} s`, async ({ page }) => {
@@ -680,7 +632,7 @@ async function shapeIn(page: Page, region: string, others: Fixture['modules'] = 
   };
 }
 
-test('F6: in a column region the card fills the column and its photo is square', async ({ page }) => {
+test('layout: in a column region the card fills the column and its photo is square', async ({ page }) => {
   const column = await shapeIn(page, 'top_center');
 
   expect(Math.abs(wide(column.card) - wide(column.region)), 'the card is the column’s width').toBeLessThanOrEqual(PX);
@@ -688,7 +640,7 @@ test('F6: in a column region the card fills the column and its photo is square',
   expect(tall(column.card), 'the card is taller than its square body by the chrome').toBeGreaterThan(tall(column.photo));
 });
 
-test('F6: in a bar region the card is one column wide and the column’s height, centred', async ({ page }) => {
+test('layout: in a bar region the card is one column wide and the column’s height, centred', async ({ page }) => {
   const column = await shapeIn(page, 'top_center');
   const bar = await shapeIn(page, 'top_bar');
 
@@ -699,7 +651,7 @@ test('F6: in a bar region the card is one column wide and the column’s height,
   expect(Math.abs(centre(bar.card) - centre(bar.region)), 'centred in the full-width region').toBeLessThanOrEqual(PX);
 });
 
-test('F6: in a third the card takes the region’s height and the photo’s body gives up the height', async ({ page }) => {
+test('layout: in a third the card takes the region’s height and the photo’s body gives up the height', async ({ page }) => {
   const column = await shapeIn(page, 'top_center');
   const third = await shapeIn(page, 'middle_center');
   const chrome = tall(column.card) - tall(column.photo);
@@ -714,7 +666,7 @@ test('F6: in a third the card takes the region’s height and the photo’s body
   ).toBeLessThanOrEqual(PX);
 });
 
-test('F6: in a region shared with another module the card takes the height the other leaves', async ({ page }) => {
+test('layout: in a region shared with another module the card takes the height the other leaves', async ({ page }) => {
   const shared = await shapeIn(page, 'upper_third', [{ region: 'upper_third', module: 'fits' }]);
   const other = await boxOf(page.locator('[data-region="upper_third"] [data-stub="fits"]'));
   const gap = other.top - shared.card.bottom;

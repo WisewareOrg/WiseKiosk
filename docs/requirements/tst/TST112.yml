@@ -12,23 +12,23 @@ references:
 - keyword: 'test(`TST112: shows one project at a time in the order handed, advancing
     every ${interval} s`'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
   type: file
 - keyword: 'test(''TST112: a project’s turn renders its title as its only text, holds
     no link, and holds no image but the reply’s photo'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
   type: file
 - keyword: 'test(''TST112: a new reply landing mid-rotation does not restart it'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
   type: file
 - keyword: 'test(''TST112: the rotation keeps advancing at its interval while a reply
     is outstanding'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
   type: file
-reviewed: b8JjYqT7KdnrhK0PapN7oiSu5uNvteTW9E6cBanQ3SE=
+reviewed: TotivVLrVoPfrC7-yrIj-kSRrJKcCxtNIF8ZvITfs-g=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, asserting that one project is shown at a time, in the order handed, its title over the photo from the reply, advancing at each of two configured intervals; that a project's turn renders the title as its only text, holds no link, and holds no image but the photo carried in the reply; that a new reply landing mid-rotation does not restart it, the turn after it being the clock's next rather than the first entry; and that the rotation keeps advancing at its interval while a reply is outstanding.

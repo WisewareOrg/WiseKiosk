@@ -19,21 +19,21 @@ ref: ''
 references:
 - keyword: func TestTST099_AFailedPhotoIsPassedOverForTheNextCandidate
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
+  sha: beb080231307955dc4d2d633f872e8ec560b31aac0493a525d3271de060d3711
   type: file
 - keyword: func TestTST099_APhotoOnARefusedHostIsPassedOverForTheNextCandidate
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
+  sha: beb080231307955dc4d2d633f872e8ec560b31aac0493a525d3271de060d3711
   type: file
 - keyword: func TestTST099_TwoReadsInOneDayAgainstTheSameHeldFeedCarryTheSameSet
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
+  sha: beb080231307955dc4d2d633f872e8ec560b31aac0493a525d3271de060d3711
   type: file
 - keyword: func TestTST099_APhotoTheRateLimitRefusedEndsThatReadsFilling
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
+  sha: beb080231307955dc4d2d633f872e8ec560b31aac0493a525d3271de060d3711
   type: file
-reviewed: DeMygcrVKmDd1SW6p1p-i3kvrebAYZ_XMK-4RmBzrYE=
+reviewed: z622jslSie9zX9GwStQbfzp7kLvqDfbnBvA0UeW15Ck=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier against
