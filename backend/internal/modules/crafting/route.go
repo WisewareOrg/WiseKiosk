@@ -169,6 +169,7 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 			entry := projectEntry(p, photo)
 			return &entry, true, nil
 		}
+		// Every failure of upstream.Get is an *upstream.Error.
 		var failure *upstream.Error
 		errors.As(err, &failure)
 		if failure.Outcome == upstream.ShuttingDown && w.ctx.Err() != nil {
