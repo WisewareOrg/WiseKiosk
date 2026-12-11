@@ -8,10 +8,14 @@ session; rev 2's evidence-channel pivot taken 2026-08-23 in the #25 traceability
 session; the surrounding model was taken 2026-07-22 at the traceability-gating design discussion,
 under the requirements rewrite #18); rev 4's binding reframe and 100% ratchet target taken
 2026-09-08 in the #304 coverage gate glue planning session
-**Rev:** 4
+**Rev:** 5
 
 ## Revisions
 
+- **rev 5** — 2026-12-11 — restates the re-review consequence: re-blessing is a deliberate read by the
+  author of the change that moved the stamp, agent or human, rather than a human-only act. The
+  gates, and what they fail on, are unchanged, so the Decided date does not move (#679 agents
+  restamp).
 - **rev 4** — 2026-09-09 — #304 coverage gate glue folds `check-coverage` into `just verify`: gate 3
   runs under the same mandatory sequence as every other check, though the CI job's promotion to a
   required status check in the branch-protection ruleset stays a separate, later action. Removes the
@@ -231,8 +235,9 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
 - **Editing a verified test costs a re-review.** The drift hook hashes whole files, so a comment, an
   import reorder or a lint fix in a referenced spec unreviews every item referencing it, and
   `doorstop review <UID>` is the only way to clear it. That is deliberate pressure in the direction
-  [ADR 0002 rev 4](0002-requirements-management-doorstop.md) warns about — re-blessing is a human act
-  and must not become a reflex — and it is the cost this rev accepts in exchange for the tree
+  [ADR 0002 rev 4](0002-requirements-management-doorstop.md) warns about — re-blessing is a deliberate
+  read by the author of the change that moved the stamp, agent or human, and must not become a
+  reflex — and it is the cost this rev accepts in exchange for the tree
   noticing when its evidence moves.
 - **Gate 1 is the tool's, configured; gate 3 is mixed.** The drift hook is the extension point
   Doorstop documents, not a sibling script, so gate 1 stays configured rather than authored. Gate 3's
