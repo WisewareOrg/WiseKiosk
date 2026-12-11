@@ -34,7 +34,7 @@ that null, so add-link-review with no `clear` reds the gate on every item it pro
 
 Their order is immaterial: neither command reads what the other writes, and the two sequences produce
 byte-identical files. Re-blessing a child after its parent moved uses the same two commands for a
-different act — a human re-reading the child against the parent it has.
+different act — re-reading the child against the parent it has, done in the change that moved it.
 
 **Editing an item after stamping unreviews it** — `rationale`, `verification-method`,
 `verification-justification` and the parent UIDs are all inside the fingerprint. Re-run `review`.

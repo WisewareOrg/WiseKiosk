@@ -63,7 +63,10 @@ flip it back.
 
 - **Its parent moving is not free.** Doorstop skips inactive items, but check-reqs's
   `check_suspect_links` stage fails when a pending item's parent moves after the link was reviewed — that is the drift Doorstop
-  cannot see. Edit a parent and you owe its pending children a re-stamp.
+  cannot see. Edit a parent and you owe its pending children a re-stamp in the same change: read each
+  against the parent it now has, then stamp it through the `document._iter()` route
+  (`docs/requirements/README.md` § Traps). A per-item stamp after a read is not the scripting this
+  skill forbids.
 - **Its own content costs no gate**, since nothing reads it until activation — but it is the
   specification the test will be written to, which is exactly why activation is a full re-read
   rather than a formality.
@@ -74,7 +77,7 @@ flip it back.
 ## Activation, later
 
 The change that activates a stub re-reads it in full, drops the `Pending:` prefixes, adds the
-`references` entry, and stamps it then — never before, never scripted. Dropping the prefix without
+`references` entry, and stamps it then — never before, and never by a script that skips the read. Dropping the prefix without
 re-stamping unreviews its parent's trace.
 
 **The re-read answers three questions, and none of them is answerable by looking at the stub alone.**
@@ -82,8 +85,8 @@ re-stamping unreviews its parent's trace.
 1. **Does the test do what the text says?** The stub's text is the specification the test was
    written to. Where the test differs — a different staging, a narrower scope, an assertion missing
    — the test is fixed. The text changes only by the owner's decision, never rewritten to describe
-   what was built. This is the reason activation is never scripted: a script can drop a prefix and
-   cannot read a test.
+   what was built. This is the reason activation is never a bulk script: a script can drop a prefix
+   and cannot read a test. The agent making the activating change does the read and the stamp itself.
 2. **Which clause of the parent does that test assert?** Name it — quote it. If no clause can be
    quoted, the item belongs under a different parent, the parent is missing a clause, or the test
    verifies something nobody required. Each of those is a finding rather than a formality.
