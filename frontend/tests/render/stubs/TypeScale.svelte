@@ -5,6 +5,7 @@
   <p class="section-header">Section</p>
   <p class="body">Body text the display presents to be read.</p>
   <p class="caption">Caption</p>
+  <p class="prose">Prose the display sets in sentences.</p>
 </div>
 
 <style>
@@ -43,5 +44,11 @@
   .caption {
     font-size: var(--type-caption);
     font-weight: var(--type-caption-weight);
+  }
+
+  .prose {
+    font-size: var(--type-prose);
+    font-weight: var(--type-prose-weight);
+    line-height: var(--type-prose-line-height);
   }
 </style>
