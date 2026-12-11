@@ -26,7 +26,7 @@ rationale: |
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: 77KqbzbC-KCdFdqxr800G-SF7YiYWqIQNu9jNKNdco8=
+reviewed: KwEw5J8PReDrZBlub2ltCWvrgzP8ply05izCmMBnda0=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
@@ -46,7 +46,7 @@ verification-justification: |
   device.
   What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long a reply
   takes to reach a Pi Zero-class device, and how long a cold TLS handshake to the source takes, are
-  unmeasured. And the page's half of the deadline is not pinned: the figure check catches the route's
-  figures drifting up, but the 35 s it is held against is a literal stated in the check, so the page's
-  own constant moving is unseen by it.
+  unmeasured. The page's half of the deadline is pinned at 35 s by a separate test as a second literal,
+  so the route's figures and the page's constant each fail on their own side; both moving together is
+  what remains unseen.
 verification-method: test

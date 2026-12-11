@@ -1,25 +1,36 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the crafting payload's shape, interleaving and failure entries from captured feeds
+  The crafting payload's shape, interleaving and failure entries from hand-written feeds
 level: 124
 links:
-- SRS079: sRdggTyT9aUjFcTiex9HYC3hwL0gF7Rznt3RcYcBgzU=
+- SRS079: p7FRPy9U9AEuBeeK_RW0mMgUATdDh137CMxq-8KjbpQ=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 0bK-pOEl1YUptq2wwe47MXcowoIri6bmEZt8N4q0_Iw=
-status: proposed
+references:
+- keyword: func TestTST102_AnEntryCarriesAProjectOrAFailureWithWhy
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestTST102_CraftsAreInterleavedByPositionWithAFailureTakingOneEntry
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+reviewed: 5NeZFxp3Ih3y22IceNZ0clFylNEemL69-FUvK6U6g3Y=
+status: accepted
 text: |
-  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go
-  against captured feeds, without a network, asserting the payload's shape; that crafts are
-  interleaved by position, so that a knitting feed of three, a failed sewing feed and a quilting feed
-  of two come out as the first knitting, the sewing failure, the first quilting, the second knitting,
-  the second quilting and the third knitting. Lands with crafting phase 3 (#628).
+  Integration test through the crafting route in backend/internal/modules/crafting/crafting_test.go over
+  a staged source serving hand-written feeds, without a network, asserting the payload's shape: a
+  project's entry carries its title and its photo and no message, and a failure's carries its message
+  and neither; and a unit test of the module's interleave over entries built from the hand-written
+  feeds' titles, asserting that crafts are interleaved by position, so that a knitting feed of three, a
+  failed sewing feed and a quilting feed of two come out as the first knitting, the sewing failure, the
+  first quilting, the second knitting, the second quilting and the third knitting.
 verification-justification: |
-  Settles what crosses the boundary for the captured feeds, its order and its failure entries. Leaves
-  unproven a feed shape the captures do not hold, and that a title or photo is true of the project; a
-  craft carried as a failure for holding no chosen project's photo is asserted at the route, by
-  TST116<!-- Pending: a craft left with no chosen project whose photo is held is carried as that feed's
+  Settles what crosses the boundary for the hand-written feeds, its order and its failure entries.
+  Leaves unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of
+  the project; a craft carried as a failure for holding no chosen project's photo is asserted at the
+  route, by TST116<!-- A craft left with no chosen project whose photo is held is carried as that feed's
   failure -->.
 verification-method: test

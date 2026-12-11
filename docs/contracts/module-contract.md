@@ -114,7 +114,7 @@ themeparks.wiki — and a new module joins it the same way.
    other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
-   holding centrally. The outbound timeout is that second case: both routes arrived at the same
+   holding centrally. The outbound timeout is that second case: the routes arrive at the same
    figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
    still names its timeout, normally that default, and a module may refine it against its source.
 
@@ -122,7 +122,8 @@ themeparks.wiki — and a new module joins it the same way.
    generated server interface declares for this path, whose one-line body hands the request to the
    module's `upstream.Route`. The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
-   as often as the module needs. Judging the request is the module's because what a request carries
+   as often as the module needs, reading a failure `Get` served from the cache by its `Held` mark, and
+   calls `upstream.Held` where it needs only what the cache already holds, with no call made. Judging the request is the module's because what a request carries
    is the module's — the constraint its location must satisfy, and the location its answer is about,
    are both named in the module's requirements and neither is a framework universal; the URL the
    module writes from that location is the key its answer is cached under. **A field the schema
@@ -343,8 +344,8 @@ would be arguing a figure it does not set.
 **Four figures on that list are the module's own and still leave it by the free-choice route**, and
 this section is their record. One of them, how long it waits for its source to answer, starts from
 the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps
-its route's worst case, its sequential outbound calls at that timeout, below the deadline the page
-holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A comment at the constant
+its route's worst case below the deadline the page holds one read to
+([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -368,7 +369,10 @@ the point the display has stopped listening, and the framework's default is the 
 takes unless its source gives it reason to refine it. The ceiling is set several times the captured
 response the shaping is exercised against, so an answer that runs away is refused rather than read,
 and no larger than that because it is a multiplicand in what the route can come to hold
-([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
+([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where no capture is committed, as for the
+crafting module's feeds, the ceiling is set against the source's answers as measured: the crafting
+route's one ceiling of 1 MiB, for a feed and a photo alike, is several times the 293–317 KB its
+three feeds measured.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing
@@ -487,7 +491,8 @@ UI design spec above.
    limit and the response size are free choices, and this step is where each one's record is owed
    ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
    `Fetch` beside it, judging the generated request and calling `upstream.Get` for each upstream
-   answer it needs, and the `upstream.Route` over it; write the route's schema handler as the one
+   answer it needs (a failure served from the cache is marked `Held`), or `upstream.Held` for an
+   answer only the cache may give, and the `upstream.Route` over it; write the route's schema handler as the one
    line handing the request to that route; write the route's constructor, which builds the supplier
    from `Config` over the transport it is given; then add the field naming the route type to the
    shared registration list, and the route built over the assembly's transport to its value.

@@ -1,6 +1,8 @@
-// Package crafting shapes the crafting module's source data: the projects a craft
-// feed lists, the day's order of them, the judgement of a photo's address and
-// bytes, and the backend's day. Every function here is pure.
+// Package crafting is the crafting module. This file holds its route's policy,
+// the judgement of a request, and the shaping of its source data: the projects a
+// craft feed lists, the day's order of them, the judgement of a photo's address
+// and bytes, the backend's day, and the interleave of the crafts. Every function
+// in it is pure. route.go reads the feeds and walks the day's photos.
 package crafting
 
 import (
@@ -15,7 +17,133 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
+
+// Module names this module in a failure body. It is the same word the boundary
+// schema's path ends in.
+const Module = "crafting"
+
+// fillBudget is how long a read gives itself to fill its photos, measured from
+// the read's start so it contains the feed fetches. It is a free choice,
+// recorded in docs/ARCHITECTURE.md § Backend
+// (SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->).
+const fillBudget = 20 * time.Second
+
+// Config is the policy this module's supplier runs under, one for the feeds and
+// the photos alike.
+//
+// SuccessTTL and NegativeTTL are a feed's holds
+// (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a craft's feed -->,
+// SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->),
+// and HoldUntil holds a photo's answer, success or failure, until the backend's
+// day ends
+// (SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time within a read -->).
+// RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded
+// in docs/contracts/module-contract.md § Writing the module's requirements: the
+// burst holds a cold day's fetches at the largest counts, and the one size
+// ceiling serves a feed and a photo.
+func Config() upstream.Config {
+	return upstream.Config{
+		SuccessTTL:        24 * time.Hour,
+		NegativeTTL:       5 * time.Minute,
+		RequestsPerMinute: 10,
+		Burst:             64,
+		Timeout:           upstream.DefaultTimeout,
+		MaxBytes:          1 << 20,
+		HoldUntil:         holdUntilDayEnd,
+	}
+}
+
+// holdUntilDayEnd ends the hold on a photo at the end of the day it was stored
+// in. It governs exactly the addresses photoTarget admits, so a feed keeps the
+// TTLs.
+func holdUntilDayEnd(target string, stored time.Time) (time.Time, bool) {
+	if _, ok := photoTarget(target); !ok {
+		return time.Time{}, false
+	}
+	return dayEnd(stored), true
+}
+
+// craft is one craft the module shows: the name its request is judged under,
+// the name its failure is carried under, the feed its projects are listed in,
+// and what a request asks of it.
+type craft struct {
+	name    string
+	display string
+	feed    string
+	asked   func(boundary.CraftingRequest) boundary.CraftingFeedRequest
+}
+
+// craftFeeds is every craft, in the order a round of the interleave takes them.
+var craftFeeds = [...]craft{
+	{
+		name:    "knitting",
+		display: "Knitting",
+		feed:    "https://www.allfreeknitting.com/rss-feed",
+		asked:   func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Knitting },
+	},
+	{
+		name:    "sewing",
+		display: "Sewing",
+		feed:    "https://www.allfreesewing.com/rss-feed",
+		asked:   func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Sewing },
+	},
+	{
+		name:    "quilting",
+		display: "Quilting",
+		feed:    "https://www.favequilts.com/rss-feed",
+		asked:   func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Quilting },
+	},
+}
+
+// unavailable is the one wording a craft's failure carries, whatever made it
+// fail.
+func (c craft) unavailable() string {
+	return c.display + " feed unavailable"
+}
+
+// The bounds a craft's count and window are judged against
+// (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->).
+const (
+	maxPerDay     = 16
+	maxFromNewest = 50
+)
+
+// validate judges each craft's count and window against the bounds above, the
+// window no smaller than the count. A craft the body left out decodes to a count
+// of 0, which the bounds refuse. The returned error's text is what the rejection
+// renders, so it says what is accepted and never echoes what was sent.
+func validate(request boundary.CraftingRequest) error {
+	for _, c := range craftFeeds {
+		asked := c.asked(request)
+		if asked.PerDay < 1 || asked.PerDay > maxPerDay || asked.FromNewest < asked.PerDay || asked.FromNewest > maxFromNewest {
+			return fmt.Errorf("the %s perDay must be from 1 to %d, and its fromNewest from perDay to %d", c.name, maxPerDay, maxFromNewest)
+		}
+	}
+	return nil
+}
+
+// interleave takes each craft's entries by position: every craft's first, then
+// every craft's second, a craft that has run out dropping out of later rounds
+// (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->).
+func interleave(perCraft ...[]boundary.CraftingEntry) []boundary.CraftingEntry {
+	total := 0
+	for _, entries := range perCraft {
+		total += len(entries)
+	}
+	out := make([]boundary.CraftingEntry, 0, total)
+	for i := 0; len(out) < total; i++ {
+		for _, entries := range perCraft {
+			if i < len(entries) {
+				out = append(out, entries[i])
+			}
+		}
+	}
+	return out
+}
 
 // imageHost is the one host a photo is fetched from.
 const imageHost = "irepo.primecp.com"

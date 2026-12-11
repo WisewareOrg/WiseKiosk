@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { validateConfiguration } from './validate';
@@ -360,5 +361,146 @@ describe('the configuration validator', () => {
       return;
     }
     expect(result.faults).not.toHaveLength(0);
+  });
+});
+
+/** The crafting module's three feeds, each configured apart under its own key. */
+const CRAFTS = ['knitting', 'sewing', 'quilting'] as const;
+type Craft = (typeof CRAFTS)[number];
+
+interface FeedOptions {
+  per_day?: number;
+  from_newest?: number;
+}
+
+/** A crafting placement asking `craft` for `feed` and every other craft for an admitted count and window. */
+function craftingPlacement(craft: Craft, feed: FeedOptions, options: Record<string, unknown> = {}) {
+  const admitted: FeedOptions = { per_day: 4, from_newest: 30 };
+  return {
+    modules: [
+      {
+        region: 'middle_center',
+        module: 'crafting',
+        options: { knitting: admitted, sewing: admitted, quilting: admitted, [craft]: feed, ...options },
+      },
+    ],
+  };
+}
+
+/** The faults whose location is inside `craft`'s own options. */
+function faultsAt(result: ReturnType<typeof validateConfiguration>, craft: Craft) {
+  if (result.valid) {
+    return [];
+  }
+  return result.faults.filter((fault) => fault.where.startsWith(`/modules/0/options/${craft}`));
+}
+
+describe('the crafting module’s configuration', () => {
+  describe.each(CRAFTS)('for %s', (craft) => {
+    it.each([
+      ['a count of 1', { per_day: 1, from_newest: 1 }],
+      ['a count of 16', { per_day: 16, from_newest: 16 }],
+      ['a window of 1', { per_day: 1, from_newest: 1 }],
+      ['a window of 50', { per_day: 4, from_newest: 50 }],
+      ['a window equal to the count', { per_day: 7, from_newest: 7 }],
+    ])('admits %s', (_name, feed) => {
+      const result = validateConfiguration(craftingPlacement(craft, feed));
+
+      expect(result.valid).toBe(true);
+    });
+
+    it.each([
+      ['a count of 17', { per_day: 17, from_newest: 50 }],
+      ['a window of 51', { per_day: 4, from_newest: 51 }],
+      ['a window below the count', { per_day: 5, from_newest: 4 }],
+    ])('refuses %s, at that craft', (_name, feed) => {
+      const result = validateConfiguration(craftingPlacement(craft, feed));
+
+      expect(result.valid).toBe(false);
+      expect(faultsAt(result, craft)).not.toHaveLength(0);
+    });
+  });
+
+  // The count's maximum is read from the schema, so a raised maximum without the window clause that
+  // goes with it fails here rather than admitting a window below the count.
+  it('refuses a window one below the count at every count the schema admits', () => {
+    const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8')) as {
+      $defs?: Record<string, { properties?: Record<string, { maximum?: number }> }>;
+    };
+    const maximum = schema.$defs?.craftingFeedOptions?.properties?.per_day?.maximum;
+    expect(maximum, 'the schema states /$defs/craftingFeedOptions/properties/per_day/maximum').toBeTypeOf(
+      'number',
+    );
+
+    const wrong: string[] = [];
+    for (let count = 1; count <= (maximum ?? 0); count++) {
+      if (
+        !validateConfiguration(craftingPlacement('knitting', { per_day: count, from_newest: count })).valid
+      ) {
+        wrong.push(`a window equal to the count ${count} was refused`);
+      }
+      if (
+        validateConfiguration(craftingPlacement('knitting', { per_day: count, from_newest: count - 1 })).valid
+      ) {
+        wrong.push(`a window of ${count - 1} was admitted for a count of ${count}`);
+      }
+    }
+
+    expect(wrong).toEqual([]);
+  });
+
+  it('fills a craft left unconfigured with a count of 4 from the newest 30', () => {
+    const configuration = {
+      modules: [{ region: 'middle_center', module: 'crafting', options: { sewing: { per_day: 2 } } }],
+    };
+
+    const result = validateConfiguration(configuration);
+
+    expect(result.valid).toBe(true);
+    expect(configuration.modules[0].options).toMatchObject({
+      knitting: { per_day: 4, from_newest: 30 },
+      sewing: { per_day: 2, from_newest: 30 },
+      quilting: { per_day: 4, from_newest: 30 },
+    });
+  });
+
+  it('names the key an operator misspelled in a crafting feed', () => {
+    const result = validateConfiguration(
+      craftingPlacement('sewing', { per_day: 4, from_newset: 30 } as FeedOptions),
+    );
+
+    expect(result.valid).toBe(false);
+    if (result.valid) {
+      return;
+    }
+    expect(
+      faultsAt(result, 'sewing')
+        .map((fault) => fault.what)
+        .join(' '),
+    ).toContain('from_newset');
+  });
+
+  it('rejects a crafting rotation interval below the eleven-second floor', () => {
+    const result = validateConfiguration(
+      craftingPlacement('knitting', {}, { rotation_interval_seconds: 10 }),
+    );
+
+    expect(result.valid).toBe(false);
+    if (result.valid) {
+      return;
+    }
+    expect(result.faults).toContainEqual({
+      where: '/modules/0/options/rotation_interval_seconds',
+      what: 'must be >= 11',
+    });
+  });
+
+  it('fills an unset crafting rotation interval with the eleven-second floor', () => {
+    const configuration = craftingPlacement('knitting', {});
+
+    const result = validateConfiguration(configuration);
+
+    expect(result.valid).toBe(true);
+    expect(configuration.modules[0].options).toMatchObject({ rotation_interval_seconds: 11 });
   });
 });

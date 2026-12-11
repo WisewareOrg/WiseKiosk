@@ -1,10 +1,10 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a photo address off the source's image host, or not over https, is refused
+  A photo address off the source's image host, or not over https, is refused
 level: 115
 links:
-- SRS073: 4IRXfAGUrVoSJfbZpFbnZrt6QSBwnLyDX5BVHtz3rQo=
+- SRS073: dPw0Z_DfRpt_oHGAtTvDgNH0xbRA7rkzY6JPHvRRw24=
 normative: true
 rationale: |
   The host pin, judged by rejection. That a refused photo is passed over for the next candidate is the
@@ -12,18 +12,37 @@ rationale: |
   SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its
   window -->, not here.
 ref: ''
-reviewed: wKitwuc4gs4CW94XpOAjmPQJcwpsMhw0OVDeRxS9hLA=
-status: proposed
+references:
+- keyword: func TestTST093_AnAddressOffTheImageHostOrNotOverHTTPSIsRefused
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestTST093_TheImageHostOverHTTPSIsAdmittedAndTheAddressToRequestKeepsItsPathAndQuery
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestTST093_TheAddressToRequestIsAdmittedUnchangedWhenJudgedAgain
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestTST093_TheWalkNeverContactsARefusedPhotoHostAndRequestsTheJudgedAddress
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+reviewed: uDPccs9bfwn0zvIedex79CDaWRDP_AjjlVB14ybI5To=
+status: accepted
 text: |
-  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
-  without a network, asserting a photo address is refused for each of: an http scheme; a loopback or
-  internal address; a user-information trick, the image host written before an at-sign and another host
-  after it; a suffix trick, the image host followed by another domain; a different port; and an
-  unrelated host, by name and as a public IP literal. The valid variant, the image host spelled in a
-  different case, is admitted. Lands with crafting phase 3 (#628).
+  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a
+  network, asserting a photo address is refused for each of: an http scheme; a loopback or internal
+  address; a user-information trick, the image host written before an at-sign and another host after it;
+  a suffix trick, the image host followed by another domain; a different port; and an unrelated host, by
+  name and as a public IP literal. The valid variant, the image host spelled in a different case, is
+  admitted; and integration test through the crafting route in the same file, over the real supplier
+  against a staged source whose feed names one photo on another host and one on the image host,
+  asserting that the other host receives no request and that the image host is asked only for the
+  address the judge admitted.
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
-  https, across the hostile spellings listed. Leaves unproven that a refused address is never
-  contacted, which is judged on the address rather than watched on the wire; and any hostile spelling
-  the list does not hold.
+  https, across the hostile spellings listed, and that the walk contacts no refused host and requests
+  the judged address. Leaves unproven any hostile spelling the list does not hold.
 verification-method: test

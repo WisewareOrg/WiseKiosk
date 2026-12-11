@@ -4,7 +4,7 @@ header: |
   Pending: the crafting module draws only its own route's answer and reaches no other origin
 level: 114
 links:
-- SRS073: 4IRXfAGUrVoSJfbZpFbnZrt6QSBwnLyDX5BVHtz3rQo=
+- SRS073: dPw0Z_DfRpt_oHGAtTvDgNH0xbRA7rkzY6JPHvRRw24=
 normative: true
 rationale: |
   The shape of TST082<!-- The park-wait-times module reads one external source and no other -->. No

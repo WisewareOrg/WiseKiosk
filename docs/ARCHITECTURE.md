@@ -202,7 +202,10 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held.
+mapping makes of the body is never held. A failure `Get` serves from the cache is marked `Held`, so a
+module can tell a held failure from one this request's own call produced or joined.
+`upstream.Held` takes the cache step alone: it answers as `Get` would for a held URL, reports a miss
+for any other, and joins no flight and spends no token.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -348,9 +351,16 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
 - **`DefaultTimeout` — the longest one outbound call is given, set for the host rather than for a
   source.** The display's single-core host, under the load of its browser starting, takes several
   seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
-  calls the host is merely slow to complete (#402 park wait-time timeouts). Both routes use it, so the
-  figure is held once, and a route may refine it against its source provided its worst case, its
-  sequential calls at that timeout, stays below the page's read deadline.
+  calls the host is merely slow to complete (#402 park wait-time timeouts). It is the figure every
+  route starts from, so it is held once. A route may refine it against its source, provided the
+  route's worst case stays below the page's read deadline: for a route whose calls run one after
+  another, those calls at its timeout; for a route that bounds its own read, as the crafting route's
+  filling time does, that bound plus the reserve it leaves for answering. The crafting route's filling
+  time is no shorter than the outbound timeout, so its concurrent feed fetches fit inside it at their
+  longest, and no longer than the read deadline less the reserve
+  SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->
+  holds back for shaping, encoding and the reply's transfer. It takes the top of that range, which
+  leaves photos the most time. The value lives in the crafting package.
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -373,6 +383,18 @@ the rate admits, not paid once.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
+
+**The crafting route bounds its supplier by the targets it can name, and this is that record.** Its
+photos are held until the backend's day ends, so its rate-driven count is vacuous, about 64 + 10 ×
+1,440 entries. The walk fetches only photos a held feed's window names, so the supplier holds at most
+the 3 feed bodies, one per feed, and at most 50 photo bodies, the window's ceiling, for each feed and
+each version of that feed held within one backend day. A feed's 24-hour hold is not aligned to the
+day, so a feed can be held in 2 versions a day, which allows up to 300 photo bodies. Failures hold no
+body. At the 1 MiB ceiling, the worst case is about 303 MiB: it needs requests with differing windows,
+which any caller on the network can send within the bounds, and a mid-day refetch. One configuration
+holds about 99 MiB with a mid-day refetch and about 51 MiB without one, and typical use holds about
+10 MB. The tree states no host memory figure to hold this against, so it is a recorded risk rather
+than a checked bound.
 
 ## Frontend
 
@@ -494,9 +516,9 @@ every module, chosen against the route's success TTL
 instead, and a different question. It is far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
-sits above the slowest route's worst case (the park route's two sequential outbound calls at the
-framework timeout), so a slow source is reported by the backend as that module's failure rather than
-abandoned here as an answer that never came.
+is no shorter than any route's worst case, as § Backend's outbound timeout default defines it, so a
+slow source is reported by the backend as that module's failure, or as a read carrying what it
+managed to fill, rather than abandoned here as an answer that never came.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

@@ -28,7 +28,7 @@ rationale: |
   on the photos coming from its own image host; a requirement naming the party or its host would make
   replacing that party a specification change.
 ref: ''
-reviewed: t3wciM2nLzD4jRlBsCLjXLg18v9t-VirxUTc8G303Mc=
+reviewed: n8oB0KNpOMZhP9-OElT11CNb54jc6-eI267goS1u_lk=
 status: accepted
 text: |
   The crafting module shall take the craft projects it shows from one external craft-project source,
@@ -42,6 +42,7 @@ verification-justification: |
   address, a user-information or suffix trick, another port, an unrelated host - being refused.
   What it cannot settle is that no second source sits behind the first, the source being another
   party's system; and the absence half of the page check is evidence over the traffic the harness
-  observes rather than proof. The host half is settled by judging an address, not by watching the
-  wire: that a refused address is never contacted at all is not asserted here.
+  observes rather than proof. The host half is settled twice: by judging an address, and at the route
+  over a staged source, where a refused host receives no request and the image host is asked only for
+  the address the judge admitted.
 verification-method: test
