@@ -19,7 +19,7 @@
       unreachable backend are different states. */
   const { reachable, config, payload }: CommonProps = $props();
 
-  const craftingConfig = $derived(config as CraftingOptions);
+  const craftingConfig = $derived(config as Required<CraftingOptions>);
   const craftingPayload = $derived(payload as Payload<CraftingPayload>);
 
   /** Schema default filled by ajv's `useDefaults` (vite-plugin-config-validator.ts). */
@@ -28,7 +28,7 @@
   /** Entries never outnumber the day's places, since a failure takes one place and `per_day` is at
       least 1; the bar draws that many segments, so a count that grows adds no element. */
   const capacity = $derived(
-    CRAFTS.reduce((sum, craft) => sum + (craftingConfig[craft]?.per_day as number), 0),
+    CRAFTS.reduce((sum, craft) => sum + (craftingConfig[craft].per_day as number), 0),
   );
 
   /** SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> */
@@ -42,7 +42,9 @@
     return () => clearInterval(turn);
   });
 
-  /** An empty `entries` is a reply the boundary excludes; it faults through the host's boundary. */
+  /** An empty `entries` is a reply that
+      SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->
+      excludes; it faults through the host's `svelte:boundary`. */
   const entries = $derived(craftingPayload.state === 'ok' ? craftingPayload.data.entries : []);
   const index = $derived(tick % entries.length);
   const entry = $derived(entries[index] as CraftingEntry);
@@ -59,7 +61,7 @@
         {#snippet header()}
           <span class="title">
             <span class="title-text section-label" use:clock.marquee={entry.title ?? ''}
-              >{entry.title ?? ' '}</span
+              >{entry.title ?? '\u00a0'}</span
             >
           </span>
         {/snippet}
