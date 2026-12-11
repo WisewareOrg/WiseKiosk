@@ -1,7 +1,8 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, and Route serves a module's request around it. NewFallback
+// outbound call, Held answers from the hold alone, never calling, and Route
+// serves a module's request around it. NewFallback
 // answers the API paths no route takes.
 package upstream
 
@@ -159,6 +160,20 @@ func resolve[T any](a answer, fromHold bool, mapFn func(body []byte) (T, error))
 		return zero, &Error{Outcome: Malformed}
 	}
 	return mapped, nil
+}
+
+// Held returns what mapFn makes of the body the supplier holds for target, and
+// whether it held anything. It reads the hold alone: it joins no flight, spends
+// no token and makes no call, so a miss is (zero, false, nil). A held failure
+// comes back as an *Error with Held set, and a mapFn failure as Malformed.
+func Held[T any](s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, bool, error) {
+	a, hit := s.results.Get(target)
+	if !hit {
+		var zero T
+		return zero, false, nil
+	}
+	v, err := resolve(a, true, mapFn)
+	return v, true, err
 }
 
 // fly produces the answer for one flight and stores it, or returns the one a
