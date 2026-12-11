@@ -2,24 +2,33 @@ package crafting
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 // noPhoto marks a feed item written without an enclosure.
@@ -519,5 +528,898 @@ func FuzzParseFeed(f *testing.F) {
 			}
 			return nil
 		})
+	})
+}
+
+// The crafts, as indexes into the arrays the module keeps in interleave order.
+const (
+	knitting = iota
+	sewing
+	quilting
+)
+
+// failureOf is the message a craft carries when its feed leaves it no project.
+var failureOf = [3]string{"Knitting feed unavailable", "Sewing feed unavailable", "Quilting feed unavailable"}
+
+// titlePrefix is the letter each craft's standard titles start with.
+var titlePrefix = [3]string{"k", "s", "q"}
+
+// standardFeed is a craft's feed in the standard world: six plain posts, newest first.
+func standardFeed(craft int) []byte { return feed(plainItems(titlePrefix[craft], 6)...) }
+
+// photoURL is where the standard world serves a title's photo.
+func photoURL(title string) string { return "https://" + imageHost + "/" + title + ".jpg" }
+
+// standardAsk asks every craft for one project from a window of one.
+var standardAsk = boundary.CraftingRequest{
+	Knitting: boundary.CraftingFeed{PerDay: 1, FromNewest: 1},
+	Sewing:   boundary.CraftingFeed{PerDay: 1, FromNewest: 1},
+	Quilting: boundary.CraftingFeed{PerDay: 1, FromNewest: 1},
+}
+
+// askingForKnitting is standardAsk with knitting's count and window replaced.
+func askingForKnitting(perDay, fromNewest int) boundary.CraftingRequest {
+	ask := standardAsk
+	ask.Knitting = boundary.CraftingFeed{PerDay: perDay, FromNewest: fromNewest}
+	return ask
+}
+
+// response is what the stage answers one URL with. The zero status is 200.
+type response struct {
+	status   int
+	body     []byte
+	location string
+	// delay holds the answer back, and ends early where the request's context ends.
+	delay time.Duration
+	// hang never answers, until the request's context ends.
+	hang bool
+}
+
+// stagedRequest is one request the stage received, in bubble time since the
+// stage was built. An end of -1 is a request still open.
+type stagedRequest struct {
+	url, host  string
+	start, end time.Duration
+}
+
+// stage is every host the module may call, as one transport. It holds the
+// standard world until a test overrides a URL.
+type stage struct {
+	mu        sync.Mutex
+	origin    time.Time
+	overrides map[string]response
+	requests  []stagedRequest
+	sent      map[string][]byte
+}
+
+func newStage() *stage {
+	return &stage{origin: time.Now(), overrides: map[string]response{}, sent: map[string][]byte{}}
+}
+
+// answer replaces what the stage answers one URL with.
+func (s *stage) answer(address string, replacement response) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.overrides[address] = replacement
+}
+
+// standardResponse is the standard world's answer for a URL, or 404 outside it.
+func standardResponse(address string) response {
+	for craft := range crafts {
+		if address == crafts[craft].feedURL {
+			return response{body: standardFeed(craft)}
+		}
+		for n := 1; n <= 6; n++ {
+			title := fmt.Sprintf("%s%d", titlePrefix[craft], n)
+			if address == photoURL(title) {
+				return response{body: jpegOf(title)}
+			}
+		}
+	}
+	return response{status: http.StatusNotFound}
+}
+
+func (s *stage) responseFor(address string) response {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if override, ok := s.overrides[address]; ok {
+		return override
+	}
+	return standardResponse(address)
+}
+
+// bodyOf is the body the stage currently answers a URL with.
+func (s *stage) bodyOf(address string) []byte { return s.responseFor(address).body }
+
+func (s *stage) RoundTrip(r *http.Request) (*http.Response, error) {
+	address := r.URL.String()
+	s.mu.Lock()
+	index := len(s.requests)
+	s.requests = append(s.requests, stagedRequest{url: address, host: r.URL.Hostname(), start: time.Since(s.origin), end: -1})
+	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		s.requests[index].end = time.Since(s.origin)
+		s.mu.Unlock()
+	}()
+
+	answered := s.responseFor(address)
+	if answered.hang {
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	}
+	if answered.delay > 0 {
+		timer := time.NewTimer(answered.delay)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+		case <-r.Context().Done():
+			return nil, r.Context().Err()
+		}
+	}
+
+	status := answered.status
+	if status == 0 {
+		status = http.StatusOK
+	}
+	header := http.Header{}
+	if answered.location != "" {
+		header.Set("Location", answered.location)
+	}
+	s.mu.Lock()
+	s.sent[address] = answered.body
+	s.mu.Unlock()
+	return &http.Response{StatusCode: status, Header: header, Body: io.NopCloser(bytes.NewReader(answered.body))}, nil
+}
+
+// asked is how many requests the stage received for a URL.
+func (s *stage) asked(address string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	count := 0
+	for _, r := range s.requests {
+		if r.url == address {
+			count++
+		}
+	}
+	return count
+}
+
+// askedHost is how many requests the stage received at a host.
+func (s *stage) askedHost(host string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	count := 0
+	for _, r := range s.requests {
+		if r.host == host {
+			count++
+		}
+	}
+	return count
+}
+
+// mostAtOnce is the most requests at a host that were open together at the
+// instant one of them started.
+func (s *stage) mostAtOnce(host string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	most := 0
+	for i, r := range s.requests {
+		if r.host != host {
+			continue
+		}
+		open := 0
+		for j, other := range s.requests {
+			if other.host == host && (j == i || (other.start <= r.start && (other.end == -1 || r.start < other.end))) {
+				open++
+			}
+		}
+		most = max(most, open)
+	}
+	return most
+}
+
+// lastStart is the bubble time from the stage's construction to the latest
+// request start at a host.
+func (s *stage) lastStart(host string) time.Duration {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var latest time.Duration
+	for _, r := range s.requests {
+		if r.host == host {
+			latest = max(latest, r.start)
+		}
+	}
+	return latest
+}
+
+// served is the bytes the stage last answered a URL with, nil where it never did.
+func (s *stage) served(address string) []byte {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.sent[address]
+}
+
+// world is the route-test fixture: the staged hosts, the supplier the route
+// runs over, and the route. It is always over the module's real Config.
+type world struct {
+	t        *testing.T
+	stage    *stage
+	supplier *upstream.Supplier
+	route    CraftingRoute
+}
+
+// newWorld builds the standard world. It must be called inside synctest.Test.
+func newWorld(t *testing.T) *world {
+	t.Helper()
+
+	stage := newStage()
+	supplier := upstream.NewSupplier(Config(), stage)
+	return &world{t: t, stage: stage, supplier: supplier, route: routeOver(supplier)}
+}
+
+// post is one raw exchange with the route.
+func (w *world) post(ctx context.Context, ask boundary.CraftingRequest) *httptest.ResponseRecorder {
+	body, err := json.Marshal(ask)
+	if err != nil {
+		w.t.Fatalf("marshalling the request: %v", err)
+	}
+	request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/crafting", bytes.NewReader(body))
+	recorder := httptest.NewRecorder()
+	w.route.PostApiCrafting(recorder, request)
+	return recorder
+}
+
+// mustRead posts under a context that never ends and returns each entry in
+// order: a failure as its message, a project as its bare title where its photo
+// is the one the stage served for that title, and otherwise the title with
+// what is wrong with its photo.
+func (w *world) mustRead(ask boundary.CraftingRequest) []string {
+	w.t.Helper()
+
+	recorder := w.post(context.Background(), ask)
+	if recorder.Code != http.StatusOK {
+		w.t.Fatalf("the read answered %d, want 200: %s", recorder.Code, recorder.Body)
+	}
+	var payload boundary.CraftingPayload
+	if err := json.Unmarshal(recorder.Body.Bytes(), &payload); err != nil {
+		w.t.Fatalf("reading the reply %s: %v", recorder.Body, err)
+	}
+	labels := make([]string, len(payload.Entries))
+	for i, entry := range payload.Entries {
+		labels[i] = w.labelOf(entry)
+	}
+	return labels
+}
+
+func (w *world) labelOf(entry boundary.CraftingEntry) string {
+	if !entry.Available || entry.Title == nil {
+		return labelOf(entry)
+	}
+	title := *entry.Title
+	const prefix = "data:image/jpeg;base64,"
+	if entry.Photo == nil || !strings.HasPrefix(*entry.Photo, prefix) {
+		return title + " (photo missing)"
+	}
+	carried, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(*entry.Photo, prefix))
+	if err != nil || len(carried) == 0 {
+		return title + " (photo missing)"
+	}
+	if !bytes.Equal(carried, w.stage.served(photoURL(title))) {
+		return title + " (photo not " + title + "'s)"
+	}
+	return title
+}
+
+// today is the day's order for a craft, as the route reads it: the same feed
+// body, the same instant and the same zone.
+func (w *world) today(craft int, ask boundary.CraftingRequest) []project {
+	w.t.Helper()
+
+	candidates, err := parseFeed(w.stage.bodyOf(crafts[craft].feedURL))
+	if err != nil {
+		w.t.Fatalf("the staged feed does not parse: %v", err)
+	}
+	return todaysOrder(candidates, feedsAsked(ask)[craft], time.Now().In(time.Local))
+}
+
+// warm gets each URL through the route's own supplier, so its answer is held.
+func (w *world) warm(addresses ...string) {
+	for _, address := range addresses {
+		_, _ = upstream.Get(context.Background(), w.supplier, address, func(body []byte) ([]byte, error) { return body, nil })
+	}
+}
+
+// spendRateLimit gets throwaway photos until the supplier refuses one for want
+// of a token. No time passes meanwhile, so the limit is still spent after it.
+func (w *world) spendRateLimit() {
+	w.t.Helper()
+
+	for n := range 1000 {
+		_, err := upstream.Get(context.Background(), w.supplier, fmt.Sprintf("https://%s/throwaway/%d", imageHost, n),
+			func(body []byte) ([]byte, error) { return body, nil })
+		var failure *upstream.Error
+		if errors.As(err, &failure) && failure.Outcome == upstream.RateLimited {
+			return
+		}
+	}
+	w.t.Fatal("the supplier never refused a request for want of a token")
+}
+
+// allHosts is the image host, then the three feed hosts.
+func allHosts() []string {
+	hosts := []string{imageHost}
+	for _, c := range crafts {
+		parsed, _ := url.Parse(c.feedURL)
+		hosts = append(hosts, parsed.Hostname())
+	}
+	return hosts
+}
+
+// TST094<!-- request bounds -->
+func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t *testing.T) {
+	for craft := range crafts {
+		t.Run("admitted, "+crafts[craft].name, func(t *testing.T) {
+			for _, row := range boundsRows {
+				if !row.admitted {
+					continue
+				}
+				t.Run(row.name, func(t *testing.T) {
+					synctest.Test(t, func(t *testing.T) {
+						w := newWorld(t)
+						ask := standardAsk
+						setFeed(&ask, craft, row.feed)
+
+						recorder := w.post(context.Background(), ask)
+
+						if recorder.Code != http.StatusOK {
+							t.Errorf("status = %d, want 200 (%s)", recorder.Code, recorder.Body)
+						}
+					})
+				})
+			}
+		})
+		t.Run("rejected, "+crafts[craft].name, func(t *testing.T) {
+			for _, row := range boundsRows {
+				if row.admitted {
+					continue
+				}
+				t.Run(row.name, func(t *testing.T) {
+					synctest.Test(t, func(t *testing.T) {
+						w := newWorld(t)
+						ask := standardAsk
+						setFeed(&ask, craft, row.feed)
+
+						recorder := w.post(context.Background(), ask)
+
+						if recorder.Code != http.StatusBadRequest {
+							t.Errorf("status = %d, want 400 (%s)", recorder.Code, recorder.Body)
+						}
+						var fields map[string]any
+						_ = json.Unmarshal(recorder.Body.Bytes(), &fields)
+						if fields["cause"] != "invalid-parameters" {
+							t.Errorf("cause = %v, want invalid-parameters", fields["cause"])
+						}
+						for _, host := range allHosts() {
+							if asked := w.stage.askedHost(host); asked != 0 {
+								t.Errorf("%d requests reached %s, want nothing sent upstream", asked, host)
+							}
+						}
+					})
+				})
+			}
+		})
+	}
+}
+
+// setFeed replaces one craft's count and window in a request.
+func setFeed(ask *boundary.CraftingRequest, craft int, replacement boundary.CraftingFeed) {
+	switch craft {
+	case knitting:
+		ask.Knitting = replacement
+	case sewing:
+		ask.Sewing = replacement
+	case quilting:
+		ask.Quilting = replacement
+	}
+}
+
+// pageReadDeadline is the time the page gives one read, a literal named as the
+// page's (SRS080<!-- time the page gives a read -->).
+const pageReadDeadline = 35 * time.Second
+
+// TST104<!-- fill budget -->
+func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *testing.T) {
+	const (
+		sourceWait = 15 * time.Second
+		reserve    = 15 * time.Second
+	)
+
+	if fillBudget < sourceWait {
+		t.Errorf("the filling time = %s, want no shorter than the %s the route waits for its source", fillBudget, sourceWait)
+	}
+	if fillBudget+reserve > pageReadDeadline {
+		t.Errorf("the filling time %s plus a %s reserve = %s, want no longer than the page's %s",
+			fillBudget, reserve, fillBudget+reserve, pageReadDeadline)
+	}
+}
+
+// TST107<!-- freshness figures -->
+func TestTST107_TheFeedHoldPlusTheReadCadenceStaysWithinADayAndFiveMinutes(t *testing.T) {
+	const (
+		day     = 24 * time.Hour
+		cadence = 5 * time.Minute
+	)
+
+	hold := Config().SuccessTTL
+
+	if hold > day {
+		t.Errorf("the feed's success hold = %s, want no longer than %s", hold, day)
+	}
+	if hold+cadence > day+cadence {
+		t.Errorf("the hold %s plus the %s cadence = %s, want no longer than %s", hold, cadence, hold+cadence, day+cadence)
+	}
+}
+
+// TST099<!-- photo walk -->
+func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(t *testing.T) {
+	const elsewhere = "elsewhere.example"
+
+	t.Run("pass-over", func(t *testing.T) {
+		rows := []struct {
+			name    string
+			arrange func(w *world, first project)
+			// offHost is a host no request may reach.
+			offHost string
+		}{
+			{"a status", func(w *world, first project) {
+				w.stage.answer(first.photo, response{status: http.StatusInternalServerError})
+			}, ""},
+			{"a refused type", func(w *world, first project) {
+				w.stage.answer(first.photo, response{body: []byte("GIF89a\x01\x00\x01\x00")})
+			}, ""},
+			{"one byte over the size ceiling", func(w *world, first project) {
+				body := make([]byte, Config().MaxBytes+1)
+				copy(body, []byte{0xFF, 0xD8, 0xFF})
+				w.stage.answer(first.photo, response{body: body})
+			}, ""},
+			{"a refused host", func(w *world, first project) {
+				items := plainItems("k", 6)
+				for i := range items {
+					if items[i].title == first.title {
+						items[i].photo = "https://" + elsewhere + "/a.jpg"
+					}
+				}
+				w.stage.answer(crafts[knitting].feedURL, response{body: feed(items...)})
+			}, elsewhere},
+			{"a redirect to another host", func(w *world, first project) {
+				w.stage.answer(first.photo, response{status: http.StatusFound, location: "https://" + elsewhere + "/a.jpg"})
+			}, elsewhere},
+		}
+		for _, row := range rows {
+			t.Run(row.name, func(t *testing.T) {
+				synctest.Test(t, func(t *testing.T) {
+					w := newWorld(t)
+					ask := askingForKnitting(1, 2)
+					order := w.today(knitting, ask)
+					row.arrange(w, order[0])
+
+					got := w.mustRead(ask)
+
+					want := []string{order[1].title, "s1", "q1"}
+					if !slices.Equal(got, want) {
+						t.Errorf("the read = %q, want %q: the failed first passed over for the next", got, want)
+					}
+					if row.offHost != "" {
+						if asked := w.stage.askedHost(row.offHost); asked != 0 {
+							t.Errorf("%d requests reached %s, want none", asked, row.offHost)
+						}
+					}
+				})
+			})
+		}
+	})
+
+	t.Run("two reads in one day carry the same set", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+			ask := askingForKnitting(2, 3)
+
+			first := w.mustRead(ask)
+			second := w.mustRead(ask)
+
+			if !slices.Equal(first, second) {
+				t.Errorf("the second read = %q, want the first's %q", second, first)
+			}
+		})
+	})
+
+	t.Run("a photo the rate limit refused ends that read's filling", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+			ask := standardAsk
+			sewingChosen := w.today(sewing, ask)[0]
+			quiltingChosen := w.today(quilting, ask)[0]
+			w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL)
+			// Sewing's photo is in flight, which Get joins and Held reads as a miss.
+			w.stage.answer(sewingChosen.photo, response{body: jpegOf(sewingChosen.title), delay: 10 * time.Second})
+			go w.warm(sewingChosen.photo)
+			synctest.Wait()
+			w.spendRateLimit()
+			start := time.Now()
+
+			w.mustRead(ask)
+
+			if elapsed := time.Since(start); elapsed != 0 {
+				t.Errorf("the read took %s of bubble time, want none: filling should have ended at the refusal", elapsed)
+			}
+			if asked := w.stage.asked(quiltingChosen.photo); asked != 0 {
+				t.Errorf("quilting's chosen photo was requested %d times, want none after the refusal", asked)
+			}
+		})
+	})
+}
+
+// TST103<!-- fill time -->
+func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t *testing.T) {
+	t.Run("slow", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+			ask := boundary.CraftingRequest{
+				Knitting: boundary.CraftingFeed{PerDay: 2, FromNewest: 2},
+				Sewing:   boundary.CraftingFeed{PerDay: 2, FromNewest: 2},
+				Quilting: boundary.CraftingFeed{PerDay: 2, FromNewest: 2},
+			}
+			for craft := range crafts {
+				for n := 1; n <= 6; n++ {
+					title := fmt.Sprintf("%s%d", titlePrefix[craft], n)
+					w.stage.answer(photoURL(title), response{body: jpegOf(title), delay: 8 * time.Second})
+				}
+			}
+			knittingFirst := w.today(knitting, ask)[0].title
+			sewingFirst := w.today(sewing, ask)[0].title
+			start := time.Now()
+
+			got := w.mustRead(ask)
+
+			elapsed := time.Since(start)
+			if last := w.stage.lastStart(imageHost); last >= fillBudget {
+				t.Errorf("the last photo fetch started at %s, want before the %s filling time", last, fillBudget)
+			}
+			if elapsed != fillBudget {
+				t.Errorf("the read returned after %s, want at the filling time %s, not at the cut photo's own end", elapsed, fillBudget)
+			}
+			want := []string{knittingFirst, sewingFirst, failureOf[quilting]}
+			if !slices.Equal(got, want) {
+				t.Errorf("the read = %q, want %q: the photos filled, spread across the crafts in turn", got, want)
+			}
+		})
+	})
+
+	t.Run("timeout", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+			ask := askingForKnitting(1, 2)
+			order := w.today(knitting, ask)
+			w.stage.answer(order[0].photo, response{hang: true})
+
+			w.mustRead(ask)
+			askedInTheFirstRead := w.stage.asked(order[1].photo)
+			w.mustRead(ask)
+			askedByTheSecondRead := w.stage.asked(order[1].photo)
+
+			if askedInTheFirstRead != 0 {
+				t.Errorf("the next candidate was requested %d times in the read where the first timed out, want none", askedInTheFirstRead)
+			}
+			if askedByTheSecondRead != 1 {
+				t.Errorf("the next candidate was requested %d times by the second read, want 1", askedByTheSecondRead)
+			}
+		})
+	})
+}
+
+// TST105<!-- confinement -->
+func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T) {
+	rows := []struct {
+		name     string
+		response response
+	}{
+		{"by status", response{status: http.StatusInternalServerError}},
+		{"by parse", response{body: []byte("this is not a feed")}},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				w := newWorld(t)
+				w.stage.answer(crafts[sewing].feedURL, row.response)
+
+				got := w.mustRead(standardAsk)
+
+				want := []string{"k1", failureOf[sewing], "q1"}
+				if !slices.Equal(got, want) {
+					t.Errorf("the read = %q, want %q", got, want)
+				}
+			})
+		})
+	}
+}
+
+// TST106<!-- feed size -->
+func TestTST106_AFeedOneByteOverTheSizeCeilingFailsOnlyItsCraft(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWorld(t)
+		body := standardFeed(sewing)
+		body = append(body, bytes.Repeat([]byte(" "), int(Config().MaxBytes)+1-len(body))...)
+		w.stage.answer(crafts[sewing].feedURL, response{body: body})
+
+		got := w.mustRead(standardAsk)
+
+		want := []string{"k1", failureOf[sewing], "q1"}
+		if !slices.Equal(got, want) {
+			t.Errorf("the read = %q, want %q", got, want)
+		}
+	})
+}
+
+// TST108<!-- feed hold -->
+func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T) {
+	t.Run("repeated reads ask each feed once", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+
+			for range 5 {
+				w.mustRead(standardAsk)
+			}
+
+			for _, c := range crafts {
+				if asked := w.stage.asked(c.feedURL); asked != 1 {
+					t.Errorf("%s's feed was requested %d times by 5 reads, want 1", c.name, asked)
+				}
+			}
+		})
+	})
+
+	t.Run("simultaneous reads never overlap at a feed host", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+			for craft := range crafts {
+				w.stage.answer(crafts[craft].feedURL, response{body: standardFeed(craft), delay: time.Second})
+			}
+			recorders := make([]*httptest.ResponseRecorder, 5)
+			var finished sync.WaitGroup
+			for i := range recorders {
+				finished.Go(func() { recorders[i] = w.post(context.Background(), standardAsk) })
+			}
+
+			finished.Wait()
+
+			for i, recorder := range recorders {
+				if recorder.Code != http.StatusOK {
+					t.Errorf("simultaneous read %d answered %d, want 200", i, recorder.Code)
+				}
+			}
+			for _, host := range allHosts()[1:] {
+				if most := w.stage.mostAtOnce(host); most > 1 {
+					t.Errorf("%d requests were in flight at %s at once, want at most 1", most, host)
+				}
+			}
+		})
+	})
+
+	t.Run("the success hold is no shorter than a day", func(t *testing.T) {
+		if hold := Config().SuccessTTL; hold < 24*time.Hour {
+			t.Errorf("the feed's success hold = %s, want at least 24h", hold)
+		}
+	})
+}
+
+// TST109<!-- feed failure hold -->
+func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T) {
+	t.Run("repeated reads ask a failing feed once", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld(t)
+			w.stage.answer(crafts[knitting].feedURL, response{status: http.StatusInternalServerError})
+
+			for range 20 {
+				w.mustRead(standardAsk)
+			}
+
+			if asked := w.stage.asked(crafts[knitting].feedURL); asked != 1 {
+				t.Errorf("the failing feed was requested %d times by 20 reads, want 1", asked)
+			}
+		})
+	})
+
+	t.Run("the failure window is no shorter than five minutes", func(t *testing.T) {
+		if window := Config().NegativeTTL; window < 5*time.Minute {
+			t.Errorf("the failure window = %s, want at least 5m", window)
+		}
+	})
+}
+
+// TST110<!-- photo requests -->
+func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWorld(t)
+		ask := boundary.CraftingRequest{
+			Knitting: boundary.CraftingFeed{PerDay: 3, FromNewest: 6},
+			Sewing:   boundary.CraftingFeed{PerDay: 3, FromNewest: 6},
+			Quilting: boundary.CraftingFeed{PerDay: 3, FromNewest: 6},
+		}
+		var chosen []project
+		for craft := range crafts {
+			chosen = append(chosen, w.today(craft, ask)[:3]...)
+		}
+		for _, p := range chosen {
+			w.stage.answer(p.photo, response{body: jpegOf(p.title), delay: time.Second})
+		}
+
+		w.mustRead(ask)
+
+		for _, p := range chosen {
+			if asked := w.stage.asked(p.photo); asked != 1 {
+				t.Errorf("%s's photo was requested %d times, want 1", p.title, asked)
+			}
+		}
+		if most := w.stage.mostAtOnce(imageHost); most != 1 {
+			t.Errorf("%d photo requests were in flight at once, want 1", most)
+		}
+	})
+}
+
+// TST116<!-- unheld craft -->
+func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
+	rows := []struct {
+		name    string
+		arrange func(w *world)
+		want    []string
+	}{
+		{
+			"filling ended before any of the craft's photos was fetched",
+			func(w *world) {
+				w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL, photoURL("k1"))
+				w.spendRateLimit()
+			},
+			[]string{"k1", failureOf[sewing], failureOf[quilting]},
+		},
+		{
+			"every candidate passed over",
+			func(w *world) {
+				for n := 1; n <= 6; n++ {
+					w.stage.answer(photoURL(fmt.Sprintf("s%d", n)), response{status: http.StatusNotFound})
+				}
+			},
+			[]string{"k1", failureOf[sewing], "q1"},
+		},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				w := newWorld(t)
+				row.arrange(w)
+
+				got := w.mustRead(standardAsk)
+
+				if !slices.Equal(got, row.want) {
+					t.Errorf("the read = %q, want %q", got, row.want)
+				}
+			})
+		})
+	}
+}
+
+// A project a rate-limited read did not fetch but the supplier holds is still
+// carried (SRS079), and a held failure takes no slot.
+func TestAHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T) {
+	rows := []struct {
+		name       string
+		perDay     int
+		failedHeld bool
+		wantCarry  bool
+	}{
+		{"the count leaves room for the held photo", 3, false, true},
+		{"a rate-limited project keeps its slot, so the count has no room", 2, false, false},
+		{"a held failure takes no slot", 2, true, true},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				w := newWorld(t)
+				ask := askingForKnitting(row.perDay, 3)
+				order := w.today(knitting, ask)
+				b, c := order[1], order[2]
+				w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL)
+				if row.failedHeld {
+					w.stage.answer(b.photo, response{status: http.StatusInternalServerError})
+					w.warm(b.photo)
+				}
+				w.warm(c.photo)
+				w.spendRateLimit()
+
+				got := w.mustRead(ask)
+
+				want := []string{failureOf[knitting], failureOf[sewing], failureOf[quilting]}
+				if row.wantCarry {
+					want[0] = c.title
+				}
+				if !slices.Equal(got, want) {
+					t.Errorf("the read = %q, want %q", got, want)
+				}
+			})
+		})
+	}
+}
+
+func TestACallerWhoseContextEndedFailsTheRequestNotACraft(t *testing.T) {
+	rows := []struct {
+		name    string
+		arrange func(w *world)
+	}{
+		{"while a feed is delayed", func(w *world) {
+			w.stage.answer(crafts[knitting].feedURL, response{body: standardFeed(knitting), delay: 10 * time.Second})
+		}},
+		{"while a photo is delayed", func(w *world) {
+			w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL)
+			w.stage.answer(photoURL("k1"), response{body: jpegOf("k1"), delay: 10 * time.Second})
+		}},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				w := newWorld(t)
+				row.arrange(w)
+				ctx, end := context.WithCancel(context.Background())
+				answered := make(chan *httptest.ResponseRecorder, 1)
+				go func() { answered <- w.post(ctx, standardAsk) }()
+				synctest.Wait()
+
+				end()
+				recorder := <-answered
+
+				if recorder.Code != http.StatusServiceUnavailable {
+					t.Errorf("status = %d, want 503 (%s)", recorder.Code, recorder.Body)
+				}
+				var fields map[string]any
+				_ = json.Unmarshal(recorder.Body.Bytes(), &fields)
+				if _, carried := fields["entries"]; carried {
+					t.Errorf("the failure carries a payload: %s", recorder.Body)
+				}
+			})
+		})
+	}
+}
+
+func TestTheDayHoldCoversPhotosAndLeavesFeedsToTheirTTLs(t *testing.T) {
+	storedAt := []time.Time{
+		time.Date(2026, 12, 11, 0, 0, 0, 0, time.Local),
+		time.Date(2026, 12, 11, 13, 30, 0, 0, time.Local),
+		time.Date(2026, 12, 11, 23, 59, 59, 999999999, time.Local),
+	}
+
+	t.Run("a photo is held to the next local midnight", func(t *testing.T) {
+		for _, stored := range storedAt {
+			until, ok := Config().HoldUntil(photoURL("k1"), stored)
+
+			if !ok {
+				t.Fatalf("a photo stored at %s has no day hold", stored)
+			}
+			if !until.After(stored) {
+				t.Errorf("a photo stored at %s is held until %s, want after it", stored, until)
+			}
+			if until.Sub(stored) > 24*time.Hour {
+				t.Errorf("a photo stored at %s is held until %s, want no more than 24h ahead", stored, until)
+			}
+			if local := until.In(time.Local); local.Hour() != 0 || local.Minute() != 0 || local.Second() != 0 || local.Nanosecond() != 0 {
+				t.Errorf("a photo stored at %s is held until %s, want 00:00:00.000 local", stored, until.In(time.Local))
+			}
+		}
+	})
+
+	t.Run("a feed is left to its TTLs", func(t *testing.T) {
+		_, ok := Config().HoldUntil(crafts[knitting].feedURL, storedAt[1])
+
+		if ok {
+			t.Error("a feed has a day hold, want it left to the TTLs")
+		}
 	})
 }
