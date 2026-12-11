@@ -46,6 +46,7 @@
               { "$ref": "#/$defs/clockOptions" },
               { "$ref": "#/$defs/weatherOptions" },
               { "$ref": "#/$defs/parkWaitTimesOptions" },
+              { "$ref": "#/$defs/craftingOptions" },
               { "type": "object" }
             ]
           }
@@ -74,6 +75,15 @@
             "then": {
               "required": ["options"],
               "properties": { "options": { "$ref": "#/$defs/parkWaitTimesOptions" } }
+            },
+            "else": {
+              "if": {
+                "required": ["module"],
+                "properties": { "module": { "const": "crafting" } }
+              },
+              "then": {
+                "properties": { "options": { "$ref": "#/$defs/craftingOptions", "default": {} } }
+              }
             }
           }
         }
@@ -194,6 +204,398 @@
           "default": []
         }
       }
+    },
+    "craftingOptions": {
+      "title": "Crafting options",
+      "description": "The crafting module's section: what a placement of the module asks of it. Every key is omissible, and a placement configured with none of them takes the defaults below.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rotation_interval_seconds": {
+          "title": "Rotation interval seconds",
+          "description": "Seconds each project is shown before the rotation advances to the next (SRS086). Floored at eleven seconds, the smallest whose marquee reach reveals the longest recent project title measured at the deployed viewport (SRS087).",
+          "type": "number",
+          "minimum": 11,
+          "default": 11
+        },
+        "knitting": {
+          "title": "Knitting",
+          "description": "What this placement asks of the knitting feed.",
+          "$ref": "#/$defs/craftingFeed",
+          "default": {}
+        },
+        "sewing": {
+          "title": "Sewing",
+          "description": "What this placement asks of the sewing feed.",
+          "$ref": "#/$defs/craftingFeed",
+          "default": {}
+        },
+        "quilting": {
+          "title": "Quilting",
+          "description": "What this placement asks of the quilting feed.",
+          "$ref": "#/$defs/craftingFeed",
+          "default": {}
+        }
+      }
+    },
+    "craftingFeed": {
+      "title": "Crafting feed options",
+      "description": "What a placement asks of one craft's feed. Every key is omissible, each taking its default below.",
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "per_day": {
+              "title": "Per day",
+              "description": "How many of the day's projects this craft shows (SRS074, SRS075).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16,
+              "default": 4
+            },
+            "from_newest": {
+              "title": "From newest",
+              "description": "How many of the feed's newest posts they are chosen from; no fewer than the daily count (SRS074).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 30
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 2
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 3
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 4
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 5
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 5
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 6
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 6
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 7
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 7
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 8
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 8
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 9
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 9
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 10
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 10
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 11
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 11
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 12
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 12
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 13
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 13
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 14
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 14
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 15
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 15
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "if": {
+            "required": [
+              "per_day"
+            ],
+            "properties": {
+              "per_day": {
+                "type": "integer",
+                "minimum": 16
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from_newest": {
+                "type": "integer",
+                "minimum": 16
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
