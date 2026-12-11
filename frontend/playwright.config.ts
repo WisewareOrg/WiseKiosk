@@ -23,6 +23,8 @@ export default defineConfig({
   // what keeps the unit tier's `.test.ts` files out of this runner's reach.
   testDir: '.',
   testMatch: ['tests/render/*.spec.ts', 'src/lib/*/*.spec.ts', 'src/modules/*/*.spec.ts'],
+  // A `.policy.spec.ts` needs the served headers, which only `playwright.policy.config.ts` applies.
+  testIgnore: '**/*.policy.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

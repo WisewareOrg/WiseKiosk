@@ -1154,7 +1154,8 @@ already decided, which is what makes it a check and not a want.
   and `*.spec.tsx` — repository-wide and deliberately broader than any runner's own configuration,
   so a glob gap is a difference rather than a definition. The reach is the union of what each runner
   answers when asked what it would discover: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  `vitest list --filesOnly`, and `playwright test --list`. Asking the runners is what makes the
+  `vitest list --filesOnly`, and `playwright test --list` under each of the frontend's two Playwright
+  configurations, so a file only the policy project reaches counts as reached. Asking the runners is what makes the
   answer faithful — a build tag, a host filename suffix and a config-level exclude are already
   applied in what they say, where a check restating their globs would decide none of them.
   A source-level `t.Skip` is outside this: the file still compiles and is still discovered, so it is
