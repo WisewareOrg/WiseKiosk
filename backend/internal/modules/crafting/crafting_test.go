@@ -290,6 +290,10 @@ func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T) {
 	}
 }
 
+// storedZone is a fixed zone with a non-zero offset, so a reading of a date in UTC
+// or in the host's zone disagrees with a reading in the instant's own zone.
+var storedZone = time.FixedZone("five hours behind UTC", -5*60*60)
+
 // TST098<!-- A craft's choice is fixed for a date, differs across dates, and is drawn from the window -->
 func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *testing.T) {
 	const (
@@ -309,8 +313,8 @@ func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *test
 	}
 
 	t.Run("the same date gives the same choice", func(t *testing.T) {
-		morning := choiceOn(time.Date(2026, 12, 11, 1, 0, 0, 0, time.UTC))
-		night := choiceOn(time.Date(2026, 12, 11, 23, 0, 0, 0, time.UTC))
+		morning := choiceOn(time.Date(2026, 12, 11, 1, 0, 0, 0, storedZone))
+		night := choiceOn(time.Date(2026, 12, 11, 23, 0, 0, 0, storedZone))
 
 		if !slices.Equal(morning, night) {
 			t.Errorf("the choice at 01:00 = %v and at 23:00 on one date = %v, want the same", morning, night)
@@ -325,6 +329,30 @@ func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *test
 			if slices.Equal(today, tomorrow) {
 				t.Errorf("2026-12-%d and 2026-12-%d both chose %v, want different choices", day, day+1, today)
 			}
+		}
+	})
+
+	t.Run("a feed shorter than the window gives every post, once", func(t *testing.T) {
+		const window = 10
+		rows := []struct{ posts, perDay int }{
+			{3, 4},
+			{3, 2},
+			{0, 1},
+		}
+		for _, row := range rows {
+			t.Run(fmt.Sprintf("%d posts, count %d", row.posts, row.perDay), func(t *testing.T) {
+				short := parsed(t, plainItems("k", row.posts)...)
+				want := slices.Sorted(slices.Values(titlesOf(short)))
+
+				for day := 10; day <= 16; day++ {
+					order := todaysOrder(short, boundary.CraftingFeed{PerDay: row.perDay, FromNewest: window}, time.Date(2026, 12, day, 9, 0, 0, 0, time.UTC))
+
+					got := slices.Sorted(slices.Values(titlesOf(order)))
+					if !slices.Equal(got, want) {
+						t.Errorf("on 2026-12-%d the order = %v, want every post once: %v", day, got, want)
+					}
+				}
+			})
 		}
 	})
 
@@ -355,6 +383,8 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		{title: "longer than a name", categories: []string{"Knitting Tutorials and More"}},
 		{title: "one named of two", categories: []string{"Free Patterns", "Knitting Tutorials"}},
 		{title: "other name", categories: []string{"Quilt Companies"}},
+		{title: "padded", categories: []string{"\n  Knitting Tutorials  \n"}},
+		{title: "blank photo", categories: []string{"Free Patterns"}, photo: "   "},
 		{title: "last", categories: []string{"Free Patterns"}},
 	}
 
@@ -1310,6 +1340,11 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 			},
 			[]string{"k1", failureOf[sewing], "q1"},
 		},
+		{
+			"the feed read empty",
+			func(w *world) { w.stage.answer(crafts[sewing].feedURL, response{body: feed()}) },
+			[]string{"k1", failureOf[sewing], "q1"},
+		},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -1410,12 +1445,12 @@ func TestACallerWhoseContextEndedFailsTheRequestNotACraft(t *testing.T) {
 
 func TestTheDayHoldCoversPhotosAndLeavesFeedsToTheirTTLs(t *testing.T) {
 	storedAt := []time.Time{
-		time.Date(2026, 12, 11, 0, 0, 0, 0, time.Local),
-		time.Date(2026, 12, 11, 13, 30, 0, 0, time.Local),
-		time.Date(2026, 12, 11, 23, 59, 59, 999999999, time.Local),
+		time.Date(2026, 12, 11, 0, 0, 0, 0, storedZone),
+		time.Date(2026, 12, 11, 13, 30, 0, 0, storedZone),
+		time.Date(2026, 12, 11, 23, 59, 59, 999999999, storedZone),
 	}
 
-	t.Run("a photo is held to the next local midnight", func(t *testing.T) {
+	t.Run("a photo is held to the next midnight in the zone it was stored in", func(t *testing.T) {
 		for _, stored := range storedAt {
 			until, ok := Config().HoldUntil(photoURL("k1"), stored)
 
@@ -1428,8 +1463,8 @@ func TestTheDayHoldCoversPhotosAndLeavesFeedsToTheirTTLs(t *testing.T) {
 			if until.Sub(stored) > 24*time.Hour {
 				t.Errorf("a photo stored at %s is held until %s, want no more than 24h ahead", stored, until)
 			}
-			if local := until.In(time.Local); local.Hour() != 0 || local.Minute() != 0 || local.Second() != 0 || local.Nanosecond() != 0 {
-				t.Errorf("a photo stored at %s is held until %s, want 00:00:00.000 local", stored, until.In(time.Local))
+			if there := until.In(storedZone); there.Hour() != 0 || there.Minute() != 0 || there.Second() != 0 || there.Nanosecond() != 0 {
+				t.Errorf("a photo stored at %s is held until %s, want 00:00:00.000 in %s", stored, until.In(storedZone), storedZone)
 			}
 		}
 	})
