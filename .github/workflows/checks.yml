@@ -46,7 +46,7 @@ jobs:
 
       - uses: WisewareOrg/wise-ci/check-docs-index@524cece5f888d7b894442cf5ccbdf59f921db4d5
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -103,7 +103,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -128,7 +128,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -163,7 +163,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -196,7 +196,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -231,7 +231,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -272,7 +272,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -315,7 +315,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -358,7 +358,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -392,7 +392,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
@@ -416,7 +416,7 @@ jobs:
 
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.12.4
           add_shims_to_path: false
