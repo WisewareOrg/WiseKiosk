@@ -14,7 +14,7 @@ import (
 const midday = 12 * time.Hour
 
 // TestTST111_AHeldOutcomeLastsUntilTheDayEndsAndOnlyARealOutcomeIsHeld holds the
-// supplier's day hold to SRS085's four clauses, each on its own staging.
+// supplier's day hold to SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time within a read -->'s clauses, each on its own staging.
 func TestTST111_AHeldOutcomeLastsUntilTheDayEndsAndOnlyARealOutcomeIsHeld(t *testing.T) {
 	t.Run("a held failure is returned from its hold without a new request", func(t *testing.T) {
 		rows := []struct {

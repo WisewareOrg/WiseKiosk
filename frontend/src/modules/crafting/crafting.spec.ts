@@ -30,13 +30,13 @@ const LOADING = '[data-module-loading]';
 const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 const UNREACHABLE = '[data-backend-unreachable]';
 
-/** The page's read cadence for this module, as a literal (SRS082; the page's constant is H4's). */
+/** The page's read cadence for this module, as a literal (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source -->; the page's constant is H4's). */
 const READ_INTERVAL_MS = 5 * 60 * 1000;
 const ALMOST = 10_000;
 const HOST_TIME = new Date('2026-08-31T14:00:00Z');
 const MEASURE_FRAME_MS = 100;
 
-/** The photo host the publisher serves its images from; the page must never reach it (SRS073). */
+/** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host -->). */
 const IMAGE_HOST = 'irepo.primecp.com';
 
 const SELECTION = JSON.parse(

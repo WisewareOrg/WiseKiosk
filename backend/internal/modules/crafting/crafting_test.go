@@ -138,14 +138,14 @@ func runWithin(t *testing.T, budget time.Duration, name string, fn func() error)
 	}
 }
 
-// boundsRow is one craft's count and window, and whether SRS074 admits it.
+// boundsRow is one craft's count and window, and whether SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count --> admits it.
 type boundsRow struct {
 	name     string
 	feed     boundary.CraftingFeed
 	admitted bool
 }
 
-// boundsRows is SRS074's literals as request rows: a count of 1 to 16, a window
+// boundsRows is SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s literals as request rows: a count of 1 to 16, a window
 // of 1 to 50, and a window no smaller than the count.
 var boundsRows = []boundsRow{
 	{"the smallest count", boundary.CraftingFeed{PerDay: 1, FromNewest: 3}, true},
@@ -194,7 +194,7 @@ func parsed(t *testing.T, items ...feedItem) []project {
 	return candidates
 }
 
-// TST093<!-- photo host test -->
+// TST093<!-- A photo address off the source's image host, or not over https, is refused -->
 func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
 	rows := []struct {
 		name    string
@@ -246,7 +246,7 @@ func FuzzValidate(f *testing.F) {
 	})
 }
 
-// TST097<!-- selection agrees with the render test's stage -->
+// TST097<!-- The real shaping selects what the page's staged backend selects -->
 func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T) {
 	raw, err := os.ReadFile(filepath.FromSlash("testdata/selection.json"))
 	if err != nil {
@@ -290,7 +290,7 @@ func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T) {
 	}
 }
 
-// TST098<!-- day's choice -->
+// TST098<!-- A craft's choice is fixed for a date, differs across dates, and is drawn from the window -->
 func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *testing.T) {
 	const (
 		perDay     = 4
@@ -344,7 +344,7 @@ func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *test
 	})
 }
 
-// TST100<!-- feed exclusions -->
+// TST100<!-- Posts with no photo or in a named category are dropped, and a similar category is kept -->
 func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t *testing.T) {
 	items := []feedItem{
 		{title: "plain", categories: []string{"Free Patterns"}},
@@ -366,7 +366,7 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 	}
 }
 
-// TST101<!-- photo type by bytes -->
+// TST101<!-- JPEG and PNG photos are admitted by their bytes, and every other type is refused -->
 func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T) {
 	t.Run("a JPEG or a PNG is admitted with the type its bytes give", func(t *testing.T) {
 		rows := []struct {
@@ -473,7 +473,7 @@ func projectsOf(t *testing.T, titles ...string) []boundary.CraftingEntry {
 	return entries
 }
 
-// TST102<!-- payload shape and interleave -->
+// TST102<!-- The crafting payload's shape, interleaving and failure entries from hand-written feeds -->
 func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t *testing.T) {
 	t.Run("shape", func(t *testing.T) {
 		uri, err := photoURI(jpegOf("k1"))
@@ -883,7 +883,7 @@ func hostOf(address string) string {
 	return parsed.Hostname()
 }
 
-// TST094<!-- request bounds -->
+// TST094<!-- The backend admits a craft's count and window at their bounds and rejects them just past -->
 func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t *testing.T) {
 	for craft := range crafts {
 		t.Run("admitted, "+crafts[craft].name, func(t *testing.T) {
@@ -950,10 +950,10 @@ func setFeed(ask *boundary.CraftingRequest, craft int, replacement boundary.Craf
 }
 
 // pageReadDeadline is the time the page gives one read, a literal named as the
-// page's (SRS080<!-- time the page gives a read -->).
+// page's (SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->).
 const pageReadDeadline = 35 * time.Second
 
-// TST104<!-- fill budget -->
+// TST104<!-- The route's filling time fits inside the page's read deadline with its reserve -->
 func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *testing.T) {
 	const reserve = 15 * time.Second
 	sourceWait := Config().Timeout
@@ -967,7 +967,7 @@ func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *tes
 	}
 }
 
-// TST107<!-- freshness figures -->
+// TST107<!-- The feed hold and read cadence keep the choice within a day and five minutes of the source -->
 func TestTST107_TheFeedHoldPlusTheReadCadenceStaysWithinADayAndFiveMinutes(t *testing.T) {
 	const day = 24 * time.Hour
 
@@ -978,7 +978,7 @@ func TestTST107_TheFeedHoldPlusTheReadCadenceStaysWithinADayAndFiveMinutes(t *te
 	}
 }
 
-// TST099<!-- photo walk -->
+// TST099<!-- A failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill -->
 func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(t *testing.T) {
 	const elsewhere = "elsewhere.example"
 
@@ -1077,7 +1077,7 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 	})
 }
 
-// TST103<!-- fill time -->
+// TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->
 func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t *testing.T) {
 	t.Run("slow", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
@@ -1131,7 +1131,7 @@ func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t *testing.
 	})
 }
 
-// TST105<!-- confinement -->
+// TST105<!-- One craft's feed failing by status or by parse leaves the other crafts unchanged -->
 func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T) {
 	rows := []struct {
 		name     string
@@ -1157,7 +1157,7 @@ func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T) {
 	}
 }
 
-// TST106<!-- feed size -->
+// TST106<!-- A feed one byte over the size ceiling fails that craft alone -->
 func TestTST106_AFeedOneByteOverTheSizeCeilingFailsOnlyItsCraft(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		w := newWorld(t)
@@ -1174,7 +1174,7 @@ func TestTST106_AFeedOneByteOverTheSizeCeilingFailsOnlyItsCraft(t *testing.T) {
 	})
 }
 
-// TST108<!-- feed hold -->
+// TST108<!-- An answering feed is asked once within its hold, with one request in flight -->
 func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T) {
 	t.Run("repeated reads ask each feed once", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
@@ -1227,7 +1227,7 @@ func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T) {
 	})
 }
 
-// TST109<!-- feed failure hold -->
+// TST109<!-- A failing feed is asked once within its five-minute failure window -->
 func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T) {
 	t.Run("repeated reads ask a failing feed once", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
@@ -1251,7 +1251,7 @@ func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T) {
 	})
 }
 
-// TST110<!-- photo requests -->
+// TST110<!-- A photo that answered is asked once a day, and photo requests within a read never overlap -->
 func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		w := newWorld(t)
@@ -1277,7 +1277,7 @@ func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T) {
 	})
 }
 
-// TST116<!-- unheld craft -->
+// TST116<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->
 func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 	rows := []struct {
 		name    string
@@ -1320,7 +1320,7 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 }
 
 // A project a rate-limited read did not fetch but the supplier holds is still
-// carried (SRS079), and a held failure takes no slot.
+// carried (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->), and a held failure takes no slot.
 func TestAHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T) {
 	rows := []struct {
 		name       string
