@@ -26,19 +26,21 @@ rationale: |
   reply and names no origin, so the page still reaches nothing but the backend's and this item holds
   as written; the policy reads img-src 'self' data: and admits no other site. The alternative was a
   separate image route, which would have kept img-src at 'self' alone. It was rejected: a GET route
-  keyed by a URL parameter makes the generated code call oapi-codegen/runtime, which ADR 0008 rev 7
-  refuses as three third-party modules in the shipped binary, and
+  keyed by a URL parameter makes the generated code call oapi-codegen/runtime, which ADR 0008 rev 8
+  refuses under its bounded-resource rule - the module reflects over each parameter's destination on
+  every request, and adds three modules and a vulnerability surface to the shipped binary - and
   TST032<!-- Pending: boundary schema is single and complete --> expects one path per
   module; a POST route returning bytes cannot feed an <img>, so the page would hold each photo as a
   blob: URL and free it later, behind a second route and binary replies through the router.
 
   Reopen premise. The decision rests on the photos travelling inside the one JSON reply, bounded in
   size by the route's one size cap and the ceiling on the day's items (about 3 to 5 MB for four
-  projects per feed), and on the generated code staying standard library only. Revisit if ADR 0008's
-  refusal of the runtime module is lifted, which would make a GET image route cheap, or if the reply
-  can no longer be held to that bound.
+  projects per feed), and on the generated code not reflecting over request parameters per request. Revisit
+  if ADR 0008 rev 8's refusal of the runtime module is lifted - its own premise is that oapi-codegen
+  binds a simple query parameter without that reflection - which would make a GET image route cheap,
+  or if the reply can no longer be held to that bound.
 ref: ''
-reviewed: DYVkdGOXk7nrhFCWoQoVcQIAr8oPs4YOnOiRDwDuBHs=
+reviewed: S1RfHokBuXLxoeoRttnoaDjGOlIS8m8lLLppnbPwJZo=
 status: accepted
 text: |
   The display page shall be unable to reach any network origin other than the backend's. The display
