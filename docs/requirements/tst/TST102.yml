@@ -1,25 +1,30 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the crafting payload's shape, interleaving and failure entries from hand-written feeds
+  The crafting payload's shape, interleaving and failure entries from hand-written feeds
 level: 124
 links:
 - SRS079: 8_dMWbQw9HTAXL73c2QjNbRJlNB-K5gyBb1JBiNVYiQ=
 normative: true
 rationale: ''
 ref: ''
-reviewed: WZ5Wl4MFwQHRmjl3gWTElZdiTO-ZvAp4TgfoJGcutmQ=
-status: proposed
+references:
+- keyword: func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t
+    *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: ad8ff77efdf2f6b07c6ad46be7242b2037d8998d0bce8b8ed04ff69670df8168
+  type: file
+reviewed: FCwcZWAn5uQjYGrpfbZX1LA81i12Kv8Bmbfu09YerK4=
+status: accepted
 text: |
-  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go
+  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go
   against hand-written feeds, without a network, asserting the payload's shape; that crafts are
   interleaved by position, so that a knitting feed of three, a failed sewing feed and a quilting feed
   of two come out as the first knitting, the sewing failure, the first quilting, the second knitting,
-  the second quilting and the third knitting. Lands with crafting phase 3 (#628).
+  the second quilting and the third knitting.
 verification-justification: |
   Settles what crosses the boundary for the hand-written feeds, its order and its failure entries. Leaves
   unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of the project; a
   craft carried as a failure for holding no chosen project's photo is asserted at the route, by
-  TST116<!-- Pending: a craft left with no chosen project whose photo is held is carried as that feed's
-  failure -->.
+  TST116<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->.
 verification-method: test

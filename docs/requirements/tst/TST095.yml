@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the configuration refuses a craft's count and window just past their bounds, as the backend does
+  The configuration refuses a craft's count and window just past their bounds, as the backend does
 level: 117
 links:
 - SRS074: 6ObBUrn_-pkYtz0YlygiW3UuumjrZbb3L6mSBySVXX0=
@@ -12,13 +12,26 @@ rationale: |
   configuration admits are held to the figures the backend judges is the implementation's to choose;
   this states only that they are held to one set.
 ref: ''
-reviewed: lf1HrUzywPasBrS30HmZnHMlWIlrIUY9qmAZP7ZGeF0=
-status: proposed
+references:
+- keyword: '])(''TST095: admits a feed asking'
+  path: frontend/src/config/validate.test.ts
+  sha: bf653963d199178081efdd4a19c3c272d6326ad791b8169a93e9b7bc6ce072dd
+  type: file
+- keyword: '])(''TST095: refuses a feed asking'
+  path: frontend/src/config/validate.test.ts
+  sha: bf653963d199178081efdd4a19c3c272d6326ad791b8169a93e9b7bc6ce072dd
+  type: file
+- keyword: 'it(''TST095: refuses a key'
+  path: frontend/src/config/validate.test.ts
+  sha: bf653963d199178081efdd4a19c3c272d6326ad791b8169a93e9b7bc6ce072dd
+  type: file
+reviewed: Qt5m1IgSyaAd0BhAqJNB9SiKQCVnWU9qSL89KPgxUFk=
+status: accepted
 text: |
-  Pending: configuration-validation test asserting the configuration admits a craft's count and window
+  Configuration-validation test asserting the configuration admits a craft's count and window
   at each bound, and refuses a count of 17, a window of 51 and a window below the count; and that the
   figures the configuration admits and the figures the backend judges are one set, so that a change to
-  either side alone fails. Lands with crafting phase 3 (#628).
+  either side alone fails.
 verification-justification: |
   Settles that a configuration outside the bounds is refused where it is applied, at the same figures
   the backend judges. Leaves unproven what the largest reply the permitted bounds allow costs the device, the

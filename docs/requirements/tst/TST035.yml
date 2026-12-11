@@ -11,30 +11,30 @@ ref: ''
 references:
 - keyword: test('lays out every region the configuration names, and no other'
   path: frontend/tests/render/region-layout.spec.ts
-  sha: 987af74929d6653fa4dba4c76aa0de0907fe97b9461cf3711be294d4ab9c10bf
+  sha: de56274d785d2a1ceac7787877296fd5c80431f7a116cbc42f6ceb225f6dfbf1
   type: file
 - keyword: test('renders each module in the region named for it, and nothing a region
     was not given'
   path: frontend/tests/render/region-layout.spec.ts
-  sha: 987af74929d6653fa4dba4c76aa0de0907fe97b9461cf3711be294d4ab9c10bf
+  sha: de56274d785d2a1ceac7787877296fd5c80431f7a116cbc42f6ceb225f6dfbf1
   type: file
 - keyword: test('draws each module inside the box of the region it was given'
   path: frontend/tests/render/region-layout.spec.ts
-  sha: 987af74929d6653fa4dba4c76aa0de0907fe97b9461cf3711be294d4ab9c10bf
+  sha: de56274d785d2a1ceac7787877296fd5c80431f7a116cbc42f6ceb225f6dfbf1
   type: file
 - keyword: test('anchors each module to the edge or corner its region is named for'
   path: frontend/tests/render/region-layout.spec.ts
-  sha: 987af74929d6653fa4dba4c76aa0de0907fe97b9461cf3711be294d4ab9c10bf
+  sha: de56274d785d2a1ceac7787877296fd5c80431f7a116cbc42f6ceb225f6dfbf1
   type: file
 - keyword: test('lays out no two regions over one another'
   path: frontend/tests/render/region-layout.spec.ts
-  sha: 987af74929d6653fa4dba4c76aa0de0907fe97b9461cf3711be294d4ab9c10bf
+  sha: de56274d785d2a1ceac7787877296fd5c80431f7a116cbc42f6ceb225f6dfbf1
   type: file
 - keyword: test('does not scroll sideways'
   path: frontend/tests/render/region-layout.spec.ts
-  sha: 987af74929d6653fa4dba4c76aa0de0907fe97b9461cf3711be294d4ab9c10bf
+  sha: de56274d785d2a1ceac7787877296fd5c80431f7a116cbc42f6ceb225f6dfbf1
   type: file
-reviewed: Xsa442Q4j5xm9hKbRr3b9GO46g51WZcOYKVfLSXH3tI=
+reviewed: EQ2P5OroLwMj9dcjvEV8mN8KgCT2cULSciKk6eCcT2Q=
 status: accepted
 text: |
   Viewport-driven render test asserting that every module the fixture configuration names renders
