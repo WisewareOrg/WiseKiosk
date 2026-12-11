@@ -1163,18 +1163,12 @@ func TestTST104_TheFillingTimeFitsInsideThePagesReadDeadlineWithItsReserve(t *te
 	}
 }
 
-// TST107 and SRS082: the feed hold's half. The read cadence is a literal here.
+// TST107 and SRS082: the feed hold's half. The read cadence is the render half's.
 func TestTST107_TheFeedHoldAndTheReadCadenceKeepTheChoiceWithinADayAndFiveMinutes(t *testing.T) {
-	const (
-		day         = 24 * time.Hour
-		readCadence = 5 * time.Minute
-	)
+	const day = 24 * time.Hour
 
 	if hold := Config().SuccessTTL; hold > day {
 		t.Errorf("the feed's success hold is %s, longer than %s", hold, day)
-	}
-	if behind := Config().SuccessTTL + readCadence; behind > day+readCadence {
-		t.Errorf("the feed's success hold plus the %s read cadence is %s, longer than %s", readCadence, behind, day+readCadence)
 	}
 }
 
@@ -1471,6 +1465,43 @@ func TestTST099_TwoReadsInOneDayAgainstTheSameHeldFeedCarryTheSameSet(t *testing
 			if !slices.Equal(a, b) {
 				t.Errorf("%s: the first read carries %q, a later read the same day %q, want the same set", craft, a, b)
 			}
+		}
+	})
+}
+
+// A read either side of the backend's midnight against one held feed chooses
+// afresh: the choice is the day's, not the feed's stored order or a fixed day's.
+func TestTST098_ARoutesChoiceIsMadeAfreshWhenTheBackendDayChanges(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		f := newRouteFixture(t)
+		const count, window = 3, 8
+		f.stageProjects("knitting", window)
+		f.failFeed("sewing", http.StatusNotFound)
+		f.failFeed("quilting", http.StatusNotFound)
+		request := craftingRequest{
+			Knitting: feedRequest{PerDay: count, FromNewest: window},
+			Sewing:   feedRequest{PerDay: 1, FromNewest: 1},
+			Quilting: feedRequest{PerDay: 1, FromNewest: 1},
+		}
+
+		time.Sleep(23 * time.Hour)
+		before := f.todaysOrder("knitting", window)[:count]
+		first := f.read(request)
+		time.Sleep(2 * time.Hour)
+		after := f.todaysOrder("knitting", window)[:count]
+		second := f.read(request)
+
+		if slices.Equal(titlesOf(before), titlesOf(after)) {
+			t.Fatalf("the two days' orders both choose %q, so the case would prove nothing; re-title the staged items", titlesOf(before))
+		}
+		if first.status != http.StatusOK || second.status != http.StatusOK {
+			t.Fatalf("the reads: statuses %d and %d, want %d", first.status, second.status, http.StatusOK)
+		}
+		if got := first.payload.titles("knitting"); !slices.Equal(got, titlesOf(before)) {
+			t.Errorf("the read before midnight carries %q, want the day's choice %q", got, titlesOf(before))
+		}
+		if got := second.payload.titles("knitting"); !slices.Equal(got, titlesOf(after)) {
+			t.Errorf("the read after midnight, on the same held feed, carries %q, want the new day's choice %q", got, titlesOf(after))
 		}
 	})
 }
