@@ -297,7 +297,7 @@ jobs:
 
   coverage:
     name: coverage
-    # The unit-test coverage bar (ADR 0005 rev 4, gate 3): go-test-coverage over the backend, and
+    # The unit-test coverage bar (ADR 0005 rev 5, gate 3): go-test-coverage over the backend, and
     # one merged Istanbul gate over every frontend `.ts` and `.svelte` file — the unit tier
     # (`@vitest/coverage-istanbul`) and the render tier (`vite-plugin-istanbul` +
     # `coverage-teardown.ts`) each write their own coverage-final.json, and
