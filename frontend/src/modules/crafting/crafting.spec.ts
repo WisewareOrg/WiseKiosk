@@ -485,11 +485,26 @@ test('fits its card inside a third-height region, the photo shrinking rather tha
   await expect(page.locator(CARD)).toBeVisible();
 
   const region = (await regionBoxes(page)).get('upper_third')!;
-  const card = (await page.locator(CARD).boundingBox())!;
+  const within = async (selector: string) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    return { top: box.y, bottom: box.y + box.height, right: box.x + box.width, height: box.height, width: box.width };
+  };
+  const photo = await within(`${MODULE} [data-crafting-photo]`);
 
-  expect(card.y, 'the card starts inside the region').toBeGreaterThanOrEqual(region.top - 0.5);
-  expect(card.y + card.height, `the card ends inside the region, ${region.bottom - region.top} px high`).toBeLessThanOrEqual(
-    region.bottom + 0.5,
-  );
-  expect(card.x + card.width, 'and inside its width').toBeLessThanOrEqual(region.right + 0.5);
+  // The card's own box is stretched to the region by the frame; what overflows it, were its body not
+  // allowed to give height up, is its content, so each part is held to the region's box.
+  for (const [name, selector] of [
+    ['card', CARD],
+    ['photo', `${MODULE} [data-crafting-photo]`],
+    ['bar', `${MODULE} [data-progress]`],
+  ] as const) {
+    const box = await within(selector);
+    expect(box.top, `the ${name} starts inside the region`).toBeGreaterThanOrEqual(region.top - 0.5);
+    expect(
+      box.bottom,
+      `the ${name} ends inside the region, ${region.bottom - region.top} px high`,
+    ).toBeLessThanOrEqual(region.bottom + 0.5);
+    expect(box.right, `the ${name} ends inside the region’s width`).toBeLessThanOrEqual(region.right + 0.5);
+  }
+  expect(photo.height, 'the photo gave height up rather than staying square').toBeLessThan(photo.width);
 });
