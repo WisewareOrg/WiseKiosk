@@ -8,7 +8,7 @@ links:
 normative: true
 rationale: |
   The second of a pair: it is what backs the test double the first half,
-  TST096<!-- Pending: the page asks for and draws the projects its configured count and window select
+  TST096<!-- The page asks for and draws the projects its configured count and window select
   -->, renders against.
 ref: ''
 references:
@@ -20,7 +20,7 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
   type: file
-reviewed: gdbSrV_wPTKGtt00cCYOm2GQp6Stlb1GYf88qNt9ZOw=
+reviewed: 3TF0Meqr-ajZwwvDlL-AHI21GZDqQzHjFd5GFDPZQXo=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a

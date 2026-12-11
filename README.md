@@ -1,8 +1,8 @@
 # WiseKiosk
 
-A config-driven smart-mirror display. A full-screen browser page renders a fixed set of five modules
-— `clock`, `compliments`, `weather` (Open-Meteo), `AviationWeather` (CheckWX METAR/TAF), and
-`DisneyWaitTimes` (themeparks.wiki) — from a handful of public APIs, running unattended on a display
+A config-driven smart-mirror display. A full-screen browser page renders a fixed set of modules
+— `clock`, `compliments`, `weather` (Open-Meteo), `AviationWeather` (CheckWX METAR/TAF),
+`DisneyWaitTimes` (themeparks.wiki), and `crafting` (AllFree feeds) — from a handful of public APIs, running unattended on a display
 behind one-way glass. What that glass returns where the display carries nothing is the point rather
 than a side effect: the page spends what light it spends on what it presents,
 and next to none anywhere else, so the surface it does not fill is mirror (SYS008<!-- The surface carrying no content is a mirror -->). How much that

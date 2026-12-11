@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: an overflowing project title is revealed, and a title that fits stays still
+  An overflowing project title is revealed, and a title that fits stays still
 level: 136
 links:
 - SRS087: JY1nYzSvcaiB2vO1ubwrwS2SOj9hXPoapuOefdigoFM=
@@ -9,13 +9,16 @@ normative: true
 rationale: |
   The shape of TST090<!-- An overflowing ride name is revealed, and a still one stays still -->.
 ref: ''
-reviewed: 0fD5m5aw8TESzuASEtO2UA8BVF8fQZGu33Mj8ZnF2p0=
-status: proposed
+references:
+- keyword: 'test(''TST114: an overflowing title is revealed, leaving its start, reaching
+    its end and returning, and a title that fits never moves'''
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  type: file
+reviewed: LExicYuDZFzejJX09iZDl6EXC2uiHNf5zuSQCmxMSOA=
+status: accepted
 text: |
-  Pending: render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, over a
-  fixture whose title genuinely overflows the header, asserting that the overflowing title is revealed -
-  it leaves its start, reaches the end of what the header does not show, and returns - and that a title
-  that fits never moves. Lands with crafting phase 3 (#628).
+  Render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, over a fixture whose title genuinely overflows the header, asserting that the overflowing title is revealed - it leaves its start, reaches the end of what the header does not show, and returns - and that a title that fits never moves.
 verification-justification: |
   Settles the reveal and the stillness of a title that fits. Leaves unproven that a long title is read
   in full, which is not obliged, and the titles and viewports the suite does not supply.

@@ -71,7 +71,12 @@ references:
   path: frontend/src/modules/clock/clock.spec.ts
   sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
   type: file
-reviewed: GQ0hoFRDnDRpmKVAclGz66zfVjzmeTTay__jKD4mhWI=
+- keyword: 'test(''TST117: a reply with more entries than the last draws the added
+    segments in place, the bar’s element set unchanged'''
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  type: file
+reviewed: XtlZ_BSJ3D7o5DxmqXCW7jfQXF2myb5JRVMJVjhlLYE=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment
