@@ -15,17 +15,17 @@ ref: ''
 references:
 - keyword: '])(''TST095: admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: bf653963d199178081efdd4a19c3c272d6326ad791b8169a93e9b7bc6ce072dd
+  sha: 32163c46c0d4fe41a6ec6c3c9f337f06f73ce1e79381d428c7869bab05df13d8
   type: file
 - keyword: '])(''TST095: refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: bf653963d199178081efdd4a19c3c272d6326ad791b8169a93e9b7bc6ce072dd
+  sha: 32163c46c0d4fe41a6ec6c3c9f337f06f73ce1e79381d428c7869bab05df13d8
   type: file
 - keyword: 'it(''TST095: refuses a key'
   path: frontend/src/config/validate.test.ts
-  sha: bf653963d199178081efdd4a19c3c272d6326ad791b8169a93e9b7bc6ce072dd
+  sha: 32163c46c0d4fe41a6ec6c3c9f337f06f73ce1e79381d428c7869bab05df13d8
   type: file
-reviewed: Qt5m1IgSyaAd0BhAqJNB9SiKQCVnWU9qSL89KPgxUFk=
+reviewed: eU6-JJ72h6Lp3JNT8MgGZEbCByhMNipozOsZtJXPRII=
 status: accepted
 text: |
   Configuration-validation test asserting the configuration admits a craft's count and window
