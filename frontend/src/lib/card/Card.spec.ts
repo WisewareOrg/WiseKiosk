@@ -23,8 +23,8 @@ const ICON = '[data-host-icon]';
 const FOOTER = '[data-host-footer]';
 const BODY_LINE = `${HOST_STATUS} [data-host-line]`;
 
-function cardWith(header: boolean): Fixture {
-  return { modules: [{ region: 'middle_center', module: 'lib-card', options: { header } }] };
+function cardWith(header: boolean, footer = false): Fixture {
+  return { modules: [{ region: 'middle_center', module: 'lib-card', options: { header, footer } }] };
 }
 
 function statusCard(options: { icon?: boolean; override?: boolean; footer?: boolean } = {}): Fixture {
@@ -32,7 +32,7 @@ function statusCard(options: { icon?: boolean; override?: boolean; footer?: bool
 }
 
 test('draws the frame and the header band at the values the shared card is ruled to have', async ({ page }) => {
-  await render(page, cardWith(true));
+  await render(page, cardWith(true, true));
   const [xs, sm, md, stroke] = await Promise.all([
     tokenPx(page, '--space-xs'),
     tokenPx(page, '--space-sm'),
@@ -74,7 +74,7 @@ test('draws the frame and the header band at the values the shared card is ruled
   });
 
   const gaps = await card.evaluate((el) => {
-    const boxes = [...el.querySelectorAll('[data-card-header], [data-card-body] > *')].map((child) =>
+    const boxes = [...el.querySelectorAll('[data-card-header], [data-card-body] > *, [data-host-footer]')].map((child) =>
       child.getBoundingClientRect(),
     );
     return boxes.slice(1).map((box, index) => box.top - boxes[index].bottom);
@@ -100,8 +100,8 @@ test('draws the frame and the header band at the values the shared card is ruled
   expect(band.dividerStyle, 'and it is drawn').not.toBe('none');
   expect(band.margins, 'the band has no margin').toEqual([0, 0, 0, 0]);
 
-  expect(gaps, 'the band and the three lines are stacked, each one sm from the last').toEqual(
-    Array(3).fill(expect.closeTo(sm, 0)),
+  expect(gaps, 'the band, the three lines and the footer are stacked, each one sm from the last').toEqual(
+    Array(4).fill(expect.closeTo(sm, 0)),
   );
 });
 

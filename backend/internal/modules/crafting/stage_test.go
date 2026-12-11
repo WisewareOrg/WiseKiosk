@@ -15,8 +15,9 @@ import (
 	"time"
 )
 
-// The source's addresses, as the module fixes them in code: one feed per craft on
-// its publisher's site, and the one image host the photos are served from.
+// The source's addresses, a deliberate pin of craftFeeds' urls and imageHost in
+// crafting.go: the staged source answers only these, so a changed production
+// address fails the reads that expect a project.
 const (
 	knittingFeedURL = "https://www.allfreeknitting.com/rss-feed"
 	sewingFeedURL   = "https://www.allfreesewing.com/rss-feed"
@@ -25,7 +26,8 @@ const (
 	elsewhereHost   = "elsewhere.example"
 )
 
-// The one wording a craft's failure carries, whatever made it fail.
+// The one wording a craft's failure carries, whatever made it fail: a deliberate
+// pin of the wording the crafting README owns, which craft.unavailable builds.
 var failureMessage = map[string]string{
 	"knitting": "Knitting feed unavailable",
 	"sewing":   "Sewing feed unavailable",

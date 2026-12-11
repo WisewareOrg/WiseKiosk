@@ -76,7 +76,9 @@ whose behaviour turns on the backend's local day pins `time.Local` to UTC in its
 — a structure, where a rule each author had to remember would fail on the first runner west of UTC.
 Zone handling itself is proven where it is pure: the day functions' unit tests pass explicit
 locations, one of them observing daylight saving, with `time/tzdata` imported so the case does not
-depend on the runner's zone database.
+depend on the runner's zone database. The route's one call, `backendDay(time.Now())`, takes the zone
+from the process's `time.Local`; that the route passes the local clock rather than UTC is the single
+wiring no test in the package can distinguish under the pin, and is left to review.
 
 ### Where a frontend test goes
 

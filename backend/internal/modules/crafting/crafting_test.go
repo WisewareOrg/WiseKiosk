@@ -61,7 +61,8 @@ var (
 )
 
 // The excluded categories, literally, from the module's requirement for them
-// (PR #662's list).
+// (PR #662's list): a deliberate pin, so a category dropped from the module's own
+// list fails here.
 var excludedCategories = []string{
 	"Knitting Tutorials", "Tips for Knitting", "Knitting Companies", "Knitting for Charity", "Knitting Collections",
 	"Sewing Tips and Tricks", "Basics and Tutorials", "Reference Information", "Sewing Charity List", "Sewing Company Profiles", "Sewing Designers",
@@ -476,7 +477,6 @@ func TestTST097_TheSharedPayloadHoldsTheRowsTheRenderTestAsksFor(t *testing.T) {
 	}
 	want := []key{
 		{2, 6, "2026-12-10"},
-		{2, 6, "2026-12-11"},
 		{3, 8, "2026-12-10"},
 		{1, 1, "2026-12-10"},
 	}
@@ -867,7 +867,6 @@ var (
 	}{
 		{"a count of 1", feedRequest{PerDay: 1, FromNewest: 1}},
 		{"a count of 16", feedRequest{PerDay: 16, FromNewest: 16}},
-		{"a window of 1", feedRequest{PerDay: 1, FromNewest: 1}},
 		{"a window of 50", feedRequest{PerDay: 4, FromNewest: 50}},
 		{"a window equal to the count", feedRequest{PerDay: 7, FromNewest: 7}},
 	}
@@ -1094,9 +1093,18 @@ func FuzzValidate(f *testing.F) {
 			Quilting: boundary.CraftingFeedRequest{PerDay: quiltingPerDay, FromNewest: quiltingFromNewest},
 		}
 		runWithin(t, fuzzHangBudget, "FuzzValidate", func() error {
-			first, second := validate(request), validate(request)
-			if (first == nil) != (second == nil) {
-				return fmt.Errorf("validate is not deterministic: first = %v, second = %v", first, second)
+			want := true
+			for _, asked := range []boundary.CraftingFeedRequest{request.Knitting, request.Sewing, request.Quilting} {
+				if asked.PerDay < 1 || asked.PerDay > maxPerDay || asked.FromNewest < asked.PerDay || asked.FromNewest > maxFromNewest {
+					want = false
+				}
+			}
+			err := validate(request)
+			if (err == nil) != want {
+				return fmt.Errorf("validate(%+v) = %v, want admitted = %t", request, err, want)
+			}
+			if err != nil && err.Error() == "" {
+				return fmt.Errorf("validate(%+v) rejected with an empty message", request)
 			}
 			return nil
 		})
@@ -1112,7 +1120,11 @@ func TestTheConfigHoldsAPhotoUntilTheDayEndsAndLeavesAFeedOnItsHolds(t *testing.
 	if hold == nil {
 		t.Fatal("the route's Config sets no HoldUntil, want photos held until the day ends")
 	}
-	stored := time.Date(2026, time.December, 10, 15, 4, 5, 0, time.UTC)
+	// Stored late on the 10th in a zone west of UTC, already the 11th in UTC: the day
+	// it ends is the one in the stored instant's own zone.
+	zone := time.FixedZone("west of UTC", -5*60*60)
+	stored := time.Date(2026, time.December, 10, 22, 4, 5, 0, zone)
+	dayEnds := time.Date(2026, time.December, 11, 0, 0, 0, 0, zone)
 	judged, ok := photoTarget("https://IREPO.PRIMECP.COM/synthetic/a.jpg?v=1")
 	if !ok {
 		t.Fatal("the case's own photo address was refused by the judge")
@@ -1122,8 +1134,8 @@ func TestTheConfigHoldsAPhotoUntilTheDayEndsAndLeavesAFeedOnItsHolds(t *testing.
 
 	if !governs {
 		t.Errorf("HoldUntil(%q) does not govern a judged photo address, want it held until the day ends", judged)
-	} else if !until.Equal(dayEnd(stored)) {
-		t.Errorf("HoldUntil(%q, %s) = %s, want the day's end %s", judged, stored, until, dayEnd(stored))
+	} else if !until.Equal(dayEnds) {
+		t.Errorf("HoldUntil(%q, %s) = %s, want the end of the day it was stored in, %s", judged, stored, until, dayEnds)
 	}
 	for _, craft := range crafts {
 		if _, governs := hold(feedURL[craft], stored); governs {
@@ -1156,7 +1168,7 @@ func TestTST104_TheFillingTimeFitsInsideThePagesReadDeadlineWithItsReserve(t *te
 }
 
 // TST107 and SRS082: the feed hold's half. The read cadence is the render half's.
-func TestTST107_TheFeedHoldAndTheReadCadenceKeepTheChoiceWithinADayAndFiveMinutes(t *testing.T) {
+func TestTST107_TheFeedsSuccessHoldIsNoLongerThanADay(t *testing.T) {
 	const day = 24 * time.Hour
 
 	if hold := Config().SuccessTTL; hold > day {
@@ -1207,7 +1219,12 @@ func TestTST108_SimultaneousReadsHaveNoMoreThanOneRequestPerFeedInFlight(t *test
 				t.Errorf("the %s feed was asked %d times by %d simultaneous reads, want once", craft, n, readers)
 			}
 		}
-		for _, host := range []string{"www.allfreeknitting.com", "www.allfreesewing.com", "www.favequilts.com"} {
+		for _, craft := range crafts {
+			u, err := url.Parse(feedURL[craft])
+			if err != nil {
+				t.Fatalf("the staged %s feed address %q does not parse: %v", craft, feedURL[craft], err)
+			}
+			host := u.Hostname()
 			if most := f.source.mostInFlightAt(host); most > 1 {
 				t.Errorf("%s had %d requests in flight at once, want no more than one", host, most)
 			}
@@ -1479,11 +1496,11 @@ func TestTST098_ARoutesChoiceIsMadeAfreshWhenTheBackendDayChanges(t *testing.T) 
 		first := f.read(request)
 		time.Sleep(2 * time.Hour)
 		after := f.todaysOrder("knitting", window)[:count]
-		second := f.read(request)
-
 		if slices.Equal(titlesOf(before), titlesOf(after)) {
 			t.Fatalf("the two days' orders both choose %q, so the case would prove nothing; re-title the staged items", titlesOf(before))
 		}
+		second := f.read(request)
+
 		if first.status != http.StatusOK || second.status != http.StatusOK {
 			t.Fatalf("the reads: statuses %d and %d, want %d", first.status, second.status, http.StatusOK)
 		}
@@ -1496,28 +1513,69 @@ func TestTST098_ARoutesChoiceIsMadeAfreshWhenTheBackendDayChanges(t *testing.T) 
 	})
 }
 
-// Every photo fails, so the walk spends a token on each until the bucket is empty.
+// The refused candidate keeps its slot: a later candidate whose photo is already
+// held does not fill it in that read, and a later read carries the refused one
+// once the limit has room. Knitting's day order is A then B, B first in the feed's
+// document order; a window of one fetches B, the other crafts' failing photos
+// empty the bucket, and a window of two then meets the limit at A.
 func TestTST099_APhotoTheRateLimitRefusedEndsThatReadsFilling(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		f := newRouteFixture(t)
+		held := feedItem{title: "Knitting project first", photo: photoAt("https://" + imageHostName + "/synthetic/knitting/first.jpg")}
+		refusedItem := feedItem{title: "Knitting project second", photo: photoAt("https://" + imageHostName + "/synthetic/knitting/second.jpg")}
+		f.stageFeed("knitting", rss(held, refusedItem))
+		knitting := f.candidatesOf("knitting")
+		for i, c := range knitting {
+			f.source.answer(c.photo, stagedAnswer{body: jpegNumbered("knitting", i)})
+		}
+		heldFirst, refusedFirst := knitting[0], knitting[1]
+		if order := f.todaysOrder("knitting", 2); order[0] != refusedFirst {
+			t.Fatalf("the day's order puts %q first, so the refused candidate would not come ahead of the held one; re-title the staged items", order[0].title)
+		}
 		const window = 50
-		for _, craft := range crafts {
+		for _, craft := range []string{"sewing", "quilting"} {
 			for _, c := range f.stageProjects(craft, window) {
 				f.source.answer(c.photo, stagedAnswer{status: http.StatusNotFound})
 			}
 		}
-		tokens := Config().Burst - len(crafts)
-		if len(crafts)*window <= tokens {
-			t.Fatalf("the staged feeds name %d photos, no more than the %d tokens left after the feeds, so the limit would never refuse one", len(crafts)*window, tokens)
+		tokens := Config().Burst - len(crafts) - 1
+		if 2*window <= tokens {
+			t.Fatalf("the staged feeds name %d failing photos, no more than the %d tokens left after the feeds and the first photo, so the limit would never refuse one", 2*window, tokens)
+		}
+		request := func(knittingWindow int) craftingRequest {
+			return craftingRequest{
+				Knitting: feedRequest{PerDay: 1, FromNewest: knittingWindow},
+				Sewing:   feedRequest{PerDay: 1, FromNewest: window},
+				Quilting: feedRequest{PerDay: 1, FromNewest: window},
+			}
 		}
 
-		got := f.read(everyCraft(1, window))
+		first := f.read(request(1))
+		askedAfterFirst := len(f.source.requestsTo(imageHostName))
+		refused := f.read(request(2))
+		askedAfterRefused := len(f.source.requestsTo(imageHostName))
+		time.Sleep(time.Minute)
+		later := f.read(request(2))
 
-		if got.status != http.StatusOK {
-			t.Fatalf("the read the rate limit cut short: status = %d, want %d (%s)", got.status, http.StatusOK, got.body)
+		for name, got := range map[string]readResult{"first": first, "refused": refused, "later": later} {
+			if got.status != http.StatusOK {
+				t.Fatalf("the %s read: status = %d, want %d (%s)", name, got.status, http.StatusOK, got.body)
+			}
 		}
-		if asked := len(f.source.requestsTo(imageHostName)); asked != tokens {
-			t.Errorf("the image host received %d photo requests, want the %d the bucket held and none after the refusal", asked, tokens)
+		if titles := first.payload.titles("knitting"); !slices.Equal(titles, []string{heldFirst.title}) {
+			t.Fatalf("the first read carries %q for knitting, want the one candidate in its window, %q", titles, heldFirst.title)
+		}
+		if askedAfterFirst != 1+tokens {
+			t.Fatalf("the first read sent %d photo requests, want the %d that leave the bucket empty", askedAfterFirst, 1+tokens)
+		}
+		if titles := refused.payload.titles("knitting"); len(titles) != 0 {
+			t.Errorf("the read the rate limit refused carries %q for knitting, want none: the refused candidate keeps its slot and a later held photo does not fill it", titles)
+		}
+		if askedAfterRefused != askedAfterFirst {
+			t.Errorf("the refused read sent %d photo requests, want none", askedAfterRefused-askedAfterFirst)
+		}
+		if titles := later.payload.titles("knitting"); !slices.Equal(titles, []string{refusedFirst.title}) {
+			t.Errorf("a read once the limit has room carries %q for knitting, want the refused candidate %q", titles, refusedFirst.title)
 		}
 	})
 }
@@ -1697,6 +1755,11 @@ func TestTST105_OneCraftsFeedFailingByStatusOrByParseLeavesTheOtherCraftsUnchang
 					answering.stageProjects(craft, 5)
 				}
 				baseline := answering.read(request)
+				for _, craft := range crafts {
+					if n := len(baseline.payload.titles(craft)); n != 3 {
+						t.Fatalf("the baseline read carries %d %s projects, want the count of 3", n, craft)
+					}
+				}
 				f := newRouteFixture(t)
 				for _, craft := range crafts {
 					f.stageProjects(craft, 5)
@@ -1716,7 +1779,7 @@ func TestTST105_OneCraftsFeedFailingByStatusOrByParseLeavesTheOtherCraftsUnchang
 				}
 				for _, craft := range []string{"knitting", "quilting"} {
 					want, have := baseline.payload.titles(craft), got.payload.titles(craft)
-					if len(want) != 3 || !slices.Equal(have, want) {
+					if !slices.Equal(have, want) {
 						t.Errorf("%s carries %q beside the failed sewing feed, want %q as when every feed answers", craft, have, want)
 					}
 					for _, title := range want {
