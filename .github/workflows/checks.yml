@@ -40,11 +40,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: WisewareOrg/wise-ci/check-eol@524cece5f888d7b894442cf5ccbdf59f921db4d5
+      - uses: WisewareOrg/wise-ci/check-eol@41910698bb7ae7174953461a5af603fa0e077771
 
-      - uses: WisewareOrg/wise-ci/check-adrs@524cece5f888d7b894442cf5ccbdf59f921db4d5
+      - uses: WisewareOrg/wise-ci/check-adrs@41910698bb7ae7174953461a5af603fa0e077771
 
-      - uses: WisewareOrg/wise-ci/check-docs-index@524cece5f888d7b894442cf5ccbdf59f921db4d5
+      - uses: WisewareOrg/wise-ci/check-docs-index@41910698bb7ae7174953461a5af603fa0e077771
 
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
