@@ -1,26 +1,42 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a craft left with no chosen project whose photo is held is carried as that feed's failure
+  A craft left with no chosen project whose photo is held is carried as that feed's failure
 level: 138
 links:
-- SRS079: sRdggTyT9aUjFcTiex9HYC3hwL0gF7Rznt3RcYcBgzU=
+- SRS079: p7FRPy9U9AEuBeeK_RW0mMgUATdDh137CMxq-8KjbpQ=
 normative: true
 rationale: |
   It lives at the route because only the walk over the photos knows a craft was left without one, and
   whether the shaping is handed the photos held is crafting phase 3's design, not decided here.
 ref: ''
-reviewed: FOwSrDtGlXE8w6IXHSh-6_6zd3FxTt0FMupO6yH5iH0=
-status: proposed
+references:
+- keyword: func TestTST116_ACraftWhoseEveryCandidateIsPassedOverIsCarriedAsItsFeedsFailure
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestTST116_ACraftTheColdReadsFillingNeverReachedIsCarriedAsItsFeedsFailure
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestAReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+reviewed: VFtiQ0z5LBzjsPpcN7Eyn0XJl7BqXTVc6G2I_wlsjuA=
+status: accepted
 text: |
-  Pending: integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
-  against a staged image host, asserting that on a read where none of a craft's chosen projects has a
-  photo held (a cold read whose filling ends before any of that craft's photos is fetched, or every
-  candidate passed over) that craft is carried as that feed's failure with why, while another craft
-  whose photos are held is served. Lands with crafting phase 3 (#628).
+  Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier against
+  a staged image host, asserting that on a read where none of a craft's chosen projects has a photo held
+  (a cold read whose filling ends before any of that craft's photos is fetched, or every candidate
+  passed over) that craft is carried as that feed's failure with why, while another craft whose photos
+  are held is served; and that a read whose filling ended still carries every chosen project whose photo
+  was already held, including slots its walk never reached
+  (TestAReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld).
 verification-justification: |
-  Settles that the route carries a craft holding no chosen project's photo as that feed's failure, for
-  a cold read whose filling ends before any of that craft's photos is fetched and for every candidate
-  passed over. Leaves unproven the shaping's own handling of that case, which crafting phase 3
-  designs.
+  Settles that the route carries a craft holding no chosen project's photo as that feed's failure, for a
+  cold read whose filling ends before any of that craft's photos is fetched and for every candidate
+  passed over; and that a read whose filling ended does not thin a craft below the photos already held,
+  in a read whose walk stopped before a slot whose photo a previous read held. Leaves unproven the
+  shaping's own handling of that case, which crafting phase 3 designs.
 verification-method: test

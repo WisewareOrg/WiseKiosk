@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a photo that answered is asked once a day, and photo requests within a read never overlap
+  A photo that answered is asked once a day, and photo requests within a read never overlap
 level: 132
 links:
 - SRS085: Oc-QyDmKxfjxfreFS8gqauKmTInuNTJ0f1WbvYKlsGQ=
@@ -11,13 +11,22 @@ rationale: |
   TST111<!-- A photo's success and failure holds last until the day ends, and only a real
   outcome is held -->.
 ref: ''
-reviewed: ro4mM9jz-Vnk1WojI3cU15mvlHHs6mpcoCAwsD7s3xw=
-status: proposed
+references:
+- keyword: func TestTST110_APhotoThatAnsweredIsRequestedOnceWithinADay
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestTST110_PhotoRequestsWithinOneReadAreNeverConcurrent
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+reviewed: 0DOkJBYq4F5f5xxL004ikPFYH5fvE5907B5kTwVO43w=
+status: accepted
 text: |
-  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged
-  image host, asserting that within one day a photo that answered is requested once, and that within a
-  single read photo requests are never concurrent, counted at the host. The test drives one read; the
-  day rollover is asserted elsewhere. Lands with crafting phase 3 (#628).
+  Integration test in backend/internal/modules/crafting/crafting_test.go against a staged image host,
+  asserting that within one day a photo that answered is requested once, and that within a single read
+  photo requests are never concurrent, counted at the host. The once-a-day test drives four reads across
+  the day and the within-read test drives one; the day rollover is asserted elsewhere.
 verification-justification: |
   Settles the once-a-day bound for an answered photo and the one-at-a-time bound within a read. Leaves
   unproven the overlap across reads, where a request the read's filling time cut off can still be

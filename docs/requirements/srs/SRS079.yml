@@ -27,7 +27,7 @@ rationale: |
   The names of the fields and how the photo is encoded are the boundary schema's; a requirement fixing
   either would settle an interface that record is the record of.
 ref: ''
-reviewed: 4YLCrVV0sc0CAJK8GDcGOD_aznAx0b_yYbovnsFbkSU=
+reviewed: 6XH7d-1HHLRrt_DmNX84gP6-cZn2nQj8-062sigJZ2A=
 status: accepted
 text: |
   The crafting module shall put across the boundary, for each craft, the day's chosen projects it holds
@@ -36,8 +36,9 @@ text: |
   failure in its place, with why. The crafts shall be interleaved by position, a failure counting as
   one entry.
 verification-justification: |
-  Read from the module's shaping run against captured feeds, without a network: what it produces
-  carries each chosen project's title with its photo inside; and the crafts are interleaved by
+  Read from the module's route over a staged source and the module's interleave, against hand-written
+  feeds, without a network: what it produces carries each chosen project's title with its photo
+  inside; and the crafts are interleaved by
   position across unequal counts and a failed feed, the failure taking one entry. Read again at the module's route
   over the real supplier against a staged image host: on a read where none of a craft's chosen projects
   has a photo held, a cold read whose filling ends before any of that craft's photos is fetched or
@@ -45,6 +46,6 @@ verification-justification: |
   craft whose photos are held is served.
   What it cannot settle is that a title or a photo is true of the project, the source being another
   party's system and outside this one; nor whether the one wording drawn for a failure reads right to
-  a viewer, which stays a human judgement. It is bounded by the captures the suite holds, and how a
+  a viewer, which stays a human judgement. It is bounded by the hand-written feeds the suite holds, and how a
   failure is drawn on a rendered page is a different item's.
 verification-method: test

@@ -1,23 +1,31 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the read's filling stops on time against a slow source and carries what it filled
+  The read's filling stops on time against a slow source and carries what it filled
 level: 125
 links:
-- SRS080: zyOSStFHDqTON7rnWBn72zGwsy1uqhLucp2OgUh_cx0=
+- SRS080: ZhMnd-kDH9IHF71t2Zwsjb66J99q0GLRK7ezs6kAQa0=
 normative: true
 rationale: |
   The tier is named and the file is not: it is the file beside wherever the implementation puts the
   filling time.
 ref: ''
-reviewed: UXANJ9h6LZt3DxnSGmEnqKpHMu-QfJstyoUrEsKxuKo=
-status: proposed
+references:
+- keyword: func TestTST103_TheFillingStopsWhenItsTimeIsSpentAndCarriesWhatItFilled
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+- keyword: func TestTST103_TheFirstRealTimeoutEndsTheReadsFillingAndALaterReadTakesTheNextCandidate
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+reviewed: n8TB-mceAE2bLDFUatspoOUGKc8_P12MF50kiDZoNWE=
+status: accepted
 text: |
-  Pending: integration test against a slow staged source, asserting (a) that once the read's filling
-  time is spent no further photo fetch starts; (b) that each photo's wait is cut to what remains of
-  the filling time; (c) that the first real timeout ends that read's filling, its project's next
-  candidate not requested in that read and requested on a later one; and (d) that a photo already
-  filled is carried. Lands with crafting phase 3 (#628).
+  Integration test against a slow staged source, asserting (a) that once the read's filling time is
+  spent no further photo fetch starts; (b) that each photo's wait is cut to what remains of the filling
+  time; (c) that the first real timeout ends that read's filling, its project's next candidate not
+  requested in that read and requested on a later one; and (d) that a photo already filled is carried.
 verification-justification: |
   Settles how the filling behaves against a source slower than the read allows. Leaves unproven how
   long the reply then takes to reach a Pi Zero-class device, and cold TLS latency to the source, which

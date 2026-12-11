@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the configuration refuses a craft's count and window just past their bounds, as the backend does
+  The configuration refuses a craft's count and window just past their bounds, as the backend does
 level: 117
 links:
 - SRS074: 6ObBUrn_-pkYtz0YlygiW3UuumjrZbb3L6mSBySVXX0=
@@ -12,13 +12,31 @@ rationale: |
   configuration admits are held to the figures the backend judges is the implementation's to choose;
   this states only that they are held to one set.
 ref: ''
-reviewed: lf1HrUzywPasBrS30HmZnHMlWIlrIUY9qmAZP7ZGeF0=
-status: proposed
+references:
+- keyword: '])(''admits %s'', (_name, feed) => {'
+  path: frontend/src/config/validate.test.ts
+  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  type: file
+- keyword: '])(''refuses %s, at that craft'', (_name, feed) => {'
+  path: frontend/src/config/validate.test.ts
+  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  type: file
+- keyword: it('refuses a window one below the count at every count the schema admits',
+    () => {
+  path: frontend/src/config/validate.test.ts
+  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  type: file
+- keyword: func TestTST095_TheBackendJudgesACraftByTheFiguresTheConfigurationAdmits
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  type: file
+reviewed: WA6BRUJOK0yCUHq1PzH3zEA09GT-Rxznz1jmD1sCths=
+status: accepted
 text: |
-  Pending: configuration-validation test asserting the configuration admits a craft's count and window
-  at each bound, and refuses a count of 17, a window of 51 and a window below the count; and that the
-  figures the configuration admits and the figures the backend judges are one set, so that a change to
-  either side alone fails. Lands with crafting phase 3 (#628).
+  Configuration-validation test asserting the configuration admits a craft's count and window at each
+  bound, and refuses a count of 17, a window of 51 and a window below the count; and that the figures
+  the configuration admits and the figures the backend judges are one set, so that a change to either
+  side alone fails.
 verification-justification: |
   Settles that a configuration outside the bounds is refused where it is applied, at the same figures
   the backend judges. Leaves unproven what the largest reply the permitted bounds allow costs the device, the

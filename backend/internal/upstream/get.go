@@ -1,7 +1,8 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, and Route serves a module's request around it. NewFallback
+// outbound call, Held answers from that cache alone, and Route serves a module's
+// request around them. A failure served from the cache is marked Held. NewFallback
 // answers the API paths no route takes.
 package upstream
 
@@ -120,8 +121,6 @@ func NewTransport() *http.Transport {
 // belongs to the supplier rather than to any caller, so one caller leaving
 // neither cancels it nor denies its answer to the callers still waiting.
 func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, error) {
-	var zero T
-
 	held, cached := s.results.Get(target)
 	if !cached {
 		flight := s.flights.DoChan(target, func() (any, error) { return s.fly(target), nil })
@@ -129,16 +128,39 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 		case result := <-flight:
 			held = result.Val.(answer)
 		case <-ctx.Done():
+			var zero T
 			return zero, &Error{Outcome: ShuttingDown}
 		}
 	}
-	if held.failure != nil {
-		failure := *held.failure
+	return served(held, cached, mapFn)
+}
+
+// Held returns what Get would for a target the cache holds, and true. For any
+// other target it returns false and makes no call: it neither starts nor joins a
+// flight and spends no token, so a target whose flight has not yet stored its
+// answer is not held.
+func Held[T any](s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, bool, error) {
+	held, cached := s.results.Get(target)
+	if !cached {
+		var zero T
+		return zero, false, nil
+	}
+	mapped, err := served(held, true, mapFn)
+	return mapped, true, err
+}
+
+// served is what Get and Held make of an answer: its failure, marked held where
+// it came from the cache, or what mapFn makes of its body, Malformed where mapFn
+// fails.
+func served[T any](a answer, cached bool, mapFn func(body []byte) (T, error)) (T, error) {
+	var zero T
+	if a.failure != nil {
+		failure := *a.failure
 		failure.Held = cached
 		return zero, &failure
 	}
 
-	mapped, err := mapFn(held.body)
+	mapped, err := mapFn(a.body)
 	if err != nil {
 		return zero, &Error{Outcome: Malformed}
 	}
