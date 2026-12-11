@@ -1,8 +1,8 @@
-import { expect, render, serveModuleData, test } from '../../../tests/render/harness';
+import { expect, render, serveModuleData, test, watchPolicyViolations } from '../../../tests/render/harness';
 
 /**
- * TST113. Runs in the policy project, which serves the page under the headers it ships with, and
- * also in the ordinary one, where it proves the photo decodes without them. The harness's own
+ * TST113. Runs only in the policy project, which serves the page under the headers it ships with;
+ * the ordinary render project ignores `*.policy.spec.ts`. The harness's own
  * violation check stops once `render` settles and the photo arrives with the module's read, so this
  * reads the page's console itself until the photo has drawn.
  */
@@ -14,10 +14,7 @@ const PHOTO =
 test('TST113: a photo carried in the reply decodes and displays on the served page under its shipped policy', async ({
   page,
 }) => {
-  const violations: string[] = [];
-  page.on('console', (message) => {
-    if (/Content Security Policy/.test(message.text())) violations.push(message.text());
-  });
+  const violations = watchPolicyViolations(page);
   await serveModuleData(page, () => ({
     status: 200,
     data: { entries: [{ available: true, title: 'Quilted Table Runner', photo: PHOTO }] },
