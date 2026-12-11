@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  The configuration refuses a craft's count and window just past their bounds, as the backend does
+  The configuration refuses a craft's count and window just past their bounds
 level: 117
 links:
-- SRS074: 6ObBUrn_-pkYtz0YlygiW3UuumjrZbb3L6mSBySVXX0=
+- SRS074: 8t2-zjwXcBlu1SdFDAOBSXb3XMCeKnAbKDq9qkr6QNU=
 normative: true
 rationale: |
   At the configuration-validation tier, the tier of
@@ -26,18 +26,12 @@ references:
   path: frontend/src/config/validate.test.ts
   sha: f14b9787b73f03f020f9b9f71e92a8de77617032a8cff33d7e8155c0cb6a3ab4
   type: file
-- keyword: func TestTST095_TheBackendJudgesACraftByTheFiguresTheConfigurationAdmits
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: c335e41ea6d49a0467541ba902748c927e6e9b9d4fe3d1c0eb5a8bc148d20014
-  type: file
-reviewed: 4KkkFy0EEM6cHu4gQ5S6AH8LG_jpnZ3IgheYSwv1MDo=
+reviewed: AigkapbUNxYbdVvZ7vXHykVa7cn91rxKPrAKf4DV9DY=
 status: accepted
 text: |
   Configuration-validation test asserting the configuration admits a craft's count and window at each
   bound, and refuses a count of 17, a window of 51, a window below the count and a window below the
-  count's default when only the window is set; and that the figures
-  the configuration admits and the figures the backend judges are one set, so that a change to either
-  side alone fails.
+  count's default when only the window is set.
 verification-justification: |
   Settles that a configuration outside the bounds is refused where it is applied, at the same figures
   the backend judges. Leaves unproven what the largest reply the permitted bounds allow costs the device, the

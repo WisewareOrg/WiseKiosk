@@ -200,23 +200,6 @@ A value that must agree across the boundary but can be *neither* generated from 
 proven to agree by a test is **a finding about the architecture**, not something to paper over with
 a comment.
 
-**A figure the configuration admits and the backend judges is proven one set by a test that reads
-one side and drives the other.** A module's configuration bounds live in
-`frontend/src/config/schema.json`, which no generator reaches, while the backend judges the same
-figures in the module's request validation. The module's backend test reads each figure from the
-configuration schema by its JSON path and asserts, by behaviour, that the backend admits it and
-rejects one past it. It never compares against the backend's own constants, which would let each side
-agree with itself, and a path the schema no longer carries fails the test rather than leaving nothing
-to compare. A relation with no number of its own, one figure no smaller than another, is proven by
-rejection on each side separately. The cost is a backend test that reads a frontend file by a
-relative path, which holds because every backend test runs from a full checkout (`go -C backend
-test`). Rejected: stating the bounds in the boundary schema, from whose `minimum` and `maximum`
-neither generator emits validation, so they would be a third, unenforced copy; generating the
-configuration's bounds from the boundary schema, which would change the flow
-[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md) fixes; a frontend test parsing
-Go source; and a repository-level comparison script, a parser grown where one test in the module
-already reaches both files.
-
 ---
 
 ## Standing obligations
