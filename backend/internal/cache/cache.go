@@ -9,8 +9,8 @@ import (
 
 // Cache holds a value per key, safe for concurrent use. An expired entry is
 // dropped when a lookup finds it, and every Set first drops every entry whose
-// expiry has passed. What a Cache holds is therefore the entries written
-// within one ttl of the last write, rather than every key a caller has ever
+// expiry has passed. What a Cache holds is therefore the entries whose expiry
+// had not passed at the last write, rather than every key a caller has ever
 // admitted.
 type Cache[V any] struct {
 	now func() time.Time
@@ -56,6 +56,12 @@ func (c *Cache[V]) Get(key string) (V, bool) {
 // sweeps the expired entries first, so a key written once and never looked up
 // again is freed by the next write rather than held for the process's life.
 func (c *Cache[V]) Set(key string, value V, ttl time.Duration) {
+	c.SetUntil(key, value, c.now().Add(ttl))
+}
+
+// SetUntil holds value under key until the instant at, replacing whatever was
+// held there, and sweeps the expired entries as Set does.
+func (c *Cache[V]) SetUntil(key string, value V, at time.Time) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
@@ -65,5 +71,5 @@ func (c *Cache[V]) Set(key string, value V, ttl time.Duration) {
 			delete(c.entries, swept)
 		}
 	}
-	c.entries[key] = entry[V]{value: value, expiresAt: now.Add(ttl)}
+	c.entries[key] = entry[V]{value: value, expiresAt: at}
 }
