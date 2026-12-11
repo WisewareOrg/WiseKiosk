@@ -432,3 +432,73 @@ components:
         A ride's operating state — `Operating`, or the not-operating state it is in
         (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state
         it is handed -->), the single generated set both sides read.
+    CraftingRequest:
+      type: object
+      description: >-
+        The count and window per craft. It is the whole of what this route reads of a request.
+      required:
+        - knitting
+        - sewing
+        - quilting
+      properties:
+        knitting:
+          $ref: '#/components/schemas/CraftingFeed'
+        sewing:
+          $ref: '#/components/schemas/CraftingFeed'
+        quilting:
+          $ref: '#/components/schemas/CraftingFeed'
+    CraftingFeed:
+      type: object
+      description: >-
+        One craft's count and window
+        (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent
+        window of 1 to 50 no smaller than the count -->).
+      required:
+        - perDay
+        - fromNewest
+      properties:
+        perDay:
+          type: integer
+          description: >-
+            How many of the day's projects the craft carries
+            (SRS075<!-- The crafting module asks for and shows each craft's projects in the count and
+            window its configuration names -->).
+        fromNewest:
+          type: integer
+          description: >-
+            How many of the feed's newest posts the day's projects are chosen from.
+    CraftingPayload:
+      type: object
+      description: >-
+        One entry per turn, in turn order, the crafts interleaved by position
+        (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure,
+        across the boundary -->).
+      required:
+        - entries
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/CraftingEntry'
+    CraftingEntry:
+      type: object
+      description: One turn's project, or why its craft has none.
+      required:
+        - available
+      properties:
+        available:
+          type: boolean
+          description: Whether this entry carries a project.
+        title:
+          type: string
+          description: Present only where `available` is true.
+        photo:
+          type: string
+          description: >-
+            The project's photo as a complete `data:image/jpeg` or `data:image/png` base64 URI.
+            Present only where `available` is true.
+        message:
+          type: string
+          description: >-
+            Why this craft has no project, in plain language. Present only where `available` is
+            false.
