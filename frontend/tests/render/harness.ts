@@ -52,13 +52,79 @@ async function collectFromPage(page: Page, coverageMap: CoverageMap): Promise<vo
   }
 }
 
+const STATE_MARKERS = [
+  'data-backend-unreachable',
+  'data-module-faulted',
+  'data-module-loading',
+  'data-module-unavailable',
+  'data-configuration-error',
+];
+
+/** The watch `render` leaves on the page's `window`. */
+type ChurnWatchWindow = { churnWatch?: { take(): string[]; stop(): void } };
+
+/**
+ * Observes `#app` for elements added or removed. One delivery of records is one batch, and a batch
+ * adding or removing an element that is, or contains, a state marker is excused whole.
+ */
+function watchApp(markers: string[]): void {
+  const excusing = markers.map((marker) => `[${marker}]`).join(',');
+  const log: string[] = [];
+  const tally = (records: MutationRecord[]): void => {
+    const elements: [string, Element][] = [];
+    for (const record of records) {
+      for (const node of record.addedNodes) if (node instanceof Element) elements.push(['+', node]);
+      for (const node of record.removedNodes) if (node instanceof Element) elements.push(['-', node]);
+    }
+    if (elements.some(([, element]) => element.matches(excusing) || element.querySelector(excusing))) {
+      return;
+    }
+    for (const [sign, element] of elements) {
+      const hooks = element.getAttributeNames().filter((name) => name.startsWith('data-'));
+      log.push(`${sign}${element.localName}${hooks.map((name) => `[${name}]`).join('')}`);
+    }
+  };
+  const observer = new MutationObserver(tally);
+  observer.observe(document.querySelector('#app') as Node, { childList: true, subtree: true });
+  (window as ChurnWatchWindow).churnWatch = {
+    take: () => {
+      tally(observer.takeRecords());
+      return log.splice(0);
+    },
+    stop: () => {
+      tally(observer.takeRecords());
+      observer.disconnect();
+    },
+  };
+}
+
+/** What the current document's watch recorded since the last take, and clears it. */
+export async function takeChurnRecord(page: Page): Promise<string[]> {
+  return page.evaluate(() => (window as ChurnWatchWindow).churnWatch?.take() ?? []);
+}
+
+/** Stops the watch, keeping what it recorded, then runs the app's own teardown. */
+export async function unmountApp(page: Page): Promise<void> {
+  await page.evaluate(() => (window as ChurnWatchWindow).churnWatch?.stop());
+  // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
+  // not one `tsc` can resolve as a module specifier of this file's own.
+  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
+}
+
 /**
  * `test`, registering the page for per-navigation coverage collection under the coverage project
  * only. One `CoverageMap` per worker, written to its own file in `RENDER_RAW_DIR` at worker
  * teardown; `coverage-teardown.ts` merges every worker's file into one report once all of them have
  * exited.
+ *
+ * It also fails any test in which an element was added to or removed from `#app` after `render`
+ * settled, outside a batch carrying a `STATE_MARKERS` element (TST117). `takeChurnRecord` reads that
+ * record for a test to judge itself; `unmountApp` stops the watch before tearing the app down.
  */
-export const test = base.extend<{ collectPageCoverage: void }, { coverageMap: CoverageMap | undefined }>({
+export const test = base.extend<
+  { collectPageCoverage: void; churn: void },
+  { coverageMap: CoverageMap | undefined }
+>({
   coverageMap: [
     // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form even when a fixture depends on none of the others
     async ({}, use, workerInfo) => {
@@ -88,6 +154,21 @@ export const test = base.extend<{ collectPageCoverage: void }, { coverageMap: Co
       await collectFromPage(page, coverageMap);
       collectingPages.delete(page);
       navigatedPages.delete(page);
+    },
+    { auto: true },
+  ],
+
+  churn: [
+    async ({ page }, use) => {
+      await use();
+      const churned = await takeChurnRecord(page);
+      if (churned.length > 0) {
+        throw new Error(
+          `element(s) added or removed by an update that changed no state (TST117):\n  ${churned.join('\n  ')}\n` +
+            `An update that changes state is excused only by adding or removing an element carrying one of: ` +
+            STATE_MARKERS.join(', '),
+        );
+      }
     },
     { auto: true },
   ],
@@ -221,6 +302,7 @@ export async function render(
   await expect(settled).toBeVisible();
   // The bundled face is loaded blocking, so text is not laid out at its final size until it arrives.
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(watchApp, STATE_MARKERS);
 
   if (underPolicy) {
     expect(violations, JSON.stringify(violations, null, 2)).toHaveLength(0);

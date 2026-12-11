@@ -11,8 +11,9 @@ import {
   pageSlice,
   ranked,
   remainingRides,
-  tourPadding,
+  tourSlots,
   uniformCardWidth,
+  waitSlot,
 } from './park_wait_times';
 
 /** A ride fixture: a number sets an Operating wait in minutes; a state word sets that state with
@@ -117,13 +118,30 @@ describe('pageSlice (SRS059)', () => {
   });
 });
 
-describe('tourPadding', () => {
-  it('pads a page short of a full one up to the page size', () => {
-    expect(tourPadding(1, 2)).toEqual([0]);
+describe('tourSlots', () => {
+  it('blanks the slots a page short of a full one is missing, after its rides', () => {
+    const a = ride('a', 1);
+    expect(tourSlots([a], 2)).toEqual([a, null]);
   });
 
-  it('pads nothing onto a full page', () => {
-    expect(tourPadding(2, 2)).toEqual([]);
+  it('fills every slot on a full page', () => {
+    const a = ride('a', 1);
+    const b = ride('b', 2);
+    expect(tourSlots([a, b], 2)).toEqual([a, b]);
+  });
+});
+
+describe('waitSlot', () => {
+  it('reads an operating ride as minutes, with the wait as its text', () => {
+    expect(waitSlot(ride('a', 45))).toEqual({ kind: 'minutes', text: '45' });
+  });
+
+  it('reads a ride that is not operating as a state, with the state as its text', () => {
+    expect(waitSlot(ride('a', ParkWaitTimesState.Down))).toEqual({ kind: 'state', text: 'Down' });
+  });
+
+  it('reads a blank slot as no kind and no text', () => {
+    expect(waitSlot(null)).toEqual({ kind: undefined, text: '' });
   });
 });
 

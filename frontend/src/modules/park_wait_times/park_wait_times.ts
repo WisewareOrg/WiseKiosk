@@ -58,10 +58,18 @@ export function pageSlice(
   return remaining.slice(page * tourSize, page * tourSize + tourSize);
 }
 
-/** The blank rows a page is short of a full one — zero except a last page whose remainder does not
-    divide evenly by `tourSize`, padded so the footer beneath does not move up. */
-export function tourPadding(shownLength: number, tourSize: number): number[] {
-  return Array.from({ length: tourSize - shownLength }, (_unused, index) => index);
+/** A page's rides in `tourSize` fixed slots, `null` for each a short last page is missing, so the
+    footer beneath does not move up. */
+export function tourSlots(shown: ParkWaitTimesRide[], tourSize: number): (ParkWaitTimesRide | null)[] {
+  return Array.from({ length: tourSize }, (_unused, index) => shown[index] ?? null);
+}
+
+/** The kind and text of a ride's wait slot: minutes while the ride operates, its state otherwise,
+    nothing for a blank slot. */
+export function waitSlot(ride: ParkWaitTimesRide | null): { kind: 'minutes' | 'state' | undefined; text: string } {
+  if (ride === null) return { kind: undefined, text: '' };
+  if (ride.state === ParkWaitTimesState.Operating) return { kind: 'minutes', text: ride.waitMinutes?.toString() ?? '' };
+  return { kind: 'state', text: ride.state };
 }
 
 /** The `HH:MM` a header draws off a timestamp's own local clock, dropped straight from the string

@@ -1,0 +1,112 @@
+active: true
+derived: false
+header: |
+  A routine update neither adds nor removes an element
+level: 114
+links:
+- SRS021: iPCEVqFeTCz1ZtjqDQiDdCIzshwLD7JrcWN7DQ4ZUXs=
+normative: true
+rationale: |
+  The defect this catches is a list keyed by a value an update changes, or a branch between two
+  elements an update crosses: each redraws on every such update what it could have changed in place.
+  Its expectation is that nothing was added or removed, so it carries no figure to tune.
+  It watches every render test rather than tests written for it, because a check placed where someone
+  suspected the defect sees only those places.
+  A change of state is told apart in the page, by the markers the render harness lists as
+  STATE_MARKERS, rather than declared by the test, because a test-declared exemption would also hide
+  routine churn in the very test that drives a state change; whatever carries no marker is judged, so
+  the check fails closed.
+  Each test that alone drives a routine update is cited, so deleting or renaming it fails the trace
+  rather than leaving the watch passing over an update nobody drives. A test another item already
+  cites is guarded by that citation and is not cited again.
+ref: ''
+references:
+- keyword: test('passes a change made in place'
+  path: frontend/tests/render/element-churn.spec.ts
+  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  type: file
+- keyword: test('reports a rebuild, naming the element removed and the element added'
+  path: frontend/tests/render/element-churn.spec.ts
+  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  type: file
+- keyword: test('excuses a rebuild whose swapped-in element contains a state marker'
+  path: frontend/tests/render/element-churn.spec.ts
+  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  type: file
+- keyword: test('does not excuse an unmarked batch after an excused one'
+  path: frontend/tests/render/element-churn.spec.ts
+  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  type: file
+- keyword: test.fail('fails the test that drove a rebuild'
+  path: frontend/tests/render/element-churn.spec.ts
+  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  type: file
+- keyword: 'test(''TST117: tours into a last page short a ride, drawing its empty
+    slot blank, and back out to the first page'''
+  path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
+  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
+  type: file
+- keyword: 'test(''TST117: a tour tick relabels each row’s wait in place as the ride
+    changes between a wait and a state'''
+  path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
+  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
+  type: file
+- keyword: 'test(''TST117: re-measures the marquee after a poll refresh reorders rows
+    in place, not just at mount'''
+  path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
+  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
+  type: file
+- keyword: 'test(''TST117: moves every hour up one place when a refresh after the
+    forecast hour turns starts the window an hour on'''
+  path: frontend/src/modules/weather/weather.spec.ts
+  sha: 9903131e76cb5cccd4caea38e67deb40b2add59c704dc22e53b184731e306982
+  type: file
+- keyword: 'test(''TST117: moves every day up one place when a refresh after the local
+    day turns starts the range a day on'''
+  path: frontend/src/modules/weather/weather.spec.ts
+  sha: 9903131e76cb5cccd4caea38e67deb40b2add59c704dc22e53b184731e306982
+  type: file
+- keyword: 'test(''TST117: rolls the time, the meridiem and the date over on its own
+    ticks across midnight'''
+  path: frontend/src/modules/clock/clock.spec.ts
+  sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
+  type: file
+reviewed: V7ROW2JBj2LWtYALD9sJOW3P43G_-2DpGKNksffwtnQ=
+status: accepted
+text: |
+  A watch the render harness arms on every render test, over the application's root from the moment
+  the page has settled to the end of the test, failing the test when an element is added to or
+  removed from the page - an element moved counting as both - in a batch, what the page's observer
+  delivers at once, that adds or removes no element marking a change of state or containing one that
+  does: the backend unreachable, a configuration error, or a module loading, unavailable or faulted.
+  Render tests of the watch itself prove in both directions that it reports what it should, excuses
+  only what it should, and fails the test it is armed on; module render tests drive the frontend's
+  routine updates, each asserting the change it makes is shown.
+verification-justification: |
+  Settles that every update any render test drives, from the page settling to the test's end, adds
+  and removes no element outside a batch marking a change of state; and, by its own tests in both
+  directions, that the watch reports what it should, excuses only what it should, and fails the test
+  it is armed on.
+  Leaves unproven the time its parent claims. Elements added or removed are a proxy for the script
+  work an update costs, and that work a proxy for how long the display is held up: an update that
+  changes the same elements but takes longer to do so passes, as a slowed runtime does. That half is
+  TST018's<!-- Pending: emulated Pi Zero-class host, and performance bounds -->. Nor does it reach
+  the styling, layout and painting an update sets off, or the load, which ends before the watch
+  begins.
+  It runs in the render tier's browser, never the host's: what an update creates is decided by the
+  framework and carries over, what it costs does not.
+  It judges only what some render test drives. An update no test drives, or a data shape no test
+  serves, passes unseen; a routine update whose only driving test no item cites loses its coverage
+  silently when that test is deleted, and each cited driver samples one data shape.
+  Within what is driven, routine churn in the same batch as a marked change of state is excused with
+  it, and a swap of text-only content creates no element and is not seen. The watch reaches every
+  render test that takes its test from the harness, which docs/CI.md § Lint and type checks holds. A
+  test that deliberately evades the watch is left to code review, as is churn in a document a test
+  loads without the harness's rendering, on which no watch is armed. A test that renders more than
+  once is judged on its last document alone.
+  It is stricter than its parent. A correct update that changes how many items are drawn, a module's
+  own change of state that carries no framework marker, and an element a test inserts into the page
+  each fail it though they may well fit the time its parent allows - false positives accepted with
+  the strict reading. A red here is evidence that an element was added or removed, not proof the
+  parent is breached.
+verification-method: test

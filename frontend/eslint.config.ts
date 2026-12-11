@@ -24,4 +24,21 @@ export default tseslint.config(
       },
     },
   },
+  {
+    files: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test'],
+              message: 'Take `test` from tests/render/harness.ts, so the render tier’s suite-wide fixtures run.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

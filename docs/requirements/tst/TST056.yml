@@ -17,9 +17,9 @@ references:
 - keyword: 'test(''TST056: draws the weather its own route answered with, and reads
     no other source'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 0d4d42bd908e7d36739a6f96c566f94bbbbfbb8e94e4cf2e7856682afed682cb
+  sha: 9903131e76cb5cccd4caea38e67deb40b2add59c704dc22e53b184731e306982
   type: file
-reviewed: 5RFiBeA3kFGjQL4Hdympdgz1-57pfTEzbO5j_s3M7HM=
+reviewed: jE3sLW35yMNKIMBGEK8aYz08VBKH8BpnEYG-PQG16Co=
 status: proposed
 text: |
   Unit and render test driving the module against one staged weather source and asserting the weather
