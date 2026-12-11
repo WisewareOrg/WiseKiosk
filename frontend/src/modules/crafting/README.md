@@ -259,7 +259,7 @@ column cites the framework item.
 | the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
 | the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
-| a rotation bar of one segment per item, the current one lit | composition: the shared `ProgressBar`, as the owner ruled on 2026-12-06; no requirement obliges it |
+| a rotation bar of one segment per item, the current one lit | composition: the shared `ProgressBar` (*The rulings this composition rests on*); no requirement obliges it |
 | a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
 | the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |

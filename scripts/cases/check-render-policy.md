@@ -13,13 +13,12 @@ and asserts none matches `Content Security Policy`, `Permissions-Policy` or `Unr
 
 Each seeded row below was seeded into the working tree at the kiosk viewport
 (`--project=kiosk`) and reverted; `git diff --quiet` confirmed both the seed landing and the
-revert leaving no residue. Their counts are as measured at the 15-test population of WI3, #266
-security response headers, and are not re-measured; the unseeded row takes its count from the
-current green run.
+revert leaving no residue. Their counts are of the 15-test population they were measured against (WI3, #266 security
+response headers); a row shows which tests fail, not the population's size.
 
 | Direction | Case | Input | Result |
 |---|---|---|---|
-| Must pass | The tree as it stands | — | 18 passed (one of them the expected failure below) |
+| Must pass | The tree as it stands | — | every test passes, the expected failure below among them |
 | Must pass | A legal Permissions-Policy addition | `backend/internal/headers/permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(self)` | 15 passed — granting a real feature raises no console message, so the regex is not tripped merely by the header naming one |
 | Must fail | A CSP violation | `tests/render/policy/img-src.spec.ts`'s `test.fail` case, an `<img>` whose `src` is an `https:` URL on another origin | Permanent self-test, not a seed: it is reported as an expected failure while the policy refuses the image, and a `data:` image beside it must pass — console: ``Loading the image 'https://…' violates the following Content Security Policy directive: "img-src 'self' data:". The action has been blocked.`` |
 | Must fail | An unrecognised Permissions-Policy feature | `permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(), frobulate=()` | 15 failed — console: `Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'frobulate'.` |
