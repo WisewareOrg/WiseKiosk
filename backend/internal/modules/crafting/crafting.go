@@ -223,7 +223,7 @@ const fillBudget = 20 * time.Second
 //     in its window -->). It refuses most of the publisher's PNG photos, which the walk steps past.
 //     The owner kept it because the host has 512 MB in all.
 //   - The fill budget is 20 s and the reserve behind it 15 s, against the page's 35 s read
-//     deadline (SRS080).
+//     deadline.
 //   - The page reads every 5 minutes
 //     (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours
 //     and five minutes behind its source -->).
