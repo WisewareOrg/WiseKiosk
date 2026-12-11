@@ -3,14 +3,16 @@
 
   /**
    * With a `status`, the card shows it and `icon` in place of `children`, which are drawn hidden so
-   * the card keeps their footprint.
+   * the card keeps their footprint. The `footer` sits outside what the status hides, and the card
+   * draws the same elements whether or not a status shows.
    */
   const {
     header,
     status,
     icon,
+    footer,
     children,
-  }: { header?: Snippet; status?: string; icon?: Snippet; children: Snippet } = $props();
+  }: { header?: Snippet; status?: string; icon?: Snippet; footer?: Snippet; children: Snippet } = $props();
 </script>
 
 <div class="card" data-card>
@@ -19,20 +21,19 @@
       {@render header()}
     </div>
   {/if}
-  {#if status !== undefined}
-    <div class="frame">
-      <div class="body" aria-hidden="true">
-        {@render children()}
-      </div>
-      <div class="status" data-card-status>
-        {#if icon}
-          <span class="status-icon" aria-hidden="true">{@render icon()}</span>
-        {/if}
-        <span class="status-label section-label" data-card-status-label>{status}</span>
-      </div>
+  <div class="frame">
+    <div class="body" class:covered={status !== undefined} aria-hidden={status !== undefined ? 'true' : undefined}>
+      {@render children()}
     </div>
-  {:else}
-    {@render children()}
+    <div class="status" class:shown={status !== undefined} data-card-status={status !== undefined ? '' : undefined}>
+      {#if icon}
+        <span class="status-icon" aria-hidden="true">{@render icon()}</span>
+      {/if}
+      <span class="status-label section-label" data-card-status-label>{status ?? ''}</span>
+    </div>
+  </div>
+  {#if footer}
+    {@render footer()}
   {/if}
 </div>
 
@@ -57,18 +58,25 @@
     display: flex;
     flex-direction: column;
     gap: inherit;
+  }
+
+  .body.covered {
     visibility: hidden;
   }
 
   .status {
+    display: none;
     position: absolute;
     inset: 0;
-    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
     text-align: center;
+  }
+
+  .status.shown {
+    display: flex;
   }
 
   .status-icon {

@@ -767,7 +767,9 @@ async function spacingOf(page: Page, selector: string) {
   return page.locator(selector).first().evaluate((card) => {
     const style = getComputedStyle(card);
     const box = card.getBoundingClientRect();
-    const children = [...card.children].map((child) => child.getBoundingClientRect());
+    const children = [...(card.querySelector('.body') as Element).children].map((child) =>
+      child.getBoundingClientRect(),
+    );
     const border = parseFloat(style.borderTopWidth);
     return {
       top: children[0].top - box.top - border,
@@ -821,7 +823,7 @@ test('centres what each stat card and each day card says on the card’s own mid
     const offsets = await page.locator(selector).evaluateAll((cards) =>
       cards.flatMap((card) => {
         const middle = card.getBoundingClientRect();
-        return [...card.children].map((child) => {
+        return [...(card.querySelector('.body') as Element).children].map((child) => {
           const range = document.createRange();
           range.selectNodeContents(child);
           const text = range.getBoundingClientRect();

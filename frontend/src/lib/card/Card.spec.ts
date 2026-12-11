@@ -1,4 +1,13 @@
-import { expect, render, test, tokenPx, type Fixture } from '../../../tests/render/harness';
+import {
+  advanceHostClock,
+  expect,
+  holdHostClock,
+  render,
+  takeChurnRecord,
+  test,
+  tokenPx,
+  type Fixture,
+} from '../../../tests/render/harness';
 
 /** The shared card against itself: its frame, its optional header band, its status state and the
     spacing between its children, with fixture content and no module's data. */
@@ -11,13 +20,14 @@ const HOST_REFERENCE = '[data-host-reference]';
 const STATUS = '[data-card-status]';
 const LABEL = '[data-card-status-label]';
 const ICON = '[data-host-icon]';
+const FOOTER = '[data-host-footer]';
 const BODY_LINE = `${HOST_STATUS} [data-host-line]`;
 
 function cardWith(header: boolean): Fixture {
   return { modules: [{ region: 'middle_center', module: 'lib-card', options: { header } }] };
 }
 
-function statusCard(options: { icon?: boolean; override?: boolean } = {}): Fixture {
+function statusCard(options: { icon?: boolean; override?: boolean; footer?: boolean } = {}): Fixture {
   return { modules: [{ region: 'middle_center', module: 'lib-card', options: { status: true, ...options } }] };
 }
 
@@ -64,7 +74,9 @@ test('draws the frame and the header band at the values the shared card is ruled
   });
 
   const gaps = await card.evaluate((el) => {
-    const boxes = [...el.children].map((child) => child.getBoundingClientRect());
+    const boxes = [...el.querySelectorAll('[data-card-header], .body > *')].map((child) =>
+      child.getBoundingClientRect(),
+    );
     return boxes.slice(1).map((box, index) => box.top - boxes[index].bottom);
   });
 
@@ -167,3 +179,57 @@ for (const [name, override] of [
     ).toBeLessThan(1);
   });
 }
+
+test('stands as tall with a footer under its status as a live card with the same footer', async ({ page }) => {
+  await render(page, statusCard({ footer: true }));
+  await expect(page.locator(`${HOST_REFERENCE} ${FOOTER}`), 'the live card draws its footer').toBeVisible();
+  await expect(page.locator(`${HOST_STATUS} ${FOOTER}`), 'so does the status card').toBeVisible();
+
+  const reference = await page.locator(`${HOST_REFERENCE} [data-card]`).boundingBox();
+  const withStatus = await page.locator(`${HOST_STATUS} [data-card]`).boundingBox();
+  if (reference === null || withStatus === null) throw new Error('a card is not laid out');
+  expect(
+    Math.abs(withStatus.height - reference.height),
+    'the footer is outside what the status hides, so both cards are one height',
+  ).toBeLessThan(1);
+});
+
+test('draws its footer, visible and exposed, under a status', async ({ page }) => {
+  await render(page, statusCard({ footer: true }));
+
+  const footer = page.locator(`${HOST_STATUS} ${FOOTER}`);
+  await expect(footer, 'the footer is drawn').toHaveCount(1);
+  await expect(footer, 'and visible').toBeVisible();
+  const state = await footer.evaluate((el) => {
+    const card = el.closest('[data-card]') as Element;
+    const hidden = (node: Element | null): boolean => {
+      for (let at = node; at !== null && at !== card.parentElement; at = at.parentElement) {
+        if (at.getAttribute('aria-hidden') === 'true' || getComputedStyle(at).visibility === 'hidden') return true;
+      }
+      return false;
+    };
+    return {
+      hidden: hidden(el),
+      inStatus: el.closest('[data-card-status]') !== null,
+      lastInCard: [...card.children].at(-1)?.contains(el) === true,
+    };
+  });
+  expect(state.hidden, 'nothing at or above the footer is aria-hidden or visibility hidden').toBe(false);
+  expect(state.inStatus, 'the footer is not part of the status').toBe(false);
+  expect(state.lastInCard, 'the footer is the last thing in the card').toBe(true);
+});
+
+test('draws the same elements as its status comes and goes', async ({ page }) => {
+  await holdHostClock(page, new Date('2026-08-30T12:00:00Z'));
+  await render(page, { modules: [{ region: 'middle_center', module: 'lib-card', options: { toggle: true } }] });
+  await expect(page.locator(STATUS), 'no status to begin with').toHaveCount(0);
+
+  await advanceHostClock(page, 1000);
+  await expect(page.locator(LABEL), 'the status comes').toHaveText('Shut for the night');
+  expect(await takeChurnRecord(page), 'showing a status adds and removes no element').toEqual([]);
+
+  await advanceHostClock(page, 1000);
+  await expect(page.locator(STATUS), 'the status goes').toHaveCount(0);
+  expect(await takeChurnRecord(page), 'clearing a status adds and removes no element').toEqual([]);
+  await expect(page.locator(FOOTER), 'the footer is there throughout').toBeVisible();
+});
