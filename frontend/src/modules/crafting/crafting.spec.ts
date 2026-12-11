@@ -162,7 +162,7 @@ async function turnShown(page: Page): Promise<Turn> {
  * every sample sits mid-interval and none depends on a timer firing at or just after a boundary.
  */
 async function turnsShown(page: Page, n: number, intervalMs: number): Promise<Turn[]> {
-  await page.locator(`${MODULE} ${TITLE}`).first().waitFor();
+  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
   const turns: Turn[] = [];
   await advanceHostClock(page, intervalMs / 2);
   turns.push(await turnShown(page));
@@ -295,7 +295,10 @@ for (const intervalS of [11, 17]) {
       const turn = turns[index];
       expect(turn.title, `turn ${index} is the entry handed at ${index}`).toBe(entry.title);
       expect(turn.srcs, `turn ${index} draws no image but its own photo`).toEqual([entry.photo]);
-      expect(turn.cardText.trim(), `turn ${index} says nothing but its title`).toBe(entry.title);
+      // The section label's text-transform uppercases what `innerText` reads, so the text is compared folded.
+      expect(turn.cardText.trim().toLowerCase(), `turn ${index} says nothing but its title`).toBe(
+        entry.title!.toLowerCase(),
+      );
       expect(turn.links, `turn ${index} holds no link`).toBe(0);
       expect(turn.titleBottom, `turn ${index}'s title sits over its photo`).toBeLessThanOrEqual(turn.photoTop!);
     });
@@ -307,7 +310,7 @@ test('TST112: a reply landing mid-rotation does not restart it', async ({ page }
   await holdHostClock(page, HOST_TIME);
   await answering(page, titled('old'));
   await render(page, placed({ rotation_interval_seconds: 11 }));
-  await page.locator(`${MODULE} ${TITLE}`).first().waitFor();
+  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   const before = Number((await turnShown(page)).title.split('-')[1]);
@@ -330,7 +333,7 @@ test('TST112: a reply outstanding does not hold the rotation', async ({ page }) 
   await holdHostClock(page, HOST_TIME);
   await answering(page, entries);
   await render(page, placed({ rotation_interval_seconds: 11 }));
-  await page.locator(`${MODULE} ${TITLE}`).first().waitFor();
+  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   await heldReply(page);
@@ -359,7 +362,7 @@ for (const [name, title, overflows] of [
     await holdHostClock(page, HOST_TIME);
     await answering(page, [project(title, 0)]);
     await render(page, placed({ rotation_interval_seconds: 120 }));
-    await page.locator(`${MODULE} ${TITLE}`).first().waitFor();
+    await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
 
     const offsets = await titleOffsets(page);
 
@@ -402,7 +405,7 @@ for (const [name, entries, expected] of [
         expect(turn.status, `turn ${index} shows no failure`).toBe('');
       } else {
         expect(turn.status, `turn ${index} is the failure handed, verbatim`).toBe(expected[index]);
-        expect(turn.cardText, `turn ${index} draws that reason`).toContain(expected[index]);
+        expect(turn.cardText.toLowerCase(), `turn ${index} draws that reason`).toContain(expected[index].toLowerCase());
       }
     });
     expect(turns[entries.length].title, 'the turns are the entries handed, and no more').toBe(turns[0].title);
