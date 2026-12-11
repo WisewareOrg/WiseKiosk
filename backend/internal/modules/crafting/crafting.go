@@ -1,8 +1,9 @@
-// Package crafting is the crafting module. This file holds its route's policy,
-// the judgement of a request, and the shaping of its source data: the projects a
-// craft feed lists, the day's order of them, the judgement of a photo's address
-// and bytes, the backend's day, and the interleave of the crafts. Every function
-// in it is pure. route.go reads the feeds and walks the day's photos.
+// Package crafting serves the day's craft projects, each a title over its photo.
+// This file holds the route's policy, the judgement of a request, and the
+// shaping of the source data: the projects a craft feed lists, the day's order of
+// them, the judgement of a photo's address and bytes, the backend's day, and the
+// interleave of the crafts. Every function in it is pure. route.go reads the
+// feeds and walks the day's photos.
 package crafting
 
 import (
@@ -73,7 +74,7 @@ func holdUntilDayEnd(target string, stored time.Time) (time.Time, bool) {
 type craft struct {
 	name    string
 	display string
-	feed    string
+	url     string
 	asked   func(boundary.CraftingRequest) boundary.CraftingFeedRequest
 }
 
@@ -82,19 +83,19 @@ var craftFeeds = [...]craft{
 	{
 		name:    "knitting",
 		display: "Knitting",
-		feed:    "https://www.allfreeknitting.com/rss-feed",
+		url:     "https://www.allfreeknitting.com/rss-feed",
 		asked:   func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Knitting },
 	},
 	{
 		name:    "sewing",
 		display: "Sewing",
-		feed:    "https://www.allfreesewing.com/rss-feed",
+		url:     "https://www.allfreesewing.com/rss-feed",
 		asked:   func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Sewing },
 	},
 	{
 		name:    "quilting",
 		display: "Quilting",
-		feed:    "https://www.favequilts.com/rss-feed",
+		url:     "https://www.favequilts.com/rss-feed",
 		asked:   func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Quilting },
 	},
 }

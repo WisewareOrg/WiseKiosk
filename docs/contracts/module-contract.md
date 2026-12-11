@@ -372,7 +372,7 @@ and no larger than that because it is a multiplicand in what the route can come 
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where no capture is committed, as for the
 crafting module's feeds, the ceiling is set against the source's answers as measured: the crafting
 route's one ceiling of 1 MiB, for a feed and a photo alike, is several times the 293–317 KB its
-three feeds measured.
+three feeds measured on 2026-12-10, one read-only request each, nothing kept.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing

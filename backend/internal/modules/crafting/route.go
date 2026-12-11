@@ -72,7 +72,7 @@ func readFeeds(ctx context.Context, source *upstream.Supplier, request boundary.
 	var wg sync.WaitGroup
 	for i, c := range craftFeeds {
 		wg.Go(func() {
-			listed, err := upstream.Get(ctx, source, c.feed, candidates)
+			listed, err := upstream.Get(ctx, source, c.url, candidates)
 			if err != nil {
 				return
 			}
@@ -93,12 +93,12 @@ type walk struct {
 	filling bool
 }
 
-// tried is what became of one candidate.
-type tried int
+// attempt is what became of one candidate.
+type attempt int
 
 const (
 	// filled is a candidate whose photo the read carries.
-	filled tried = iota
+	filled attempt = iota
 	// passedOver is a candidate that failed, held or fresh, and gives way to the
 	// next in the day's order
 	// (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->).
@@ -140,7 +140,7 @@ func (w *walk) fill(request boundary.CraftingRequest, orders [][]candidate) [][]
 // (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host -->).
 // Filling ends at the read's first fresh timeout, at a refusal by the rate limit,
 // which is never a photo's failure, and once the filling time is spent.
-func (w *walk) try(chosen candidate) (string, tried) {
+func (w *walk) try(chosen candidate) (string, attempt) {
 	target, ok := photoTarget(chosen.photo)
 	if !ok {
 		return "", passedOver
