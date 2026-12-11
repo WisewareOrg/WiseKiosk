@@ -227,11 +227,11 @@ fall behind. check-reqs's `doorstop` stage runs `doorstop --error-all --no-refor
 promotes Doorstop's suspect / unreviewed / orphan / unresolved-reference warnings to errors, so the
 process exits non-zero and the gate actually blocks — plain `doorstop` only warns.
 
-**The `check_unreviewed` stage runs first because Doorstop writes.** Validating the tree stamps a
+**The `check_unreviewed` stage runs before any Doorstop stage because Doorstop writes.** Validating the tree stamps a
 review fingerprint into any item that has none, and into any link carrying no stamp — whether or not a
 person looked, and `--no-reformat` does not prevent it. An item authored in one commit would
 otherwise be "reviewed" by whoever next ran the gate, which is the one thing the fingerprint exists
-to prove. Failing first stops Doorstop before it can stamp. Clear it with `doorstop review <uid>`,
+to prove. Failing before them stops Doorstop before it can stamp. Clear it with `doorstop review <uid>`,
 deliberately, never by re-running the gate.
 
 Between them these commands assert that:
