@@ -18,16 +18,16 @@ response headers); a row shows which tests fail, not the population's size.
 
 | Direction | Case | Input | Result |
 |---|---|---|---|
-| Must pass | The tree as it stands | — | every test passes, the expected failure below among them |
+| Must pass | The tree as it stands | — | every test passes, the cross-origin image case below among them |
 | Must pass | A legal Permissions-Policy addition | `backend/internal/headers/permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(self)` | 15 passed — granting a real feature raises no console message, so the regex is not tripped merely by the header naming one |
-| Must fail | A CSP violation | `tests/render/policy/img-src.spec.ts`'s `test.fail` case, an `<img>` whose `src` is an `https:` URL on another origin | Permanent self-test, not a seed: it is reported as an expected failure while the policy refuses the image, and a `data:` image beside it must pass — console: ``Loading the image 'https://…' violates the following Content Security Policy directive: "img-src 'self' data:". The action has been blocked.`` |
+| Must fail | A CSP violation | `tests/render/policy/img-src.spec.ts`'s cross-origin case, an `<img>` whose `src` is an `https:` URL on another origin | Permanent self-test, not a seed: it passes only while `render` rejects with the policy's reason, so an admitted image fails it, and a `data:` image beside it must pass — console: ``Loading the image 'https://…' violates the following Content Security Policy directive: "img-src 'self' data:". The action has been blocked.`` |
 | Must fail | An unrecognised Permissions-Policy feature | `permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(), frobulate=()` | 15 failed — console: `Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'frobulate'.` |
 
 **The CSP row is a permanent test, not a seed.** The page's `img-src` admits `'self'` and `data:`,
 so the one image the policy still refuses is one from another origin, which is the regression the
 crafting module could introduce by loading a photo from its source's image host instead of carrying
-it in the reply. `img-src.spec.ts` keeps that case as an expected failure, so the gate is shown able
-to fail on every run, and keeps the `data:` image beside it as the case that must pass.
+it in the reply. `img-src.spec.ts` keeps that case as an ordinary test asserting that `render` rejects by the policy's reason, so
+the gate is shown able to fail on every run, and keeps the `data:` image beside it as the case that must pass.
 
 **The unrecognised-feature row uses a name this repository already knows is invalid.**
 `frobulate` was in `permissions_policy.go`'s universe before the #266 security response headers
