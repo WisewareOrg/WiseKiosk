@@ -8,10 +8,10 @@ links:
 normative: true
 rationale: |
   The day rollover and the holds' expiry are asserted beneath the route, where the holds are kept, by
-  TST111<!-- Pending: a photo's success and failure holds last until the day ends, and only a real
+  TST111<!-- A photo's success and failure holds last until the day ends, and only a real
   outcome is held -->.
 ref: ''
-reviewed: SibGhW47fF6psjbDTGOKUhqK5HX8VlFQ0RDOLRExgAM=
+reviewed: ro4mM9jz-Vnk1WojI3cU15mvlHHs6mpcoCAwsD7s3xw=
 status: proposed
 text: |
   Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged

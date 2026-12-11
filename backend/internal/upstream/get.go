@@ -23,7 +23,7 @@ import (
 // reasoning for the figure is docs/ARCHITECTURE.md § Outbound timeout default.
 const DefaultTimeout = 15 * time.Second
 
-// Config is the policy one Supplier runs. Every field but Secret and Inject is
+// Config is the policy one Supplier runs. Every field but HoldUntil, Secret and Inject is
 // required, and only Timeout has a framework default (docs/ARCHITECTURE.md §
 // Backend).
 type Config struct {
@@ -40,6 +40,11 @@ type Config struct {
 	// MaxBytes is the largest response body accepted. A body over it is a
 	// failure rather than a truncation.
 	MaxBytes int64
+	// HoldUntil, where set, ends the hold on a target it governs at the instant
+	// it returns, for a success and a failure alike, in place of SuccessTTL and
+	// NegativeTTL. It is given the target and the instant the answer is stored,
+	// and reports false for a target it does not govern, which keeps the TTLs.
+	HoldUntil func(target string, stored time.Time) (until time.Time, ok bool)
 	// Secret is the logical name of the secret the source needs, empty where it
 	// needs none.
 	Secret string
@@ -129,6 +134,7 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 	}
 	if held.failure != nil {
 		failure := *held.failure
+		failure.Held = cached
 		return zero, &failure
 	}
 
@@ -155,6 +161,12 @@ func (s *Supplier) fly(target string) answer {
 	ttl := s.cfg.SuccessTTL
 	if result.failure != nil {
 		ttl = s.cfg.NegativeTTL
+	}
+	stored := s.now()
+	if s.cfg.HoldUntil != nil {
+		if until, ok := s.cfg.HoldUntil(target, stored); ok {
+			ttl = until.Sub(stored)
+		}
 	}
 	s.results.Set(target, result, ttl)
 	return result
