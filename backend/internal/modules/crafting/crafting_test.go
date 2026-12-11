@@ -974,7 +974,7 @@ func TestTST094_TheBackendRejectsACraftsCountAndWindowJustPastTheirBoundsWithNot
 
 // A craft the body leaves out decodes to a count and window of 0, which the
 // bounds refuse.
-func TestARequestLeavingACraftOutIsRejectedWithNothingSentUpstream(t *testing.T) {
+func TestTST094_ARequestLeavingACraftOutIsRejectedWithNothingSentUpstream(t *testing.T) {
 	bodies := map[string]string{
 		"knitting": `{"sewing":{"perDay":4,"fromNewest":30},"quilting":{"perDay":4,"fromNewest":30}}`,
 		"sewing":   `{"knitting":{"perDay":4,"fromNewest":30},"quilting":{"perDay":4,"fromNewest":30}}`,
@@ -1860,7 +1860,7 @@ func TestTST116_ACraftTheColdReadsFillingNeverReachedIsCarriedAsItsFeedsFailure(
 // held, including those of slots its walk never reached. The first read holds
 // both quilting photos; the second stops at sewing's second slot, which comes
 // before quilting's second in the walk, and still carries that quilting photo.
-func TestAReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld(t *testing.T) {
+func TestTST116_AReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		f := newRouteFixture(t)
 		f.stageProjects("knitting", 1)

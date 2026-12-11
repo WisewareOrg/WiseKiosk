@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST102_AnEntryCarriesAProjectOrAFailureWithWhy
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: 925d7c2910c4a8e7a7af63e5b82db27d4d6c40085866cd936435c19eeb19dcf3
   type: file
 - keyword: func TestTST102_CraftsAreInterleavedByPositionWithAFailureTakingOneEntry
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: 925d7c2910c4a8e7a7af63e5b82db27d4d6c40085866cd936435c19eeb19dcf3
   type: file
-reviewed: L_3Vp_23SrGrr3Jxtg4hjIXO8eS3PNyAEH1XvHh2LwA=
+reviewed: UKmjxOJ-Ws_sj5nfU346eqjYn96Mv2oZ6Q3LxqdvQ-Y=
 status: accepted
 text: |
   Integration test through the crafting route in backend/internal/modules/crafting/crafting_test.go over
