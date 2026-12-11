@@ -126,7 +126,8 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 		flight := s.flights.DoChan(target, func() (any, error) { return s.fly(target), nil })
 		select {
 		case result := <-flight:
-			held = result.Val.(answer)
+			flown := result.Val.(flown)
+			held, cached = flown.answer, flown.fromCache
 		case <-ctx.Done():
 			var zero T
 			return zero, &Error{Outcome: ShuttingDown}
@@ -167,16 +168,23 @@ func served[T any](a answer, cached bool, mapFn func(body []byte) (T, error)) (T
 	return mapped, nil
 }
 
+// flown is a flight's result: its answer, and whether the answer was found in
+// the cache rather than produced by the flight.
+type flown struct {
+	answer
+	fromCache bool
+}
+
 // fly produces the answer for one flight and stores it, or returns the one a
-// finished flight stored since the caller's cache read. A rate-limited answer
-// is not stored (docs/ARCHITECTURE.md § Backend). Only a flight that spent a
-// token stores.
-func (s *Supplier) fly(target string) answer {
+// finished flight stored since the caller's cache read, marked as from the
+// cache. A rate-limited answer is not stored (docs/ARCHITECTURE.md § Backend).
+// Only a flight that spent a token stores.
+func (s *Supplier) fly(target string) flown {
 	if held, ok := s.results.Get(target); ok {
-		return held
+		return flown{answer: held, fromCache: true}
 	}
 	if !s.limiter.AllowN(s.now(), 1) {
-		return answer{failure: &Error{Outcome: RateLimited}}
+		return flown{answer: answer{failure: &Error{Outcome: RateLimited}}}
 	}
 
 	result := s.call(target)
@@ -191,7 +199,7 @@ func (s *Supplier) fly(target string) answer {
 		}
 	}
 	s.results.Set(target, result, ttl)
-	return result
+	return flown{answer: result}
 }
 
 // call makes the outbound call under the deadline and the size bound, and
