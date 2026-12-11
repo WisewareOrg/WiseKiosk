@@ -75,7 +75,7 @@ func TestAFailureIsHeldUntilTheDayEndsAndThenAskedAgain(t *testing.T) {
 	s := newSupplier(holdConfig(), fake, clock.now)
 	photo := photoPrefix + "a.jpg"
 
-	failedWith(t, s, photo)
+	_ = failedWith(t, s, photo)
 	untilJustBeforeMidnight(clock)
 	if failure := failedWith(t, s, photo); failure.Outcome != UpstreamStatus {
 		t.Errorf("the held failure: got %v, want upstream-status", failure.Outcome)
@@ -109,9 +109,9 @@ func TestATargetTheHoldDoesNotGovernKeepsTheConfiguredTTLs(t *testing.T) {
 
 	fake.answers(http.StatusInternalServerError, "")
 	other := source + "other"
-	failedWith(t, s, other)
+	_ = failedWith(t, s, other)
 	clock.advance(testConfig().NegativeTTL)
-	failedWith(t, s, other)
+	_ = failedWith(t, s, other)
 	if fake.count() != 4 {
 		t.Errorf("a failing target outside the hold was requested %d times in all after NegativeTTL, want 4", fake.count())
 	}
