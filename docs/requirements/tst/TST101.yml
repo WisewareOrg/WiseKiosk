@@ -1,0 +1,23 @@
+active: false
+derived: false
+header: |
+  Pending: JPEG and PNG photos are admitted by their bytes, and every other type is refused
+level: 123
+links:
+- SRS078: dZW7C5_oCgU1h5NjrX40uCGvLoncywMDKevb3O8XVvs=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 4u1P7OpVaO6pgl4F09GKn0ARzHuGdTxtOI3nOIc73nE=
+status: proposed
+text: |
+  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
+  without a network, asserting that photo bodies whose bytes are a JPEG or a PNG are admitted, the
+  type carried with the photo taken from the bytes; that SVG, WebP and GIF bodies, an empty body and a
+  body shorter than an image's opening bytes are refused; and that a body declared as one type whose
+  bytes are another is judged on its bytes. Lands with crafting phase
+  3 (#628).
+verification-justification: |
+  Settles the admitted set and that it is judged on the bytes. Leaves unproven that an admitted photo
+  decodes on the device, and that a body whose opening bytes match is well formed beyond them.
+verification-method: test

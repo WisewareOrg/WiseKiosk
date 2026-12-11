@@ -1,0 +1,30 @@
+active: false
+derived: false
+header: |
+  Pending: a photo's success and failure holds last until the day ends, and only a real outcome is held
+level: 133
+links:
+- SRS085: Oc-QyDmKxfjxfreFS8gqauKmTInuNTJ0f1WbvYKlsGQ=
+normative: true
+rationale: |
+  It lives beneath the route because the day holds are kept there, and the clock that drives them can
+  be stepped only from inside that package. It is the one home of the case of a photo the read's
+  filling time cut off: that no failure is stored on that account, and that a later call finds the
+  outcome without a second request. Feeds carry no day-end hold, so it covers photos only.
+ref: ''
+reviewed: vdbDn-olhci21Wl5YEFcALWLfcY5b07yspm94PjDwOM=
+status: proposed
+text: |
+  Pending: integration test in backend/internal/upstream/ under an in-package fake clock, asserting for
+  a photo's two holds, success and failure, that a held failure, a real timeout included, is returned
+  from its hold without a new request; that a hold expires by date comparison across the day boundary,
+  after which the photo is asked again; that a refusal by the rate limit is never held, and that a photo
+  so refused is requested once the limit has room again, on a later read; and that a photo the read's
+  filling time cut off stores no failure on that account, its request carrying on to its own end and
+  that real outcome, the photo or a failure, being what is held, and a later call for that photo finds
+  that outcome without a second request. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles the day holds' lifetime and what they hold, across a driven day boundary. Leaves unproven
+  that the backend's day changes when a viewer would say it does, the host's clock being outside what
+  the tree can be failed against; and the holds across a backend restart, which start again.
+verification-method: test

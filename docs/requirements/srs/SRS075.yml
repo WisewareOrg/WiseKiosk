@@ -1,0 +1,39 @@
+active: true
+derived: false
+header: |
+  The crafting module asks for and shows each craft's projects in the count and window its configuration names
+level: 78
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  How many projects a craft contributes to a day, and how far back among its newest they may be drawn
+  from, are a deployment's choice, tunable per craft rather than fixed in the module. What this item
+  obliges is that what the configuration chooses is what is asked for and what is shown; which values
+  are admitted is a different item's.
+  The keys' names and defaults belong to the module's section of the configuration schema, not here.
+  That each key produces an observable difference between its default and another schema-valid value
+  is already obliged of every key
+  (SRS024<!-- Every offered configuration key is exercised at a non-default value -->) and is not
+  restated.
+  The window is never drawn: a viewer sees the projects chosen from it, never the window itself. So
+  what the window does is observed through a staged backend whose answer depends on the window the page
+  asks for, and that stage is held to the real shaping by a check that, over the same feed and window,
+  the shaping chooses what the stage chose.
+ref: ''
+reviewed: uje8KJ4eCrN7vxkssVXfwZn-AQKEeYofeDiogYbAqDc=
+status: accepted
+text: |
+  The crafting module shall ask for, and show, each craft's projects in the daily count and from the
+  recent window its configuration names for that craft.
+verification-justification: |
+  Read from a rendered page against a staged backend whose answer is a function of the window the page
+  posts, over a shared fixture feed: at two values each of the count and the window, the page posts the
+  configured values and draws the different projects the stage selects. Read again from the module's
+  shaping over the same feed and window, which selects what the stage selected - the check that the
+  stage is a faithful stand-in rather than a second opinion.
+  What it cannot settle is that the stage and the shaping agree beyond the fixture they share, and the
+  page half reads the window only through a stage rather than through the real shaping. There is no
+  earlier check in the tree for a key whose two ends are both configured, so this one carries no
+  precedent to lean on.
+verification-method: test

@@ -1,0 +1,34 @@
+active: false
+derived: false
+header: |
+  Pending: a failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill
+level: 121
+links:
+- SRS076: ISACaYGEXSqJbJe4-wXIATUpv2SSFO9wMXHPQHxs9yc=
+normative: true
+rationale: |
+  An undecodable photo is a refused type, so it is not listed apart. The real timeout's effect on the
+  walk is asserted beneath
+  SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly
+  its source answers -->, because the module's package cannot let that time pass. A photo the read's
+  filling time cut off, and that the rate-limited photo is asked again on a later read, which needs the
+  limit to refill, are asserted with the day holds beneath
+  SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time
+  within a read -->.
+ref: ''
+reviewed: -8iYpT2zbaaTKWfqCgLvJMN2OHUOHuogBKcgmMKZfX8=
+status: proposed
+text: |
+  Pending: integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
+  against a staged image host, asserting that a photo failing by status, by a refused type, by being one
+  byte over the route's declared size ceiling, read from the route rather than restated, by a refused
+  host, or by the image host answering with a redirect to another host, is
+  passed over for the next candidate; that two reads in one day against the same held feed carry the
+  same set; and that a photo the rate limit refused ends that read's filling, no later photo being
+  requested in that read. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles the walk over a day's candidates at the route, for each way a photo can fail that the module
+  package can stage. Leaves unproven the walk's behaviour on a timeout and on the read's own filling
+  time running out, which are asserted elsewhere; and the set across a refetch or a restart, a stated
+  residual.
+verification-method: test

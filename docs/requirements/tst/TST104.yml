@@ -1,0 +1,29 @@
+active: false
+derived: false
+header: |
+  Pending: the route's filling time fits inside the page's read deadline with its reserve
+level: 126
+links:
+- SRS080: zyOSStFHDqTON7rnWBn72zGwsy1uqhLucp2OgUh_cx0=
+normative: true
+rationale: |
+  The shape of TST079<!-- The shown wait is no more than five minutes behind the source -->,
+  TST080<!-- An answering source is asked at most once every five minutes per park --> and
+  TST081<!-- A failing source is asked no more than once every five minutes per park -->: the route's
+  declared figures read against figures the test states, so the check cannot pass by agreeing with the
+  module's own constants.
+ref: ''
+reviewed: Kfv1ea89w9Md2PAUEEQgYSu4ngau-N_bD726NzpjnRI=
+status: proposed
+text: |
+  Pending: unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared
+  figures against figures declared in the test, asserting that the read's filling time is no shorter
+  than the time the route waits for its source, 15 s, and that the filling time plus a 15 s reserve is
+  no longer than the page's read deadline, a 35 s literal named in the test as the page's. Lands with
+  crafting phase 3 (#628).
+verification-justification: |
+  Settles that the route's figures leave the stated reserve inside the page's deadline, and catches
+  them drifting up. Leaves unproven the page's own constant moving, since the 35 s is a literal in the
+  test rather than read from the page; and whether the reserve is enough on a Pi Zero-class device,
+  which is arithmetic rather than measured.
+verification-method: test
