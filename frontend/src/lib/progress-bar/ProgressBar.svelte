@@ -1,4 +1,9 @@
 <script lang="ts">
+  /**
+   * `capacity` is the number of segments the bar always draws; segments beyond `count` are hidden, so
+   * a reply that changes the count changes no element
+   * (TST117<!-- A routine update neither adds nor removes an element -->).
+   */
   const {
     count,
     current,
