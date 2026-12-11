@@ -50,7 +50,7 @@ references:
   sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
   type: file
 reviewed: rcC0jJjO2ITy5pRiKN0YTtvJw-eteC__f9PtuDP9smU=
-status: accepted
+status: proposed
 text: |
   Tests in backend/internal/upstream/ under an in-package fake clock, over a supplier whose hold function
   governs photo targets and no others, asserting for a photo's two holds, success and failure, that
