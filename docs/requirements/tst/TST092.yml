@@ -1,8 +1,8 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the crafting module draws only its own route's answer and reaches no other origin
-level: 114
+  The crafting module draws only its own route's answer and reaches no other origin
+level: 139
 links:
 - SRS073: dPw0Z_DfRpt_oHGAtTvDgNH0xbRA7rkzY6JPHvRRw24=
 normative: true
@@ -10,15 +10,18 @@ rationale: |
   The shape of TST082<!-- The park-wait-times module reads one external source and no other -->. No
   request for a photo leaves the page either, the image host included, so the photo it draws is the one
   its route carried. That such a photo decodes and displays on the served page is
-  TST113's<!-- Pending: a photo carried in the reply decodes and displays on the served page under its shipped policy -->.
+  TST113's<!-- A photo carried in the reply decodes and displays on the served page under its shipped policy -->.
 ref: ''
-reviewed: 9gACRu81RSFPZlC_552y4qtJmyr76ka39EgpgAqangU=
-status: proposed
+references:
+- keyword: 'test(''TST092: draws only its own route’s answer and asks no other origin,
+    the photo included'''
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
+  type: file
+reviewed: AEWBT5pa3jy3yy-tfqK9xjac7X-_cjKxMjJdas3zn8g=
+status: accepted
 text: |
-  Pending: render test in frontend/src/modules/crafting/crafting.spec.ts driving the module against a
-  staged route, asserting it draws only what that route answered, and observing the traffic the page
-  causes to assert that no request leaves the page except to the module's own route, and none to the
-  source's image host. Lands with crafting phase 3 (#628).
+  Render test in frontend/src/modules/crafting/crafting.spec.ts driving the module against a staged route, asserting it draws only what that route answered, the photo it draws being the one the route carried, and observing the traffic the page causes to assert that no request leaves the page except to the module's own route, none to any other origin, the source's image host included, and none for a photo.
 verification-justification: |
   Settles that the page asks one party, its own route, and draws that party's answer, photos included.
   Leaves unproven that no second source sits behind the route, which the shaping checks reach rather

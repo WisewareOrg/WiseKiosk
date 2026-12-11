@@ -1,23 +1,27 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a photo carried in the reply decodes and displays on the served page under its shipped policy
+  A photo carried in the reply decodes and displays on the served page under its shipped policy
 level: 135
 links:
 - SRS086: iUA9JO0LsXlenofuYCcgcIiyaZlwWdnKwp1mdm2ubxQ=
 normative: true
 rationale: |
   That the page reaches no other origin for a photo is
-  TST092's<!-- Pending: the crafting module draws only its own route's answer and reaches no other
-  origin -->, beneath the one-source item; this asserts only that the photo the reply carries is drawn
-  under the policy the page ships with.
+  TST092's<!-- The crafting module draws only its own route's answer and reaches no other origin -->,
+  beneath the one-source item; this asserts only that the photo the reply carries is drawn under the
+  policy the page ships with.
 ref: ''
-reviewed: 9omMsGlXldtPJA5WjjVZ72r0U2DxW3GDBOFmT5SFVb8=
-status: proposed
+references:
+- keyword: 'test(''TST113: a photo carried in the reply decodes and displays on the
+    served page under its shipped policy'''
+  path: frontend/src/modules/crafting/crafting.policy.spec.ts
+  sha: 05499a380575257b84788095a757c84873e5fcf9e24b8ef15e0f51c3da5173c1
+  type: file
+reviewed: wk1kcCTliRmiuhOcn8UGARQdfa7LvDODDDbwOhxmuZ4=
+status: accepted
 text: |
-  Pending: render test against the served page under the policy it ships with, asserting that a photo
-  carried inside a reply decodes and displays, its natural width greater than zero. Lands with crafting
-  phase 3 (#628).
+  Render test in frontend/src/modules/crafting/crafting.policy.spec.ts against the served page under the policy it ships with, asserting that a photo carried inside a reply decodes and displays, its natural width greater than zero, and that the policy refuses nothing while it does.
 verification-justification: |
   Settles that the shipped page admits and decodes a photo carried in the reply. Leaves unproven that
   it decodes on the device a viewer looks at, the check running in the harness's browser.

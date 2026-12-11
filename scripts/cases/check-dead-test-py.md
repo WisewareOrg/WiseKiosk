@@ -10,8 +10,9 @@ is dead* from *the file is new*: every failing row below has a passing row besid
 the property the row is about. `git status --short` is empty after each pair. The two fail-closed rows
 run in a throwaway `git init` tree, per [`../README.md`](../README.md)'s recipe.
 
-Pinned to `scripts/check-dead-test.py` at commit `3f14804`, md5 `712dd5445a3bb5c82b358cd34c29d023`,
-over a tree whose clean baseline is **21 test file(s), all reached: 12 go, 2 vitest, 7 playwright.**
+Pinned to `scripts/check-dead-test.py` at md5 `2c774ed57b1b892e72784f329cd18842`, over a tree whose
+clean baseline is **54 test file(s), all reached: 21 go, 11 vitest, 22 playwright.** Each row's counts are
+those of the baseline it was measured at, but for the policy-only pair.
 Toolchain: Go 1.26.5 on `linux/amd64`, Vitest 4.1.10 and Playwright 1.62.1 on Node 24.18.0 — the
 versions `frontend/package-lock.json` pins and the `1.26` the workflow pins.
 
@@ -23,6 +24,7 @@ versions `frontend/package-lock.json` pins and the `1.26` the workflow pins.
 | Must pass | The same file, the tag removed | `13 go` |
 | Must fail | Outside the runner's glob | `frontend/src/dead.spec.ts`, where Vitest's `include` is `src/**/*.test.ts` and Playwright's `testDir` is `tests/render` — no runner reaches it |
 | Must pass | The same file renamed `dead.test.ts` | `3 vitest` |
+| Must pass | A file only the policy project reaches | `frontend/tests/render/policy/seeded.spec.ts`, matched by `playwright.policy.config.ts` and by no glob of `playwright.config.ts` — `55 test file(s), all reached: 21 go, 11 vitest, 23 playwright`; removed, `54 … 22 playwright` |
 | Must fail | In a directory no module reaches | a repo-root `dead_test.go` — `go -C backend list ./...` never sees it |
 | Must pass | The same file under `backend/internal/health/` | `13 go` |
 | Must fail | A runner that cannot be run | a scratch tree holding `x_test.go` and no toolchain — three failure lines, one per runner, **and no dead-file finding**: the difference is not computed against a reach nobody measured |

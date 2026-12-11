@@ -14,7 +14,8 @@ never discovered a file has nothing to say about it.
   candidate precisely so that the glob gap is visible rather than definitional.
 - **Reach**, from each runner's own discovery: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
   which respect build tags and the host's filename suffixes; `vitest list --filesOnly`; and
-  `playwright test --list`. There is no per-file allowlist to append to
+  `playwright test --list` under each of the frontend's two Playwright configurations, the render
+  tier's and the policy project's. There is no per-file allowlist to append to
   ([ADR 0010 rev 3](../docs/decisions/0010-runtime-materialised-gate-fixtures.md) rules out a
   hand-maintained per-file list), so a file that stops being reached is closed by wiring it to a
   runner or by deleting it.
@@ -138,15 +139,25 @@ def vitest_reach(failures):
     return {found for entry in entries if (found := relative(entry["file"]))}
 
 
+PLAYWRIGHT_CONFIGS = ("frontend/playwright.config.ts", "frontend/playwright.policy.config.ts")
+
+
 def playwright_reach(failures):
-    """The files Playwright would run, from its own collection. `--list` collects and reports
-    without running, so no browser and no dev server is started."""
+    """The files Playwright would run, from its own collection, under each of its configurations.
+    `--list` collects and reports without running, so no browser and no dev server is started."""
+    reached = set()
+    for config in PLAYWRIGHT_CONFIGS:
+        reached |= playwright_config_reach(config, failures)
+    return reached
+
+
+def playwright_config_reach(config, failures):
     with tempfile.TemporaryDirectory() as directory:
         report = Path(directory) / "playwright.json"
         stdout = run(
             [
                 str(PLAYWRIGHT), "test",
-                "--config", "frontend/playwright.config.ts",
+                "--config", config,
                 "--list", "--reporter=json",
             ],
             failures,

@@ -25,8 +25,9 @@ The controls that are structural, not vigilance-based:
   (SRS010<!-- The display page reaches no origin but the backend's -->,
   SRS027<!-- The display page holds no device capability it does not use -->).
 - **Every response carries that posture as a header.** A content-security policy restricts script,
-  style, image, font, connection and form-target sources to the page's own origin, forbids embedding
-  an object, and confines the document's base URL to that origin too; `X-Content-Type-Options:
+  style, font, connection and form-target sources to the page's own origin, admits an image only from
+  that origin or carried inline as a `data:` URI, forbids embedding an object, and confines the
+  document's base URL to that origin too; `X-Content-Type-Options:
   nosniff` backs the concrete type every response declares
   (SRS028<!-- Served responses declare their type, and forbid the browser inferring one -->); and a
   Permissions-Policy denies every browser feature against a committed allowlist, empty until a module

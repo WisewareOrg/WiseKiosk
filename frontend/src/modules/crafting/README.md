@@ -16,8 +16,8 @@ why they touch where one placed module's card never would. Their placement is il
 is — where the module goes is the configuration's, not this spec's — and so is their rotation: nine
 turns, which is four items from each of two feeds and one failed-feed card, with the failed card in
 its feed's first slot, as the turns interleave (*The failed-feed card*, below). The live
-card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock:
-the shared card hides everything under its status, so it cannot draw the bar (*The failed-feed
+card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock;
+the shared card's footer draws it outside what the card's status hides (*The failed-feed
 card*, below). The title is a real feed title; the photograph is a stand-in, the Wikimedia Commons
 file "Mary Harris quilt Crystal Bridges Art Museum.jpg" by MauraWen, released under CC0 1.0. The PNG
 is reduced to 256 colours to stay under the repository's file-size limit.*
@@ -238,9 +238,8 @@ better than a park's failure screen. What differs from a live card:
   SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->'s;
   within a round the order is knitting, sewing, quilting.
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
-  turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
-  so it cannot draw this; the render's mock draws the bar over the failed card, in the footprint
-  the card holds for it. Giving the card a footer its status does not hide is #628 crafting phase 3's.
+  turn. The shared `Card` hides every child under its `status`, so the bar is the card's footer, which
+  sits outside what the status hides and holds the card's footprint on the failed turn as on a live one.
 
 A feed that is read but ends with no usable items — a feed left without photos this read included — is
 the same card, so even when all three feeds are empty the region shows three of them rather than
@@ -260,7 +259,7 @@ column cites the framework item.
 | the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
 | the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
-| a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| a rotation bar of one segment per item, the current one lit | composition: the shared `ProgressBar`, as the owner ruled on 2026-12-06; no requirement obliges it |
 | a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
 | the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |

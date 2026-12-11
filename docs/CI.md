@@ -629,9 +629,11 @@ release whose signature or attestation failed to verify.
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
   from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
-  backend's served headers (#266 security response headers): it runs the example-configuration and
-  emission specs and fails on a console warning of a rejected policy directive or an unrecognised
-  Permissions-Policy feature.
+  backend's served headers (#266 security response headers): it runs the example-configuration,
+  emission and image-policy specs and the crafting photo's spec, and fails on a console warning of a
+  rejected policy directive or an unrecognised Permissions-Policy feature. The image-policy specs
+  keep the gate's own case for images as a permanent expected failure, an image from another origin
+  that the policy refuses, beside a `data:` image it admits.
 - **An image swap preserves the deployment.** `just check-image-swap`, run by the `image-swap` job in
   [`../.github/workflows/publish.yml`](../.github/workflows/publish.yml): the release under test
   swaps for the newest older non-pre-release, both under the same mounted configuration and
@@ -1152,7 +1154,8 @@ already decided, which is what makes it a check and not a want.
   and `*.spec.tsx` — repository-wide and deliberately broader than any runner's own configuration,
   so a glob gap is a difference rather than a definition. The reach is the union of what each runner
   answers when asked what it would discover: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  `vitest list --filesOnly`, and `playwright test --list`. Asking the runners is what makes the
+  `vitest list --filesOnly`, and `playwright test --list` under each of the frontend's two Playwright
+  configurations, so a file only the policy project reaches counts as reached. Asking the runners is what makes the
   answer faithful — a build tag, a host filename suffix and a config-level exclude are already
   applied in what they say, where a check restating their globs would decide none of them.
   A source-level `t.Skip` is outside this: the file still compiles and is still discovered, so it is

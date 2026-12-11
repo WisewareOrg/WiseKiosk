@@ -6,26 +6,29 @@ The inputs this check has been run against, in both directions. What it *asserts
 The recipe builds the render tier's production configuration
 (`frontend/vite.config.render.ts`) and previews it under `preview.headers` — the backend's tracked
 `csp.txt` and `permissions-policy.txt`, read by `frontend/vite.config.ts` — then runs the
-example-configuration and emission specs at each of the three supported viewports.
+example-configuration, emission, image-policy and crafting-photo specs at each of the three
+supported viewports.
 `frontend/tests/render/harness.ts`'s `render()` collects every console message under this project
 and asserts none matches `Content Security Policy`, `Permissions-Policy` or `Unrecognized feature`.
 
-Each row below was seeded into the working tree at the kiosk viewport
+Each seeded row below was seeded into the working tree at the kiosk viewport
 (`--project=kiosk`) and reverted; `git diff --quiet` confirmed both the seed landing and the
-revert leaving no residue. Counts are this check's own population at the tree as it stands (WI3,
-#266 security response headers): 15 tests.
+revert leaving no residue. Their counts are as measured at the 15-test population of WI3, #266
+security response headers, and are not re-measured; the unseeded row takes its count from the
+current green run.
 
 | Direction | Case | Input | Result |
 |---|---|---|---|
-| Must pass | The tree as it stands | — | 15 passed |
+| Must pass | The tree as it stands | — | 18 passed (one of them the expected failure below) |
 | Must pass | A legal Permissions-Policy addition | `backend/internal/headers/permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(self)` | 15 passed — granting a real feature raises no console message, so the regex is not tripped merely by the header naming one |
-| Must fail | A CSP violation | `BrightImage.svelte`'s `img` reverted from the same-origin `bright-image.gif` import to its former `data:image/gif;base64,…` `src` | 3 failed, 12 passed (the two full-emission and the exemption reads) — console: ``Loading the image 'data:image/gif;base64,…' violates the following Content Security Policy directive: "img-src 'self'". The action has been blocked.`` |
+| Must fail | A CSP violation | `tests/render/policy/img-src.spec.ts`'s `test.fail` case, an `<img>` whose `src` is an `https:` URL on another origin | Permanent self-test, not a seed: it is reported as an expected failure while the policy refuses the image, and a `data:` image beside it must pass — console: ``Loading the image 'https://…' violates the following Content Security Policy directive: "img-src 'self' data:". The action has been blocked.`` |
 | Must fail | An unrecognised Permissions-Policy feature | `permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(), frobulate=()` | 15 failed — console: `Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'frobulate'.` |
 
-**The CSP row is the defect WI3 fixed, seeded back.** `BrightImage.svelte`'s exempt-imagery fixture
-shipped as a `data:` URI until #266 security response headers added `img-src 'self'`, which made it
-unloadable; reverting that one line is this check's own proof that it would have caught the
-regression, not just that it passes today.
+**The CSP row is a permanent test, not a seed.** The page's `img-src` admits `'self'` and `data:`,
+so the one image the policy still refuses is one from another origin, which is the regression the
+crafting module could introduce by loading a photo from its source's image host instead of carrying
+it in the reply. `img-src.spec.ts` keeps that case as an expected failure, so the gate is shown able
+to fail on every run, and keeps the `data:` image beside it as the case that must pass.
 
 **The unrecognised-feature row uses a name this repository already knows is invalid.**
 `frobulate` was in `permissions_policy.go`'s universe before the #266 security response headers
