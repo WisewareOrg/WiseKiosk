@@ -96,17 +96,6 @@
     text-align: left;
   }
 
-  .crafting :global([data-card]),
-  .crafting :global(.frame),
-  .crafting :global(.body) {
-    min-height: 0;
-  }
-
-  .crafting :global(.frame),
-  .crafting :global(.body) {
-    flex: 1 1 auto;
-  }
-
   .title {
     flex: 1 1 auto;
     min-width: 0;
