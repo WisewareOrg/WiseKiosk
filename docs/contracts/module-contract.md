@@ -98,8 +98,8 @@ themeparks.wiki — and a new module joins it the same way.
    ([§ Writing the module's requirements](#writing-the-modules-requirements)).
 4. **A shaping library** *(upstream-backed only).* Builds the module's upstream request URL, and
    parses and reshapes the upstream response into the frontend payload. Pure functions, no I/O,
-   exercisable in isolation against a captured or hand-written upstream response without network access — which is
-   what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
+   exercisable in isolation against a captured or hand-written upstream response without network
+   access — which is what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
 5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
    list: a field naming the module's own route type, and that route built in the list's one value,
    which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
@@ -367,8 +367,8 @@ anything in particular
 figures discharges that item, so the figures themselves are chosen rather than read out of it. The
 timeout is set so a source that has gone quiet is abandoned and reported rather than waited on past
 the point the display has stopped listening, and the framework's default is the figure a module
-takes unless its source gives it reason to refine it. The ceiling is set several times the captured or hand-written
-response the shaping is exercised against, so an answer that runs away is refused rather than read,
+takes unless its source gives it reason to refine it. The ceiling is set several times the captured or hand-written response the shaping is exercised
+against, so an answer that runs away is refused rather than read,
 and no larger than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
 
@@ -483,7 +483,8 @@ UI design spec above.
    configuration by loading it in the page.
 3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
    every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
-   timeout, maximum response size, and a hold to an instant where the module has one. The two cache TTLs carry the values the module's requirements
+   timeout, maximum response size, and a hold to an instant where the module has one. The two
+   cache TTLs carry the values the module's requirements
    settled; the outbound timeout starts from the framework default and may be refined; the rate
    limit and the response size are free choices, and this step is where each one's record is owed
    ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
