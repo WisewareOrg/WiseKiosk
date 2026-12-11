@@ -205,3 +205,116 @@ func TestAFailureIsMarkedHeldOnlyWhereItWasReadFromTheHold(t *testing.T) {
 		})
 	})
 }
+
+// heldRead is everything one Held call did, measured: what it answered, whether
+// the hold had the target, the failure it carried, and what it cost upstream.
+type heldRead struct {
+	value   string
+	hit     bool
+	outcome Outcome
+	held    bool
+	// requests is the upstream calls the Held call itself caused.
+	requests int
+	// tokens is the whole tokens of the rate limit the Held call itself spent.
+	tokens int
+}
+
+// measureHeld calls Held on the target and measures it.
+func measureHeld(s *Supplier, fake *fakeSource, target string, mapFn func([]byte) (string, error)) heldRead {
+	callsBefore := fake.count()
+	tokensBefore := s.limiter.TokensAt(s.now())
+
+	value, hit, err := Held(s, target, mapFn)
+
+	read := heldRead{
+		value:    value,
+		hit:      hit,
+		requests: fake.count() - callsBefore,
+		tokens:   int(tokensBefore - s.limiter.TokensAt(s.now())),
+	}
+	if failure, isError := err.(*Error); isError {
+		read.outcome, read.held = failure.Outcome, failure.Held
+	}
+	return read
+}
+
+func asText(body []byte) (string, error) { return string(body), nil }
+
+func refusing(body []byte) (string, error) { return "", http.ErrNotSupported }
+
+func TestHeldAnswersFromTheHoldAloneAndNeverAsksTheSource(t *testing.T) {
+	const body = `{"reading":42}`
+
+	rows := []struct {
+		name string
+		// arrange stages the supplier, and returns what ends a flight it left running.
+		arrange func(s *Supplier, fake *fakeSource) (finish func())
+		mapFn   func([]byte) (string, error)
+		want    heldRead
+	}{
+		{
+			name: "a held success",
+			arrange: func(s *Supplier, fake *fakeSource) func() {
+				_, _ = fetched(s, source+"q")
+				return nil
+			},
+			mapFn: asText,
+			want:  heldRead{value: body, hit: true},
+		},
+		{
+			name: "a held failure",
+			arrange: func(s *Supplier, fake *fakeSource) func() {
+				fake.answers(http.StatusNotFound, "")
+				_, _ = fetched(s, source+"q")
+				return nil
+			},
+			mapFn: asText,
+			want:  heldRead{hit: true, outcome: UpstreamStatus, held: true},
+		},
+		{
+			name: "a held body the mapping refuses",
+			arrange: func(s *Supplier, fake *fakeSource) func() {
+				_, _ = fetched(s, source+"q")
+				return nil
+			},
+			mapFn: refusing,
+			want:  heldRead{hit: true, outcome: Malformed},
+		},
+		{
+			name:    "a target never asked",
+			arrange: func(s *Supplier, fake *fakeSource) func() { return nil },
+			mapFn:   asText,
+			want:    heldRead{},
+		},
+		{
+			name: "a target in flight",
+			arrange: func(s *Supplier, fake *fakeSource) func() {
+				release := fake.hold()
+				go func() { _, _ = fetched(s, source+"q") }()
+				synctest.Wait()
+				return release
+			},
+			mapFn: asText,
+			want:  heldRead{},
+		},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				fake := newFakeSource()
+				s := newSupplier(holdConfig(), fake, newFakeClock().now)
+				finish := row.arrange(s, fake)
+
+				got := measureHeld(s, fake, source+"q", row.mapFn)
+
+				if finish != nil {
+					finish()
+					synctest.Wait()
+				}
+				if got != row.want {
+					t.Errorf("Held measured %+v, want %+v", got, row.want)
+				}
+			})
+		})
+	}
+}
