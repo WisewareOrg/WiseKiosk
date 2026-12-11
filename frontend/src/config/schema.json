@@ -213,7 +213,7 @@
       "properties": {
         "rotation_interval_seconds": {
           "title": "Rotation interval seconds",
-          "description": "Seconds each project is shown before the rotation advances to the next (SRS086). Floored at eleven seconds, the smallest whose marquee reach reveals the longest recent project title measured at the deployed viewport (SRS087).",
+          "description": "Seconds each project is shown before the rotation advances to the next (SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets -->). Floored at eleven seconds, the smallest whose marquee reach reveals the longest recent project title measured at the deployed viewport (SRS087<!-- The crafting module brings the hidden part of a project's title into view -->).",
           "type": "number",
           "minimum": 11,
           "default": 11
@@ -249,7 +249,7 @@
           "properties": {
             "per_day": {
               "title": "Per day",
-              "description": "How many of the day's projects this craft shows (SRS074, SRS075).",
+              "description": "How many of the day's projects this craft shows (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->, SRS075<!-- The crafting module asks for and shows each craft's projects in the count and window its configuration names -->).",
               "type": "integer",
               "minimum": 1,
               "maximum": 16,
@@ -257,7 +257,7 @@
             },
             "from_newest": {
               "title": "From newest",
-              "description": "How many of the feed's newest posts they are chosen from; no fewer than the daily count (SRS074).",
+              "description": "How many of the feed's newest posts they are chosen from; no fewer than the daily count (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->).",
               "type": "integer",
               "minimum": 1,
               "maximum": 50,
