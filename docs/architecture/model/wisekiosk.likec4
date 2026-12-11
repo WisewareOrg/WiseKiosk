@@ -28,6 +28,7 @@ specification {
   tag SYS009
   tag SYS010
   tag SYS011
+  tag SYS013
   tag SRS001
   tag SRS002
   tag SRS003
@@ -95,6 +96,28 @@ specification {
   tag SRS070
   tag SRS071
   tag SRS072
+  tag SRS089
+  tag SRS090
+  tag SRS091
+  tag SRS092
+  tag SRS093
+  tag SRS094
+  tag SRS095
+  tag SRS096
+  tag SRS097
+  tag SRS098
+  tag SRS099
+  tag SRS100
+  tag SRS101
+  tag SRS102
+  tag SRS103
+  tag SRS104
+  tag SRS105
+  tag SRS106
+  tag SRS107
+  tag SRS108
+  tag SRS109
+  tag SRS110
 }
 
 model {
@@ -222,6 +245,37 @@ model {
           for every ride its name with its current wait or its not-operating
           state. Owns the Config of the supplier it asks through. Its mappings
           are pure, reading nothing and calling nothing.
+        '''
+      }
+
+      campingShaping = component 'Camping shaping' {
+        #SRS091
+        #SRS094
+        #SRS095
+        #SRS096
+        #SRS097
+        #SRS098
+        #SRS099
+        #SRS100
+        #SRS101
+        description '''
+          The camping module's half of this container. Judges the daily count
+          and the photos per campground the request carries, decoded through
+          the type generated from the boundary schema, against the constraint
+          this module declares, and asks the upstream client for the list's
+          count, for one campground at each position the backend's day draws,
+          for each drawn campground's park, and for its photos, with its own
+          mappings. Leaves out campgrounds a trailer or RV cannot use or that
+          lack a photo or a description, names each without the source's
+          administrative tails, places it by its park and the state it can
+          establish, and admits a photo only when its bytes are a JPEG or a
+          PNG image. Puts across the boundary the campgrounds a read filled,
+          each whole with its photos carried inside the reply, or the one
+          failure that says there are none, and answers within the time the
+          page gives one read however slowly the source answers. Owns the
+          Configs of the two suppliers it asks through, one for the records
+          and one for the photos. Its mappings are pure, reading nothing and
+          calling nothing.
         '''
       }
 
@@ -382,6 +436,36 @@ model {
           stands this module down.
         '''
       }
+
+      camping = component 'Camping' {
+        #SYS013
+        #SRS091
+        #SRS092
+        #SRS093
+        #SRS103
+        #SRS106
+        #SRS107
+        #SRS108
+        #SRS109
+        #SRS110
+        description '''
+          Renders a day's choice of trailer and RV campgrounds into the region
+          the configuration gives it, one campground at a time, each as a
+          photo turn that steps through the photos carried in the reply and a
+          text turn carrying the park's description over the campground's,
+          both headed by the campground's name over its park and state, and
+          advancing on its own clock at the interval its configuration sets,
+          which it refuses below the floor its header and photos need. A
+          header line it cannot hold at once is moved to bring the rest of it
+          into view. A failure the reply carries is drawn as handed, as the
+          only turn, rather than the module deciding for itself that there is
+          nothing to show. Reports at the daily count and photos per
+          campground its configuration names. It draws what it is given and
+          fetches nothing: the reading is its host's, on the cadence that
+          keeps what a viewer reads from falling far behind the source, and a
+          backend that is gone stands this module down.
+        '''
+      }
     }
 
     // Deliberately server->client, terminating on a container (../../ARCHITECTURE.md § Frontend).
@@ -397,6 +481,8 @@ model {
     routeHandler -> waitTimesShaping 'Calls Fetch'
     weatherShaping -> upstreamClient 'Gets the answer for an address, mapped'
     waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
+    routeHandler -> campingShaping 'Calls Fetch'
+    campingShaping -> upstreamClient 'Gets the count, each drawn campground, its park and its photos, mapped'
     apiRouting -> routeHandler 'Writes through the shared rejection'
     upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 
@@ -444,6 +530,27 @@ model {
     #SRS065
     #SRS063
     #SRS064
+    technology 'HTTPS'
+  }
+
+  nps = system 'National Park Service' {
+    description '''
+      The campground service the camping module reads: the National Park
+      Service's data API for campground and park records, asked with a key,
+      and the image host their photos are served from, asked without one.
+      One publisher, one source, final for this module. Run by somebody else
+      and outside the boundary. Which service this is, is an edit to this
+      repository: no requirement names it, and the module's obligations are
+      written against a campground source rather than against this one.
+    '''
+  }
+
+  upstreamClient -> nps 'Fetches the campground and park records, and the photos they name' {
+    #SRS089
+    #SRS090
+    #SRS102
+    #SRS104
+    #SRS105
     technology 'HTTPS'
   }
 
