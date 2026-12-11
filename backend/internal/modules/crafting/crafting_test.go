@@ -1609,6 +1609,8 @@ func TestTST103_TheFillingStopsWhenItsTimeIsSpentAndCarriesWhatItFilled(t *testi
 		if titles := got.payload.titles("knitting"); !slices.Equal(titles, []string{slow.title}) {
 			t.Errorf("the read carries %q for knitting, want the photo it filled, %q", titles, slow.title)
 		}
+		// The stalled photo's flight outlives the read; the bubble ends only once it has timed out.
+		time.Sleep(Config().Timeout)
 	})
 }
 
