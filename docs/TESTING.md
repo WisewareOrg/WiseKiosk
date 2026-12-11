@@ -15,7 +15,7 @@ Each tier states what it **guarantees** and when it runs.
 |---|---|---|---|
 | **Unit** | Shaping libraries transform known upstream responses into correct payloads. Pure, fast, no network | [module contract](contracts/module-contract.md), part 4 | Every commit, in CI |
 | **Boundary** | The frontend and backend agree on every value that crosses: parameter names *and types*, success payloads, the structured upstream-failure body, the client-error rejection body, and every status code the frontend discriminates on | SYS005<!-- Single-definition internal contract --> / SRS015<!-- One schema, all boundary value classes --> | Every commit, in CI |
-| **Integration** | Routes serve; the TTL cache honours its TTL; parameter validation rejects bad input; config validation fails loudly on bad config | SRS009<!-- Every source reachable through the backend, statelessly --> / SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable --> / SRS012<!-- Request parameters validated against known-good per-source constraints --> / SRS002<!-- A module-scoped configuration error is reported at that module --> | Every commit, in CI |
+| **Integration** | Routes serve; the TTL cache honours its TTL; parameter validation rejects bad input; config validation fails loudly on bad config; a route that fetches several answers in one read ends inside the page's time and carries the photos it holds | SRS009<!-- Every source reachable through the backend, statelessly --> / SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable --> / SRS012<!-- Request parameters validated against known-good per-source constraints --> / SRS002<!-- A module-scoped configuration error is reported at that module --> / SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers --> | Every commit, in CI |
 | **Render** | Each module renders from its props; the page assembles with a known-good config; and the assembled page is read for the values a viewer depends on: which region each module landed in, emission, type scale, region geometry, the configured edge band, reflow, and overflow; and a backend that stops answering under the served page is reported once for the page rather than by each module that would report for itself, beside a layout the report displaces rather than covers | [module contract](contracts/module-contract.md), part 1 / SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> / SRS030<!-- Only content is rendered above the emission ceiling --> / SRS032<!-- Readable text is carried at full emission --> / SRS033<!-- Text holds a minimum size against the display, at every resolution --> / SRS034<!-- The laid-out regions keep clear of the display edge --> / SRS035<!-- The masked edge band is the deployment's to declare --> / SRS026<!-- The display says when the backend is gone --> / SRS021<!-- Frontend runs on a Pi Zero-class browser host --> | Every commit, in CI |
 | **Secret canary** | A value planted as a source's secret reaches no backend output: not a success body, not an error body, not a response header, not a log line — swept across every route and across the failure path, not only the paths that succeed | SRS008<!-- No secret value in any backend output --> / [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) | Every commit, in CI |
 | **Bounded footprint** | A backend driven under sustained mixed load — cached, uncached, rejected and failing requests together — ends where it started on memory, open descriptors and goroutines, so nothing it holds grows across a continuous run | SRS022<!-- A bounded running footprint --> | Every commit, in CI |
@@ -93,10 +93,10 @@ code left out of the schema is exactly the value that crosses unproven.
 tier designer's decision and this document is where tier strategy lives. What the tier must prove is
 unchanged: **an upstream API still returns what the shaping library expects.**
 
-- **Recorded fixtures, replayed in CI, on every commit.** Each upstream's response is captured and
-  the shaping library asserted against it. No credential anywhere, and it gates every change like
-  every other tier. Its limit is inherent: a fixture is a snapshot, so it detects drift only when
-  someone re-records.
+- **Recorded or hand-written fixtures, replayed in CI, on every commit.** Each upstream's response is
+  captured or written by hand, and the shaping library asserted against it. No credential anywhere,
+  and it gates every change like every other tier. Its limit is inherent: a fixture is a snapshot,
+  so it detects drift only when someone re-records or rewrites it.
 - **A scheduled live run, off the pull-request gate.** Credentialed, against the real APIs. This is
   what catches the drift fixtures cannot — and because it is off the merge path, an upstream having
   a bad afternoon fails a nightly rather than somebody's change.
@@ -117,7 +117,7 @@ still returns what we expect" — that obligation is on somebody else's API. The
 what the product does when an upstream returns what the shaping library did not expect, is already
 **SRS001<!-- A failed module shows why, and only that module -->**, whose
 `TST001`<!-- Pending: upstream-failure error payload test --> names malformed payload as a failure
-class, so a tree item here would restate it. What is left is machinery — recording a fixture is a
+class, so a tree item here would restate it. What is left is machinery — making a fixture is a
 procedure an author follows, a scheduled credentialed job is a repository-facing check — so both sit
 in [`CI.md § Upstream contract checks`](CI.md#upstream-contract-checks)
 ([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)), and the fuzz tier's own budget and

@@ -16,8 +16,8 @@ why they touch where one placed module's card never would. Their placement is il
 is — where the module goes is the configuration's, not this spec's — and so is their rotation: nine
 turns, which is four items from each of two feeds and one failed-feed card, with the failed card in
 its feed's first slot, as the turns interleave (*The failed-feed card*, below). The live
-card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock:
-the shared card hides everything under its status, so it cannot draw the bar (*The failed-feed
+card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock;
+in the module the shared card's footer, which its status does not hide, draws it (*The failed-feed
 card*, below). The title is a real feed title; the photograph is a stand-in, the Wikimedia Commons
 file "Mary Harris quilt Crystal Bridges Art Museum.jpg" by MauraWen, released under CC0 1.0. The PNG
 is reduced to 256 colours to stay under the repository's file-size limit.*
@@ -239,8 +239,7 @@ better than a park's failure screen. What differs from a live card:
   within a round the order is knitting, sewing, quilting.
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
-  so it cannot draw this; the render's mock draws the bar over the failed card, in the footprint
-  the card holds for it. Giving the card a footer its status does not hide is #628 crafting phase 3's.
+  so the bar is the card's `footer`, which its status does not hide.
 
 A feed that is read but ends with no usable items — a feed left without photos this read included — is
 the same card, so even when all three feeds are empty the region shows three of them rather than

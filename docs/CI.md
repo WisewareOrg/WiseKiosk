@@ -1079,9 +1079,10 @@ Two jobs, deliberately unequal. What they must prove, and why the pair is compos
 alone, is [`TESTING.md § Where the Contract tier runs`](TESTING.md#where-the-contract-tier-runs-and-how-it-reaches-upstream);
 what runs where, and what each is allowed to let through, is here.
 
-- **Recorded upstream fixtures are replayed on every commit, and block a merge.** Each shaping library
-  is asserted against a captured response. No credential is present in this job, and no network call
-  is made. What it cannot catch is an upstream that changed after the fixture was recorded — a
+- **Recorded or hand-written upstream fixtures are replayed on every commit, and block a merge.** Each
+  shaping library is asserted against a captured or hand-written response. No credential is present
+  in this job, and no network call is made. What it cannot catch is an upstream that changed after
+  the fixture was recorded or written — a
   fixture is a snapshot, and it stays green against a reality that has moved.
 - **A scheduled job runs the same shaping libraries against the live upstreams, off the pull-request
   path.** It is the only thing that detects the drift above. It fails a scheduled run, never
