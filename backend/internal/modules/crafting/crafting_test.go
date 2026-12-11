@@ -102,8 +102,10 @@ func candidatesOf(t *testing.T, path string) []candidate {
 type feedItem struct {
 	title    string
 	category string
-	photo    *string
-	pubDate  string
+	// alsoIn are further categories the post is filed under, after category.
+	alsoIn  []string
+	photo   *string
+	pubDate string
 }
 
 func photoAt(address string) *string { return &address }
@@ -125,6 +127,9 @@ func rss(items ...feedItem) []byte {
 		b.WriteString("<pubDate>" + it.pubDate + "</pubDate>")
 		if it.category != "" {
 			b.WriteString("<category>" + escaped(it.category) + "</category>")
+		}
+		for _, c := range it.alsoIn {
+			b.WriteString("<category>" + escaped(c) + "</category>")
 		}
 		if it.photo != nil {
 			b.WriteString(`<enclosure url="` + escaped(*it.photo) + `" length="0" type="image/jpeg"></enclosure>`)
@@ -215,6 +220,36 @@ func TestTST100_AnItemInAnExcludedCategoryIsDropped(t *testing.T) {
 			}
 			if want := []string{"Kept"}; !slices.Equal(titlesOf(got), want) {
 				t.Errorf("a post filed under %q left candidates %q, want %q", category, titlesOf(got), want)
+			}
+		})
+	}
+}
+
+func TestTST100_APostFiledUnderAKeptAndAnExcludedCategoryIsDroppedWhicheverComesFirst(t *testing.T) {
+	const kept = "Knit Hats"
+	const excluded = "Knitting Tutorials"
+	orders := []struct {
+		name  string
+		first string
+		also  string
+	}{
+		{"the excluded category last", kept, excluded},
+		{"the excluded category first", excluded, kept},
+	}
+	for _, o := range orders {
+		t.Run(o.name, func(t *testing.T) {
+			feed := rss(
+				feedItem{title: "Kept", category: kept, photo: photoAt(aPhoto)},
+				feedItem{title: "Dropped", category: o.first, alsoIn: []string{o.also}, photo: photoAt(aPhoto)},
+			)
+
+			got, err := candidates(feed)
+
+			if err != nil {
+				t.Fatalf("candidates returned an error: %v", err)
+			}
+			if want := []string{"Kept"}; !slices.Equal(titlesOf(got), want) {
+				t.Errorf("a post filed under %q and %q left candidates %q, want %q", kept, excluded, titlesOf(got), want)
 			}
 		})
 	}

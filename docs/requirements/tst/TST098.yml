@@ -11,37 +11,37 @@ ref: ''
 references:
 - keyword: func TestTST098_NewestMeansDocumentOrderNotDate
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST098_AnItemWhoseDateIsNotADateIsStillACandidate
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST098_TheSameFeedWindowAndDateGiveTheSameOrder
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST098_DifferentDatesGiveDifferentChoicesWhereTheWindowIsLargerThanTheCount
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST098_TheOrderIsTheWindowsNewestInSomeOrderAndNothingElse
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST098_PostsBeyondTheWindowDoNotChangeTheOrder
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST098_AWindowLargerThanTheFeedOrdersTheWholeFeed
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST098_OrderingLeavesTheCandidatesItWasGivenAlone
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
-reviewed: yxkv5waKpO8en6Oo1QexqJXUvMuNjjJvp2DYdw2gVrc=
+reviewed: r6aHf7xtiBbegTx4NMwlOjiP5cTv3JYGJ1tGDBjOKmo=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a

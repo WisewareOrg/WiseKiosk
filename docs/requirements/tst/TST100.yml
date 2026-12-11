@@ -11,46 +11,51 @@ ref: ''
 references:
 - keyword: func TestTST100_TheHandWrittenFeedsLeaveTheProjectsWithAPhotoOutsideTheExcludedCategories
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_TheCandidateCarriesTheTitleAndThePhotoAddressTheFeedNames
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_AnItemWithNoUsablePhotoIsDropped
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_AnItemInAnExcludedCategoryIsDropped
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST100_APostFiledUnderAKeptAndAnExcludedCategoryIsDroppedWhicheverComesFirst
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_TheMatchIsCaseFoldedAndTrimmed
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_ASimilarCategoryTheModuleDoesNotNameIsKept
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_ADecodedTitleIsTheTextTheFeedSpells
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_AFeedThatDoesNotDecodeAsXMLIsAnError
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
 - keyword: func TestTST100_AFeedWithNoItemsHasNoCandidatesAndIsNotAnError
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: c0bf3d62d60232d46c32c947082ebb3f3da280338077d6a4c876cbdb8fed5eb5
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
   type: file
-reviewed: ZksF5CaZgLeLRmhl_ewJ63gA0jpBoxnklKRv7udKs14=
+reviewed: AHT7TpgNH-qnNlGHif9wDShYVEiiT2NFPfoWXGQXJts=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, against
   hand-written feeds and test-built posts, without a network, asserting that posts with no photo and
-  posts filed under each category the module names are dropped from the candidates; that a post filed
+  posts filed under each category the module names are dropped from the candidates, a post also filed
+  under a kept category included; that a post filed
   under a similar category the module does not name, a video tutorials category included, is kept; that
   the match is case-folded, trimmed and whole-string, over spellings built in the test; and that a feed
   which does not decode as XML is an error while one with no items is not.
