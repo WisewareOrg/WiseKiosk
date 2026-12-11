@@ -450,3 +450,15 @@ func captureLog(t *testing.T) *logSink {
 	t.Cleanup(func() { log.SetOutput(previous) })
 	return sink
 }
+
+// holdConfig is testConfig with the day hold a module with a day-long hold
+// declares: every target is held until the next midnight of the clock the
+// supplier reads, whatever the TTLs say.
+func holdConfig() Config {
+	cfg := testConfig()
+	cfg.HoldUntil = func(_ string, stored time.Time) (time.Time, bool) {
+		year, month, day := stored.Date()
+		return time.Date(year, month, day+1, 0, 0, 0, 0, stored.Location()), true
+	}
+	return cfg
+}
