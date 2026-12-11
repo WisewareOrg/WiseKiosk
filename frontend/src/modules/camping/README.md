@@ -257,9 +257,11 @@ The rotation interval is a configuration key with a floor, the longer of two tim
 The rule holds for every photo count the configuration admits; the photo count's ceiling is ticket
 676's. At the defaults — 6 photos and a 45 s interval — the floor is 36 s, 9 s under the default.
 
-M assumes the trim in the rulings above, applied exactly, which shortens 17 of the 326 names. It is
-recomputed when ticket 676 fixes the exact rule; if that rule leaves a wider widest name, the floor is
-a finding against this spec.
+M is measured over the names as trimmed by the exact rule
+SRS096<!-- The camping module names a campground without its source's administrative tails --> states,
+which shortens 18 of the 326 names and leaves the widest whole, so M is 12.21 s under it. H and M are
+stated in
+SRS093<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->; this section is their basis.
 
 ## Type and spacing
 
@@ -346,14 +348,14 @@ architecture"); where it realises a framework obligation, the cell cites it.
 
 | Composition choice | Realises |
 |---|---|
-| one card, two turns per campground, cycling through the day's campgrounds in place | authored in phase 2 |
-| a two-line header naming the campground, then the park and state, on both turns | authored in phase 2 |
-| a header line too wide for the card scrolls to reveal itself, once per turn | authored in phase 2 |
-| the interval has a floor, the longer of the marquee reveal and the photo holds (*The turn floor*) | authored in phase 2 |
-| the photographs in full colour filling the body, cropped to fill, one at a time by a cut | authored in phase 2 / SRS030<!-- Only content is rendered above the emission ceiling --> |
-| the two descriptions on the text turn, split by a divider; a lone paragraph where the park has none | authored in phase 2 |
-| a rotation bar of one segment per turn, the current one lit | authored in phase 2 |
-| nothing to show shows the closed card with one sentence | authored in phase 2 |
+| one card, two turns per campground, cycling through the day's campgrounds in place | SRS106<!-- The camping module shows the day's campgrounds one at a time, two turns each, advancing on its own clock --> |
+| a two-line header naming the campground, then the park and state, on both turns | SRS106<!-- The camping module shows the day's campgrounds one at a time, two turns each, advancing on its own clock --> |
+| a header line too wide for the card scrolls to reveal itself, once per turn | SRS109<!-- The camping module brings the hidden part of a header line into view --> |
+| the interval has a floor, the longer of the marquee reveal and the photo holds (*The turn floor*) | SRS093<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds --> |
+| the photographs in full colour filling the body, cropped to fill, one at a time by a cut | SRS107<!-- The camping module shows each of a campground's photos in turn, for an equal share of its photo turn --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
+| the two descriptions on the text turn, split by a divider; a lone paragraph where the park has none | SRS108<!-- The camping module's text turn carries the park's description over the campground's --> |
+| a rotation bar of one segment per turn, the current one lit | SRS106<!-- The camping module shows the day's campgrounds one at a time, two turns each, advancing on its own clock --> |
+| nothing to show shows the closed card with one sentence | SRS099<!-- The camping module puts the campgrounds a read filled, or its one failure, across the boundary --> / SRS110<!-- The camping module draws the reply's failure as it is handed, as its only turn --> |
 | the card is one column wide, filling a column region and at the anchor of a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given, and text past the body overflows | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> |
 | the loading line, the closed card for Unavailable, and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |
