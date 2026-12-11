@@ -1,5 +1,8 @@
 <script lang="ts">
-  /** `capacity`, when given, is how many segments are drawn; those at or past `count` are hidden. */
+  /**
+   * `capacity`, when given, is the least number of segments drawn: the bar draws the larger of
+   * `capacity` and `count`, and hides those at or past `count`.
+   */
   const { count, current, capacity }: { count: number; current: number; capacity?: number } = $props();
 
   const segments = $derived(Array.from({ length: Math.max(count, capacity ?? 0) }, (_unused, index) => index));

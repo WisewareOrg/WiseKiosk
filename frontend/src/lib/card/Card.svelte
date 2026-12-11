@@ -3,7 +3,8 @@
 
   /**
    * With a `status`, the card shows it and `icon` in place of `children`, which are drawn hidden so
-   * the card keeps their footprint. The `footer` sits outside what the status hides, and the card
+   * the card keeps their footprint. The frame and body take the height the card is given and may
+   * shrink below their content. The `footer` sits outside what the status hides, and the card
    * draws the same elements whether or not a status shows.
    */
   const {
@@ -29,7 +30,7 @@
       {#if icon}
         <span class="status-icon" aria-hidden="true">{@render icon()}</span>
       {/if}
-      <span class="status-label section-label" data-card-status-label>{status ?? ''}</span>
+      <span class="status-label section-label" data-card-status-label={status !== undefined ? '' : undefined}>{status ?? ''}</span>
     </div>
   </div>
   {#if footer}
@@ -51,12 +52,16 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
     gap: inherit;
   }
 
   .body {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
     gap: inherit;
   }
 

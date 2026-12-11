@@ -126,8 +126,8 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 		flight := s.flights.DoChan(target, func() (any, error) { return s.fly(target), nil })
 		select {
 		case result := <-flight:
-			flown := result.Val.(flown)
-			held, cached = flown.answer, flown.fromCache
+			answered := result.Val.(flown)
+			held, cached = answered.answer, answered.fromCache
 		case <-ctx.Done():
 			var zero T
 			return zero, &Error{Outcome: ShuttingDown}
