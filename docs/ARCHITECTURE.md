@@ -416,9 +416,9 @@ count fills. D is a constant sized for the count ceiling, not a function of the 
 
 While the source answers, the records asked in one twenty-four-hour hold are at most 1 + 2D = 177:
 the count, D positions and at most one park for each. Each draw added to D costs at most two
-requests a day and one held answer of up to about 17 KB. That total is far inside the source's
-published allowance of 1,000 requests an hour per key, which is the suitability check the figure is
-held against rather than its argument.
+requests a day and two held answers: a campground of up to about 17 KB and a park of up to about 23
+KB. That total is far inside the source's published allowance of 1,000 requests an hour per key,
+which is the suitability check the figure is held against rather than its argument.
 
 **The photo resize width, W = 740 px.** A photo is asked for resized to W pixels wide. The photo
 turn crops a photo to fill a column body of 582.0 × 557.0 px at the kiosk viewport (the module's UI

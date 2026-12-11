@@ -26,7 +26,7 @@ rationale: |
   growing its set on later reads would change an entry a viewer has already been shown. Later reads
   complete it, and the rest of the day's campgrounds.
 ref: ''
-reviewed: R89CRcekvovyI7VaifdKTEOq6qEEJu3voUa6LUXljAw=
+reviewed: Y-IIcESHOJbd7xOjyNB-GbbNdcT6U30vakBt-EXJPBU=
 status: accepted
 text: |
   The camping module shall answer each read within the time the page gives one read, however slowly
@@ -39,8 +39,7 @@ verification-justification: |
   starts once the filling time is spent, the first photo not answering in time ends that read's
   filling, and a campground with untried photos is held back from that read and carried by a later
   one. Read again against a source that never answers in time: the route answers within the page's 35
-  s read deadline less the 15 s reserve recorded for encoding and transfer, both declared in the
-  check.
+  s read deadline less the reserve recorded for encoding and transfer, both declared in the check.
   What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long the
   backend's host takes to encode a reply, how long the reply takes to reach a Pi Zero-class device and
   how long its browser takes to parse it are unmeasured by the tree. That on-device timing is shown at

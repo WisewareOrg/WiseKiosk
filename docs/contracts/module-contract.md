@@ -107,12 +107,11 @@ themeparks.wiki — and a new module joins it the same way.
    needs (one where all its requests want the same policy), each carrying every policy governing
    that kind's upstream calls (success cache TTL, negative cache TTL, rate limit and burst, outbound
    timeout, and maximum accepted upstream response size); the shared `upstream.Route` over the
-   module's `Fetch`, which passes each request's supplier to `upstream.Get`; and the route's
-   constructor, which builds each supplier from its `Config` over the transport it is given. Those
-   values live in the `Config`s and nowhere else in code. **The two cache TTLs are read out of the
-   module's requirements**, which carry each value
-   with its rationale; the rate limit and the response size ceiling leave the enumeration by the
-   other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
+   module's `Fetch`, which calls `upstream.Get` with the supplier for each answer's kind of request;
+   and the route's constructor, which builds each supplier from its `Config` over the transport it
+   is given. Those values live in the `Config`s and nowhere else in code. **The two cache TTLs are
+   read out of the module's requirements**, which carry each value with its rationale; the rate
+   limit and the response size ceiling leave the enumeration by the other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: both routes arrived at the same

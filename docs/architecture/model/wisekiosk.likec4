@@ -459,7 +459,7 @@ model {
           header line it cannot hold at once is moved to bring the rest of it
           into view. A failure the reply carries is drawn as handed, as the
           only turn, rather than the module deciding for itself that there is
-          nothing to show. Reports at the daily count and photos per
+          nothing to show. Asks for the daily count and the photos per
           campground its configuration names. It draws what it is given and
           fetches nothing: the reading is its host's, on the cadence that
           keeps what a viewer reads from falling far behind the source, and a

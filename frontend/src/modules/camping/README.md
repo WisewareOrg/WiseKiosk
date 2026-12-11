@@ -260,8 +260,9 @@ SRS091's<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 phot
 M is measured over the names as trimmed by the exact rule
 SRS096<!-- The camping module names a campground without its source's administrative tails --> states,
 which shortens 18 of the 326 names and leaves the widest whole, so M is 12.21 s under it. H and M are
-stated in
-SRS093<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->; this section is their basis.
+stated and argued in
+SRS093<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->;
+this section is the measurement M rests on.
 
 ## Type and spacing
 
