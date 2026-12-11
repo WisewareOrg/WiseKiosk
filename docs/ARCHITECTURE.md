@@ -358,6 +358,130 @@ SRS022<!-- A bounded running footprint --> is met by the sweep whatever the valu
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
 
+### The camping module's free choices
+
+The camping module's figures that nothing in the specification could have produced leave the
+module contract's enumeration by the free-choice route
+([the module contract](contracts/module-contract.md) § Writing the module's requirements), and this
+is their record. Each lives as a constant in the module's own package, whose comment cites this
+section. The figures its requirements state and argue are not restated here: the count and photo
+ceilings are
+SRS091's<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground -->,
+the turn floor is
+SRS093's<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->,
+the record and photo holds are
+SRS102's<!-- The camping module asks for any one photo at most once a backend day, and for one photo at a time within a read -->
+and SRS104's<!-- The camping module asks an answering source at most once in twenty-four hours for any one record -->
+and SRS105's<!-- The camping module asks a failing source no more often than once every five minutes for any one record -->,
+and the page's five-minute read cadence is
+SRS103's<!-- What the camping module shows is no more than twenty-four hours and five minutes behind its source -->.
+The module has two supplier `Config`s for its one source: the records (the list's count, a
+campground at a position, a park), asked with the key, and the photos, asked without it. The data
+behind every measured input is the source as read on 2026-12-10: 665 campgrounds, 326 of them
+eligible. What each `Config` can come to hold in memory is added to this record by #677 camping
+implementation, which builds them.
+
+**The draw ceiling, D = 88.** A day's walk examines at most D positions of the day's order. Each
+draw is eligible with probability p = 326 / 665 ≈ 0.49, so a day falls short of its count c when
+fewer than c of its D draws are eligible: P(short) = P(X < c) for X ~ Binomial(D, p).
+
+| D | P(short) at c = 24, the count ceiling | about one short day in | P(short) at c = 8, the default |
+|---|---|---|---|
+| 80 | 1.8 × 10⁻⁴ | 5,571 (about 15 years) | 1 × 10⁻¹⁴ |
+| **88** | **9.7 × 10⁻⁶** | **103,000 (about 280 years)** | 9 × 10⁻¹⁷ |
+| 96 | 4.1 × 10⁻⁷ | 2.4 million | 8 × 10⁻¹⁹ |
+
+88 is the smallest multiple of 8 at which a day at the count ceiling falls short less than once in
+any display's life; more draws buy nothing a viewer would see. Rejected: 80, about one short day in
+15 years at the ceiling, which a display left running for years could meet; 96 or more, eight more
+held answers for no visible gain. No shortfall rate is a goal: the owner ruled that an unlucky day
+returns fewer, and P(short) is what D comes to, not what chose it. The model counts no failed draw,
+park or photo, each of which would lower the effective p. D bounds the positions examined, not the
+requests made: at c = 24 a typical day reads about 49 positions, because the walk stops when the
+count fills. D is a constant sized for the count ceiling, not a function of the request.
+
+While the source answers, the records asked in one twenty-four-hour hold are at most 1 + 2D = 177:
+the count, D positions and at most one park for each. Each draw D adds costs at most two requests a
+day and one held answer of up to about 17 KB. That total is far inside the source's published
+allowance of 1,000 requests an hour per key, which is the suitability check the figure is held
+against rather than its argument.
+
+**The photo resize width, W = 740 px.** A photo is asked for resized to W pixels wide. The photo
+turn crops a photo to fill a column body of 582.0 × 557.0 px at the kiosk viewport (the module's UI
+design spec, Placement and shape); a 4:3 landscape at W = 740 is 555 px tall, so it fills the body at
+under half a percent of upscale. The owner set W there, at the sharpness floor, and named a smaller W
+as a lever if the board check fails. At W = 740, 24 photos sampled from the source were 142.5 KB on
+average and 215.4 KB at most; those sizes feed the caps and the reply weights below.
+
+**The fill budget, 20 s, and the reserve, 15 s.** The read-time item gives the module a time for
+filling a read and holds back the rest of the page's 35 s read deadline as a reserve
+(SRS101<!-- The camping module answers each read within the page's time for one read, however slowly its source answers -->).
+Two inequalities bound them: the budget is no shorter than the outbound timeout, 20 ≥ 15, so one
+slow answer cannot exhaust it; and budget plus reserve is no longer than the deadline, 20 + 15 ≤ 35.
+The reserve covers the backend's encode of the reply, its transfer to the device and the browser's
+parse, all inside the page's one deadline. The reserve is fixed first and the ceilings fitted to it.
+Rejected: a 15 s budget with a 20 s reserve, which admits about a third more weight but stretches a
+cold day's fill from two or three reads to three or four; the owner named the ceilings and W as the
+weight levers, not the budget. The reserve is arithmetic: whether it covers a reply on the kiosk is
+the board check at the camping epic's recorded bring-up, outside the requirements tree.
+
+**The count clamp, 10,000.** The day's order is built over every position up to the count the
+source reports, so that count is clamped. 10,000 is about 15 times the 665 reported, a guard against
+a malformed figure rather than a growth forecast; positions past it are never drawn. Building the
+order over the whole clamp costs 4.3 ms and 0.5 MB per read on an amd64 laptop, estimated at 0.1 to
+0.2 s on the armv6l host. Rejected: 100,000, about 2 s and 5 MB per read on that host to guard an
+impossible count; 1,000 or 2,000, which a catalogue change could reach within a display's life,
+silently never drawing the positions past it.
+
+**The rate buckets.** Each `Config` has its own.
+
+- **Records: 12 a minute, burst 128.** The burst covers a cold day at the ceilings, 1 + D + 24 = 113
+  ≤ 128, which holds for any D ≤ 103. The hourly maximum is 128 + 60 × 12 = 848, below the source's
+  published 1,000 an hour per key; that guard, burst + 60 × rate < 1,000, is what bounds a failure
+  storm on every position at once, and a request the bucket refuses ends the read's filling. A
+  re-walk at the count ceiling is about 1 + 24 / 0.49 + 24 ≈ 74 requests, which the rate refills
+  within any success hold of 6.2 min or more; the hold is twenty-four hours.
+- **Photos: 10 a minute, burst 336.** The burst is the count ceiling times the photo ceiling,
+  24 × 14, so a cold day's photos at the ceilings fit it. A worst day's photo requests, D × 14 = 1,232
+  at one try each, drain at the rate in about two hours. The image host is asked without a key and
+  states no quota.
+
+**The caps and timeouts.**
+
+- **Records: 128 KiB.** The largest single-record answers captured were 17.4 KB for a campground,
+  23.1 KB for a park that has a campground, 29.7 KB for any park, and 72 bytes for the count alone:
+  128 KiB is more than four times the largest and more than seven times a campground's. Rejected:
+  64 KiB, about twice the largest park, thin for "several" on text that grows; the other modules'
+  caps, which are other sources' captures.
+- **Photos: 896 KiB**, four times the largest sampled photo at W rounded up to a 64 KiB step. It sits
+  below the 1.92 MB unresized original sampled, so an answer the host failed to resize is refused,
+  and that photo drops out of its set.
+- **Both timeouts: `upstream.DefaultTimeout`, 15 s, not refined.** The measured answers took 0.5 to
+  2 s, which gives no reason to refine it.
+
+**What the read cadence costs.** At five minutes the page reads twelve times an hour, so the backend
+encodes twelve replies an hour, and the device receives about 64 MB an hour at the defaults and about
+208 MB at the ceilings, at the typical weights below. Nothing in the tree bounds that duty cycle, so
+no figure moved the cadence; a longer cadence would slow a cold day's fill and a recovery, since
+filling happens only when a read arrives.
+
+**The reply's weight.** Each read carries every photo of every campground it carries, base64-encoded
+inside the reply, a third larger than the photo. Typical uses the sample's mean and the mean
+photos a campground carries (3.51 at 6, 3.80 at 14); data-worst takes the campgrounds with the most
+photos, each at the sample's maximum; cap-worst takes every photo at the 896 KiB cap.
+
+| Configuration | typical | data-worst | cap-worst |
+|---|---|---|---|
+| defaults: 8 campgrounds, 6 photos | 5.3 MB | 13.8 MB (48 photos) | 58.7 MB |
+| ceilings: 24 campgrounds, 14 photos | 17.3 MB | 64.6 MB (225 photos) | 411 MB |
+
+The cap-worst reply cannot be reached on the source's data as read, which has at most 14 photos for
+one campground and photos of 215.4 KB or less; it is the bounds' unproven residual, stated as such
+where the count and photo ceilings are verified. Fitting the data-worst reply at the ceilings, with its parse, inside the 15 s
+reserve would need more than 35 Mbit/s to a Pi Zero-class device. That is what the board check at
+the camping epic's bring-up measures, at the defaults and at the ceilings; it does not cover a photo's
+decode during the rotation. If it fails, the levers are lower ceilings or a smaller W.
+
 ## Frontend
 
 Its source root is `frontend/`, the npm package root, holding the
