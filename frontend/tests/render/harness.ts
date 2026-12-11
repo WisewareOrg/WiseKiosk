@@ -238,6 +238,21 @@ export async function serveLiveness(page: Page, liveness: Liveness): Promise<voi
  */
 const POLICY_VIOLATION = /Content Security Policy|Permissions-Policy|Unrecognized feature/;
 
+/**
+ * The console messages of a rejected directive or unrecognised feature the page raises from now on,
+ * collected as they arrive. `render` reads it only until it settles; a test whose content arrives
+ * after that reads it itself.
+ */
+export function watchPolicyViolations(page: Page): string[] {
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (POLICY_VIOLATION.test(message.text())) {
+      violations.push(message.text());
+    }
+  });
+  return violations;
+}
+
 /** Whether the running test is the render tier's policy project (`playwright.policy.config.ts`). */
 function underPolicyProject(): boolean {
   return test.info().config.configFile?.endsWith('playwright.policy.config.ts') ?? false;
@@ -262,14 +277,7 @@ export async function render(
   }: { healthz?: Liveness; configResponse?: { status: number; body: string } } = {},
 ): Promise<void> {
   const underPolicy = underPolicyProject();
-  const violations: string[] = [];
-  if (underPolicy) {
-    page.on('console', (message) => {
-      if (POLICY_VIOLATION.test(message.text())) {
-        violations.push(message.text());
-      }
-    });
-  }
+  const violations = underPolicy ? watchPolicyViolations(page) : [];
 
   const coverageMap = collectingPages.get(page);
   if (coverageMap) {

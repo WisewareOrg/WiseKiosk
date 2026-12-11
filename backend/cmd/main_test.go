@@ -126,6 +126,7 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 	const (
 		weatherBody = `{"lat":0,"lon":0}`
 		parkBody    = `{"parks":["Magic Kingdom"]}`
+		craftBody   = `{"knitting":{"perDay":1,"fromNewest":1},"sewing":{"perDay":1,"fromNewest":1},"quilting":{"perDay":1,"fromNewest":1}}`
 	)
 	cases := []struct {
 		name   string
@@ -139,6 +140,11 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"weather path, the body park admits", "/api/weather", parkBody, http.StatusBadRequest, "", false},
 		{"park path, the body park admits", "/api/park-wait-times", parkBody, http.StatusOK, `"parks"`, true},
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
+		{"crafting path, the body crafting admits", "/api/crafting", craftBody, http.StatusOK, `"entries"`, true},
+		{"crafting path, the body weather admits", "/api/crafting", weatherBody, http.StatusBadRequest, "", false},
+		{"crafting path, the body park admits", "/api/crafting", parkBody, http.StatusBadRequest, "", false},
+		{"weather path, the body crafting admits", "/api/weather", craftBody, http.StatusBadRequest, "", false},
+		{"park path, the body crafting admits", "/api/park-wait-times", craftBody, http.StatusBadRequest, "", false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

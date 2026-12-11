@@ -680,7 +680,7 @@ async function shapeIn(page: Page, region: string, others: Fixture['modules'] = 
   };
 }
 
-test('F6: in a column region the card fills the column and its photo is square', async ({ page }) => {
+test('in a column region the card fills the column and its photo is square', async ({ page }) => {
   const column = await shapeIn(page, 'top_center');
 
   expect(Math.abs(wide(column.card) - wide(column.region)), 'the card is the column’s width').toBeLessThanOrEqual(PX);
@@ -688,7 +688,7 @@ test('F6: in a column region the card fills the column and its photo is square',
   expect(tall(column.card), 'the card is taller than its square body by the chrome').toBeGreaterThan(tall(column.photo));
 });
 
-test('F6: in a bar region the card is one column wide and the column’s height, centred', async ({ page }) => {
+test('in a bar region the card is one column wide and the column’s height, centred', async ({ page }) => {
   const column = await shapeIn(page, 'top_center');
   const bar = await shapeIn(page, 'top_bar');
 
@@ -699,7 +699,7 @@ test('F6: in a bar region the card is one column wide and the column’s height,
   expect(Math.abs(centre(bar.card) - centre(bar.region)), 'centred in the full-width region').toBeLessThanOrEqual(PX);
 });
 
-test('F6: in a third the card takes the region’s height and the photo’s body gives up the height', async ({ page }) => {
+test('in a third the card takes the region’s height and the photo’s body gives up the height', async ({ page }) => {
   const column = await shapeIn(page, 'top_center');
   const third = await shapeIn(page, 'middle_center');
   const chrome = tall(column.card) - tall(column.photo);
@@ -714,7 +714,7 @@ test('F6: in a third the card takes the region’s height and the photo’s body
   ).toBeLessThanOrEqual(PX);
 });
 
-test('F6: in a region shared with another module the card takes the height the other leaves', async ({ page }) => {
+test('in a region shared with another module the card takes the height the other leaves', async ({ page }) => {
   const shared = await shapeIn(page, 'upper_third', [{ region: 'upper_third', module: 'fits' }]);
   const other = await boxOf(page.locator('[data-region="upper_third"] [data-stub="fits"]'));
   const gap = other.top - shared.card.bottom;
