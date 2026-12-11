@@ -14,14 +14,14 @@ ref: ''
 references:
 - keyword: func TestTST107_TheFeedHoldAndTheReadCadenceKeepTheChoiceWithinADayAndFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 925d7c2910c4a8e7a7af63e5b82db27d4d6c40085866cd936435c19eeb19dcf3
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: 'test(''TST107: a changed answer is shown within one read interval, without
     the page being reloaded'''
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
   type: file
-reviewed: -cVJ8xoKVv6YuTSmt_lYz6jhD9olO4Vnp1GFGrdsuIY=
+reviewed: hXdjjyZ_5-JRWm9EDmQP7Hb15kcKt3PsOOiDtukwK8k=
 status: accepted
 text: |
   Two checks. A unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared policy, asserting the feed's success hold is no longer than twenty-four hours. And a render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock against a staged answer that changes, asserting the changed answer is shown within five minutes, a literal stated in the test, without the page being reloaded.

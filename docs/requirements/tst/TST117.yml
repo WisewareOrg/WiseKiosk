@@ -59,12 +59,12 @@ references:
 - keyword: 'test(''TST117: moves every hour up one place when a refresh after the
     forecast hour turns starts the window an hour on'''
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: a1debc8f5b90b82adef0ef40845ae356bf1f3f03e40677e8bf77c1d92b4ba85b
+  sha: 3c39a450fa246e1d1b43cb7d74e808842b9ae49a2df758fec6c9b99d35272a28
   type: file
 - keyword: 'test(''TST117: moves every day up one place when a refresh after the local
     day turns starts the range a day on'''
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: a1debc8f5b90b82adef0ef40845ae356bf1f3f03e40677e8bf77c1d92b4ba85b
+  sha: 3c39a450fa246e1d1b43cb7d74e808842b9ae49a2df758fec6c9b99d35272a28
   type: file
 - keyword: 'test(''TST117: rolls the time, the meridiem and the date over on its own
     ticks across midnight'''
@@ -76,7 +76,7 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: e80fbbe9dcc6973950aee692950cc88111dd5f5db67ea9c58ec1c772a62aa04b
   type: file
-reviewed: q04N4OovkoeqDvlm2008CH9-S9MHfTGgKI-14V-s8to=
+reviewed: XtlZ_BSJ3D7o5DxmqXCW7jfQXF2myb5JRVMJVjhlLYE=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment
