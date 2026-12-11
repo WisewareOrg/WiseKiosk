@@ -20,9 +20,9 @@ references:
   type: file
 - keyword: it('is given 35 seconds before the page abandons it', () => {
   path: frontend/src/lib/liveness.test.ts
-  sha: 10591af30fb64cd062631f885be074f576df8ae2aa5a237051845a29bab6d847
+  sha: f7c6dccb29b9ce8f356098e3e3c4e33f201419ae19968d986e86b7a0fdb3065b
   type: file
-reviewed: qL5_mlFulPK93url0w6l6khwB39nd9CPjjrLLPFQ2wI=
+reviewed: _FQ2b2azMfD42IYq8-SfJKlrIDLAAjZfns9eMKdLx80=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared figures
