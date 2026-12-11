@@ -853,6 +853,11 @@ func (w *world) warm(addresses ...string) {
 	}
 }
 
+// warmFeeds gets each craft's feed through the route's own supplier.
+func (w *world) warmFeeds() {
+	w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL)
+}
+
 // spendRateLimit gets throwaway photos until the supplier refuses one for want
 // of a token. No time passes meanwhile, so the limit is still spent after it.
 func (w *world) spendRateLimit() {
@@ -950,10 +955,8 @@ const pageReadDeadline = 35 * time.Second
 
 // TST104<!-- fill budget -->
 func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *testing.T) {
-	const (
-		sourceWait = 15 * time.Second
-		reserve    = 15 * time.Second
-	)
+	const reserve = 15 * time.Second
+	sourceWait := Config().Timeout
 
 	if fillBudget < sourceWait {
 		t.Errorf("the filling time = %s, want no shorter than the %s the route waits for its source", fillBudget, sourceWait)
@@ -966,18 +969,12 @@ func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *tes
 
 // TST107<!-- freshness figures -->
 func TestTST107_TheFeedHoldPlusTheReadCadenceStaysWithinADayAndFiveMinutes(t *testing.T) {
-	const (
-		day     = 24 * time.Hour
-		cadence = 5 * time.Minute
-	)
+	const day = 24 * time.Hour
 
 	hold := Config().SuccessTTL
 
 	if hold > day {
 		t.Errorf("the feed's success hold = %s, want no longer than %s", hold, day)
-	}
-	if hold+cadence > day+cadence {
-		t.Errorf("the hold %s plus the %s cadence = %s, want no longer than %s", hold, cadence, hold+cadence, day+cadence)
 	}
 }
 
@@ -1060,7 +1057,7 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 			ask := standardAsk
 			sewingChosen := w.today(sewing, ask)[0]
 			quiltingChosen := w.today(quilting, ask)[0]
-			w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL)
+			w.warmFeeds()
 			// Sewing's photo is in flight, which Get joins and Held reads as a miss.
 			w.stage.answer(sewingChosen.photo, response{body: jpegOf(sewingChosen.title), delay: 10 * time.Second})
 			go w.warm(sewingChosen.photo)
@@ -1290,7 +1287,8 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 		{
 			"filling ended before any of the craft's photos was fetched",
 			func(w *world) {
-				w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL, photoURL("k1"))
+				w.warmFeeds()
+				w.warm(photoURL("k1"))
 				w.spendRateLimit()
 			},
 			[]string{"k1", failureOf[sewing], failureOf[quilting]},
@@ -1341,7 +1339,7 @@ func TestAHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T) {
 				ask := askingEvery(row.perDay, 3)
 				order := w.today(knitting, ask)
 				b, c := order[1], order[2]
-				w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL)
+				w.warmFeeds()
 				if row.failedHeld {
 					w.stage.answer(b.photo, response{status: http.StatusInternalServerError})
 					w.warm(b.photo)
@@ -1372,7 +1370,7 @@ func TestACallerWhoseContextEndedFailsTheRequestNotACraft(t *testing.T) {
 			w.stage.answer(crafts[knitting].feedURL, response{body: standardFeed(knitting), delay: 10 * time.Second})
 		}},
 		{"while a photo is delayed", func(w *world) {
-			w.warm(crafts[knitting].feedURL, crafts[sewing].feedURL, crafts[quilting].feedURL)
+			w.warmFeeds()
 			w.stage.answer(photoURL("k1"), response{body: jpegOf("k1"), delay: 10 * time.Second})
 		}},
 	}

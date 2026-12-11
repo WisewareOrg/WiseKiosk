@@ -157,6 +157,19 @@ async function turnShown(page: Page): Promise<Turn> {
   });
 }
 
+/** Holds the host clock, answers the route with `entries`, renders the module at `intervalS`, awaits its first title. */
+async function rotating(page: Page, entries: CraftingEntry[], intervalS: number) {
+  await holdHostClock(page, HOST_TIME);
+  await answering(page, entries);
+  await render(page, placed({ rotation_interval_seconds: intervalS }));
+  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
+}
+
+/** The index in a `prefix-N` title: where the rotation stands. */
+async function turnIndex(page: Page): Promise<number> {
+  return Number((await turnShown(page)).title.split('-')[1]);
+}
+
 /**
  * The turn shown at `n` points in the rotation: half an interval in, then a whole interval apart, so
  * every sample sits mid-interval and none depends on a timer firing at or just after a boundary.
@@ -257,9 +270,7 @@ for (const row of SELECTION.rows) {
 }
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  await answering(page, [project('old-0', 0), project('old-1', 1)]);
-  await render(page, placed({ rotation_interval_seconds: 11 }));
+  await rotating(page, [project('old-0', 0), project('old-1', 1)], 11);
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText(/^old-/);
 
   await page.evaluate(() => {
@@ -285,9 +296,7 @@ for (const intervalS of [11, 17]) {
     page,
   }) => {
     const entries = [project('Cabled hat', 0), project('Linen apron', 1), project('Nine patch', 2)];
-    await holdHostClock(page, HOST_TIME);
-    await answering(page, entries);
-    await render(page, placed({ rotation_interval_seconds: intervalS }));
+    await rotating(page, entries, intervalS);
 
     const turns = await turnsShown(page, entries.length, intervalS * 1000);
 
@@ -307,13 +316,10 @@ for (const intervalS of [11, 17]) {
 
 test('TST112: a reply landing mid-rotation does not restart it', async ({ page }) => {
   const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => project(`${prefix}-${index}`, index));
-  await holdHostClock(page, HOST_TIME);
-  await answering(page, titled('old'));
-  await render(page, placed({ rotation_interval_seconds: 11 }));
-  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
+  await rotating(page, titled('old'), 11);
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
-  const before = Number((await turnShown(page)).title.split('-')[1]);
+  const before = await turnIndex(page);
   expect((before + 1) % 5, 'the turn after the reply is not the first, so a restart tells').not.toBe(0);
   await answering(page, titled('new'));
   await advanceHostClock(page, ALMOST);
@@ -330,19 +336,16 @@ test('TST112: a reply landing mid-rotation does not restart it', async ({ page }
 
 test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
   const entries = [0, 1, 2, 3, 4].map((index) => project(`turn-${index}`, index));
-  await holdHostClock(page, HOST_TIME);
-  await answering(page, entries);
-  await render(page, placed({ rotation_interval_seconds: 11 }));
-  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
+  await rotating(page, entries, 11);
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   await heldReply(page);
   await advanceHostClock(page, ALMOST + 1500);
-  const first = Number((await turnShown(page)).title.split('-')[1]);
+  const first = await turnIndex(page);
   await advanceHostClock(page, 11_000);
-  const second = Number((await turnShown(page)).title.split('-')[1]);
+  const second = await turnIndex(page);
   await advanceHostClock(page, 11_000);
-  const third = Number((await turnShown(page)).title.split('-')[1]);
+  const third = await turnIndex(page);
 
   expect([second, third], 'with the reply still outstanding, each interval moves one turn on').toEqual([
     (first + 1) % 5,
@@ -359,10 +362,7 @@ for (const [name, title, overflows] of [
   ['a title that fits never moves', FITS, false],
 ] as const) {
   test(`TST114: ${name}`, async ({ page }) => {
-    await holdHostClock(page, HOST_TIME);
-    await answering(page, [project(title, 0)]);
-    await render(page, placed({ rotation_interval_seconds: 120 }));
-    await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
+    await rotating(page, [project(title, 0)], 120);
 
     const offsets = await titleOffsets(page);
 
@@ -374,27 +374,22 @@ for (const [name, title, overflows] of [
   });
 }
 
-for (const [name, entries, expected] of [
+for (const [name, entries] of [
   [
     'a failure between two projects is its own turn, in its place, its reason verbatim',
     [project('Cabled hat', 0), failure('Sewing has nothing to show today.'), project('Nine patch', 2)],
-    ['Cabled hat', 'Sewing has nothing to show today.', 'Nine patch'],
   ],
   [
     'three failures draw three turns',
     [failure('Knitting is unavailable.'), failure('Sewing is unavailable.'), failure('Quilting is unavailable.')],
-    ['Knitting is unavailable.', 'Sewing is unavailable.', 'Quilting is unavailable.'],
   ],
   [
     'a craft with no entry draws no turn',
     [project('Cabled hat', 0), project('Nine patch', 1)],
-    ['Cabled hat', 'Nine patch'],
   ],
 ] as const) {
   test(`TST115: ${name}`, async ({ page }) => {
-    await holdHostClock(page, HOST_TIME);
-    await answering(page, [...entries]);
-    await render(page, placed({ rotation_interval_seconds: 11 }));
+    await rotating(page, [...entries], 11);
 
     const turns = await turnsShown(page, entries.length + 1, 11_000);
 
@@ -404,8 +399,8 @@ for (const [name, entries, expected] of [
         expect(turn.title, `turn ${index} is the project handed`).toBe(entry.title);
         expect(turn.status, `turn ${index} shows no failure`).toBe('');
       } else {
-        expect(turn.status, `turn ${index} is the failure handed, verbatim`).toBe(expected[index]);
-        expect(turn.cardText.toLowerCase(), `turn ${index} draws that reason`).toContain(expected[index].toLowerCase());
+        expect(turn.status, `turn ${index} is the failure handed, verbatim`).toBe(entry.message);
+        expect(turn.cardText.toLowerCase(), `turn ${index} draws that reason`).toContain(entry.message!.toLowerCase());
       }
     });
     expect(turns[entries.length].title, 'the turns are the entries handed, and no more').toBe(turns[0].title);
