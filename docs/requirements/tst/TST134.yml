@@ -4,19 +4,20 @@ header: |
   Pending: the camping read's filling stops on time against a slow source and fits the page's read deadline
 level: 131
 links:
-- SRS101: C9W1Okj9zk0ppAf6chhjLErS7rgK7703uGuwOY-k_uc=
+- SRS101: 27nmmhClCpoF8fjRhUtjF6hFRF0Znux2Uu-7WNngeic=
 normative: true
 rationale: ''
 ref: ''
-reviewed: MJfiddvXZj_y3Wn3Wg4gehybZqq-Dfd4J6WLsdctvnA=
+reviewed: _S9mgcLECFW_Gc0BPJP6gU7IHAyV_cCkAwDgLVgEzSk=
 status: proposed
 text: |
-  Pending: route test in backend/internal/modules/camping/, under a driven clock against a slow image
-  host, asserting that no photo fetch starts once the filling time is spent; that the first photo not
-  answering in time ends that read's filling; and that a campground with untried photos is held back
-  and carried by a later read. Against a source that never answers in time, it asserts that the route
-  answers within the page's 35 s read deadline less the reserve recorded for encoding and transfer,
-  both declared in the test. Lands with camping phase 3 (#677).
+  Pending: route test in backend/internal/modules/camping/, under a driven clock against a slow
+  records host and a slow image host, asserting that no fetch, of a record or a photo, starts once the
+  filling time is spent; that the first photo not answering in time ends that read's filling; and that
+  a campground with untried photos is held back and carried by a later read. Against a source that
+  never answers in time, it asserts that the route answers within the page's 35 s read deadline less
+  the reserve recorded for encoding and transfer, both declared in the test. Lands with camping phase
+  3 (#677).
 verification-justification: |
   Settles that filling stops on time and that the route's worst case sits under the deadline less the
   reserve. Leaves unproven that the reserve covers the encode, the transfer and the browser's parse on
