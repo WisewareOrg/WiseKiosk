@@ -501,8 +501,8 @@ instead, and a different question. It is far shorter than any module's cadence. 
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the slowest route's worst case (the park route's two sequential outbound calls at the
-framework timeout, or the crafting route's fill budget with the call that may be in flight at its
-end), so a slow source is reported by the backend as that module's failure rather than
+framework timeout, or the crafting route's fill budget, which contains its feed fetches), so a slow
+source is reported by the backend as that module's failure rather than
 abandoned here as an answer that never came.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
