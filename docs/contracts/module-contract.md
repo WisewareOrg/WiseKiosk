@@ -105,7 +105,8 @@ themeparks.wiki — and a new module joins it the same way.
    which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
    package**, beside the shaping library: the supplier's `Config`, which carries every policy
    governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
-   burst, outbound timeout, and maximum accepted upstream response size — the shared
+   burst, outbound timeout, maximum accepted upstream response size, and optionally a function
+   ending the hold on the targets it names at an instant of the module's own — the shared
    `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
    supplier from that `Config` over the transport it is given. Those values live in the `Config` and
    nowhere else in code. **The two cache TTLs are read out of the module's requirements**, which carry each value
@@ -480,7 +481,8 @@ UI design spec above.
    configuration by loading it in the page.
 3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
    every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
-   timeout, maximum response size. The two cache TTLs carry the values the module's requirements
+   timeout, maximum response size, and optionally the function ending the hold on the targets it
+   names at an instant of the module's own, in place of the TTLs for those targets. The two cache TTLs carry the values the module's requirements
    settled; the outbound timeout starts from the framework default and may be refined; the rate
    limit and the response size are free choices, and this step is where each one's record is owed
    ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's

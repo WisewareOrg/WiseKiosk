@@ -237,9 +237,10 @@ mapping — so neither half serves a payload without the other. The framework/mo
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
 level is shared framework.
 A module's policies — both cache TTLs, rate limit and burst, outbound timeout, maximum response
-size — are its supplier's `Config`, written in that module's own package, and live nowhere else in
-code ([the module contract](contracts/module-contract.md)); that `Config` is data these components
-read rather than a component of its own. What a request carries is not among them: the
+size, and optionally a function ending the hold on chosen targets at an instant of its own — are
+its supplier's `Config`, written in that module's own package, and live
+nowhere else in code ([the module contract](contracts/module-contract.md)); that `Config` is data
+these components read rather than a component of its own. What a request carries is not among them: the
 module reads it through the type the boundary schema generates and judges it there.
 
 **How much of a request the framework reads is the framework's figure, and it is a free choice.** No
@@ -361,9 +362,12 @@ SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obli
 **The supplier's figures multiply, which is the arithmetic a module author is choosing against.** The
 cache sweeps expired entries on every write, and only a flight that spent a token writes, so what a
 supplier can hold is what its tokens can write before the oldest entry expires: at most
-`Burst + RequestsPerMinute × (max(SuccessTTL, NegativeTTL) + Timeout)` entries of up to `MaxBytes`
-each. Failures are held too, so the longer TTL governs, and a flight can hold its token for up to
-`Timeout` before it writes. That product is the supplier's worst-case resident bytes, and it is where
+`Burst + RequestsPerMinute × (longest hold + Timeout)` entries of up to `MaxBytes` each, where the
+longest hold is the longer of the two TTLs or, where a `Config` ends some holds at an instant of its
+own, the longest of those. Failures are held too, so the longer hold governs, and a flight can hold
+its token for up to `Timeout` before it writes. Where a module can name fewer distinct targets
+within that hold than its tokens could write, that count is the bound instead, and the module's
+record states it. That product is the supplier's worst-case resident bytes, and it is where
 the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
 the rate admits, not paid once.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the

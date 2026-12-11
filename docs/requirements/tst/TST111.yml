@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a photo's success and failure holds last until the day ends, and only a real outcome is held
+  A photo's success and failure holds last until the day ends, and only a real outcome is held
 level: 133
 links:
 - SRS085: Oc-QyDmKxfjxfreFS8gqauKmTInuNTJ0f1WbvYKlsGQ=
@@ -12,17 +12,57 @@ rationale: |
   filling time cut off: that no failure is stored on that account, and that a later call finds the
   outcome without a second request. Feeds carry no day-end hold, so it covers photos only.
 ref: ''
-reviewed: vdbDn-olhci21Wl5YEFcALWLfcY5b07yspm94PjDwOM=
-status: proposed
+references:
+- keyword: func TestASuccessIsHeldUntilTheDayEndsAndThenAskedAgain
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestAFailureIsHeldUntilTheDayEndsAndThenAskedAgain
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestATargetTheHoldDoesNotGovernKeepsTheConfiguredTTLs
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestTheHoldIsAskedWithTheTargetAndTheInstantItWasStored
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestARateLimitedPhotoIsNeverHeldAndIsRequestedOnceTheLimitHasRoom
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestAHeldFailureIsMarkedHeldAndAFreshOneIsNot
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestAHeldTimeoutIsMarkedHeldAndTheFreshOneIsNot
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestCallersJoiningOneFailingFlightAllReadItAsFresh
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+- keyword: func TestAPhotoTheReadCutOffStoresNoFailureAndItsRealOutcomeIsWhatIsFound
+  path: backend/internal/upstream/hold_test.go
+  sha: af128beecc62f7b6c69e40a755412de6b5f4176404024ee42b65c5959cb81ffe
+  type: file
+reviewed: rcC0jJjO2ITy5pRiKN0YTtvJw-eteC__f9PtuDP9smU=
+status: accepted
 text: |
-  Pending: integration test in backend/internal/upstream/ under an in-package fake clock, asserting for
-  a photo's two holds, success and failure, that a held failure, a real timeout included, is returned
-  from its hold without a new request; that a hold expires by date comparison across the day boundary,
-  after which the photo is asked again; that a refusal by the rate limit is never held, and that a photo
-  so refused is requested once the limit has room again, on a later read; and that a photo the read's
-  filling time cut off stores no failure on that account, its request carrying on to its own end and
-  that real outcome, the photo or a failure, being what is held, and a later call for that photo finds
-  that outcome without a second request. Lands with crafting phase 3 (#628).
+  Tests in backend/internal/upstream/ under an in-package fake clock, over a supplier whose hold function
+  governs photo targets and no others, asserting for a photo's two holds, success and failure, that
+  each lasts until the day ends, the answer or failure being served until one second before midnight
+  without a new request and the photo asked again at midnight; that a target the hold does not govern
+  keeps the configured TTLs; that the hold function is asked with the target and the instant it is
+  stored; that a failure served from the cache, a timeout included, is marked as held and a failure from
+  the caller's own request, or one a caller joined, is not; that a refusal by the rate limit is never
+  held or marked held, and that a photo so refused is requested once the limit has room again; and that
+  a photo the read's filling time cut off stores no failure on that account, its request carrying on to
+  its own end and that real outcome, the photo or a failure, being what a later call finds without a
+  second request.
 verification-justification: |
   Settles the day holds' lifetime and what they hold, across a driven day boundary. Leaves unproven
   that the backend's day changes when a viewer would say it does, the host's clock being outside what
