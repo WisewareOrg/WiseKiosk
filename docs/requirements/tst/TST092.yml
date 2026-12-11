@@ -16,9 +16,9 @@ references:
 - keyword: 'test(''TST092: draws only its own route’s answer and asks no other origin,
     the photo included'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
+  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
   type: file
-reviewed: 1gogtyiJbwk58dVj4hsBTpgk7IlMDhzrVbY7U4F9js8=
+reviewed: j1TJZCyMV7ytbdTBfvpJ2t5DeJPfFdCIH9dty0qkHAs=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts driving the module against a staged route, asserting it draws only what that route answered, the photo it draws being the one the route carried, and observing the traffic the page causes to assert that no request leaves the page except to the module's own route, none to any other origin, the source's image host included, and none for a photo.

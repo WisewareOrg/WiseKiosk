@@ -1093,9 +1093,18 @@ func FuzzValidate(f *testing.F) {
 			Quilting: boundary.CraftingFeedRequest{PerDay: quiltingPerDay, FromNewest: quiltingFromNewest},
 		}
 		runWithin(t, fuzzHangBudget, "FuzzValidate", func() error {
-			first, second := validate(request), validate(request)
-			if (first == nil) != (second == nil) {
-				return fmt.Errorf("validate is not deterministic: first = %v, second = %v", first, second)
+			want := true
+			for _, asked := range []boundary.CraftingFeedRequest{request.Knitting, request.Sewing, request.Quilting} {
+				if asked.PerDay < 1 || asked.PerDay > maxPerDay || asked.FromNewest < asked.PerDay || asked.FromNewest > maxFromNewest {
+					want = false
+				}
+			}
+			err := validate(request)
+			if (err == nil) != want {
+				return fmt.Errorf("validate(%+v) = %v, want admitted = %t", request, err, want)
+			}
+			if err != nil && err.Error() == "" {
+				return fmt.Errorf("validate(%+v) rejected with an empty message", request)
 			}
 			return nil
 		})
@@ -1316,7 +1325,7 @@ func TestTST110_PhotoRequestsWithinOneReadAreNeverConcurrent(t *testing.T) {
 func TestTST093_TheWalkNeverContactsARefusedPhotoHostAndRequestsTheJudgedAddress(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		f := newRouteFixture(t)
-		refused := "https://" + elsewhereHost + "/synthetic/knitting/second.jpg"
+		refused := "https://" + elsewhereHost + "/synthetic/knitting/refused.jpg"
 		named := "https://IREPO.PRIMECP.COM/synthetic/knitting/admitted.jpg?v=2"
 		judged, ok := photoTarget(named)
 		if !ok {

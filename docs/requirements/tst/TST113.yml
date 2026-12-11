@@ -16,9 +16,9 @@ references:
 - keyword: 'test(''TST113: a photo carried in the reply decodes and displays on the
     served page under its shipped policy'''
   path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: 0479fff1cabe656d791c62ac7f3ea0b0ca7db7d4a83fcbe955e91bd37bde0afe
+  sha: 077b8ff93294f1790480d006d2ffb8a3f9fe2ac9455c205f0dcde6750bc22c93
   type: file
-reviewed: 7zo43WxPd-0g_3qKonwLd62rXR0HysY1uFA0bYPsgsA=
+reviewed: YF89d27T8swrByO15lY6nw7WhhpuzxCuObzf5BDR3RA=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.policy.spec.ts against the served page under the policy it ships with, asserting that a photo carried inside a reply decodes and displays, its natural width greater than zero, and that the policy refuses nothing while it does.

@@ -74,9 +74,9 @@ references:
 - keyword: 'test(''TST117: a reply with more entries than the last draws the added
     segments in place, the bar’s element set unchanged'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
+  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
   type: file
-reviewed: 03DilZLAdDXmzoNk_cH32gVlwCe8incSOnBrovmqmtY=
+reviewed: BNw27fyw0FoqSaTIVDPfS3roxHIVAhDrlhIIap8KdB0=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment

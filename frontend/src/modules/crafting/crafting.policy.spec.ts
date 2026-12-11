@@ -1,9 +1,10 @@
 import { expect, render, serveModuleData, test } from '../../../tests/render/harness';
 
 /**
- * TST113. Runs in the policy project only, which serves the page under the headers it ships with;
- * the ordinary project ignores `*.policy.spec.ts`. The harness's own violation check stops once `render` settles and the photo arrives with the module's read, so this
- * reads the page's console itself until the photo has drawn.
+ * TST113. Runs in the policy project only, which serves the page under the headers it ships
+ * with; the ordinary project ignores `*.policy.spec.ts`. The harness's own violation check
+ * stops once `render` settles and the photo arrives with the module's read, so this reads the
+ * page's console itself until the photo has drawn.
  */
 
 /** A real, decodable 1 x 1 PNG, carried as the reply carries every photo. */

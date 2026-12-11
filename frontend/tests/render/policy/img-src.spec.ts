@@ -7,9 +7,8 @@ import { expect, render, test } from '../harness';
 
 /**
  * The render-policy gate's own self-test for images: under the shipped policy a `data:` image
- * raises no violation, and an image from another origin raises one that `render` reports. The second
- * case is expected to fail permanently, which is how the gate is shown able to fail without a seeded
- * defect: were the policy to admit the address, the case would pass and so be reported.
+ * raises no violation, and an image from another origin raises one that `render` reports; the second
+ * case asserts that report.
  */
 
 /** The bytes the exemption fixture has always carried, as the `data:` URI that fixture once was. */
@@ -40,6 +39,6 @@ test('a data: image is admitted by the policy the page ships with', async ({ pag
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
 });
 
-test.fail('a cross-origin https image is refused by the policy, and the gate reports it', async ({ page }) => {
-  await renderImage(page, CROSS_ORIGIN_IMAGE);
+test('a cross-origin https image is refused by the policy, and the gate reports it', async ({ page }) => {
+  await expect(renderImage(page, CROSS_ORIGIN_IMAGE)).rejects.toThrow(POLICY_VIOLATION);
 });

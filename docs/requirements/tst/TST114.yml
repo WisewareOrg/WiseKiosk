@@ -13,9 +13,9 @@ references:
 - keyword: 'test(''TST114: an overflowing title is revealed, leaving its start, reaching
     its end and returning, and a title that fits never moves'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aebcdf4be7d59af5ea30c037864b752be8b779dfec02e6f8e633310e1fc1cc29
+  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
   type: file
-reviewed: NbC6_SbAJsNf0OcMaxUdFToNHreHoSTui5TstFV-JMw=
+reviewed: _7F2vs0qDOGJ9jSi2uM4TTO0AR_3zHylYbZENvFAZgo=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, over a fixture whose title genuinely overflows the header, asserting that the overflowing title is revealed - it leaves its start, reaches the end of what the header does not show, and returns - and that a title that fits never moves.
