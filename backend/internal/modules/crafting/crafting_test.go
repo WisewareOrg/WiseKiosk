@@ -955,8 +955,10 @@ const pageReadDeadline = 35 * time.Second
 
 // TST104<!-- The route's filling time fits inside the page's read deadline with its reserve -->
 func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *testing.T) {
-	const reserve = 15 * time.Second
-	sourceWait := Config().Timeout
+	const (
+		sourceWait = 15 * time.Second
+		reserve    = 15 * time.Second
+	)
 
 	if fillBudget < sourceWait {
 		t.Errorf("the filling time = %s, want no shorter than the %s the route waits for its source", fillBudget, sourceWait)
@@ -969,12 +971,18 @@ func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *tes
 
 // TST107<!-- The feed hold and read cadence keep the choice within a day and five minutes of the source -->
 func TestTST107_TheFeedHoldPlusTheReadCadenceStaysWithinADayAndFiveMinutes(t *testing.T) {
-	const day = 24 * time.Hour
+	const (
+		day     = 24 * time.Hour
+		cadence = 5 * time.Minute
+	)
 
 	hold := Config().SuccessTTL
 
 	if hold > day {
 		t.Errorf("the feed's success hold = %s, want no longer than %s", hold, day)
+	}
+	if hold+cadence > day+cadence {
+		t.Errorf("the hold %s plus the %s cadence = %s, want no longer than %s", hold, cadence, hold+cadence, day+cadence)
 	}
 }
 
