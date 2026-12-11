@@ -15,21 +15,21 @@ ref: ''
 references:
 - keyword: func TestTST093_AnAddressOffTheImageHostOrNotOverHTTPSIsRefused
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: func TestTST093_TheImageHostOverHTTPSIsAdmittedAndTheAddressToRequestKeepsItsPathAndQuery
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: func TestTST093_TheAddressToRequestIsAdmittedUnchangedWhenJudgedAgain
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: func TestTST093_TheWalkNeverContactsARefusedPhotoHostAndRequestsTheJudgedAddress
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
-reviewed: Vg4q1m9AJXmdBGhvOQun7Hs77Y7k8WTIvHkCA2pg6g0=
+reviewed: 3PowIAK6tNrnbhNyuU9b7M3sFPyTInBcNGRwwct2JWc=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a

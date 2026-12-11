@@ -14,13 +14,13 @@ ref: ''
 references:
 - keyword: func TestTST109_AFailingFeedIsAskedOnceWithinItsFailureWindow
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: func TestTST109_TheFeedsFailureWindowIsNoShorterThanFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
-reviewed: Y0gm92sn6q5W-lhbbXkahABd190IXv9rMNUl8iYsZqo=
+reviewed: vK13vsTR6UirFfYWluBO6splCWyS7oVIP8ZLHl43Mmg=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed host that

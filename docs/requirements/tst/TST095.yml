@@ -28,9 +28,9 @@ references:
   type: file
 - keyword: func TestTST095_TheBackendJudgesACraftByTheFiguresTheConfigurationAdmits
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
-reviewed: idyYnvr87IiOulgkyk8bHZD-3rk0kChlvMb--sdOFmY=
+reviewed: 14bWt4Q0hz_p9L7Uf4lUxgSMB-DoRnMJoh6Dhl_G6qM=
 status: accepted
 text: |
   Configuration-validation test asserting the configuration admits a craft's count and window at each

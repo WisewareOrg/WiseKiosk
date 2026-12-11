@@ -13,17 +13,17 @@ ref: ''
 references:
 - keyword: func TestTST116_ACraftWhoseEveryCandidateIsPassedOverIsCarriedAsItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: func TestTST116_ACraftTheColdReadsFillingNeverReachedIsCarriedAsItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
-- keyword: func TestAReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld
+- keyword: func TestTST116_AReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: de443173eaddec71b46b65e4511a51a6c0f595ff3711a362507cf189b38836f4
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
-reviewed: oS5s617Hxn-A5H8TC54VZ2540KY8Ge0kdJfuv0Sw3Ks=
+reviewed: ReX_lNbiOAR0Y4npTLzh9p0jz6GxEytSRDKyb0Sx4W0=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier against
@@ -31,8 +31,7 @@ text: |
   (a cold read whose filling ends before any of that craft's photos is fetched, or every candidate
   passed over) that craft is carried as that feed's failure with why, while another craft whose photos
   are held is served; and that a read whose filling ended still carries every chosen project whose photo
-  was already held, including slots its walk never reached
-  (TestAReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld).
+  was already held, including slots its walk never reached.
 verification-justification: |
   Settles that the route carries a craft holding no chosen project's photo as that feed's failure, for a
   cold read whose filling ends before any of that craft's photos is fetched and for every candidate
