@@ -105,7 +105,7 @@ arch-dev:
 [group('setup')]
 [doc('First-time setup: install the browser the render tier drives')]
 render-install:
-    frontend/node_modules/.bin/playwright install --with-deps chromium
+    frontend/node_modules/.bin/playwright install chromium
 
 [group('setup')]
 [doc('First-time setup: install the pinned boundary code generators into the package roots they belong to')]
