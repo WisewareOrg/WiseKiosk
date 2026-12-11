@@ -8,7 +8,7 @@ links:
 normative: true
 rationale: ''
 ref: ''
-reviewed: PyY3Y3lwrnZGwiYdxhIrTbeaWtqu_Pm5DQtLGyUMu5E=
+reviewed: 6ZPLN2m1bcIF2A0QdwSl6cW6U97VWQHuJA99clfBUyE=
 status: proposed
 text: |
   Pending: unit test over the backend's judgement of a request in
@@ -20,7 +20,6 @@ text: |
 verification-justification: |
   Settles the bounds the backend admits for a request the page may never have made, at each end and
   just past it. Leaves unproven what the largest reply these bounds permit costs the browser that holds
-  it: about 64 MiB of encoded reply at the worst case against a typical 3 to 5 MB, the design's estimate
-  for four projects per craft, whose decode and hold
-  cost on a Pi Zero-class device nothing measures.
+  it, the residual SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent
+  window of 1 to 50 no smaller than the count --> carries in its verification-justification.
 verification-method: test

@@ -12,7 +12,7 @@ rationale: |
   configuration admits are held to the figures the backend judges is the implementation's to choose;
   this states only that they are held to one set.
 ref: ''
-reviewed: r3cxCMJ7KtzFpHrKY1cJSj-85Ch_ZKNovdeE2X4bn5g=
+reviewed: lf1HrUzywPasBrS30HmZnHMlWIlrIUY9qmAZP7ZGeF0=
 status: proposed
 text: |
   Pending: configuration-validation test asserting the configuration admits a craft's count and window
@@ -21,6 +21,7 @@ text: |
   either side alone fails. Lands with crafting phase 3 (#628).
 verification-justification: |
   Settles that a configuration outside the bounds is refused where it is applied, at the same figures
-  the backend judges. Leaves unproven the same cost of the largest permitted reply on the device, which
-  no check here measures.
+  the backend judges. Leaves unproven what the largest reply the permitted bounds allow costs the device, the
+  residual SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent
+  window of 1 to 50 no smaller than the count --> carries in its verification-justification.
 verification-method: test

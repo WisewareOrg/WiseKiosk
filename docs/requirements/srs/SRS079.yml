@@ -27,7 +27,7 @@ rationale: |
   The names of the fields and how the photo is encoded are the boundary schema's; a requirement fixing
   either would settle an interface that record is the record of.
 ref: ''
-reviewed: 1r4yFSaOyG8vrVjQ_BHlrK-ksnjBlaw69t-gMmxibGY=
+reviewed: 4YLCrVV0sc0CAJK8GDcGOD_aznAx0b_yYbovnsFbkSU=
 status: accepted
 text: |
   The crafting module shall put across the boundary, for each craft, the day's chosen projects it holds
@@ -38,9 +38,7 @@ text: |
 verification-justification: |
   Read from the module's shaping run against captured feeds, without a network: what it produces
   carries each chosen project's title with its photo inside; and the crafts are interleaved by
-  position, a craft's failure taking one entry, so that a knitting feed of three, a failed sewing feed
-  and a quilting feed of two come out as the first knitting, the sewing failure, the first quilting,
-  the second knitting, the second quilting and the third knitting. Read again at the module's route
+  position across unequal counts and a failed feed, the failure taking one entry. Read again at the module's route
   over the real supplier against a staged image host: on a read where none of a craft's chosen projects
   has a photo held, a cold read whose filling ends before any of that craft's photos is fetched or
   every candidate passed over, that craft is carried as that feed's failure with why, while another

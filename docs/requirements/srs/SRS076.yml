@@ -23,12 +23,10 @@ rationale: |
   without a photo has nothing to draw, and leaving its slot empty would show a viewer less than the
   window can supply.
   This item states only what the walk over a day's candidates does with each one. Two things that
-  shape the walk are other items' obligations, cited here rather than stated. That a photo which does
-  not answer in time counts as failed, and that a photo the read's filling time ran out on has not
-  failed - its one request completes and a later read finds its outcome - are
+  shape the walk are other items' obligations, cited here rather than stated. Whether a photo that does
+  not answer in time has failed, and what becomes of one the read's filling time ran out on, are
   SRS085's<!-- The crafting module asks for any one photo at most once a day, and for one photo at a
-  time within a read -->. That a real timeout ends that read's filling, so a timed-out photo's next
-  candidate waits for a later read, is
+  time within a read -->. When a timed-out photo's next candidate is taken is
   SRS080's<!-- The crafting module answers each read within the page's time for one read, however
   slowly its source answers -->.
   A refusal by the module's own rate limit says nothing about the photo, so it is not passed over: the
@@ -36,7 +34,7 @@ rationale: |
   backend's rather than the project's. The walk stops there because the limit has no room left, and
   asking for the next candidate would only be refused the same way. No other item carries this.
 ref: ''
-reviewed: FSj2aqlNi1mwGXgY3nfWaebkbnrJNmFDt8dZ9xnF4ko=
+reviewed: _UTCmbN248jsG6DPphZE58ekkqnE8XAyiWvkEXQ6PPg=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day

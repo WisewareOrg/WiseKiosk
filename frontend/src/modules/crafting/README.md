@@ -162,11 +162,9 @@ The shared progress bar, as it is: one `flex: 1` segment per item in the day's r
 `--divider-stroke-width` thick. It is the card's chrome rather than a datum — it tells a viewer how far
 through the day's projects the rotation has come, and that more are coming, without a number. At 582 px
 inside the card a segment is 59.9 px wide at 9 items, 43.5 px at 12, 19.1 px at 24 and 6.8 px at 48.
-A rotation larger than about 48 items reads as dots rather than segments. The ceiling that avoids it is
-16 items per craft, so a rotation of the three crafts holds at most 48 by construction
-(SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->); a failed
-feed's card stands in place of its craft's items, so it counts inside the 48. This spec draws no second
-form for a longer rotation.
+A rotation larger than about 48 items reads as dots rather than segments. This spec draws no second
+form for a longer rotation; what holds the rotation inside that is
+SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s.
 
 ## Type and spacing
 
@@ -236,12 +234,9 @@ better than a park's failure screen. What differs from a live card:
 - **No icon.** Park's closed card carries the park's own glyph; crafting has no identity glyph and no
   craft icon, and park draws its closed look without one where a park has no glyph.
 - **One turn, one segment.** The card takes the feed's place in the rotation, one turn and one bar
-  segment, in the feed's first slot. The turns interleave by position
-  (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->):
-  round by round, each craft's next entry in the order knitting, sewing, quilting, a craft that has
-  run out dropping out of later rounds. A failed feed is one entry, so it takes its craft's turn in
-  the first round and its craft then drops out. With knitting at three, sewing failed and quilting at
-  two, the turns are K1, S (failed), Q1, K2, Q2, K3, and the bar has six segments.
+  segment, in the feed's first slot. How the crafts' turns interleave is
+  SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->'s;
+  within a round the order is knitting, sewing, quilting.
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so it cannot draw this; the render's mock draws the bar over the failed card, in the footprint
@@ -262,7 +257,7 @@ column cites the framework item.
 | Composition choice | Realises |
 |---|---|
 | one card, cycling through the day's projects in place | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
-| the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> (the title is what is shown); the rest is composition |
+| the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
 | the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |

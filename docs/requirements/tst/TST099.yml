@@ -4,7 +4,7 @@ header: |
   Pending: a failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: 5C7dnvKn7JlpVvp9K0K4ZWQaKpyYCBcGJyxHALkr1rs=
+- SRS076: ISACaYGEXSqJbJe4-wXIATUpv2SSFO9wMXHPQHxs9yc=
 normative: true
 rationale: |
   An undecodable photo is a refused type, so it is not listed apart. The real timeout's effect on the

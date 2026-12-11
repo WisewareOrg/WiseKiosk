@@ -26,7 +26,7 @@ rationale: |
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: WBdlhQD-yxTKhx1diAH7fYmFI73hz4qvZHRyNh5Qi5c=
+reviewed: 77KqbzbC-KCdFdqxr800G-SF7YiYWqIQNu9jNKNdco8=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
@@ -42,8 +42,8 @@ verification-justification: |
   against figures stated in the check: the filling time is no shorter than the time the route waits
   for its source, and the filling time plus a 15 s reserve is no longer than the page's 35 s read
   deadline.
-  The reserve is what is left for shaping, encoding and the reply's transfer to the device, which is
-  35 s less the route's 20 s filling time.
+  The reserve is what the check holds back for shaping, encoding and the reply's transfer to the
+  device.
   What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long a reply
   takes to reach a Pi Zero-class device, and how long a cold TLS handshake to the source takes, are
   unmeasured. And the page's half of the deadline is not pinned: the figure check catches the route's
