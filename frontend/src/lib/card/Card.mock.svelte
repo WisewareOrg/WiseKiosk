@@ -5,7 +5,9 @@
   be read against each other; the `icon` option gives the status card an icon, and the `override`
   option sets a different gap on both cards, the way a consumer would. The `footer` option gives
   every card a one-line footer. The `toggle` option renders one card with a header and a footer whose
-  status shows on every other second of the held host clock, starting with the first. The mock's own
+  status shows on every other second of the held host clock, starting with the first. The `fill` option
+  renders one card with a header and a footer as the only child of a column-flex host given a height
+  below the card's content. The mock's own
   text alignment is left, so what is centred is centred by the component.
 -->
 <script lang="ts">
@@ -14,7 +16,7 @@
 
   let { config }: CommonProps = $props();
   const options = $derived(
-    config as { header?: boolean; status?: boolean; icon?: boolean; override?: boolean; footer?: boolean; toggle?: boolean },
+    config as { header?: boolean; status?: boolean; icon?: boolean; override?: boolean; footer?: boolean; toggle?: boolean; fill?: boolean },
   );
 
   let ticks = $state(0);
@@ -45,7 +47,11 @@
   <svg viewBox="0 0 10 10" data-host-icon><rect width="10" height="10" fill="currentColor" /></svg>
 {/snippet}
 
-{#if options.toggle === true}
+{#if options.fill === true}
+  <div class="host" data-host-fill>
+    <Card {header} {footer}>{@render lines()}</Card>
+  </div>
+{:else if options.toggle === true}
   <Card {header} {footer} status={ticks % 2 === 1 ? 'Shut for the night' : undefined}>{@render lines()}</Card>
 {:else if options.status === true}
   <div class="pair" class:override={options.override === true}>
@@ -70,6 +76,12 @@
 <style>
   .line {
     margin: 0;
+  }
+
+  .host {
+    display: flex;
+    flex-direction: column;
+    height: 8em;
   }
 
   .pair {

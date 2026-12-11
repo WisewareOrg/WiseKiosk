@@ -117,6 +117,7 @@ body {
 .card {
   display: flex;
   flex-direction: column;
+  min-height: 0;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border: calc(var(--divider-stroke-width) * 2) solid var(--emission-stroke);

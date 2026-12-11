@@ -233,3 +233,23 @@ test('draws the same elements as its status comes and goes', async ({ page }) =>
   expect(await takeChurnRecord(page), 'clearing a status adds and removes no element').toEqual([]);
   await expect(page.locator(FOOTER), 'the footer is there throughout').toBeVisible();
 });
+
+test('shrinks to a height smaller than its content, its body taking the difference', async ({ page }) => {
+  await render(page, { modules: [{ region: 'middle_center', module: 'lib-card', options: { fill: true } }] });
+
+  const sizes = await page.locator(CARD).evaluate((card) => {
+    const height = (selector: string) => card.querySelector(selector)?.getBoundingClientRect().height ?? NaN;
+    return {
+      host: (card.parentElement as Element).getBoundingClientRect().height,
+      card: card.getBoundingClientRect().height,
+      body: height('[data-card-body]'),
+      lines: [...card.querySelectorAll('[data-host-line]')].reduce(
+        (sum, line) => sum + line.getBoundingClientRect().height,
+        0,
+      ),
+    };
+  });
+  expect(sizes.card, 'the card is no taller than the height it is given').toBeLessThanOrEqual(sizes.host + 1);
+  expect(sizes.body, 'the body takes the shortfall, so it is shorter than its lines').toBeLessThan(sizes.lines);
+  expect(sizes.body, 'and still drawn').toBeGreaterThan(0);
+});
