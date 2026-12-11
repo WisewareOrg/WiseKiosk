@@ -215,11 +215,11 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
 
   **Two things are read, not one.** The clause: name the sentence in the parent that this check
   asserts, and if none can be named, the check belongs under a different parent or asserts something
-  nobody required. And the item's own text: a stub's text was written before the code and describes
-  the test somebody planned, so at activation it is read against the test that exists and rewritten
-  where the two differ. An item activated with its stub wording intact describes a test nobody wrote,
-  and it reads in the trace exactly like verification — which is worse than an absent item, because
-  an absent item is visible to the gate and this is not.
+  nobody required. And the item's own text: a stub's text is the specification of the test, so at
+  activation the test that exists is read against it. Where the two differ, the test is fixed to the
+  item; the item's text changes only by the owner's decision, never to match a test. An item
+  activated over a test that does not do what it says reads in the trace exactly like verification —
+  which is worse than an absent item, because an absent item is visible to the gate and this is not.
 - **A test's declaration is its trace, and the item owns that trace.** The `TST` item that a test
   discharges names *it* — one `references` entry per verifying site, keyed on the line that declares
   the test ([ADR 0005 rev 4](decisions/0005-traceability-gating.md)). **The citation is the trace and
