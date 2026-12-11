@@ -45,10 +45,15 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
 - **Package mechanics** — beside the package, `backend/internal/<package>/*_test.go`. What one
   package's own logic does, decided without a server: the cache against its clock, the secret
   type against its own formatting paths.
-- **Route and integration behaviour** — `backend/internal/upstream/`. Anything answered in terms of a
-  request and a response: status, cause, which module a failure names, what reached upstream and what
-  did not. This is the altitude `Get` and the supplier's bounds compose at, so a test about cache
-  *and* limit *and* the outbound call sits here rather than with any one of them.
+- **Route and integration behaviour** — anything answered in terms of a request and a response:
+  status, cause, which module a failure names, what reached upstream and what did not. The
+  framework's own route behaviour sits in `backend/internal/upstream/`: it is the altitude `Get` and
+  the supplier's bounds compose at, so a test about cache *and* limit *and* the outbound call sits
+  there rather than with any one of them, as does anything that needs the package's private clock. A
+  module's own route — its judgement of a request, what its fetch asks of its source and in what
+  order, the payload it builds — sits in the module's package, built by the module's own constructor
+  over a staged transport, so the real supplier, cache and limiter run beneath it. The package that
+  enforces a fact is the one whose tests prove it.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
   the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
@@ -59,6 +64,19 @@ The canary tier is deliberately in two of those three places at once, `internal/
 the assembled process emits. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the two tiers cannot drift into sweeping for different
 things while reading as one mechanism.
+
+**A module's route test runs on a bubble's clock, never through a seam.** The supplier's clock is
+private to `upstream`, so a module's package cannot step it, and the module gains no clock parameter
+for its tests' sake. A route test that needs time to pass builds the route inside a
+`testing/synctest` bubble, where the supplier's clock, its cache and limiter, and every context
+deadline run on the bubble's time. The staged transport waits only on that clock or on the request's
+context; a real socket (`httptest.Server`) sits outside the bubble and is not used there. A module
+whose behaviour turns on the backend's local day pins `time.Local` to UTC in its test package's
+`TestMain`, so every bubble starts at local midnight with a full day ahead whatever the runner's zone
+— a structure, where a rule each author had to remember would fail on the first runner west of UTC.
+Zone handling itself is proven where it is pure: the day functions' unit tests pass explicit
+locations, one of them observing daylight saving, with `time/tzdata` imported so the case does not
+depend on the runner's zone database.
 
 ### Where a frontend test goes
 
@@ -76,12 +94,29 @@ Which runner executes each tier is
   `.mock.svelte` beside the component. A shared component's render spec tests the element against
   itself; a module's render tests cover its integration with shared elements (its data reaches them,
   its settings pass through), not their internals.
+- **Under the served headers** — the policy project's (`frontend/playwright.policy.config.ts`), the
+  only one that previews the page under the backend's shipped response headers. A module's test that
+  means something only under those headers sits in the module's own directory as
+  `<module>.policy.spec.ts`, named in that project's `testMatch`; the render project ignores the
+  suffix, so the test does not also run where its assertion measures nothing. The policy gate's own
+  self-tests sit in `frontend/tests/render/policy/`, below the render project's one-level glob. A file
+  neither project reaches fails the dead-test check, which asks both configurations what they would
+  run ([`CI.md § Gate wiring`](CI.md#gate-wiring)).
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
 part 3; [ADR 0021 rev 4](decisions/0021-repository-layout.md) fixes the directory), which is inside
 the unit glob for a shaping library's tests and is why the render runner's population is stated as
 two patterns rather than one place — a module's render test is reached by the same runner from a
 different place.
+
+**A render stage whose answer depends on what the page asked is held to the real shaping by one
+fixture.** A module's render test answers the module's route itself, so the stage is a double of the
+backend. Where its answer is a function of the request — a selection the backend computes from the
+figures the page posted — the stage reads that answer from a fixture in the module's backend
+`testdata/`, and a backend unit test asserts both that the real shaping reproduces every row of the
+fixture and that the fixture holds the rows the render test asks for. One file has two readers, and
+the render test carries no second implementation of the backend's logic: a stage that computed its
+answer would be a double nothing checks against the thing it stands for.
 
 The Boundary row enumerates the value classes deliberately: "payload shape and parameter name" reads
 narrower than SRS015<!-- One schema, all boundary value classes -->, and an error body or a status
@@ -162,6 +197,23 @@ to prove the generation is real and that what is compiled is what was generated:
 A value that must agree across the boundary but can be *neither* generated from the schema *nor*
 proven to agree by a test is **a finding about the architecture**, not something to paper over with
 a comment.
+
+**A figure the configuration admits and the backend judges is proven one set by a test that reads
+one side and drives the other.** A module's configuration bounds live in
+`frontend/src/config/schema.json`, which no generator reaches, while the backend judges the same
+figures in the module's request validation. The module's backend test reads each figure from the
+configuration schema by its JSON path and asserts, by behaviour, that the backend admits it and
+rejects one past it. It never compares against the backend's own constants, which would let each side
+agree with itself, and a path the schema no longer carries fails the test rather than leaving nothing
+to compare. A relation with no number of its own, one figure no smaller than another, is proven by
+rejection on each side separately. The cost is a backend test that reads a frontend file by a
+relative path, which holds because every backend test runs from a full checkout (`go -C backend
+test`). Rejected: stating the bounds in the boundary schema, from whose `minimum` and `maximum`
+neither generator emits validation, so they would be a third, unenforced copy; generating the
+configuration's bounds from the boundary schema, which would change the flow
+[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md) fixes; a frontend test parsing
+Go source; and a repository-level comparison script, a parser grown where one test in the module
+already reaches both files.
 
 ---
 
