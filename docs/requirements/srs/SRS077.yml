@@ -29,19 +29,19 @@ rationale: |
   SRS066<!-- The park-wait-times module excludes entities its configuration or its own defaults name
   -->: it says what does not count as a project in the first place.
 ref: ''
-reviewed: 1pIm2WrLgS2lGq4NzjKQsXOAV0ZBLTRq7Lw34njJkCk=
+reviewed: 0znQ7pbOzIQbpMwmTtTLPxvKRbYX4c0bxGrvnqzAfZY=
 status: accepted
 text: |
   The crafting module shall leave out of each feed's candidates any post with no photo, and any post
   filed under a category the module names as holding no project.
 verification-justification: |
-  Read from the module's shaping against hand-written feeds, without a network: a post with no photo and
+  Read from the module's shaping against one small sample feed, without a network: a post with no photo and
   a post filed under a category the module names are absent from the candidates, a post filed under a
   similar-looking category the module does not name is kept, and the match is whole-string and
   case-folded, the case-folding exercised over posts built in the test because a feed spells every
   category in one case.
   What it cannot settle is that the set names every category the source files non-projects under, or
-  will - a category the hand-written feeds do not hold, or one the source adds, is unproven here - nor
+  will - a category the sample feed does not hold, or one the source adds, is unproven here - nor
   that a kept category holds only projects, which is the accepted imperfection rather than a defect. It
-  is bounded by the feeds the suite holds.
+  is bounded by the feed the suite holds.
 verification-method: test

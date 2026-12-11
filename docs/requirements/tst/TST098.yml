@@ -37,7 +37,7 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: iNcASAFywGSPkM1BmzlmNfp1Tm7Mdrc9uYyTCOT_ogs=
+reviewed: 0PhplS3mDou_Ufrc86-WOL8bICLTnsjLmDVBSEIFrpM=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a
@@ -46,10 +46,11 @@ text: |
   different choices on a fixture where the window is larger than the count; that the order holds exactly
   the window's newest projects, newest meaning the feed's document order whatever dates the posts carry,
   and that posts beyond the window leave it unchanged; that ordering leaves its input alone; and that at the route two reads either side of the
-  backend's midnight against one held feed carry different choices, each the day's.
+  backend's midnight against one held feed carry different choices, each the day's, with the backend's
+  local zone set to UTC and to a zone west of UTC.
 verification-justification: |
   Settles the selection rule as a function of feed, window and date, and that a route's choice follows
-  the backend's day rather than the feed's stored order or a fixed day. Leaves unproven the choice across
+  the backend's day rather than the feed's stored order, a fixed day or UTC's. Leaves unproven the choice across
   a feed refetched mid-day or a backend restart, which is a stated residual rather than a property a
   check holds; and which permutation is used, which the rule does not oblige.
 verification-method: test

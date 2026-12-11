@@ -29,12 +29,13 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: cUeJ2gOXh_9LpRjqmpB-MhO1aS2u85HlltKSsuRCFYM=
+reviewed: mRRG7SVjYONZV4owpa0BfwIRiKKYQtIPNIYkMKRk6x4=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a
   network, asserting a photo address is refused for each of: an http scheme; a loopback or internal
-  address; a user-information trick, the image host written before an at-sign and another host after it;
+  address; a user-information trick, the image host written before an at-sign and another host after it, and a
+  user name written before the image host itself;
   a suffix trick, the image host followed by another domain; a different port; and an unrelated host, by
   name and as a public IP literal. The valid variant, the image host spelled in a different case, is
   admitted; and integration test through the crafting route in the same file, over the real supplier

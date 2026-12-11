@@ -16,11 +16,12 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: 7vNLAJiJsJKWuYpFA1gbs95fyBimlpJabi0-vvQJoP8=
+reviewed: LXlbhk7ultOKLI_yVDtgyu5suPpu3ZPkVHMcDQ8CpE4=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a
-  network, asserting that over the hand-written feeds and each row of the shared payload fixture, a
+  network, asserting that over each craft's posts declared in the test and each row of the shared payload
+  fixture, a
   count, a window and a date the render test's stage was given, the real shaping selects the same
   projects, in the same order, as the fixture holds for the stage.
 verification-justification: |

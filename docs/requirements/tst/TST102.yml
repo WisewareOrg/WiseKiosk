@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  The crafting payload's shape, interleaving and failure entries from hand-written feeds
+  The crafting payload's shape, interleaving and failure entries from a staged feed
 level: 124
 links:
-- SRS079: 0RpHfLSC_Dh34I5dcL1GRGyLWvX5MvjUQ66dCGZ2tlA=
+- SRS079: jNLy6SjXG62QRnBAm5MtcsggJ3KYOLbHWRLas0JM1J4=
 normative: true
 rationale: ''
 ref: ''
@@ -17,19 +17,20 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: fzegdkD1508lu93pqQhew8x7yagGfMkWp0fUQb6I56c=
+reviewed: 2-PMJoPAF0gzc6s5HeCQxFKy6Ysuh8ryJIB2OKDV_lY=
 status: accepted
 text: |
   Integration test through the crafting route in backend/internal/modules/crafting/crafting_test.go over
-  a staged source serving hand-written feeds, without a network, asserting the payload's shape: a
+  a staged source serving feeds built in the test, without a network, asserting the payload's shape: a
   project's entry carries its title and its photo and no message, and a failure's carries its message
-  and neither; and a unit test of the module's interleave over entries built from the hand-written
-  feeds' titles, asserting that crafts are interleaved by position, so that a knitting feed of three, a
+  and neither, and that the route interleaves the crafts by position in knitting, sewing, quilting order,
+  a failed sewing feed taking one entry; and a unit test of the module's interleave over entries built from titles declared in
+  the test, asserting that crafts are interleaved by position, so that a knitting feed of three, a
   failed sewing feed and a quilting feed of two come out as the first knitting, the sewing failure, the
   first quilting, the second knitting, the second quilting and the third knitting.
 verification-justification: |
-  Settles what crosses the boundary for the hand-written feeds, its order and its failure entries.
-  Leaves unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of
+  Settles what crosses the boundary for the feeds the tests build, its order and its failure entries.
+  Leaves unproven a feed shape those feeds do not hold, and that a title or photo is true of
   the project; a craft carried as a failure for holding no chosen project's photo is asserted at the
   route, by TST116<!-- A craft left with no chosen project whose photo is held is carried as that feed's
   failure -->.

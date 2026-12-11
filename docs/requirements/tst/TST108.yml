@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  An answering feed is asked once within its hold, with one request in flight
+  An answering feed is asked once within its hold, simultaneous reads included
 level: 130
 links:
 - SRS083: wyef8Spq4v6E5SEMLwXji-cj2qkpX8oK60Unp9lnRHk=
@@ -25,14 +25,14 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: rH7YJyZukmZBahB_8j1DiXNoTs6KVUFiNGli_J6LD2A=
+reviewed: 4iY34e9wZuMAjPeF4sApx8ma9J0b1I4VeXhLZjM8Hfw=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed host that
   answers, asserting that repeated reads within the hold cause one request per feed, that simultaneous
-  reads cause no more than one request in flight, counted at the host, and that the success hold read
+  reads cause one request per feed, counted at the host, and that the success hold read
   from the route's declared policy is no shorter than twenty-four hours, declared in the test.
 verification-justification: |
-  Settles the answering bound and the one-in-flight bound over the reads the test drives. Leaves
+  Settles the answering bound and the bound across simultaneous reads over the reads the test drives. Leaves
   unproven whether the source accepts that rate, and the bound across a backend restart.
 verification-method: test

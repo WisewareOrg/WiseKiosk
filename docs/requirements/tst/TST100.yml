@@ -4,7 +4,7 @@ header: |
   Posts with no photo or in a named category are dropped, and a similar category is kept
 level: 122
 links:
-- SRS077: QIJVayAEdvDISyGk9HRHYhMWxC8IqFaFAya0TIc2vco=
+- SRS077: 9iU-GfmnRHLlNAwX_jeSgx0au7MAGvZT7XvVLnvBVxk=
 normative: true
 rationale: ''
 ref: ''
@@ -21,18 +21,18 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: 7LaI6K1GdaAwmVYpnuX0salFzoAbmCU1UzGswe0S3ZM=
+reviewed: 8aB4og82eJTgskCxrpgRUJ7Si3KCkSTgZDXcMINnp1I=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, against
-  hand-written feeds and test-built posts, without a network, asserting that posts with no photo and
+  one small sample feed and test-built posts, without a network, asserting that posts with no photo and
   posts filed under each category the module names are dropped from the candidates, a post also filed
   under a kept category included; that a post filed
   under a similar category the module does not name, a video tutorials category included, is kept; that
   the match is case-folded, trimmed and whole-string, over spellings built in the test; and that a feed
   which does not decode as XML is an error while one with no items is not.
 verification-justification: |
-  Settles the exclusion and its match rule against hand-written feeds, with the case-fold and trim
+  Settles the exclusion and its match rule against one small sample feed, with the case-fold and trim
   clauses exercised over posts built in the test, since a feed spells its categories in one case. Leaves
   unproven any category the source files non-projects under that the module does not name, and that a
   kept category holds only projects, the accepted imperfection.

@@ -41,7 +41,7 @@ references:
   path: backend/internal/upstream/hold_test.go
   sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
-reviewed: Rt2Dj0WMIMs2wbqBX9c18NmtKxYNSiu6ofm3vSJMGmI=
+reviewed: ZFW4G4nP9982JM9YJdsG_ul6ffitNleTiWFz7t9-Shs=
 status: accepted
 text: |
   Tests in backend/internal/upstream/ under an in-package fake clock, over a supplier whose hold function
@@ -49,7 +49,8 @@ text: |
   each lasts until the day ends, the answer or failure being served until one second before midnight
   without a new request and the photo asked again at midnight; that a target the hold does not govern
   keeps the configured TTLs; that the hold function is asked with the target and the instant it is
-  stored; that a failure served from the cache, a timeout included, is marked as held and a failure from
+  stored; that a failure served from the cache, a timeout included, whether by the caller's own cache read or
+  by its flight's recheck, is marked as held and a failure from
   the caller's own request, or one a caller joined, is not; that a refusal by the rate limit is never
   held or marked held, and that a photo so refused is requested once the limit has room again; and that
   a photo the read's filling time cut off stores no failure on that account, its request carrying on to
