@@ -178,9 +178,9 @@ type, and the composite is what the generated server interface is satisfied by. 
 value is written unkeyed, so a field given no route is a compile error. A route the schema declares
 and no module has taken up is therefore a compile error rather than a path answered from somewhere
 else. The module's method for its path is one line handing the request to its
-`upstream.Route`; everything that route runs on — the supplier's policies, the supplier built from
-them over the transport the route is given, the request type it decodes, the `Fetch` it calls — is
-in the module's own package.
+`upstream.Route`; everything that route runs on — each supplier's policies, each supplier built
+from its policies over the transport the route is given, the request type it decodes, the `Fetch`
+it calls — is in the module's own package.
 
 **Every upstream answer runs the same bounds in the same order: cache, flight, budget, call.** A
 module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often as it needs. `Get`
@@ -231,10 +231,11 @@ mapping — so neither half serves a payload without the other. The framework/mo
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
 level is shared framework.
 A module's policies — both cache TTLs, rate limit and burst, outbound timeout, maximum response
-size — are its supplier's `Config`, written in that module's own package, and live nowhere else in
-code ([the module contract](contracts/module-contract.md)); that `Config` is data these components
-read rather than a component of its own. What a request carries is not among them: the
-module reads it through the type the boundary schema generates and judges it there.
+size — are its supplier `Config`s, one for each kind of request its source needs, written in that
+module's own package, and live nowhere else in code
+([the module contract](contracts/module-contract.md)); those `Config`s are data these components
+read rather than a component of their own. What a request carries is not among them: the module
+reads it through the type the boundary schema generates and judges it there.
 
 **How much of a request the framework reads is the framework's figure, and it is a free choice.** No
 obligation names a request size and nothing upstream constrains one, so the cap leaves the enumeration
@@ -339,10 +340,10 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   sequential calls at that timeout, stays below the page's read deadline.
 
 **Every policy but the outbound timeout has no framework default.**
-Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
-that a `Config` did. The `Config` also names its outbound timeout, which starts from
+Each supplier `Config` states its own, and nothing in the framework supplies one or checks
+that a `Config` did. Each `Config` also names its outbound timeout, which starts from
 `DefaultTimeout`; the timeout and the ceiling
-SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the
+SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on each
 `Config` declaring them. Each module declares every one of them, in its own package.
 
 **The supplier's figures multiply, which is the arithmetic a module author is choosing against.** The
