@@ -200,7 +200,7 @@ pending item carries no authority and edits to a pending item's own text are inv
 One half of that is mechanical: check-reqs's `check_suspect_links` stage fails when a pending item's *parent* moves
 after the link was reviewed, which is the drift Doorstop cannot see. The rest lands at activation —
 the change that activates an item re-reads it in full and stamps its review (`doorstop review <UID>`)
-then, never before, never scripted.
+then, never before, and never by a script that skips the read.
 
 ## Running the gate
 
@@ -278,7 +278,7 @@ Run all commands with the venv (`docs/requirements/.venv/bin/doorstop …`).
 | Re-bless an item after moving it to a different parent | `doorstop review <UID>` | `clear` is not enough: the item's parent UIDs are inside its own stamp, so the item itself is unreviewed. Read it against the parent it now has. `--error-all` reports it as `unreviewed changes` until you do |
 | Baseline a round | — | Its `SYS`/`SRS` items land `accepted` + `active: true`, reviewed in the same change; only items awaiting decomposition or a verifying artifact stay `active: false` (see *Pending* above). "Active" and "reviewed" arrive together — an active-but-unreviewed item fails `--error-all` — so a domain's requirements are never left `proposed`/inactive, which would leave them un-baselined and outside the gate |
 
-**One exception to re-blessing by hand, and it carries its own burden of proof: a bulk edit provable
+**One exception to re-blessing item by item, and it carries its own burden of proof: a bulk edit provable
 as a single transform.** Where every changed item differs only by one mechanical substitution — a
 corpus-wide rewrite of prose that cites other items, say — re-reading forty items decides nothing a
 machine has not already settled, and scripting the re-stamp is legitimate. What makes it legitimate

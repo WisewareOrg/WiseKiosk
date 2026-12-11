@@ -210,7 +210,7 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   is inert across the whole tier. check-reqs's `check_suspect_links` stage restores that one signal
   ([`requirements/README.md § Running the gate`](requirements/README.md#running-the-gate)): a parent
   rewritten under a pending check fails a gate in the commit that rewrites it. What it cannot decide
-  is the question activation exists to ask, and that stays a human read — does this check still
+  is the question activation exists to ask, and only reading answers it — does this check still
   assert a clause its parent still states?
 
   **Two things are read, not one.** The clause: name the sentence in the parent that this check
