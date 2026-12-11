@@ -14,13 +14,13 @@ ref: ''
 references:
 - keyword: func TestTST110_APhotoThatAnsweredIsRequestedOnceWithinADay
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
 - keyword: func TestTST110_PhotoRequestsWithinOneReadAreNeverConcurrent
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
-reviewed: PKj_xW6EnKgwvzPIKmfLOwTm1QkJB7yC4BGUebvzG0o=
+reviewed: PlkXJFTF6g8GKX60bsLGMsfmqfitUX83BKVRAyeqBis=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go against a staged image host,

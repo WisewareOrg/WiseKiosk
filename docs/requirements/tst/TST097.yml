@@ -14,13 +14,13 @@ ref: ''
 references:
 - keyword: func TestTST097_TheSharedPayloadHoldsTheRowsTheRenderTestAsksFor
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
 - keyword: func TestTST097_TheRealShapingSelectsTheTitlesTheSharedPayloadHolds
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
-reviewed: hBkRT9XxkVuc729T8RpBXyYnzfWVebNC5ZubHAlLNac=
+reviewed: RDSGkvUZXs3lwM54VOGrck9l8l6mICBmtZZSMEhg6uA=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a

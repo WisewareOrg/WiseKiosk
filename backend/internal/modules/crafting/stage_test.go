@@ -58,11 +58,9 @@ type stagedRequest struct {
 	at   time.Time
 }
 
-// stagedSource stands in for the craft source's feed hosts and image host. It
-// answers each address from what the test staged, 404 for anything else, and
-// keeps every request that reached it and the most requests one host had in
-// flight at once. Every wait is on the clock or the request's context, so a
-// synctest bubble's time advances across it.
+// stagedSource stands in for the craft source's hosts: 404 for any address not
+// staged. Every wait is on the clock or the request's context, so a synctest
+// bubble's time advances across it.
 type stagedSource struct {
 	mu          sync.Mutex
 	answers     map[string]stagedAnswer
@@ -132,8 +130,7 @@ func (s *stagedSource) RoundTrip(r *http.Request) (*http.Response, error) {
 	}, nil
 }
 
-// closeCounted ends a request's time in flight when its body is closed, which is
-// when the supplier has finished with it.
+// closeCounted ends a request's time in flight when its body is closed.
 type closeCounted struct {
 	io.Reader
 	once   sync.Once

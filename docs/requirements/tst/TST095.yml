@@ -15,26 +15,27 @@ ref: ''
 references:
 - keyword: '])(''admits %s'', (_name, feed) => {'
   path: frontend/src/config/validate.test.ts
-  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  sha: fb694fe92aae5c034fc3bd8f8b11cce6fd7cc7a9f020e5de7b1ed8cf6f43c569
   type: file
 - keyword: '])(''refuses %s, at that craft'', (_name, feed) => {'
   path: frontend/src/config/validate.test.ts
-  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  sha: fb694fe92aae5c034fc3bd8f8b11cce6fd7cc7a9f020e5de7b1ed8cf6f43c569
   type: file
 - keyword: it('refuses a window one below the count at every count the schema admits',
     () => {
   path: frontend/src/config/validate.test.ts
-  sha: 6a291f41c4056235f57135b0c5999a0b201a2faa496638519365659c8631ae0a
+  sha: fb694fe92aae5c034fc3bd8f8b11cce6fd7cc7a9f020e5de7b1ed8cf6f43c569
   type: file
 - keyword: func TestTST095_TheBackendJudgesACraftByTheFiguresTheConfigurationAdmits
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
-reviewed: 14bWt4Q0hz_p9L7Uf4lUxgSMB-DoRnMJoh6Dhl_G6qM=
+reviewed: C0zdgGFJjtwSyIMt0kJzGK3FyQMrmnO1jSU0Xn2I3xk=
 status: accepted
 text: |
   Configuration-validation test asserting the configuration admits a craft's count and window at each
-  bound, and refuses a count of 17, a window of 51 and a window below the count; and that the figures
+  bound, and refuses a count of 17, a window of 51, a window below the count and a window below the
+  count's default when only the window is set; and that the figures
   the configuration admits and the figures the backend judges are one set, so that a change to either
   side alone fails.
 verification-justification: |

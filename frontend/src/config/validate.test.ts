@@ -403,6 +403,7 @@ describe('the crafting module’s configuration', () => {
       ['a window of 1', { per_day: 1, from_newest: 1 }],
       ['a window of 50', { per_day: 4, from_newest: 50 }],
       ['a window equal to the count', { per_day: 7, from_newest: 7 }],
+      ['a window of 4 with the count left to its default of 4', { from_newest: 4 }],
     ])('admits %s', (_name, feed) => {
       const result = validateConfiguration(craftingPlacement(craft, feed));
 
@@ -413,6 +414,7 @@ describe('the crafting module’s configuration', () => {
       ['a count of 17', { per_day: 17, from_newest: 50 }],
       ['a window of 51', { per_day: 4, from_newest: 51 }],
       ['a window below the count', { per_day: 5, from_newest: 4 }],
+      ['a window of 2 with the count left to its default of 4', { from_newest: 2 }],
     ])('refuses %s, at that craft', (_name, feed) => {
       const result = validateConfiguration(craftingPlacement(craft, feed));
 

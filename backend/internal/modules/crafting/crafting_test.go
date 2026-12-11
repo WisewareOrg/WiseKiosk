@@ -30,15 +30,9 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// The hand-written feeds, one per craft, modelled on the live feeds' shape: the
-// photo is the item's <enclosure> url, items carry a <category>, some items have
-// no enclosure, and the tail is undated. They hold no text or address taken from
-// the source. The titles and photo addresses are synthetic.
-//
-// knitting.xml is the one the day-order tests draw on: its pubDates disagree with
-// document order (Seed Stitch Washcloth carries the newest date and sits seventh
-// among the candidates; Lacy Spring Shawl, fourth, carries none), so an order
-// taken from dates is told apart from one taken from the document.
+// Hand-written feeds, one per craft, with synthetic titles and photo addresses.
+// knitting.xml's pubDates disagree with document order, so an order taken from
+// dates is told apart from one taken from the document.
 const (
 	knittingFeed = "testdata/knitting.xml"
 	sewingFeed   = "testdata/sewing.xml"
@@ -859,10 +853,8 @@ func runWithin(t *testing.T, budget time.Duration, name string, fn func() error)
 	}
 }
 
-// The route: the request's judgement, the feeds, the day's photo walk and the
-// payload, over the real supplier against the staged source. Every route test
-// runs in a synctest bubble, so the 15 s timeout, the filling time and the day's
-// holds pass on the bubble's clock.
+// Every route test runs in a synctest bubble, so the timeout, the filling time
+// and the day's holds pass on the bubble's clock.
 
 // TST094 and SRS074: the bounds the backend admits.
 
@@ -1469,8 +1461,6 @@ func TestTST099_TwoReadsInOneDayAgainstTheSameHeldFeedCarryTheSameSet(t *testing
 	})
 }
 
-// A read either side of the backend's midnight against one held feed chooses
-// afresh: the choice is the day's, not the feed's stored order or a fixed day's.
 func TestTST098_ARoutesChoiceIsMadeAfreshWhenTheBackendDayChanges(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		f := newRouteFixture(t)
@@ -1506,9 +1496,7 @@ func TestTST098_ARoutesChoiceIsMadeAfreshWhenTheBackendDayChanges(t *testing.T) 
 	})
 }
 
-// Every photo fails, so the walk spends a token on each until the bucket is
-// empty. The photo the limit refused ends the read's filling: the source sees no
-// request beyond the tokens the bucket held, and the read still answers.
+// Every photo fails, so the walk spends a token on each until the bucket is empty.
 func TestTST099_APhotoTheRateLimitRefusedEndsThatReadsFilling(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		f := newRouteFixture(t)

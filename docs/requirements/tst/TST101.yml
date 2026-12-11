@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST101_AJPEGAndAPNGAreAdmittedAsTheTypeTheirBytesShow
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
 - keyword: func TestTST101_AnyOtherBodyIsRefused
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
 - keyword: func TestTST101_ABodyIsJudgedOnItsBytesWhateverTheFeedDeclared
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
+  sha: 4ee82d216294dc82f74485bdeeeb81d18af285e00441d4dde207e558bf5b9332
   type: file
-reviewed: 3Ir6lG8L3czbS-0DLPN21lslMN17lhJK-nn1C66FdwQ=
+reviewed: qngaDVMCYKpOjlTj1lmll81sKWGPWWTgCW1T1Rfy9h4=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a
