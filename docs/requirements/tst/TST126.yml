@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: the day's campgrounds are fixed for a date, chosen afresh the next, and sampled within the draw ceiling
+level: 123
+links:
+- SRS094: 6DasAEssLL9lq-3R-J318Dp-cLd0ELdonBOfmlorjy0=
+normative: true
+rationale: ''
+ref: ''
+reviewed: mAcEHR5ZRAo5ZZksPTsCRKBCGqj-VhLWNsBMKguIArg=
+status: proposed
+text: |
+  Pending: unit and route test in backend/internal/modules/camping/. Unit: the position order is fixed
+  for a date and differs between the dates driven; no position drawn lies beyond the reported count; a
+  reported count above the module's ceiling is drawn within that ceiling. Route, under a driven clock:
+  reads within a day while what was chosen from is held make the same choice; a new day chooses
+  afresh; no read examines more positions than the declared draw ceiling, counted at the host; and no
+  request reads more of the list than one position or its count. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles the choice's stability, its renewal and its bounds over the dates and reads the check
+  drives. Leaves unproven the choice across a mid-day lapse of a held record or a backend restart, the
+  residual its parent qualifies, and the backend's clock, which is the host's.
+verification-method: test

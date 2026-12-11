@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: a camping photo is asked at most once a backend day whatever its outcome, and never two at once within a read
+level: 132
+links:
+- SRS102: o5YGqQgK5UHLArS6Is0fDfh6WnrowjVmz6C5Wo85p5Y=
+normative: true
+rationale: ''
+ref: ''
+reviewed: T_TH1XxUPTsxSIVevsxf9LacGC2o1I7TIXJtuO1Ms_M=
+status: proposed
+text: |
+  Pending: route test in backend/internal/modules/camping/, under a driven clock, counted at the
+  staged image host across reads up to the end of the backend day, asserting that an answered photo is
+  not requested again; that a failed photo, a timeout included, is not requested again; that within a
+  read photo requests never overlap; that a request the filling time ran out on stays one request, and
+  a later read finds its outcome; and that a photo the module's own rate limit refused is requested on
+  a later read. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles each hold and the one-at-a-time bound within a read. Leaves unproven the bound across reads,
+  where a request the filling time cut off can overlap another display's, and the holds across a
+  restart.
+verification-method: test

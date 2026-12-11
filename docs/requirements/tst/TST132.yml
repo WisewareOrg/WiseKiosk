@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: a failed draw, park or photo costs only its own campground, and a failed count fails the module
+level: 129
+links:
+- SRS100: 8zW6Rs_8GeaJKLlbNrV8vACHtWEO_N9-JTdG7zxUcWM=
+normative: true
+rationale: |
+  The step-past rules and the count read. The key clause has its own subject and staging, in
+  TST133<!-- Pending: a refused, blocked or unresolvable camping key ends the read's filling and
+  counts against no campground -->.
+ref: ''
+reviewed: 7YDeKnPhxY7Zl94Atpbr38EV-EjM6eCklOxi6ZcvKto=
+status: proposed
+text: |
+  Pending: route test in backend/internal/modules/camping/ against staged hosts, asserting that a draw
+  or park read failing by status, parse or timeout is stepped past to the next position; that a
+  failing photo drops out of its set unreplaced, its campground carried with the photos that arrived,
+  for each photo failure driven - a status, over the size cap, not JPEG or PNG, a redirect, off the
+  image host; that a campground none of whose photos arrived is stepped past; and that a failed count
+  read fails the route. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles each failure kind driven costing only its own position, photo or campground. Leaves unproven
+  a failure kind no case stages.
+verification-method: test

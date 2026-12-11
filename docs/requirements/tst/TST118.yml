@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: a camping photo address off its source's image host, or not over https, is refused
+level: 115
+links:
+- SRS089: ihoB4woO5-fyyAm7V6QWdEQizNIbpapX6oVc3GntIM4=
+normative: true
+rationale: ''
+ref: ''
+reviewed: BqkR8TirY4TISXrLaNOFQ6O3TzCNUsl0ttMORnx-An4=
+status: proposed
+text: |
+  Pending: unit test in backend/internal/modules/camping/ judging photo addresses without a network,
+  asserting that an address on the source's image host over https is admitted, including one naming
+  the host in other letter case, and that an address over http, and an address on any other host, a
+  lookalike name included, are refused. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles that a photo address is admitted by its scheme and host alone. Leaves unproven that a
+  refused address is never contacted, the check judging an address rather than watching the wire.
+verification-method: test

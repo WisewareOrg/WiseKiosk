@@ -1,0 +1,20 @@
+active: false
+derived: false
+header: |
+  Pending: the text turn draws the park's description over the campground's, and the campground's alone when the park's is empty
+level: 139
+links:
+- SRS108: AjA8Qo75moFCQ447yMPLjvxxP1nAp4MyFfoNSlJolWA=
+normative: true
+rationale: ''
+ref: ''
+reviewed: cuSG3bdjntbfZ4RzY0vBy8HHHxbaO8J6-80KY9ayGx8=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/camping/camping.spec.ts, asserting that the park's
+  description is drawn above the campground's own, and that with an empty park description the
+  campground's is drawn alone and nothing stands in the park's place. Lands with camping phase 3
+  (#677).
+verification-justification: |
+  Settles the order of the two and the lone case. Leaves unproven the fit of the text in every region.
+verification-method: test

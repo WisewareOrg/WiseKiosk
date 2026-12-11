@@ -1,0 +1,51 @@
+active: true
+derived: false
+header: |
+  The camping module answers each read within the page's time for one read, however slowly its source answers
+level: 88
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  A read the page has stopped waiting for shows a viewer nothing, however much it would have carried.
+  The camping module's read is the list's count, then one campground at a time with its park and its
+  photos, so left to run until its work was done it could outlast the page's patience, and the module
+  would report as unavailable while holding most of what it needed.
+  How long the page gives one read is the framework's figure rather than the module's: the module
+  confirms it fits inside it rather than arguing it, and keeps its route's worst case below that
+  deadline (module-contract.md, Writing the module's requirements). The camping module fits by giving
+  itself a time for filling a read, measured from the read's start, and stopping there, holding back
+  the rest of the deadline for encoding the reply and its transfer to the page. What the filling time
+  and that reserve are, are free choices recorded in ARCHITECTURE.md (Backend, the camping module's
+  free choices), because nothing in the specification could have been read to produce different ones.
+  The first photo that does not answer in time ends that read's filling, because a photo that times
+  out has spent the whole of the time the route waits for its source, and a second such wait would
+  leave the read no time to answer in.
+  A campground whose photos are not all tried when filling ends is held back rather than carried with
+  the photos it has so far, so a campground once carried is final for the day: carrying it early and
+  growing its set on later reads would change an entry a viewer has already been shown. Later reads
+  complete it, and the rest of the day's campgrounds.
+ref: ''
+reviewed: QYMF-oa94C_4zhjhkUlFBeDJPnyx5UJyBRVLUtWR3Q0=
+status: accepted
+text: |
+  The camping module shall answer each read within the time the page gives one read, however slowly
+  its source answers. It shall start no fetch, of a record or a photo, once its filling time is spent,
+  and the first photo that fails to answer in time shall end that read's filling. A campground with
+  photos still untried shall be held back from that read, and later reads shall fill the rest of the
+  day's campgrounds.
+verification-justification: |
+  Read at the module's route under a driven clock against a slow staged records host and a slow staged
+  image host: no fetch, of a record or a photo, starts once the filling time is spent, the first photo
+  not answering in time ends that read's filling, and a campground with untried photos is held back
+  from that read and carried by a later one. Read again against a source that never answers in time:
+  the route answers within the page's 35 s read deadline less the reserve recorded for encoding and
+  transfer, both declared in the check.
+  What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long the
+  backend's host takes to encode a reply, how long the reply takes to reach a Pi Zero-class device and
+  how long its browser takes to parse it are unmeasured by the tree. That on-device timing is shown at
+  the recorded bring-up on the kiosk of #611 camping module epic, at the defaults and at the ceilings,
+  outside the tree; it does not cover a photo's decode during the rotation. And the page's half of the
+  deadline is not pinned: the 35 s is a literal stated in the check, so the page's own constant moving
+  is unseen by it.
+verification-method: test

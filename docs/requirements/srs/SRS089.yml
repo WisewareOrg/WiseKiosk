@@ -1,0 +1,46 @@
+active: true
+derived: false
+header: |
+  The camping module takes its campgrounds from one external source, and their photos only from that source's image host
+level: 76
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The camping module is upstream-backed, and what kind of thing it reads is the module's to say. One
+  source here is one publisher: the records the campgrounds and their parks are read from, and the
+  host their photos are served from, are both calls to that one publisher, so the photos and the parks
+  are not further sources beside the campgrounds but the rest of the same one. Abstracted, the item
+  reads that an upstream-backed module takes what it shows from exactly one source, and that sentence
+  is module-contract.md's rather than the tree's - under Writing the module's requirements, which
+  places it in part 5's exactly one entry in the static, compile-time list - so nothing here is
+  promoted and nothing is escalated. What this item adds to that structure is which kind of source the
+  camping module's one is.
+  The photo half is narrower than the records half because of where a photo's address comes from. The
+  records are fetched at addresses the module fixes; a photo is fetched at an address a record names,
+  and record content is third-party. A record naming a host other than its publisher's image host
+  would otherwise steer the backend into fetching from wherever it pointed, which is the backend
+  issuing a request its configuration never called for (SYS004<!-- Upstream data reaches the display
+  only through the backend -->). So a photo is fetched only from that source's own image host, and
+  only over https, and a photo named anywhere else is not fetched at all.
+  No supplier or host is named. The obligation is on the kind of source, on there being one of it, and
+  on the photos coming from its own image host; a requirement naming the party or its host would make
+  replacing that party a specification change.
+ref: ''
+reviewed: x_Rd92ST7SatWwKEFU82j0YzNxD2SeSBZwb-mVRLgMw=
+status: accepted
+text: |
+  The camping module shall take the campgrounds it shows, and the parks they are in, from one external
+  source, and shall derive them from no other. It shall fetch their photos only from that source's own
+  image host, over https, and shall fetch no photo named anywhere else.
+verification-justification: |
+  Read from the module's shaping judging photo addresses without a network: an address on the source's
+  image host over https is admitted, its host spelled in any letter case, and an address over http, or
+  on any other host, a lookalike name included, is refused. Read again from a rendered page against a
+  staged route: the page draws only what that route answered, photos included, and its observed
+  traffic for the module goes to that route and nowhere else.
+  What it cannot settle is that no second source sits behind the first, the source being another
+  party's system; and the absence half of the page check is evidence over the traffic the harness
+  observes rather than proof. The host half is settled by judging an address, not by watching the
+  wire: that a refused address is never contacted at all is not asserted here.
+verification-method: test

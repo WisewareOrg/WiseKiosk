@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  The camping module shows each of a campground's photos in turn, for an equal share of its photo turn
+level: 94
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The owner ruled on 2026-12-11 that the photo turn cycles through the campground's photos rather than
+  showing one, a campground with fewer photos showing what it has, each held longer. Each photo is
+  shown once, for an equal share of the turn, so no photo repeats and none is held past the turn.
+  The order is the one the reply carries, the day's order chosen by the backend; the page reorders
+  nothing. An equal share is a pure rule over the time elapsed in the turn, so a step never crosses
+  into the next turn, and a single photo is the rule's own case rather than an exception.
+  How short a share can be is held by the turn's floor, a different item's, which keeps the turn long
+  enough for every photo number the configuration admits.
+ref: ''
+reviewed: SnHLmLLHlxwlb6rVSDBfjbDmLdolnwGWy7lxGojmZSo=
+status: accepted
+text: |
+  On a campground's photo turn, the camping module shall show each photo the reply carries for it
+  once, in the order carried, each for the interval divided by their number. A single photo shall hold
+  the whole turn.
+verification-justification: |
+  Read from a rendered page under a driven clock: each photo carried is shown once, in order, for the
+  interval divided by their number, at several photos, and a single photo holds the whole turn. Read
+  again from the served page under the image policy it ships with, handed a staged reply carrying a
+  photo captured from the source's image host at the module's resize width: the photo drawn is the
+  reply's and decodes, its natural width greater than zero.
+  What it cannot settle is that a photo decodes on the device a viewer looks at, the check running in
+  the harness's browser, nor whether the pace reads as calm across a room, which is confirmed on the
+  display.
+verification-method: test

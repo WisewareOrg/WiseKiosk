@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  The camping module's text turn carries the park's description over the campground's
+level: 95
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The owner ruled on 2026-12-10 that the second turn is one card carrying the park's description above
+  the campground's own: the park says where a viewer would be, the campground what they would find
+  there.
+  A park's description can be empty: one park's is, for twelve of the campgrounds read on 2026-12-10.
+  The campground is still shown, with its own description alone, because partial service beats none,
+  and nothing stands in for the park's, because a stand-in would be text the source never published.
+  The campground keeps both its turns.
+  How the two are set, and where a lone description sits, are the module's UI design spec's.
+ref: ''
+reviewed: T--SG-VzoT5VlC3tvLz8aGCfzQqZMNF_khDBsZxA2hw=
+status: accepted
+text: |
+  On a campground's text turn, the camping module shall show the park's description and then the
+  campground's own. Where the park's is empty, it shall show the campground's alone and nothing in its
+  place.
+verification-justification: |
+  Read from a rendered page: the park's description is drawn above the campground's own, and with an
+  empty park description the campground's is drawn alone, nothing standing in the park's place.
+  What it cannot settle is that the text fits the body in every region the module can be placed in,
+  which is composition and the overflow item's, nor whether it reads well at the display's distance.
+verification-method: test

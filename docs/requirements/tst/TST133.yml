@@ -1,0 +1,23 @@
+active: false
+derived: false
+header: |
+  Pending: a refused, blocked or unresolvable camping key ends the read's filling and counts against no campground
+level: 130
+links:
+- SRS100: 8zW6Rs_8GeaJKLlbNrV8vACHtWEO_N9-JTdG7zxUcWM=
+normative: true
+rationale: ''
+ref: ''
+reviewed: o1uVMt3jeciTJnG0EpHMtUJgSvUtPtIhXor7R__N97o=
+status: proposed
+text: |
+  Pending: route test in backend/internal/modules/camping/, with the records host refusing the key
+  (401, 403), blocking it for its rate (429), or the key unresolvable, asserting that filling ends at
+  the first such answer and no further position or park is asked in that read; that the position it
+  stopped at is asked again on a later read once the key is accepted, so it was not stepped past; and
+  that a read so ended that carries no campground fails the route with the key's cause. Lands with
+  camping phase 3 (#677).
+verification-justification: |
+  Settles that a key-level answer ends filling and steps nothing past. Leaves unproven the wording the
+  route's failure carries, which is the framework's.
+verification-method: test

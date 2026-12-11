@@ -1,0 +1,44 @@
+active: true
+derived: false
+header: |
+  The camping module asks an answering source at most once in twenty-four hours for any one record
+level: 91
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The source is a free service run by somebody else, and a display that is never turned off asks for
+  years. What ends that arrangement is a steady rate somebody decides is unfair, so the module sets
+  its own politeness bound low enough that a deployment left running is not throttled or cut off for
+  asking too often.
+  Once in twenty-four hours is read out of the freshness figure and nothing beyond it: asking for a
+  record more often than it is held cannot make what the module shows fresher than SRS103<!-- What the
+  camping module shows is no more than twenty-four hours and five minutes behind its source -->
+  obliges, so the extra request is spent for no viewer. The bound is per record - the count, a
+  position, a park - because that is what a request is about. How many records the module can ask for
+  in a day follows from its draw ceiling, a figure fixed in its code, and is worked out with that
+  ceiling in ARCHITECTURE.md (Backend, the camping module's free choices) rather than bounded here.
+  The photos are a different item's.
+  The bound is the answering source's. A source that is failing holds no answer, and is asked on a
+  different argument stated separately.
+  One request in flight is the second half and is not implied by the first. A module that reissued on
+  top of a slow answer would multiply its own rate exactly when the source is least able to bear it; a
+  per-interval count alone permits several at once.
+  What is not restated is that the rate is bounded at all and not left for an operator to raise
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+ref: ''
+reviewed: Ri-n7Fh2tm745kVp8LsYjIMAYWCHLUgFkwZLsRnCxfI=
+status: accepted
+text: |
+  The camping module shall issue no more than one request to its source for its list's count, for any
+  one position or for any one park in any twenty-four hours while that source is answering, and shall
+  have no more than one request for that record in flight at a time.
+verification-justification: |
+  Read over the requests the module's route issues against a staged records host that answers, counted
+  at the host: reads within twenty-four hours cause one request each for the count, each position and
+  each park, and simultaneous reads keep no more than one in flight for each. The declared success
+  hold is read against twenty-four hours stated in the check.
+  What it cannot settle is that this rate is one the source accepts, which is its own policy and not
+  decidable here. And the bound holds over one run of the backend: the hold is kept in memory, so a
+  restart asks again.
+verification-method: test

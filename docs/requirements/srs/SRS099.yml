@@ -1,0 +1,46 @@
+active: true
+derived: false
+header: |
+  The camping module puts the campgrounds a read filled, or its one failure, across the boundary
+level: 86
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  A viewer is shown a campground as its name over its park and state, with its photos on one turn and
+  the two descriptions on the other, so the payload carries exactly that for each campground, in the
+  order the day chose them. The photos are carried inside the reply rather than as addresses the page
+  would have to reach out to, so the page draws only what its own route answered.
+  A read can leave no campground for causes that are the module's own rather than its source's
+  failing: nothing eligible was drawn, no photo arrived for any campground drawn, or the day's first
+  filling ended before any campground was complete. The reply then carries one failure in place of
+  campgrounds, and never both, because a viewer is shown either the day's campgrounds or why there are
+  none. The failure is the backend's to make because only the backend's walk knows a read filled
+  nothing; a page deciding from an empty list would be deriving a state it was never handed.
+  The sentence is one wording for every such cause, because a viewer across a room cannot act on the
+  difference, and it says the state is passing, which each cause is. The module's UI design spec
+  proposed it, and this item owns the wording. A failure of the module's source is not one of these
+  causes, and does not produce this reply.
+  The fields' names and how a photo is encoded are the boundary schema's; a requirement fixing either
+  would settle an interface that record is the record of.
+ref: ''
+reviewed: ZOM2JaU3zyeVCnP0cFGQjtzInKrzHnTQCUF_IgHutCM=
+status: accepted
+text: |
+  The camping module shall put across the boundary the campgrounds the read filled, in day order, each
+  carrying its name, its park, its state where it has one, the park's description, its own
+  description, and its photos inside the reply. A read that leaves no campground for a cause of the
+  module's own shall carry, in their place, one failure reading "No campgrounds right now", and never
+  both.
+verification-justification: |
+  Read from the module's shaping over captured records and photos, without a network: each campground
+  carries its name, its park, its state only where it has one, both descriptions and its photos inside
+  the reply, in day order. For each of the module's own causes that leave a read with no campground -
+  nothing eligible drawn, no photo arriving for any drawn campground, the day's first filling carrying
+  none - the reply carries no campground and one failure reading exactly the sentence above. No reply
+  carries both.
+  What it cannot settle is that a name, a description or a photo is true of the place, the source
+  being another party's system, nor whether the sentence reads right to a viewer, which stays a human
+  judgement. It is bounded by the captures the suite holds; how a failure is drawn on a rendered page
+  is a different item's.
+verification-method: test

@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: an answering camping source is asked once a day per record, with one request in flight
+level: 134
+links:
+- SRS104: Y_AnR1FpxF88fOZWeEkhYw1qnOE6NMzCiz-fsdqBWu4=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 7BhqLAYVaQ7VoH6LgzOK_uXx205W6-tupUrPQycohdQ=
+status: proposed
+text: |
+  Pending: route test in backend/internal/modules/camping/ against an answering records host, counted,
+  asserting that reads within 24 h cause one request each for the count, each position and each park;
+  that simultaneous reads keep at most one in flight for each; and that the declared success hold is
+  no shorter than 24 h, declared in the test. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles the per-record bound and the one-in-flight bound over one run. Leaves unproven the bound
+  across a restart, and whether the source accepts the rate.
+verification-method: test

@@ -103,19 +103,21 @@ themeparks.wiki — and a new module joins it the same way.
 5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
    list: a field naming the module's own route type, and that route built in the list's one value,
    which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
-   package**, beside the shaping library: the supplier's `Config`, which carries every policy
-   governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
-   burst, outbound timeout, and maximum accepted upstream response size — the shared
-   `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
-   supplier from that `Config` over the transport it is given. Those values live in the `Config` and
-   nowhere else in code. **The two cache TTLs are read out of the module's requirements**, which carry each value
-   with its rationale; the rate limit and the response size ceiling leave the enumeration by the
-   other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
+   package**, beside the shaping library: a supplier `Config` for each kind of request the source
+   needs (one where all its requests want the same policy), each carrying every policy governing
+   that kind's upstream calls (success cache TTL, negative cache TTL, rate limit and burst, outbound
+   timeout, and maximum accepted upstream response size); the shared `upstream.Route` over the
+   module's `Fetch`, which calls `upstream.Get` with the supplier for each answer's kind of request;
+   and the route's constructor, which builds each supplier from its `Config` over the transport it
+   is given. Those values live in the `Config`s and nowhere else in code. **The two cache TTLs are
+   read out of the module's requirements**, which carry each value with its rationale; the rate
+   limit and the response size ceiling leave the enumeration by the other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: both routes arrived at the same
-   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
-   still names its timeout, normally that default, and a module may refine it against its source.
+   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. Each
+   `Config` still names its timeout, normally that default, and a module may refine it against its
+   source.
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
@@ -226,16 +228,16 @@ refused ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
 
 ## Cadence and TTL are chosen together
 
-The route's two cache TTLs (part 5) and the module's poll cadence are picked together, not
-independently. The success cache bounds how far behind its source a served answer can be, and the
-poll cadence bounds how long a fresh entry then waits before the display draws it — the two compose
-into the module's freshness bound rather than each answering the same question alone. The negative
-TTL is picked against a different question and comes out at a different figure: it is how long a
-failure is held, which is how often a source that is down is asked again, and a source is least able
-to bear load exactly when it is failing. **Neither TTL is the other's consequence, so neither is left
-to fall out of the other** — each is read out of a requirement of its own
-([§ Writing the module's requirements](#writing-the-modules-requirements)). All three are constants
-in code, and none is an operator-tunable configuration key.
+Each supplier `Config`'s two cache TTLs (part 5) and the module's poll cadence are picked together,
+not independently. The success cache bounds how far behind its source a served answer can be, and
+the poll cadence bounds how long a fresh entry then waits before the display draws it — the two
+compose into the module's freshness bound rather than each answering the same question alone. The
+negative TTL is picked against a different question and comes out at a different figure: it is how
+long a failure is held, which is how often a source that is down is asked again, and a source is
+least able to bear load exactly when it is failing. **Neither TTL is the other's consequence, so
+neither is left to fall out of the other** — each is read out of a requirement of its own ([§
+Writing the module's requirements](#writing-the-modules-requirements)). All three are constants in
+code, and none is an operator-tunable configuration key.
 
 ## Writing the module's requirements
 
@@ -389,10 +391,10 @@ capability survives the swap and becomes the test a candidate supplier is held t
 moves slower than the freshness figure, or that will not be asked as often as the rate figure
 allows, is a source this module cannot use.
 
-The route's two cache TTLs and the module's poll cadence are read out of those items rather than
-picked at the keyboard. Its rate limit is not: what the supplier `Config`'s rate figure is, is a free choice with
-the record above, and what a module does not restate is that the rate is bounded at all and not left
-for an operator to tune
+Each supplier `Config`'s two cache TTLs and the module's poll cadence are read out of those items
+rather than picked at the keyboard. Its rate limit is not: what each supplier `Config`'s rate figure
+is, is a free choice with the record above, and what a module does not restate is that the rate is
+bounded at all and not left for an operator to tune
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->) — the
 framework obliges that there be a bound, and the module says what the figure is.
 
@@ -478,17 +480,19 @@ UI design spec above.
    a captured upstream response.
 2. *(every module)* Add the module's section to the configuration schema and check an example
    configuration by loading it in the page.
-3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
-   every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
-   timeout, maximum response size. The two cache TTLs carry the values the module's requirements
-   settled; the outbound timeout starts from the framework default and may be refined; the rate
-   limit and the response size are free choices, and this step is where each one's record is owed
-   ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
-   `Fetch` beside it, judging the generated request and calling `upstream.Get` for each upstream
-   answer it needs, and the `upstream.Route` over it; write the route's schema handler as the one
-   line handing the request to that route; write the route's constructor, which builds the supplier
-   from `Config` over the transport it is given; then add the field naming the route type to the
-   shared registration list, and the route built over the assembly's transport to its value.
+3. *(upstream-backed only)* Write a supplier `Config` for each kind of request the source needs in
+   the module's own package, each carrying every policy of that kind's upstream calls — success TTL,
+   negative TTL, rate limit and burst, outbound timeout, maximum response size. The two cache TTLs
+   carry the values the module's requirements settled; the outbound timeout starts from the
+   framework default and may be refined; the rate limit and the response size are free choices, and
+   this step is where each one's record is owed ([§ Writing the module's
+   requirements](#writing-the-modules-requirements)). Write the module's `Fetch` beside them,
+   judging the generated request and calling `upstream.Get` for each upstream answer it needs, with
+   the supplier for that answer's kind of request, and the `upstream.Route` over it; write the
+   route's schema handler as the one line handing the request to that route; write the route's
+   constructor, which builds each supplier from its `Config` over the transport it is given; then
+   add the field naming the route type to the shared registration list, and the route built over the
+   assembly's transport to its value.
 4. *(upstream-backed only)* Add the module's payload and the request it answers to the boundary
    schema as named components, and tag the path `module-route`; the generated types both sides
    consume are emitted from them. Nothing in the build reads the tag, so it is not a step a red build
@@ -499,7 +503,7 @@ UI design spec above.
    upstream-backed, declare the `reachable` prop and honour the stand-down it signals
    ([§ An unavailable module and an unreachable backend are different states](#an-unavailable-module-and-an-unreachable-backend-are-different-states)).
 6. *(upstream-backed only)* Set the module's poll cadence to what its freshness obligation comes to,
-   and check it against that route's TTL
+   and check it against the success TTLs its route's supplier `Config`s carry
    ([§ Cadence and TTL are chosen together](#cadence-and-ttl-are-chosen-together)).
 7. *(every module)* Confirm the dependency direction still runs modules → framework, and that no
    shared framework source names the new module beyond its registration entry

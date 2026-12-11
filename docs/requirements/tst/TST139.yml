@@ -1,0 +1,25 @@
+active: false
+derived: false
+header: |
+  Pending: campgrounds rotate one at a time in two turns on the configured interval, and a reply does not restart it
+level: 136
+links:
+- SRS106: GhJrw-aK1O9cN1WKGCnQ1JGdNUmUg6Rh0znv62ZXvlA=
+normative: true
+rationale: ''
+ref: ''
+reviewed: QnhMDqnUkFF3TFN7TtmiN_tJuBQVPXsOL_Z1HEuqLGM=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/camping/camping.spec.ts, under a driven clock,
+  asserting one campground at a time, in the order carried, each as a photo turn then a text turn,
+  each turn headed by the name over park and state; that it advances at the configured interval, at
+  two values; that a reply landing mid-rotation does not restart it, and the rotation keeps advancing
+  while a reply is outstanding; that the first reading starts at the first turn, and so does the first
+  reading after the backend returns from an outage; that a reading after the module's own failure does
+  not restart it; and that no turn carries availability, a booking, a credit, a source name, a link or
+  a QR code. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles the rotation's order, clock and restarts over the span driven. Leaves unproven whether a
+  viewer reads the card as a mood board, and the rotation over a longer span.
+verification-method: test

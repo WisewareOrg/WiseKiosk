@@ -1,0 +1,31 @@
+active: true
+derived: false
+header: |
+  The camping module leaves out campgrounds that take neither trailers nor RVs, or lack a photo or a description
+level: 82
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The board is for a viewer who travels with a trailer or an RV, so a campground that allows neither
+  has no place on it; one that allows either is kept.
+  A campground with no photo on its source's image host has nothing to draw on its photo turn, and one
+  with an empty description of its own has nothing to draw on its text turn. Each is left out rather
+  than shown with a blank turn. The empty description is true of none of the campgrounds read on
+  2026-12-10; it is stated so that a text turn is never blank, whatever the source later publishes.
+  Which campgrounds qualify is fixed in the module, not offered to an operator: it follows from what
+  the board is for. A campground left out is not a failure; what the walk does next is the choice's.
+ref: ''
+reviewed: z0Me-lSwhmbAMxJla_wm2GjWFODkKf0Mf5raOkTUTtw=
+status: accepted
+text: |
+  The camping module shall leave out of its candidates any campground that allows neither trailers nor
+  RVs, carries no photo on its source's image host, or has an empty description of its own.
+verification-justification: |
+  Read from the module's shaping over captured records, without a network: a campground allowing
+  neither trailers nor RVs, one with no photo on the image host and one with an empty description of
+  its own are each left out, and one allowing trailers only, one allowing RVs only and one whose only
+  photo is on the image host are kept.
+  What it cannot settle is that the source's account of what a campground allows is true of the
+  campground, the source being another party's system.
+verification-method: test

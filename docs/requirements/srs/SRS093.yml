@@ -1,0 +1,43 @@
+active: true
+derived: false
+header: |
+  The camping module admits a turn interval no shorter than its header reveal and its photo holds
+level: 80
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  A turn has to hold long enough for two things the owner ruled a viewer is owed, and the floor is the
+  longer of the two (the owner's ruling of 2026-12-11). Each figure is stated here and argued here, as
+  the one definition of it.
+  12.21 seconds is the header reveal: the time the widest header line takes to scroll to its end with
+  both its holds, by the shared marquee's constants - two seconds held at home, two held at the end,
+  and 30 pixels a second over the 246.3 pixels the widest trimmed name overflows the header by, 2 + 2
+  + 246.3 / 30. A turn shorter than that would change before a viewer could read the name it is headed
+  by. The widest name is the longest of the campgrounds read on 2026-12-10, under the trimming rule
+  this module states for names; the rule leaves that name whole, so the figure stands under it.
+  Six seconds is the comfortable hold: the shortest time one photograph is held. It is a design
+  figure, not a measurement, set in the module's UI design spec: a picture changing every five seconds
+  on a calm wall reads as a slideshow ticking over, and seven seconds or more is the default pace
+  rather than a minimum. It is set against the display in situ, and tuning it there is a change to
+  this item, since this item is where it is defined.
+  The floor is the configuration's and the page's alone: the turn interval never crosses the boundary,
+  and the backend never judges it. A configuration asking for a shorter turn is refused where the page
+  applies it (ADR 0007 rev 2), rather than shown with photos cut short.
+  The key's name and its default belong to the module's section of the configuration schema, not here.
+ref: ''
+reviewed: Uq3YMfkEDnR1pgejPKRnfzxJP8KsUwpUjFCmcUnSpOU=
+status: accepted
+text: |
+  The camping module shall admit, in its configuration, a turn interval no shorter than the longer of
+  12.21 seconds and six seconds for each photo per campground it names. A configuration asking for
+  less shall be refused when it is applied.
+verification-justification: |
+  Read against the configuration's validation, with 12.21 seconds and six seconds declared in the
+  check as this item's figures: for every photo number from 1 to 14, the smallest interval at or above
+  the floor is admitted and the largest below it is refused.
+  What it cannot settle is whether six seconds reads as calm across a room, which is confirmed on the
+  display rather than by a check, nor that 12.21 seconds stays the widest reveal: it was measured over
+  the names published on 2026-12-10 and the marquee's constants, and a wider name published later, or
+  a constant changed, is not re-measured by anything.
+verification-method: test

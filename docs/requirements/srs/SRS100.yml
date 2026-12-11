@@ -1,0 +1,60 @@
+active: true
+derived: false
+header: |
+  The camping module shows a campground whole or not at all
+level: 87
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a
+  failure requires, and SRS001<!-- A failed module shows why, and only that module --> reads it
+  between modules. Neither reaches inside one module's own reply, and the camping module's unit is the
+  campground: a campground is shown whole, its record, its park and at least one photo, or not at all.
+  The park read supplies the header's park line and the state's fallback, so a campground without it
+  has no honest partial card. This sits here rather than as a framework item on the owner's rulings
+  that each module defines its own unit of acceptable failure (2026-12-03) and that every module
+  exists in isolation.
+  A draw or a park read that fails is stepped past to the next position, and costs a viewer nothing
+  but one more draw, because the positions are drawn at random. A photo that fails only shrinks its
+  campground's set, and is not replaced by the next photo in the day's order (the owner's ruling of
+  2026-12-11); a campground is stepped past only when none of its photos arrive.
+  A refused key, a key its source has blocked for asking too often, and a key that cannot be resolved
+  are failures of the key rather than of the campground being read, so none of them steps a position
+  past. Stepping past would walk every position the day allows on a key that will be refused at each
+  of them, spending a request each time and asking again of a source that has blocked the key. So the
+  read's filling ends at the first such answer, and the position it stopped at is asked again on a
+  later read; how often that is, is SRS105's<!-- The camping module asks a failing source no more
+  often than once every five minutes for any one record -->. A read so ended that carries no
+  campground fails with the key's cause rather than with the module's own failure, so the cause stays
+  distinct (SRS001<!-- A failed module shows why, and only that module -->); for a key that cannot be
+  resolved, the failure names the secret (SRS006<!-- Unresolvable secret surfaces as that source's
+  upstream failure -->).
+  The count read is the one failure that fails the module: without the count there is nothing to draw
+  from. What a failure carries to the page, and in what words, is the framework's outcome for a route
+  failure and this module's payload item for its own.
+ref: ''
+reviewed: X2-zvOxZ62GimHP_BfP5R9Z_Yf22yZuYIxxIOd04Uwk=
+status: accepted
+text: |
+  The camping module shall carry a campground only with its record, its park and at least one of its
+  photos. (a) A draw or park read that fails shall be stepped past to the next position. (b) A photo
+  that fails shall drop out of its set and shall not be replaced. (c) A campground none of whose
+  photos arrived shall be stepped past. A refusal of its key, a block its source places on the key for
+  its rate, or a key it cannot resolve, shall count against no campground: that read's filling shall
+  end there, and a read so ended that carries no campground shall fail with that cause. A failure of
+  the count read shall fail the module.
+verification-justification: |
+  Read at the module's route against staged hosts: a draw or park read failing by status, by parse or
+  by timeout is stepped past to the next position; a photo failing - by status, over the size ceiling,
+  not a JPEG or a PNG, by a redirect, or off the image host - drops out of its set unreplaced, its
+  campground carried with the photos that arrived; a campground none of whose photos arrived is
+  stepped past; and a failed count read fails the route. Read again with the records host refusing the
+  key, blocking it for its rate, or the key unresolvable: filling ends at the first such answer, no
+  further position or park is asked in that read, the position it stopped at is asked again on a later
+  read once the key is accepted, and a read so ended that carries no campground fails the route with
+  the key's cause.
+  What it cannot settle is a failure kind no check stages, nor the wording a route failure carries,
+  which is the framework's; and whether a viewer reads a shorter day as nothing amiss stays a human
+  judgement.
+verification-method: test

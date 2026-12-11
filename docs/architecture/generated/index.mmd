@@ -7,6 +7,7 @@ graph TB
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  Nps@{ shape: rectangle, label: "National Park Service" }
   Operator -. "`Supplies the secret
 for each source`" .-> Wisekiosk
   Operator -. "`Places the configuration
@@ -18,6 +19,8 @@ one failed, and mirrors the rest`" .-> Viewer
 location a request names`" .-> OpenMeteo
   Wisekiosk -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  Wisekiosk -. "`Fetches the campground and park
+records, and the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Wisekiosk,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Wisekiosk,OpenMeteo,ThemeParksWiki,Nps primary
+  linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4

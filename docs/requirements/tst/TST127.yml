@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: campgrounds without trailer or RV use, an image-host photo or a description are left out
+level: 124
+links:
+- SRS095: 1AMVNQot2STEKtkzkoLvURizc6xzz0_hD7lLO6DlG1Y=
+normative: true
+rationale: ''
+ref: ''
+reviewed: k-9QW4XrUed_636o_m5M6yUWUy-wh7kUN5w-m9cqC9I=
+status: proposed
+text: |
+  Pending: unit test in backend/internal/modules/camping/ on captured records, asserting that a
+  campground allowing neither trailers nor RVs, one with no photo on the image host, and one with an
+  empty description of its own are each left out, and that those allowing trailers only, RVs only, or
+  with their only photo on the image host are kept. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles each exclusion and its boundary cases on the records captured. Leaves unproven that the
+  source's account of a campground is true of it.
+verification-method: test

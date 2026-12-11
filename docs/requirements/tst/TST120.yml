@@ -1,0 +1,25 @@
+active: false
+derived: false
+header: |
+  Pending: the camping key goes only to its source's records host, and only in a request header
+level: 117
+links:
+- SRS090: dnMpT26yJYbdzVz5OoPTrs4FmMRPFMaCxFUiPxo9TLw=
+normative: true
+rationale: |
+  Not the canary: that the key appears in no reply, header or log is SRS008's<!-- No secret value in
+  any backend output -->, verified by TST022<!-- Canary-secret leak test -->. This asserts only where
+  the module's outbound requests carry the key. It may share the canary's staging; it is a separate
+  obligation.
+ref: ''
+reviewed: PMXEdX8FI6dTBNbaL2knyeRnuT9ZLRU3APo2lUdMlvM=
+status: proposed
+text: |
+  Pending: route test in backend/internal/modules/camping/ over two staged hosts, with the key planted
+  through its file delivery, asserting that each request to the records host carries the key in a
+  request header and not in its URL, and that no request to the image host carries it, in a header or
+  in its URL. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles where the key travels on the requests the staged reads cause. Leaves unproven a request the
+  staged reads do not cause, and what the records host does with the key it is sent.
+verification-method: test

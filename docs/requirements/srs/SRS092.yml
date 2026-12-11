@@ -1,0 +1,36 @@
+active: true
+derived: false
+header: |
+  The camping module asks for and shows the count and photos its configuration names
+level: 79
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  How many campgrounds a day brings and how many of each one's photos it shows are a deployment's
+  choice rather than fixed in the module. What this item obliges is that what the configuration
+  chooses is what is asked for and what is shown; which values are admitted is a different item's.
+  Up to the number, because a campground with fewer photos than the configuration names shows what it
+  has, and no photo is repeated, invented or borrowed from another campground to make up the
+  difference (the owner's ruling of 2026-12-11). A day that brings fewer campgrounds than the count is
+  a different item's.
+  The keys' names and defaults belong to the module's section of the configuration schema, not here.
+  That each key produces an observable difference between its default and another schema-valid value
+  is already obliged of every key (SRS024<!-- Every offered configuration key is exercised at a
+  non-default value -->) and is not restated.
+ref: ''
+reviewed: swTdGrTeMsHupmK-LcYK5LFjRLqfSpi6nvS0GevPe2k=
+status: accepted
+text: |
+  The camping module shall ask for, and show, the day's campgrounds in the count, and each
+  campground's photos up to the number, that its configuration names.
+verification-justification: |
+  Read from a rendered page against a staged route, at two configured values each of the count and the
+  photo number: the page posts the configured values and draws every campground and photo the stage
+  answered. Read again at the module's route against a staged source holding enough eligible
+  campgrounds, at two posted values of each: the reply carries the posted count, and no campground
+  carries more photos than the posted number.
+  What it cannot settle is that the stage answers the page as the route would; the two halves meet
+  only at the request the page posts. A day the source cannot fill is outside both, its shortfall
+  being stated elsewhere.
+verification-method: test
