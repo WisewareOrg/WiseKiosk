@@ -56,12 +56,14 @@
     display: flex;
     flex-direction: column;
     gap: inherit;
+    min-height: 0;
   }
 
   .body {
     display: flex;
     flex-direction: column;
     gap: inherit;
+    min-height: 0;
   }
 
   .concealed {
