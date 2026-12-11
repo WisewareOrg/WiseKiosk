@@ -26,6 +26,8 @@ export default defineConfig({
     'tests/render/example-configuration.spec.ts',
     'tests/render/content-emission.spec.ts',
     'tests/render/emitting-surfaces.spec.ts',
+    'tests/render/policy/*.spec.ts',
+    'src/modules/crafting/crafting.policy.spec.ts',
   ],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

@@ -6,6 +6,7 @@ import Fits from './Fits.svelte';
 import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
+import ImageSource from './ImageSource.svelte';
 import LibCardHost from '../../../src/lib/card/Card.mock.svelte';
 import LibMarqueeHost from '../../../src/lib/marquee/Marquee.mock.svelte';
 import LibProgressBarHost from '../../../src/lib/progress-bar/ProgressBar.mock.svelte';
@@ -46,6 +47,9 @@ export const modules: Record<string, ModuleEntry> = {
 
   // Seed for the element-churn check's own self-test (`element-churn.spec.ts`).
   churn: { component: Churn },
+
+  // Seed for the render-policy gate's own self-test (`policy/img-src.spec.ts`).
+  'image-source': { component: ImageSource },
 
   ...product,
 };
