@@ -376,6 +376,7 @@ interface FeedOptions {
 interface SchemaNumber {
   default?: number;
   minimum?: number;
+  maximum?: number;
 }
 
 /** The figures the schema owns for the crafting module, read from it rather than restated here. */
@@ -391,6 +392,7 @@ const CRAFTING_SCHEMA = (() => {
   };
   return {
     perDay: stated('per_day default', feed?.per_day?.default),
+    perDayMaximum: stated('per_day maximum', feed?.per_day?.maximum),
     fromNewest: stated('from_newest default', feed?.from_newest?.default),
     intervalFloor: stated('rotation_interval_seconds minimum', interval?.minimum),
     intervalDefault: stated('rotation_interval_seconds default', interval?.default),
@@ -420,13 +422,15 @@ function faultsAt(result: ReturnType<typeof validateConfiguration>, craft: Craft
 }
 
 describe('the crafting module’s configuration', () => {
+  const { perDay } = CRAFTING_SCHEMA;
+
   describe.each(CRAFTS)('for %s', (craft) => {
     it.each([
       ['a count of 1', { per_day: 1, from_newest: 1 }],
       ['a count of 16', { per_day: 16, from_newest: 16 }],
-      ['a window of 50', { per_day: 4, from_newest: 50 }],
+      ['a window of 50', { per_day: perDay, from_newest: 50 }],
       ['a window equal to the count', { per_day: 7, from_newest: 7 }],
-      ['a window of 4 with the count left to its default of 4', { from_newest: 4 }],
+      [`a window of ${perDay} with the count left to its default of ${perDay}`, { from_newest: perDay }],
     ])('admits %s', (_name, feed) => {
       const result = validateConfiguration(craftingPlacement(craft, feed));
 
@@ -437,9 +441,9 @@ describe('the crafting module’s configuration', () => {
       ['a count of 0', { per_day: 0, from_newest: 1 }],
       ['a window of 0', { per_day: 1, from_newest: 0 }],
       ['a count of 17', { per_day: 17, from_newest: 50 }],
-      ['a window of 51', { per_day: 4, from_newest: 51 }],
-      ['a window below the count', { per_day: 5, from_newest: 4 }],
-      ['a window of 2 with the count left to its default of 4', { from_newest: 2 }],
+      ['a window of 51', { per_day: perDay, from_newest: 51 }],
+      ['a window below the count', { per_day: perDay + 1, from_newest: perDay }],
+      [`a window of ${perDay - 1} with the count left to its default of ${perDay}`, { from_newest: perDay - 1 }],
     ])('refuses %s, at that craft', (_name, feed) => {
       const result = validateConfiguration(craftingPlacement(craft, feed));
 
@@ -451,16 +455,10 @@ describe('the crafting module’s configuration', () => {
   // The count's maximum is read from the schema, so a raised maximum without the window clause that
   // goes with it fails here rather than admitting a window below the count.
   it('refuses a window one below the count at every count the schema admits', () => {
-    const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8')) as {
-      $defs?: Record<string, { properties?: Record<string, { maximum?: number }> }>;
-    };
-    const maximum = schema.$defs?.craftingFeedOptions?.properties?.per_day?.maximum;
-    expect(maximum, 'the schema states /$defs/craftingFeedOptions/properties/per_day/maximum').toBeTypeOf(
-      'number',
-    );
+    const maximum = CRAFTING_SCHEMA.perDayMaximum;
 
     const wrong: string[] = [];
-    for (let count = 1; count <= (maximum ?? 0); count++) {
+    for (let count = 1; count <= maximum; count++) {
       if (
         !validateConfiguration(craftingPlacement('knitting', { per_day: count, from_newest: count })).valid
       ) {
@@ -477,7 +475,7 @@ describe('the crafting module’s configuration', () => {
   });
 
   it('fills a craft left unconfigured with the schema’s default count and window', () => {
-    const { perDay, fromNewest } = CRAFTING_SCHEMA;
+    const { fromNewest } = CRAFTING_SCHEMA;
     const configuration = {
       modules: [{ region: 'middle_center', module: 'crafting', options: { sewing: { per_day: 2 } } }],
     };
@@ -494,7 +492,7 @@ describe('the crafting module’s configuration', () => {
 
   it('names the key an operator misspelled in a crafting feed', () => {
     const result = validateConfiguration(
-      craftingPlacement('sewing', { per_day: 4, from_newset: 30 } as FeedOptions),
+      craftingPlacement('sewing', { per_day: perDay, from_newset: 30 } as FeedOptions),
     );
 
     expect(result.valid).toBe(false);

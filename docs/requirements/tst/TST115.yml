@@ -14,19 +14,19 @@ references:
 - keyword: 'test(''TST115: draws a handed failure as a turn of its own in its place,
     its reason as handed, and the other crafts keep theirs'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
+  sha: 63f1ee8fc3d4d292495faf690ff50616ce0177b1538039c45fa707d1a780985b
   type: file
 - keyword: 'test(''TST115: a reply of three failure entries draws three turns, each
     with its own reason'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
+  sha: 63f1ee8fc3d4d292495faf690ff50616ce0177b1538039c45fa707d1a780985b
   type: file
 - keyword: 'test(''TST115: a reply carrying no entry for a craft draws no turn for
     it, inventing no empty or failure turn'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
+  sha: 63f1ee8fc3d4d292495faf690ff50616ce0177b1538039c45fa707d1a780985b
   type: file
-reviewed: plEz-5llmCP0g2Kvsh0LlU_gDSEniWIBifdsdi8TdgA=
+reviewed: oqy0zmwzpyetJ4wK_g9jRUbG8vtUQMZ_5B2qdN3czhc=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts, asserting that a failure entry the reply hands is drawn as its own turn in its place, with the reason it carries drawn verbatim, and that the other crafts keep their turns; that a reply of three failure entries draws three turns; and that a reply carrying no entry for a craft draws no turn for it, the page inventing no empty or failure turn.

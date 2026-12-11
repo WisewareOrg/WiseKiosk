@@ -1,4 +1,4 @@
-import { expect, render, serveModuleData, test, watchPolicyViolations } from '../../../tests/render/harness';
+import { expect, imagesDecoded, render, serveModuleData, test, watchPolicyViolations } from '../../../tests/render/harness';
 
 /**
  * TST113. Runs only in the policy project, which serves the page under the headers it ships with;
@@ -23,8 +23,6 @@ test('TST113: a photo carried in the reply decodes and displays on the served pa
 
   const photo = page.locator('[data-card] img');
   await expect(photo).toHaveAttribute('src', PHOTO);
-  await expect
-    .poll(() => photo.evaluate((image) => (image as HTMLImageElement).naturalWidth), 'the photo decodes')
-    .toBeGreaterThan(0);
+  await imagesDecoded(photo);
   expect(violations, 'and the policy refused nothing while it did').toEqual([]);
 });

@@ -14,18 +14,18 @@ references:
 - keyword: 'test(''TST096: posts the count and window each craft is configured with,
     whatever they are'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
+  sha: 63f1ee8fc3d4d292495faf690ff50616ce0177b1538039c45fa707d1a780985b
   type: file
 - keyword: 'test(''TST096: posts the schema’s default count and window when the placement
     configures none'''
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
+  sha: 63f1ee8fc3d4d292495faf690ff50616ce0177b1538039c45fa707d1a780985b
   type: file
 - keyword: 'test(`TST096: draws the projects the stage selects for ${name}`'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bf82e945661d14c5ce26d52af65fde4bff5fbb7d73b17ef8e28105851b68d53e
+  sha: 63f1ee8fc3d4d292495faf690ff50616ce0177b1538039c45fa707d1a780985b
   type: file
-reviewed: 1wQeQY3j4vrIyQVTkNsWhWZX3EBHRhqC20_gpPbaHFE=
+reviewed: LWtGJ3fdBznHvb9bU81krjJFAAbICw1Gagh0z-wrtWE=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts against a staged backend whose answer is a function of the posted count and window over a shared fixture feed, asserting that the page posts the count and window each craft is configured with, and the schema's defaults where none is configured, and that at each of three values of the count and the window it draws the different projects the stage selects, in the order the stage hands them.
