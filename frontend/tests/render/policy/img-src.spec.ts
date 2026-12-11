@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { Page } from '@playwright/test';
 
-import { expect, render, test, watchPolicyViolations } from '../harness';
+import { expect, POLICY_VIOLATION, render, test, watchPolicyViolations } from '../harness';
 
 /**
  * The render-policy gate's own self-test for images: under the shipped policy a `data:` image
@@ -20,9 +20,6 @@ const DATA_IMAGE = `data:image/gif;base64,${readFileSync(
 
 /** An address on another origin: refused by the policy before any request, and never resolvable. */
 const CROSS_ORIGIN_IMAGE = 'https://image-host.invalid/photo.png';
-
-/** What `render` throws for a policy violation; the harness's own pattern is private. */
-const POLICY_VIOLATION = /Content Security Policy/;
 
 async function renderImage(page: Page, src: string): Promise<string[]> {
   const violations = watchPolicyViolations(page);

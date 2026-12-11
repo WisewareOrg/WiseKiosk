@@ -236,7 +236,7 @@ export async function serveLiveness(page: Page, liveness: Liveness): Promise<voi
  * Content-Security-Policy directive, or a Permissions-Policy feature the browser does not
  * recognise (#266 security response headers).
  */
-const POLICY_VIOLATION = /Content Security Policy|Permissions-Policy|Unrecognized feature/;
+export const POLICY_VIOLATION = /Content Security Policy|Permissions-Policy|Unrecognized feature/;
 
 /**
  * The console messages of a rejected directive or unrecognised feature the page raises from now on,
