@@ -35,87 +35,120 @@ func holdConfig() Config {
 	return cfg
 }
 
-// atTenOClock is a clock stepped to 10:00 UTC on its first day.
-func atTenOClock() *fakeClock {
+// holdFixture is a supplier under a hold, on a clock stepped to 10:00 UTC on its
+// first day, over a fake source, with a target the hold governs.
+type holdFixture struct {
+	t        *testing.T
+	clock    *fakeClock
+	source   *fakeSource
+	supplier *Supplier
+	governed string
+}
+
+func newHoldFixture(t *testing.T, cfg Config) *holdFixture {
+	t.Helper()
+
 	clock := newFakeClock()
 	clock.advance(10 * time.Hour)
-	return clock
+	fake := newFakeSource()
+	return &holdFixture{
+		t:        t,
+		clock:    clock,
+		source:   fake,
+		supplier: newSupplier(cfg, fake, clock.now),
+		governed: governedPrefix + "a.bin",
+	}
 }
 
 // untilJustBeforeMidnight steps the clock to one second before the next UTC
 // midnight.
-func untilJustBeforeMidnight(clock *fakeClock) {
-	clock.advance(endOfUTCDay(clock.now()).Add(-time.Second).Sub(clock.now()))
+func (f *holdFixture) untilJustBeforeMidnight() {
+	f.clock.advance(endOfUTCDay(f.clock.now()).Add(-time.Second).Sub(f.clock.now()))
 }
 
-func TestASuccessIsHeldUntilTheDayEndsAndThenAskedAgain(t *testing.T) {
-	clock := atTenOClock()
-	fake := newFakeSource()
-	s := newSupplier(holdConfig(), fake, clock.now)
-	governed := governedPrefix + "a.bin"
+// cancelledMidFlight cancels the caller's context while the source holds its
+// answer to the governed target, then lets the source answer with status and
+// body. It returns the cancelled call's failure. It runs inside a synctest
+// bubble.
+func (f *holdFixture) cancelledMidFlight(status int, body string) *Error {
+	f.t.Helper()
 
-	succeeded(t, s, governed)
-	untilJustBeforeMidnight(clock)
-	succeeded(t, s, governed)
-	requestedBeforeMidnight := fake.count()
-	clock.advance(time.Second)
-	succeeded(t, s, governed)
-	requestedAtMidnight := fake.count()
-
-	if requestedBeforeMidnight != 1 {
-		t.Errorf("the governed target was requested %d times by 23:59:59, want 1: the hold outlasts SuccessTTL", requestedBeforeMidnight)
-	}
-	if requestedAtMidnight != 2 {
-		t.Errorf("the governed target was requested %d times at 00:00:00 the next day, want 2: the hold ends with the day", requestedAtMidnight)
-	}
+	f.source.answers(status, body)
+	release := f.source.hold()
+	ctx, cancel := context.WithCancel(context.Background())
+	left := make(chan error, 1)
+	go func() {
+		_, err := Get(ctx, f.supplier, f.governed, raw)
+		left <- err
+	}()
+	synctest.Wait()
+	cancel()
+	cancelled := asError(f.t, <-left)
+	release()
+	synctest.Wait()
+	return cancelled
 }
 
-func TestAFailureIsHeldUntilTheDayEndsAndThenAskedAgain(t *testing.T) {
-	clock := atTenOClock()
-	fake := newFakeSource()
-	fake.answers(http.StatusInternalServerError, "")
-	s := newSupplier(holdConfig(), fake, clock.now)
-	governed := governedPrefix + "a.bin"
+// The answer stored at 10:00 is what the source says then; from then on the
+// source would say something else, so a held answer is told apart from a fresh one.
+func TestAnAnswerIsHeldUntilTheDayEndsAndThenAskedAgain(t *testing.T) {
+	stored := []struct {
+		name   string
+		status int
+	}{
+		{"a success", http.StatusOK},
+		{"a failure", http.StatusInternalServerError},
+	}
+	for _, c := range stored {
+		t.Run(c.name, func(t *testing.T) {
+			f := newHoldFixture(t, holdConfig())
+			f.source.answers(c.status, "stored")
+			storedBody, storedErr := fetched(f.supplier, f.governed)
+			f.source.answers(http.StatusOK, "asked again")
 
-	_ = failedWith(t, s, governed)
-	untilJustBeforeMidnight(clock)
-	heldFailure := failedWith(t, s, governed)
-	requestedBeforeMidnight := fake.count()
-	fake.answers(http.StatusOK, "image")
-	clock.advance(time.Second)
-	bodyAtMidnight := succeeded(t, s, governed)
-	requestedAtMidnight := fake.count()
+			f.untilJustBeforeMidnight()
+			bodyBeforeMidnight, errBeforeMidnight := fetched(f.supplier, f.governed)
+			requestedBeforeMidnight := f.source.count()
+			f.clock.advance(time.Second)
+			bodyAtMidnight, errAtMidnight := fetched(f.supplier, f.governed)
+			requestedAtMidnight := f.source.count()
 
-	if heldFailure.Outcome != UpstreamStatus {
-		t.Errorf("the held failure: got %v, want upstream-status", heldFailure.Outcome)
-	}
-	if requestedBeforeMidnight != 1 {
-		t.Errorf("the governed target was requested %d times by 23:59:59, want 1: the failure's hold outlasts NegativeTTL", requestedBeforeMidnight)
-	}
-	if string(bodyAtMidnight) != "image" {
-		t.Errorf("the governed target after the day boundary: got %q, want the source's body", bodyAtMidnight)
-	}
-	if requestedAtMidnight != 2 {
-		t.Errorf("the governed target was requested %d times at 00:00:00 the next day, want 2", requestedAtMidnight)
+			if string(bodyBeforeMidnight) != string(storedBody) {
+				t.Errorf("%s on the governed target: at 23:59:59 got %q, want the stored %q", c.name, bodyBeforeMidnight, storedBody)
+			}
+			if (errBeforeMidnight == nil) != (storedErr == nil) {
+				t.Errorf("%s on the governed target: at 23:59:59 Get returned error %v, want the stored outcome's %v", c.name, errBeforeMidnight, storedErr)
+			}
+			if requestedBeforeMidnight != 1 {
+				t.Errorf("%s on the governed target: requested %d times by 23:59:59, want 1: the hold outlasts both TTLs", c.name, requestedBeforeMidnight)
+			}
+			if requestedAtMidnight != 2 {
+				t.Errorf("%s on the governed target: requested %d times at 00:00:00 the next day, want 2: the hold ends with the day", c.name, requestedAtMidnight)
+			}
+			if errAtMidnight != nil {
+				t.Errorf("%s on the governed target: at 00:00:00 Get returned %v, want the source's new answer", c.name, errAtMidnight)
+			}
+			if string(bodyAtMidnight) != "asked again" {
+				t.Errorf("%s on the governed target: at 00:00:00 got %q, want the source's new answer %q", c.name, bodyAtMidnight, "asked again")
+			}
+		})
 	}
 }
 
 func TestATargetTheHoldDoesNotGovernKeepsTheConfiguredTTLs(t *testing.T) {
-	clock := atTenOClock()
-	fake := newFakeSource()
-	s := newSupplier(holdConfig(), fake, clock.now)
+	f := newHoldFixture(t, holdConfig())
 	feed := source + "feed"
-
-	succeeded(t, s, feed)
-	clock.advance(testConfig().SuccessTTL)
-	succeeded(t, s, feed)
-	requestedAfterSuccessTTL := fake.count()
-	fake.answers(http.StatusInternalServerError, "")
 	other := source + "other"
-	_ = failedWith(t, s, other)
-	clock.advance(testConfig().NegativeTTL)
-	_ = failedWith(t, s, other)
-	requestedInAll := fake.count()
+
+	succeeded(t, f.supplier, feed)
+	f.clock.advance(testConfig().SuccessTTL)
+	succeeded(t, f.supplier, feed)
+	requestedAfterSuccessTTL := f.source.count()
+	f.source.answers(http.StatusInternalServerError, "")
+	_ = failedWith(t, f.supplier, other)
+	f.clock.advance(testConfig().NegativeTTL)
+	_ = failedWith(t, f.supplier, other)
+	requestedInAll := f.source.count()
 
 	if requestedAfterSuccessTTL != 2 {
 		t.Errorf("a target outside the hold was requested %d times after SuccessTTL, want 2", requestedAfterSuccessTTL)
@@ -126,8 +159,6 @@ func TestATargetTheHoldDoesNotGovernKeepsTheConfiguredTTLs(t *testing.T) {
 }
 
 func TestTheHoldIsAskedWithTheTargetAndTheInstantItWasStored(t *testing.T) {
-	clock := atTenOClock()
-	stored := clock.now()
 	var mu sync.Mutex
 	var targets []string
 	var instants []time.Time
@@ -139,190 +170,193 @@ func TestTheHoldIsAskedWithTheTargetAndTheInstantItWasStored(t *testing.T) {
 		instants = append(instants, at)
 		return holdingGoverned(target, at)
 	}
-	s := newSupplier(cfg, newFakeSource(), clock.now)
-	governed := governedPrefix + "a.bin"
+	f := newHoldFixture(t, cfg)
+	stored := f.clock.now()
 
-	succeeded(t, s, governed)
+	succeeded(t, f.supplier, f.governed)
 
 	mu.Lock()
 	defer mu.Unlock()
 	if len(targets) == 0 {
 		t.Fatal("HoldUntil was never consulted")
 	}
-	if targets[0] != governed || !instants[0].Equal(stored) {
-		t.Errorf("HoldUntil(%q, %v), want (%q, %v)", targets[0], instants[0], governed, stored)
+	if targets[0] != f.governed {
+		t.Errorf("HoldUntil was asked with target %q, want %q", targets[0], f.governed)
+	}
+	if !instants[0].Equal(stored) {
+		t.Errorf("HoldUntil was asked with instant %v, want the instant the answer was stored, %v", instants[0], stored)
 	}
 }
 
+// Whether a refusal reads as held is the marker table's.
 func TestARateLimitedTargetIsNeverHeldAndIsRequestedOnceTheLimitHasRoom(t *testing.T) {
-	clock := atTenOClock()
-	fake := newFakeSource()
 	cfg := holdConfig()
 	cfg.RequestsPerMinute, cfg.Burst = 1, 1
-	s := newSupplier(cfg, fake, clock.now)
-
-	succeeded(t, s, governedPrefix+"a.bin")
+	f := newHoldFixture(t, cfg)
+	succeeded(t, f.supplier, f.governed)
 	refused := governedPrefix + "b.bin"
-	for range 2 {
-		failure := failedWith(t, s, refused)
-		if failure.Outcome != RateLimited {
-			t.Fatalf("the governed target over the limit: got %v, want rate-limited", failure.Outcome)
-		}
-		if failure.Held {
-			t.Error("a rate-limited refusal reads as held, want fresh")
-		}
-	}
-	if fake.count() != 1 {
-		t.Fatalf("the source saw %d requests, want 1: a refusal makes no call", fake.count())
-	}
 
-	clock.advance(time.Minute)
-	succeeded(t, s, refused)
-	if fake.count() != 2 {
-		t.Errorf("the source saw %d requests after the limit had room, want 2: the refusal was held", fake.count())
+	first := failedWith(t, f.supplier, refused)
+	second := failedWith(t, f.supplier, refused)
+	requestedWhileRefused := f.source.count()
+	f.clock.advance(time.Minute)
+	_, errOnceRoom := fetched(f.supplier, refused)
+	requestedOnceRoom := f.source.count()
+
+	if first.Outcome != RateLimited {
+		t.Errorf("the governed target over the limit: got %v, want rate-limited", first.Outcome)
+	}
+	if second.Outcome != RateLimited {
+		t.Errorf("the governed target asked again over the limit: got %v, want rate-limited, the refusal not held as an answer", second.Outcome)
+	}
+	if requestedWhileRefused != 1 {
+		t.Errorf("the source saw %d requests while the target was refused, want 1: a refusal makes no call", requestedWhileRefused)
+	}
+	if errOnceRoom != nil {
+		t.Errorf("the refused target once the limit had room: Get returned %v, want the source's answer", errOnceRoom)
+	}
+	if requestedOnceRoom != 2 {
+		t.Errorf("the source saw %d requests after the limit had room, want 2: the refusal was held", requestedOnceRoom)
 	}
 }
 
-func TestAHeldFailureIsMarkedHeldAndAFreshOneIsNot(t *testing.T) {
-	for name, target := range map[string]string{
-		"under the hold":         governedPrefix + "a.bin",
-		"under the negative TTL": source + "feed",
-	} {
-		t.Run(name, func(t *testing.T) {
-			fake := newFakeSource()
-			fake.answers(http.StatusInternalServerError, "")
-			s := newSupplier(holdConfig(), fake, atTenOClock().now)
+// Every row's supplier holds one token, so a row spends it once. A row's act
+// returns the errors its callers read; each is judged here, on the test's own
+// goroutine.
+func TestAFailureIsMarkedHeldOnlyWhereTheCacheServedIt(t *testing.T) {
+	feed := source + "feed"
+	paths := []struct {
+		name     string
+		act      func(f *holdFixture) []error
+		outcome  Outcome
+		held     bool
+		requests int
+	}{
+		{"from its own flight under the hold", func(f *holdFixture) []error {
+			_, err := fetched(f.supplier, f.governed)
+			return []error{err}
+		}, UpstreamStatus, false, 1},
+		{"from the cache under the hold", func(f *holdFixture) []error {
+			_, _ = fetched(f.supplier, f.governed)
+			_, err := fetched(f.supplier, f.governed)
+			return []error{err}
+		}, UpstreamStatus, true, 1},
+		{"from its own flight under the negative TTL", func(f *holdFixture) []error {
+			_, err := fetched(f.supplier, feed)
+			return []error{err}
+		}, UpstreamStatus, false, 1},
+		{"from the cache under the negative TTL", func(f *holdFixture) []error {
+			_, _ = fetched(f.supplier, feed)
+			_, err := fetched(f.supplier, feed)
+			return []error{err}
+		}, UpstreamStatus, true, 1},
+		{"a timeout from its own flight", func(f *holdFixture) []error {
+			f.t.Cleanup(f.source.hold())
+			_, err := fetched(f.supplier, f.governed)
+			return []error{err}
+		}, Timeout, false, 1},
+		{"a timeout from the cache", func(f *holdFixture) []error {
+			f.t.Cleanup(f.source.hold())
+			_, _ = fetched(f.supplier, f.governed)
+			f.clock.advance(time.Hour)
+			_, err := fetched(f.supplier, f.governed)
+			return []error{err}
+		}, Timeout, true, 1},
+		{"each of three callers joined to one flight", func(f *holdFixture) []error {
+			release := f.source.hold()
+			results := make(chan error, 3)
+			for range 3 {
+				go func() {
+					_, err := fetched(f.supplier, f.governed)
+					results <- err
+				}()
+			}
+			synctest.Wait()
+			release()
+			return []error{<-results, <-results, <-results}
+		}, UpstreamStatus, false, 1},
+		{"from a flight that finds the failure another flight stored", func(f *holdFixture) []error {
+			_, _ = fetched(f.supplier, f.governed)
+			found := f.supplier.fly(f.governed)
+			_, err := served(found.answer, found.fromCache, raw)
+			return []error{err}
+		}, UpstreamStatus, true, 1},
+		{"a refusal by the rate limit", func(f *holdFixture) []error {
+			_, _ = fetched(f.supplier, source+"spends the token")
+			_, err := fetched(f.supplier, f.governed)
+			return []error{err}
+		}, RateLimited, false, 1},
+	}
+	for _, c := range paths {
+		t.Run(c.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				cfg := holdConfig()
+				cfg.Burst = 1
+				f := newHoldFixture(t, cfg)
+				f.source.answers(http.StatusInternalServerError, "")
 
-			if fresh := failedWith(t, s, target); fresh.Held {
-				t.Error("a failure from its own flight reads as held, want fresh")
-			}
-			if cached := failedWith(t, s, target); !cached.Held {
-				t.Error("a failure from the cache reads as fresh, want held")
-			}
-			if fake.count() != 1 {
-				t.Errorf("the source saw %d requests, want 1", fake.count())
-			}
+				errs := c.act(f)
+
+				for i, err := range errs {
+					failure := asError(t, err)
+					if failure.Outcome != c.outcome {
+						t.Errorf("caller %d: outcome %v, want %v", i, failure.Outcome, c.outcome)
+					}
+					if failure.Held != c.held {
+						t.Errorf("caller %d: held %v, want %v", i, failure.Held, c.held)
+					}
+				}
+				if f.source.count() != c.requests {
+					t.Errorf("the source saw %d requests, want %d", f.source.count(), c.requests)
+				}
+			})
 		})
 	}
 }
 
-func TestAHeldTimeoutIsMarkedHeldAndTheFreshOneIsNot(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		clock := atTenOClock()
-		fake := newFakeSource()
-		fake.hold()
-		s := newSupplier(holdConfig(), fake, clock.now)
-		governed := governedPrefix + "a.bin"
-
-		fresh := failedWith(t, s, governed)
-		if fresh.Outcome != Timeout || fresh.Held {
-			t.Fatalf("the governed target that did not answer: got outcome %v held %v, want timeout, fresh", fresh.Outcome, fresh.Held)
-		}
-
-		clock.advance(time.Hour)
-		cached := failedWith(t, s, governed)
-		if cached.Outcome != Timeout || !cached.Held {
-			t.Errorf("the timeout a later call finds: got outcome %v held %v, want timeout, held", cached.Outcome, cached.Held)
-		}
-		if fake.count() != 1 {
-			t.Errorf("the source saw %d requests, want 1: the held timeout is not asked again", fake.count())
-		}
-	})
-}
-
-func TestCallersJoiningOneFailingFlightAllReadItAsFresh(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		fake := newFakeSource()
-		fake.answers(http.StatusInternalServerError, "")
-		release := fake.hold()
-		s := newSupplier(holdConfig(), fake, atTenOClock().now)
-		governed := governedPrefix + "a.bin"
-
-		const callers = 3
-		results := make(chan *Error, callers)
-		for range callers {
-			go func() {
-				_, err := fetched(s, governed)
-				results <- asError(t, err)
-			}()
-		}
-		synctest.Wait()
-		release()
-		synctest.Wait()
-
-		for range callers {
-			if failure := <-results; failure.Held {
-				t.Error("a caller joined to the failing flight reads it as held, want fresh")
-			}
-		}
-		if later := failedWith(t, s, governed); !later.Held {
-			t.Error("a call after the flight stored its failure reads it as fresh, want held")
-		}
-		if fake.count() != 1 {
-			t.Errorf("the source saw %d requests, want 1", fake.count())
-		}
-	})
-}
-
-// cancelledMidFlight cancels the caller's context while the source holds its
-// answer to a governed target, then lets the source answer. It returns the
-// supplier, the source and the target, with the cancelled call's failure. It runs
-// inside a synctest bubble.
-func cancelledMidFlight(t *testing.T, status int, body string) (*Supplier, *fakeSource, string, *Error) {
-	t.Helper()
-
-	fake := newFakeSource()
-	fake.answers(status, body)
-	release := fake.hold()
-	s := newSupplier(holdConfig(), fake, atTenOClock().now)
-	governed := governedPrefix + "a.bin"
-
-	ctx, cancel := context.WithCancel(context.Background())
-	left := make(chan error, 1)
-	go func() {
-		_, err := Get(ctx, s, governed, raw)
-		left <- err
-	}()
-	synctest.Wait()
-	cancel()
-	cancelled := asError(t, <-left)
-	release()
-	synctest.Wait()
-	return s, fake, governed, cancelled
-}
-
 func TestACancelledCallersTargetThatTheSourceAnsweredIsFoundAsTheAnswer(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		s, fake, governed, cancelled := cancelledMidFlight(t, http.StatusOK, "image")
+		f := newHoldFixture(t, holdConfig())
+		cancelled := f.cancelledMidFlight(http.StatusOK, "image")
 
-		later := succeeded(t, s, governed)
+		later := succeeded(t, f.supplier, f.governed)
 
-		if cancelled.Outcome != ShuttingDown || cancelled.Held {
-			t.Errorf("the cancelled call: got outcome %v held %v, want shutting-down, fresh", cancelled.Outcome, cancelled.Held)
+		if cancelled.Outcome != ShuttingDown {
+			t.Errorf("the cancelled call: outcome %v, want shutting-down", cancelled.Outcome)
+		}
+		if cancelled.Held {
+			t.Error("the cancelled call reads as held, want fresh")
 		}
 		if string(later) != "image" {
 			t.Errorf("the later call: got %q, want the flight's body", later)
 		}
-		if fake.count() != 1 {
-			t.Errorf("the source saw %d requests, want 1: the later call finds the outcome", fake.count())
+		if f.source.count() != 1 {
+			t.Errorf("the source saw %d requests, want 1: the later call finds the outcome", f.source.count())
 		}
 	})
 }
 
 func TestACancelledCallersTargetThatTheSourceFailedIsFoundAsTheHeldFailureNotACancellation(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		s, fake, governed, cancelled := cancelledMidFlight(t, http.StatusInternalServerError, "")
+		f := newHoldFixture(t, holdConfig())
+		cancelled := f.cancelledMidFlight(http.StatusInternalServerError, "")
 
-		later := failedWith(t, s, governed)
+		later := failedWith(t, f.supplier, f.governed)
 
-		if cancelled.Outcome != ShuttingDown || cancelled.Held {
-			t.Errorf("the cancelled call: got outcome %v held %v, want shutting-down, fresh", cancelled.Outcome, cancelled.Held)
+		if cancelled.Outcome != ShuttingDown {
+			t.Errorf("the cancelled call: outcome %v, want shutting-down", cancelled.Outcome)
 		}
-		if later.Outcome != UpstreamStatus || !later.Held {
-			t.Errorf("the later call: got outcome %v held %v, want upstream-status, held", later.Outcome, later.Held)
+		if cancelled.Held {
+			t.Error("the cancelled call reads as held, want fresh")
 		}
-		if fake.count() != 1 {
-			t.Errorf("the source saw %d requests, want 1: the later call finds the outcome", fake.count())
+		if later.Outcome != UpstreamStatus {
+			t.Errorf("the later call: outcome %v, want upstream-status, the source's own failure", later.Outcome)
+		}
+		if !later.Held {
+			t.Error("the later call reads the stored failure as fresh, want held")
+		}
+		if f.source.count() != 1 {
+			t.Errorf("the source saw %d requests, want 1: the later call finds the outcome", f.source.count())
 		}
 	})
 }

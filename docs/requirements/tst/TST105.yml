@@ -12,9 +12,9 @@ ref: ''
 references:
 - keyword: func TestTST105_OneCraftsFeedFailingByStatusOrByParseLeavesTheOtherCraftsUnchanged
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0d78dd0f233891f257cceef736d086d138fc6a4d82578480a937a5060e861742
+  sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: j3C1t4jrgQR-lrMB0YF_30gZYTJ8MMwtUPqU4hoVYEA=
+reviewed: fDF8iugd8rhbt4AlQ9vU8oaAXPscbocZiGGnrMMdDpA=
 status: accepted
 text: |
   Unit test over the module's shaping and its handler in

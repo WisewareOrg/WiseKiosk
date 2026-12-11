@@ -13,47 +13,35 @@ rationale: |
   outcome without a second request. Feeds carry no day-end hold, so it covers photos only.
 ref: ''
 references:
-- keyword: func TestASuccessIsHeldUntilTheDayEndsAndThenAskedAgain
+- keyword: func TestAnAnswerIsHeldUntilTheDayEndsAndThenAskedAgain
   path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
-  type: file
-- keyword: func TestAFailureIsHeldUntilTheDayEndsAndThenAskedAgain
-  path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
+  sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
 - keyword: func TestATargetTheHoldDoesNotGovernKeepsTheConfiguredTTLs
   path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
+  sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
 - keyword: func TestTheHoldIsAskedWithTheTargetAndTheInstantItWasStored
   path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
+  sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
 - keyword: func TestARateLimitedTargetIsNeverHeldAndIsRequestedOnceTheLimitHasRoom
   path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
+  sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
-- keyword: func TestAHeldFailureIsMarkedHeldAndAFreshOneIsNot
+- keyword: func TestAFailureIsMarkedHeldOnlyWhereTheCacheServedIt
   path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
-  type: file
-- keyword: func TestAHeldTimeoutIsMarkedHeldAndTheFreshOneIsNot
-  path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
-  type: file
-- keyword: func TestCallersJoiningOneFailingFlightAllReadItAsFresh
-  path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
+  sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
 - keyword: func TestACancelledCallersTargetThatTheSourceAnsweredIsFoundAsTheAnswer
   path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
+  sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
 - keyword: func TestACancelledCallersTargetThatTheSourceFailedIsFoundAsTheHeldFailureNotACancellation
   path: backend/internal/upstream/hold_test.go
-  sha: c70dabedb5f17aa453b3ba32ec0a6dd91d870df51a45f493dc78beea1a347443
+  sha: 429d747a566888dd9e236a34a62d87ed6c0397ac0ef7f03c81219203a0ac0625
   type: file
-reviewed: TvpwtatXAiLnM8YGR6YmDZ_Akg-x_zOWL4AYcREDuO4=
+reviewed: Rt2Dj0WMIMs2wbqBX9c18NmtKxYNSiu6ofm3vSJMGmI=
 status: accepted
 text: |
   Tests in backend/internal/upstream/ under an in-package fake clock, over a supplier whose hold function

@@ -13,17 +13,17 @@ ref: ''
 references:
 - keyword: func TestTST116_ACraftWhoseEveryCandidateIsPassedOverIsCarriedAsItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0d78dd0f233891f257cceef736d086d138fc6a4d82578480a937a5060e861742
+  sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
 - keyword: func TestTST116_ACraftTheColdReadsFillingNeverReachedIsCarriedAsItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0d78dd0f233891f257cceef736d086d138fc6a4d82578480a937a5060e861742
+  sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
 - keyword: func TestTST116_AReadWhoseFillingEndedStillCarriesThePhotosAlreadyHeld
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0d78dd0f233891f257cceef736d086d138fc6a4d82578480a937a5060e861742
+  sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: tTtiVO_Fx-5_1NLct-FM0WiYwlfMnlvo1_OioyGY8Wk=
+reviewed: cbzHxL3SJG3Bsf3j6kpn-aGMR0TKGvcwwtmZkBDP7E8=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier against

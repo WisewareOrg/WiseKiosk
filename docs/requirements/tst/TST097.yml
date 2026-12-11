@@ -12,15 +12,11 @@ rationale: |
   -->, renders against.
 ref: ''
 references:
-- keyword: func TestTST097_TheSharedPayloadHoldsTheRowsTheRenderTestAsksFor
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0d78dd0f233891f257cceef736d086d138fc6a4d82578480a937a5060e861742
-  type: file
 - keyword: func TestTST097_TheRealShapingSelectsTheTitlesTheSharedPayloadHolds
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0d78dd0f233891f257cceef736d086d138fc6a4d82578480a937a5060e861742
+  sha: 6483e0156be176f0efd061d73d945ab004239751fd8f2972b2c8bce7c6d8dcc4
   type: file
-reviewed: gY_x5WsR-8HiGuECc7ECJayLSYfQcXtmOl8_AUIwojc=
+reviewed: 7vNLAJiJsJKWuYpFA1gbs95fyBimlpJabi0-vvQJoP8=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a

@@ -77,8 +77,10 @@ whose behaviour turns on the backend's local day pins `time.Local` to UTC in its
 Zone handling itself is proven where it is pure: the day functions' unit tests pass explicit
 locations, one of them observing daylight saving, with `time/tzdata` imported so the case does not
 depend on the runner's zone database. The route's one call, `backendDay(time.Now())`, takes the zone
-from the process's `time.Local`; that the route passes the local clock rather than UTC is the single
-wiring no test in the package can distinguish under the pin, and is left to review.
+from the process's `time.Local`, so the one route test that proves the route passes the local clock
+rather than UTC sets `time.Local` to a zone west of UTC for its own duration and restores the pin with
+`t.Cleanup` — the only write to `time.Local` outside `TestMain`, safe because the package runs no
+test in parallel.
 
 ### Where a frontend test goes
 
@@ -115,8 +117,8 @@ different place.
 fixture.** A module's render test answers the module's route itself, so the stage is a double of the
 backend. Where its answer is a function of the request — a selection the backend computes from the
 figures the page posted — the stage reads that answer from a fixture in the module's backend
-`testdata/`, and a backend unit test asserts both that the real shaping reproduces every row of the
-fixture and that the fixture holds the rows the render test asks for. One file has two readers, and
+`testdata/`, a backend unit test asserts that the real shaping reproduces every row of the fixture,
+and the stage throws on a request the fixture holds no row for. One file has two readers, and
 the render test carries no second implementation of the backend's logic: a stage that computed its
 answer would be a double nothing checks against the thing it stands for.
 

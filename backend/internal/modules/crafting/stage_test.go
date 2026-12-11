@@ -202,6 +202,45 @@ func everyCraft(perDay, fromNewest int) craftingRequest {
 	return craftingRequest{Knitting: each, Sewing: each, Quilting: each}
 }
 
+// anAdmittedFeed is a count and window the bounds admit, asked of every craft a
+// case does not turn on.
+var anAdmittedFeed = feedRequest{PerDay: 4, FromNewest: 30}
+
+// withFeed is a request asking craft for feed and every other craft for
+// anAdmittedFeed.
+func withFeed(craft string, feed feedRequest) craftingRequest {
+	request := craftingRequest{Knitting: anAdmittedFeed, Sewing: anAdmittedFeed, Quilting: anAdmittedFeed}
+	switch craft {
+	case "knitting":
+		request.Knitting = feed
+	case "sewing":
+		request.Sewing = feed
+	case "quilting":
+		request.Quilting = feed
+	}
+	return request
+}
+
+// encoded is the request's body as it is posted. A struct of ints always
+// encodes.
+func (r craftingRequest) encoded() string {
+	body, _ := json.Marshal(r)
+	return string(body)
+}
+
+// bodyLeavingOut is a body asking every craft but the one left out for
+// anAdmittedFeed, written without that craft's key.
+func bodyLeavingOut(craft string) string {
+	asked := map[string]feedRequest{}
+	for _, c := range crafts {
+		if c != craft {
+			asked[c] = anAdmittedFeed
+		}
+	}
+	body, _ := json.Marshal(asked)
+	return string(body)
+}
+
 // payloadEntry and craftingPayload are the reply as it crosses the boundary.
 type payloadEntry struct {
 	Available bool    `json:"available"`
@@ -271,9 +310,40 @@ func (f *routeFixture) stageProjects(craft string, n int) []candidate {
 	return cs
 }
 
+// stageEveryCraft stages n projects for every craft and returns each craft's
+// candidates.
+func (f *routeFixture) stageEveryCraft(n int) map[string][]candidate {
+	staged := map[string][]candidate{}
+	for _, craft := range crafts {
+		staged[craft] = f.stageProjects(craft, n)
+	}
+	return staged
+}
+
 // failFeed answers craft's feed with status.
 func (f *routeFixture) failFeed(craft string, status int) {
 	f.source.answer(feedURL[craft], stagedAnswer{status: status})
+}
+
+// failEveryFeed answers every feed with a failure, so an admitted read answers
+// at once with three failure entries.
+func (f *routeFixture) failEveryFeed() {
+	for _, craft := range crafts {
+		f.failFeed(craft, http.StatusInternalServerError)
+	}
+}
+
+// onlyKnitting fails the sewing and quilting feeds and returns a request asking
+// knitting for perDay from its newest window, and each failed craft for one of
+// one.
+func (f *routeFixture) onlyKnitting(perDay, window int) craftingRequest {
+	f.failFeed("sewing", http.StatusNotFound)
+	f.failFeed("quilting", http.StatusNotFound)
+	return craftingRequest{
+		Knitting: feedRequest{PerDay: perDay, FromNewest: window},
+		Sewing:   feedRequest{PerDay: 1, FromNewest: 1},
+		Quilting: feedRequest{PerDay: 1, FromNewest: 1},
+	}
 }
 
 func (f *routeFixture) candidatesOf(craft string) []candidate {
@@ -296,11 +366,19 @@ func (f *routeFixture) todaysOrder(craft string, fromNewest int) []candidate {
 func (f *routeFixture) read(request craftingRequest) readResult {
 	f.t.Helper()
 
-	body, err := json.Marshal(request)
-	if err != nil {
-		f.t.Fatalf("encoding the request: %v", err)
+	return f.readBody(request.encoded())
+}
+
+// assertServed reads request and fails the test unless the route answered 200.
+// It runs on the test's own goroutine.
+func (f *routeFixture) assertServed(request craftingRequest) readResult {
+	f.t.Helper()
+
+	got := f.read(request)
+	if got.status != http.StatusOK {
+		f.t.Fatalf("the read: status = %d, want %d (%s)", got.status, http.StatusOK, got.body)
 	}
-	return f.readBody(string(body))
+	return got
 }
 
 // readBody posts body as it is written.
@@ -364,6 +442,23 @@ func (p craftingPayload) failures() []string {
 				continue
 			}
 			out = append(out, *e.Message)
+		}
+	}
+	return out
+}
+
+// sequence is the payload's entries in payload order: a project as its title,
+// a failure as "failure: " and its message.
+func (p craftingPayload) sequence() []string {
+	out := make([]string, 0, len(p.Entries))
+	for _, e := range p.Entries {
+		switch {
+		case e.Available && e.Title != nil:
+			out = append(out, *e.Title)
+		case !e.Available && e.Message != nil:
+			out = append(out, "failure: "+*e.Message)
+		default:
+			out = append(out, fmt.Sprintf("<malformed %+v>", e))
 		}
 	}
 	return out

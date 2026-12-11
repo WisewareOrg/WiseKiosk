@@ -18,15 +18,23 @@ func TestHeldReportsAMissWithoutCallingTheSourceOrSpendingAToken(t *testing.T) {
 	s := newSupplier(cfg, fake, newFakeClock().now)
 
 	body, held, err := Held(s, source+"never-asked", raw)
+	requestedByTheMiss := fake.count()
+	_, errAfterTheMiss := fetched(s, source+"another")
 
-	if held || err != nil || body != nil {
-		t.Errorf("Held on a target never asked: got %q, held %v, error %v, want a miss: nil, false, nil", body, held, err)
+	if held {
+		t.Error("Held on a target never asked: held true, want a miss")
 	}
-	if fake.count() != 0 {
-		t.Errorf("the source saw %d requests, want none: a miss makes no call", fake.count())
+	if err != nil {
+		t.Errorf("Held on a target never asked: error %v, want none", err)
 	}
-	if _, err := fetched(s, source+"another"); err != nil {
-		t.Errorf("a Get on the burst-1 supplier after the miss returned %v, want an answer: the miss spent no token", err)
+	if body != nil {
+		t.Errorf("Held on a target never asked: body %q, want none", body)
+	}
+	if requestedByTheMiss != 0 {
+		t.Errorf("the source saw %d requests, want none: a miss makes no call", requestedByTheMiss)
+	}
+	if errAfterTheMiss != nil {
+		t.Errorf("a Get on the burst-1 supplier after the miss returned %v, want an answer: the miss spent no token", errAfterTheMiss)
 	}
 }
 
@@ -59,8 +67,12 @@ func TestHeldAnswersAHeldBodyItsMappingRefusesAsMalformed(t *testing.T) {
 	if !held {
 		t.Fatal("Held on a held body its mapping refuses: held false, want true")
 	}
-	if failure := asError(t, err); failure.Outcome != Malformed {
+	failure := asError(t, err)
+	if failure.Outcome != Malformed {
 		t.Errorf("Held on a held body its mapping refuses: outcome %v, want malformed, as Get answers", failure.Outcome)
+	}
+	if failure.Held {
+		t.Error("Held on a held body its mapping refuses: the failure reads as held, want fresh: a Malformed is the mapping's, never the cache's")
 	}
 }
 
@@ -76,8 +88,11 @@ func TestHeldAnswersAHeldFailureMarkedHeldWithoutCallingTheSource(t *testing.T) 
 		t.Fatal("Held on a held failure: held false, want true")
 	}
 	failure := asError(t, err)
-	if failure.Outcome != UpstreamStatus || failure.Status != http.StatusInternalServerError {
-		t.Errorf("Held on a held failure: outcome %v status %d, want the stored upstream-status 500", failure.Outcome, failure.Status)
+	if failure.Outcome != UpstreamStatus {
+		t.Errorf("Held on a held failure: outcome %v, want the stored upstream-status", failure.Outcome)
+	}
+	if failure.Status != http.StatusInternalServerError {
+		t.Errorf("Held on a held failure: status %d, want the stored %d", failure.Status, http.StatusInternalServerError)
 	}
 	if !failure.Held {
 		t.Error("Held on a held failure: the failure reads as fresh, want it marked held")

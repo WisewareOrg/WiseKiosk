@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Synthetic Knitting Articles</title>
+<link>https://www.knitting.example/rss-feed</link>
+<description>Synthetic articles for the crafting module's tests</description>
+<pubDate>Thu, 10 Dec 2026 19:40:52 -0600</pubDate>
+<language>en-us</language>
+<category>Articles</category>
+<atom:link href="https://www.knitting.example/rss-feed" rel="self" type="application/rss+xml"></atom:link>
+<item>
+<title>Cabled Wrap Cardigan</title>
+<pubDate>Wed, 09 Dec 2026 08:00:00 -0600</pubDate>
+<link>https://www.knitting.example/Cabled-Wrap-Cardigan-1</link>
+<description>Synthetic summary for item 1.</description>
+<category>Knit Sweaters</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Cabled-Wrap-Cardigan-1</guid>
+<enclosure url="https://irepo.primecp.com/synthetic/sample/01.jpg?v=1" length="0" type="image/jpeg"></enclosure>
+</item>
+<item>
+<title>Choosing Your First Yarn</title>
+<pubDate>Tue, 08 Dec 2026 08:00:00 -0600</pubDate>
+<link>https://www.knitting.example/Choosing-Your-First-Yarn-2</link>
+<description>Synthetic summary for item 2.</description>
+<category>Knitting Tutorials</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Choosing-Your-First-Yarn-2</guid>
+<enclosure url="https://irepo.primecp.com/synthetic/sample/02.jpg?v=2" length="0" type="image/jpeg"></enclosure>
+</item>
+<item>
+<title>Pattern Roundup Newsletter</title>
+<pubDate>Mon, 07 Dec 2026 08:00:00 -0600</pubDate>
+<link>https://www.knitting.example/Pattern-Roundup-Newsletter-3</link>
+<description>Synthetic summary for item 3.</description>
+<category>Knit Hats</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Pattern-Roundup-Newsletter-3</guid>
+</item>
+<item>
+<title>Hats &amp; Mittens Set</title>
+<pubDate>Sun, 06 Dec 2026 08:00:00 -0600</pubDate>
+<link>https://www.knitting.example/Hats-and-Mittens-Set-4</link>
+<description>Synthetic summary for item 4.</description>
+<category>Knit Hats</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Hats-and-Mittens-Set-4</guid>
+<enclosure url="https://irepo.primecp.com/synthetic/sample/04.jpg?v=4" length="0" type="image/jpeg"></enclosure>
+</item>
+<item>
+<title>Lace Edged Shawl</title>
+<pubDate>not a date</pubDate>
+<link>https://www.knitting.example/Lace-Edged-Shawl-5</link>
+<description>Synthetic summary for item 5.</description>
+<category>Knit Shawls</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Lace-Edged-Shawl-5</guid>
+<enclosure url="https://irepo.primecp.com/synthetic/sample/05.jpg?v=5" length="0" type="image/jpeg"></enclosure>
+</item>
+<item>
+<title>Charity Blanket Squares</title>
+<pubDate>Fri, 04 Dec 2026 08:00:00 -0600</pubDate>
+<link>https://www.knitting.example/Charity-Blanket-Squares-6</link>
+<description>Synthetic summary for item 6.</description>
+<category>Knit Blankets</category>
+<category>Knitting for Charity</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Charity-Blanket-Squares-6</guid>
+<enclosure url="https://irepo.primecp.com/synthetic/sample/06.jpg?v=6" length="0" type="image/jpeg"></enclosure>
+</item>
+<item>
+<title>Striped Winter Scarf</title>
+<pubDate>Thu, 10 Dec 2026 18:00:00 -0600</pubDate>
+<link>https://www.knitting.example/Striped-Winter-Scarf-7</link>
+<description>Synthetic summary for item 7.</description>
+<category>Knit Scarves</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Striped-Winter-Scarf-7</guid>
+<enclosure url="https://irepo.primecp.com/synthetic/sample/07.jpg?v=7" length="0" type="image/jpeg"></enclosure>
+</item>
+<item>
+<title>Two Color Brioche Video</title>
+<pubDate>Wed, 02 Dec 2026 08:00:00 -0600</pubDate>
+<link>https://www.knitting.example/Two-Color-Brioche-Video-8</link>
+<description>Synthetic summary for item 8.</description>
+<category>Knitting Video Tutorials</category>
+<author>admin@example.invalid (Synthetic Admins)</author>
+<guid>https://www.knitting.example/Two-Color-Brioche-Video-8</guid>
+<enclosure url="https://irepo.primecp.com/synthetic/sample/08.jpg?v=8" length="0" type="image/jpeg"></enclosure>
+</item>
+</channel>
+</rss>
