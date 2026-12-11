@@ -1308,7 +1308,7 @@ func TestTST110_PhotoRequestsWithinOneReadAreNeverConcurrent(t *testing.T) {
 func TestTST093_TheWalkNeverContactsARefusedPhotoHostAndRequestsTheJudgedAddress(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		f := newRouteFixture(t)
-		refused := "https://" + elsewhereHost + "/synthetic/knitting/refused.jpg"
+		refused := "https://" + elsewhereHost + "/synthetic/knitting/second.jpg"
 		named := "https://IREPO.PRIMECP.COM/synthetic/knitting/admitted.jpg?v=2"
 		judged, ok := photoTarget(named)
 		if !ok {
@@ -1496,28 +1496,69 @@ func TestTST098_ARoutesChoiceIsMadeAfreshWhenTheBackendDayChanges(t *testing.T) 
 	})
 }
 
-// Every photo fails, so the walk spends a token on each until the bucket is empty.
+// The refused candidate keeps its slot: a later candidate whose photo is already
+// held does not fill it in that read, and a later read carries the refused one
+// once the limit has room. Knitting's day order is A then B, B first in the feed's
+// document order; a window of one fetches B, the other crafts' failing photos
+// empty the bucket, and a window of two then meets the limit at A.
 func TestTST099_APhotoTheRateLimitRefusedEndsThatReadsFilling(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		f := newRouteFixture(t)
+		held := feedItem{title: "Knitting project first", photo: photoAt("https://" + imageHostName + "/synthetic/knitting/first.jpg")}
+		refusedItem := feedItem{title: "Knitting project second", photo: photoAt("https://" + imageHostName + "/synthetic/knitting/second.jpg")}
+		f.stageFeed("knitting", rss(held, refusedItem))
+		knitting := f.candidatesOf("knitting")
+		for i, c := range knitting {
+			f.source.answer(c.photo, stagedAnswer{body: jpegNumbered("knitting", i)})
+		}
+		heldFirst, refusedFirst := knitting[0], knitting[1]
+		if order := f.todaysOrder("knitting", 2); order[0] != refusedFirst {
+			t.Fatalf("the day's order puts %q first, so the refused candidate would not come ahead of the held one; re-title the staged items", order[0].title)
+		}
 		const window = 50
-		for _, craft := range crafts {
+		for _, craft := range []string{"sewing", "quilting"} {
 			for _, c := range f.stageProjects(craft, window) {
 				f.source.answer(c.photo, stagedAnswer{status: http.StatusNotFound})
 			}
 		}
-		tokens := Config().Burst - len(crafts)
-		if len(crafts)*window <= tokens {
-			t.Fatalf("the staged feeds name %d photos, no more than the %d tokens left after the feeds, so the limit would never refuse one", len(crafts)*window, tokens)
+		tokens := Config().Burst - len(crafts) - 1
+		if 2*window <= tokens {
+			t.Fatalf("the staged feeds name %d failing photos, no more than the %d tokens left after the feeds and the first photo, so the limit would never refuse one", 2*window, tokens)
+		}
+		request := func(knittingWindow int) craftingRequest {
+			return craftingRequest{
+				Knitting: feedRequest{PerDay: 1, FromNewest: knittingWindow},
+				Sewing:   feedRequest{PerDay: 1, FromNewest: window},
+				Quilting: feedRequest{PerDay: 1, FromNewest: window},
+			}
 		}
 
-		got := f.read(everyCraft(1, window))
+		first := f.read(request(1))
+		askedAfterFirst := len(f.source.requestsTo(imageHostName))
+		refused := f.read(request(2))
+		askedAfterRefused := len(f.source.requestsTo(imageHostName))
+		time.Sleep(time.Minute)
+		later := f.read(request(2))
 
-		if got.status != http.StatusOK {
-			t.Fatalf("the read the rate limit cut short: status = %d, want %d (%s)", got.status, http.StatusOK, got.body)
+		for name, got := range map[string]readResult{"first": first, "refused": refused, "later": later} {
+			if got.status != http.StatusOK {
+				t.Fatalf("the %s read: status = %d, want %d (%s)", name, got.status, http.StatusOK, got.body)
+			}
 		}
-		if asked := len(f.source.requestsTo(imageHostName)); asked != tokens {
-			t.Errorf("the image host received %d photo requests, want the %d the bucket held and none after the refusal", asked, tokens)
+		if titles := first.payload.titles("knitting"); !slices.Equal(titles, []string{heldFirst.title}) {
+			t.Fatalf("the first read carries %q for knitting, want the one candidate in its window, %q", titles, heldFirst.title)
+		}
+		if askedAfterFirst != 1+tokens {
+			t.Fatalf("the first read sent %d photo requests, want the %d that leave the bucket empty", askedAfterFirst, 1+tokens)
+		}
+		if titles := refused.payload.titles("knitting"); len(titles) != 0 {
+			t.Errorf("the read the rate limit refused carries %q for knitting, want none: the refused candidate keeps its slot and a later held photo does not fill it", titles)
+		}
+		if askedAfterRefused != askedAfterFirst {
+			t.Errorf("the refused read sent %d photo requests, want none", askedAfterRefused-askedAfterFirst)
+		}
+		if titles := later.payload.titles("knitting"); !slices.Equal(titles, []string{refusedFirst.title}) {
+			t.Errorf("a read once the limit has room carries %q for knitting, want the refused candidate %q", titles, refusedFirst.title)
 		}
 	})
 }
