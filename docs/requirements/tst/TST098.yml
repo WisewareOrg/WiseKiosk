@@ -1,21 +1,54 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a craft's choice is fixed for a date, differs across dates, and is drawn from the window
+  A craft's choice is fixed for a date, differs across dates, and is drawn from the window
 level: 120
 links:
 - SRS076: ISACaYGEXSqJbJe4-wXIATUpv2SSFO9wMXHPQHxs9yc=
 normative: true
 rationale: ''
 ref: ''
-reviewed: jQnklyK-gFErHYcBu-eC1TWZmIkmV_sLvHKTj1hxU5w=
-status: proposed
+references:
+- keyword: func TestTST098_NewestMeansDocumentOrderNotDate
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST098_AnItemWhoseDateIsNotADateIsStillACandidate
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST098_TheSameFeedWindowAndDateGiveTheSameOrder
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST098_DifferentDatesGiveDifferentChoicesWhereTheWindowIsLargerThanTheCount
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST098_TheOrderIsTheWindowsNewestInSomeOrderAndNothingElse
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST098_PostsBeyondTheWindowDoNotChangeTheOrder
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST098_AWindowLargerThanTheFeedOrdersTheWholeFeed
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+- keyword: func TestTST098_OrderingLeavesTheCandidatesItWasGivenAlone
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: d36332402e107ade6f31218b3e512b43db9f14fa8b8c944b2b94f1a038510b7d
+  type: file
+reviewed: r6aHf7xtiBbegTx4NMwlOjiP5cTv3JYGJ1tGDBjOKmo=
+status: accepted
 text: |
-  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
-  without a network, asserting that the same feed, window and date give the same choice; that different
-  dates give different choices on a fixture where the window is larger than the count; and that the
-  choice is the daily count, drawn only from the window's newest projects. Lands with crafting phase 3
-  (#628).
+  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a
+  network, asserting that the same feed, window and date give the same order; that different dates give
+  different choices on a fixture where the window is larger than the count; that the order holds exactly
+  the window's newest projects, newest meaning the feed's document order whatever dates the posts carry,
+  and that posts beyond the window leave it unchanged; and that ordering leaves its input alone.
 verification-justification: |
   Settles the selection rule as a function of feed, window and date. Leaves unproven the choice across
   a feed refetched mid-day or a backend restart, which is a stated residual rather than a property a

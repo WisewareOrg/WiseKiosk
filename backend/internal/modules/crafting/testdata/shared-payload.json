@@ -1,0 +1,8 @@
+{
+  "rows": [
+    {"perDay": 2, "fromNewest": 6, "date": "2026-12-10", "titles": {"knitting": ["Cozy Cabled Mittens", "Lacy Spring Shawl"], "sewing": ["Apron With Ruffles", "Tote Bag with Pockets"], "quilting": ["Flying Geese Runner", "Scrappy Log Cabin"]}},
+    {"perDay": 2, "fromNewest": 6, "date": "2026-12-11", "titles": {"knitting": ["Lacy Spring Shawl", "Cozy Cabled Mittens"], "sewing": ["Zipper Pouch", "Pressing Seams Video"], "quilting": ["Winter Star Block", "Nine Patch Baby Quilt"]}},
+    {"perDay": 3, "fromNewest": 8, "date": "2026-12-10", "titles": {"knitting": ["Cozy Cabled Mittens", "Lacy Spring Shawl", "Casting On Step by Step"], "sewing": ["Apron With Ruffles", "Tote Bag with Pockets", "Wrap Skirt in One Hour"], "quilting": ["Flying Geese Runner", "Scrappy Log Cabin", "Nine Patch Baby Quilt"]}},
+    {"perDay": 1, "fromNewest": 1, "date": "2026-12-10", "titles": {"knitting": ["Hourglass Cable Stitch"], "sewing": ["Wrap Skirt in One Hour"], "quilting": ["Winter Star Block"]}}
+  ]
+}

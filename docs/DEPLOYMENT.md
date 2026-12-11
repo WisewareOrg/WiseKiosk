@@ -116,6 +116,12 @@ Docker daemon being enabled at boot, which is host provisioning and outside what
 The recipe carries no user, because the image declares one and a second declaration is a second place
 for it to drift from.
 
+**The backend's day is UTC unless the host's `/etc/localtime` is mounted.** The crafting module chooses
+each craft's projects afresh when the backend's day changes, and holds a photo until that day ends. The
+image carries no timezone database, so with nothing mounted the day is the UTC day. An operator who
+wants it to turn over at local midnight bind-mounts the host's `/etc/localtime` into the container
+read-only (`/etc/localtime:/etc/localtime:ro`), and the backend's day is then the host's.
+
 **What the recipe cannot yet carry** is the secret channel.
 SYS003<!-- A deployment is parameterised from outside the image --> obliges secrets to arrive from the
 deployment environment; which mechanism delivers them is #73 secret delivery mechanism and #74 keeping
