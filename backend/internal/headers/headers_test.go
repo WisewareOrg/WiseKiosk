@@ -200,6 +200,18 @@ func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
 	}
 }
 
+func TestCSPImagesComeFromTheSiteOrTheReplyOnly(t *testing.T) {
+	handler := assembled(t)
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	directives := cspDirectives(recorder.Header().Get("Content-Security-Policy"))
+	got := directives["img-src"]
+	if len(got) != 2 || got[0] != "'self'" || got[1] != "data:" {
+		t.Errorf("img-src = %v, want exactly [\"'self'\" \"data:\"] — no host, wildcard or other scheme admitted", got)
+	}
+}
+
 // permissionsPolicyGrants splits a Permissions-Policy header value into the
 // features it grants and the features it denies.
 func permissionsPolicyGrants(value string) (granted, denied map[string]bool) {
