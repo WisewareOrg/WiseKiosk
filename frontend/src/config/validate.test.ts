@@ -362,3 +362,76 @@ describe('the configuration validator', () => {
     expect(result.faults).not.toHaveLength(0);
   });
 });
+
+// The crafting module's section. The bounds are SRS074's literals, stated again here rather than
+// derived from the backend's (TST095: each side holds the same literals).
+describe('the crafting section of the configuration validator', () => {
+  const crafting = (options?: unknown) => ({
+    modules: [{ region: 'middle_center', module: 'crafting', ...(options === undefined ? {} : { options }) }],
+  });
+  const FEED_DEFAULTS = { per_day: 4, from_newest: 30 };
+
+  // The expected pair is the whole feed as the validator leaves it, so a row also fails on a
+  // schema that admits the value but never fills the omitted half.
+  it.each([
+    { given: { per_day: 1 }, filled: { per_day: 1, from_newest: 30 } },
+    { given: { per_day: 16 }, filled: { per_day: 16, from_newest: 30 } },
+    { given: { from_newest: 1, per_day: 1 }, filled: { per_day: 1, from_newest: 1 } },
+    { given: { per_day: 16, from_newest: 50 }, filled: { per_day: 16, from_newest: 50 } },
+    { given: { per_day: 5, from_newest: 5 }, filled: { per_day: 5, from_newest: 5 } },
+    { given: { from_newest: 4 }, filled: { per_day: 4, from_newest: 4 } },
+  ])('TST095: admits a feed asking $given and leaves it as $filled', ({ given, filled }) => {
+    const result = validateConfiguration(crafting({ knitting: given }));
+
+    expect(result.valid).toBe(true);
+    if (!result.valid) {
+      return;
+    }
+    expect(result.configuration.modules[0].options).toMatchObject({ knitting: filled });
+  });
+
+  it.each([
+    { given: { per_day: 0 }, where: 'per_day', what: 'must be >= 1' },
+    { given: { per_day: 17 }, where: 'per_day', what: 'must be <= 16' },
+    { given: { per_day: 4, from_newest: 51 }, where: 'from_newest', what: 'must be <= 50' },
+    { given: { per_day: 5, from_newest: 4 }, where: 'from_newest', what: 'must be >= 5' },
+    // A window given alone is judged against the count the schema defaults to, which is the order
+    // the allOf has to be written in.
+    { given: { from_newest: 3 }, where: 'from_newest', what: 'must be >= 4' },
+  ])('TST095: refuses a feed asking $given', ({ given, where, what }) => {
+    const result = validateConfiguration(crafting({ sewing: given }));
+
+    expect(result.valid).toBe(false);
+    if (result.valid) {
+      return;
+    }
+    expect(result.faults).toContainEqual({ where: `/modules/0/options/sewing/${where}`, what });
+  });
+
+  it('TST095: refuses a key the feed does not offer, naming it', () => {
+    const result = validateConfiguration(crafting({ quilting: { per_week: 2 } }));
+
+    expect(result.valid).toBe(false);
+    if (result.valid) {
+      return;
+    }
+    expect(result.faults).toContainEqual(
+      expect.objectContaining({ where: '/modules/0/options/quilting', what: expect.stringContaining('per_week') }),
+    );
+  });
+
+  it('takes every default from the schema when the placement omits its options', () => {
+    const result = validateConfiguration(crafting());
+
+    expect(result.valid).toBe(true);
+    if (!result.valid) {
+      return;
+    }
+    expect(result.configuration.modules[0].options).toEqual({
+      rotation_interval_seconds: 11,
+      knitting: FEED_DEFAULTS,
+      sewing: FEED_DEFAULTS,
+      quilting: FEED_DEFAULTS,
+    });
+  });
+});
