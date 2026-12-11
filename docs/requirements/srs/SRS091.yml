@@ -1,0 +1,52 @@
+active: true
+derived: false
+header: |
+  The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground
+level: 78
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The framework obliges the validating and the rejecting, and hands the constraint itself to the
+  module (SRS012<!-- Request parameters validated against known-good per-source constraints -->); this
+  is that hand-off taken up, the one overlap with the framework a module's decomposition legitimately
+  carries.
+  Twenty-four a day is the figure at which the rotation bar still reads as segments. Each campground
+  takes two turns and the bar draws one segment per turn, so twenty-four campgrounds is forty-eight
+  segments, and past about forty-eight the bar reads as dots rather than segments (the crafting
+  module's UI design spec, Foot). Twenty-four is a ceiling the bar allows, not a target; the count is
+  also a lever on the reply's weight, and the owner set it at the bar's limit.
+  Fourteen photos is the most any eligible campground carried in the source as read on 2026-12-10. A
+  ceiling above it would show no campground another photo while raising the heaviest reply the bounds
+  permit in proportion, so the owner set the ceiling there.
+  A request missing either field is rejected rather than read as a value, because a field the request
+  omits reaches the module's judgement as a value the caller never sent (module-contract.md, part 5);
+  establishing that the request named both is the module's before either is judged.
+  The same figures are judged in two places, for two different callers. The page's own validator
+  refuses a configuration outside them where it is applied (ADR 0007 rev 2), and the backend refuses a
+  request outside them that the page never made, under the framework's obligation above, so a bound
+  held by one side alone would hold against only one of the two. Each side's check reads the figures
+  stated here; neither reads the other side's.
+  The keys' and fields' names and their defaults belong to the module's section of the configuration
+  schema and to the boundary schema, not here.
+ref: ''
+reviewed: QhaDuyGY8XHSZ4SWbkkYoGge7peEoeHHCxVTpdLZ84g=
+status: accepted
+text: |
+  The camping module shall admit, in its configuration and in the requests it judges, a daily count
+  from 1 to 24 and a number of photos per campground from 1 to 14, and no other values. A request
+  carrying any other value, or missing either field, shall be rejected with nothing sent upstream.
+verification-justification: |
+  Read against the backend's judgement of a request without a network, at each bound and just past it:
+  a count of 1 and 24 and photos of 1 and 14 are admitted, and a count of 0 or 25, photos of 0 or 15,
+  a negative of each and a request omitting either field are rejected with nothing sent upstream. Read
+  again against the configuration's validation at each bound and just past it. Each check declares
+  this item's figures itself and reads no file or constant of the other side.
+  What it cannot settle is what the largest reply these bounds permit costs the browser that holds it.
+  Every photo at the module's size ceiling comes to about 58.7 MB of encoded reply at the defaults and
+  about 411 MB at these ceilings, against the typical and data-worst figures recorded in
+  ARCHITECTURE.md (Backend, the camping module's free choices); that cap-worst reply cannot be reached
+  on the source's data as read on 2026-12-10, and what decoding and holding it would cost a Pi
+  Zero-class browser is unproven. Nothing in the tree measures it - TST018<!-- Pending: emulated Pi
+  Zero-class host, and performance bounds --> never sees a camping reply.
+verification-method: test

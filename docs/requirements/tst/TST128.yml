@@ -1,0 +1,28 @@
+active: false
+derived: false
+header: |
+  Pending: a campground's administrative tails are trimmed in turn, and a name trimming would empty is shown as published
+level: 125
+links:
+- SRS096: VL_XHwXXvNZCUbAfNWSO-wBIamc1Nrg6ARjZL_gwxgU=
+normative: true
+rationale: ''
+ref: ''
+reviewed: CkbwSj0OH8MYRnU_tyiNtu_DV7dKUyAQy8-UAfJv5XY=
+status: proposed
+text: |
+  Pending: unit test in backend/internal/modules/camping/ on captured names and constructed cases,
+  each checked separately, asserting that surrounding whitespace is removed; that a spaced dash and
+  everything after it is removed for each dash form, a hyphen-minus, an en dash, an em dash and a run
+  of two hyphen-minus (--), each with whitespace on both sides; that with two spaced dashes everything
+  from the first is removed; that a comma followed by "Milepost" in lower, upper and mixed case is
+  removed with everything after it; that a final parenthetical containing no parentheses is removed;
+  and that stacked tails are removed until none remains. Left whole: a hyphen inside a word, a dash
+  without whitespace on both sides, a parenthetical inside the name, and a final parenthetical that
+  itself contains parentheses. A name the removals would leave empty is shown as published. Lands with
+  camping phase 3 (#677).
+verification-justification: |
+  Settles the rule on the captured names and on constructed forms the capture does not hold. Leaves
+  unproven whether a trimmed name reads right to a viewer, and a tail of a kind the rule does not
+  name.
+verification-method: test

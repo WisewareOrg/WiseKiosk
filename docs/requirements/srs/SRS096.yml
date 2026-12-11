@@ -1,0 +1,51 @@
+active: true
+derived: false
+header: |
+  The camping module names a campground without its source's administrative tails
+level: 83
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The owner ruled on 2026-12-10 that a campground's name loses its source's administrative tails: a
+  trailing parenthetical such as a reservation note, a suffix after a spaced dash, and a milepost.
+  They are the source's bookkeeping rather than the place's name, and they cost a header line its
+  width.
+  The rule names each tail by its kind rather than by one spelling, because the source's editors are
+  not consistent about form: in the records read on 2026-12-10, two sibling campgrounds in one park
+  are written with a single hyphen and with a double one, and in different letter case. So the dash is
+  any run of hyphen-minus, en dash or em dash with whitespace on both sides, and the milepost is
+  matched in any case; a hyphen inside a word, as in a compound place name, is part of the name.
+  Tails are removed until none remains, so the name shown never ends in a tail whatever order the
+  tails were stacked in; a single pass in a fixed order would leave a name ending in one. A
+  parenthetical that itself contains parentheses is shown whole, as published, rather than parsed. And
+  a name the removals would empty is shown as published, because a campground with no name shown is
+  worse than one shown with its tail.
+  The trimming is the backend's; the page shows the name it is handed and trims nothing. Applied to
+  the campgrounds read on 2026-12-10, the rule shortens 18 names and empties none, and leaves the
+  widest name whole.
+ref: ''
+reviewed: CFfoEEOd3cvnJIN2frBNXOaIjPDWlAPGzJa1L8-Z9wk=
+status: accepted
+text: |
+  The camping module shall show each campground's name as its published name, with surrounding
+  whitespace removed and three administrative tails removed: (1) a spaced dash and everything after
+  it, the dash being the first run of one or more hyphen-minus, en dash or em dash characters with
+  whitespace on both sides, so a hyphen inside a word is not a tail; (2) a comma followed by
+  "Milepost", in any letter case, and everything after it; (3) a final parenthetical that contains no
+  parentheses itself and ends the name, so a parenthetical inside the name is not a tail. Tails shall
+  be removed until none of the three remains. If removing them would leave nothing, the published name
+  shall be shown.
+verification-justification: |
+  Read from the module's shaping over captured names and constructed cases, without a network:
+  surrounding whitespace is removed; each dash form - a hyphen-minus, an en dash, an em dash and a run
+  of two hyphen-minus - with whitespace on both sides is removed with everything after it, and with
+  two spaced dashes everything from the first; a comma followed by "Milepost" in lower, upper and
+  mixed case is removed with everything after it; a final parenthetical with no parentheses inside is
+  removed; stacked tails are removed until none remains. Left whole: a hyphen inside a word, a dash
+  without whitespace on both sides, a parenthetical inside the name, and a final parenthetical that
+  itself contains parentheses. A name the removals would empty is shown as published.
+  What it cannot settle is whether a trimmed name reads right to a viewer, which stays a human
+  judgement, nor a tail of a kind the rule does not name, which the source may publish later and which
+  is shown as published.
+verification-method: test

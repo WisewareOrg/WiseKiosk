@@ -1,0 +1,19 @@
+active: false
+derived: false
+header: |
+  Pending: a campground's photos share its photo turn equally, in the order carried
+level: 137
+links:
+- SRS107: I91lMBaAYulf1N7SGgJyVxXeDUUt5j3PVkZXzFB7xcI=
+normative: true
+rationale: ''
+ref: ''
+reviewed: gSfhLG5UoYe3LDewxqRY1vvjOozTrsRtvhARyNkb4eU=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/camping/camping.spec.ts, under a driven clock,
+  asserting that each photo carried is shown once, in order, for the interval divided by their number,
+  at several photos, and that a single photo holds the whole turn. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles the equal share and the order. Leaves unproven whether the pace reads as calm across a room.
+verification-method: test

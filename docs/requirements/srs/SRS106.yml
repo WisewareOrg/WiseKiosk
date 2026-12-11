@@ -1,0 +1,58 @@
+active: true
+derived: false
+header: |
+  The camping module shows the day's campgrounds one at a time, two turns each, advancing on its own clock
+level: 93
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The module is one card that changes what it shows in place, and the owner ruled on 2026-12-10 that
+  each campground takes two turns: its photos, then its descriptions. So a viewer is shown the day's
+  campgrounds one at a time, each as a photo turn then a text turn, in the order the reply carries
+  them.
+  Each turn is headed by the campground's name over its park and state, because a viewer is owed the
+  campground, the park and the state on both turns (the owner's ruling of 2026-12-10); where no state
+  is established, the park stands alone. The header sits in this item rather than one of its own
+  because it is how the turn order is observed: which campground a turn is of is read from its header,
+  so a separate item would be discharged by the same assertion.
+  Which turn is shown changes on an interval its configuration sets rather than a cadence fixed in the
+  module, because an interval that suits one deployment does not suit another. The key's name and
+  default are the configuration schema's; its floor is a different item's; and that the key produces
+  an observable difference is SRS024's<!-- Every offered configuration key is exercised at a
+  non-default value --> and is not restated.
+  The rotation runs on the module's own clock, as the park-wait-times module's tour runs on one tick
+  rather than on its data. A new reply swaps what is shown and leaves the clock alone: restarting on
+  every reply would show the first campground again each time a read landed, and waiting on a reply
+  would stall the card on a slow read.
+  The first reading starts at the first turn, so the card opens on a campground's photo and never
+  part-way through on a description. The first reading after an outage does the same, because the page
+  returns a module to not having read when the backend goes away, and the rotation goes back with it.
+  A reading after the module's own failure does not restart: a source that flapped between failing and
+  answering would otherwise replay the day's first campgrounds all day.
+  The board is a mood board, not a planner (the owner's ruling of 2026-12-10), so no turn carries
+  availability, a booking, a credit, the source's name, a link or a QR code. That is the bound
+  SYS013<!-- A viewer can see a day's choice of trailer and RV campgrounds without looking elsewhere
+  --> sets on what a viewer sees, and no other item carries it.
+ref: ''
+reviewed: HfCoJ4vLSVNoyzi7ujXVF4Uf5twalFYIu7hQurKoE1A=
+status: accepted
+text: |
+  The camping module shall show the day's campgrounds one at a time, in the order the reply carries
+  them, each as a photo turn then a text turn, each turn headed by the campground's name over its park
+  and state. It shall advance at the interval its configuration names, on its own clock: a new reply
+  shall neither restart the rotation nor be waited on. Its first reading shall start at the first
+  turn, and so shall the first reading after the backend comes back from an outage. A reading that
+  follows the module's own failure shall not restart the rotation. No turn shall carry availability, a
+  booking, a credit, a source name, a link or a QR code.
+verification-justification: |
+  Read from a rendered page under a driven clock: one campground at a time in the order carried, each
+  as a photo turn then a text turn, each headed by the name over the park and state; the turn advances
+  at the configured interval, at two values; a reply landing mid-rotation does not restart it, and it
+  keeps advancing while a reply is outstanding; the first reading starts at the first turn, and so
+  does the first reading after the backend returns from an outage; a reading after the module's own
+  failure does not restart it; and no turn carries availability, a booking, a credit, a source name, a
+  link or a QR code.
+  What it cannot settle is whether a viewer across a room reads the card as a mood board, which stays
+  a human judgement, nor the rotation over a span longer than the harness holds the page open.
+verification-method: test

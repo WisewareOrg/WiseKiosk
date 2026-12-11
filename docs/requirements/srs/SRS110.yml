@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  The camping module draws the reply's failure as it is handed, as its only turn
+level: 97
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The reply carries a failure in place of campgrounds when a read filled nothing (SRS099<!-- The
+  camping module puts the campgrounds a read filled, or its one failure, across the boundary -->), and
+  only the backend's walk knows that. A component that worked out for itself that there is nothing to
+  show - from an empty list, say - would draw a state it was never handed, in words it chose. So what
+  is obliged is that the module draws the failure it was handed, word for word, and writes no text of
+  its own in its place.
+  The failure is the rotation's only turn, because there are no campgrounds to turn to. How the turn
+  looks is the module's UI design spec's.
+ref: ''
+reviewed: mcs_VBy4sxL08ses5QQijPyNj2dg0CqkYC0IBJ2oqRM=
+status: accepted
+text: |
+  The camping module shall draw a failure the reply carries, exactly as handed, as the rotation's only
+  turn. It shall never decide for itself that there is nothing to show.
+verification-justification: |
+  Read from a rendered page: a reply carrying a failure has that failure's text drawn verbatim as the
+  rotation's only turn, and a reply carrying neither campgrounds nor a failure draws no text of the
+  module's own.
+  What it cannot settle is whether a viewer across a room reads the turn as passing rather than
+  broken, which stays a human judgement.
+verification-method: test

@@ -1,0 +1,22 @@
+active: false
+derived: false
+header: |
+  Pending: the configuration admits a camping turn interval at its floor for every photo number and refuses one below
+level: 122
+links:
+- SRS093: CkNYbMSeCbVIerxZQrHVuyBok4yo5I6lqmQiEDvPqaM=
+normative: true
+rationale: ''
+ref: ''
+reviewed: nzMKDvMLHa6HMhuNGPmry1bAQljNCaFYoas9b13jlv0=
+status: proposed
+text: |
+  Pending: unit test in frontend/src/config/validate.test.ts, with 12.21 s and 6 s declared in the
+  test as the requirement's figures, asserting that for each photo number from 1 to 14 the smallest
+  interval at or above the longer of 12.21 s and 6 s per photo is admitted, and that the largest
+  interval below it is refused when the configuration is applied. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles the floor at every photo number the configuration admits. Leaves unproven that the floor is
+  long enough for a viewer: the hold is confirmed on the display, and the reveal was measured over the
+  names published on 2026-12-10.
+verification-method: test

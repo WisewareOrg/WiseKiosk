@@ -1,0 +1,20 @@
+active: false
+derived: false
+header: |
+  Pending: camping photos are admitted as JPEG or PNG by their bytes, and every other type is refused
+level: 127
+links:
+- SRS098: Wm0BeXX0ntIo6puntjRKJ6FblVNWYZVkKmuNtskOw0Q=
+normative: true
+rationale: ''
+ref: ''
+reviewed: wuThkMw73YrgqyqKlODJYTlPwJr7XY-Rp9-Tkn7Xuek=
+status: proposed
+text: |
+  Pending: unit test in backend/internal/modules/camping/ over photo bodies, asserting that JPEG and
+  PNG bytes are admitted whatever type the answer declares, and that SVG, GIF, WebP and HTML bytes are
+  refused, including when declared as JPEG or PNG. Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles that the type is judged on the bytes. Leaves unproven that a body opening as a JPEG or a PNG
+  is a whole, well-formed image, and that it decodes on the device.
+verification-method: test

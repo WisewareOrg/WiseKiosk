@@ -1,0 +1,37 @@
+active: true
+derived: false
+header: |
+  The camping module places a campground by its park and state, inventing neither
+level: 84
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  A viewer is owed where a campground is: the park it is in and the state it is in, on both turns (the
+  owner's ruling of 2026-12-10). The park's full name is shown, never an abbreviation a general viewer
+  cannot read.
+  The state comes from the campground's physical address first, because that is where the campground
+  is. The mailing address is never used: in the records read on 2026-12-10, ten campgrounds name two
+  different states, and in all ten the physical address is right and the mailing address is wrong.
+  Where the physical address names no state, the park's state is used when the park lies in exactly
+  one, since the campground can then be nowhere else.
+  Where neither gives a state, none is shown, on the owner's ruling that no data is invented: a park
+  spanning several states does not say which of them the campground is in, and joining them would
+  present the park's states as the campground's. The campground is still shown, its place being the
+  park alone. One campground read on 2026-12-10 is in that case.
+ref: ''
+reviewed: inXNfSp2PLuTuJV-bg88PWsSU7DgDaEoTlum6da-_XY=
+status: accepted
+text: |
+  The camping module shall give each campground's place as the full name of the park it is in, and as
+  a state that is, in order: the state of the campground's own physical address; else the park's
+  state, when the park lies in exactly one; else none. It shall never use the mailing address, and
+  shall never guess or join states.
+verification-justification: |
+  Read from the module's shaping over captured records, without a network: the place is the park's
+  full name; the state comes from the physical address; with none there it is the park's state when
+  the park lies in exactly one; a park in several states gives none, never a joined one; and a mailing
+  address is never used.
+  What it cannot settle is that the source's addresses and its parks' states are right, which is
+  another party's.
+verification-method: test

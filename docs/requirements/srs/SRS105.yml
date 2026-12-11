@@ -1,0 +1,45 @@
+active: true
+derived: false
+header: |
+  The camping module asks a failing source no more often than once every five minutes for any one record
+level: 92
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The failure path states its own bound, argued from recovery rather than left to fall out of the
+  answering one (module-contract.md, Writing the module's requirements). The page reads every five
+  minutes, so a failure held for less than that buys no earlier display, because the next read asks
+  again anyway; and a failure held for longer delays the display noticing that a record has recovered,
+  and delays an operator's fix to the key taking effect, since a new key file takes effect on the next
+  resolution that misses the cache (ADR 0024 rev 1). A source is least able to bear load while it is
+  failing, which is why the bound is no shorter than the read.
+  Two consequences are particular to this module. A draw or park read that recovers takes its place in
+  the day's order on a later read, and the campground that stepped in for it drops out, so the failure
+  hold trades how soon a recovery is shown against how often the day's line-up changes in the middle
+  of a day; the owner accepted that change. And the held failure is the rate a refused or blocked key
+  is asked again at: since filling ends at the first such answer (SRS100<!-- The camping module shows
+  a campground whole or not at all -->), a key the source refuses costs about one request per five
+  minutes.
+  The bound is per record, and a source failing at every position at once could be asked for every
+  position the day allows within one window. That storm is caught by the module's rate limit rather
+  than by this item: the records' bucket admits at most its burst plus sixty times its rate in an
+  hour, held below the source's published hourly allowance per key in ARCHITECTURE.md (Backend, the
+  camping module's free choices), and a request it refuses ends the read's filling. The allowance is
+  the suitability check the figure is held against, not the argument for it.
+  What is not restated is that the rate is bounded at all and not left for an operator to raise
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+ref: ''
+reviewed: UdWJG7UPASBM_jKXxr6Aj_LEWlfFrqxklBmqQgRgqho=
+status: accepted
+text: |
+  The camping module shall issue no more than one request to its source for its list's count, for any
+  one position or for any one park in any five minutes while that source is failing to answer.
+verification-justification: |
+  Read over the requests the module's route issues against a staged records host that fails, counted
+  at the host: reads within five minutes cause one request each for the count, each position and each
+  park. The declared failure hold is read against five minutes stated in the check.
+  What it cannot settle is that the rate is one a failing source tolerates, which is its own policy.
+  The bound holds over one run of the backend, the hold being kept in memory. And the storm figure the
+  rationale rests on is the bucket's arithmetic, not something this check counts.
+verification-method: test

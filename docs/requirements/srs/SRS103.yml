@@ -1,0 +1,61 @@
+active: true
+derived: false
+header: |
+  What the camping module shows is no more than twenty-four hours and five minutes behind its source
+level: 90
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  A campground's record is reference text about a place, not its live status: what it allows, how it
+  is described and what it looks like change on a timescale of weeks, as the dated season openings in
+  its descriptions show. Availability is not shown at all. A display glanced at rather than consulted
+  loses nothing from a description up to a day old, so the bound is loose by design: it is argued from
+  how slowly a campground's facts change and what a mood board needs, not from how often the source
+  publishes.
+  The figure is what two figures compose into, as module-contract.md's section on choosing cadence and
+  TTL together has them compose, and this item argues both. A record - the list's count, a campground
+  at a position, or a park - is held for twenty-four hours from its fetch, and the page reads every
+  five minutes, so a record refetched the moment its hold lapses reaches the display at most one read
+  later. A bound of one day would be false by up to five minutes; this one is the arithmetic of the
+  two, not a third choice.
+  Twenty-four hours, because a hold no longer than a day keeps the records held to at most two days'
+  worth of draws, and a dated description stale by more than a day would be stale by more than this
+  argument allows; and no shorter, because a shorter hold multiplies the requests and the mid-day
+  changes to the day's choice for a staleness no viewer can see in reference text.
+  Five minutes for the page's read, the figure the display's other modules read at. Filling happens
+  only when a read arrives, so a day's first campgrounds and a recovery reach the display on the next
+  read, and a longer cadence would slow both; no requirement states a cost bound a longer cadence
+  could be argued from. What the cadence costs the device and the backend each hour is recorded in
+  ARCHITECTURE.md (Backend, the camping module's free choices). The page's cadence is read out of this
+  item.
+  The photos fall inside the same bound without a figure of their own: a photo is held until the
+  backend's day ends (SRS102<!-- The camping module asks for any one photo at most once a backend day,
+  and for one photo at a time within a read -->), so it is never more than a day behind its source.
+  The holds lapse a fixed time after each fetch rather than when the day changes, and the owner
+  accepted what follows. A record that recovers from a failure, a count that refreshes to a different
+  value, or a hold that lapses on a record the source has since moved can change the rest of a day's
+  choice, and because the cache is held in memory, a backend restart does the same. There is no
+  stale-while-error: when a held record expires and its refetch fails, the older copy is not shown in
+  its place.
+  No supplier is named. The figure is a criterion a candidate source is held to rather than a number
+  read off one.
+ref: ''
+reviewed: eFOMoayojve7-gymDpwWmO2OcyEdM4W2ulddOrK5ETU=
+status: accepted
+text: |
+  What the camping module chooses its campgrounds from, and what it shows of them, photos included,
+  shall be no more than twenty-four hours and five minutes behind what its source publishes.
+verification-justification: |
+  Two halves, one per side, each declaring this item's figures in the check. Read from the route's
+  declared policies: a record's success hold is no longer than twenty-four hours, and a photo's hold
+  ends no later than the backend day's end. Read again from a rendered page under a driven clock,
+  counted at a staged route: the page asks its route again within five minutes of its previous read,
+  and draws a changed answer from that read without the page being reloaded; it reads the five minutes
+  declared in the check, never the module's own interval constant.
+  What it cannot settle. The two halves are not summed by either check: the backend never holds the
+  cadence and the page never holds the hold, so their sum is this item's arithmetic rather than a
+  reading. How far behind the place itself the source runs is another party's and outside this system.
+  And both halves run over the span the harness holds, so an ageing that shows only after days is
+  outside them.
+verification-method: test

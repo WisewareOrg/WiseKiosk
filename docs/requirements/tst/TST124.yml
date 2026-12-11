@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: a camping reply carries no more campgrounds or photos than were asked for
+level: 121
+links:
+- SRS092: VEM0litAtewFdC2So_KHBaLAM37kNICwBSuUXJEUQzc=
+normative: true
+rationale: ''
+ref: ''
+reviewed: no85Vfv0mvQiUfgAtTjDYqhdgbIkY-4BkDuU6pKs9cA=
+status: proposed
+text: |
+  Pending: route test in backend/internal/modules/camping/ against a staged source holding enough
+  eligible campgrounds, asserting that at two posted values each of the count and the photo number the
+  reply carries the posted count, and that no campground carries more photos than the posted number.
+  Lands with camping phase 3 (#677).
+verification-justification: |
+  Settles that the reply is sized by the request. Leaves unproven a day the source cannot fill, where
+  the reply carries fewer, which other items state.
+verification-method: test

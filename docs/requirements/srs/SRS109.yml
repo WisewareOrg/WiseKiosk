@@ -1,0 +1,27 @@
+active: true
+derived: false
+header: |
+  The camping module brings the hidden part of a header line into view
+level: 96
+links:
+- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+normative: true
+rationale: |
+  The owner ruled on 2026-12-10 that a viewer can tell the campground, the park and the state, none of
+  them cut off. A header line wider than the card is not cut short with an ellipsis; it is moved to
+  bring its hidden part into view, as the park-wait-times module brings an overflowing name into view.
+  A line that fits is left still.
+  How the line moves - its holds and its pace - is the shared marquee's, and the time it takes is what
+  the turn's floor is held against, in a different item.
+ref: ''
+reviewed: CDIRIhMfQg8lcBE02iJmD7HJs0NtP9IcVqnRlczou4U=
+status: accepted
+text: |
+  The camping module shall bring into view the part of either header line that the header cannot hold
+  at once, by moving that line. A line the header already holds shall not move.
+verification-justification: |
+  Read from a rendered page: each of the two header lines, when longer than the header holds, moves to
+  bring its hidden part into view, and a line that fits stays still.
+  What it cannot settle is whether a moving line is readable at the display's distance, which is
+  confirmed on the display.
+verification-method: test

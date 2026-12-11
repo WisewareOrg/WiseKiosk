@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: a handed camping failure is drawn exactly as handed as the only turn
+level: 141
+links:
+- SRS110: IrZ8elt9MZdyCwvqXQrztSvVy1mSMYMle1gMo4jvJJs=
+normative: true
+rationale: ''
+ref: ''
+reviewed: QN2M-b2tYLngH_AKUYi8I_fnSSM_19nvrqyk3eKb_-Q=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/camping/camping.spec.ts, asserting that a reply
+  carrying a failure has that failure's text drawn verbatim as the rotation's only turn, and that a
+  reply carrying neither campgrounds nor a failure draws no text of the module's own. Lands with
+  camping phase 3 (#677).
+verification-justification: |
+  Settles that the failure is drawn as handed and that the module writes none of its own. Leaves
+  unproven how a viewer reads the turn.
+verification-method: test

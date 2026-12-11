@@ -1,0 +1,51 @@
+active: true
+derived: false
+header: |
+  A viewer can see a day's choice of trailer and RV campgrounds without looking elsewhere
+level: 17
+links: []
+normative: true
+rationale: |
+  The camping module is on the display's roster by the owner's ruling of 2026-12-02, which schedules
+  it for v1.1.0; a module is a need, so the camping module gets one need of its own decomposed by
+  items carrying what is true of this module and of nothing else (ADR 0012 rev 2).
+  The obligation is a capability rather than an unconditional guarantee, and the configuration is the
+  difference. A framework need holds whatever the display is asked to show, nothing being able to
+  switch it off. A module is configured in or left out, so a need obliging the display to show
+  campgrounds outright would go unmet by every deployment that configures none - a permitted
+  deployment rather than a defect, and a need no conforming display can be built to meet is not a want
+  but a mistake. What is owed is that the display can do this when it is asked to.
+  What a viewer gets is stated rather than how it is produced. Which campgrounds are chosen and how,
+  where they are taken from, what is shown of each, how far behind the source they may be, how often
+  that source is asked and what crosses the boundary are the decomposition beneath, not clauses of the
+  want: a need listing its own children is a hat over them rather than a want.
+  What the want is for bounds what is beneath it. The display is a mood board, not a planner: a viewer
+  who travels with a trailer or an RV is shown places across the country to look at and be drawn to,
+  not somewhere to book. So nothing a viewer sees is availability, a booking, a credit, the source's
+  name, a link or a QR code, and which campgrounds qualify is fixed by what a trailer or RV traveller
+  can use rather than tuned by an operator.
+  No supplier is named, here or anywhere beneath. Which service the campgrounds are taken from is an
+  implementation the repository is edited to change, and a want naming one would make that edit a
+  specification change and would tie a viewer's want to a party the viewer has never heard of.
+  Nothing here says how large the campgrounds are drawn or which region carries them: the size figure
+  is the styling contract's and the region is the configuration's, both already obliged of every
+  module by SYS002<!-- The display's rendering keeps nothing from a viewer --> and its children.
+ref: ''
+reviewed: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+status: accepted
+text: |
+  The display shall be capable of showing a selection of campgrounds that take travel trailers or RVs,
+  chosen afresh each day.
+verification-justification: |
+  Its children are read from a rendered page whose configuration asks for camping, and from the
+  shaping that feeds it: where the campgrounds are taken from, which of them are chosen for a day and
+  how, what is shown of each, what crosses the boundary, how far behind the source the choice may be,
+  how often that source is asked and what a viewer is shown in the region. A capability is settled by
+  exercising it, so the evidence is a display configured to show camping; one configured without it is
+  outside what this claims rather than a failure of it.
+  What none of them can reach is whether a campground shown takes a trailer or an RV, is as its
+  photographs and descriptions present it, or draws a viewer to it. The source is another party's
+  system and lies outside this one, so a check can establish that what is shown is what the source
+  published and how far behind it the choice may fall, never that the source told the truth about the
+  place.
+verification-method: test
