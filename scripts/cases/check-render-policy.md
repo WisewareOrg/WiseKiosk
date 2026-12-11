@@ -6,26 +6,28 @@ The inputs this check has been run against, in both directions. What it *asserts
 The recipe builds the render tier's production configuration
 (`frontend/vite.config.render.ts`) and previews it under `preview.headers` — the backend's tracked
 `csp.txt` and `permissions-policy.txt`, read by `frontend/vite.config.ts` — then runs the
-example-configuration and emission specs at each of the three supported viewports.
+example-configuration and emission specs and the crafting module's policy spec at each of the three supported viewports.
 `frontend/tests/render/harness.ts`'s `render()` collects every console message under this project
 and asserts none matches `Content Security Policy`, `Permissions-Policy` or `Unrecognized feature`.
 
-Each row below was seeded into the working tree at the kiosk viewport
+Each row below but the CSP one was seeded into the working tree at the kiosk viewport
 (`--project=kiosk`) and reverted; `git diff --quiet` confirmed both the seed landing and the
 revert leaving no residue. Counts are this check's own population at the tree as it stands (WI3,
-#266 security response headers): 15 tests.
+#266 security response headers, and the crafting module's TST113): 18 tests.
 
 | Direction | Case | Input | Result |
 |---|---|---|---|
-| Must pass | The tree as it stands | — | 15 passed |
-| Must pass | A legal Permissions-Policy addition | `backend/internal/headers/permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(self)` | 15 passed — granting a real feature raises no console message, so the regex is not tripped merely by the header naming one |
-| Must fail | A CSP violation | `BrightImage.svelte`'s `img` reverted from the same-origin `bright-image.gif` import to its former `data:image/gif;base64,…` `src` | 3 failed, 12 passed (the two full-emission and the exemption reads) — console: ``Loading the image 'data:image/gif;base64,…' violates the following Content Security Policy directive: "img-src 'self'". The action has been blocked.`` |
-| Must fail | An unrecognised Permissions-Policy feature | `permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(), frobulate=()` | 15 failed — console: `Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'frobulate'.` |
+| Must pass | The tree as it stands | — | 18 passed |
+| Must pass | A legal Permissions-Policy addition | `backend/internal/headers/permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(self)` | 18 passed — granting a real feature raises no console message, so the regex is not tripped merely by the header naming one |
+| Must fail | A CSP violation | TST113 (`crafting.policy.spec.ts`), run before `csp.txt`'s `img-src 'self'` was widened to `img-src 'self' data:`: `cd frontend && npx playwright test -c playwright.policy.config.ts src/modules/crafting` | 3 failed (one per viewport) — console: ``Loading the image 'data:image/png;base64,…' violates the following Content Security Policy directive: "img-src 'self'". The action has been blocked.`` |
+| Must fail | An unrecognised Permissions-Policy feature | `permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(), frobulate=()` | 18 failed — console: `Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'frobulate'.` |
 
-**The CSP row is the defect WI3 fixed, seeded back.** `BrightImage.svelte`'s exempt-imagery fixture
-shipped as a `data:` URI until #266 security response headers added `img-src 'self'`, which made it
-unloadable; reverting that one line is this check's own proof that it would have caught the
-regression, not just that it passes today.
+**The CSP row is a recorded run, not a seeded defect.** TST113 renders a photo carried inside a reply
+as a `data:` URI, which `img-src 'self'` blocked. The failing run above was made at the tree where
+TST113 existed and `csp.txt` still read `img-src 'self'`, then `csp.txt` was widened and the spec
+passed; the run is the evidence that the check fails on a rejected image source. It is not re-seeded.
+`headers_test.go`'s `img-src` test is a separate guard that the directive does not widen beyond
+`'self' data:` (SRS010).
 
 **The unrecognised-feature row uses a name this repository already knows is invalid.**
 `frobulate` was in `permissions_policy.go`'s universe before the #266 security response headers

@@ -629,8 +629,8 @@ release whose signature or attestation failed to verify.
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
   from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
-  backend's served headers (#266 security response headers): it runs the example-configuration and
-  emission specs and fails on a console warning of a rejected policy directive or an unrecognised
+  backend's served headers (#266 security response headers): it runs the example-configuration, emission and
+  crafting policy specs and fails on a console warning of a rejected policy directive or an unrecognised
   Permissions-Policy feature.
 - **An image swap preserves the deployment.** `just check-image-swap`, run by the `image-swap` job in
   [`../.github/workflows/publish.yml`](../.github/workflows/publish.yml): the release under test

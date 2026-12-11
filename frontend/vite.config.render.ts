@@ -37,7 +37,7 @@ function augmentRegistry(): Plugin {
  * registry could not tell apart from a registration that was never made.
  *
  * `build.assetsInlineLimit: 0` keeps every imported asset a served file rather than an inlined
- * `data:` URI (#266 security response headers).
+ * `data:` URI.
  *
  * The Istanbul plugin only instruments when `VITE_COVERAGE=true` is set on the dev-server process
  * (`requireEnv: true`), which `playwright.coverage.config.ts` alone sets — `check-render` and
