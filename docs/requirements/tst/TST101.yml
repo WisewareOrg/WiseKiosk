@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST101_AJPEGAndAPNGAreAdmittedAsTheTypeTheirBytesShow
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: func TestTST101_AnyOtherBodyIsRefused
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
 - keyword: func TestTST101_ABodyIsJudgedOnItsBytesWhateverTheFeedDeclared
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 8cc1168272c5199279e982b962ba67c922af0ea9718936253b4396a2d7e697ae
+  sha: dc04da8c64bb35fb3ed7525af70590734afbaec0e3644c80b740aa74b0566a3c
   type: file
-reviewed: KN4B-NWYitvCOuKOWDgyQa6jcEqQoJgX1bXIdmrn0Kg=
+reviewed: 3Ir6lG8L3czbS-0DLPN21lslMN17lhJK-nn1C66FdwQ=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go, without a
