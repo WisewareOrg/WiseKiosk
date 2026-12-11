@@ -22,7 +22,7 @@
     </div>
   {/if}
   <div class="frame">
-    <div class="body" class:covered={status !== undefined} aria-hidden={status !== undefined ? 'true' : undefined}>
+    <div class="body" data-card-body class:covered={status !== undefined} aria-hidden={status !== undefined ? 'true' : undefined}>
       {@render children()}
     </div>
     <div class="status" class:shown={status !== undefined} data-card-status={status !== undefined ? '' : undefined}>

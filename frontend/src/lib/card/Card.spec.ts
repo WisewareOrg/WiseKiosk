@@ -74,7 +74,7 @@ test('draws the frame and the header band at the values the shared card is ruled
   });
 
   const gaps = await card.evaluate((el) => {
-    const boxes = [...el.querySelectorAll('[data-card-header], .body > *')].map((child) =>
+    const boxes = [...el.querySelectorAll('[data-card-header], [data-card-body] > *')].map((child) =>
       child.getBoundingClientRect(),
     );
     return boxes.slice(1).map((box, index) => box.top - boxes[index].bottom);
