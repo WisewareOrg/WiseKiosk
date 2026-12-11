@@ -1,22 +1,22 @@
-active: false
+active: true
 derived: false
 header: |
   Pending: posts with no photo or in a named category are dropped, and a similar category is kept
 level: 122
 links:
-- SRS077: A1fxRavT9oxePJO2puGJ2r_nzNoga4tzpYtRiBaifFs=
+- SRS077: IzEy99Hh1Np4lI_XsFmLys5d_CurKEp638TEFIlMxKs=
 normative: true
 rationale: ''
 ref: ''
-reviewed: J5I6ggJFxIo-RDc9NaY0Qk6foGNuCLOQ4a8tAjuvhOE=
+reviewed: 642ebQe6tuyR3WtyAtCM1_w3AKnN34DGf8udROPDGkA=
 status: proposed
 text: |
   Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go
-  against captured feeds, without a network, asserting that posts filed under a category the module
+  against hand-written feeds, without a network, asserting that posts filed under a category the module
   names and posts with no photo are dropped from the candidates; that a post filed under a video
   tutorials category is kept, the valid-but-similar case; and that the match is case-folded and
   whole-string. Lands with crafting phase 3 (#628).
 verification-justification: |
-  Settles the exclusion and its match rule against the captured feeds. Leaves unproven any category the
-  captures do not hold, and that a kept category holds only projects, the accepted imperfection.
+  Settles the exclusion and its match rule against the hand-written feeds. Leaves unproven any category the
+  hand-written feeds do not hold, and that a kept category holds only projects, the accepted imperfection.
 verification-method: test

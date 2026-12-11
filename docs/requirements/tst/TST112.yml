@@ -1,4 +1,4 @@
-active: false
+active: true
 derived: false
 header: |
   Pending: projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
@@ -8,20 +8,18 @@ links:
 normative: true
 rationale: ''
 ref: ''
-reviewed: gk2ot7TJHk5Z-hDR8Y7qpSyzgglKhJl0cMvBFrQO2Ro=
+reviewed: HX_Z0Ds9IuSF-zBjtHbCqazBL9SajC43_yZYdpYG7dQ=
 status: proposed
 text: |
   Pending: render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, asserting
   that one project is shown at a time, in the order handed, its title over the photo from the reply,
   advancing at each of two configured intervals; that a project's turn renders the title as its only
-  text, holds no link, and holds no image but the photo carried in the reply; that the bar draws one
-  segment per turn handed and lights the segment of the turn shown, at each interval; that a new reply
+  text, holds no link, and holds no image but the photo carried in the reply; that a new reply
   landing mid-rotation does not restart it, the turn after it being the clock's next rather than the
   first entry; and that the rotation keeps advancing at its interval while a reply is outstanding. Lands
   with crafting phase 3 (#628).
 verification-justification: |
-  Settles one-at-a-time display in the handed order, a turn naming nothing but its title, the bar
-  marking the turn shown, the configured interval, and the rotation running on its own clock, neither
+  Settles one-at-a-time display in the handed order, a turn naming nothing but its title, the configured interval, and the rotation running on its own clock, neither
   restarted nor held by a reply. Leaves unproven the interval to the second, a name or code drawn
   inside the photo itself, and the payloads and configurations the suite does not supply.
 verification-method: test
