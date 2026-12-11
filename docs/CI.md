@@ -632,7 +632,7 @@ release whose signature or attestation failed to verify.
   backend's served headers (#266 security response headers): it runs the example-configuration,
   emission and image-policy specs and the crafting photo's spec, and fails on a console warning of a
   rejected policy directive or an unrecognised Permissions-Policy feature. The image-policy specs
-  keep the gate's own case for images as a permanent expected failure, an image from another origin
+  keep the gate's own case for images as a permanent test, an image from another origin
   that the policy refuses, beside a `data:` image it admits.
 - **An image swap preserves the deployment.** `just check-image-swap`, run by the `image-swap` job in
   [`../.github/workflows/publish.yml`](../.github/workflows/publish.yml): the release under test
