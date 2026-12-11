@@ -56,8 +56,8 @@ So `reviewed: null` is **not a stable "unreviewed" state**. It survives exactly 
 run, and the run that clears it is the one that was supposed to be checking for it. This is the most
 likely explanation for bookkeeping drift that five review rounds found and none could source.
 
-check-reqs's `check_unreviewed` stage runs **first** and fails, so Doorstop never reaches the
-tree while anything is unstamped. Two rules follow:
+check-reqs's `check_unreviewed` stage runs **before any Doorstop stage** and fails, so Doorstop
+never reaches the tree while anything is unstamped. Two rules follow:
 
 - **Never clear that failure by re-running the gate.** It is `doorstop review <uid>`, deliberately,
   after reading the item against its parent.
