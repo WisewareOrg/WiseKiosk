@@ -74,10 +74,10 @@ reason: it is what survives the panel changing.
 | caption | `1.7vh` | 600 | secondary or meta text — labels, units, timestamps |
 | prose | `1.9vh`, mixed case | 400 | running text read in sentences — a paragraph that wraps over several lines |
 
-`prose` is the one step set over several lines, so it is the one that states a line-height:
-`1.35`, measured in the camping module's
+`prose` is the step set for running text over several lines, so it is the one that states a
+line-height: `1.35`, measured in the camping module's
 [UI design spec](../../frontend/src/modules/camping/README.md), which states why. Every other step is
-a single line and keeps the face's own.
+set for a line and keeps the face's own leading where it wraps.
 
 The floor beneath these eight steps is chosen under **Calibrated bounds** below, rather than left to
 the check that will assert it — this contract is its origin. Every step sits above the floor;

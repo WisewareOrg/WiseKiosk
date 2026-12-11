@@ -95,10 +95,11 @@ The module composes the same card in every region; the region decides how much o
 for. The roster has three shapes of region
 ([ADR 0025 rev 3](../../../../docs/decisions/0025-display-region-roster.md); the frame's tracks are
 in [`regions.ts`](../../lib/regions.ts)). The figures below are measured from a render at the kiosk
-viewport and an `edge_band` of 3. **Every count and figure in this spec comes from one read of the
-National Park Service's campgrounds and parks APIs on 2026-12-10**: the 326 campgrounds whose
-`accessibility` allows trailers or RVs and that carry a photo and their own description, set in a
-real card. Nothing re-checks them; a later read re-derives them by the same filter.
+viewport and an `edge_band` of 3. **Every campground count, text width and text height in this spec
+comes from one read of the National Park Service's campgrounds and parks APIs on 2026-12-10**: the 326
+campgrounds whose `accessibility` allows trailers or RVs and that carry a photo and their own
+description, set in a real card. Nothing re-checks them; a later read re-derives them by the same
+filter.
 
 **The card is one frame column wide** — 618.4 px outer, 582.0 px inside the shared card's padding and
 border — **in every region**. A column region is exactly that wide, so the card fills it. A full-width
@@ -181,9 +182,10 @@ to fill**, never letterboxed or squeezed (`object-fit: cover`, anchored at the c
 landscape shot loses its sides; in a third's wide body it shows a centre strip. The photograph sits
 inside the card's padding and does not bleed to the border, and nothing is drawn over it.
 
-**Photo steps.** A campground carrying *k* photos shows each once, in the order handed, for the
-interval ÷ *k*; one photo holds the whole turn. A step moves neither the bar, which counts turns, nor
-the header, which names the same campground all turn.
+**Photo steps.** A campground carrying *k* photos — never more than the configured photo count *p*,
+and fewer where it has fewer — shows each once, in the order handed, for the interval ÷ *k*; one photo
+holds the whole turn. Since *k* ≤ *p*, each photo is held at least the interval ÷ *p*. A step moves
+neither the bar, which counts turns, nor the header, which names the same campground all turn.
 
 **A step is a cut.** The new photograph replaces the old one on one frame, as a crafting card's turn
 and a park card's rotation change. The change from the photo turn to the text turn has to be a cut,
@@ -211,13 +213,12 @@ is `--divider-stroke-width` at `--emission-stroke`, `--space-md` from the paragr
 text is left-aligned and ragged right whatever the region's anchor, and the block of paragraphs is
 **centred vertically** in the body.
 
-**Why 1.35.** Line-heights from 1.30 to 1.50 were set against the 326 in a column's 557.0 px body;
-the line breaks do not change with line-height, since the width is fixed. 1.35 is the most open
-leading at which every record fits with margin, close to a line for the tallest (_Placement and
-shape_). At 1.40 the
-tallest fits by 6.7 px, so one word wrapping differently in a revised paragraph would overflow it; at
-1.45 and above it overflows. At 1.30 the text is tighter than the fit needs, and leading is what helps
-a paragraph read across a room.
+**Why 1.35.** Line-heights from 1.30 to 1.50 were set against the 326 in a column's 557.0 px body; the
+line breaks do not change with line-height, since the width is fixed. 1.35 is the most open leading at
+which every record fits with margin, close to a line for the tallest (*Placement and shape*). At 1.40
+the tallest fits by 6.7 px, so one word wrapping differently in a revised paragraph would overflow it;
+at 1.45 and above it overflows. At 1.30 the text is tighter than the fit needs, and leading is what
+helps a paragraph read across a room.
 
 **A park with no description.** Where the park's paragraph is empty (Yellowstone, twelve campgrounds),
 the campground's paragraph is drawn alone: the park paragraph and its divider are hidden, not removed,
@@ -244,7 +245,8 @@ The rotation interval is a configuration key with a floor, the longer of two tim
   [`marquee-clock.ts`](../../lib/marquee/marquee-clock.ts)), over line 1 and line 2 alike. Line 1 sets
   it in the records measured, **McBride Canyon and Mullinaw Creek Campgrounds**: 2 + 2 + 246.3 ÷ 30
   = **12.21 s**. Line 2 scrolls for no campground and adds nothing.
-- **p × H, the photo holds** — the photo count *p* times the comfortable hold H (_Body, photo turn_).
+- **p × H, the photo holds** — the configured photo count *p* (default 6) times the comfortable hold H
+  (*Body, photo turn*).
 
 `floor(p) = max(M, p × H)`. The photos take over from the marquee above *p* = M ÷ H = 2.04:
 
@@ -252,8 +254,8 @@ The rotation interval is a configuration key with a floor, the longer of two tim
 |---|---|---|---|---|---|---|
 | floor | 12.21 s (M) | 12.21 s (M) | 18 s | 24 s | 30 s | **36 s** |
 
-The rule holds for every count the configuration admits; the ceiling is ticket 676's. At the defaults —
-6 photos and a 45 s interval — the floor is 36 s, 9 s under the default.
+The rule holds for every photo count the configuration admits; the photo count's ceiling is ticket
+676's. At the defaults — 6 photos and a 45 s interval — the floor is 36 s, 9 s under the default.
 
 M assumes the trim in the rulings above, applied exactly, which shortens 17 of the 326 names. It is
 recomputed when ticket 676 fixes the exact rule; if that rule leaves a wider widest name, the floor is
@@ -308,11 +310,11 @@ never a blank region (the styling contract; the
   the region's anchor, with no card. A module asked for but unanswered is neither a reading nor a
   failure.
 - **Nothing to show** — the day's read found nothing to draw: no eligible campground, none whose
-  photos arrived, or the day's first read not finished. The **closed card**, below, with the sentence
-  ***No campgrounds right now***. One sentence covers every cause, with no second wording, because a
-  viewer across a room cannot act on the difference; it says the state is passing, which each cause
-  is. Set as the status it is one line, 449.4 px of the 582.0 px room. This is the proposal ticket
-  676 takes up as a requirement's text, and that requirement owns the wording.
+  photos arrived, or the backend's first read of the day still filling. The **closed card**, below,
+  with the sentence ***No campgrounds right now***. One sentence covers every cause, with no second
+  wording, because a viewer across a room cannot act on the difference; it says the state is passing,
+  which each cause is. Set as the status it is one line, 449.4 px of the 582.0 px room. This is the
+  proposal ticket 676 takes up as a requirement's text, and that requirement owns the wording.
 - **Unavailable** — the module's one read failed or went unanswered. The same **closed card**, with
   the failure's message exactly as the module is handed it. Its wording is the framework's, the same
   for every module, which ticket 674 "Plain-language failure messages for every module" rewords; the
@@ -347,10 +349,10 @@ architecture"); where it realises a framework obligation, the cell cites it.
 | one card, two turns per campground, cycling through the day's campgrounds in place | authored in phase 2 |
 | a two-line header naming the campground, then the park and state, on both turns | authored in phase 2 |
 | a header line too wide for the card scrolls to reveal itself, once per turn | authored in phase 2 |
-| the turn floor (_The turn floor_) | authored in phase 2 |
+| the interval has a floor, the longer of the marquee reveal and the photo holds (*The turn floor*) | authored in phase 2 |
 | the photographs in full colour filling the body, cropped to fill, one at a time by a cut | authored in phase 2 / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | the two descriptions on the text turn, split by a divider; a lone paragraph where the park has none | authored in phase 2 |
-| a rotation bar of one segment per turn, the current one lit | composition: the shared `ProgressBar`; no requirement obliges it |
+| a rotation bar of one segment per turn, the current one lit | authored in phase 2 |
 | nothing to show shows the closed card with one sentence | authored in phase 2 |
 | the card is one column wide, filling a column region and at the anchor of a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given, and text past the body overflows | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> |
