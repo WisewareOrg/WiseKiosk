@@ -26,7 +26,7 @@ rationale: |
   growing its set on later reads would change an entry a viewer has already been shown. Later reads
   complete it, and the rest of the day's campgrounds.
 ref: ''
-reviewed: cTI5aAyrhGQQtPUOWJ8xQewOt3hIlSO5DoxTt4e5ifI=
+reviewed: R89CRcekvovyI7VaifdKTEOq6qEEJu3voUa6LUXljAw=
 status: accepted
 text: |
   The camping module shall answer each read within the time the page gives one read, however slowly
@@ -44,8 +44,8 @@ verification-justification: |
   What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long the
   backend's host takes to encode a reply, how long the reply takes to reach a Pi Zero-class device and
   how long its browser takes to parse it are unmeasured by the tree. That on-device timing is shown at
-  the camping epic's recorded bring-up on the kiosk, at the defaults and at the ceilings, outside the
-  tree; it does not cover a photo's decode during the rotation. And the page's half of the deadline is
-  not pinned: the 35 s is a literal stated in the check, so the page's own constant moving is unseen
-  by it.
+  the recorded bring-up on the kiosk of #611 camping module epic, at the defaults and at the ceilings,
+  outside the tree; it does not cover a photo's decode during the rotation. And the page's half of the
+  deadline is not pinned: the 35 s is a literal stated in the check, so the page's own constant moving
+  is unseen by it.
 verification-method: test

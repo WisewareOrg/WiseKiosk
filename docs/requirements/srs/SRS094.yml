@@ -21,15 +21,13 @@ rationale: |
   day on which many positions turn out ineligible ends short rather than walking on: the owner ruled
   that an unlucky day returns fewer. Both figures are free choices recorded in ARCHITECTURE.md
   (Backend, the camping module's free choices) rather than argued here.
-  The choice holds while what it was chosen from is held, and that qualifier keeps the sentence true.
-  The count and the campgrounds' records are held for a fixed time from their fetch rather than until
-  the day changes, and the cache is held in memory, so a record that recovers from a failure, a count
-  that refreshes to a different value, a hold that lapses on a record the source has since moved, or a
-  backend restart can change the rest of a day's choice. The owner accepted that, and it is argued in
-  SRS103<!-- What the camping module shows is no more than twenty-four hours and five minutes behind
-  its source -->.
+  The choice holds while what it was chosen from is held, and that qualifier keeps the sentence true:
+  the records it chose from are held for a fixed time from their fetch rather than until the day
+  changes, so the rest of a day's choice can move within the day, as SRS103<!-- What the camping
+  module shows is no more than twenty-four hours and five minutes behind its source --> argues and the
+  owner accepted.
 ref: ''
-reviewed: Y-6KuzTvPCOcKAo9VTjmDYP7qn-LOZVqj3q6lCRhf0E=
+reviewed: l_0FB6pFuFjk28eba5tJ1T3rlZjyfqLIemYc1b3dxZY=
 status: accepted
 text: |
   The camping module shall choose the backend day's campgrounds from positions in its source's list,

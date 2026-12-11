@@ -392,8 +392,8 @@ SRS103's<!-- What the camping module shows is no more than twenty-four hours and
 The module has two supplier `Config`s for its one source: the records (the list's count, a
 campground at a position, a park), asked with the key, and the photos, asked without it. The data
 behind every measured input is the source as read on 2026-12-10: 665 campgrounds, 326 of them
-eligible. What each `Config` can come to hold in memory is added to this record by #677 camping
-implementation, which builds them.
+eligible. What each `Config` can come to hold in memory is recorded with the code that sets its
+figures, #677 camping implementation.
 
 **The draw ceiling, D = 88.** A day's walk examines at most D positions of the day's order. Each
 draw is eligible with probability p = 326 / 665 ≈ 0.49, so a day falls short of its count c when
@@ -415,10 +415,10 @@ requests made: at c = 24 a typical day reads about 49 positions, because the wal
 count fills. D is a constant sized for the count ceiling, not a function of the request.
 
 While the source answers, the records asked in one twenty-four-hour hold are at most 1 + 2D = 177:
-the count, D positions and at most one park for each. Each draw D adds costs at most two requests a
-day and one held answer of up to about 17 KB. That total is far inside the source's published
-allowance of 1,000 requests an hour per key, which is the suitability check the figure is held
-against rather than its argument.
+the count, D positions and at most one park for each. Each draw added to D costs at most two
+requests a day and one held answer of up to about 17 KB. That total is far inside the source's
+published allowance of 1,000 requests an hour per key, which is the suitability check the figure is
+held against rather than its argument.
 
 **The photo resize width, W = 740 px.** A photo is asked for resized to W pixels wide. The photo
 turn crops a photo to fill a column body of 582.0 × 557.0 px at the kiosk viewport (the module's UI
@@ -437,7 +437,8 @@ parse, all inside the page's one deadline. The reserve is fixed first and the ce
 Rejected: a 15 s budget with a 20 s reserve, which admits about a third more weight but stretches a
 cold day's fill from two or three reads to three or four; the owner named the ceilings and W as the
 weight levers, not the budget. The reserve is arithmetic: whether it covers a reply on the kiosk is
-the board check at the camping epic's recorded bring-up, outside the requirements tree.
+the board check at the recorded bring-up of #611 camping module epic, outside the requirements
+tree.
 
 **The count clamp, 10,000.** The day's order is built over every position up to the count the
 source reports, so that count is clamped. 10,000 is about 15 times the 665 reported, a guard against
@@ -491,10 +492,11 @@ photos, each at the sample's maximum; cap-worst takes every photo at the 896 KiB
 
 The cap-worst reply cannot be reached on the source's data as read, which has at most 14 photos for
 one campground and photos of 215.4 KB or less; it is the bounds' unproven residual, stated as such
-where the count and photo ceilings are verified. Fitting the data-worst reply at the ceilings, with its parse, inside the 15 s
-reserve would need more than 35 Mbit/s to a Pi Zero-class device. That is what the board check at
-the camping epic's bring-up measures, at the defaults and at the ceilings; it does not cover a photo's
-decode during the rotation. If it fails, the levers are lower ceilings or a smaller W.
+where the count and photo ceilings are verified. Fitting the data-worst reply at the ceilings, with
+its parse, inside the 15 s reserve would need more than 35 Mbit/s to a Pi Zero-class device. That is
+what the board check at the bring-up of #611 camping module epic measures, at the defaults and at
+the ceilings; it does not cover a photo's decode during the rotation. If it fails, the levers are
+lower ceilings or a smaller W.
 
 ## Frontend
 

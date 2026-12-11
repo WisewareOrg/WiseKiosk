@@ -30,7 +30,7 @@ rationale: |
   The keys' and fields' names and their defaults belong to the module's section of the configuration
   schema and to the boundary schema, not here.
 ref: ''
-reviewed: QhaDuyGY8XHSZ4SWbkkYoGge7peEoeHHCxVTpdLZ84g=
+reviewed: 8EFaKC5_iyRlVohah0HXa35mJzm_DVhBXVBQmVlwVVo=
 status: accepted
 text: |
   The camping module shall admit, in its configuration and in the requests it judges, a daily count
@@ -43,10 +43,10 @@ verification-justification: |
   again against the configuration's validation at each bound and just past it. Each check declares
   this item's figures itself and reads no file or constant of the other side.
   What it cannot settle is what the largest reply these bounds permit costs the browser that holds it.
-  Every photo at the module's size ceiling comes to about 58.7 MB of encoded reply at the defaults and
-  about 411 MB at these ceilings, against the typical and data-worst figures recorded in
-  ARCHITECTURE.md (Backend, the camping module's free choices); that cap-worst reply cannot be reached
-  on the source's data as read on 2026-12-10, and what decoding and holding it would cost a Pi
-  Zero-class browser is unproven. Nothing in the tree measures it - TST018<!-- Pending: emulated Pi
-  Zero-class host, and performance bounds --> never sees a camping reply.
+  The cap-worst reply, every photo at the module's size ceiling, is these bounds' unproven residual;
+  its figures at the defaults and at these ceilings are in the reply-weight table of ARCHITECTURE.md
+  (Backend, the camping module's free choices). It cannot be reached on the source's data as read on
+  2026-12-10, and what decoding and holding it would cost a Pi Zero-class browser is unproven. Nothing
+  in the tree measures it - TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds
+  --> never sees a camping reply.
 verification-method: test

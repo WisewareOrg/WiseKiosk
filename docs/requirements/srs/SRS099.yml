@@ -17,14 +17,14 @@ rationale: |
   campgrounds, and never both, because a viewer is shown either the day's campgrounds or why there are
   none. The failure is the backend's to make because only the backend's walk knows a read filled
   nothing; a page deciding from an empty list would be deriving a state it was never handed.
-  The sentence is one wording for every such cause, by the module's UI design spec, which proposes it
-  and hands the wording to this item: a viewer across a room cannot act on the difference, and the
-  sentence says the state is passing, which each cause is. A failure of the module's source is not one
-  of these causes, and does not produce this reply.
+  The sentence is one wording for every such cause, because a viewer across a room cannot act on the
+  difference, and it says the state is passing, which each cause is. The module's UI design spec
+  proposed it, and this item owns the wording. A failure of the module's source is not one of these
+  causes, and does not produce this reply.
   The fields' names and how a photo is encoded are the boundary schema's; a requirement fixing either
   would settle an interface that record is the record of.
 ref: ''
-reviewed: oRLoMZwCpICOWVl2TUteqwtFYQ7AyCXL9OUkmPQ4pqQ=
+reviewed: ZOM2JaU3zyeVCnP0cFGQjtzInKrzHnTQCUF_IgHutCM=
 status: accepted
 text: |
   The camping module shall put across the boundary the campgrounds the read filled, in day order, each

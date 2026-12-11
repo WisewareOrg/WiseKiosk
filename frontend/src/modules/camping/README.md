@@ -24,9 +24,8 @@ to 256 colours to stay under the repository's file-size limit.*
 
 It is **not** a requirement. Composition is deliberately outside the requirements tree (the
 [display design study](../../../../docs/design/display-design-study.md), *What belongs in the
-specification*); what the tree owns is the behaviour, authored in phase 2 (ticket 676 "Camping
-module, phase 2: requirements and architecture"), which the *Realises* column in *What each choice
-realises* below traces each composition choice to. Where this spec and the
+specification*); what the tree owns is the behaviour, which the *Realises* column in *What each
+choice realises* below traces each composition choice to. Where this spec and the
 [display styling contract](../../../../docs/contracts/display-styling-contract.md) meet, the contract
 owns the shared design language (the type and spacing scales, the emission rule, the card and
 grouping vocabulary) and this spec owns only how this module reaches for it. Its card, marquee and
@@ -155,7 +154,8 @@ campground's turns, so the divider never moves.
 - **Line 1, the campground** — at the `body` step, **uppercase and tracked** through the shared
   `section-label` idiom, at `--type-section-header-weight`, as a park card's name and a crafting card's
   title are. It shows the name with its administrative tail trimmed (the ruling above); the frontend
-  trims nothing itself, and the exact rule is ticket 676's.
+  trims nothing itself, and the exact rule is
+  SRS096's<!-- The camping module names a campground without its source's administrative tails -->.
 - **Line 2, the park and state** — `Dinosaur National Monument · UT`: the park's full name as the
   National Park Service writes it, then ` · ` and the state's two-letter code where the reading
   carries one. Where it carries none (one campground in the records measured, in a park spanning two
@@ -254,8 +254,8 @@ The rotation interval is a configuration key with a floor, the longer of two tim
 |---|---|---|---|---|---|---|
 | floor | 12.21 s (M) | 12.21 s (M) | 18 s | 24 s | 30 s | **36 s** |
 
-The rule holds for every photo count the configuration admits; the photo count's ceiling is ticket
-676's. At the defaults — 6 photos and a 45 s interval — the floor is 36 s, 9 s under the default.
+The rule holds for every photo count the configuration admits; the photo count's ceiling is
+SRS091's<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground -->. At the defaults — 6 photos and a 45 s interval — the floor is 36 s, 9 s under the default.
 
 M is measured over the names as trimmed by the exact rule
 SRS096<!-- The camping module names a campground without its source's administrative tails --> states,
@@ -313,10 +313,9 @@ never a blank region (the styling contract; the
   failure.
 - **Nothing to show** — the day's read found nothing to draw: no eligible campground, none whose
   photos arrived, or the backend's first read of the day still filling. The **closed card**, below,
-  with the sentence ***No campgrounds right now***. One sentence covers every cause, with no second
-  wording, because a viewer across a room cannot act on the difference; it says the state is passing,
-  which each cause is. Set as the status it is one line, 449.4 px of the 582.0 px room. This is the
-  proposal ticket 676 takes up as a requirement's text, and that requirement owns the wording.
+  with the sentence ***No campgrounds right now***, one sentence for every cause; the wording and why
+  it is one are
+  SRS099<!-- The camping module puts the campgrounds a read filled, or its one failure, across the boundary -->'s. Set as the status it is one line, 449.4 px of the 582.0 px room.
 - **Unavailable** — the module's one read failed or went unanswered. The same **closed card**, with
   the failure's message exactly as the module is handed it. Its wording is the framework's, the same
   for every module, which ticket 674 "Plain-language failure messages for every module" rewords; the
@@ -342,9 +341,7 @@ footprint of a live one with its content hidden and the status over it. What dif
 ## What each choice realises
 
 The composition choices this spec makes, each traced to the obligation the requirements tree writes
-for it. Where a choice realises one of the module's own requirements, the *Realises* cell is open at
-phase 1 and authored in phase 2 (ticket 676 "Camping module, phase 2: requirements and
-architecture"); where it realises a framework obligation, the cell cites it.
+for it, whether one of the module's own requirements or a framework obligation.
 
 | Composition choice | Realises |
 |---|---|

@@ -4,11 +4,11 @@ header: |
   Pending: the camping read's filling stops on time against a slow source and fits the page's read deadline
 level: 131
 links:
-- SRS101: sb9Yakbk7MakMwuIKTFLgA_A8AOCH_ZTNmNm0Dl6aPY=
+- SRS101: rDi63ryPUN5QMXGxGAgTHOlgCSt5rtlUDKQXKdG1q0c=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 7LiMulr2qdLLw11tck6FY825XBefG8d2qqWDe-ChbFE=
+reviewed: MJfiddvXZj_y3Wn3Wg4gehybZqq-Dfd4J6WLsdctvnA=
 status: proposed
 text: |
   Pending: route test in backend/internal/modules/camping/, under a driven clock against a slow image
@@ -20,6 +20,6 @@ text: |
 verification-justification: |
   Settles that filling stops on time and that the route's worst case sits under the deadline less the
   reserve. Leaves unproven that the reserve covers the encode, the transfer and the browser's parse on
-  the device, which the epic's bring-up shows outside the tree, and the page's own deadline constant,
-  the 35 s being a literal in the test.
+  the device, which the bring-up of #611 camping module epic shows outside the tree, and the page's
+  own deadline constant, the 35 s being a literal in the test.
 verification-method: test

@@ -4,7 +4,7 @@ header: |
   Pending: the camping payload carries the filled campgrounds in day order, or its one failure, never both
 level: 128
 links:
-- SRS099: U1ry35nFR99MejwdHKn7AXB8j-AxIoHb1tV6Pa7J0vQ=
+- SRS099: tBmXH7b5pvq8MxrNNI8HMzwb8wIxAEs0PjMvWrs4vXM=
 normative: true
 rationale: ''
 ref: ''
