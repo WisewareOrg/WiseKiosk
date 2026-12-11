@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: a handed failure entry is drawn as its own turn, and the other crafts keep theirs
+level: 137
+links:
+- SRS088: sUTsdVg9sJ3_n9msT3AQH8m6Fg-w4t7R00Ak77RrSy8=
+normative: true
+rationale: |
+  The shape of TST087<!-- An unrecognized park's failure is confined to it and told apart from a
+  transient one -->: the reason a failure carries is drawn verbatim.
+ref: ''
+reviewed: fNdm8JFwEty7QLFic6zoXEXyNEIaIyevqQiWLKc1ZMU=
+status: proposed
+text: |
+  Pending: render test in frontend/src/modules/crafting/crafting.spec.ts, asserting that a failure entry
+  the reply hands is drawn as its own turn in its place, with the reason it carries drawn verbatim, and
+  that the other crafts keep their turns; that a reply of three failure entries draws three turns; and
+  that a reply carrying no entry for a craft draws no turn for it, the page inventing no empty or
+  failure turn. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles that the page draws the failure it is handed, in place, and derives none. Leaves unproven
+  whether a viewer across a room reads the turn as a failure.
+verification-method: test

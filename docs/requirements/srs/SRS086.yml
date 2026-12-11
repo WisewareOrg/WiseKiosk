@@ -1,0 +1,61 @@
+active: true
+derived: false
+header: |
+  The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets
+level: 89
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  The module is one card that changes what it shows in place, so a viewer is shown the day's projects
+  one at a time, each as its title over its photograph, in the order the reply carries them - the
+  order the backend interleaved the crafts in. The photograph is drawn from the reply itself, the page
+  reaching nowhere else for it.
+  Which one it is showing changes on an interval its configuration sets rather than a cadence fixed in
+  the module, for the same reason the park-wait-times module's tour does
+  (SRS059<!-- The park-wait-times module tours the remaining rides on an interval its configuration
+  sets -->): an interval that suits one deployment does not suit another. The key's name, its default
+  and its floor, and the floor's basis, are the module's configuration schema's and its UI design
+  spec's, not this item's; that the key produces an observable difference between its default and
+  another schema-valid value is
+  SRS024's<!-- Every offered configuration key is exercised at a non-default value --> and is not
+  restated.
+  The rotation runs on the module's own clock, as the park-wait-times module's tour runs on one tick
+  rather than on its data
+  (SRS072<!-- The park-wait-times module advances every card's tour together -->). A new reply swaps
+  what is shown and leaves the clock alone: restarting on every reply would show a viewer the first
+  project again each time a read landed, and waiting on a reply would stall the card on a slow read. A
+  reply that changes how many entries there are can shift the next turn by one, and that is accepted,
+  because keeping the same project on screen across a reply would be new state the module does not
+  otherwise hold.
+  A project's turn shows its title and photo and nothing else that names where it came from: no craft,
+  category or source, and no link or QR code to follow. That is the bound
+  SYS012<!-- A viewer can see a day's choice of recent craft projects without looking elsewhere --> sets
+  on what a viewer sees, and no other item carries it. It is stated of a project's turn because a
+  failure's turn names its craft, which is what tells a viewer which feed it stands for
+  (SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's
+  place -->).
+ref: ''
+reviewed: -adf6pRMaS35Ax0np15_oczoKEKh2fVZxfrGyzxPb_E=
+status: accepted
+text: |
+  The crafting module shall show the day's projects one at a time, each as its title over the photo
+  carried in the reply, in the order the reply carries them, advancing at the interval its
+  configuration names, on its own clock: a new reply shall neither restart the rotation nor be waited
+  on by it. A project's turn shall name no craft, category or source, and shall carry no link or QR
+  code.
+verification-justification: |
+  Read from a rendered page under a driven clock, at two configured intervals: one project is shown at
+  a time, in the order handed, its title over the photo from the reply, advancing when each interval
+  elapses and not before; and a new reply landing mid-rotation does not restart it, the turn after it
+  being the clock's next rather than the first entry. Read again from the served page under the
+  policy it ships with: a photo carried in the reply decodes and displays. Read from the rendered page
+  as well: a project's turn renders the title as its only text, holds no link, and holds no image but
+  the photo carried in the reply.
+  What it cannot settle is that the interval is the configured number to the second, a driven-clock
+  render reading before and after a boundary rather than a stopwatch; nor whether a photo decodes on
+  the device a viewer looks at, the served-page check running in the harness's browser; nor a name, a
+  link or a QR code drawn inside the photo itself, or carried in a channel the check does not read,
+  such as an alt or title attribute. It is bounded
+  by the payloads and configurations the suite supplies.
+verification-method: test

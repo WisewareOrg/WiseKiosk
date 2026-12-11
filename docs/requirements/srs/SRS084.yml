@@ -1,0 +1,44 @@
+active: true
+derived: false
+header: |
+  The crafting module asks a failing source no more often than once every five minutes for a craft's feed
+level: 87
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  A source that is failing is asked on a different argument from one that is answering. The answering
+  bound is read out of how far behind its source the module may fall, and that argument rests on an
+  answer already being held. During a failure none is: the craft is showing its failure, and what a
+  retry buys is the difference between a feed that recovered a minute ago and a display that has not
+  noticed. So the figure is argued from recovery, as the park-wait-times module's failing bound is
+  (SRS064<!-- The park-wait-times module asks a failing source no more often than once every five
+  minutes -->): short enough that a recovered feed is back on the display soon, and no shorter, because
+  the moment a source is least able to bear load is the moment it is failing.
+  How soon a recovered feed is back is the larger of this figure and how often the page reads, so the
+  figure assumes the page reads no more often than every five minutes. A shorter hold than the read
+  interval would buy a viewer nothing; a longer one only lengthens the time a recovered craft shows its
+  failure.
+  The bound is on feeds. A photo's failure is held on a different argument, for the day, and is stated
+  separately.
+  What is not restated is that the rate is bounded at all and not left for an operator to raise
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+ref: ''
+reviewed: kOM5aLVd8NxPTikVvMi2-Ib1HkYq3FMV8HOvdQTKIIg=
+status: accepted
+text: |
+  The crafting module shall issue no more than one request to its source for any one craft's feed in
+  any five minutes while that source is failing to answer.
+verification-justification: |
+  Read over the requests the module's route issues against a staged feed host that fails, with the
+  route called far oftener than the bound permits: repeated reads within the failure window cause one
+  request per feed. The five minutes are read from the route's declared policy against a bound stated
+  in the check.
+  What it cannot settle is what the source makes of being retried while it is down, which is its own
+  policy, nor whether five minutes is the right trade between noticing a recovery and leaving a
+  struggling source alone, which is argued here rather than decided by a check. And the bound holds over
+  one run of the backend: the failure is held in memory, so a restart asks again, the same limit as the
+  answering bound
+  (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
+  craft's feed -->).
+verification-method: test

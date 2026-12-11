@@ -1,0 +1,23 @@
+active: false
+derived: false
+header: |
+  Pending: a craft's choice is fixed for a date, differs across dates, and is drawn from the window
+level: 120
+links:
+- SRS076: ISACaYGEXSqJbJe4-wXIATUpv2SSFO9wMXHPQHxs9yc=
+normative: true
+rationale: ''
+ref: ''
+reviewed: jQnklyK-gFErHYcBu-eC1TWZmIkmV_sLvHKTj1hxU5w=
+status: proposed
+text: |
+  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
+  without a network, asserting that the same feed, window and date give the same choice; that different
+  dates give different choices on a fixture where the window is larger than the count; and that the
+  choice is the daily count, drawn only from the window's newest projects. Lands with crafting phase 3
+  (#628).
+verification-justification: |
+  Settles the selection rule as a function of feed, window and date. Leaves unproven the choice across
+  a feed refetched mid-day or a backend restart, which is a stated residual rather than a property a
+  check holds; and which permutation is used, which the rule does not oblige.
+verification-method: test

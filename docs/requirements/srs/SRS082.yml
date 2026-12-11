@@ -1,0 +1,47 @@
+active: true
+derived: false
+header: |
+  The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source
+level: 85
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  A craft project does not change once it is published, and a day's choice draws on a window that, in
+  the feeds as read on 2026-12-09, reached back weeks to months of a feed's posts. A new post reaching
+  the display up to a day after it was published buys a viewer nothing they would miss, so the bound
+  is loose by design: it is argued from how little a feed's newest posts matter to a viewer glancing
+  at one project at a time, not from how often the source publishes.
+  The figure is what two ruled figures compose into, as module-contract.md's section on choosing cadence
+  and TTL together has them compose: a feed's answer is held for twenty-four hours from its fetch, on
+  the owner's ruling, and the page reads every five minutes, so a feed refetched the moment its hold
+  lapses reaches the display at most one read later. A bound of one day would be false by up to five
+  minutes; this one is the arithmetic of the two, not a third choice.
+  The hold lapses twenty-four hours after a feed's fetch rather than when the day changes, and the
+  owner accepted what follows from that on 2026-12-09. A refetch in the middle of a day can move the
+  recent window and change the rest of that day's choice, and because the cache is held in memory, a
+  backend restart does the same. The day's choice is stable only while the feed it was chosen from is
+  held, which is why the item stating the choice is qualified that way
+  (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its
+  window -->).
+  There is no stale-while-error: when a feed's held answer expires and the refetch fails, the craft
+  shows its failure for at least as long as the failure is held, even though an older copy existed.
+  No supplier is named. The figure is a criterion a candidate source is held to rather than a number
+  read off one.
+ref: ''
+reviewed: 4zOvUOjUmpPhciYwNjqhyVEKwfLz28LFA9SuVW7x9sY=
+status: accepted
+text: |
+  What the crafting module chooses its projects from shall be no more than twenty-four hours and five
+  minutes behind what its source publishes.
+verification-justification: |
+  Two halves. Read from the route's declared policy against figures stated in the check: a feed's
+  answer is held for no longer than twenty-four hours, and that hold plus a five-minute read cadence,
+  stated in the check as a literal, is no longer than this item's bound. Read again from a rendered page
+  under a driven clock against a staged answer that changes: the changed answer is shown within one of
+  the module's read intervals, without the page being reloaded. Neither half reads the other's figure.
+  What it cannot settle. The page's own read interval is not pinned against the five minutes the policy
+  half states as a literal, so the page's constant could move and the policy half would not see it. How
+  far behind its makers the source itself runs is another party's and outside this system. And both
+  halves run over the span the harness holds, so an ageing that shows only after days is outside them.
+verification-method: test

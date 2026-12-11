@@ -53,6 +53,7 @@ graph TB
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  AllFree@{ shape: rectangle, label: "AllFree" }
   Operator -. "`Supplies the secret
 for each source`" .-> Wisekiosk
   Operator -. "`Places the configuration
@@ -64,9 +65,11 @@ one failed, and mirrors the rest`" .-> Viewer
 location a request names`" .-> OpenMeteo
   Wisekiosk -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  Wisekiosk -. "`Fetches the craft feeds,
+and the photos they name`" .-> AllFree
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Wisekiosk,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Wisekiosk,OpenMeteo,ThemeParksWiki,AllFree primary
+  linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/index.mmd -->
@@ -97,6 +100,7 @@ graph TB
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  AllFree@{ shape: rectangle, label: "AllFree" }
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   Operator -. "`Supplies the secret
 for each source`" .-> Wisekiosk.Backend
@@ -111,12 +115,14 @@ for each module`" .-> Wisekiosk.Backend
 location a request names`" .-> OpenMeteo
   Wisekiosk.Backend -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  Wisekiosk.Backend -. "`Fetches the craft feeds,
+and the photos they name`" .-> AllFree
   Wisekiosk.Frontend -. "`Renders the configured
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4,5,6,7 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki,AllFree primary
+  linkStyle 0,1,2,3,4,5,6,7,8 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/containers.mmd -->
@@ -289,11 +295,13 @@ graph TB
     WisekioskBackend.RouteHandler@{ shape: rectangle, label: "Route handler" }
     WisekioskBackend.WeatherShaping@{ shape: rectangle, label: "Weather shaping" }
     WisekioskBackend.WaitTimesShaping@{ shape: rectangle, label: "Wait-times shaping" }
+    WisekioskBackend.CraftingShaping@{ shape: rectangle, label: "Crafting shaping" }
     WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
     WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  AllFree@{ shape: rectangle, label: "AllFree" }
   Operator -. "`Places the configuration
 into the served tree`" .-> WisekioskBackend.StaticServing
   Operator -. "`Supplies the secret
@@ -306,20 +314,25 @@ for each module`" .-> WisekioskBackend.RouteHandler
 shared rejection`" .-> WisekioskBackend.RouteHandler
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WeatherShaping
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WaitTimesShaping
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.CraftingShaping
   WisekioskBackend.UpstreamClient -. "`Resolves the secret,
 where one is named`" .-> WisekioskBackend.SecretResolution
   WisekioskBackend.WeatherShaping -. "`Gets the answer for
 an address, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.WaitTimesShaping -. "`Gets live and schedule
 answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CraftingShaping -. "`Gets each craft feed and the
+photos it names, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
   WisekioskBackend.UpstreamClient -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  WisekioskBackend.UpstreamClient -. "`Fetches the craft feeds,
+and the photos they name`" .-> AllFree
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/backendComponents.mmd -->
@@ -397,6 +410,7 @@ graph TB
     WisekioskFrontend.Clock@{ shape: rectangle, label: "Clock" }
     WisekioskFrontend.Weather@{ shape: rectangle, label: "Weather" }
     WisekioskFrontend.ParkWaitTimes@{ shape: rectangle, label: "Park wait times" }
+    WisekioskFrontend.Crafting@{ shape: rectangle, label: "Crafting" }
     WisekioskFrontend.Configuration@{ shape: rectangle, label: "Configuration load and validation" }
     WisekioskFrontend.Layout@{ shape: rectangle, label: "Layout assembly" }
     WisekioskFrontend.ModuleHost@{ shape: rectangle, label: "Module host" }
@@ -418,7 +432,7 @@ for each module`" .-> WisekioskBackend
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
+  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Crafting,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
   linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 

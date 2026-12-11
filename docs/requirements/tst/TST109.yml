@@ -1,0 +1,25 @@
+active: false
+derived: false
+header: |
+  Pending: a failing feed is asked once within its five-minute failure window
+level: 131
+links:
+- SRS084: wh2lAuCVaR6hEt7K4tqF7dlEqo3UhP2eae7Ff069a-c=
+normative: true
+rationale: |
+  The shape of TST081<!-- A failing source is asked no more than once every five minutes per park -->.
+  The window's expiry is the framework's negative TTL, proved once for every route by
+  TST031<!-- Negative-caching test --> and not re-proved here.
+ref: ''
+reviewed: luf7Ef1fxsh3R8oN5hJe62iugK72P2tfff2oqpSQKqA=
+status: proposed
+text: |
+  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
+  host that fails, with the route called far oftener than the bound permits, asserting that repeated
+  reads within the failure window cause one request per feed, and that the window read from the route's
+  declared policy is no shorter than five minutes, declared in the test. Lands with crafting phase 3
+  (#628).
+verification-justification: |
+  Settles the failing bound over the reads the test drives. Leaves unproven what the source makes of
+  being retried, and the bound across a backend restart.
+verification-method: test

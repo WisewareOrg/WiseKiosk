@@ -1,0 +1,47 @@
+active: true
+derived: false
+header: |
+  The crafting module asks an answering source at most once in twenty-four hours for a craft's feed
+level: 86
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  The source is a free service run by somebody else, and a display that is never turned off asks for
+  years. What ends that arrangement is a steady rate somebody decides is unfair, so the module sets its
+  own politeness bound low enough that a deployment left running is not throttled or cut off for asking
+  too often.
+  Once in twenty-four hours is read out of the freshness figure and nothing beyond it: asking for a feed
+  more often than its answer is held cannot make what the module chooses from fresher than that item
+  obliges
+  (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
+  minutes behind its source -->), so the extra request is spent for no viewer. The bound is per feed
+  because that is what a request is about - one craft's feed being asked is no reason to hold another
+  back.
+  The bound is the answering source's. A source that is failing holds no answer, and is asked on a
+  different argument stated separately.
+  One request in flight is the second half and is not implied by the first. A module that reissued on
+  top of a slow answer would multiply its own rate exactly when the source is least able to bear it;
+  a per-interval count alone permits several at once.
+  What is not restated is that the rate is bounded at all and not left for an operator to raise
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->). The
+  framework obliges there be a bound; this says what this module's is for its feeds.
+ref: ''
+reviewed: 2BOBYFGd7RRc0A3tXq9l2OepLOi39gMV2KIU1J64c6w=
+status: accepted
+text: |
+  The crafting module shall issue no more than one request to its source for any one craft's feed in
+  any twenty-four hours while that source is answering, and shall have no more than one request for that
+  feed in flight at a time.
+verification-justification: |
+  Read over the requests the module's route issues against a staged feed host that answers: repeated
+  reads within the hold cause one request per feed, and simultaneous reads cause no more than one in
+  flight, counted at the host. The hold is read from the route's declared policy against the
+  twenty-four hours stated in the check.
+  What it cannot settle is that this rate is one the source accepts, which is its own policy and not
+  decidable here. And the bound holds over one run of the backend: the hold is kept in memory, so a
+  restart asks again, the same limit the park-wait-times module's answering bound carries under the
+  same cache
+  (SRS063<!-- The park-wait-times module asks an answering source at most once every five minutes for a
+  park -->).
+verification-method: test

@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: an answering feed is asked once within its hold, with one request in flight
+level: 130
+links:
+- SRS083: wyef8Spq4v6E5SEMLwXji-cj2qkpX8oK60Unp9lnRHk=
+normative: true
+rationale: |
+  The shape of TST080<!-- An answering source is asked at most once every five minutes per park -->.
+  The feed's twenty-four-hour hold is the framework's plain success hold, whose expiry
+  TST025<!-- TTL cache-behaviour test (liveness canary) --> verifies, so no crafting clock test
+  re-proves it.
+ref: ''
+reviewed: nGItrrvL0z0RbPkLUJ_NhoEFFI-pig4V38gWhej5NLw=
+status: proposed
+text: |
+  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
+  host that answers, asserting that repeated reads within the hold cause one request per feed, that
+  simultaneous reads cause no more than one request in flight, counted at the host, and that the
+  success hold read from the route's declared policy is no shorter than twenty-four hours, declared
+  in the test. Lands with crafting phase 3 (#628).
+verification-justification: |
+  Settles the answering bound and the one-in-flight bound over the reads the test drives. Leaves
+  unproven whether the source accepts that rate, and the bound across a backend restart.
+verification-method: test

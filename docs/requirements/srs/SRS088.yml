@@ -1,0 +1,36 @@
+active: true
+derived: false
+header: |
+  The crafting module draws a craft's failure as the entry it is handed, in that craft's place
+level: 91
+links:
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+normative: true
+rationale: |
+  The reply carries a craft whose feed failed, or was left with no project to show, as a failure entry
+  in that craft's place (SRS079<!-- The crafting module puts each craft's chosen projects, or that
+  craft's failure, across the boundary -->), and a component is free to ignore that and work out for
+  itself that a craft is empty - from a craft having no projects in the reply, say. That draws a craft
+  as failed only when the reply happens to say nothing of it, and only the backend's walk over the
+  photos knows whether a craft was left without one. So what is obliged is that the module draws the
+  entry it was handed rather than one it derived, as the park-wait-times module draws a wait
+  (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is
+  handed -->).
+  A failure takes a turn of its own, in the place the reply gives it, and says why; the other crafts
+  keep their turns, so one feed failing costs a viewer that craft and nothing else. How the turn looks
+  and the words of its reason are the module's UI design spec's, not this item's.
+ref: ''
+reviewed: f1u1apvJU7XG-Hr2tctMPFrZtFq-mxxqQ6F-stEk3u0=
+status: accepted
+text: |
+  The crafting module shall draw a craft's failure entry, as the reply hands it, as a turn of its own in
+  that craft's place, saying why; it shall never decide for itself that a craft is empty, and the other
+  crafts shall keep their turns.
+verification-justification: |
+  Read from a rendered page handed a reply carrying a failure entry among projects: the failure is drawn
+  as a turn of its own in its place, with the reason it carries drawn as handed, and the other crafts
+  keep their turns. A reply of three failure entries draws three turns.
+  What it cannot settle is whether a viewer across a room reads the turn as a failure, which is a
+  judgement about a real display rather than a rendered page, nor that the reason is true of the feed,
+  which is the backend's to know.
+verification-method: test
