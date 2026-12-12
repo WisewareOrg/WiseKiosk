@@ -767,7 +767,9 @@ async function spacingOf(page: Page, selector: string) {
   return page.locator(selector).first().evaluate((card) => {
     const style = getComputedStyle(card);
     const box = card.getBoundingClientRect();
-    const children = [...card.children].map((child) => child.getBoundingClientRect());
+    const children = [...card.querySelectorAll(':scope > .frame > .body > *')].map((child) =>
+      child.getBoundingClientRect(),
+    );
     const border = parseFloat(style.borderTopWidth);
     return {
       top: children[0].top - box.top - border,

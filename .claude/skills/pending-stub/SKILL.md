@@ -67,8 +67,9 @@ flip it back.
   against the parent it now has, then stamp it through the `document._iter()` route
   (`docs/requirements/README.md` § Traps). A per-item stamp after a read is not the scripting this
   skill forbids.
-- **Its own content is nearly free**, since nothing reads it until activation, which is exactly why
-  activation is a full re-read rather than a formality.
+- **Its own content costs no gate**, since nothing reads it until activation — but it is the
+  specification the test will be written to, which is exactly why activation is a full re-read
+  rather than a formality.
 - **One stub per active parent, not one per test.** An active parent with no child links errors the
   strict gate, so every active requirement needs at least one child even when several would be
   discharged by a single test later. A `TST` item is a verification obligation, not a test function.
@@ -81,11 +82,11 @@ re-stamping unreviews its parent's trace.
 
 **The re-read answers three questions, and none of them is answerable by looking at the stub alone.**
 
-1. **Does the text describe the test that exists?** The stub's text is a plan written before the
-   code, and by the time the code lands it is usually wrong in some particular — a different staging,
-   a narrower scope, an assertion that turned out to be two. Rewrite it to describe what was built.
-   This is why activation is never a bulk script: a script can drop a prefix and cannot read a
-   test. The agent making the activating change does the read and the stamp itself.
+1. **Does the test do what the text says?** The stub's text is the specification the test was
+   written to. Where the test differs — a different staging, a narrower scope, an assertion missing
+   — the test is fixed. The text changes only by the owner's decision, never rewritten to describe
+   what was built. This is the reason activation is never a bulk script: a script can drop a prefix
+   and cannot read a test. The agent making the activating change does the read and the stamp itself.
 2. **Which clause of the parent does that test assert?** Name it — quote it. If no clause can be
    quoted, the item belongs under a different parent, the parent is missing a clause, or the test
    verifies something nobody required. Each of those is a finding rather than a formality.

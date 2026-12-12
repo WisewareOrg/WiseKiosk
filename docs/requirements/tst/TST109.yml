@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a failing feed is asked once within its five-minute failure window
+  A failing feed is asked once within its five-minute failure window
 level: 131
 links:
 - SRS084: wh2lAuCVaR6hEt7K4tqF7dlEqo3UhP2eae7Ff069a-c=
@@ -11,14 +11,18 @@ rationale: |
   The window's expiry is the framework's negative TTL, proved once for every route by
   TST031<!-- Negative-caching test --> and not re-proved here.
 ref: ''
-reviewed: luf7Ef1fxsh3R8oN5hJe62iugK72P2tfff2oqpSQKqA=
-status: proposed
+references:
+- keyword: func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: qTnVfs0_BWn_9P9evwBTKUqMZ-E6TzWsrcT_ga9C0jg=
+status: accepted
 text: |
-  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
+  Integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
   host that fails, with the route called far oftener than the bound permits, asserting that repeated
   reads within the failure window cause one request per feed, and that the window read from the route's
-  declared policy is no shorter than five minutes, declared in the test. Lands with crafting phase 3
-  (#628).
+  declared policy is no shorter than five minutes, declared in the test.
 verification-justification: |
   Settles the failing bound over the reads the test drives. Leaves unproven what the source makes of
   being retried, and the bound across a backend restart.

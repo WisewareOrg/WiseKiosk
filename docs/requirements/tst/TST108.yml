@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: an answering feed is asked once within its hold, with one request in flight
+  An answering feed is asked once within its hold, with one request in flight
 level: 130
 links:
 - SRS083: wyef8Spq4v6E5SEMLwXji-cj2qkpX8oK60Unp9lnRHk=
@@ -12,14 +12,19 @@ rationale: |
   TST025<!-- TTL cache-behaviour test (liveness canary) --> verifies, so no crafting clock test
   re-proves it.
 ref: ''
-reviewed: nGItrrvL0z0RbPkLUJ_NhoEFFI-pig4V38gWhej5NLw=
-status: proposed
+references:
+- keyword: func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: IUo2tgcC5wbRXEaALF1bZMWtIPP9G_O7RLk7vrXQ1xE=
+status: accepted
 text: |
-  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
+  Integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
   host that answers, asserting that repeated reads within the hold cause one request per feed, that
   simultaneous reads cause no more than one request in flight, counted at the host, and that the
   success hold read from the route's declared policy is no shorter than twenty-four hours, declared
-  in the test. Lands with crafting phase 3 (#628).
+  in the test.
 verification-justification: |
   Settles the answering bound and the one-in-flight bound over the reads the test drives. Leaves
   unproven whether the source accepts that rate, and the bound across a backend restart.

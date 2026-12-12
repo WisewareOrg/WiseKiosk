@@ -18,17 +18,17 @@ ref: ''
 references:
 - keyword: func TestPermissionsPolicyGrantsExactlyTheAllowlist
   path: backend/internal/headers/headers_test.go
-  sha: be0d933087b0da964571255434c468eb928c44fc631a96bec664eb3ec8b406da
+  sha: fb10cdc032e893f8d05c9a579a9867c505a2510f31d7e984c80c308ced0a94d2
   type: file
 - keyword: func TestPermissionsPolicyFileMatchesTheGeneration
   path: backend/internal/headers/headers_test.go
-  sha: be0d933087b0da964571255434c468eb928c44fc631a96bec664eb3ec8b406da
+  sha: fb10cdc032e893f8d05c9a579a9867c505a2510f31d7e984c80c308ced0a94d2
   type: file
 - keyword: test('renders the shipped example configuration with no validation report'
   path: frontend/tests/render/example-configuration.spec.ts
   sha: 52b50e74a42c5cae56e62545522f70d5b182b713fbfb6a139a85cf37b3c6e451
   type: file
-reviewed: 7nmci_uc2s8LQP_1eoGPjZ8i7Xh0TXt1gJfAdNy3z0I=
+reviewed: ZnSWGYRVIzL_b1gAowb5Qm9A0Qebl9_8FH7Ifa3R1aw=
 status: proposed
 text: |
   Integration test asserting the frontend-serving response carries a Permissions-Policy, and that the

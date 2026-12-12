@@ -250,6 +250,7 @@ model {
         #SRS079
         #SRS080
         #SRS081
+        link ../../../backend/internal/modules/crafting
         description '''
           The crafting module's half of this container. Judges the daily count
           and recent window the request carries for each craft, decoded through

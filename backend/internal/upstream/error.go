@@ -44,6 +44,9 @@ type Error struct {
 	// Status is the upstream response status, carried by UpstreamStatus and
 	// zero otherwise.
 	Status int
+	// Held is true where this failure was read back from the supplier's hold
+	// rather than made by a call for this caller's flight.
+	Held bool
 
 	// text is the module's own message, carried by InvalidParameters.
 	text string

@@ -629,8 +629,8 @@ release whose signature or attestation failed to verify.
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
   from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
-  backend's served headers (#266 security response headers): it runs the example-configuration and
-  emission specs and fails on a console warning of a rejected policy directive or an unrecognised
+  backend's served headers (#266 security response headers): it runs the example-configuration, emission and
+  crafting policy specs and fails on a console warning of a rejected policy directive or an unrecognised
   Permissions-Policy feature.
 - **An image swap preserves the deployment.** `just check-image-swap`, run by the `image-swap` job in
   [`../.github/workflows/publish.yml`](../.github/workflows/publish.yml): the release under test
@@ -1079,9 +1079,10 @@ Two jobs, deliberately unequal. What they must prove, and why the pair is compos
 alone, is [`TESTING.md § Where the Contract tier runs`](TESTING.md#where-the-contract-tier-runs-and-how-it-reaches-upstream);
 what runs where, and what each is allowed to let through, is here.
 
-- **Recorded upstream fixtures are replayed on every commit, and block a merge.** Each shaping library
-  is asserted against a captured response. No credential is present in this job, and no network call
-  is made. What it cannot catch is an upstream that changed after the fixture was recorded — a
+- **Recorded or hand-written upstream fixtures are replayed on every commit, and block a merge.** Each
+  shaping library is asserted against a captured or hand-written response. No credential is present
+  in this job, and no network call is made. What it cannot catch is an upstream that changed after
+  the fixture was recorded or written — a
   fixture is a snapshot, and it stays green against a reality that has moved.
 - **A scheduled job runs the same shaping libraries against the live upstreams, off the pull-request
   path.** It is the only thing that detects the drift above. It fails a scheduled run, never

@@ -202,7 +202,9 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held.
+mapping makes of the body is never held. A module
+that must start no call reads the supplier's hold alone with `upstream.Held`, which answers from the
+hold or reports a miss and never spends a token or joins a flight.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -236,10 +238,13 @@ that box's `Fetch`, and the box asks the upstream client for each answer it need
 mapping — so neither half serves a payload without the other. The framework/module seam is drawn
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
 level is shared framework.
-A module's policies — both cache TTLs, rate limit and burst, outbound timeout, maximum response
-size — are its supplier's `Config`, written in that module's own package, and live nowhere else in
-code ([the module contract](contracts/module-contract.md)); that `Config` is data these components
-read rather than a component of its own. What a request carries is not among them: the
+A module's policies on its upstream calls — both cache TTLs, any hold to an instant, rate limit and
+burst, outbound timeout, maximum response size — are its supplier's `Config`, written in that
+module's own package, and live nowhere else in code
+([the module contract](contracts/module-contract.md)); that `Config` is data these components
+read rather than a component of its own. A bound on the module's own work across those calls, such
+as a time budget for a walk over several of them, is the module's own constant and not a `Config`
+field. What a request carries is not among them: the
 module reads it through the type the boundary schema generates and judges it there.
 
 **How much of a request the framework reads is the framework's figure, and it is a free choice.** No
@@ -347,9 +352,10 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
 - **`DefaultTimeout` — the longest one outbound call is given, set for the host rather than for a
   source.** The display's single-core host, under the load of its browser starting, takes several
   seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
-  calls the host is merely slow to complete (#402 park wait-time timeouts). Both routes use it, so the
+  calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
-  sequential calls at that timeout, stays below the page's read deadline.
+  sequential calls at that timeout or the budget the module sets on them, stays below the page's
+  read deadline.
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -361,11 +367,15 @@ SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obli
 **The supplier's figures multiply, which is the arithmetic a module author is choosing against.** The
 cache sweeps expired entries on every write, and only a flight that spent a token writes, so what a
 supplier can hold is what its tokens can write before the oldest entry expires: at most
-`Burst + RequestsPerMinute × (max(SuccessTTL, NegativeTTL) + Timeout)` entries of up to `MaxBytes`
-each. Failures are held too, so the longer TTL governs, and a flight can hold its token for up to
-`Timeout` before it writes. That product is the supplier's worst-case resident bytes, and it is where
-the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
-the rate admits, not paid once.
+`Burst + RequestsPerMinute × (longest hold + Timeout)` entries of up to `MaxBytes` each, the longest
+hold being the longest any entry can be kept: the longer of the two TTLs, failures being held too, or
+a hold to an instant, which for a day's end is up to a calendar day, 25 hours across a clock change.
+A flight can hold its token for up to `Timeout` before it writes. That product is the supplier's
+worst-case resident bytes, and it is where the two undefaulted figures land — a generous `MaxBytes`
+is multiplied by however many distinct URLs the rate admits, not paid once. For a supplier that
+holds to an instant the product is a true but loose bound: the operative one is the number of
+distinct targets the module can name within one hold, times `MaxBytes`, because the cache keeps one
+entry per target, and that module's `Config` doc comment derives the figure.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -491,7 +501,8 @@ instead, and a different question. It is far shorter than any module's cadence. 
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the slowest route's worst case (the park route's two sequential outbound calls at the
-framework timeout), so a slow source is reported by the backend as that module's failure rather than
+framework timeout, or the crafting route's fill budget, which contains its feed fetches), so a slow
+source is reported by the backend as that module's failure rather than
 abandoned here as an answer that never came.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are

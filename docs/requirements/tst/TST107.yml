@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the feed hold and read cadence keep the choice within a day and five minutes of the source
+  The feed hold and read cadence keep the choice within a day and five minutes of the source
 level: 129
 links:
 - SRS082: 2nmQCkBN8rLvt863R-PRqqo1WfGGSfHnizE0QYxWLOw=
@@ -11,16 +11,26 @@ rationale: |
   TST079<!-- The shown wait is no more than five minutes behind the source -->: one reads the figure,
   the other reads what a viewer sees. Neither half reads the other's figure.
 ref: ''
-reviewed: SNocGfXcIEZcApzBm2XXHzHWg5TwYZ7nA1JbqGy68ds=
-status: proposed
+references:
+- keyword: func TestTST107_TheFeedHoldPlusTheReadCadenceStaysWithinADayAndFiveMinutes(t
+    *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+- keyword: 'test(''TST107:'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 05707a47029965a1a9b9ce580d4bebdc7bd415c0dbbd6161e88f01e2ce0cdf13
+  type: file
+reviewed: wGRiqRLDbr0JZlaYG7SgBZCyTe4ZaCMA0ZTXUGwtv4g=
+status: accepted
 text: |
-  Pending: two checks. A unit test in backend/internal/modules/crafting/crafting_test.go reading the
+  Two checks. A unit test in backend/internal/modules/crafting/crafting_test.go reading the
   route's declared policy, asserting the feed's success hold is no longer than twenty-four hours and
   that the hold plus a five-minute read cadence, declared in the test as a literal, is no longer than
   twenty-four hours and five minutes. And a render test in
   frontend/src/modules/crafting/crafting.spec.ts under a driven clock against a staged answer that
   changes, asserting the changed answer is shown within one of the module's read intervals, without the
-  page being reloaded. Lands with crafting phase 3 (#628).
+  page being reloaded.
 verification-justification: |
   Settles the stated bound from the figure side and the viewer side. Leaves unproven the page's own
   read-interval constant against the five-minute literal the first half declares, which nothing pins;

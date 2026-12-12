@@ -21,8 +21,14 @@ rationale: |
 
   base-uri added under #266 security response headers: a <base> injection is a mechanism the earlier
   ruling did not consider; the frame and referrer rulings stand.
+
+  `img-src` admits `data:` beside `'self'`. A `data:` image is bytes already inside a reply the page
+  fetched from the backend, so displaying one issues no request and reaches no origin - the clause
+  forbids reaching an origin, and nothing here does. The backend carries a photo inside its reply as a
+  `data:` URI so the page never has to reach an image host. Admitting `data:` widens what the page may
+  draw, not where it may connect: `connect-src` and `base-uri` are unchanged.
 ref: ''
-reviewed: 6ITZQACFvDDQ41iOvZrelz5XmJfLhtij_JB0kNcazRY=
+reviewed: vVcWcHX6tZz7NzALyVJdRWxbsHrbJL6liNbMQuTl4vo=
 status: accepted
 text: |
   The display page shall be unable to reach any network origin other than the backend's. The display

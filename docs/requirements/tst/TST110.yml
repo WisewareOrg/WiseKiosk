@@ -1,23 +1,27 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a photo that answered is asked once a day, and photo requests within a read never overlap
+  A photo that answered is asked once a day, and photo requests within a read never overlap
 level: 132
 links:
 - SRS085: Oc-QyDmKxfjxfreFS8gqauKmTInuNTJ0f1WbvYKlsGQ=
 normative: true
 rationale: |
   The day rollover and the holds' expiry are asserted beneath the route, where the holds are kept, by
-  TST111<!-- Pending: a photo's success and failure holds last until the day ends, and only a real
-  outcome is held -->.
+  TST111<!-- A photo's success and failure holds last until the day ends, and only a real outcome is held -->.
 ref: ''
-reviewed: SibGhW47fF6psjbDTGOKUhqK5HX8VlFQ0RDOLRExgAM=
-status: proposed
+references:
+- keyword: func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: 6WkUt7rcW7_c1blgtQg2l7VmR9i7l4WC5appEkVkmx4=
+status: accepted
 text: |
-  Pending: integration test in backend/internal/modules/crafting/crafting_test.go against a staged
+  Integration test in backend/internal/modules/crafting/crafting_test.go against a staged
   image host, asserting that within one day a photo that answered is requested once, and that within a
   single read photo requests are never concurrent, counted at the host. The test drives one read; the
-  day rollover is asserted elsewhere. Lands with crafting phase 3 (#628).
+  day rollover is asserted elsewhere.
 verification-justification: |
   Settles the once-a-day bound for an answered photo and the one-at-a-time bound within a read. Leaves
   unproven the overlap across reads, where a request the read's filling time cut off can still be

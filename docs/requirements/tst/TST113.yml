@@ -1,23 +1,26 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a photo carried in the reply decodes and displays on the served page under its shipped policy
+  A photo carried in the reply decodes and displays on the served page under its shipped policy
 level: 135
 links:
 - SRS086: iUA9JO0LsXlenofuYCcgcIiyaZlwWdnKwp1mdm2ubxQ=
 normative: true
 rationale: |
   That the page reaches no other origin for a photo is
-  TST092's<!-- Pending: the crafting module draws only its own route's answer and reaches no other
-  origin -->, beneath the one-source item; this asserts only that the photo the reply carries is drawn
+  TST092's<!-- The crafting module draws only its own route's answer and reaches no other origin -->, beneath the one-source item; this asserts only that the photo the reply carries is drawn
   under the policy the page ships with.
 ref: ''
-reviewed: 9omMsGlXldtPJA5WjjVZ72r0U2DxW3GDBOFmT5SFVb8=
-status: proposed
+references:
+- keyword: 'test(''TST113:'
+  path: frontend/src/modules/crafting/crafting.policy.spec.ts
+  sha: 9aff2c3e0701df91246d8106e1e14e389123224f74f9777062bd58e228d4eb89
+  type: file
+reviewed: N35UfDVoP1vZx_cO7tlXEvVS_fKybY8P92nbyruTBzs=
+status: accepted
 text: |
-  Pending: render test against the served page under the policy it ships with, asserting that a photo
-  carried inside a reply decodes and displays, its natural width greater than zero. Lands with crafting
-  phase 3 (#628).
+  Render test against the served page under the policy it ships with, asserting that a photo
+  carried inside a reply decodes and displays, its natural width greater than zero.
 verification-justification: |
   Settles that the shipped page admits and decodes a photo carried in the reply. Leaves unproven that
   it decodes on the device a viewer looks at, the check running in the harness's browser.

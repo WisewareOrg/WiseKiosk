@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill
+  A failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
 - SRS076: ISACaYGEXSqJbJe4-wXIATUpv2SSFO9wMXHPQHxs9yc=
@@ -16,16 +16,22 @@ rationale: |
   SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time
   within a read -->.
 ref: ''
-reviewed: -8iYpT2zbaaTKWfqCgLvJMN2OHUOHuogBKcgmMKZfX8=
-status: proposed
+references:
+- keyword: func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(t
+    *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: o6LYkSSe43EV7SQUZH4L1adq3mD2RQ9YeEasfaVuhzE=
+status: accepted
 text: |
-  Pending: integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
+  Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
   against a staged image host, asserting that a photo failing by status, by a refused type, by being one
   byte over the route's declared size ceiling, read from the route rather than restated, by a refused
   host, or by the image host answering with a redirect to another host, is
   passed over for the next candidate; that two reads in one day against the same held feed carry the
   same set; and that a photo the rate limit refused ends that read's filling, no later photo being
-  requested in that read. Lands with crafting phase 3 (#628).
+  requested in that read.
 verification-justification: |
   Settles the walk over a day's candidates at the route, for each way a photo can fail that the module
   package can stage. Leaves unproven the walk's behaviour on a timeout and on the read's own filling

@@ -1,23 +1,26 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the real shaping selects what the page's staged backend selects
+  The real shaping selects what the page's staged backend selects
 level: 119
 links:
 - SRS075: qjFrV4dJVsLYlO8-nLq1OnZYpD33KMy6Rqmi4FxStSM=
 normative: true
 rationale: |
   The second of a pair: it is what backs the test double the first half,
-  TST096<!-- Pending: the page asks for and draws the projects its configured count and window select
-  -->, renders against.
+  TST096<!-- The page asks for and draws the projects its configured count and window select -->, renders against.
 ref: ''
-reviewed: 4sPc7Y6LerjSo6ECLus1gSQYr9L40JI30TaLKBLxEiw=
-status: proposed
+references:
+- keyword: func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: md8J7_G_rz4cbRvLzRli-Lreu8p-gT-JMQsjwW2_YKw=
+status: accepted
 text: |
-  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
+  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
   without a network, asserting that over the same fixture feed, count and window the render test's
-  stage was given, the real shaping selects the same projects the stage selected. Lands with crafting
-  phase 3 (#628).
+  stage was given, the real shaping selects the same projects the stage selected.
 verification-justification: |
   Settles that the stage and the shaping agree over the shared fixture. Leaves unproven any agreement
   beyond that fixture.

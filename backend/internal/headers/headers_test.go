@@ -41,6 +41,8 @@ func (stubModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) 
 	w.WriteHeader(http.StatusBadGateway)
 }
 
+func (stubModules) PostApiCrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+
 func answerJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
@@ -195,6 +197,18 @@ func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
 		if got := directives[name]; len(got) != 1 || got[0] != "'self'" {
 			t.Errorf("%s = %v, want exactly [\"'self'\"] — no host, wildcard, scheme-source or 'unsafe-' form admitted", name, got)
 		}
+	}
+}
+
+func TestCSPImagesComeFromTheSiteOrTheReplyOnly(t *testing.T) {
+	handler := assembled(t)
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	directives := cspDirectives(recorder.Header().Get("Content-Security-Policy"))
+	got := directives["img-src"]
+	if len(got) != 2 || got[0] != "'self'" || got[1] != "data:" {
+		t.Errorf("img-src = %v, want exactly [\"'self'\" \"data:\"] — no host, wildcard or other scheme admitted", got)
 	}
 }
 

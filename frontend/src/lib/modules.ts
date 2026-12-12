@@ -1,10 +1,16 @@
 import type { Component } from 'svelte';
 
-import type { ModuleOptions, ParkWaitTimesOptions, WeatherOptions } from '../config/types';
+import type {
+  CraftingOptions,
+  ModuleOptions,
+  ParkWaitTimesOptions,
+  WeatherOptions,
+} from '../config/types';
 import Clock from '../modules/clock/Clock.svelte';
+import Crafting from '../modules/crafting/Crafting.svelte';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
-import { postApiParkWaitTimes, postApiWeather } from './boundary/client';
+import { postApiCrafting, postApiParkWaitTimes, postApiWeather } from './boundary/client';
 import type { ModuleAnswer, Payload } from './payload';
 
 /**
@@ -77,6 +83,25 @@ export const modules: Record<string, ModuleEntry> = {
     // SRS062<!-- The wait a viewer sees is no more than five minutes behind its source -->'s and
     // SRS063<!-- The park-wait-times module asks an answering source at most once every five
     // minutes for a park -->'s figures are met.
+    readIntervalMs: 5 * 60 * 1000,
+  },
+  crafting: {
+    component: Crafting,
+    // Validation has already filled each craft's count and window, so the narrowing holds.
+    read: (config, options) => {
+      const { knitting, sewing, quilting } = config as Required<CraftingOptions>;
+      const feed = ({ per_day, from_newest }: NonNullable<CraftingOptions['knitting']>) => ({
+        perDay: per_day as number,
+        fromNewest: from_newest as number,
+      });
+      return postApiCrafting(
+        { knitting: feed(knitting), sewing: feed(sewing), quilting: feed(quilting) },
+        options,
+      );
+    },
+    // How often the module is re-read, which is where
+    // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source -->'s and
+    // SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->'s figures are met.
     readIntervalMs: 5 * 60 * 1000,
   },
 };

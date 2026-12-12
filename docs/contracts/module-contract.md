@@ -98,14 +98,15 @@ themeparks.wiki — and a new module joins it the same way.
    ([§ Writing the module's requirements](#writing-the-modules-requirements)).
 4. **A shaping library** *(upstream-backed only).* Builds the module's upstream request URL, and
    parses and reshapes the upstream response into the frontend payload. Pure functions, no I/O,
-   exercisable in isolation against a captured upstream response without network access — which is
-   what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
+   exercisable in isolation against a captured or hand-written upstream response without network
+   access — which is what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
 5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
    list: a field naming the module's own route type, and that route built in the list's one value,
    which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
    package**, beside the shaping library: the supplier's `Config`, which carries every policy
    governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
-   burst, outbound timeout, and maximum accepted upstream response size — the shared
+   burst, outbound timeout, and maximum accepted upstream response size, plus a hold to an instant
+   where the module keeps an outcome longer than a TTL does — the shared
    `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
    supplier from that `Config` over the transport it is given. Those values live in the `Config` and
    nowhere else in code. **The two cache TTLs are read out of the module's requirements**, which carry each value
@@ -113,7 +114,7 @@ themeparks.wiki — and a new module joins it the same way.
    other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
-   holding centrally. The outbound timeout is that second case: both routes arrived at the same
+   holding centrally. The outbound timeout is that second case: the routes arrived at the same
    figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
    still names its timeout, normally that default, and a module may refine it against its source.
 
@@ -121,7 +122,8 @@ themeparks.wiki — and a new module joins it the same way.
    generated server interface declares for this path, whose one-line body hands the request to the
    module's `upstream.Route`. The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
-   as often as the module needs. Judging the request is the module's because what a request carries
+   as often as the module needs, or `upstream.Held` to read what the supplier already holds without
+   making a call. Judging the request is the module's because what a request carries
    is the module's — the constraint its location must satisfy, and the location its answer is about,
    are both named in the module's requirements and neither is a framework universal; the URL the
    module writes from that location is the key its answer is cached under. **A field the schema
@@ -342,7 +344,8 @@ would be arguing a figure it does not set.
 **Four figures on that list are the module's own and still leave it by the free-choice route**, and
 this section is their record. One of them, how long it waits for its source to answer, starts from
 the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps
-its route's worst case, its sequential outbound calls at that timeout, below the deadline the page
+its route's worst case, its sequential outbound calls at that timeout or the budget the module
+sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
@@ -364,8 +367,8 @@ anything in particular
 figures discharges that item, so the figures themselves are chosen rather than read out of it. The
 timeout is set so a source that has gone quiet is abandoned and reported rather than waited on past
 the point the display has stopped listening, and the framework's default is the figure a module
-takes unless its source gives it reason to refine it. The ceiling is set several times the captured
-response the shaping is exercised against, so an answer that runs away is refused rather than read,
+takes unless its source gives it reason to refine it. The ceiling is set several times the captured or hand-written response the shaping is exercised
+against, so an answer that runs away is refused rather than read,
 and no larger than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
 
@@ -475,12 +478,13 @@ written against the type its boundary-schema fragment generates. The component r
 UI design spec above.
 
 1. *(upstream-backed only)* Write the shaping library as pure functions, with its unit tests against
-   a captured upstream response.
+   a captured or hand-written upstream response.
 2. *(every module)* Add the module's section to the configuration schema and check an example
    configuration by loading it in the page.
 3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
    every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
-   timeout, maximum response size. The two cache TTLs carry the values the module's requirements
+   timeout, maximum response size, and a hold to an instant where the module has one. The two
+   cache TTLs carry the values the module's requirements
    settled; the outbound timeout starts from the framework default and may be refined; the rate
    limit and the response size are free choices, and this step is where each one's record is owed
    ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's

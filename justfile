@@ -150,6 +150,8 @@ check-fuzz: _boundary-go-gen
     go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeRides$' -fuzztime 10s
     go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeSchedule$' -fuzztime 10s
     go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzResolvePark$' -fuzztime 10s
+    go -C backend test ./internal/modules/crafting/ -run '^$' -fuzz '^FuzzParseFeed$' -fuzztime 10s
+    go -C backend test ./internal/modules/crafting/ -run '^$' -fuzz '^FuzzValidate$' -fuzztime 10s
 
 [group('checks')]
 [doc("The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list, non-zero exit on any finding")]

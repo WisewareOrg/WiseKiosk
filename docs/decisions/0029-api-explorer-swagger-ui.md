@@ -2,10 +2,16 @@
 
 **Status:** accepted
 **Decided:** 2026-09-09 (#195 API explorer implementation, owner-ruled the same day)
-**Rev:** 2
+**Rev:** 3
 
 ## Revisions
 
+- **rev 3** — 2026-12-11 — amends the sentence in the rejected `-static-root` alternative that
+  quotes the served policy: `img-src` now admits `data:` beside `'self'`, so the quoted policy and
+  its "no `data:`" no longer describe what `headers.Wrap` sets, and Swagger UI's `data:` SVG icons
+  are no longer among what that policy blocks. The alternative stays rejected for the walls that
+  remain (the inline init script, the injected inline styles and the `eval`), so what this ADR
+  decides is unchanged and the `Decided` date does not move.
 - **rev 2** — 2026-09-15 — drops "drift-gated" from the parenthetical describing
   `boundary.gen.go`: `check-boundary` is deleted, and the file is `oapi-codegen` output generated at
   build rather than a committed, drift-gated artifact
@@ -96,10 +102,10 @@ across two otherwise-unrelated dev-tooling silos for one number that is not expe
   the built docs site instead of `frontend/dist` — the same one-origin composition `just
   run`/`run-container` already use for the compiled frontend bundle, needing no new flag). This avoids
   CORS entirely by being genuinely same-origin, but fails on a different wall: `headers.Wrap` sets a
-  strict Content-Security-Policy (`script-src 'self'; style-src 'self'; img-src 'self'`, no
-  `unsafe-inline`, no `unsafe-eval`, no `data:`) over the *entire* mux, including the static handler.
+  strict Content-Security-Policy (`script-src 'self'; style-src 'self'; img-src 'self' data:`, no
+  `unsafe-inline`, no `unsafe-eval`) over the *entire* mux, including the static handler.
   Confirmed empirically (real backend, real headless-browser render): Swagger UI never renders at all
-  under it — its own inline init script, the inline styles it injects at runtime, its `data:` SVG icons
+  under it — its own inline init script, the inline styles it injects at runtime
   and an internal `eval`/`new Function()` call are all blocked. Loosening that CSP is a backend change
   to the same requirement-cited function as above
   (SRS010<!-- The display page reaches no origin but the backend's -->,

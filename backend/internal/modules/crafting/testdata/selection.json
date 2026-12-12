@@ -1,0 +1,7 @@
+{
+  "items": ["k1", "k2", "k3", "k4", "k5", "k6"],
+  "rows": [
+    { "perDay": 2, "fromNewest": 2, "titles": ["k1", "k2"] },
+    { "perDay": 3, "fromNewest": 3, "titles": ["k1", "k2", "k3"] }
+  ]
+}
