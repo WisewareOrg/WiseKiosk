@@ -4,7 +4,7 @@ header: |
   The park-wait-times module resolves a park it recognizes and passes through one it does not
 level: 71
 links:
-- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
+- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
 normative: true
 rationale: |
   A park is not judged against a roster the module owns: the roster is the upstream's to keep, and a

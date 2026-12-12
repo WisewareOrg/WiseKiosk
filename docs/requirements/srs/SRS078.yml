@@ -4,7 +4,7 @@ header: |
   The crafting module admits a photo only when its bytes are a JPEG or a PNG image
 level: 81
 links:
-- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+- SYS012: oAzn-JAr02B9PQsQSgJUsQp0rN0Ainxih1WiLB-eXko=
 normative: true
 rationale: |
   JPEG and PNG are the types the module's design names, and the owner ruled the admitted set to be those

@@ -243,7 +243,7 @@ in code, and none is an operator-tunable configuration key.
 
 A module's requirements are written before it is built: one `SYS` for the user-facing want,
 decomposed by `SRS` items carrying what is specific to this module
-([ADR 0012 rev 2](../decisions/0012-module-requirements-in-tree.md)). The build steps work against
+([ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)). The build steps work against
 what they produce. Earlier still is the UI design spec ([§ How a module is
 tracked](#how-a-module-is-tracked)): a requirement can only formalize a want already made concrete on
 the display, so what a module shows is decided in the design spec before it is obliged in the tree.
@@ -267,7 +267,7 @@ The decomposition beneath it carries what is true of this module and of nothing 
 renders in the region it is given and how it behaves there, and what it accepts as configuration;
 and, where the module is upstream-backed, the source it fetches, the pattern its parameters must
 match, the payload it puts across the boundary, its timing. It stops where the framework universals
-begin ([ADR 0012 rev 2](../decisions/0012-module-requirements-in-tree.md) names them): a module
+begin ([ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md) names them): a module
 restating one has written it twice. The boundary is categorical rather than a roster of items to
 check a draft against: the test on a draft `SRS` is whether rewording it to name a different module
 would leave a sentence the framework already says.
@@ -290,7 +290,7 @@ with nothing recording that it went. So it is not the author's to drop: either i
 item in the same change, or it is written as this module's, and a second module needing the same
 sentence promotes it to a framework item rather than leaving a duplicate nobody notices. That
 promotion is a different thing from
-[ADR 0012 rev 2](../decisions/0012-module-requirements-in-tree.md)'s reopen premise, which revisits
+[ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)'s reopen premise, which revisits
 the module-is-a-need decision itself once three near-identical decompositions reveal a universal that
 was missed; this moves one obligation without reopening anything. Which of the two is an owner's call
 rather than the author's, and the author's job is to surface that the sentence has no home yet.

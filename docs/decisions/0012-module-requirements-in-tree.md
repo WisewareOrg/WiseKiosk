@@ -1,11 +1,15 @@
 # 0012 — A module is a need: module requirements live in the same tree, one `SYS` per module
 
 **Status:** accepted
-**Decided:** 2026-07-26 (`SRS` pass of the tree rebuild #69)
-**Rev:** 2
+**Decided:** 2026-12-12 (rev 3; the module-need decision itself was made 2026-07-26 in the `SRS` pass of the tree rebuild #69)
+**Rev:** 3
 
 ## Revisions
 
+- **rev 3** — 2026-12-12 — adds a choice: where the obligation sits when a module uses a framework
+  mechanism. The framework mechanism gets a framework requirement and its own verification; the module
+  gets a requirement that says how the mechanism applies to it and verifies the integration. Nothing
+  else changes (#612 crafting module).
 - **rev 2** — 2026-08-13 — the Context opened on a count of the need tier that the tree contradicted,
   and on which the framework-shaped observation rested. Replaced by the observation itself, which is
   what the decision argues from; nothing else changes (#145 prose pass).
@@ -49,6 +53,19 @@ unmachineable obligation in this project is carried: as a question on
 template. An authoring rule with no activation path is the dead letter
 [ADR 0011 rev 2](0011-requirement-or-convention.md) deletes items for being.
 
+**A framework mechanism a module uses is stated and verified in the framework.** Owner, 2026-12-12:
+*"framework functionality gets a framework requirement and module level gets a requirement explaining
+how it works and tests the integration to make sure that things are being used correctly."* The
+framework item carries what the mechanism guarantees and the test that proves it, at the altitude
+where the mechanism lives. The module item carries how that mechanism applies to this module (its
+choice of target, its parameters, what it expects back) and the test that the module uses it
+correctly. Neither restates the other: the module item does not re-prove the mechanism, and the
+framework item names no module.
+
+The rule is stated here and is not applied retroactively. Items that already break it are the
+business of a separate sweep, not of this revision; a re-pin to rev 3 changes the citation and
+nothing else.
+
 **There is no generic module need.** *"The system shall provide a set of configurable, enablable
 modules"* would be a hat over its own children — the enumerates-its-own-children tell. Its
 configurability half is already carried: a deployment is parameterised from outside the image, and
@@ -73,6 +90,20 @@ what it renders, how it fails — which is exactly what
 product behaviour outside the traceability claim [ADR 0005 rev 5](0005-traceability-gating.md) makes over
 the product. Repository conventions leave the tree under that same rule; module behaviour is not one
 of them.
+
+**Leave a framework mechanism's evidence under a module item and add a reference to it.** Rejected:
+the mechanism then has no requirement of its own, so a second module that uses it inherits nothing,
+and the only proof of the framework guarantee traces to an obligation on one consumer. A reference
+records where the evidence is; it does not give the mechanism a requirement.
+
+**Move the framework test into the module's package, so that it sits beside the module item.**
+Rejected as blocked: the test steps a clock that can only be stepped from inside the supplier
+package (`upstream`), so the test cannot leave it. It is also the wrong move on its merits, since it
+would put a framework guarantee in a module's test suite.
+
+**Keep a module item that restates and verifies the framework hold, as the crafting day-hold item did
+before this revision.** Rejected: that is the framework universal restated per module, which the
+second paragraph of the Decision rules out, with the test attached to the wrong tier.
 
 ## Consequences
 

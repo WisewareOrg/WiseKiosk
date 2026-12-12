@@ -8,7 +8,7 @@ normative: true
 rationale: |
   The display's roster is a product decision, and crafting is on it; a module is a need, so the crafting
   module gets one need of its own decomposed by items carrying what is true of this module and of
-  nothing else (ADR 0012 rev 2).
+  nothing else (ADR 0012 rev 3).
   The obligation is a capability rather than an unconditional guarantee, and the configuration is the
   difference. A framework need holds whatever the display is asked to show, nothing being able to switch
   it off. A module is configured in or left out, so a need obliging the display to show craft projects
@@ -33,7 +33,7 @@ rationale: |
   the styling contract's and the region is the configuration's, both already obliged of every module by
   SYS002<!-- The display's rendering keeps nothing from a viewer --> and its children.
 ref: ''
-reviewed: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+reviewed: oAzn-JAr02B9PQsQSgJUsQp0rN0Ainxih1WiLB-eXko=
 status: accepted
 text: |
   The display shall be capable of showing a selection of recently published craft projects, chosen

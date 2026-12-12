@@ -4,7 +4,7 @@ header: |
   The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets
 level: 89
 links:
-- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+- SYS012: oAzn-JAr02B9PQsQSgJUsQp0rN0Ainxih1WiLB-eXko=
 normative: true
 rationale: |
   The module is one card that changes what it shows in place, so a viewer is shown the day's projects

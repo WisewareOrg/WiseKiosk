@@ -4,7 +4,7 @@ header: |
   The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count
 level: 77
 links:
-- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+- SYS012: oAzn-JAr02B9PQsQSgJUsQp0rN0Ainxih1WiLB-eXko=
 normative: true
 rationale: |
   The framework obliges the validating and the rejecting, and hands the constraint itself to the
