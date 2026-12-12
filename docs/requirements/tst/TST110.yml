@@ -4,18 +4,20 @@ header: |
   A photo that answered is asked once a day, and photo requests within a read never overlap
 level: 132
 links:
-- SRS085: Oc-QyDmKxfjxfreFS8gqauKmTInuNTJ0f1WbvYKlsGQ=
+- SRS085: MwFHfXsrvuElvqenyU75XFAOn2geeaWAOEBYC0OAwXg=
 normative: true
 rationale: |
-  The day rollover and the holds' expiry are asserted beneath the route, where the holds are kept, by
-  TST111<!-- A photo's success and failure holds last until the day ends, and only a real outcome is held -->.
+  The day rollover is asserted from the module's policy by
+  TST111<!-- A photo's outcome is held until the backend's day ends, and a feed's is left to its fixed-time holds -->,
+  and the holds' expiry beneath the routes, for every module, by
+  TST145<!-- A held outcome lasts until its instant, only a request's own outcome is held, and the hold can be read alone -->.
 ref: ''
 references:
 - keyword: func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  sha: 9d31aa24983041a7790e1c71ed027cf847743a9731700dafb0f00cf5a674a4bc
   type: file
-reviewed: 6WkUt7rcW7_c1blgtQg2l7VmR9i7l4WC5appEkVkmx4=
+reviewed: eQ3-MDZEf_yymRAGucgvxMKCcVD2nU2ExRmg3BiWoBY=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go against a staged

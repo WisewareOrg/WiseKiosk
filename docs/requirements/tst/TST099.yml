@@ -12,17 +12,17 @@ rationale: |
   SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly
   its source answers -->, because the module's package cannot let that time pass. A photo the read's
   filling time cut off, and that the rate-limited photo is asked again on a later read, which needs the
-  limit to refill, are asserted with the day holds beneath
-  SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time
-  within a read -->.
+  limit to refill, are asserted with the holds beneath
+  SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->,
+  for every module.
 ref: ''
 references:
 - keyword: func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  sha: 9d31aa24983041a7790e1c71ed027cf847743a9731700dafb0f00cf5a674a4bc
   type: file
-reviewed: o6LYkSSe43EV7SQUZH4L1adq3mD2RQ9YeEasfaVuhzE=
+reviewed: YEd2h2FSBpFfUXxKSEsgWLH8E9dRhQU52gLQFW_UVyM=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
