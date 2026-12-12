@@ -4,7 +4,7 @@ header: |
   The real shaping selects what the page's staged backend selects
 level: 119
 links:
-- SRS075: qjFrV4dJVsLYlO8-nLq1OnZYpD33KMy6Rqmi4FxStSM=
+- SRS075: 6l2DNi4nR2W0drIv1o3p4YB3xSPE5iFh0woVmcpamzU=
 normative: true
 rationale: |
   The second of a pair: it is what backs the test double the first half,
@@ -13,9 +13,9 @@ ref: ''
 references:
 - keyword: func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dff9e63533bc5d82f955f9f34ff360e9f017eeb7b5a84d9f50b68947282aaec0
+  sha: c1c12f9af20fc3a33c4adbc543e6130d11c1c8caef5613b916e37677e4a790f7
   type: file
-reviewed: MCCdRg9aifqQ3R80sIWQhu_DB9AJ5AUxKbwczqa1L5o=
+reviewed: 2FtVtGp4e8QKilLmX627zYQMqeEgB0f_Dgt0ybjnTpA=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,

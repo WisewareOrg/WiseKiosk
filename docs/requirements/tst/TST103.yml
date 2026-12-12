@@ -7,16 +7,17 @@ links:
 - SRS080: zyOSStFHDqTON7rnWBn72zGwsy1uqhLucp2OgUh_cx0=
 normative: true
 rationale: |
-  The tier is named and the file is not: it is the file beside wherever the implementation puts the
-  filling time.
+  It sits beside the filling time, at the module's route: the filling time is the module's own bound on
+  its walk over several upstream calls rather than a figure of the backend's, so its check lives in the
+  module's package.
 ref: ''
 references:
 - keyword: func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dff9e63533bc5d82f955f9f34ff360e9f017eeb7b5a84d9f50b68947282aaec0
+  sha: c1c12f9af20fc3a33c4adbc543e6130d11c1c8caef5613b916e37677e4a790f7
   type: file
-reviewed: mMpQ_2kkTw-ZP_B3YTrb3uJk8d6IUx3qO81ugxHJwHk=
+reviewed: QqTZQYUfBhbPEN9RPq-pbs3u7Z-b3SMUn1s5hLd4OA4=
 status: accepted
 text: |
   Integration test against a slow staged source, asserting (a) that once the read's filling

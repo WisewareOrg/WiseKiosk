@@ -4,7 +4,7 @@ header: |
   The crafting payload's shape, interleaving and failure entries from hand-written feeds
 level: 124
 links:
-- SRS079: 8_dMWbQw9HTAXL73c2QjNbRJlNB-K5gyBb1JBiNVYiQ=
+- SRS079: z4k3iKvjdUbGfr4GHzW46wQ5EeV2YZBXkZ_yG70tmBE=
 normative: true
 rationale: ''
 ref: ''
@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dff9e63533bc5d82f955f9f34ff360e9f017eeb7b5a84d9f50b68947282aaec0
+  sha: c1c12f9af20fc3a33c4adbc543e6130d11c1c8caef5613b916e37677e4a790f7
   type: file
-reviewed: 2_Y4RU_mh5__GV5dxGzZ4jwfDHNNY-D5wAbVsGBgIok=
+reviewed: vmH5XcV7kUhIgFjv0HoCIcVSgxtLRlyHHDtOAB_7ZdA=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go

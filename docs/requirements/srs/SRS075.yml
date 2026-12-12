@@ -21,7 +21,7 @@ rationale: |
   asks for, and that stage is held to the real shaping by a check that, over the same feed and window,
   the shaping chooses what the stage chose.
 ref: ''
-reviewed: uje8KJ4eCrN7vxkssVXfwZn-AQKEeYofeDiogYbAqDc=
+reviewed: gH4bCDWebh_s7hpLy3Z7XHskspd5BuZv7118uwMiGl8=
 status: accepted
 text: |
   The crafting module shall ask for, and show, each craft's projects in the daily count and from the
@@ -33,7 +33,5 @@ verification-justification: |
   shaping over the same feed and window, which selects what the stage selected - the check that the
   stage is a faithful stand-in rather than a second opinion.
   What it cannot settle is that the stage and the shaping agree beyond the fixture they share, and the
-  page half reads the window only through a stage rather than through the real shaping. There is no
-  earlier check in the tree for a key whose two ends are both configured, so this one carries no
-  precedent to lean on.
+  page half reads the window only through a stage rather than through the real shaping.
 verification-method: test

@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dff9e63533bc5d82f955f9f34ff360e9f017eeb7b5a84d9f50b68947282aaec0
+  sha: c1c12f9af20fc3a33c4adbc543e6130d11c1c8caef5613b916e37677e4a790f7
   type: file
-reviewed: m8pMpFO2B8HK6wZgNUJJhY-kDPbkhWTeQ-V-9gcSdLs=
+reviewed: nkbPXrt7T6S-lBJsDz_8LFheqbSGgz35Xv3_mx4HKVU=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,

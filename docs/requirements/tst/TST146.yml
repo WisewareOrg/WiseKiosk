@@ -1,0 +1,36 @@
+active: true
+derived: false
+header: |
+  A chosen project whose photo is held is carried though the read's filling stopped before reaching it
+level: 147
+links:
+- SRS079: z4k3iKvjdUbGfr4GHzW46wQ5EeV2YZBXkZ_yG70tmBE=
+normative: true
+rationale: |
+  A read that stops filling early still carries what is already held, so a viewer is shown every chosen
+  project the backend can show without a request. The places it fills are the day's chosen projects, not
+  whatever is held: a refusal says nothing about the photo, so its project keeps its place, while a
+  photo held as failed is passed over.
+ref: ''
+references:
+- keyword: func TestTST146_AHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: c1c12f9af20fc3a33c4adbc543e6130d11c1c8caef5613b916e37677e4a790f7
+  type: file
+reviewed: EaNotPOsPjXVDmGXQ7_Gkd2cETyH3n82sFo8_ID2Tdk=
+status: accepted
+text: |
+  Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
+  against a staged image host, on a read whose filling a refusal by the rate limit ends before it
+  reaches a craft's later chosen projects, asserting that a chosen project whose photo is already held
+  is carried; that a project the rate limit refused keeps its place among the day's chosen, so a held
+  photo beyond the daily count is not carried; and that a photo held as failed gives its place to the
+  next chosen project, whose held photo is then carried.
+verification-justification: |
+  Settles which held projects a read carries once its filling has stopped, at the route, for a refusal
+  by the rate limit, a held success and a held failure. Leaves unproven the filling time itself running
+  out before a held project, which
+  TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->
+  drives without a held photo beyond its stopping point; and more than one craft at once, the test
+  staging one craft's photos.
+verification-method: test

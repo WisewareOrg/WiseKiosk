@@ -4,7 +4,7 @@ header: |
   The page asks for and draws the projects its configured count and window select
 level: 118
 links:
-- SRS075: qjFrV4dJVsLYlO8-nLq1OnZYpD33KMy6Rqmi4FxStSM=
+- SRS075: 6l2DNi4nR2W0drIv1o3p4YB3xSPE5iFh0woVmcpamzU=
 normative: true
 rationale: |
   The first of a pair. The window is never drawn, so this half observes it through a staged backend
@@ -15,7 +15,7 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 05707a47029965a1a9b9ce580d4bebdc7bd415c0dbbd6161e88f01e2ce0cdf13
   type: file
-reviewed: _UKWXFW6swWefr7p-_Fk5H8ECS091fozfFvd976Pmzk=
+reviewed: N7aKS3zNDL4Zi_o-X-IJ_2LI-wGT4kgHdjo_sZa227Y=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts against a staged backend whose
@@ -25,6 +25,5 @@ text: |
 verification-justification: |
   Settles that what the configuration names is what the page asks for and draws, at more than one
   value of each key. Leaves unproven that the stage selects as the real shaping does, which the pair's
-  other half reaches over the shared fixture only; and there is no earlier check in the tree for a key
-  whose two ends are both configured to lean on as a precedent.
+  other half reaches over the shared fixture only.
 verification-method: test

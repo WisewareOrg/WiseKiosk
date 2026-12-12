@@ -14,9 +14,9 @@ ref: ''
 references:
 - keyword: func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dff9e63533bc5d82f955f9f34ff360e9f017eeb7b5a84d9f50b68947282aaec0
+  sha: c1c12f9af20fc3a33c4adbc543e6130d11c1c8caef5613b916e37677e4a790f7
   type: file
-reviewed: ZV9Us2fEB-CsC6pxlYQmllBZBk7pMrkcpevV45rPLbE=
+reviewed: N98przVZQRu7obhfeb3iEaMVCNr2jS0hAOgu4o4mYo4=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed

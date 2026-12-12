@@ -1403,9 +1403,10 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 	}
 }
 
+// TST146<!-- A chosen project whose photo is held is carried though the read's filling stopped before reaching it -->
 // A project a rate-limited read did not fetch but the supplier holds is still
 // carried (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->), and a held failure takes no slot.
-func TestAHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T) {
+func TestTST146_AHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T) {
 	rows := []struct {
 		name       string
 		perDay     int
