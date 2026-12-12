@@ -269,6 +269,28 @@ for (const row of SELECTION.rows) {
   });
 }
 
+const PER_CRAFT = {
+  knitting: { perDay: 2, fromNewest: 3 },
+  sewing: { perDay: 3, fromNewest: 5 },
+  quilting: { perDay: 4, fromNewest: 6 },
+};
+
+test('TST096 each craft: posts each craft its own count and window', async ({ page }) => {
+  const served = await answering(page, [project('Cabled hat', 0)]);
+  await holdHostClock(page, HOST_TIME);
+  await render(
+    page,
+    placed(
+      Object.fromEntries(
+        Object.entries(PER_CRAFT).map(([craft, pair]) => [craft, { per_day: pair.perDay, from_newest: pair.fromNewest }]),
+      ),
+    ),
+  );
+
+  await expect.poll(() => served.bodies.length, { message: 'the page posted its first read' }).toBeGreaterThan(0);
+  expect(served.bodies[0], 'the posted body carries each craft’s own count and window').toEqual(PER_CRAFT);
+});
+
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
   await rotating(page, [project('old-0', 0), project('old-1', 1)], 11);
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText(/^old-/);
