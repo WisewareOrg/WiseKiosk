@@ -1,4 +1,4 @@
-// Package fuzztest is the deadline helper the modules' fuzz targets share.
+// Package fuzztest is the deadline helper every backend fuzz target shares.
 package fuzztest
 
 import (
