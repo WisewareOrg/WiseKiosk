@@ -11,9 +11,9 @@ description: >-
 # File a ticket
 
 `gh issue create --title … --body …` **bypasses the template picker entirely.** All four files in
-[`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label and no
-headings, and none of the milestone a branch is cut against. That is the root cause this skill exists for, and it is not hypothetical —
-ten of sixteen open tickets were unbranchable on 2026-07-24, and the identical defect recurred four
+[`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label, no
+headings and no milestone. That is the root cause this skill exists for, and it is not
+hypothetical — ten of sixteen open tickets were unbranchable on 2026-07-24, and the identical defect recurred four
 days later.
 
 **This skill is advisory.** Nothing forces its use, and a session that does not invoke it is not
@@ -30,8 +30,8 @@ whose branch is being cut:
 - **open** — it cannot be closed when the branch is worked;
 - **exactly one type label** from `task`, `bug`, `design` — a second makes the branch type
   ambiguous. Non-type labels (`documentation`) are free;
-- **a milestone, checked when a branch is cut** — a ticket with none is unscheduled work, not a malformed
-  one, and may be filed without it;
+- **a milestone, checked when a pull request from the ticket's branch is opened** — a ticket with none is
+  unscheduled work, not a malformed one, and may be filed without it;
 - **a parent iff the work targets an integration branch** — see *Epic membership* below.
 
 ## Type, template and branch are one choice
