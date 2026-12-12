@@ -230,7 +230,7 @@ const fillBudget = 20 * time.Second
 //   - Resident memory is about 99 MiB for one placement at the largest daily count and about 303 MiB at the maximums,
 //     with no cap: the cache holds one entry per target, 3 feed bodies, and the photo bodies
 //     held as successes within a backend day, where a feed can be held in two versions across
-//     the day (2 x 3 x 16 = 96 photos for one configuration, 2 x 3 x 50 = 300 at the maximums),
+//     the day (2 x 3 x 16 = 96 photos at the largest daily count, 2 x 3 x 50 = 300 at the maximums),
 //     failures holding no body, all at 1 MiB. It excludes each read's reply, built transiently:
 //     its base64 strings are about 1.33 times the carried photo bytes and json.Marshal's buffer
 //     is about the same again, so about 64 MiB plus about 64 MiB per concurrent read at the bounds.
