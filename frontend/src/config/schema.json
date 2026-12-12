@@ -241,6 +241,7 @@
     "craftingFeed": {
       "title": "Crafting feed options",
       "description": "What a placement asks of one craft's feed. Every key is omissible, each taking its default below.",
+      "$comment": "The if/then ladder in allOf encodes from_newest >= per_day (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->), which JSON Schema cannot state as a comparison between two properties: one rung per per_day value, the top rung being per_day's maximum.",
       "type": "object",
       "allOf": [
         {
