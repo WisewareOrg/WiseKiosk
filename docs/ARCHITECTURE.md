@@ -375,8 +375,8 @@ worst-case resident bytes, and it is where the two undefaulted figures land — 
 is multiplied by however many distinct URLs the rate admits, not paid once. For a supplier that
 holds to an instant the product is a true but loose bound: the operative one is the number of
 distinct targets the module can name within one hold, times `MaxBytes`, because the cache keeps one
-entry per target. The crafting module's is about 99 MiB at its largest daily count and about 303 MiB
-at its bounds, at a `MaxBytes` of 1 MiB: its three feed bodies, and the photo bodies held as
+entry per target. The crafting module's is about 99 MiB for one placement at its largest daily count and about 303 MiB
+at its bounds across placements, at a `MaxBytes` of 1 MiB: its three feed bodies, and the photo bodies held as
 successes within a backend day, where a feed can be held in two versions across the day (2 × 3 × 16 =
 96 photos at the largest daily count, 2 × 3 × 50 = 300 at the bounds), failures holding no body. It
 excludes each read's reply, built transiently: its base64 strings are about 1.33 times the carried

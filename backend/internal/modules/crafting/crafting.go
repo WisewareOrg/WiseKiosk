@@ -242,7 +242,7 @@ const fillBudget = 20 * time.Second
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
 // for a craft's feed -->). HoldUntil holds a photo's outcome to the end of the backend's day
 // (SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a
-// time within a read -->); the day is in time.Local, which docs/DEPLOYMENT.md says what sets.
+// time within a read -->). The day is in time.Local: docs/DEPLOYMENT.md says what sets it.
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 //

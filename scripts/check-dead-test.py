@@ -157,7 +157,7 @@ def playwright_reach(config, failures):
         if stdout is None:
             return set()
         if not report.is_file():
-            failures.append(f"{PLAYWRIGHT.name} --list wrote no report — this measured no reach")
+            failures.append(f"{PLAYWRIGHT.name} --list over {config} wrote no report — this measured no reach")
             return set()
         collected = json.loads(report.read_text(encoding="utf-8"))
 
