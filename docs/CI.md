@@ -1237,7 +1237,8 @@ need not carry its template's headings — templates churn, and gating them buys
 ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
-malformed ticket left in the backlog stays malformed and stays absent from its milestone's progress.
+malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work,
+and the milestone is checked when a branch is cut.
 A scheduled read-only sweep over every open issue would close that; it was rejected as more machinery
 than a backlog small enough to read by eye has earned, and it is the named remedy if the drift
 recurs.
