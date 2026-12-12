@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 44743ea4679d8f1bc3a31165413ba6f104ee2f38fa5acfe89fd796891d303011
+  sha: 05707a47029965a1a9b9ce580d4bebdc7bd415c0dbbd6161e88f01e2ce0cdf13
   type: file
-reviewed: SiXTSKHw0pBtubR5ZKytUUzuw34iVJE4VtgZB6NUCdc=
+reviewed: wGRiqRLDbr0JZlaYG7SgBZCyTe4ZaCMA0ZTXUGwtv4g=
 status: accepted
 text: |
   Two checks. A unit test in backend/internal/modules/crafting/crafting_test.go reading the

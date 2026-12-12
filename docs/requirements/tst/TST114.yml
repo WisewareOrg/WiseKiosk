@@ -12,9 +12,9 @@ ref: ''
 references:
 - keyword: 'test(`TST114:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 44743ea4679d8f1bc3a31165413ba6f104ee2f38fa5acfe89fd796891d303011
+  sha: 05707a47029965a1a9b9ce580d4bebdc7bd415c0dbbd6161e88f01e2ce0cdf13
   type: file
-reviewed: -fJF6BgsjvStDNl8fBVOywjqZx-e2tqnjiPdiIGJ0bs=
+reviewed: Q6sOT-L3g70_JOHFXHzQw9Ky_O4_mgcsCh6nYTDkpks=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, over a
