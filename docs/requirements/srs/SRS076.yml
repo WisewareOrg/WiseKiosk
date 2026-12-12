@@ -21,12 +21,8 @@ rationale: |
   minutes behind its source -->.
   Passing over a project whose photo is held as failed is what lets a later read fill the day's slots:
   a project without a photo has nothing to draw, and leaving its slot empty would show a viewer less
-  than the window can supply. How a photo comes to be held as failed, and that the read that finds it
-  fail stops filling rather than stepping on to the next, are
-  SRS085's<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time within a read -->
-  and
-  SRS080's<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->.
-  This item states only what the walk over a day's candidates does with each one. Two things that
+  than the window can supply.
+  This item states only what the walk over a day's candidates does with each one. Three things that
   shape the walk are other items' obligations, cited here rather than stated. Whether a photo that does
   not answer in time has failed is
   SRS085's<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time within a read -->,
@@ -39,7 +35,7 @@ rationale: |
   backend's rather than the project's. The walk stops there because the limit has no room left, and
   asking for the next candidate would only be refused the same way. No other item carries this.
 ref: ''
-reviewed: i3NOri0fhz5qMle3HJXtaY9sig5h2wnloC2yTdnpVaQ=
+reviewed: Nz7H0WicFWGlI5WXYSiNqZtxucmoEDkkL2qlazfzKqI=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
@@ -55,8 +51,7 @@ verification-justification: |
   module's route against a staged image host: a photo already held as failed, by
   status, by its type, by its size or by its host, is passed over for the next candidate on a later read
   without a request; two reads in one day against the same held feed carry the same set; and a photo the
-  rate limit refused ends that read's filling, no later photo being requested in it. That the read in
-  which a photo fails stops filling is SRS080's<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers --> check.
+  rate limit refused ends that read's filling, no later photo being requested in it.
   What it cannot settle is the choice across a feed refetched mid-day or a backend restart, which is
   the stated residual above rather than something a check holds; nor that the day changes when a viewer
   would say it does, the backend's clock being the host's and outside what the tree can be failed

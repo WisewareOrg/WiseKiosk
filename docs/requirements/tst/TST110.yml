@@ -4,7 +4,7 @@ header: |
   A photo that answered is asked once a day, and photo requests within a read never overlap
 level: 132
 links:
-- SRS085: srPReKXWoX62yHwjs-7_3OwhfnsxHqQpQIhFrqEUXf4=
+- SRS085: 0deP-tEjtHq_0YdvkDWFrdVg2FSCAPyTJc_A7ehByL8=
 normative: true
 rationale: |
   The day rollover is asserted from the module's policy by

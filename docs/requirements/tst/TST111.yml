@@ -4,7 +4,7 @@ header: |
   A photo's outcome is held until the backend's day ends, and a feed's is left to its fixed-time holds
 level: 133
 links:
-- SRS085: srPReKXWoX62yHwjs-7_3OwhfnsxHqQpQIhFrqEUXf4=
+- SRS085: 0deP-tEjtHq_0YdvkDWFrdVg2FSCAPyTJc_A7ehByL8=
 normative: true
 rationale: |
   The module's half of the day holds. The hold itself - its lifetime, what it holds, and the reads a
