@@ -27,11 +27,11 @@ func NewRoute(transport http.RoundTripper) CraftingRoute {
 // routeOver builds the route over a supplier the caller keeps, which is how the
 // tests share the route's own supplier to warm its holds and spend its tokens.
 // Route.New is left unset: a field the body omits decodes to 0, which validate refuses.
-func routeOver(allFree *upstream.Supplier) CraftingRoute {
+func routeOver(supplier *upstream.Supplier) CraftingRoute {
 	return CraftingRoute{route: upstream.Route[boundary.CraftingRequest, boundary.CraftingPayload]{
 		Module: Module,
 		Fetch: func(ctx context.Context, request boundary.CraftingRequest) (boundary.CraftingPayload, error) {
-			return fetch(ctx, allFree, request)
+			return fetch(ctx, supplier, request)
 		},
 	}}
 }
@@ -42,18 +42,18 @@ func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) 
 }
 
 // fetch answers one request: each craft's projects, or its failure, interleaved.
-func fetch(ctx context.Context, allFree *upstream.Supplier, request boundary.CraftingRequest) (boundary.CraftingPayload, error) {
+func fetch(ctx context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest) (boundary.CraftingPayload, error) {
 	if err := validate(request); err != nil {
 		return boundary.CraftingPayload{}, upstream.Invalid(err.Error())
 	}
 
 	start := time.Now()
 	asked := feedsAsked(request)
-	orders, err := readFeeds(ctx, allFree, asked, start)
+	orders, err := readFeeds(ctx, supplier, asked, start)
 	if err != nil {
 		return boundary.CraftingPayload{}, err
 	}
-	carried, err := walk(ctx, start.Add(fillBudget), allFree, orders, asked)
+	carried, err := walk(ctx, start.Add(fillBudget), supplier, orders, asked)
 	if err != nil {
 		return boundary.CraftingPayload{}, err
 	}
@@ -64,7 +64,7 @@ func fetch(ctx context.Context, allFree *upstream.Supplier, request boundary.Cra
 // the day at. A feed that fails for any reason but the caller leaving gives its
 // craft no order, which is the craft's failure (SRS081<!-- The crafting module
 // confines a craft's feed failure to that craft -->).
-func readFeeds(ctx context.Context, allFree *upstream.Supplier, asked [3]boundary.CraftingFeed, at time.Time) ([3][]project, error) {
+func readFeeds(ctx context.Context, supplier *upstream.Supplier, asked [3]boundary.CraftingFeed, at time.Time) ([3][]project, error) {
 	var orders [3][]project
 	var errs [3]error
 	var wg sync.WaitGroup
@@ -72,7 +72,7 @@ func readFeeds(ctx context.Context, allFree *upstream.Supplier, asked [3]boundar
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			candidates, err := upstream.Get(ctx, allFree, c.feedURL, parseFeed)
+			candidates, err := upstream.Get(ctx, supplier, c.feedURL, parseFeed)
 			if err != nil {
 				errs[i] = err
 				return
@@ -103,10 +103,10 @@ type lane struct {
 // candidate that cannot be carried gives its slot to the craft's next; once the
 // fill context ends, the candidates left are judged from the hold alone. The one
 // error is a caller who left.
-func walk(ctx context.Context, deadline time.Time, allFree *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
+func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
 	fill, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
-	w := &walker{ctx: ctx, fill: fill, allFree: allFree, filling: true}
+	w := &walker{ctx: ctx, fill: fill, supplier: supplier, filling: true}
 
 	var lanes [3]lane
 	for i := range lanes {
@@ -147,7 +147,7 @@ func walk(ctx context.Context, deadline time.Time, allFree *upstream.Supplier, o
 // being fetched or only read from the hold.
 type walker struct {
 	ctx, fill context.Context
-	allFree   *upstream.Supplier
+	supplier  *upstream.Supplier
 	filling   bool
 }
 
@@ -164,7 +164,7 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 	}
 
 	if w.filling {
-		photo, err := upstream.Get(w.fill, w.allFree, p.photo, photoURI)
+		photo, err := upstream.Get(w.fill, w.supplier, p.photo, photoURI)
 		if err == nil {
 			entry := projectEntry(p, photo)
 			return &entry, true, nil
@@ -185,7 +185,7 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 		return nil, false, nil
 	}
 
-	photo, hit, err := upstream.Held(w.allFree, p.photo, photoURI)
+	photo, hit, err := upstream.Held(w.supplier, p.photo, photoURI)
 	if !hit {
 		return nil, true, nil
 	}

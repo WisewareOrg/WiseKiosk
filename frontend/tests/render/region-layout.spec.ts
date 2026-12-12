@@ -184,7 +184,7 @@ test.describe('the assembled page', () => {
     expect(column, 'top_left').toBeDefined();
 
     // The width is read off the region itself, set for the read and put back, so no element is added
-    // to the watched tree (TST117).
+    // to the watched tree (TST117<!-- A routine update neither adds nor removes an element -->).
     const exposed = await page.locator('[data-region="top_left"]').evaluate((region) => {
       const element = region as HTMLElement;
       const before = element.style.width;
