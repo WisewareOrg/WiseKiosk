@@ -11,10 +11,10 @@ description: >-
 # File a ticket
 
 `gh issue create --title … --body …` **bypasses the template picker entirely.** All four files in
-[`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label, no
-headings and no milestone. That is the root cause this skill exists for, and it is not
-hypothetical — ten of sixteen open tickets were unbranchable on 2026-07-24, and the identical defect recurred four
-days later.
+[`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label and no
+headings, which is the root cause this skill exists for, and it is not hypothetical — ten of
+sixteen open tickets were unbranchable on 2026-07-24, and the identical defect recurred four days
+later. No milestone arrives either, which leaves the ticket unscheduled rather than malformed.
 
 **This skill is advisory.** Nothing forces its use, and a session that does not invoke it is not
 stopped by it. The half with teeth is `process-gates.yml`'s `check-branch` job, which refuses the
