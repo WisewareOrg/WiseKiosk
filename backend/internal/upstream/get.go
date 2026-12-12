@@ -61,7 +61,7 @@ type answer struct {
 }
 
 // flown is what a flight hands its callers: the answer, and whether fly read
-// it from the hold.
+// it from what the cache holds.
 type flown struct {
 	answer
 	fromHold bool
@@ -145,8 +145,8 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 }
 
 // resolve makes the result of an answer: a failure comes back as a copy marked
-// Held where the answer was read from the hold, and a mapFn failure is Malformed
-// and never Held.
+// Held where the answer was read from what the cache holds, and a mapFn failure is
+// Malformed and never Held.
 func resolve[T any](a answer, fromHold bool, mapFn func(body []byte) (T, error)) (T, error) {
 	var zero T
 	if a.failure != nil {
