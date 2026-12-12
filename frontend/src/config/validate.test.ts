@@ -369,6 +369,7 @@ describe('the crafting section of the configuration validator', () => {
   const crafting = (options?: unknown) => ({
     modules: [{ region: 'middle_center', module: 'crafting', ...(options === undefined ? {} : { options }) }],
   });
+  // Spelled here on purpose, not read from schema.json: a schema default that drifts fails the defaults test.
   const FEED_DEFAULTS = { per_day: 4, from_newest: 30 };
 
   // The expected pair is the whole feed as the validator leaves it, so a row also fails on a

@@ -16,11 +16,6 @@ rationale: |
   candidate rather than being retried on every read, and a source's image host that has failed a photo
   is not asked for it again within the day. A photo that did not answer in time counts as failed, and
   is held like any other failure.
-  Two things are not a request's failure and are not held. The module's own rate limit refusing a photo
-  sends no request at all, so nothing was asked of the source and the photo is asked on a later read.
-  And the read's own filling time running out is no answer from the source: the request carries on to
-  its own end, its real outcome - the photo, or a failure - is held like any other, and a later read
-  finds it without asking a second time. That is the owner's ruling of 2026-12-09.
   One photo request in flight at a time within a read is politeness towards a single image host, on the
   owner's ruling of 2026-12-09: the photos all come from one host, and a read that asked for a day's
   worth at once would put its whole load on that host in one moment.
@@ -29,44 +24,34 @@ rationale: |
   for a fixed time from its fetch as
   SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
   minutes behind its source --> composes, the owner having accepted on 2026-12-09 that a feed's hold
-  lapses a day after its fetch rather than when the day changes. Holding to a named instant, holding
-  only a request's own outcome, and carrying on a request whose caller stopped waiting are the
-  backend's, stated once for every module by
+  lapses a day after its fetch rather than when the day changes. Holding to a named instant, and what
+  is and is not held, are the backend's, stated once for every module by
   SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->;
   this item states which of the module's targets are held to which instant, and what the source sees
   as a result.
   What is not restated is that the rate is bounded at all and not left for an operator to raise
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: wICxy6_0OMCE6auO1I79vh3L0ForCyffc9lXBI2k0Jg=
+reviewed: fc13mKU-OHKhQysb4x7Dx_XBO897KK14qeoMqrHYiRk=
 status: accepted
 text: |
   The crafting module shall issue no more than one request for any one photo in a backend day, whether
   that photo answered or failed, by holding each photo's outcome until the backend's day ends; a craft's
   feed it shall hold for a fixed time from its fetch, not until the day ends. It shall have no more than
   one photo request in flight at a time within a read. A photo that does not answer in time shall count
-  as failed. A request the read's filling time ran out on shall remain that one request: it shall
-  complete, and its outcome - the photo, or a failure held for the day - shall be what a later read
-  finds, with no second request. A photo the module's own rate limit refused was never requested, and
-  shall be requested on a later read.
+  as failed.
 verification-justification: |
   Read over the requests the module's route issues against a staged image host: within one day a photo
   that answered is requested once, and within a single read photo requests are never concurrent, counted
   at the host. Read from the module's declared policy at stored times across a day: a photo's outcome is
   held until the backend's day ends, and a feed's is not. That the backend holds an outcome until the
-  instant a module names and asks nothing meanwhile, that a timeout is held like any other failure, that
-  a refusal by the rate limit is never held, and that a request the read's filling time cut off carries
-  on and its outcome is what a later call finds, are the backend's, verified beneath the routes for every
-  module under
-  SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->;
-  the module's part in the last is that its filling time ends only its own wait on the backend's one
-  call path.
-  What it cannot settle. No check drives a read the filling time cut off through to a later read at the
-  module's route, so that a later read finds that outcome without a second request is settled beneath
-  the routes only. Across reads the one-in-flight bound does not hold: a request the read's filling time
-  cut off, still completing in the background, can overlap one new request, such as another display's
-  read; the check drives a single read. The bound also holds over one run of the backend: the holds are
-  kept in memory, so a restart asks again, the same limit as the feeds' bounds
+  instant a module names, asks nothing meanwhile and holds only a request's own outcome is the
+  backend's, verified beneath the routes for every module under
+  SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->.
+  What it cannot settle. Across reads the one-in-flight bound does not hold: a request the read's
+  filling time cut off, still completing in the background, can overlap one new request, such as
+  another display's read; the check drives a single read. The bound also holds over one run of the
+  backend: the holds are kept in memory, so a restart asks again, the same limit as the feeds' bounds
   (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
   craft's feed -->). And what the source's image host makes of the rate is its own policy and not
   decidable here.

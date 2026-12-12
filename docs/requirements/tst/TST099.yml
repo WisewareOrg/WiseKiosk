@@ -4,7 +4,7 @@ header: |
   A failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: ISACaYGEXSqJbJe4-wXIATUpv2SSFO9wMXHPQHxs9yc=
+- SRS076: EqQakrQ0Ri28wkjW0TnZzbULyd4T-F82A1vBdB1mlMw=
 normative: true
 rationale: |
   An undecodable photo is a refused type, so it is not listed apart. The real timeout's effect on the

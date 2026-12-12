@@ -24,9 +24,10 @@ rationale: |
   window can supply.
   This item states only what the walk over a day's candidates does with each one. Two things that
   shape the walk are other items' obligations, cited here rather than stated. Whether a photo that does
-  not answer in time has failed, and what becomes of one the read's filling time ran out on, are
+  not answer in time has failed is
   SRS085's<!-- The crafting module asks for any one photo at most once a day, and for one photo at a
-  time within a read -->. When a timed-out photo's next candidate is taken is
+  time within a read -->, and what becomes of one the read's filling time ran out on is
+  SRS111's<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->. When a timed-out photo's next candidate is taken is
   SRS080's<!-- The crafting module answers each read within the page's time for one read, however
   slowly its source answers -->.
   A refusal by the module's own rate limit says nothing about the photo, so it is not passed over: the
@@ -34,7 +35,7 @@ rationale: |
   backend's rather than the project's. The walk stops there because the limit has no room left, and
   asking for the next candidate would only be refused the same way. No other item carries this.
 ref: ''
-reviewed: _UTCmbN248jsG6DPphZE58ekkqnE8XAyiWvkEXQ6PPg=
+reviewed: 7-AIPIlNAf8jy04Ejsp_1icf1yjeQ5iXW3_-6oA5j2U=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day

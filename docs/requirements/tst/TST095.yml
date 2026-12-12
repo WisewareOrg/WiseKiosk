@@ -4,7 +4,7 @@ header: |
   The configuration refuses a craft's count and window just past their bounds, as the backend does
 level: 117
 links:
-- SRS074: 6ObBUrn_-pkYtz0YlygiW3UuumjrZbb3L6mSBySVXX0=
+- SRS074: 7_BeJgAETAmqZkeNmd643N4CO8mxYa07iItMNMSWc5A=
 normative: true
 rationale: |
   At the configuration-validation tier, the tier of
@@ -15,17 +15,17 @@ ref: ''
 references:
 - keyword: '])(''TST095: admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 32163c46c0d4fe41a6ec6c3c9f337f06f73ce1e79381d428c7869bab05df13d8
+  sha: e8f8d18ba7c0de6e25335e9af54cde29219bf913fc99b4ffc5d6b83e17665de5
   type: file
 - keyword: '])(''TST095: refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 32163c46c0d4fe41a6ec6c3c9f337f06f73ce1e79381d428c7869bab05df13d8
+  sha: e8f8d18ba7c0de6e25335e9af54cde29219bf913fc99b4ffc5d6b83e17665de5
   type: file
 - keyword: 'it(''TST095: refuses a key'
   path: frontend/src/config/validate.test.ts
-  sha: 32163c46c0d4fe41a6ec6c3c9f337f06f73ce1e79381d428c7869bab05df13d8
+  sha: e8f8d18ba7c0de6e25335e9af54cde29219bf913fc99b4ffc5d6b83e17665de5
   type: file
-reviewed: eU6-JJ72h6Lp3JNT8MgGZEbCByhMNipozOsZtJXPRII=
+reviewed: MTZjLSaWgjd6pamcTNnBVvSn9XFQmBmigb-SGL4Zt2Q=
 status: accepted
 text: |
   Configuration-validation test asserting the configuration admits a craft's count and window
