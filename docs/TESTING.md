@@ -45,12 +45,11 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
 - **Package mechanics** — beside the package, `backend/internal/<package>/*_test.go`. What one
   package's own logic does, decided without a server: the cache against its clock, the secret
   type against its own formatting paths.
-- **Route and integration behaviour** — a module's route tests sit beside its `route.go`, in
-  `backend/internal/modules/<module>/`; `backend/internal/upstream/` holds the supplier's own
-  composition. Anything answered in terms of a request and a response: status, cause, which module a
-  failure names, what reached upstream and what did not. `upstream/` is the altitude `Get` and the
-  supplier's bounds compose at, so a test about cache *and* limit *and* the outbound call sits there
-  rather than with any one of them.
+- **Route and integration behaviour** — anything answered in terms of a request and a response:
+  status, cause, which module a failure names, what reached upstream and what did not. A module's route
+  tests sit beside its `route.go`, in `backend/internal/modules/<module>/`. `backend/internal/upstream/`
+  holds the supplier's own composition: it is the altitude `Get` and the supplier's bounds compose at,
+  so a test about cache *and* limit *and* the outbound call sits there rather than with any one of them.
 
   A module's route tests can build the module's upstream hosts once, as a named standard world that
   each case overrides one URL at a time; crafting's `newWorld` is the instance.
@@ -63,7 +62,9 @@ The canary tier is deliberately in two of those three places at once, `internal/
 `cmd/`, because the surfaces it sweeps are different: one is what a route returns, the other is what
 the assembled process emits. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the two tiers cannot drift into sweeping for different
-things while reading as one mechanism.
+things while reading as one mechanism. The same holds for any test plumbing more than one package's
+tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test` and
+tested beside itself, as `canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline.
 
 ### Where a frontend test goes
 

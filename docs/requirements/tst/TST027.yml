@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestTheRouteIsLimitedByTheModulesBurst
   path: backend/internal/modules/weather/weather_test.go
-  sha: d2838d2cb1c692b9f19ecf3ca8c0a29ca65f5bde79248df6df3fee9d5d1d0998
+  sha: 09a716fa9c770a61f1cf21e006c6ffc1c161e03838498e7f931d526ada4fb5f7
   type: file
-reviewed: l4cCdADbM0tR1ScMT0VflY_j3X6lpcj-4y79VyZP4WE=
+reviewed: kEfD1Rst-m-EP7sXnxs3eBe_f2seKqUutF3Y7YvYZCY=
 status: proposed
 text: |
   Test asserting a route's global rate limit rejects requests over the threshold without an upstream

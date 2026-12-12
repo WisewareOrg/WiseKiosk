@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { deflateSync } from 'node:zlib';
+import { crc32, deflateSync } from 'node:zlib';
 
 import type { Page } from '@playwright/test';
 
@@ -42,17 +42,6 @@ const IMAGE_HOST = 'irepo.primecp.com';
 const SELECTION = JSON.parse(
   readFileSync(new URL('../../../../backend/internal/modules/crafting/testdata/selection.json', import.meta.url), 'utf8'),
 ) as { rows: { perDay: number; fromNewest: number; titles: string[] }[] };
-
-function crc32(bytes: Buffer): number {
-  let crc = 0xffffffff;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) {
-      crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
 
 function chunk(type: string, data: Buffer): Buffer {
   const length = Buffer.alloc(4);
@@ -202,12 +191,6 @@ async function titleOffsets(page: Page) {
   return { max, last, overflow };
 }
 
-const POSTED = (perDay: number, fromNewest: number) => ({
-  knitting: { perDay, fromNewest },
-  sewing: { perDay, fromNewest },
-  quilting: { perDay, fromNewest },
-});
-
 test('TST092: draws the titles and photos its own route answered, and asks nothing else of anyone', async ({
   page,
   baseURL,
@@ -229,11 +212,22 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
     'no request of any type goes to another origin',
   ).toEqual([]);
   expect(
-    reached.filter((url) => url.host.includes(IMAGE_HOST)).map((url) => url.href),
+    reached.filter((url) => url.hostname === IMAGE_HOST).map((url) => url.href),
     'none to the photo host',
   ).toEqual([]);
   expect(channelsBeyondTheTier(traffic, baseURL), 'no channel opens').toEqual([]);
 });
+
+type Pair = { perDay: number; fromNewest: number };
+
+/** The config options that place each craft's own count and window. */
+function perCraft(pairs: Record<'knitting' | 'sewing' | 'quilting', Pair>) {
+  return Object.fromEntries(
+    Object.entries(pairs).map(([craft, pair]) => [craft, { per_day: pair.perDay, from_newest: pair.fromNewest }]),
+  );
+}
+
+const sameForEveryCraft = (pair: Pair) => ({ knitting: pair, sewing: pair, quilting: pair });
 
 for (const row of SELECTION.rows) {
   test(`TST096: posts ${row.perDay} of the newest ${row.fromNewest} for every craft and draws what the stage selects for that pair`, async ({
@@ -250,17 +244,13 @@ for (const row of SELECTION.rows) {
     await holdHostClock(page, HOST_TIME);
     await render(
       page,
-      placed({
-        knitting: { per_day: row.perDay, from_newest: row.fromNewest },
-        sewing: { per_day: row.perDay, from_newest: row.fromNewest },
-        quilting: { per_day: row.perDay, from_newest: row.fromNewest },
-      }),
+      placed(perCraft(sameForEveryCraft(row))),
     );
 
     const turns = await turnsShown(page, row.titles.length, 11_000);
 
     expect(served.bodies[0], 'the posted body carries the configured pair for each craft').toEqual(
-      POSTED(row.perDay, row.fromNewest),
+      sameForEveryCraft({ perDay: row.perDay, fromNewest: row.fromNewest }),
     );
     expect(
       turns.map((turn) => turn.title),
@@ -269,26 +259,24 @@ for (const row of SELECTION.rows) {
   });
 }
 
-const PER_CRAFT = {
-  knitting: { perDay: 2, fromNewest: 3 },
-  sewing: { perDay: 3, fromNewest: 5 },
-  quilting: { perDay: 4, fromNewest: 6 },
-};
-
 test('TST096 each craft: posts each craft its own count and window', async ({ page }) => {
   const served = await answering(page, [project('Cabled hat', 0)]);
   await holdHostClock(page, HOST_TIME);
   await render(
     page,
-    placed(
-      Object.fromEntries(
-        Object.entries(PER_CRAFT).map(([craft, pair]) => [craft, { per_day: pair.perDay, from_newest: pair.fromNewest }]),
-      ),
-    ),
+    placed({
+      knitting: { per_day: 2, from_newest: 3 },
+      sewing: { per_day: 3, from_newest: 5 },
+      quilting: { per_day: 4, from_newest: 6 },
+    }),
   );
 
   await expect.poll(() => served.bodies.length, { message: 'the page posted its first read' }).toBeGreaterThan(0);
-  expect(served.bodies[0], 'the posted body carries each craft’s own count and window').toEqual(PER_CRAFT);
+  expect(served.bodies[0], 'the posted body carries each craft’s own count and window').toEqual({
+    knitting: { perDay: 2, fromNewest: 3 },
+    sewing: { perDay: 3, fromNewest: 5 },
+    quilting: { perDay: 4, fromNewest: 6 },
+  });
 });
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {

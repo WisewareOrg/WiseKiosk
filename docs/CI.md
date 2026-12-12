@@ -184,8 +184,10 @@ panic the moment it happens, which a ten-second search catches reliably. Its own
 but that detection did not resolve inside this tier's ten-second search in testing — the search's own
 graceful end-of-run reliably arrived first, silently dropping the hung input rather than reporting it
 (`scripts/cases/check-fuzz.md` records the runs this was measured against). So each target wraps its
-own call in a one-second per-input wall-clock deadline (`runWithin`, in each module's own test file)
-that fails the test and names the target that hung, rather than leaning on a mechanism that arrives too late to help at this budget.
+own call in a one-second per-input wall-clock deadline (`fuzztest.RunWithin`, in the shared
+`backend/internal/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
+names the target that hung, rather than leaning on a mechanism that arrives too late to help at this
+budget.
 
 - **The seed corpus is `f.Add` calls in the test file**, shared with the table tests that carry the
   same bounds rather than duplicated. Go's own default location, `testdata/fuzz/<FuzzFuncName>/`,
@@ -1236,8 +1238,8 @@ ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
 malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work, and the milestone is
-checked when a branch is cut.
-A scheduled read-only sweep over every open issue would close that; it was rejected as more machinery
+checked when a pull request from the ticket's branch is opened.
+A scheduled read-only sweep over every open issue would close the malformed case; it was rejected as more machinery
 than a backlog small enough to read by eye has earned, and it is the named remedy if the drift
 recurs.
 

@@ -11,14 +11,14 @@ references:
 - keyword: func TestUpstream404IsUnsupportedDistinctFromATransientFailure(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: 16f10a51b3440e80776a85a3f0b93586380ced5cf5af477b2fbb55e2291c5f93
+  sha: 854a577fa6a7dc84f364dbc7ca524336b91e4ea90e74455f4552f051acfbd37b
   type: file
 - keyword: test('renders each unavailable park’s own message verbatim, transient or
     permanent — the card never branches on the wording', async ({
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
   sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
   type: file
-reviewed: UXWGtN0zQur04PN5qXt6ACjy1wRXKGeQchjFAGyq37E=
+reviewed: 2LwgBZup74FmcuIA7Nc7LshoIDKgq04KpcKSXmYYlB0=
 status: accepted
 text: |
   Two checks. A unit test that serves a request naming two configured parks, one whose upstream call

@@ -13,13 +13,13 @@ ref: ''
 references:
 - keyword: 'test(`TST096:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 263961bfcdf0be50a329e44dead8e0b5e45b2149b87a4d138aaaaeeccac7113e
+  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
   type: file
 - keyword: 'test(''TST096 each craft:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 263961bfcdf0be50a329e44dead8e0b5e45b2149b87a4d138aaaaeeccac7113e
+  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
   type: file
-reviewed: kqqjM_kTLfqYo6tEi5fJX83sEE-o6yWn7xlJ5yY-EOU=
+reviewed: 5ziIkQ1h68wN7GEiZEY8LL78KoLzIHD7Ody7HMYRc4c=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts against a staged backend whose

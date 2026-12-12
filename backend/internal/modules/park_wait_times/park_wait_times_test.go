@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -1104,27 +1105,6 @@ func TestARequestNamingNoParkIsRejectedWithNoUpstreamCall(t *testing.T) {
 	}
 }
 
-const fuzzHangBudget = time.Second
-
-// fn runs on its own goroutine: FailNow may be called only from the test's.
-func runWithin(t *testing.T, budget time.Duration, name string, fn func() error) {
-	t.Helper()
-
-	done := make(chan error, 1)
-	go func() {
-		done <- fn()
-	}()
-
-	select {
-	case err := <-done:
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-	case <-time.After(budget):
-		t.Fatalf("%s did not return within %s", name, budget)
-	}
-}
-
 // check-fuzz (docs/CI.md § Backend fuzz).
 func FuzzShapeRides(f *testing.F) {
 	seed, err := os.ReadFile(filepath.FromSlash(capturedLive))
@@ -1134,7 +1114,7 @@ func FuzzShapeRides(f *testing.F) {
 	f.Add(seed)
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		runWithin(t, fuzzHangBudget, "FuzzShapeRides", func() error {
+		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzShapeRides", func() error {
 			first, firstErr := shapeRides(body, noExclusion)
 			second, secondErr := shapeRides(body, noExclusion)
 			if (firstErr == nil) != (secondErr == nil) {
@@ -1172,7 +1152,7 @@ func FuzzShapeSchedule(f *testing.F) {
 	now := time.Date(2026, 9, 13, 12, 0, 0, 0, time.UTC)
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		runWithin(t, fuzzHangBudget, "FuzzShapeSchedule", func() error {
+		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzShapeSchedule", func() error {
 			_, _, _ = shapeSchedule(body, now)
 			return nil
 		})
@@ -1190,7 +1170,7 @@ func FuzzResolvePark(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, name string) {
-		runWithin(t, fuzzHangBudget, "FuzzResolvePark", func() error {
+		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzResolvePark", func() error {
 			_, _, _ = resolvePark(name)
 			return nil
 		})

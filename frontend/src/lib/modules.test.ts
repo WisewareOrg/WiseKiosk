@@ -10,6 +10,17 @@ function answering(response: Response): typeof fetch {
   return () => Promise.resolve(response);
 }
 
+/** The JSON body `read` posts, with the fetch stubbed to answer `{}`. */
+async function postedBody(read: () => Promise<unknown>): Promise<unknown> {
+  let body: unknown;
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+    body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    return answering(new Response('{}', { status: 200 }))(input, init);
+  });
+  await read();
+  return body;
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -26,13 +37,7 @@ describe('the module registry', () => {
   });
 
   it('reads weather by the point its placement names, and nothing else of it', async () => {
-    let body: unknown;
-    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
-      body = init?.body ? JSON.parse(String(init.body)) : undefined;
-      return answering(new Response('{}', { status: 200 }))(input, init);
-    });
-
-    await modules.weather.read!({ location: { lat: 42.36, lon: -71.06 } });
+    const body = await postedBody(() => modules.weather.read!({ location: { lat: 42.36, lon: -71.06 } }));
 
     expect(body).toEqual({ lat: 42.36, lon: -71.06 });
   });
@@ -50,19 +55,13 @@ describe('the module registry', () => {
   // `blacklistToggle`) reading as correct while an operator's `use_default_blacklist: false` and
   // their own blacklist entries were dropped without an error anywhere.
   it('reads park-wait-times by the parks, blacklist toggle and blacklist its placement names, correctly renamed and not swapped', async () => {
-    let body: unknown;
-    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
-      body = init?.body ? JSON.parse(String(init.body)) : undefined;
-      return answering(new Response('{}', { status: 200 }))(input, init);
-    });
-
-    await modules.park_wait_times.read!({
+    const body = await postedBody(() => modules.park_wait_times.read!({
       parks: ['Magic Kingdom', 'Epcot'],
       columns: 2,
       rows: 1,
       use_default_blacklist: false,
       blacklist: ['Cinderella Castle'],
-    });
+    }));
 
     expect(body).toEqual({
       parks: ['Magic Kingdom', 'Epcot'],
@@ -74,18 +73,12 @@ describe('the module registry', () => {
   // Each craft's count and window are renamed from the config's own spelling, and three crafts hold
   // the same two numeric fields: a swap between them compiles clean, so each takes a distinct value.
   it('reads crafting by each craft’s count and window, renamed and not swapped', async () => {
-    let body: unknown;
-    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
-      body = init?.body ? JSON.parse(String(init.body)) : undefined;
-      return answering(new Response('{}', { status: 200 }))(input, init);
-    });
-
-    await modules.crafting.read!({
+    const body = await postedBody(() => modules.crafting.read!({
       rotation_interval_seconds: 11,
       knitting: { per_day: 1, from_newest: 2 },
       sewing: { per_day: 3, from_newest: 4 },
       quilting: { per_day: 5, from_newest: 6 },
-    });
+    }));
 
     expect(body).toEqual({
       knitting: { perDay: 1, fromNewest: 2 },

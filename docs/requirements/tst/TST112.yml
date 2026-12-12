@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: 'test(`TST112:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 263961bfcdf0be50a329e44dead8e0b5e45b2149b87a4d138aaaaeeccac7113e
+  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
   type: file
 - keyword: 'test(''TST112: a reply landing'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 263961bfcdf0be50a329e44dead8e0b5e45b2149b87a4d138aaaaeeccac7113e
+  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 263961bfcdf0be50a329e44dead8e0b5e45b2149b87a4d138aaaaeeccac7113e
+  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
   type: file
-reviewed: J5acVBaCMcK7x2Sd3V-Se0brP86T5Wof0cidbW1A2mA=
+reviewed: 7BhGEbb1tdn6HqYDz-hDOn0DNVPyaFYA-B_QP0LHrXo=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, asserting

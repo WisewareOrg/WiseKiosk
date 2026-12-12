@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -111,31 +112,6 @@ func pngOf(title string) []byte {
 		panic(err)
 	}
 	return out.Bytes()
-}
-
-// fuzzHangBudget is the per-input wall-clock deadline runWithin enforces.
-const fuzzHangBudget = time.Second
-
-// runWithin fails the test if fn has not returned within budget, naming the
-// target that hung, or if fn returns a non-nil error. fn runs on its own
-// goroutine and reports through its return value: FailNow must be called
-// only from the goroutine running the test.
-func runWithin(t *testing.T, budget time.Duration, name string, fn func() error) {
-	t.Helper()
-
-	done := make(chan error, 1)
-	go func() {
-		done <- fn()
-	}()
-
-	select {
-	case err := <-done:
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-	case <-time.After(budget):
-		t.Fatalf("%s did not return within %s", name, budget)
-	}
 }
 
 // boundsRow is one craft's count and window, and whether SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count --> admits it.
@@ -234,7 +210,7 @@ func FuzzValidate(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, perDay, fromNewest int) {
-		runWithin(t, fuzzHangBudget, "FuzzValidate", func() error {
+		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzValidate", func() error {
 			valid := boundary.CraftingFeed{PerDay: 1, FromNewest: 1}
 			_ = validate(boundary.CraftingRequest{
 				Knitting: boundary.CraftingFeed{PerDay: perDay, FromNewest: fromNewest},
@@ -469,8 +445,7 @@ func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T
 	})
 
 	t.Run("a body declared as another type is judged on its bytes", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
+		inWorld(t, func(t *testing.T, w *world) {
 			w.stage.answer(photoURL("k1"), response{body: pngOf("k1"), contentType: "image/jpeg"})
 
 			recorder := w.post(context.Background(), standardAsk)
@@ -610,7 +585,7 @@ func FuzzParseFeed(f *testing.F) {
 	))
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		runWithin(t, fuzzHangBudget, "FuzzParseFeed", func() error {
+		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzParseFeed", func() error {
 			first, firstErr := parseFeed(body)
 			second, secondErr := parseFeed(body)
 
@@ -842,6 +817,12 @@ type world struct {
 	route    CraftingRoute
 }
 
+// inWorld runs body in a synctest bubble over a fresh standard world.
+func inWorld(t *testing.T, body func(t *testing.T, w *world)) {
+	t.Helper()
+	synctest.Test(t, func(t *testing.T) { body(t, newWorld(t)) })
+}
+
 // newWorld builds the standard world. It must be called inside synctest.Test.
 func newWorld(t *testing.T) *world {
 	t.Helper()
@@ -968,8 +949,7 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 					continue
 				}
 				t.Run(row.name, func(t *testing.T) {
-					synctest.Test(t, func(t *testing.T) {
-						w := newWorld(t)
+					inWorld(t, func(t *testing.T, w *world) {
 						ask := standardAsk
 						setFeed(&ask, craft, row.feed)
 
@@ -988,8 +968,7 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 					continue
 				}
 				t.Run(row.name, func(t *testing.T) {
-					synctest.Test(t, func(t *testing.T) {
-						w := newWorld(t)
+					inWorld(t, func(t *testing.T, w *world) {
 						ask := standardAsk
 						setFeed(&ask, craft, row.feed)
 
@@ -1094,8 +1073,7 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 		}
 		for _, row := range rows {
 			t.Run(row.name, func(t *testing.T) {
-				synctest.Test(t, func(t *testing.T) {
-					w := newWorld(t)
+				inWorld(t, func(t *testing.T, w *world) {
 					ask := askingEvery(1, 2)
 					order := w.today(knitting, ask)
 					want := []string{order[1].title, w.today(sewing, ask)[0].title, w.today(quilting, ask)[0].title}
@@ -1117,8 +1095,7 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 	})
 
 	t.Run("two reads in one day carry the same set", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
+		inWorld(t, func(t *testing.T, w *world) {
 			ask := askingEvery(2, 3)
 
 			first := w.mustRead(ask)
@@ -1131,8 +1108,7 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 	})
 
 	t.Run("a photo the rate limit refused ends that read's filling", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
+		inWorld(t, func(t *testing.T, w *world) {
 			ask := standardAsk
 			sewingChosen := w.today(sewing, ask)[0]
 			quiltingChosen := w.today(quilting, ask)[0]
@@ -1159,8 +1135,7 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 // TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->
 func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t *testing.T) {
 	t.Run("slow", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
+		inWorld(t, func(t *testing.T, w *world) {
 			ask := askingEvery(2, 2)
 			for craft := range crafts {
 				for n := 1; n <= 6; n++ {
@@ -1189,8 +1164,7 @@ func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t *testing.
 	})
 
 	t.Run("timeout", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
+		inWorld(t, func(t *testing.T, w *world) {
 			ask := askingEvery(1, 2)
 			order := w.today(knitting, ask)
 			w.stage.answer(order[0].photo, response{hang: true})
@@ -1221,8 +1195,7 @@ func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T) {
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				w := newWorld(t)
+			inWorld(t, func(t *testing.T, w *world) {
 				w.stage.answer(crafts[sewing].feedURL, row.response)
 
 				got := w.mustRead(standardAsk)
@@ -1238,8 +1211,7 @@ func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T) {
 
 // TST106<!-- A feed one byte over the size ceiling fails that craft alone -->
 func TestTST106_AFeedOneByteOverTheSizeCeilingFailsOnlyItsCraft(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		w := newWorld(t)
+	inWorld(t, func(t *testing.T, w *world) {
 		body := standardFeed(sewing)
 		body = append(body, bytes.Repeat([]byte(" "), int(Config().MaxBytes)+1-len(body))...)
 		w.stage.answer(crafts[sewing].feedURL, response{body: body})
@@ -1256,9 +1228,7 @@ func TestTST106_AFeedOneByteOverTheSizeCeilingFailsOnlyItsCraft(t *testing.T) {
 // TST108<!-- An answering feed is asked once within its hold, with one request in flight -->
 func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T) {
 	t.Run("repeated reads ask each feed once", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
-
+		inWorld(t, func(t *testing.T, w *world) {
 			for range 5 {
 				w.mustRead(standardAsk)
 			}
@@ -1272,8 +1242,7 @@ func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T) {
 	})
 
 	t.Run("simultaneous reads never overlap at a feed host", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
+		inWorld(t, func(t *testing.T, w *world) {
 			for craft := range crafts {
 				w.stage.answer(crafts[craft].feedURL, response{body: standardFeed(craft), delay: time.Second})
 			}
@@ -1309,8 +1278,7 @@ func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T) {
 // TST109<!-- A failing feed is asked once within its five-minute failure window -->
 func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T) {
 	t.Run("repeated reads ask a failing feed once", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
+		inWorld(t, func(t *testing.T, w *world) {
 			w.stage.answer(crafts[knitting].feedURL, response{status: http.StatusInternalServerError})
 
 			for range 20 {
@@ -1332,8 +1300,7 @@ func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T) {
 
 // TST110<!-- A photo that answered is asked once a day, and photo requests within a read never overlap -->
 func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		w := newWorld(t)
+	inWorld(t, func(t *testing.T, w *world) {
 		ask := askingEvery(3, 6)
 		var chosen []project
 		for craft := range crafts {
@@ -1389,8 +1356,7 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				w := newWorld(t)
+			inWorld(t, func(t *testing.T, w *world) {
 				row.arrange(w)
 
 				got := w.mustRead(standardAsk)
@@ -1419,25 +1385,25 @@ func TestTST146_AHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T) {
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				w := newWorld(t)
+			inWorld(t, func(t *testing.T, w *world) {
 				ask := askingEvery(row.perDay, 3)
 				order := w.today(knitting, ask)
-				b, c := order[1], order[2]
+				heldFailure, heldPhoto := order[1], order[2]
 				w.warmFeeds()
 				if row.failedHeld {
-					w.stage.answer(b.photo, response{status: http.StatusInternalServerError})
-					w.warm(b.photo)
+					w.stage.answer(heldFailure.photo, response{status: http.StatusInternalServerError})
+					w.warm(heldFailure.photo)
 				}
-				w.warm(c.photo)
+				w.warm(heldPhoto.photo)
 				w.spendRateLimit()
 
 				got := w.mustRead(ask)
 
-				want := []string{failureOf[knitting], failureOf[sewing], failureOf[quilting]}
+				first := failureOf[knitting]
 				if row.wantCarry {
-					want[0] = c.title
+					first = heldPhoto.title
 				}
+				want := []string{first, failureOf[sewing], failureOf[quilting]}
 				if !slices.Equal(got, want) {
 					t.Errorf("the read = %q, want %q", got, want)
 				}
@@ -1461,8 +1427,7 @@ func TestACallerWhoseContextEndedFailsTheRequestNotACraft(t *testing.T) {
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				w := newWorld(t)
+			inWorld(t, func(t *testing.T, w *world) {
 				row.arrange(w)
 				ctx, end := context.WithCancel(context.Background())
 				answered := make(chan *httptest.ResponseRecorder, 1)
