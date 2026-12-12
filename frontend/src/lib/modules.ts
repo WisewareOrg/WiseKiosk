@@ -100,8 +100,10 @@ export const modules: Record<string, ModuleEntry> = {
       );
     },
     // How often the module is re-read, which is where
-    // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source -->'s and
-    // SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->'s figures are met.
+    // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
+    // five minutes behind its source -->'s and
+    // SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
+    // for a craft's feed -->'s figures are met.
     readIntervalMs: 5 * 60 * 1000,
   },
 };

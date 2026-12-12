@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 PATTERN = "^Fuzz"
 BUDGET = "10s"
-TARGET = re.compile(r"^Fuzz\w*$")
+TARGET = re.compile(PATTERN + r"\w*$")
 
 
 def roster():

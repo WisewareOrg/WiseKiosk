@@ -26,6 +26,7 @@ func NewRoute(transport http.RoundTripper) CraftingRoute {
 
 // routeOver builds the route over a supplier the caller keeps, which is how the
 // tests share the route's own supplier to warm its holds and spend its tokens.
+//
 // Route.New is left unset: a field the body omits decodes to 0, which validate refuses.
 func routeOver(supplier *upstream.Supplier) CraftingRoute {
 	return CraftingRoute{route: upstream.Route[boundary.CraftingRequest, boundary.CraftingPayload]{
