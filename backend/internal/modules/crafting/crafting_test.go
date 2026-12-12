@@ -1059,8 +1059,8 @@ func TestTST107_TheFeedHoldIsNoLongerThanADay(t *testing.T) {
 	}
 }
 
-// TST099<!-- A failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill -->
-func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(t *testing.T) {
+// TST099<!-- A held-failed photo is passed over, a fresh failure ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill -->
+func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByTheRateLimitEndsFilling(t *testing.T) {
 	const elsewhere = "elsewhere.example"
 
 	t.Run("pass-over", func(t *testing.T) {
@@ -1069,18 +1069,22 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 			arrange func(w *world, first project)
 			// offHost is a host no request may reach.
 			offHost string
+			// endsFilling is whether the photo's failure is a request's outcome,
+			// which ends that read's filling; an address refused before any
+			// request is passed over without ending it.
+			endsFilling bool
 		}{
 			{"a status", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusInternalServerError})
-			}, ""},
+			}, "", true},
 			{"a refused type", func(w *world, first project) {
 				w.stage.answer(first.photo, response{body: []byte("GIF89a\x01\x00\x01\x00")})
-			}, ""},
+			}, "", true},
 			{"one byte over the size ceiling", func(w *world, first project) {
 				body := make([]byte, Config().MaxBytes+1)
 				copy(body, []byte{0xFF, 0xD8, 0xFF})
 				w.stage.answer(first.photo, response{body: body})
-			}, ""},
+			}, "", true},
 			{"a refused host", func(w *world, first project) {
 				items := plainItems("k", 6)
 				for i := range items {
@@ -1089,23 +1093,53 @@ func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(
 					}
 				}
 				w.stage.answer(crafts[knitting].feedURL, response{body: feed(items...)})
-			}, elsewhere},
+			}, elsewhere, false},
 			{"a redirect to another host", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusFound, location: "https://" + elsewhere + "/a.jpg"})
-			}, elsewhere},
+			}, elsewhere, true},
 		}
 		for _, row := range rows {
 			t.Run(row.name, func(t *testing.T) {
 				inWorld(t, func(t *testing.T, w *world) {
 					ask := askingEvery(1, 2)
 					order := w.today(knitting, ask)
-					want := []string{order[1].title, w.today(sewing, ask)[0].title, w.today(quilting, ask)[0].title}
-					row.arrange(w, order[0])
+					first, second := order[0], order[1]
+					sewingFirst, quiltingFirst := w.today(sewing, ask)[0], w.today(quilting, ask)[0]
+					want := []string{second.title, sewingFirst.title, quiltingFirst.title}
+					row.arrange(w, first)
 
-					got := w.mustRead(ask)
+					read := w.mustRead(ask)
 
-					if !slices.Equal(got, want) {
-						t.Errorf("the read = %q, want %q: the failed first passed over for the next", got, want)
+					if row.endsFilling {
+						failed := []string{failureOf[knitting], failureOf[sewing], failureOf[quilting]}
+						if !slices.Equal(read, failed) {
+							t.Errorf("the read that met the failure = %q, want %q: nothing held, so nothing carried", read, failed)
+						}
+						for _, next := range []project{second, sewingFirst, quiltingFirst} {
+							if asked := w.stage.asked(next.photo); asked != 0 {
+								t.Errorf("%q was requested %d times in the read that met the failure, want none after it ended the filling", next.title, asked)
+							}
+						}
+					} else {
+						if !slices.Equal(read, want) {
+							t.Errorf("the read = %q, want %q: the refused address passed over for the next", read, want)
+						}
+						if asked := w.stage.asked(second.photo); asked != 1 {
+							t.Errorf("the next candidate was requested %d times, want 1: filling continued past the refused address", asked)
+						}
+					}
+					firstAsked := w.stage.asked(first.photo)
+
+					later := w.mustRead(ask)
+
+					if !slices.Equal(later, want) {
+						t.Errorf("the later read = %q, want %q: the failed first passed over for the next", later, want)
+					}
+					if asked := w.stage.asked(first.photo); asked != firstAsked {
+						t.Errorf("the failed photo was requested %d times by the later read, want none", asked-firstAsked)
+					}
+					if asked := w.stage.asked(second.photo); asked != 1 {
+						t.Errorf("the next candidate was requested %d times over both reads, want 1", asked)
 					}
 					if row.offHost != "" {
 						if asked := w.stage.askedHost(row.offHost); asked != 0 {
