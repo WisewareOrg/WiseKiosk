@@ -1064,33 +1064,30 @@ func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByThe
 	const elsewhere = "elsewhere.example"
 
 	t.Run("pass-over", func(t *testing.T) {
-		endsTheFilling := func(_, failed []string) []string { return failed }
-		passesOver := func(carried, _ []string) []string { return carried }
 		rows := []struct {
 			name    string
 			arrange func(w *world, first project)
 			// offHost is a host no request may reach.
 			offHost string
-			// wantFirstRead picks the read that meets the failure: a failure that
-			// is a request's outcome ends that read's filling, so nothing is held
-			// and every craft is carried as its failure; an address refused before
-			// any request is passed over and filling continues.
-			wantFirstRead func(carried, failed []string) []string
+			// endsFilling is whether the failure is a request's outcome, which ends
+			// that read's filling; an address refused before any request is passed
+			// over and filling continues.
+			endsFilling bool
 			// nextAskedInFirstRead is how often the next candidate is requested
 			// by that read.
 			nextAskedInFirstRead int
 		}{
 			{"a status", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusInternalServerError})
-			}, "", endsTheFilling, 0},
+			}, "", true, 0},
 			{"a refused type", func(w *world, first project) {
 				w.stage.answer(first.photo, response{body: []byte("GIF89a\x01\x00\x01\x00")})
-			}, "", endsTheFilling, 0},
+			}, "", true, 0},
 			{"one byte over the size ceiling", func(w *world, first project) {
 				body := make([]byte, Config().MaxBytes+1)
 				copy(body, []byte{0xFF, 0xD8, 0xFF})
 				w.stage.answer(first.photo, response{body: body})
-			}, "", endsTheFilling, 0},
+			}, "", true, 0},
 			{"a refused host", func(w *world, first project) {
 				items := plainItems("k", 6)
 				for i := range items {
@@ -1099,10 +1096,10 @@ func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByThe
 					}
 				}
 				w.stage.answer(crafts[knitting].feedURL, response{body: feed(items...)})
-			}, elsewhere, passesOver, 1},
+			}, elsewhere, false, 1},
 			{"a redirect to another host", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusFound, location: "https://" + elsewhere + "/a.jpg"})
-			}, elsewhere, endsTheFilling, 0},
+			}, elsewhere, true, 0},
 		}
 		for _, row := range rows {
 			t.Run(row.name, func(t *testing.T) {
@@ -1116,8 +1113,12 @@ func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByThe
 
 					read := w.mustRead(ask)
 
-					// Nothing held, so nothing carried: the same oracle as TST116's first row.
-					wantFirstRead := row.wantFirstRead(want, []string{failureOf[knitting], failureOf[sewing], failureOf[quilting]})
+					// A fill-ending failure leaves nothing held, so every craft is carried as
+					// its failure, the same oracle as TST116's first row.
+					wantFirstRead := want
+					if row.endsFilling {
+						wantFirstRead = []string{failureOf[knitting], failureOf[sewing], failureOf[quilting]}
+					}
 					if !slices.Equal(read, wantFirstRead) {
 						t.Errorf("the read that met the failure = %q, want %q", read, wantFirstRead)
 					}
