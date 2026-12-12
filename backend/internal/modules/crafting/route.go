@@ -182,8 +182,10 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 	}
 
 	if w.filling {
-		if _, hit, _ := upstream.Held(w.supplier, p.photo, photoURI); hit {
-			return w.fromHold(p)
+		// Get reports a held body that photoURI refuses as a fresh Malformed, so the
+		// hold is read first: what it holds is never a failure of this read.
+		if photo, hit, err := upstream.Held(w.supplier, p.photo, photoURI); hit {
+			return held(p, photo, err)
 		}
 		photo, err := upstream.Get(w.fill, w.supplier, p.photo, photoURI)
 		if err == nil {
@@ -192,6 +194,7 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 		}
 		var failure *upstream.Error
 		if !errors.As(err, &failure) {
+			w.filling = false
 			return nil, false, nil
 		}
 		if failure.Outcome == upstream.ShuttingDown && w.ctx.Err() != nil {
@@ -201,23 +204,22 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 			w.filling = false
 			return nil, true, nil
 		}
-		if !failure.Held {
+		if !failure.Held { // another read's call can land between the hold read and Get
 			w.filling = false
 		}
 		return nil, false, nil
 	}
 
-	return w.fromHold(p)
-}
-
-// fromHold judges a candidate by what the supplier holds for its photo alone: a
-// photo held is carried, a failure held is stepped past, and a candidate with
-// nothing held settles its slot unshown.
-func (w *walker) fromHold(p project) (carried *boundary.CraftingEntry, settles bool, err error) {
 	photo, hit, err := upstream.Held(w.supplier, p.photo, photoURI)
 	if !hit {
 		return nil, true, nil
 	}
+	return held(p, photo, err)
+}
+
+// held judges a candidate whose photo the supplier holds: carried where the
+// hold is a photo, stepped past where it is a failure.
+func held(p project, photo string, err error) (carried *boundary.CraftingEntry, settles bool, e error) {
 	if err != nil {
 		return nil, false, nil
 	}
