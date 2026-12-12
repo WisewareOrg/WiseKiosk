@@ -363,9 +363,10 @@ both are there to catch a runaway rather than to be the bound. Neither value is 
 
 One read shape is the exception: a read that **walks many targets one after another**, each spending a
 token before the next is asked. The burst there is sized so that one cold read is not refused partway
-through its walk, which makes it a count rather than a backstop. Crafting is the instance: three feeds,
-then a day's photos one at a time. Its burst of 64 is 3 feeds, plus 48 photos (16 a day for each of 3
-crafts, the largest daily count its configuration admits), plus 13 spare. The exception says nothing
+through its walk, which makes it a count rather than a backstop. Crafting is the instance: its feeds,
+then a day's photos one at a time. Its burst is derived in code as one request per feed, plus each
+craft's per-day maximum of photos (the largest daily count its configuration admits), plus a named
+spare. The exception says nothing
 of a read that fans out concurrently, or of one whose targets have no bound; for those the burst stays
 an underived backstop under the rule above.
 

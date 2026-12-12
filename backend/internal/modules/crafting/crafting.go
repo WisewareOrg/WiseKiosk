@@ -234,6 +234,10 @@ func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 // slowly its source answers -->).
 const fillBudget = 20 * time.Second
 
+// burstSpare is the tokens the burst holds beyond one cold read's walk, which takes one
+// per feed and one per photo up to each craft's largest daily count.
+const burstSpare = 13
+
 // Config is the policy this module's supplier runs under.
 //
 // SuccessTTL holds a feed 24 hours
@@ -255,7 +259,7 @@ func Config() upstream.Config {
 		NegativeTTL:       5 * time.Minute,
 		HoldUntil:         holdPhotos,
 		RequestsPerMinute: 10,
-		Burst:             64,
+		Burst:             len(crafts) + len(crafts)*maxPerDay + burstSpare,
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}
