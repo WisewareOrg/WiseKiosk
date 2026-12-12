@@ -45,10 +45,15 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
 - **Package mechanics** — beside the package, `backend/internal/<package>/*_test.go`. What one
   package's own logic does, decided without a server: the cache against its clock, the secret
   type against its own formatting paths.
-- **Route and integration behaviour** — `backend/internal/upstream/`. Anything answered in terms of a
-  request and a response: status, cause, which module a failure names, what reached upstream and what
-  did not. This is the altitude `Get` and the supplier's bounds compose at, so a test about cache
-  *and* limit *and* the outbound call sits here rather than with any one of them.
+- **Route and integration behaviour** — a module's route tests sit beside its `route.go`, in
+  `backend/internal/modules/<module>/`; `backend/internal/upstream/` holds the supplier's own
+  composition. Anything answered in terms of a request and a response: status, cause, which module a
+  failure names, what reached upstream and what did not. `upstream/` is the altitude `Get` and the
+  supplier's bounds compose at, so a test about cache *and* limit *and* the outbound call sits there
+  rather than with any one of them.
+
+  A module's route tests can build the module's upstream hosts once, as a named standard world that
+  each case overrides one URL at a time; crafting's `newWorld` is the instance.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
   the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
