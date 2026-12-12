@@ -394,6 +394,52 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 	if !slices.Equal(got, want) {
 		t.Errorf("the candidates = %q, want %q", got, want)
 	}
+
+	type titled struct {
+		name       string
+		title      string
+		categories []string
+	}
+	dropped := []titled{
+		{"ebook, singular", "Free Knitting ebook", nil},
+		{"ebooks, plural", "Two ebooks Of Mittens", nil},
+		{"e-book, hyphenated", "Sewing e-book", nil},
+		{"e-books, hyphenated plural", "Quilt e-books", nil},
+		{"lookbook", "Spring lookbook", nil},
+		{"lookbooks", "Autumn lookbooks", nil},
+		{"upper case", "Free Knitting EBOOK", nil},
+		{"under a project category", "Sewing ebook", []string{"Free Patterns"}},
+		{"in brackets", "Quilt Patterns (eBook)", nil},
+		{"before an apostrophe", "The eBook's Best Hats", nil},
+		{"a hyphen before the word", "Knit -eBook Collection", nil},
+		{"a hyphen after the word", "Quilt eBook- Patterns", nil},
+		{"an unspaced en dash", "Lookbook\u2013Autumn", nil},
+	}
+	for _, row := range dropped {
+		t.Run("dropped: "+row.name, func(t *testing.T) {
+			got := titlesOf(parsed(t, feedItem{title: row.title, categories: row.categories}))
+			if len(got) != 0 {
+				t.Errorf("the title %q (%s) is carried, want it dropped", row.title, row.name)
+			}
+		})
+	}
+
+	kept := []titled{
+		{"a word inside a word", "Notebook Cover Pattern", nil},
+		{"a listed word as a suffix", "Scrapbooking Tote", nil},
+		{"a listed word's part", "Book Reader Pillow", nil},
+		{"a plural of a part", "Books And Tea Block", nil},
+		{"a hyphen joins the word", "Lookbook-Inspired Throw Pillow", nil},
+		{"a digit joins the word", "ebook2 Mitten Pack", nil},
+	}
+	for _, row := range kept {
+		t.Run("kept: "+row.name, func(t *testing.T) {
+			got := titlesOf(parsed(t, feedItem{title: row.title, categories: row.categories}))
+			if len(got) != 1 || got[0] != row.title {
+				t.Errorf("the title %q (%s) = %q, want it kept", row.title, row.name, got)
+			}
+		})
+	}
 }
 
 // TST101<!-- JPEG and PNG photos are admitted by their bytes, and every other type is refused -->
