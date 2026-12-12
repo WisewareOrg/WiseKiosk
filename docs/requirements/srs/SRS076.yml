@@ -40,7 +40,7 @@ rationale: |
   backend's rather than the project's. The walk stops there because the limit has no room left, and
   asking for the next candidate would only be refused the same way. No other item carries this.
 ref: ''
-reviewed: KtpMKJDwCut5WiW1aXWgrGd7XT1KmpQW74trHzynWVQ=
+reviewed: NL33E4OSGJuXB8kkcxXXhPG95BRSNELiymfFqJp-YEY=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
@@ -55,8 +55,9 @@ verification-justification: |
   give the same choice, different dates give different choices where the window is larger than the
   count, and the choice is the daily count drawn only from the window's newest. Read again at the
   module's route against a staged image host: a photo already held as failed, by
-  status, by its type, by its size or by its host, is passed over for the next candidate on a later read
-  without a request; two reads in one day against the same held feed carry the same set; and a photo the
+  status, by its type or by its size, is passed over for the next candidate on a later read without a
+  request; an address refused for its host is passed over without a request and without ending the
+  filling; two reads in one day against the same held feed carry the same set; and a photo the
   rate limit refused ends that read's filling, no later photo being requested in it. A photo that fails
   by status, by its type, by its size or by a redirect off the host ends that read's filling, its next
   candidate not requested in that read and requested on a later one.

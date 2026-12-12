@@ -4,7 +4,7 @@ header: |
   A held-failed photo is passed over, a fresh failure ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: dFCR4bSUt-6jQEJ7EEFhZUk4xmJFpNpkHAJJK8k5MAs=
+- SRS076: jFnc64zC4nZN6vX3P6EJQW27BelUvwbcVth_0-0XG0E=
 normative: true
 rationale: |
   An undecodable photo is a refused type, so it is not listed apart. The end of filling at a failure that
@@ -24,7 +24,7 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 834dfaab332701084d70d332b2b3fc1ab8614a811ff501ef7b3c96c6a1696693
   type: file
-reviewed: J7LtjDCVbRZnw4fxqe-1veL__3PIr48NV7OITdiGeNQ=
+reviewed: hTsLUa-_gCQMS-2SL4u3KvDiztNXDsiXBN-qhdYATLs=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
@@ -38,8 +38,9 @@ text: |
   that read.
 verification-justification: |
   Settles the walk over a day's candidates at the route, for each way a photo can fail that the module
-  package can stage, over one read and the next; the end of the read's filling at a failure that answers at once is the check of the
-  clause of the parent that states it. Leaves unproven the walk's
+  package can stage, over one read and the next; the end of the read's filling at a failure that answers at once is the
+  check of
+  SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window --> clause for it. Leaves unproven the walk's
   behaviour on a timeout and on the read's own filling time running out, which are asserted elsewhere; and the set across a refetch or a restart, a stated
   residual.
 verification-method: test

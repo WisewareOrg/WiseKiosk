@@ -22,13 +22,12 @@ rationale: |
   route waits for its source, and a second such wait would leave the read no time to answer in. A photo
   that fails at once is a different cost, and the end of filling there is
   SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->.
-  What the
-  read has filled by then is carried, spread across the crafts in turn so a short read thins every craft
-  rather than emptying one, and later reads fill the rest of the day's photos.
+  What the read has filled by then is carried, spread across the crafts in turn so a short read thins
+  every craft rather than emptying one, and later reads fill the rest of the day's photos.
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: w8EBycwQxMKLzvmCRLZJRDqEzvanUd_RTDRWcYa4RZ0=
+reviewed: -jNKkrMBV_kO9UJzbUg65GAjyIVBiuryflPQkakaByA=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
