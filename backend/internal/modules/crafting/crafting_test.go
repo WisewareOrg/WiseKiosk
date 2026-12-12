@@ -1046,19 +1046,11 @@ func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *tes
 }
 
 // TST107<!-- The feed hold and read cadence keep the choice within a day and five minutes of the source -->
-func TestTST107_TheFeedHoldPlusTheReadCadenceStaysWithinADayAndFiveMinutes(t *testing.T) {
-	const (
-		day     = 24 * time.Hour
-		cadence = 5 * time.Minute
-	)
+func TestTST107_TheFeedHoldIsNoLongerThanADay(t *testing.T) {
+	const day = 24 * time.Hour
 
-	hold := Config().SuccessTTL
-
-	if hold > day {
+	if hold := Config().SuccessTTL; hold > day {
 		t.Errorf("the feed's success hold = %s, want no longer than %s", hold, day)
-	}
-	if hold+cadence > day+cadence {
-		t.Errorf("the hold %s plus the %s cadence = %s, want no longer than %s", hold, cadence, hold+cadence, day+cadence)
 	}
 }
 

@@ -29,19 +29,19 @@ rationale: |
   No supplier is named. The figure is a criterion a candidate source is held to rather than a number
   read off one.
 ref: ''
-reviewed: 4zOvUOjUmpPhciYwNjqhyVEKwfLz28LFA9SuVW7x9sY=
+reviewed: mmnQXvw7i2JzrlUG1dzA4YEX0NcCFrUXvuVopwBd8VM=
 status: accepted
 text: |
   What the crafting module chooses its projects from shall be no more than twenty-four hours and five
   minutes behind what its source publishes.
 verification-justification: |
-  Two halves. Read from the route's declared policy against figures stated in the check: a feed's
-  answer is held for no longer than twenty-four hours, and that hold plus a five-minute read cadence,
-  stated in the check as a literal, is no longer than this item's bound. Read again from a rendered page
-  under a driven clock against a staged answer that changes: the changed answer is shown within one of
-  the module's read intervals, without the page being reloaded. Neither half reads the other's figure.
-  What it cannot settle. The page's own read interval is not pinned against the five minutes the policy
-  half states as a literal, so the page's constant could move and the policy half would not see it. How
-  far behind its makers the source itself runs is another party's and outside this system. And both
-  halves run over the span the harness holds, so an ageing that shows only after days is outside them.
+  Two halves. Read from the route's declared policy: a feed's answer is held for no longer than
+  twenty-four hours. Read again from a rendered page under a driven clock against a staged answer
+  that changes: the page does not read again before its five-minute read interval, stated in the check
+  as a literal, is nearly up, and once it has passed shows the changed answer without being reloaded.
+  Neither half reads the other's figure; the bound is their sum, by the arithmetic the rationale states.
+  What it cannot settle. Each half is held to its own figure, so the bound is checked as the sum of two
+  figures rather than observed as one age. How far behind its makers the source itself runs is another
+  party's and outside this system. And both halves run over the span the harness holds, so an ageing
+  that shows only after days is outside them.
 verification-method: test
