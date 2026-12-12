@@ -1443,7 +1443,8 @@ func TestACallerWhoseContextEndedFailsTheRequestNotACraft(t *testing.T) {
 	}
 }
 
-func TestTheDayHoldCoversPhotosAndLeavesFeedsToTheirTTLs(t *testing.T) {
+// TST111<!-- A photo's outcome is held until the backend's day ends, and a feed's is left to its fixed-time holds -->
+func TestTST111_TheDayHoldCoversPhotosAndLeavesFeedsToTheirTTLs(t *testing.T) {
 	storedAt := []time.Time{
 		time.Date(2026, 12, 11, 0, 0, 0, 0, storedZone),
 		time.Date(2026, 12, 11, 13, 30, 0, 0, storedZone),

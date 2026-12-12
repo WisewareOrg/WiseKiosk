@@ -13,9 +13,9 @@ import (
 // midnights that every TTL in testConfig has passed well before the day ends.
 const midday = 12 * time.Hour
 
-// TestTST111_AHeldOutcomeLastsUntilTheDayEndsAndOnlyARealOutcomeIsHeld holds the
-// supplier's day hold to SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time within a read -->'s clauses, each on its own staging.
-func TestTST111_AHeldOutcomeLastsUntilTheDayEndsAndOnlyARealOutcomeIsHeld(t *testing.T) {
+// TestAHeldOutcomeLastsUntilItsInstantAndOnlyARealOutcomeIsHeld holds the supplier's hold to
+// TST145<!-- A held outcome lasts until its instant, only a request's own outcome is held, and the hold can be read alone -->'s clauses, each on its own staging.
+func TestAHeldOutcomeLastsUntilItsInstantAndOnlyARealOutcomeIsHeld(t *testing.T) {
 	t.Run("a held failure is returned from its hold without a new request", func(t *testing.T) {
 		rows := []struct {
 			name  string
