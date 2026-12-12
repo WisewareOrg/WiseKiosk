@@ -37,8 +37,8 @@ constant in the script, so there is no second spelling to run.
 
 **`FuzzShape`'s own throughput runs well below the other two targets', clean or not**, varying widely
 run to run (single digits to low thousands of execs against `FuzzDecodeRequest`'s and
-`FuzzValidate`'s consistent tens of thousands — see the clean-tree and budget-spelled-differently
-rows above): `Shape` walks a far larger call graph (`shapeCurrent`, `shapeHourly`, `shapeDaily` and
+`FuzzValidate`'s consistent tens of thousands — as measured at `58e62ea`, where the clean-tree
+run read 10 execs for `FuzzShape` against 205,250 and 317,853): `Shape` walks a far larger call graph (`shapeCurrent`, `shapeHourly`, `shapeDaily` and
 their helpers) than `decodeRequest`'s two-field decode or `validate`'s two comparisons, so the
 engine's own per-exec coverage bookkeeping costs more per call. Measured directly (`go test -bench`,
 outside the fuzzing engine), `Shape` itself runs a single call in ~34µs — the gap is the engine's
