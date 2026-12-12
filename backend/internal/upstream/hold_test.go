@@ -173,7 +173,7 @@ func TestAFailureIsMarkedHeldOnlyWhereItWasReadFromTheHold(t *testing.T) {
 
 		got := s.fly(source + "q")
 
-		if !got.held {
+		if !got.fromHold {
 			t.Error("the flight's re-check hit is not marked held, want it read from the hold")
 		}
 		if calls := fake.count(); calls != 0 {

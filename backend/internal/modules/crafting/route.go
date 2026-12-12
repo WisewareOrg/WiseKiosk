@@ -112,26 +112,17 @@ func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, 
 	for i := range lanes {
 		lanes[i] = lane{order: orders[i], perDay: asked[i].PerDay}
 	}
-	for open := true; open; {
-		open = false
+	for {
+		judged := false
 		for i := range lanes {
-			l := &lanes[i]
-			for l.taken < l.perDay && l.next < len(l.order) {
-				open = true
-				p := l.order[l.next]
-				l.next++
-				carried, settles, err := w.judge(p)
-				if err != nil {
-					return [3][]boundary.CraftingEntry{}, err
-				}
-				if carried != nil {
-					l.carried = append(l.carried, *carried)
-				}
-				if settles {
-					l.taken++
-					break
-				}
+			laneJudged, err := lanes[i].fillSlot(w)
+			if err != nil {
+				return [3][]boundary.CraftingEntry{}, err
 			}
+			judged = judged || laneJudged
+		}
+		if !judged {
+			break
 		}
 	}
 
@@ -140,6 +131,29 @@ func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, 
 		out[i] = lanes[i].carried
 	}
 	return out, nil
+}
+
+// fillSlot judges the lane's candidates in order until one settles its slot or
+// the order ends, and reports whether it judged any. A candidate that does not
+// settle gives the slot to the next.
+func (l *lane) fillSlot(w *walker) (judged bool, err error) {
+	for l.taken < l.perDay && l.next < len(l.order) {
+		judged = true
+		p := l.order[l.next]
+		l.next++
+		carried, settles, err := w.judge(p)
+		if err != nil {
+			return judged, err
+		}
+		if carried != nil {
+			l.carried = append(l.carried, *carried)
+		}
+		if settles {
+			l.taken++
+			break
+		}
+	}
+	return judged, nil
 }
 
 // walker is what every judgement of a walk reads: the caller's context, the

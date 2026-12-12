@@ -43,7 +43,7 @@ type Config struct {
 	MaxBytes int64
 	// HoldUntil, where set, decides how long the outcome for target is held,
 	// success or failure: where ok is true it is held until until, and
-	// otherwise under SuccessTTL or NegativeTTL as before. stored is the
+	// otherwise under SuccessTTL or NegativeTTL. stored is the
 	// supplier's clock at store time.
 	HoldUntil func(target string, stored time.Time) (until time.Time, ok bool)
 	// Secret is the logical name of the secret the source needs, empty where it
@@ -64,7 +64,7 @@ type answer struct {
 // it from the hold.
 type flown struct {
 	answer
-	held bool
+	fromHold bool
 }
 
 // Supplier is the policy and state one data source is called under, and the
@@ -130,18 +130,18 @@ func NewTransport() *http.Transport {
 func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, error) {
 	var zero T
 
-	held, fromHold := s.results.Get(target)
+	got, fromHold := s.results.Get(target)
 	if !fromHold {
 		flight := s.flights.DoChan(target, func() (any, error) { return s.fly(target), nil })
 		select {
 		case result := <-flight:
 			done := result.Val.(flown)
-			held, fromHold = done.answer, done.held
+			got, fromHold = done.answer, done.fromHold
 		case <-ctx.Done():
 			return zero, &Error{Outcome: ShuttingDown}
 		}
 	}
-	return resolve(held, fromHold, mapFn)
+	return resolve(got, fromHold, mapFn)
 }
 
 // resolve makes the result of an answer: a failure comes back as a copy marked
@@ -182,17 +182,17 @@ func Held[T any](s *Supplier, target string, mapFn func(body []byte) (T, error))
 // token stores.
 func (s *Supplier) fly(target string) flown {
 	if held, ok := s.results.Get(target); ok {
-		return flown{held, true}
+		return flown{answer: held, fromHold: true}
 	}
 	if !s.limiter.AllowN(s.now(), 1) {
-		return flown{answer{failure: &Error{Outcome: RateLimited}}, false}
+		return flown{answer: answer{failure: &Error{Outcome: RateLimited}}, fromHold: false}
 	}
 
 	result := s.call(target)
 	if s.cfg.HoldUntil != nil {
 		if until, ok := s.cfg.HoldUntil(target, s.now()); ok {
 			s.results.SetUntil(target, result, until)
-			return flown{result, false}
+			return flown{answer: result, fromHold: false}
 		}
 	}
 	ttl := s.cfg.SuccessTTL
@@ -200,7 +200,7 @@ func (s *Supplier) fly(target string) flown {
 		ttl = s.cfg.NegativeTTL
 	}
 	s.results.Set(target, result, ttl)
-	return flown{result, false}
+	return flown{answer: result, fromHold: false}
 }
 
 // call makes the outbound call under the deadline and the size bound, and

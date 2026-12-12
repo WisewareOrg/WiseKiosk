@@ -222,12 +222,12 @@ const fillBudget = 20 * time.Second
 //     SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
 //     in its window -->). It refuses most of the publisher's PNG photos, which the walk steps past.
 //     The owner kept it because the host has 512 MB in all.
-//   - The fill budget is 20 s and the reserve behind it 15 s, against the page's 35 s read
-//     deadline.
-//   - The page reads every 5 minutes
-//     (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours
+//   - The fill budget is 20 s and the reserve behind it 15 s, against the page's read
+//     deadline (REQUEST_TIMEOUT_MS in frontend/src/lib/liveness.ts).
+//   - The page's read cadence is the crafting module's readIntervalMs in
+//     frontend/src/lib/modules.ts (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours
 //     and five minutes behind its source -->).
-//   - Resident memory is about 99 MiB for one configuration and about 303 MiB at the maximums,
+//   - Resident memory is about 99 MiB for one placement at the largest daily count and about 303 MiB at the maximums,
 //     with no cap: the cache holds one entry per target, 3 feed bodies, and the photo bodies
 //     held as successes within a backend day, where a feed can be held in two versions across
 //     the day (2 x 3 x 16 = 96 photos for one configuration, 2 x 3 x 50 = 300 at the maximums),
