@@ -104,7 +104,7 @@ type lane struct {
 // candidate that cannot be carried gives its slot to the craft's next. Filling
 // ends, and the candidates left are judged from the hold alone, at the first of:
 // the fill context ending, the read's own rate limit refusing a photo, and a
-// photo timing out on a call made for this read rather than read from the hold.
+// photo failing on a call made for this read rather than read from the hold.
 // The one error is a caller who left.
 func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
 	fill, cancel := context.WithDeadline(ctx, deadline)
@@ -182,6 +182,9 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 	}
 
 	if w.filling {
+		if _, hit, _ := upstream.Held(w.supplier, p.photo, photoURI); hit {
+			return w.fromHold(p)
+		}
 		photo, err := upstream.Get(w.fill, w.supplier, p.photo, photoURI)
 		if err == nil {
 			entry := projectEntry(p, photo)
@@ -198,12 +201,19 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 			w.filling = false
 			return nil, true, nil
 		}
-		if failure.Outcome == upstream.Timeout && !failure.Held {
+		if !failure.Held {
 			w.filling = false
 		}
 		return nil, false, nil
 	}
 
+	return w.fromHold(p)
+}
+
+// fromHold judges a candidate by what the supplier holds for its photo alone: a
+// photo held is carried, a failure held is stepped past, and a candidate with
+// nothing held settles its slot unshown.
+func (w *walker) fromHold(p project) (carried *boundary.CraftingEntry, settles bool, err error) {
 	photo, hit, err := upstream.Held(w.supplier, p.photo, photoURI)
 	if !hit {
 		return nil, true, nil

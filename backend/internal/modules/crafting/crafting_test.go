@@ -1385,7 +1385,9 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 	rows := []struct {
 		name    string
 		arrange func(w *world)
-		want    []string
+		// reads is how many reads the row makes; the last is judged. A fresh photo failure ends a read's filling, so the second read is the first to step past the held failure.
+		reads int
+		want  []string
 	}{
 		{
 			"filling ended before any of the craft's photos was fetched",
@@ -1394,20 +1396,23 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 				w.warm(photoURL("k1"))
 				w.spendRateLimit()
 			},
+			1,
 			[]string{"k1", failureOf[sewing], failureOf[quilting]},
 		},
 		{
-			"every candidate passed over",
+			"every candidate passed over, once its failure is held",
 			func(w *world) {
 				for n := 1; n <= 6; n++ {
 					w.stage.answer(photoURL(fmt.Sprintf("s%d", n)), response{status: http.StatusNotFound})
 				}
 			},
+			2,
 			[]string{"k1", failureOf[sewing], "q1"},
 		},
 		{
 			"the feed read empty",
 			func(w *world) { w.stage.answer(crafts[sewing].feedURL, response{body: feed()}) },
+			1,
 			[]string{"k1", failureOf[sewing], "q1"},
 		},
 	}
@@ -1416,7 +1421,10 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 			inWorld(t, func(t *testing.T, w *world) {
 				row.arrange(w)
 
-				got := w.mustRead(standardAsk)
+				var got []string
+				for range row.reads {
+					got = w.mustRead(standardAsk)
+				}
 
 				if !slices.Equal(got, row.want) {
 					t.Errorf("the read = %q, want %q", got, row.want)
