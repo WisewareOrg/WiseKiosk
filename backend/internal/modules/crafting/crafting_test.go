@@ -562,7 +562,7 @@ func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t *tes
 		}))
 
 		wantProject := map[string]any{"available": true, "title": "k1", "photo": uri}
-		wantFailure := map[string]any{"available": false, "message": "Sewing feed unavailable"}
+		wantFailure := map[string]any{"available": false, "message": failureOf[sewing]}
 		if len(entries) != 3 {
 			t.Fatalf("the payload has %d entries, want 3: %v", len(entries), entries)
 		}
@@ -590,7 +590,7 @@ func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t *tes
 		for _, entry := range payload.Entries {
 			got = append(got, labelOf(entry))
 		}
-		want := []string{"k1", "Sewing feed unavailable", "q1", "k2", "q2", "k3"}
+		want := []string{"k1", failureOf[sewing], "q1", "k2", "q2", "k3"}
 		if !slices.Equal(got, want) {
 			t.Errorf("the payload's turns = %q, want %q", got, want)
 		}
