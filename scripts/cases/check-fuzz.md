@@ -5,12 +5,11 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`docs/TESTING.md`](../../docs/TESTING.md)'s Fuzz row; how to run a case is
 [`../README.md`](../README.md)'s.
 
-`check-fuzz` is a new recipe rather than a step added to `check-go`, so each case here is a
-`git archive` of the **PR's own head** — `58e62ea`, the commit landing this file (`weather_test.go`,
-md5 `43e88f6e3636396f624eee07120815eb`; `justfile`, md5 `f11ef36b216ec5972a72f59a0209076c`) — rather
-than a commit before the step existed, which fits `check-go.md`'s device for a step added to an
-existing recipe and not a wholly new one. The seed is confirmed to have landed (`git diff --quiet`
-against the pinned commit) before `just check-fuzz` is run inside the copy.
+Every case is a `git archive` of the commit landing `scripts/check-fuzz.py` — `97999d05` (`scripts/check-fuzz.py`,
+md5 `5b8e931625be87a6ebf923ff9bdac1f3`; `justfile`, md5 `f6c7562962a0264b398b266722fd9930`) — with the seed
+applied, then `just check-fuzz` run inside the copy; each seed's landing shows in the run itself (the
+failure it causes, or the count) or in a `grep` of the copy. A `go` that cannot be executed is not handled: the `FileNotFoundError` propagates and
+the run exits non-zero without printing a count, so no row is recorded for it.
 
 **Why a hang case proves two mechanisms, not one.** Go's fuzzing engine reports a panic the moment
 it happens, which the rows below confirm. For a hang, its own documentation describes a
@@ -23,11 +22,18 @@ proves it does.
 
 | Direction | Case | Input |
 |---|---|---|
-| Must fail | A panic in the shaping library, reachable from the tracked seed | `shapeCurrent` panics unconditionally after its nil-check. `FuzzShape`'s own seed (the captured response) reaches it during baseline coverage gathering — `just check-fuzz` fails on its first line, exit 1, in 0.026s: `failure while testing seed corpus entry: FuzzShape/seed#0`, `fuzzing process hung or terminated unexpectedly: exit status 2` |
-| Must fail | A hang in the shaping library, reachable from the tracked seed | `shapeCurrent` loops forever (`for {}`) after its nil-check, reached the same way. `just check-fuzz` fails on the same line, exit 1, in 1.02s: `weather_test.go:724: FuzzShape did not return within 1s` (the line names `runWithin`'s own call site, via `t.Helper()`). No crasher is written under `testdata/fuzz/` — the failing input is the tracked seed itself, already committed, and Go writes a crasher only for an input it discovers; the case below is where one is |
-| Must fail | A hang in the shaping library, reachable only by mutation | `Shape` loops forever on an empty body (`len(body) == 0`), which the tracked seed (the non-empty captured response) never reaches. `just check-fuzz` fails on the same line, exit 1, in 1.81s, `weather_test.go:724: FuzzShape did not return within 1s`, and writes `testdata/fuzz/FuzzShape/caf81e9797b19c76` (`[]byte("")`) — replaying it with plain `go test -run=FuzzShape` (no `-fuzz`) fails the same way, which is `check-go`'s plain `go test ./...` catching a committed crasher as a regression |
-| Must pass | The clean tree, as measured at `58e62ea` | At that commit `just check-fuzz` had three lines and passed all three: `FuzzShape` (fresh cache, 10 execs, `new interesting: 0`), `FuzzDecodeRequest` (205,250 execs, 157 interesting entries found), `FuzzValidate` (317,853 execs, 10 interesting entries found) — 34s total (three 10s budgets plus Go toolchain startup per invocation) |
-| Must pass | The budget spelled differently, as measured at `58e62ea` | Each of the three targets run individually with `-fuzztime 1s` against that clean tree passed: `FuzzShape` (17 execs), `FuzzDecodeRequest` (19,102 execs), `FuzzValidate` (36,140 execs) |
+| Must fail | A new fuzz target in a module, no roster edit, panicking | an eighth `Fuzz*` (`FuzzNewlyAdded`) in `crafting_test.go` panicking unconditionally. Against the previous recipe (the seven hard-coded lines, the archive of `97999d05^` with the same target added) `just check-fuzz` passes, exit 0, which is the defect. Against the script it exits 1, naming `crafting FuzzNewlyAdded failed`, on the seed corpus (`testing.go: panic: added target panics`), before any later target runs |
+| Must fail | A panic in the shaping library, reachable from the tracked seed | `shapeCurrent` panics unconditionally after its nil-check. `just check-fuzz` exits 1 at `FuzzShape`: `failure while testing seed corpus entry`, `fuzzing process hung or terminated unexpectedly: exit status 2`, then `weather FuzzShape failed`. The roster runs the other packages' targets first, so the run stops at the first failing target and runs none after it |
+| Must fail | A hang in the shaping library, reachable from the tracked seed | `shapeCurrent` loops forever (`for {}`) after its nil-check. Exit 1, `weather_test.go` reports `FuzzShape did not return within 1s` (the 1.040s run), then `weather FuzzShape failed` |
+| Must fail | A hang in the shaping library, reachable only by mutation | `Shape` loops forever on an empty body, which the tracked seed never reaches. Exit 1 in 1.867s, and the crasher `testdata/fuzz/FuzzShape/caf81e9797b19c76` (`[]byte("")`) is written; replaying it with `go test -run=FuzzShape/caf81e9797b19c76` (no `-fuzz`) fails the same way, which is `check-go`'s plain `go test ./...` catching a committed crasher as a regression |
+| Must fail | A test file that does not compile | `zz_broken_test.go` in `crafting` referencing an undefined symbol. `go test -list` exits 1 and the script reports `go test -list exited 1; the roster is unmeasured:` followed by the compiler's `undefined: undefinedSymbol`; exit 1, and no `fuzz:` line is printed, so no target ran. It never reads as zero targets |
+| Must fail | No fuzz target anywhere | every `func Fuzz` renamed `func Xuzz` in the backend tests (confirmed: no `^func Fuzz` left). Exit 1, `no fuzz target found; this ran nothing`, never a zero-count success |
+| Must pass | A new clean target in a package outside the modules | `FuzzOutsideModules` in `internal/upstream`. It is run and counted: `8 fuzz target(s) over 4 package(s), 10s each` |
+| Must pass | `FuzzShape` and `FuzzShapeX` in one package | a clean `FuzzShapeX` added beside weather's `FuzzShape`. Each runs once and Go reports no "matches more than one fuzz test", which an unanchored `-fuzz` pattern would trigger: `8 fuzz target(s) over 3 package(s), 10s each` |
+| Must pass | The clean tree | `7 fuzz target(s) over 3 package(s), 10s each`. Two of the seven share the name `FuzzValidate` (weather, crafting); a roster keyed on the name alone would read 6 |
+
+The earlier record's row for the budget spelled differently (`-fuzztime 1s`) is dropped: the budget is one
+constant in the script, so there is no second spelling to run.
 
 **`FuzzShape`'s own throughput runs well below the other two targets', clean or not**, varying widely
 run to run (single digits to low thousands of execs against `FuzzDecodeRequest`'s and
