@@ -46,6 +46,7 @@
               { "$ref": "#/$defs/clockOptions" },
               { "$ref": "#/$defs/weatherOptions" },
               { "$ref": "#/$defs/parkWaitTimesOptions" },
+              { "$ref": "#/$defs/craftingOptions" },
               { "type": "object" }
             ]
           }
@@ -74,6 +75,15 @@
             "then": {
               "required": ["options"],
               "properties": { "options": { "$ref": "#/$defs/parkWaitTimesOptions" } }
+            },
+            "else": {
+              "if": {
+                "required": ["module"],
+                "properties": { "module": { "const": "crafting" } }
+              },
+              "then": {
+                "properties": { "options": { "$ref": "#/$defs/craftingOptions", "default": {} } }
+              }
             }
           }
         }
@@ -194,6 +204,84 @@
           "default": []
         }
       }
+    },
+    "craftingOptions": {
+      "title": "Crafting options",
+      "description": "The crafting module's section: what a placement of the module asks of it. Every key is omissible, and a placement configured with none of them takes the defaults below.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rotation_interval_seconds": {
+          "title": "Rotation interval seconds",
+          "description": "Seconds each project is shown before the rotation advances to the next (SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets -->). Floored at eleven seconds; the crafting module README gives the derivation of the floor (SRS087<!-- The crafting module brings the hidden part of a project's title into view -->).",
+          "type": "number",
+          "minimum": 11,
+          "default": 11
+        },
+        "knitting": {
+          "title": "Knitting",
+          "description": "What this placement asks of the knitting feed.",
+          "$ref": "#/$defs/craftingFeed",
+          "default": {}
+        },
+        "sewing": {
+          "title": "Sewing",
+          "description": "What this placement asks of the sewing feed.",
+          "$ref": "#/$defs/craftingFeed",
+          "default": {}
+        },
+        "quilting": {
+          "title": "Quilting",
+          "description": "What this placement asks of the quilting feed.",
+          "$ref": "#/$defs/craftingFeed",
+          "default": {}
+        }
+      }
+    },
+    "craftingFeed": {
+      "title": "Crafting feed options",
+      "description": "What a placement asks of one craft's feed. Every key is omissible, each taking its default below.",
+      "$comment": "The if/then ladder in allOf encodes from_newest >= per_day (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->), which JSON Schema cannot state as a comparison between two properties: one rung per per_day value, the top rung being per_day's maximum.",
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "per_day": {
+              "title": "Per day",
+              "description": "How many of the day's projects this craft shows (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->, SRS075<!-- The crafting module asks for and shows each craft's projects in the count and window its configuration names -->).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16,
+              "default": 4
+            },
+            "from_newest": {
+              "title": "From newest",
+              "description": "How many of the feed's newest posts they are chosen from; no fewer than the daily count (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 30
+            }
+          }
+        },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 2 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 2 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 3 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 3 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 4 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 4 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 5 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 5 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 6 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 6 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 7 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 7 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 8 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 8 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 9 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 9 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 10 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 10 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 11 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 11 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 12 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 12 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 13 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 13 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 14 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 14 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 15 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 15 } } } },
+        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 16 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 16 } } } }
+      ]
     }
   }
 }

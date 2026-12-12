@@ -70,4 +70,27 @@ describe('the module registry', () => {
       blacklist: ['Cinderella Castle'],
     });
   });
+
+  // Each craft's count and window are renamed from the config's own spelling, and three crafts hold
+  // the same two numeric fields: a swap between them compiles clean, so each takes a distinct value.
+  it('reads crafting by each craft’s count and window, renamed and not swapped', async () => {
+    let body: unknown;
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+      body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      return answering(new Response('{}', { status: 200 }))(input, init);
+    });
+
+    await modules.crafting.read!({
+      rotation_interval_seconds: 11,
+      knitting: { per_day: 1, from_newest: 2 },
+      sewing: { per_day: 3, from_newest: 4 },
+      quilting: { per_day: 5, from_newest: 6 },
+    });
+
+    expect(body).toEqual({
+      knitting: { perDay: 1, fromNewest: 2 },
+      sewing: { perDay: 3, fromNewest: 4 },
+      quilting: { perDay: 5, fromNewest: 6 },
+    });
+  });
 });

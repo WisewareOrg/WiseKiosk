@@ -2,15 +2,17 @@
   import type { Snippet } from 'svelte';
 
   /**
-   * With a `status`, the card shows it and `icon` in place of `children`, which are drawn hidden so
-   * the card keeps their footprint.
+   * The card draws the same elements in every state; a `status` hides `children` and shows itself
+   * over their footprint; a `footer` is never hidden.
    */
   const {
     header,
     status,
     icon,
+    footer,
     children,
-  }: { header?: Snippet; status?: string; icon?: Snippet; children: Snippet } = $props();
+  }: { header?: Snippet; status?: string; icon?: Snippet; footer?: Snippet; children: Snippet } =
+    $props();
 </script>
 
 <div class="card" data-card>
@@ -19,20 +21,23 @@
       {@render header()}
     </div>
   {/if}
-  {#if status !== undefined}
-    <div class="frame">
-      <div class="body" aria-hidden="true">
-        {@render children()}
-      </div>
-      <div class="status" data-card-status>
-        {#if icon}
-          <span class="status-icon" aria-hidden="true">{@render icon()}</span>
-        {/if}
-        <span class="status-label section-label" data-card-status-label>{status}</span>
-      </div>
+  <div class="frame">
+    <div
+      class="body"
+      class:concealed={status !== undefined}
+      aria-hidden={status !== undefined ? 'true' : undefined}
+    >
+      {@render children()}
     </div>
-  {:else}
-    {@render children()}
+    <div class="status" class:concealed={status === undefined} data-card-status>
+      {#if icon}
+        <span class="status-icon" aria-hidden="true">{@render icon()}</span>
+      {/if}
+      <span class="status-label section-label" data-card-status-label>{status}</span>
+    </div>
+  </div>
+  {#if footer}
+    {@render footer()}
   {/if}
 </div>
 
@@ -51,12 +56,17 @@
     display: flex;
     flex-direction: column;
     gap: inherit;
+    min-height: 0;
   }
 
   .body {
     display: flex;
     flex-direction: column;
     gap: inherit;
+    min-height: 0;
+  }
+
+  .concealed {
     visibility: hidden;
   }
 

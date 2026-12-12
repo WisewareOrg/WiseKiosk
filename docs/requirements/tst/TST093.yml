@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a photo address off the source's image host, or not over https, is refused
+  A photo address off the source's image host, or not over https, is refused
 level: 115
 links:
 - SRS073: 4IRXfAGUrVoSJfbZpFbnZrt6QSBwnLyDX5BVHtz3rQo=
@@ -12,15 +12,20 @@ rationale: |
   SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its
   window -->, not here.
 ref: ''
-reviewed: wKitwuc4gs4CW94XpOAjmPQJcwpsMhw0OVDeRxS9hLA=
-status: proposed
+references:
+- keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: Fw_UpFn6wHx_qefjHyhQYtnEZDd8tkRquFXuSNDjG98=
+status: accepted
 text: |
-  Pending: unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
+  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
   without a network, asserting a photo address is refused for each of: an http scheme; a loopback or
   internal address; a user-information trick, the image host written before an at-sign and another host
   after it; a suffix trick, the image host followed by another domain; a different port; and an
   unrelated host, by name and as a public IP literal. The valid variant, the image host spelled in a
-  different case, is admitted. Lands with crafting phase 3 (#628).
+  different case, is admitted.
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
   https, across the hostile spellings listed. Leaves unproven that a refused address is never

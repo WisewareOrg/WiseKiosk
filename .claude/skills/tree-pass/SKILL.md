@@ -125,10 +125,11 @@ script (`docs/requirements/README.md`): whoever's change moved the stamp, agent 
 that change, without stopping to ask.
 
 Inactive items are skipped by Doorstop entirely, so a stamp on a pending item carries no authority —
-edits to its *content* are nearly free, and expensive after activation. Its *links* are not free: re-point one and check-reqs's `check_suspect_links` stage fires. **Neither
-`doorstop review` nor `doorstop clear` can reach an inactive item at all**: `Tree.find_item` is
-active-only and both answer `no item with UID`. Stamping a pending item means a loop over
-`document._iter()`.
+edits to its *content* cost no gate, and are expensive after activation, though the text is already
+the specification its test will be written to. Its *links* are not free: re-point one and check-reqs's
+`check_suspect_links` stage fires. **Neither `doorstop review` nor `doorstop clear` can reach an
+inactive item at all**: `Tree.find_item` is active-only and both answer `no item with UID`. Stamping
+a pending item means a loop over `document._iter()`.
 
 ## Where content goes when it leaves the tree
 

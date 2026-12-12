@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the route's filling time fits inside the page's read deadline with its reserve
+  The route's filling time fits inside the page's read deadline with its reserve
 level: 126
 links:
 - SRS080: zyOSStFHDqTON7rnWBn72zGwsy1uqhLucp2OgUh_cx0=
@@ -13,14 +13,19 @@ rationale: |
   declared figures read against figures the test states, so the check cannot pass by agreeing with the
   module's own constants.
 ref: ''
-reviewed: Kfv1ea89w9Md2PAUEEQgYSu4ngau-N_bD726NzpjnRI=
-status: proposed
+references:
+- keyword: func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t
+    *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: Pl5qTotCzwg94Lg4FLUbq1HITiEYOW3ZXE_2Nt3PcwQ=
+status: accepted
 text: |
-  Pending: unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared
+  Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared
   figures against figures declared in the test, asserting that the read's filling time is no shorter
   than the time the route waits for its source, 15 s, and that the filling time plus a 15 s reserve is
-  no longer than the page's read deadline, a 35 s literal named in the test as the page's. Lands with
-  crafting phase 3 (#628).
+  no longer than the page's read deadline, a 35 s literal named in the test as the page's.
 verification-justification: |
   Settles that the route's figures leave the stated reserve inside the page's deadline, and catches
   them drifting up. Leaves unproven the page's own constant moving, since the 35 s is a literal in the

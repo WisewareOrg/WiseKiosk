@@ -1,7 +1,7 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: one craft's feed failing by status or by parse leaves the other crafts unchanged
+  One craft's feed failing by status or by parse leaves the other crafts unchanged
 level: 127
 links:
 - SRS081: T7PdxJBE4-_93MRwVpNtqcUWGxLQGEKVMn232hXqI3s=
@@ -9,13 +9,18 @@ normative: true
 rationale: |
   The shape of TST085<!-- A park's own upstream failure does not withhold the parks that answered -->.
 ref: ''
-reviewed: 4j0V_36bHe-IbHPmz_m3arkv20xOLDGGMGQkVqKVHL0=
-status: proposed
+references:
+- keyword: func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 942e2f89d0d5db1eded6e557d1b3240abc635a639ccea80422705a11bfe811fa
+  type: file
+reviewed: dLPiwtv53rJofY6smHVcPA4LK9I-CfozaiFmttaZ594=
+status: accepted
 text: |
-  Pending: unit test over the module's shaping and its handler in
+  Unit test over the module's shaping and its handler in
   backend/internal/modules/crafting/crafting_test.go, with one craft's feed staged to fail by status and
   then by parse while the others answer, asserting that the failed craft carries its failure and every
-  other craft carries its projects unchanged. Lands with crafting phase 3 (#628).
+  other craft carries its projects unchanged.
 verification-justification: |
   Settles confinement for a feed that fails to answer or to parse. Leaves unproven a failure of every
   feed at once, and how a failed craft is drawn on a page.

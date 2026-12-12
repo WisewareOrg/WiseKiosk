@@ -10,6 +10,7 @@ export const COVERAGE_EXCLUDE = [
   'src/config/types.ts',
   'src/modules/weather/props.ts',
   'src/modules/park_wait_times/props.ts',
+  'src/modules/crafting/props.ts',
   'src/lib/payload.ts',
   '**/*.test.ts',
   '**/*.spec.ts',

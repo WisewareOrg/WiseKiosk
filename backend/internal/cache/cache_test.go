@@ -102,3 +102,39 @@ func TestTheSweepSparesTheEntriesStillWithinTheirTTL(t *testing.T) {
 		t.Errorf("the cache holds %d entries, want the 2 still inside their ttl", held)
 	}
 }
+
+func TestAnEntrySetUntilAnInstantIsServedBeforeItAndNotAt(t *testing.T) {
+	const wait = time.Hour
+
+	t.Run("it is served before the instant and gone at it", func(t *testing.T) {
+		clock := newFakeClock()
+		c := New[string](clock.now)
+		at := clock.now().Add(wait)
+		c.SetUntil("key", "value", at)
+
+		clock.advance(wait - time.Nanosecond)
+		_, servedBefore := c.Get("key")
+		clock.advance(time.Nanosecond)
+		_, servedAt := c.Get("key")
+
+		if !servedBefore {
+			t.Error("Get one nanosecond before the instant did not serve the entry")
+		}
+		if servedAt {
+			t.Error("Get at the instant served the entry, want it gone")
+		}
+	})
+
+	t.Run("it is swept by a later write once the instant has passed", func(t *testing.T) {
+		clock := newFakeClock()
+		c := New[string](clock.now)
+		c.SetUntil("key", "value", clock.now().Add(wait))
+
+		clock.advance(wait)
+		c.Set("other", "value", time.Minute)
+
+		if held := resident(c); held != 1 {
+			t.Errorf("after a write past the instant the cache holds %d entries, want 1", held)
+		}
+	})
+}
