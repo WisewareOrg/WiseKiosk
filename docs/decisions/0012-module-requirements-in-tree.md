@@ -63,7 +63,7 @@ correctly. Neither restates the other: the module item does not re-prove the mec
 framework item names no module.
 
 The rule is stated here and is not applied retroactively. Items that already break it are the
-business of a separate sweep, not of this revision; a re-pin to rev 3 changes the citation and
+business of #688 framework/module rule sweep, not of this revision; a re-pin to rev 3 changes the citation and
 nothing else.
 
 **There is no generic module need.** *"The system shall provide a set of configurable, enablable
