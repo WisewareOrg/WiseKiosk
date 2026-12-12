@@ -4,14 +4,12 @@ header: |
   A held-failed photo is passed over, a fresh failure ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: wHP3NUgHNn5Ns7UtdjFSVjUVl9fsLlaxAe6UaBy1Mdo=
-- SRS080: CM_-e1b7rxSBa0BjL7pVFXEjPACWN6Ls6xUQIGETM5E=
+- SRS076: dFCR4bSUt-6jQEJ7EEFhZUk4xmJFpNpkHAJJK8k5MAs=
 normative: true
 rationale: |
-  An undecodable photo is a refused type, so it is not listed apart. The fresh-failure end of filling
-  that
-  SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly
-  its source answers --> obliges is asserted here for each failure that answers at once; the real
+  An undecodable photo is a refused type, so it is not listed apart. The end of filling at a failure that
+  SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->
+  obliges is asserted here for each failure that answers at once; the real
   timeout's effect on the walk is asserted with the filling time at
   TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->,
   because the module's package cannot let that time pass. A photo the read's
@@ -26,7 +24,7 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 834dfaab332701084d70d332b2b3fc1ab8614a811ff501ef7b3c96c6a1696693
   type: file
-reviewed: 9ewycJ4t3TkhFsh8qkyk85mnGaZqFQ4ZFF2GkAM5nmk=
+reviewed: J7LtjDCVbRZnw4fxqe-1veL__3PIr48NV7OITdiGeNQ=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
@@ -40,8 +38,8 @@ text: |
   that read.
 verification-justification: |
   Settles the walk over a day's candidates at the route, for each way a photo can fail that the module
-  package can stage, over one read and the next; the fresh-failure end of the read's filling is the check of the
-  parent clause that states it, for a failure that answers at once. Leaves unproven the walk's
+  package can stage, over one read and the next; the end of the read's filling at a failure that answers at once is the check of the
+  clause of the parent that states it. Leaves unproven the walk's
   behaviour on a timeout and on the read's own filling time running out, which are asserted elsewhere; and the set across a refetch or a restart, a stated
   residual.
 verification-method: test
