@@ -233,6 +233,7 @@ func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T) {
 		Rows  []struct {
 			PerDay     int      `json:"perDay"`
 			FromNewest int      `json:"fromNewest"`
+			Date       string   `json:"date"`
 			Titles     []string `json:"titles"`
 		} `json:"rows"`
 	}
@@ -245,21 +246,43 @@ func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T) {
 	}
 	candidates := parsed(t, items...)
 
+	// A row whose titles are the newest perDay items would pass a shaping that never rotates.
+	rotates := false
+	for _, row := range fixture.Rows {
+		newest := slices.Sorted(slices.Values(fixture.Items[:row.PerDay]))
+		if !slices.Equal(slices.Sorted(slices.Values(row.Titles)), newest) {
+			rotates = true
+		}
+	}
+	if !rotates {
+		t.Fatalf("every fixture row's titles are the newest count items, so none reaches a choice a shaping that never rotates would not also make")
+	}
+
 	for _, row := range fixture.Rows {
 		t.Run(fmt.Sprintf("count %d window %d", row.PerDay, row.FromNewest), func(t *testing.T) {
-			for _, day := range []int{11, 12, 13} {
-				at := time.Date(2026, 12, day, 9, 0, 0, 0, time.UTC)
-
+			instants := []time.Time{
+				time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC),
+				time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC),
+				time.Date(2026, 12, 13, 9, 0, 0, 0, time.UTC),
+			}
+			if row.Date != "" {
+				day, err := time.Parse(time.DateOnly, row.Date)
+				if err != nil {
+					t.Fatalf("the fixture row's date %q: %v", row.Date, err)
+				}
+				instants = []time.Time{day}
+			}
+			for _, at := range instants {
 				order := todaysOrder(candidates, boundary.CraftingFeed{PerDay: row.PerDay, FromNewest: row.FromNewest}, at)
 
 				if len(order) < row.PerDay {
-					t.Fatalf("on 2026-12-%d the order has %d projects, want at least the count %d", day, len(order), row.PerDay)
+					t.Fatalf("on %s the order has %d projects, want at least the count %d", at.Format(time.DateOnly), len(order), row.PerDay)
 				}
 				chosen := titlesOf(order[:row.PerDay])
 				slices.Sort(chosen)
 				want := slices.Sorted(slices.Values(row.Titles))
 				if !slices.Equal(chosen, want) {
-					t.Errorf("on 2026-12-%d the day's choice = %v, want %v", day, chosen, want)
+					t.Errorf("on %s the day's choice = %v, want %v", at.Format(time.DateOnly), chosen, want)
 				}
 			}
 		})
