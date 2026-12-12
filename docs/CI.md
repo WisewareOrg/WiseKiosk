@@ -168,11 +168,11 @@ without a detected race.
 
 ## Backend fuzz
 
-Every fuzz target in the backend — over its shaping library's parsers and its own request validation —
+Every fuzz target in the backend — over the response parsers of a module's shaping library and a module's own request validation —
 run under `go test -fuzz` for a fixed ten seconds, one invocation per target, in `check-fuzz`, whose
-roster is every `Fuzz*` function `go test -list` finds. Every target asserts no panic and no hang within the budget; a target over a
-shaping parser may additionally assert its result is deterministic across two calls on the same
-bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives
+roster is every `Fuzz*` function `go test -list` finds. Every target asserts no panic and no hang
+within the budget; a target over a shaping parser may additionally assert its result is
+deterministic across two calls on the same bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives
 and the reopen premise are recorded on
 [#267 backend fuzz tier](https://github.com/WisewareOrg/WiseKiosk/issues/267).
 
@@ -1149,7 +1149,8 @@ already decided, which is what makes it a check and not a want.
   and `*.spec.tsx` — repository-wide and deliberately broader than any runner's own configuration,
   so a glob gap is a difference rather than a definition. The reach is the union of what each runner
   answers when asked what it would discover: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  `vitest list --filesOnly`, and `playwright test --list` over every `frontend/playwright*.config.ts`. Asking the runners is what makes the
+  `vitest list --filesOnly`, and `playwright test --list` over every
+  `frontend/playwright*.config.ts`. Asking the runners is what makes the
   answer faithful — a build tag, a host filename suffix and a config-level exclude are already
   applied in what they say, where a check restating their globs would decide none of them.
   A source-level `t.Skip` is outside this: the file still compiles and is still discovered, so it is
@@ -1233,8 +1234,8 @@ need not carry its template's headings — templates churn, and gating them buys
 ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
-malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work,
-and the milestone is checked when a branch is cut.
+malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work, and the milestone is
+checked when a branch is cut.
 A scheduled read-only sweep over every open issue would close that; it was rejected as more machinery
 than a backlog small enough to read by eye has earned, and it is the named remedy if the drift
 recurs.

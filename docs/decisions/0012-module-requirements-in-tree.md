@@ -101,7 +101,8 @@ Rejected as blocked: the test steps a clock that can only be stepped from inside
 package (`upstream`), so the test cannot leave it. It is also the wrong move on its merits, since it
 would put a framework guarantee in a module's test suite.
 
-**Keep a module item that restates and verifies the framework hold, as the crafting day-hold item did
+**Keep a module item that restates and verifies the framework hold, as the crafting day-hold item
+TST111<!-- A photo's outcome is held until the backend's day ends, and a feed's is left to its fixed-time holds --> did
 before this revision.** Rejected: that is the framework universal restated per module, which the
 second paragraph of the Decision rules out, with the test attached to the wrong tier.
 
