@@ -5,11 +5,12 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`docs/TESTING.md`](../../docs/TESTING.md)'s Fuzz row; how to run a case is
 [`../README.md`](../README.md)'s.
 
-Every case is a `git archive` of the commit landing `scripts/check-fuzz.py` — `97999d05` (`scripts/check-fuzz.py`,
-md5 `5b8e931625be87a6ebf923ff9bdac1f3`; `justfile`, md5 `f6c7562962a0264b398b266722fd9930`) — with the seed
-applied, then `just check-fuzz` run inside the copy; each seed's landing shows in the run itself (the
-failure it causes, or the count) or in a `grep` of the copy. A `go` that cannot be executed is not handled: the `FileNotFoundError` propagates and
-the run exits non-zero without printing a count, so no row is recorded for it.
+Every case is a `git archive` of the commit landing `scripts/check-fuzz.py`, `97999d05`
+(`scripts/check-fuzz.py`, md5 `5b8e931625be87a6ebf923ff9bdac1f3`; `justfile`, md5
+`f6c7562962a0264b398b266722fd9930`), with the seed applied, then `just check-fuzz` run inside the copy;
+each seed's landing shows in the run itself (the failure it causes, or the count) or in a `grep` of the
+copy. A `go` that cannot be executed is not handled: the `FileNotFoundError` propagates and the run exits
+non-zero without printing a count, so no row is recorded for it.
 
 **Why a hang case proves two mechanisms, not one.** Go's fuzzing engine reports a panic the moment
 it happens, which the rows below confirm. For a hang, its own documentation describes a
@@ -32,8 +33,8 @@ proves it does.
 | Must pass | `FuzzShape` and `FuzzShapeX` in one package | a clean `FuzzShapeX` added beside weather's `FuzzShape`. Each runs once and Go reports no "matches more than one fuzz test", which an unanchored `-fuzz` pattern would trigger: `8 fuzz target(s) over 3 package(s), 10s each` |
 | Must pass | The clean tree | `7 fuzz target(s) over 3 package(s), 10s each`. Two of the seven share the name `FuzzValidate` (weather, crafting); a roster keyed on the name alone would read 6 |
 
-The earlier record's row for the budget spelled differently (`-fuzztime 1s`) is dropped: the budget is one
-constant in the script, so there is no second spelling to run.
+The record at `58e62ea` carried a row running each target at `-fuzztime 1s`; none is kept, because the
+budget is one constant in the script and there is no second spelling to run.
 
 **`FuzzShape`'s own throughput runs well below the other two targets', clean or not**, varying widely
 run to run (single digits to low thousands of execs against `FuzzDecodeRequest`'s and
