@@ -16,9 +16,9 @@ references:
 - keyword: func TestTST111_AHeldOutcomeLastsUntilTheDayEndsAndOnlyARealOutcomeIsHeld(t
     *testing.T)
   path: backend/internal/upstream/hold_test.go
-  sha: 9124779ea2b27bdba4707e86a4f8e96985f5967e7286467461935b754ed81d1e
+  sha: dbe8499a8e2916baa739dd3678f296d27de3e7ff4bb95c464417484c5dbcb785
   type: file
-reviewed: MDhHNifFu32NwowSRY9V4ZzJh211DAKXM4Ia68J94V8=
+reviewed: Ct7eo6YjPnAlZGxkyTXoeLwq6sN2gtlcO-ujFd_RVwA=
 status: accepted
 text: |
   Integration test in backend/internal/upstream/ under an in-package fake clock, asserting for
