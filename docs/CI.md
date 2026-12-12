@@ -168,9 +168,9 @@ without a detected race.
 
 ## Backend fuzz
 
-Every module's fuzz targets — over its shaping library's parsers and its own request validation —
+Every fuzz target in the backend — over its shaping library's parsers and its own request validation —
 run under `go test -fuzz` for a fixed ten seconds, one invocation per target, in `check-fuzz`, whose
-recipe is the roster. Every target asserts no panic and no hang within the budget; a target over a
+roster is every `Fuzz*` function `go test -list` finds. Every target asserts no panic and no hang within the budget; a target over a
 shaping parser may additionally assert its result is deterministic across two calls on the same
 bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives
 and the reopen premise are recorded on
@@ -195,10 +195,6 @@ that fails the test and names the target that hung, rather than leaning on a mec
 - **A crasher found on the merge path fails the run**, and the corpus entry Go's minimizer writes
   under `testdata/fuzz/` is what the fixing change commits — the regression is closed by that entry
   passing under `check-go` from then on, the same way a fixed bug elsewhere gains a test.
-- **A crasher found the first time a target's fuzzing actually runs is reported, not blocked on.**
-  Per the reporting-first rule, that target's `check-fuzz` line lands non-blocking (a `-` prefix, a
-  comment naming the follow-on ticket) until the finding is fixed, rather than failing every
-  subsequent change for a defect this tier alone is able to see.
 
 Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 

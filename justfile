@@ -143,15 +143,9 @@ check-go: _boundary-go-gen
     go -C backend test -race ./internal/...
 
 [group('checks')]
-[doc('Every module fuzz target runs fuzzed for 10s, asserting no panic or hang on crafted input; needs `just boundary-install`')]
+[doc('Every backend fuzz target runs fuzzed for 10s, asserting no panic or hang on crafted input; needs `just boundary-install`')]
 check-fuzz: _boundary-go-gen
-    go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzShape$' -fuzztime 10s
-    go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzValidate$' -fuzztime 10s
-    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeRides$' -fuzztime 10s
-    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeSchedule$' -fuzztime 10s
-    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzResolvePark$' -fuzztime 10s
-    go -C backend test ./internal/modules/crafting/ -run '^$' -fuzz '^FuzzParseFeed$' -fuzztime 10s
-    go -C backend test ./internal/modules/crafting/ -run '^$' -fuzz '^FuzzValidate$' -fuzztime 10s
+    python3 scripts/check-fuzz.py
 
 [group('checks')]
 [doc("The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list, non-zero exit on any finding")]
