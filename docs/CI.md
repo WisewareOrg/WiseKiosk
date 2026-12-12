@@ -168,12 +168,12 @@ without a detected race.
 
 ## Backend fuzz
 
-Every fuzz target in the backend — over the response parsers of a module's shaping library and a module's own request validation —
-run under `go test -fuzz` for a fixed ten seconds, one invocation per target, in `check-fuzz`, whose
+Every fuzz target in the backend — over the response parsers of a module's shaping library and a
+module's own request validation — run under `go test -fuzz` for a fixed ten seconds, one invocation per target, in `check-fuzz`, whose
 roster is every `Fuzz*` function `go test -list` finds. Every target asserts no panic and no hang
 within the budget; a target over a shaping parser may additionally assert its result is
-deterministic across two calls on the same bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives
-and the reopen premise are recorded on
+deterministic across two calls on the same bytes. What they must guarantee is
+[`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives and the reopen premise are recorded on
 [#267 backend fuzz tier](https://github.com/WisewareOrg/WiseKiosk/issues/267).
 
 **No panic is the engine's to catch; no hang is the target's own.** Go's fuzzing engine reports a
