@@ -1036,8 +1036,11 @@ func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t *tes
 		reserve    = 15 * time.Second
 	)
 
-	if fillBudget < sourceWait {
-		t.Errorf("the filling time = %s, want no shorter than the %s the route waits for its source", fillBudget, sourceWait)
+	if got := Config().Timeout; got != sourceWait {
+		t.Errorf("the route's wait for its source = %s, want the %s the item states", got, sourceWait)
+	}
+	if fillBudget < Config().Timeout {
+		t.Errorf("the filling time = %s, want no shorter than the %s the route waits for its source", fillBudget, Config().Timeout)
 	}
 	if fillBudget+reserve > pageReadDeadline {
 		t.Errorf("the filling time %s plus a %s reserve = %s, want no longer than the page's %s",
