@@ -361,16 +361,27 @@ either. The enumeration's upstream rate bound is met by the success cache holdin
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived.
 
+One read shape is the exception: a read that **walks many targets one after another**, each spending a
+token before the next is asked. The burst there is sized so that one cold read is not refused partway
+through its walk, which makes it a count rather than a backstop. Crafting is the instance: three feeds,
+then a day's photos one at a time. Its burst of 64 is 3 feeds, plus 48 photos (16 a day for each of 3
+crafts, the largest daily count its configuration admits), plus 13 spare. The exception says nothing
+of a read that fans out concurrently, or of one whose targets have no bound; for those the burst stays
+an underived backstop under the rule above.
+
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular
 (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite pair of
 figures discharges that item, so the figures themselves are chosen rather than read out of it. The
 timeout is set so a source that has gone quiet is abandoned and reported rather than waited on past
 the point the display has stopped listening, and the framework's default is the figure a module
-takes unless its source gives it reason to refine it. The ceiling is set several times the captured or hand-written response the shaping is exercised
+takes unless its source gives it reason to refine it. The ceiling is normally set several times the response the shaping is exercised
 against, so an answer that runs away is refused rather than read,
 and no larger than that because it is a multiplicand in what the route can come to hold
-([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
+([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
+magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
+Crafting's trade is the instance: at 1 MiB the cap refuses most of the publisher's PNG photos, which
+the walk steps past, and the owner kept it on a host with 512 MB in total.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing

@@ -15,9 +15,9 @@ rationale: |
   confirms it fits inside it rather than arguing it, and a module whose source is slow keeps its
   route's worst case below that deadline (module-contract.md, Writing the module's requirements). The
   crafting module fits by giving itself a time for filling a read, measured from the read's start so it
-  contains the feed fetches, and stopping there. What that time is, is a free choice with a written
-  record kept beside the route's other policy figures rather than argued in an item, because nothing in
-  the specification could have been read to produce a different one.
+  contains the feed fetches, and stopping there. What that time is, is a free choice, because nothing
+  in the specification could have been read to produce a different one; its record is this item's
+  verification-justification, which states the bounds the time sits between and the reserve it leaves.
   The first photo that does not answer in time ends that read's filling, because a photo that times out
   has spent the whole of the time the route waits for its source, and a second such wait would leave the
   read no time to answer in. What the read has filled by then is carried, spread across the crafts in
@@ -26,7 +26,7 @@ rationale: |
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: 77KqbzbC-KCdFdqxr800G-SF7YiYWqIQNu9jNKNdco8=
+reviewed: K72eyPb9wO5PZAc10r0RlBKyOMcDt7mPaTW_1ichpNg=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly

@@ -231,41 +231,24 @@ func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 // fillBudget bounds how long a read spends fetching photos it does not hold,
 // measured from the read's start, so the feed fetches are inside it
 // (SRS080<!-- The crafting module answers each read within the page's time for one read, however
-// slowly its source answers -->); the figure's record is on Config.
+// slowly its source answers -->).
 const fillBudget = 20 * time.Second
 
-// Config is the route's policy. Each figure that no requirement or contract
-// names is a free choice, recorded here:
-//   - SuccessTTL holds a feed 24 hours
-//     (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours
-//     for a craft's feed -->), and NegativeTTL holds a failure 5 minutes
-//     (SRS084<!-- The crafting module asks a failing source no more often than once every five
-//     minutes for a craft's feed -->).
-//   - HoldUntil holds a photo's outcome to the end of the backend's day
-//     (SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo
-//     at a time within a read -->). The day is in time.Local: docs/DEPLOYMENT.md says
-//     what sets it.
-//   - RequestsPerMinute 10 is park's figure and a catch on a runaway, not a
-//     pacing the source needs.
-//   - Burst 64 is 3 feeds, 48 photos at the largest configuration and 13 spare.
-//   - MaxBytes 1 MiB is one cap for a feed and a photo
-//     (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent
-//     window of 1 to 50 no smaller than the count -->,
-//     SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
-//     in its window -->). It refuses most of the publisher's PNG photos, which the walk steps past.
-//     The owner kept it because the host has 512 MB in all.
-//   - The fill budget is 20 s and the reserve behind it 15 s, against the page's read
-//     deadline (REQUEST_TIMEOUT_MS in frontend/src/lib/liveness.ts).
-//   - The page's read cadence is the crafting module's readIntervalMs in
-//     frontend/src/lib/modules.ts (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours
-//     and five minutes behind its source -->).
-//   - Resident memory is about 99 MiB for one placement at the largest daily count and about 303 MiB at the maximums,
-//     with no cap: the cache holds one entry per target, 3 feed bodies, and the photo bodies
-//     held as successes within a backend day, where a feed can be held in two versions across
-//     the day (2 x 3 x 16 = 96 photos at the largest daily count, 2 x 3 x 50 = 300 at the maximums),
-//     failures holding no body, all at 1 MiB. It excludes each read's reply, built transiently:
-//     its base64 strings are about 1.33 times the carried photo bytes and json.Marshal's buffer
-//     is about the same again, so about 64 MiB plus about 64 MiB per concurrent read at the bounds.
+// Config is the policy this module's supplier runs under.
+//
+// SuccessTTL holds a feed 24 hours
+// (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
+// craft's feed -->) and NegativeTTL holds a failure 5 minutes
+// (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
+// for a craft's feed -->). HoldUntil holds a photo's outcome to the end of the backend's day
+// (SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a
+// time within a read -->); the day is in time.Local, which docs/DEPLOYMENT.md says what sets.
+// RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
+// docs/contracts/module-contract.md § Writing the module's requirements.
+//
+// The page's read cadence is the crafting module's readIntervalMs in frontend/src/lib/modules.ts
+// (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
+// five minutes behind its source -->).
 func Config() upstream.Config {
 	return upstream.Config{
 		SuccessTTL:        24 * time.Hour,
