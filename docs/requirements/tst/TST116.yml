@@ -16,9 +16,9 @@ ref: ''
 references:
 - keyword: func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 40a41501ac52ac1b7dfb9cee36e21b37ded157eafacf38437fc959605664a5c6
+  sha: 834dfaab332701084d70d332b2b3fc1ab8614a811ff501ef7b3c96c6a1696693
   type: file
-reviewed: 6l1TxAwf5jAdbkFFHLJfSBFT2sjXcVSSKZ6LZt2CFVs=
+reviewed: hNcjZJRBPnPNSz6bj-RDf9IkABWcf-B2yzHFaEVNDv0=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier

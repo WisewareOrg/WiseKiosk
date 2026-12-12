@@ -13,9 +13,9 @@ ref: ''
 references:
 - keyword: func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 40a41501ac52ac1b7dfb9cee36e21b37ded157eafacf38437fc959605664a5c6
+  sha: 834dfaab332701084d70d332b2b3fc1ab8614a811ff501ef7b3c96c6a1696693
   type: file
-reviewed: lptraohYXZ_D8izzq3iN4Y_PPptVe723hWS4R29TweY=
+reviewed: qv0IA56DqVmwPs_BJXK7XdhCxpusOtv67Vt1n7SWfdw=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
