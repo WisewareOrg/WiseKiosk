@@ -1,7 +1,7 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, Held answers from the hold alone, never calling, and Route
+// outbound call, Held answers from what the cache holds alone, never calling, and Route
 // serves a module's request around it. NewFallback answers the API paths no
 // route takes.
 package upstream
@@ -42,8 +42,8 @@ type Config struct {
 	// failure rather than a truncation.
 	MaxBytes int64
 	// HoldUntil, where set, decides how long the outcome for target is held,
-	// success or failure: where ok is true it is held until until, and
-	// otherwise under SuccessTTL or NegativeTTL. stored is the
+	// success or failure: where ok is true it is held until the returned
+	// instant, and otherwise under SuccessTTL or NegativeTTL. stored is the
 	// supplier's clock at store time.
 	HoldUntil func(target string, stored time.Time) (until time.Time, ok bool)
 	// Secret is the logical name of the secret the source needs, empty where it
@@ -163,7 +163,8 @@ func resolve[T any](a answer, fromHold bool, mapFn func(body []byte) (T, error))
 }
 
 // Held returns what mapFn makes of the body the supplier holds for target, and
-// whether it held anything. It reads the hold alone: it joins no flight, spends
+// whether it held anything. It reads the response cache alone, whatever a TTL
+// or a HoldUntil instant holds there: it joins no flight, spends
 // no token and makes no call, so a miss is (zero, false, nil). A held failure
 // comes back as an *Error with Held set, and a mapFn failure as Malformed.
 func Held[T any](s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, bool, error) {

@@ -101,9 +101,11 @@ type lane struct {
 
 // walk fills each craft's day from its order, one slot per craft in turn, so a
 // slow fill is shared across the crafts rather than spent on the first. A
-// candidate that cannot be carried gives its slot to the craft's next; once the
-// fill context ends, the candidates left are judged from the hold alone. The one
-// error is a caller who left.
+// candidate that cannot be carried gives its slot to the craft's next. Filling
+// ends, and the candidates left are judged from the hold alone, at the first of:
+// the fill context ending, the read's own rate limit refusing a photo, and a
+// photo timing out on a call made for this read rather than read from the hold.
+// The one error is a caller who left.
 func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
 	fill, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
@@ -159,7 +161,8 @@ func (l *lane) fillSlot(w *walker) (judged bool, err error) {
 
 // walker is what every judgement of a walk reads: the caller's context, the
 // fill context under the budget, the supplier, and whether photos are still
-// being fetched or only read from the hold.
+// being fetched or only read from the hold. filling starts true and judge sets
+// it false, once, at any of the three ends named on walk.
 type walker struct {
 	ctx, fill context.Context
 	supplier  *upstream.Supplier
@@ -184,9 +187,10 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 			entry := projectEntry(p, photo)
 			return &entry, true, nil
 		}
-		// Every failure of upstream.Get is an *upstream.Error.
 		var failure *upstream.Error
-		errors.As(err, &failure)
+		if !errors.As(err, &failure) {
+			return nil, false, nil
+		}
 		if failure.Outcome == upstream.ShuttingDown && w.ctx.Err() != nil {
 			return nil, false, err
 		}
