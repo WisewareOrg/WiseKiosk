@@ -372,7 +372,7 @@ func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *test
 	})
 }
 
-// TST100<!-- Posts with no photo or in a named category are dropped, and a similar category is kept -->
+// TST100<!-- Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept -->
 func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t *testing.T) {
 	items := []feedItem{
 		{title: "plain", categories: []string{"Free Patterns"}},

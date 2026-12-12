@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  Posts with no photo or in a named category are dropped, and a similar category is kept
+  Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept
 level: 122
 links:
-- SRS077: IzEy99Hh1Np4lI_XsFmLys5d_CurKEp638TEFIlMxKs=
+- SRS077: jg262IiMLuO4y7aT3Rki5_yNIMMZZiHwscv-ZdtfJ-I=
 normative: true
 rationale: ''
 ref: ''
@@ -12,17 +12,25 @@ references:
 - keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 9d31aa24983041a7790e1c71ed027cf847743a9731700dafb0f00cf5a674a4bc
+  sha: f09ce342ca775e63bca671eaa6d6475f6b5de015a98a2c5cdcdcd6b7facf93a0
   type: file
-reviewed: nXXeAU-s5k_ISbAqv7_VQ0QbFfhXBzUnhPOPDzuUDgY=
+reviewed: dPipyUU24Q0JHYtaAngGFExnxBUJeCenC0OV4DWegcU=
 status: accepted
 text: |
-  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go
-  against hand-written feeds, without a network, asserting that posts filed under a category the module
-  names and posts with no photo are dropped from the candidates; that a post filed under a video
-  tutorials category is kept, the valid-but-similar case; and that the match is case-folded and
-  whole-string.
+  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go against
+  hand-written feeds, without a network, asserting that posts filed under a category the module names
+  and posts with no photo are dropped from the candidates; that a post filed under a video tutorials
+  category is kept, the valid-but-similar case; that the category match is case-folded and
+  whole-string; that posts whose titles hold ebook, ebooks, e-book, e-books, lookbook or lookbooks as a
+  whole word are dropped, the titles together holding each of the six words at least once and between
+  them a word in another letter case, one under a project's category, one closed by punctuation, one by
+  an apostrophe, one with the plain hyphen at its start, one with the plain hyphen at its end, and one
+  run into an en dash; and that a post whose title holds those letters only inside another word, the
+  word book or books alone, one of the words joined to another by the plain hyphen between letters, or
+  one of the words run on into a digit, is kept.
 verification-justification: |
-  Settles the exclusion and its match rule against the hand-written feeds. Leaves unproven any category the
-  hand-written feeds do not hold, and that a kept category holds only projects, the accepted imperfection.
+  Settles the exclusions and their match rules against the hand-written feeds. Leaves unproven any
+  category the hand-written feeds do not hold, and that a kept category holds only projects, the
+  accepted imperfection; and any announcement titled without those words, or any real project titled
+  with one, which the rule would keep or cut wrongly.
 verification-method: test

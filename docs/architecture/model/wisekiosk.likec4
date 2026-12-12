@@ -260,8 +260,8 @@ model {
           this module declares, and asks the upstream client for each craft's
           feed and for the photos it names with its own mappings. Chooses each
           craft's projects for the backend's day from the newest in its window,
-          leaving out posts with no photo or filed under a category that holds
-          no project, and admits a photo only when its bytes are a JPEG or a
+          leaving out posts with no photo, filed under a category that holds no
+          project, or titled as an eBook or lookbook, and admits a photo only when its bytes are a JPEG or a
           PNG image. Puts across the boundary, interleaved by position, each
           craft's chosen projects with their photos carried inside the reply,
           or that craft's failure in its place, and answers within the time

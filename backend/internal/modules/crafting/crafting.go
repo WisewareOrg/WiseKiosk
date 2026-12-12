@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
@@ -46,8 +47,8 @@ func feedsAsked(request boundary.CraftingRequest) [3]boundary.CraftingFeed {
 type project struct{ title, photo string }
 
 // excludedCategories are the categories that hold no project, across all feeds
-// (SRS077<!-- The crafting module leaves out posts with no photo or filed under a category that
-// holds no project -->).
+// (SRS077<!-- The crafting module leaves out posts with no photo, filed under a category that holds
+// no project, or titled as an eBook or lookbook -->).
 var excludedCategories = []string{
 	"Knitting Tutorials", "Tips for Knitting", "Knitting Companies", "Knitting for Charity", "Knitting Collections",
 	"Sewing Tips and Tricks", "Basics and Tutorials", "Reference Information", "Sewing Charity List", "Sewing Company Profiles", "Sewing Designers",
@@ -62,8 +63,39 @@ func excluded(category string) bool {
 	})
 }
 
+// excludedTitleWords are the words that mark a post as holding no project when a title
+// carries one (SRS077<!-- The crafting module leaves out posts with no photo, filed under a category that holds
+// no project, or titled as an eBook or lookbook -->).
+var excludedTitleWords = []string{"ebook", "ebooks", "e-book", "e-books", "lookbook", "lookbooks"}
+
+// excludedTitle reports whether title has a word in excludedTitleWords, compared
+// whole and case-folded. A word is a run of letters and digits, joined by a
+// hyphen-minus only where a letter or digit stands on each side.
+func excludedTitle(title string) bool {
+	runes := []rune(title)
+	forming := func(i int) bool {
+		return i >= 0 && i < len(runes) && (unicode.IsLetter(runes[i]) || unicode.IsDigit(runes[i]))
+	}
+	isListed := func(word string) bool {
+		return slices.ContainsFunc(excludedTitleWords, func(listed string) bool { return strings.EqualFold(listed, word) })
+	}
+	var word strings.Builder
+	for i, r := range runes {
+		switch {
+		case forming(i), r == '-' && forming(i-1) && forming(i+1):
+			word.WriteRune(r)
+		default:
+			if isListed(word.String()) {
+				return true
+			}
+			word.Reset()
+		}
+	}
+	return isListed(word.String())
+}
+
 // parseFeed reads a feed's posts, newest first as the feed gives them, leaving out
-// those with no photo or filed under an excluded category.
+// those with no photo, filed under an excluded category or titled with an excluded word.
 func parseFeed(body []byte) ([]project, error) {
 	var feed struct {
 		Items []struct {
@@ -81,7 +113,7 @@ func parseFeed(body []byte) ([]project, error) {
 	var projects []project
 	for _, item := range feed.Items {
 		photo := strings.TrimSpace(item.Enclosure.URL)
-		if photo == "" || slices.ContainsFunc(item.Categories, excluded) {
+		if photo == "" || slices.ContainsFunc(item.Categories, excluded) || excludedTitle(item.Title) {
 			continue
 		}
 		projects = append(projects, project{title: item.Title, photo: photo})
