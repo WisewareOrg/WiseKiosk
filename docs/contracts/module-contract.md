@@ -375,9 +375,9 @@ anything in particular
 figures discharges that item, so the figures themselves are chosen rather than read out of it. The
 timeout is set so a source that has gone quiet is abandoned and reported rather than waited on past
 the point the display has stopped listening, and the framework's default is the figure a module
-takes unless its source gives it reason to refine it. The ceiling is normally set several times the response the shaping is exercised
-against, so an answer that runs away is refused rather than read,
-and no larger than that because it is a multiplicand in what the route can come to hold
+takes unless its source gives it reason to refine it. The ceiling sits well above the largest answer the
+shaping is exercised against, so an answer that runs away is refused rather than read, and no
+higher than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
 Crafting's trade is the instance: at 1 MiB the cap refuses most of the publisher's PNG photos, which
