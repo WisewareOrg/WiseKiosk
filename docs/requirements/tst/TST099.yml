@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  A failed photo is passed over, a day's set holds across reads, and a rate-limited photo ends the fill
+  A held-failed photo is passed over, a fresh failure ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: EqQakrQ0Ri28wkjW0TnZzbULyd4T-F82A1vBdB1mlMw=
+- SRS076: NXe4KA7toDbgptGs3Tn_7Ueza5pjyRU3ZVXH37u-tI8=
 normative: true
 rationale: |
   An undecodable photo is a refused type, so it is not listed apart. The real timeout's effect on the
@@ -17,24 +17,26 @@ rationale: |
   for every module.
 ref: ''
 references:
-- keyword: func TestTST099_APhotoThatFailsIsPassedOverAndARefusalByTheRateLimitEndsFilling(t
+- keyword: func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByTheRateLimitEndsFilling(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dd501850192e472d20359b1012f34c64f15d404c730aa4b3fc449a4548cf3750
+  sha: 40a41501ac52ac1b7dfb9cee36e21b37ded157eafacf38437fc959605664a5c6
   type: file
-reviewed: Wpq5ig9-D4fbGlUBsDZ5laeBrycQVPE8hi8We0LwYdo=
+reviewed: 4WGH4Xk2ptkIqgPnLafUpOTH8yKVfQeNYQt6-H1-HoM=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
   against a staged image host, asserting that a photo failing by status, by a refused type, by being one
-  byte over the route's declared size ceiling, read from the route rather than restated, by a refused
-  host, or by the image host answering with a redirect to another host, is
-  passed over for the next candidate; that two reads in one day against the same held feed carry the
-  same set; and that a photo the rate limit refused ends that read's filling, no later photo being
-  requested in that read.
+  byte over the route's declared size ceiling, read from the route rather than restated, or by the image
+  host answering with a redirect to another host, ends that read's filling, its next candidate not
+  requested in that read, and is passed over for the next candidate on a later read without being
+  requested again; that an address the module refuses for its host is passed over without a request and
+  without ending the filling; that two reads in one day against the same held feed carry the same set;
+  and that a photo the rate limit refused ends that read's filling, no later photo being requested in
+  that read.
 verification-justification: |
   Settles the walk over a day's candidates at the route, for each way a photo can fail that the module
-  package can stage. Leaves unproven the walk's behaviour on a timeout and on the read's own filling
+  package can stage, over one read and the next. Leaves unproven the walk's behaviour on a timeout and on the read's own filling
   time running out, which are asserted elsewhere; and the set across a refetch or a restart, a stated
   residual.
 verification-method: test

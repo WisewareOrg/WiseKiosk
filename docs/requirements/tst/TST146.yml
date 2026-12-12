@@ -15,9 +15,9 @@ ref: ''
 references:
 - keyword: func TestTST146_AHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dd501850192e472d20359b1012f34c64f15d404c730aa4b3fc449a4548cf3750
+  sha: 40a41501ac52ac1b7dfb9cee36e21b37ded157eafacf38437fc959605664a5c6
   type: file
-reviewed: NHMTpHcwbyt6DyEZ7GAPS0OQS290drZrSV9A7qTG8Bs=
+reviewed: yVhS3WRGg-NeLjurFu3H9aprZKIbrHch7v5sXzhg-3s=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier

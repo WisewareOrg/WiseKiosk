@@ -18,25 +18,30 @@ rationale: |
   contains the feed fetches, and stopping there. What that time is, is a free choice, because nothing
   in the specification could have been read to produce a different one; its record is this item's
   verification-justification, which states the bounds the time sits between and the reserve it leaves.
-  The first photo that does not answer in time ends that read's filling, because a photo that times out
-  has spent the whole of the time the route waits for its source, and a second such wait would leave the
-  read no time to answer in. What the read has filled by then is carried, spread across the crafts in
-  turn so a short read thins every craft rather than emptying one, and later reads fill the rest of the
-  day's photos.
+  The first photo that fails when it is asked for ends that read's filling, whatever the cause. A photo
+  that times out has spent the whole of the time the route waits for its source, and a second such wait
+  would leave the read no time to answer in. A photo that fails fast is a different cost: stepping on to
+  the next candidate costs no time, so a source that is briefly unwell would have every candidate of
+  a craft's window asked for and held as failed to the day's end within one read, leaving the craft
+  nothing to show for the rest of the day over an outage of moments. Stopping at the first failure
+  leaves the rest of the window to later reads, which are asked again once the source answers. What the
+  read has filled by then is carried, spread across the crafts in turn so a short read thins every craft
+  rather than emptying one, and later reads fill the rest of the day's photos.
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: K72eyPb9wO5PZAc10r0RlBKyOMcDt7mPaTW_1ichpNg=
+reviewed: roQZe5D8tGsV_MD-Hk5d2OJFDgrSzqbu3TJ19holabQ=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
   its source answers. It shall start no photo fetch once the time it allows itself for filling a read is
-  spent, and the first photo that fails to answer in time shall end that read's filling. The read shall
-  carry the photos it has, spread across the crafts in turn, and later reads shall fill the rest of the
-  day's photos.
+  spent, and the first photo that fails when it is asked for, a wait that runs out included, shall end
+  that read's filling. The read shall carry the photos it has, spread across the crafts in turn, and
+  later reads shall fill the rest of the day's photos.
 verification-justification: |
   Read at the route against a slow staged source: once the filling time is spent no further photo fetch
-  starts, each photo's wait is cut to what remains of the filling time, the first real timeout ends
+  starts, each photo's wait is cut to what remains of the filling time, the first photo to fail when it
+  is asked for, a timeout and a failure that answers at once alike, ends
   that read's filling with its project's next candidate not requested in that read and requested on a
   later one, and a photo already filled is carried. Read again from the figures the route declares,
   against figures stated in the check: the filling time is no shorter than the time the route waits

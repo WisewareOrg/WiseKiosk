@@ -12,10 +12,12 @@ rationale: |
   within the day buys a viewer nothing. The hold lasts until the backend's day ends rather than for a
   fixed time from the fetch, because the day's choice is made per day; the owner's twenty-four-hour
   ruling is about feeds and does not reach photos.
-  The failed half: holding a photo's failure for the day is what lets its slot fill with the next
-  candidate rather than being retried on every read, and a source's image host that has failed a photo
-  is not asked for it again within the day. A photo that did not answer in time counts as failed, and
-  is held like any other failure.
+  The failed half: holding a photo's failure for the day is what lets a later read step past it to the
+  next candidate rather than retrying it, and a source's image host that has failed a photo is not asked
+  for it again within the day. A photo that did not answer in time counts as failed, and is held like any
+  other failure. The read in which a photo fails stops filling there, which
+  SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->
+  states.
   One photo request in flight at a time within a read is politeness towards a single image host, on the
   owner's ruling of 2026-12-09: the photos all come from one host, and a read that asked for a day's
   worth at once would put its whole load on that host in one moment.
@@ -32,7 +34,7 @@ rationale: |
   What is not restated is that the rate is bounded at all and not left for an operator to raise
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: fc13mKU-OHKhQysb4x7Dx_XBO897KK14qeoMqrHYiRk=
+reviewed: pajOG-OH074tKIyD3rqNllmMDOC-oD_OYa4o10W77Bo=
 status: accepted
 text: |
   The crafting module shall issue no more than one request for any one photo in a backend day, whether

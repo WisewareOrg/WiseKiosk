@@ -4,7 +4,7 @@ header: |
   A photo that answered is asked once a day, and photo requests within a read never overlap
 level: 132
 links:
-- SRS085: k_XxsNdzOIKrbNewuE4Q8TBG9aFSvHXNaxQGCEpw2bQ=
+- SRS085: srPReKXWoX62yHwjs-7_3OwhfnsxHqQpQIhFrqEUXf4=
 normative: true
 rationale: |
   The day rollover is asserted from the module's policy by
@@ -15,9 +15,9 @@ ref: ''
 references:
 - keyword: func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: dd501850192e472d20359b1012f34c64f15d404c730aa4b3fc449a4548cf3750
+  sha: 40a41501ac52ac1b7dfb9cee36e21b37ded157eafacf38437fc959605664a5c6
   type: file
-reviewed: pC5TPTVJST_R9DFc4qyYSByI6D-R664-qrZMkPlS9dk=
+reviewed: Bulx9VcR-b4AtVIk9a5PI3THU6f9nndWAKI4WFfu3Fo=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go against a staged
