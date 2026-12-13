@@ -54,10 +54,46 @@ func fetch(ctx context.Context, supplier *upstream.Supplier, request boundary.Cr
 // pick walks today's order for the request's craft and returns the project at its slot among the
 // loadable ones, or none.
 func pick(ctx context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest, at time.Time) (boundary.CraftingSlot, error) {
-	return boundary.CraftingSlot{}, errors.New("unimplemented")
+	walk, cancel := context.WithTimeout(ctx, walkBudget)
+	defer cancel()
+
+	candidates, err := upstream.Get(walk, supplier, crafts[request.Craft], parseFeed)
+	if err != nil {
+		_, failure := walkEnds(ctx, walk, err)
+		return boundary.CraftingSlot{}, failure
+	}
+	loaded := 0
+	for _, p := range todaysOrder(candidates, request, at) {
+		if !admitPhotoURL(p.photo) {
+			continue
+		}
+		uri, err := upstream.Get(walk, supplier, p.photo, photoURI)
+		if err != nil {
+			if end, failure := walkEnds(ctx, walk, err); end {
+				return boundary.CraftingSlot{}, failure
+			}
+			continue
+		}
+		if loaded == request.Slot {
+			return boundary.CraftingSlot{Project: &boundary.CraftingProject{Title: p.title, Photo: uri}}, nil
+		}
+		loaded++
+	}
+	return boundary.CraftingSlot{}, nil
 }
 
-// walkEnds reports whether the walk ends at err, and the error to answer with.
+// walkEnds reports whether the walk ends at err, and the error to answer with. A walk that is not
+// over leaves the choice to its caller: a feed answers no project and a photo is skipped.
 func walkEnds(ctx, walk context.Context, err error) (bool, error) {
-	return true, errors.New("unimplemented")
+	var failure *upstream.Error
+	switch {
+	case errors.As(err, &failure) && failure.Outcome == upstream.RateLimited:
+		return true, err
+	case walk.Err() != nil && ctx.Err() != nil:
+		// The caller left, so the answer is the shutting-down one whatever Get returned.
+		return true, &upstream.Error{Outcome: upstream.ShuttingDown}
+	case walk.Err() != nil:
+		return true, nil
+	}
+	return false, nil
 }

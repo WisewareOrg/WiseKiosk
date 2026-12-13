@@ -23,6 +23,9 @@
       (cfg.quilting.per_day as number),
   );
 
+  /** What the module says when every craft answered and none with a picture. */
+  const NOTHING_LOADED = 'Craft feeds unavailable';
+
   const clock = createMarqueeClock();
 
   let tick = $state(0);
@@ -42,6 +45,8 @@
       <p class="waiting" data-module-loading>Reading projects…</p>
     {:else if reading.state === 'unavailable'}
       <p class="waiting" data-module-unavailable>{reading.failure.message}</p>
+    {:else if reading.data.length === 0}
+      <p class="waiting" data-crafting-empty>{NOTHING_LOADED}</p>
     {:else}
       {@const entries = reading.data}
       {@const turn = tick % entries.length}

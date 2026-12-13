@@ -357,7 +357,8 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline.
+  read deadline. The crafting route's worst case is its walk budget, twice the timeout, which sits
+  below that deadline.
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -514,6 +515,16 @@ sits above the slowest route's worst case (the park route's two sequential outbo
 framework timeout, or the crafting route's fill budget, which contains its feed fetches), so a slow
 source is reported by the backend as that module's failure rather than
 abandoned here as an answer that never came.
+
+**One crafting request is in flight page-wide, and that figure is a free choice.** No obligation
+names it. It is taken from the footprint every other upstream-backed placement has, one socket, and
+chosen against the browser's pool of six connections per host under HTTP/1.1, which the two-second
+liveness probe shares: a read of several requests per craft, issued concurrently by every crafting
+placement, would take the pool and starve the probe. The cost is that a cold read is as long as its
+requests in sequence, so a read the page gives up on keeps the pictures it gathered and the
+crafts it did not reach drop out of that read, and the next read resumes from the backend's cache.
+The figure is revisited if the page is served over HTTP/2, if the probe leaves the pool, or if a
+page-wide read budget lands. The module's `readCrafting` carries the queue.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

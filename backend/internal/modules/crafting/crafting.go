@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
+	"maps"
 	"net/url"
 	"slices"
 	"strings"
@@ -172,6 +173,20 @@ const (
 // validate refuses a request outside what the module carries. The text says what is accepted and
 // never echoes what was sent.
 func validate(request boundary.CraftingRequest) error {
+	if _, carried := crafts[request.Craft]; !carried {
+		var names []string
+		for _, name := range slices.Sorted(maps.Keys(crafts)) {
+			names = append(names, string(name))
+		}
+		return fmt.Errorf("the craft must be one of %s", strings.Join(names, ", "))
+	}
+	if request.PerDay < minPerDay || request.PerDay > maxPerDay || request.PerDay > request.FromNewest || request.FromNewest > maxFromNewest {
+		return fmt.Errorf("the count must be %d to %d and its window no smaller than the count and at most %d",
+			minPerDay, maxPerDay, maxFromNewest)
+	}
+	if request.Slot < 0 || request.Slot >= request.PerDay {
+		return fmt.Errorf("the slot must be from 0 to one less than the count")
+	}
 	return nil
 }
 

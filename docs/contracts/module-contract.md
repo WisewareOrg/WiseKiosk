@@ -359,7 +359,14 @@ request is about — so nothing in the specification could have been read to pro
 either. The enumeration's upstream rate bound is met by the success cache holding an answer, not
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
-crafting's burst is sized to one cold read at its largest daily count.
+crafting's burst is sized to one cold page's requests at the largest daily count with every photo
+loading. Under steady photo failures the tokens can run out, and a slot then answers 429, which ends
+that craft for the read; the next read resumes from the cache. That is accepted.
+
+**The walk budget of a route that makes several calls.** Crafting bounds one request's walk at twice
+`upstream.DefaultTimeout`, so a cold first slot, one feed call and one photo call, is never cut short.
+The time left under the page's 35 s deadline has to cover one photo's encoding and transfer, about
+1.33 MiB of base64, and is unmeasured.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
