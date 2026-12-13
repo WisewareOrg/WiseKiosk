@@ -106,6 +106,13 @@ func jpegOf(title string) []byte {
 	return out.Bytes()
 }
 
+// oversizeJPEG is a response one byte over the size ceiling that begins as a JPEG.
+func oversizeJPEG() response {
+	body := make([]byte, Config().MaxBytes+1)
+	copy(body, []byte{0xFF, 0xD8, 0xFF})
+	return response{body: body}
+}
+
 func pngOf(title string) []byte {
 	var out bytes.Buffer
 	if err := png.Encode(&out, pictureOf(title)); err != nil {
@@ -1079,33 +1086,28 @@ func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheR
 			// address refused before any request, is passed over for the next
 			// candidate and the walk goes on in the same read.
 			endsFilling bool
-			// nextAskedInFirstRead is how often the next candidate is requested
-			// by that read.
-			nextAskedInFirstRead int
 		}{
 			{"a server error", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusInternalServerError})
-			}, "", true, 0},
+			}, "", true},
 			{"a status asking the module to wait", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusTooManyRequests})
-			}, "", true, 0},
+			}, "", true},
 			{"a status for a request that ran out", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusRequestTimeout})
-			}, "", true, 0},
+			}, "", true},
 			{"the connection failing", func(w *world, first project) {
 				w.stage.answer(first.photo, response{unreachable: true})
-			}, "", true, 0},
+			}, "", true},
 			{"a missing photo", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusNotFound})
-			}, "", false, 1},
+			}, "", false},
 			{"a refused type", func(w *world, first project) {
 				w.stage.answer(first.photo, response{body: []byte("GIF89a\x01\x00\x01\x00")})
-			}, "", false, 1},
+			}, "", false},
 			{"one byte over the size ceiling", func(w *world, first project) {
-				body := make([]byte, Config().MaxBytes+1)
-				copy(body, []byte{0xFF, 0xD8, 0xFF})
-				w.stage.answer(first.photo, response{body: body})
-			}, "", false, 1},
+				w.stage.answer(first.photo, oversizeJPEG())
+			}, "", false},
 			{"a refused host", func(w *world, first project) {
 				items := plainItems("k", 6)
 				for i := range items {
@@ -1114,10 +1116,10 @@ func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheR
 					}
 				}
 				w.stage.answer(crafts[knitting].feedURL, response{body: feed(items...)})
-			}, elsewhere, false, 1},
+			}, elsewhere, false},
 			{"a redirect to another host", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusFound, location: "https://" + elsewhere + "/a.jpg"})
-			}, elsewhere, false, 1},
+			}, elsewhere, false},
 		}
 		for _, row := range rows {
 			t.Run(row.name, func(t *testing.T) {
@@ -1140,8 +1142,12 @@ func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheR
 					if !slices.Equal(read, wantFirstRead) {
 						t.Errorf("the read that met the failure = %q, want %q", read, wantFirstRead)
 					}
-					if asked := w.stage.asked(second.photo); asked != row.nextAskedInFirstRead {
-						t.Errorf("the next candidate was requested %d times by the read that met the failure, want %d", asked, row.nextAskedInFirstRead)
+					wantNextAsked := 1
+					if row.endsFilling {
+						wantNextAsked = 0
+					}
+					if asked := w.stage.asked(second.photo); asked != wantNextAsked {
+						t.Errorf("the next candidate was requested %d times by the read that met the failure, want %d", asked, wantNextAsked)
 					}
 					firstAsked := w.stage.asked(first.photo)
 

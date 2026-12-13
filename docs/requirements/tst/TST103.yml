@@ -4,7 +4,7 @@ header: |
   The read's filling stops on time against a slow source and carries what it filled
 level: 125
 links:
-- SRS080: RzUdY0GYlHu9tacmkrgev5ZBsEXb0Z6a8twxaXNcGbg=
+- SRS080: PM5P2Ox2ZHTG_uPN_1S1jgUMuJmq4Vm4EBORLxLmbPk=
 normative: true
 rationale: |
   It sits beside the filling time, at the module's route: the filling time is the module's own bound on
@@ -15,9 +15,9 @@ references:
 - keyword: func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: cb49fc9cd4a1013342c88a2ef879c7b8b39421702f9193dce9b43c7230be2f44
+  sha: 9f49ee5f7b8fb12f51179593f7c72a05c0720c1706896e76f3aa24101490a055
   type: file
-reviewed: gxbT4ANmlsNUZoHTfFFJsxCoIJlDt4XY_ToT0hyRlSI=
+reviewed: XGGWKx0EizDNQS5adQ7_6zPc-gVgkrswIcaCv5JJfyg=
 status: accepted
 text: |
   Integration test against a slow staged source, asserting (a) that once the read's filling
@@ -26,7 +26,7 @@ text: |
   candidate not requested in that read and requested on a later one; and (d) that a photo already
   filled is carried.
 verification-justification: |
-  Settles how the filling behaves against a source slower than the read allows; the first unwell-host fault ends the filling at TST099<!-- A failed photo is passed over, an unwell host ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill -->.
+  Settles how the filling behaves against a source slower than the read allows; the first unwell-host failure ends the filling at TST099<!-- A failed photo is passed over, an unwell host ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill -->.
   Leaves unproven how long the reply then takes to reach a Pi Zero-class device, and cold TLS latency to
   the source, which are unmeasured.
 verification-method: test

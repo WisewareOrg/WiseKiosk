@@ -206,7 +206,9 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 			w.filling = false
 			return nil, true, nil
 		}
-		if !failure.Held && imageHostUnwell(failure) { // another read's call can land between the hold read and Get
+		// Another read's call can land between the hold read and Get, so a held
+		// failure is checked for here.
+		if !failure.Held && imageHostUnwell(failure) {
 			w.filling = false
 		}
 		return nil, false, nil
@@ -229,10 +231,8 @@ func held(p project, photo string, err error) (carried *boundary.CraftingEntry, 
 	return &entry, true, nil
 }
 
-// imageHostUnwell reports whether a fresh photo failure says the image host
-// itself is unwell: a wait that ran out, an unreachable host, a server error, or
-// the host asking the caller to slow down or having timed out the request (429, 408).
-// Any other failure is the photo's own and says nothing of the host.
+// imageHostUnwell reports whether a fresh photo failure is one that ends the
+// filling, as opposed to the photo's own refusal.
 func imageHostUnwell(failure *upstream.Error) bool {
 	switch failure.Outcome {
 	case upstream.Timeout, upstream.Unreachable:

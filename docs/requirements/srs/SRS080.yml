@@ -1,7 +1,8 @@
 active: true
 derived: false
 header: |
-  The crafting module answers each read within the page's time for one read, however slowly its source answers
+  The crafting module answers each read within the page's time for one read, however slowly its
+  source answers
 level: 83
 links:
 - SYS012: oAzn-JAr02B9PQsQSgJUsQp0rN0Ainxih1WiLB-eXko=
@@ -19,24 +20,27 @@ rationale: |
   in the specification could have been read to produce a different one; its record is this item's
   verification-justification, which states the bounds the time sits between and the reserve it leaves.
   A photo whose wait runs out ends that read's filling, because it has spent the whole of the time the
-  route waits for its source, and a second such wait would leave the read no time to answer in. An unwell host at once is a different cost, and the end of filling there is
+  route waits for its source, and a second such wait would leave the read no time to answer in. A
+  photo that finds the host unwell at once is a different cost, and ends the filling as
   SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->.
   What the read has filled by then is carried, spread across the crafts in turn so a short read thins
   every craft rather than emptying one, and later reads fill the rest of the day's photos.
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: 8JhC0MMSxxKl8DNtsYZC8kRPEI24NVpnxusvzlULIlw=
+reviewed: 5BJjv-nili7YbqeLLCRtIZGaijtI1E5uzF6Y-jQkFvM=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
   its source answers. It shall start no photo fetch once the time it allows itself for filling a read is
-  spent, and a photo whose wait runs out shall end that read's filling. The read shall carry the photos it has, spread across the crafts in turn, and
+  spent, and a photo whose wait runs out shall end that read's filling. The read shall carry the
+  photos it has, spread across the crafts in turn, and
   later reads shall fill the rest of the day's photos.
 verification-justification: |
   Read at the route against a slow staged source: once the filling time is spent no further photo fetch
   starts, each photo's wait is cut to what remains of the filling time, the first photo whose wait runs
-  out ends that read's filling with its project's next candidate not requested in that read and requested on a
+  out ends that read's filling with its project's next candidate not requested in that read and
+  requested on a
   later one, and a photo already filled is carried. Read again from the figures the route declares,
   against figures stated in the check: the filling time is no shorter than the time the route waits
   for its source, and the filling time plus a 15 s reserve is no longer than the page's 35 s read

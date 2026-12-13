@@ -16,9 +16,9 @@ ref: ''
 references:
 - keyword: func TestTST111_TheDayHoldCoversPhotosAndLeavesFeedsToTheirTTLs(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: cb49fc9cd4a1013342c88a2ef879c7b8b39421702f9193dce9b43c7230be2f44
+  sha: 9f49ee5f7b8fb12f51179593f7c72a05c0720c1706896e76f3aa24101490a055
   type: file
-reviewed: ZiFFHXROIIFuz_PiNjydvLOVT_hPzA24RL6wIeJ7IVM=
+reviewed: GK8klwpS126m-JVrRNAyiWClSj6_qTre2LW_lsoJDj4=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go reading the module's declared policy

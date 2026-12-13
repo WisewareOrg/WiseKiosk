@@ -30,19 +30,27 @@ rationale: |
   SRS111's<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->,
   and that a photo whose wait runs out ends the read's filling is
   SRS080's<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->.
-  A photo refused on its own account says nothing of the host, so the walk steps past it. A photo that finds the host unwell at once is a different cost from one whose wait runs out: stepping on costs no time, so a source briefly unwell would have every candidate of a craft's window asked for and held as failed to the day's end within one read. Stopping at the first such failure leaves the rest of the window to later reads.
+  A photo refused on its own account says nothing of the host, so the walk steps past it. A photo
+  that finds the host unwell at once is a different cost from one whose wait runs out: stepping on
+  costs no time, so a source briefly unwell would have every candidate of a craft's window asked for
+  and held as failed to the day's end within one read. Stopping at the first such failure leaves the
+  rest of the window to later reads.
   A refusal by the module's own rate limit says nothing about the photo, so it is not passed over: the
   photo was never asked for, and passing it over would drop a project for a reason that is the
   backend's rather than the project's. The walk stops there because the limit has no room left, and
   asking for the next candidate would only be refused the same way.
 ref: ''
-reviewed: aACt0aCGJqPe5jcI5tj21qAK-LemlqCNbGTZko0pBG4=
+reviewed: Pv1DWfNKX8_VahxuMBZ6SoWnA4uMA6HIv8lu2DmpCas=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
   from the recent window of that feed's newest projects, shall make the same choice for every read of
   that day while the feed it chose from is held, and shall make it afresh when the day changes. It shall
-  pass over a project whose photo is held as failed, a project whose address it refuses before any request, and a project whose photo is refused on its own account, and take the next in the day's order. A photo whose request finds the image host unwell, and a photo the module's own rate limit refused, shall end that read's filling; a photo the rate limit refused shall not be passed over.
+  pass over a project whose photo is held as failed, a project whose address it refuses before any
+  request, and a project whose photo is refused on its own account, and take the next in the day's
+  order. A photo whose request finds the image host unwell, by a server error, a 408 or 429, or an
+  unreachable host, and a photo the module's own rate limit refused, shall end that read's filling;
+  a photo the rate limit refused shall not be passed over.
 verification-justification: |
   Read from the module's shaping over a fixture feed, without a network: the same feed, window and date
   give the same choice, different dates give different choices where the window is larger than the
@@ -51,7 +59,10 @@ verification-justification: |
   status, by its type or by its size, is passed over for the next candidate on a later read without a
   request; an address refused for its host is passed over without a request and without ending the
   filling; two reads in one day against the same held feed carry the same set; and a photo the
-  rate limit refused ends that read's filling, no later photo being requested in it. A photo refused by status, by its type, by its size or by a redirect off the host is passed over for its next candidate in that read; one whose request finds the host unwell ends that read's filling, its next candidate left to a later read.
+  rate limit refused ends that read's filling, no later photo being requested in it. A photo refused
+  by any other status, by its type, by its size or by a redirect off the host is passed over for its
+  next candidate in that read; one whose request finds the host unwell ends that read's filling, its
+  next candidate left to a later read.
   What it cannot settle is a timeout's effect on the walk, which is checked beneath the read's time, and
   the choice across a feed refetched mid-day or a backend restart, which is
   the stated residual above rather than something a check holds; nor that the day changes when a viewer
