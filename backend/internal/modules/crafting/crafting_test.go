@@ -1005,7 +1005,7 @@ func TestTST104_AWalkThatSpendsItsBudgetAnswersNoProjectAtTheBudget(t *testing.T
 	})
 }
 
-// TestACallerWhoLeavesEndsTheRequestAs503 is cited by no item: it is the route's half of the
+// TestACallerWhoLeavesEndsTheRequestAs503 is the route's half of the
 // distinction between a spent budget, which answers no project, and a departed caller, which
 // answers 503.
 func TestACallerWhoLeavesEndsTheRequestAs503(t *testing.T) {

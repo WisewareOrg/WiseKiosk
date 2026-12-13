@@ -113,9 +113,9 @@ func TestApiSeamReceivesEveryApiPath(t *testing.T) {
 // its judgement can produce; a 400 is a rejection. Wiring either path to the
 // other module's handler changes one of the two, so a swap fails here.
 //
-// Crafting's route answers every source failure as a slot with no project, so it is told apart by
-// being the only module that admits its body (200 with the source called), where the other two
-// modules reject it as 400 with no call.
+// Crafting's route answers every source failure as a slot with no project, so its row is told apart
+// by the source being called and the answer being 200, which a handler that answers without
+// fetching, or one rejecting the body, does not do.
 //
 // The transport the server is built over counts the calls that reach it, and an
 // admitted request is one that made a call: a server that built its modules
