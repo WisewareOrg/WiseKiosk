@@ -205,7 +205,17 @@ func FuzzValidate(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, craft string, slot, perDay, fromNewest int) {
 		fuzztest.RunWithin(t, "FuzzValidate", func() error {
-			_ = validate(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Slot: slot, PerDay: perDay, FromNewest: fromNewest})
+			if validate(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Slot: slot, PerDay: perDay, FromNewest: fromNewest}) != nil {
+				return nil
+			}
+			switch craft {
+			case "knitting", "sewing", "quilting":
+			default:
+				return fmt.Errorf("admitted craft %q", craft)
+			}
+			if perDay < 1 || perDay > 16 || fromNewest < perDay || fromNewest > 50 || slot < 0 || slot >= perDay {
+				return fmt.Errorf("admitted slot %d, perDay %d, fromNewest %d outside SRS074's bounds", slot, perDay, fromNewest)
+			}
 			return nil
 		})
 	})
