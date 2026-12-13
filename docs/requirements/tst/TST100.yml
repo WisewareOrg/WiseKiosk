@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 9f49ee5f7b8fb12f51179593f7c72a05c0720c1706896e76f3aa24101490a055
+  sha: 5a3f640cbdd9377358ca0aeedcad0e6a72141e443b21a4bfad8a64616a7f91ee
   type: file
-reviewed: XCIYpo8r2tu1XsuQuKEefbdfwcqVylVs1drA9N4JLUs=
+reviewed: DglNEYvtTnugLZUMzSvLpJUe-poIw7TDdTLBKvmofb4=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go against

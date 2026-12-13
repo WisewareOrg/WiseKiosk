@@ -1099,6 +1099,9 @@ func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheR
 			{"the connection failing", func(w *world, first project) {
 				w.stage.answer(first.photo, response{unreachable: true})
 			}, "", true},
+			{"a bad gateway", func(w *world, first project) {
+				w.stage.answer(first.photo, response{status: http.StatusBadGateway})
+			}, "", true},
 			{"a missing photo", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusNotFound})
 			}, "", false},
@@ -1178,9 +1181,7 @@ func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheR
 			knittingFirst := w.today(knitting, ask)[0]
 			sewingOrder := w.today(sewing, ask)
 			quiltingFirst := w.today(quilting, ask)[0]
-			body := make([]byte, Config().MaxBytes+1)
-			copy(body, []byte{0xFF, 0xD8, 0xFF})
-			w.stage.answer(sewingOrder[0].photo, response{body: body})
+			w.stage.answer(sewingOrder[0].photo, oversizeJPEG())
 
 			got := w.mustRead(ask)
 
