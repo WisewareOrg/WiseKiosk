@@ -21,26 +21,19 @@ import (
 // Module names this module in a failure body (the boundary path's final segment).
 const Module = "crafting"
 
-// craft is one craft and the feed its projects come from.
-type craft struct{ name, feedURL string }
-
-// crafts are the module's crafts in interleave order (SRS079<!-- The crafting module puts each
-// craft's chosen projects, or that craft's failure, across the boundary -->).
-var crafts = [3]craft{
-	{"Knitting", "https://www.allfreeknitting.com/rss-feed"},
-	{"Sewing", "https://www.allfreesewing.com/rss-feed"},
-	{"Quilting", "https://www.favequilts.com/rss-feed"},
+// crafts maps each craft the module carries to the feed its projects come from; a craft with no
+// key here is one the module does not carry (SRS079<!-- The crafting module puts each craft's chosen
+// projects, or that craft's failure, across the boundary -->).
+var crafts = map[boundary.CraftingCraft]string{
+	boundary.Knitting: "https://www.allfreeknitting.com/rss-feed",
+	boundary.Sewing:   "https://www.allfreesewing.com/rss-feed",
+	boundary.Quilting: "https://www.favequilts.com/rss-feed",
 }
 
 // imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its
 // projects from one external craft-project source, and their photos only from that source's image
 // host -->).
 const imageHost = "irepo.primecp.com"
-
-// feedsAsked returns the request's three feeds in crafts order.
-func feedsAsked(request boundary.CraftingRequest) [3]boundary.CraftingFeed {
-	return [3]boundary.CraftingFeed{request.Knitting, request.Sewing, request.Quilting}
-}
 
 // project is one post of a feed that can be shown: its title and the address of
 // its photo as the feed wrote it.
@@ -148,14 +141,6 @@ func photoURI(body []byte) (string, error) {
 	return "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(body), nil
 }
 
-// dayStart is the midnight opening the day of at, in at's own location, which is
-// the backend's local time where the caller hands it time.Now()
-// (docs/DEPLOYMENT.md says what sets it).
-func dayStart(at time.Time) time.Time {
-	y, m, d := at.Date()
-	return time.Date(y, m, d, 0, 0, 0, 0, at.Location())
-}
-
 // dayNumber numbers the date of at, read in at's own location.
 func dayNumber(at time.Time) int64 {
 	y, m, d := at.Date()
@@ -163,16 +148,16 @@ func dayNumber(at time.Time) int64 {
 }
 
 // todaysOrder is the order projects are tried in on the date of at: the newest
-// asked.FromNewest candidates, rotated to start at the day's offset. The first
-// asked.PerDay are the day's choice and the rest the next candidates
+// request.FromNewest candidates, rotated to start at the day's offset. The first
+// request.PerDay are the day's choice and the rest the next candidates
 // (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
 // in its window -->).
-func todaysOrder(candidates []project, asked boundary.CraftingFeed, at time.Time) []project {
-	window := candidates[:max(0, min(asked.FromNewest, len(candidates)))]
-	if len(window) <= asked.PerDay {
+func todaysOrder(candidates []project, request boundary.CraftingRequest, at time.Time) []project {
+	window := candidates[:max(0, min(request.FromNewest, len(candidates)))]
+	if len(window) <= request.PerDay {
 		return slices.Clone(window)
 	}
-	start := int(dayNumber(at) * int64(asked.PerDay) % int64(len(window)))
+	start := int(dayNumber(at) * int64(request.PerDay) % int64(len(window)))
 	return append(slices.Clone(window[start:]), window[:start]...)
 }
 
@@ -184,55 +169,15 @@ const (
 	maxFromNewest = 50
 )
 
-// validate refuses a request whose count or window falls outside the bounds. The
-// text says what is accepted and never echoes what was sent.
+// validate refuses a request outside what the module carries. The text says what is accepted and
+// never echoes what was sent.
 func validate(request boundary.CraftingRequest) error {
-	for i, asked := range feedsAsked(request) {
-		if asked.PerDay < minPerDay || asked.PerDay > maxPerDay || asked.PerDay > asked.FromNewest || asked.FromNewest > maxFromNewest {
-			return fmt.Errorf("the %s count must be %d to %d and its window no smaller than the count and at most %d",
-				strings.ToLower(crafts[i].name), minPerDay, maxPerDay, maxFromNewest)
-		}
-	}
 	return nil
 }
 
-// projectEntry is the entry of a project shown with its photo's data URI.
-func projectEntry(p project, photo string) boundary.CraftingEntry {
-	return boundary.CraftingEntry{Available: true, Title: &p.title, Photo: &photo}
-}
-
-// failureEntry is the entry of a craft that has no project to show.
-func failureEntry(c craft) boundary.CraftingEntry {
-	message := c.name + " feed unavailable"
-	return boundary.CraftingEntry{Available: false, Message: &message}
-}
-
-// payloadOf interleaves each craft's carried entries by position, a craft that
-// carries none standing as its failure entry.
-func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
-	longest := 0
-	for i := range carried {
-		if len(carried[i]) == 0 {
-			carried[i] = []boundary.CraftingEntry{failureEntry(crafts[i])}
-		}
-		longest = max(longest, len(carried[i]))
-	}
-
-	entries := make([]boundary.CraftingEntry, 0, len(carried[0])+len(carried[1])+len(carried[2]))
-	for round := range longest {
-		for _, craftEntries := range carried {
-			if round < len(craftEntries) {
-				entries = append(entries, craftEntries[round])
-			}
-		}
-	}
-	return boundary.CraftingPayload{Entries: entries}
-}
-
-// fillBudget bounds how long a read spends fetching photos it does not hold,
-// measured from the read's start, so the feed fetches are inside it
-// (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
-const fillBudget = 20 * time.Second
+// walkBudget bounds one request's walk of the day's order, spent across the feed and every photo it
+// asks for (docs/contracts/module-contract.md § Writing the module's requirements).
+const walkBudget = 2 * upstream.DefaultTimeout
 
 // Config is the policy this module's supplier runs under.
 //
@@ -254,7 +199,7 @@ func Config() upstream.Config {
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxPerDay), // room for one cold read's requests at the largest daily count
+		Burst:             len(crafts) * (1 + maxPerDay), // room for one cold page's requests at the largest daily count, every photo loading
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}

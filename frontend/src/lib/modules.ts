@@ -1,16 +1,12 @@
 import type { Component } from 'svelte';
 
-import type {
-  CraftingOptions,
-  ModuleOptions,
-  ParkWaitTimesOptions,
-  WeatherOptions,
-} from '../config/types';
+import type { ModuleOptions, ParkWaitTimesOptions, WeatherOptions } from '../config/types';
 import Clock from '../modules/clock/Clock.svelte';
 import Crafting from '../modules/crafting/Crafting.svelte';
+import { readCrafting } from '../modules/crafting/crafting';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
-import { postApiCrafting, postApiParkWaitTimes, postApiWeather } from './boundary/client';
+import { postApiParkWaitTimes, postApiWeather } from './boundary/client';
 import type { ModuleAnswer, Payload } from './payload';
 
 /**
@@ -75,7 +71,11 @@ export const modules: Record<string, ModuleEntry> = {
     read: (config, options) => {
       const { parks, use_default_blacklist, blacklist } = config as ParkWaitTimesOptions;
       return postApiParkWaitTimes(
-        { parks, useDefaultBlacklist: use_default_blacklist, blacklist },
+        {
+          parks,
+          useDefaultBlacklist: use_default_blacklist,
+          blacklist,
+        },
         options,
       );
     },
@@ -87,18 +87,7 @@ export const modules: Record<string, ModuleEntry> = {
   },
   crafting: {
     component: Crafting,
-    // Validation has already filled each craft's count and window, so the narrowing holds.
-    read: (config, options) => {
-      const { knitting, sewing, quilting } = config as Required<CraftingOptions>;
-      const feed = ({ per_day, from_newest }: NonNullable<CraftingOptions['knitting']>) => ({
-        perDay: per_day as number,
-        fromNewest: from_newest as number,
-      });
-      return postApiCrafting(
-        { knitting: feed(knitting), sewing: feed(sewing), quilting: feed(quilting) },
-        options,
-      );
-    },
+    read: readCrafting,
     // How often the module is re-read, which is where
     // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
     // five minutes behind its source -->'s and
