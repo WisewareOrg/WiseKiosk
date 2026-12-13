@@ -4,7 +4,7 @@ header: |
   A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound
 level: 126
 links:
-- SRS080: yk9VniPvkbXXfVrKQdULNcJL8NhFLGpO9auygcXVtis=
+- SRS080: _YOp9g55n1vMr2CTq78fqun2DViR51ap6o7K3UqmE00=
 normative: true
 rationale: |
   The shape of TST079<!-- The shown wait is no more than five minutes behind the source -->,

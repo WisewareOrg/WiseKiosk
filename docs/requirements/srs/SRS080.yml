@@ -14,9 +14,9 @@ rationale: |
   module's requirements); the read fits inside it by carrying what it has gathered when that time is
   up, and each request's walk is bounded below the deadline, a free choice whose bounds this item's
   verification-justification records.
-  What one read does not fill, later reads do. A request the page stopped waiting for still runs to its
-  end in the backend, and what it fetched is held for the next read, so a slow craft early in the
-  order, which can leave the crafts after it unasked in one read, is answered at once by the next.
+  What one read does not fill, later reads do. When the page stops waiting, the request's walk ends with
+  it, but the one call to the source then in flight runs to its end and its answer is held, so the next
+  read resumes from what is held rather than from the start.
   Later reads fill only if a failure is remembered no longer than the photo stays failed, so five
   minutes is the most a failure keeps a photo passed over, owed to the viewer. It binds only while the
   photo's slot is empty, because a substitute that has filled it stays
@@ -25,7 +25,7 @@ rationale: |
   (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->),
   it pins the failure memory at five minutes.
 ref: ''
-reviewed: NtOYApjRrBi446H16_pR5cbGyXAP_jiebOyoPJIZ-_4=
+reviewed: zsD2E__vjW-4Xd4u-J3HR-cU1dMaKBcBJSZpv8_L9Cc=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
@@ -46,8 +46,10 @@ verification-justification: |
   What it cannot settle. The margin under the page's deadline that one photo's encoding and transfer to
   a Pi Zero-class device has to fit, and a cold TLS handshake to the source, are unmeasured. The
   page's deadline is a literal in the check, so the page's own constant moving goes unseen. That a
-  later read fills what an earlier one left is composed from the framework's tests, a request the page
-  stopped waiting for running to its end, rather than driven across two reads. The five-minute bound
-  is composed too: a lapsed failure a read never reaches, because the tokens or the read's time run
-  out first, stays unasked. No check reaches any of these.
+  later read resumes where an earlier one stopped is composed from the framework's tests - the call in
+  flight when the page stops waiting runs to its end and is held - rather than driven across two
+  reads; it advances by that one call, so while one craft's photos stay slow, the crafts after it in
+  the order can go unasked read after read, and nothing here bounds that. The five-minute bound is
+  composed too: a lapsed failure a read never reaches, because the tokens or the read's time run out
+  first, stays unasked. No check reaches any of these.
 verification-method: test

@@ -4,7 +4,7 @@ header: |
   A failed photo is asked for again after five minutes for a slot still empty
 level: 125
 links:
-- SRS080: yk9VniPvkbXXfVrKQdULNcJL8NhFLGpO9auygcXVtis=
+- SRS080: _YOp9g55n1vMr2CTq78fqun2DViR51ap6o7K3UqmE00=
 normative: true
 rationale: |
   The five minutes are driven on the test's clock rather than read from the module's constant, so a
@@ -24,7 +24,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: K-t62niLGAh6jVEvvjaAzowt2SL1iUXflRsFuV7cazQ=
+reviewed: QEdHYAhAbYug0XBuGhthjzAJ-zgy_IIVyHVy5UW_KKM=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
@@ -39,9 +39,9 @@ text: |
 verification-justification: |
   Settles that a read keeps what it gathered when its time runs out, and that a failed photo is asked
   for again five minutes after it failed for a slot still empty, driven through the real supplier.
-  Leaves unproven, first, a later read filling what an earlier one left, which rests on the backend
-  finishing a request the page stopped waiting for and is composed from the framework's tests rather
-  than driven across two reads. Second, a lapsed failure that a read never reaches, because the rate
+  Leaves unproven, first, a later read resuming where an earlier one stopped, which rests on the call
+  in flight when the page stops waiting being held for the next read and is composed from the
+  framework's tests rather than driven across two reads. Second, a lapsed failure that a read never reaches, because the rate
   limit or the read's time runs out on slots ahead of it, which stays unasked until a read does reach
   it and is not staged here. Third, the side below five minutes, which is the least time a failed
   photo is left unasked and is checked under
