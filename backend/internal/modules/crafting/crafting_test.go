@@ -526,13 +526,11 @@ func projectsOf(t *testing.T, titles ...string) []boundary.CraftingEntry {
 // TST102<!-- The crafting payload's shape, interleaving and failure entries from hand-written feeds -->
 func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t *testing.T) {
 	t.Run("shape", func(t *testing.T) {
-		uri, err := photoURI(jpegOf("k1"))
-		if err != nil {
-			t.Fatalf("photoURI refused a JPEG: %v", err)
-		}
+		knitted := projectsOf(t, "k1")
+		uri := *knitted[0].Photo
 
 		entries := payloadJSON(t, payloadOf([3][]boundary.CraftingEntry{
-			projectsOf(t, "k1"),
+			knitted,
 			nil,
 			projectsOf(t, "q1"),
 		}))
@@ -632,6 +630,18 @@ func askingEvery(perDay, fromNewest int) boundary.CraftingRequest {
 // standardAsk asks every craft for one project from a window of one.
 var standardAsk = askingEvery(1, 1)
 
+// setFeed replaces one craft's count and window in a request.
+func setFeed(ask *boundary.CraftingRequest, craft int, replacement boundary.CraftingFeed) {
+	switch craft {
+	case knitting:
+		ask.Knitting = replacement
+	case sewing:
+		ask.Sewing = replacement
+	case quilting:
+		ask.Quilting = replacement
+	}
+}
+
 // response is what the stage answers one URL with. The zero status is 200.
 type response struct {
 	status int
@@ -682,7 +692,6 @@ func (s *stage) responseFor(address string) response {
 	return standardResponse(address)
 }
 
-// bodyOf is the body the stage currently answers a URL with.
 func (s *stage) bodyOf(address string) []byte { return s.responseFor(address).body }
 
 func (s *stage) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -708,20 +717,12 @@ func (s *stage) RoundTrip(r *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: status, Header: http.Header{}, Body: io.NopCloser(bytes.NewReader(answered.body))}, nil
 }
 
-// asked is how many requests the stage received for a URL.
 func (s *stage) asked(address string) int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	count := 0
-	for _, requested := range s.requests {
-		if requested == address {
-			count++
-		}
-	}
-	return count
+	return len(slices.DeleteFunc(slices.Clone(s.requests), func(requested string) bool { return requested != address }))
 }
 
-// askedAnywhere is how many requests the stage received at all.
 func (s *stage) askedAnywhere() int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -829,9 +830,18 @@ func (w *world) warm(addresses ...string) {
 	}
 }
 
-// photoStub is how the stub answers for one photo.
+// storedOn is the day a photo was stored, relative to the walk's start.
+type storedOn int
+
+const (
+	never storedOn = iota
+	today
+	yesterday
+)
+
+// photoStub is how the stub answers for one photo, keyed by its title.
 type photoStub struct {
-	stored  time.Time        // zero: never stored
+	stored  storedOn
 	failure upstream.Outcome // zero: get answers
 	wait    time.Duration    // get's time to answer; it ends early with its context
 	onGet   func()           // runs as get is called (the caller-left case cancels its context here)
@@ -842,32 +852,49 @@ type stubSource struct {
 	mu             sync.Mutex // get may be called concurrently by a defective walk; -race stays quiet
 	start          time.Time  // the walk's start; get's start times are measured from it
 	photos         map[string]photoStub
-	fetched        []string        // photos get was called for, in order
+	wait           time.Duration   // get's time to answer a photo with no stub of its own
+	fetched        []string        // titles get was called for, in order
 	starts         []time.Duration // when each get started, since start
 	open, mostOpen int
 }
+
+// newStub starts a walk now, in the stored zone. It must be called inside synctest.Test.
+func newStub(photos map[string]photoStub) *stubSource {
+	return &stubSource{start: time.Now().In(storedZone), photos: photos}
+}
+
+func titleOf(photo string) string { return strings.TrimSuffix(path.Base(photo), ".jpg") }
 
 // storedSince is HeldSince's contract over the stub: a hit only for a photo stored
 // at or after since, as a failure where it was stored as one.
 func (s *stubSource) storedSince(photo string, since time.Time) (string, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	stub := s.photos[photo]
-	if stub.stored.IsZero() || stub.stored.Before(since) {
+	title := titleOf(photo)
+	stub := s.photos[title]
+	storedAt := dayStart(s.start)
+	if stub.stored == yesterday {
+		storedAt = storedAt.Add(-time.Hour)
+	}
+	if stub.stored == never || storedAt.Before(since) {
 		return "", false, nil
 	}
 	if stub.failure != 0 {
 		return "", true, &upstream.Error{Outcome: stub.failure}
 	}
-	return "data:" + strings.TrimSuffix(path.Base(photo), ".jpg"), true, nil
+	return "data:" + title, true, nil
 }
 
 // get is Get's contract over the stub: ShuttingDown once its context ends, else the
 // photo's failure, else its data URI.
 func (s *stubSource) get(ctx context.Context, photo string) (string, error) {
+	title := titleOf(photo)
 	s.mu.Lock()
-	stub := s.photos[photo]
-	s.fetched = append(s.fetched, photo)
+	stub, stubbed := s.photos[title]
+	if !stubbed {
+		stub.wait = s.wait
+	}
+	s.fetched = append(s.fetched, title)
 	s.starts = append(s.starts, time.Since(s.start))
 	s.open++
 	s.mostOpen = max(s.mostOpen, s.open)
@@ -895,7 +922,7 @@ func (s *stubSource) get(ctx context.Context, photo string) (string, error) {
 	if stub.failure != 0 {
 		return "", &upstream.Error{Outcome: stub.failure}
 	}
-	return "data:" + strings.TrimSuffix(path.Base(photo), ".jpg"), nil
+	return "data:" + title, nil
 }
 
 // walk runs the real walk over the stub from s.start and returns its entries.
@@ -903,7 +930,16 @@ func (s *stubSource) walk(ctx context.Context, orders [3][]project, asked [3]bou
 	return walk(ctx, s.start, s.storedSince, s.get, orders, asked)
 }
 
-// titles is the carried titles of entries, per craft.
+// mustWalk walks every craft for perDay of the newest window and returns the carried titles.
+func (s *stubSource) mustWalk(t *testing.T, orders [3][]project, perDay, window int) [3][]string {
+	t.Helper()
+	carried, err := s.walk(context.Background(), orders, feedsAsked(askingEvery(perDay, window)))
+	if err != nil {
+		t.Fatalf("walk returned %v", err)
+	}
+	return titles(carried)
+}
+
 func titles(entries [3][]boundary.CraftingEntry) [3][]string {
 	var out [3][]string
 	for i := range entries {
@@ -915,7 +951,7 @@ func titles(entries [3][]boundary.CraftingEntry) [3][]string {
 	return out
 }
 
-// orderOf builds prefix1 … prefixN, each on photoURL(title).
+// orderOf is prefix1 … prefixN on the image host.
 func orderOf(prefix string, n int) []project {
 	order := make([]project, n)
 	for i := range order {
@@ -965,18 +1001,6 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 	})
 }
 
-// setFeed replaces one craft's count and window in a request.
-func setFeed(ask *boundary.CraftingRequest, craft int, replacement boundary.CraftingFeed) {
-	switch craft {
-	case knitting:
-		ask.Knitting = replacement
-	case sewing:
-		ask.Sewing = replacement
-	case quilting:
-		ask.Quilting = replacement
-	}
-}
-
 // pageReadDeadline is the time the page gives one read, a literal named as the
 // page's (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
 const pageReadDeadline = 35 * time.Second
@@ -1009,6 +1033,20 @@ func TestTST107_TheFeedHoldIsNoLongerThanADay(t *testing.T) {
 	}
 }
 
+// TST108<!-- An answering feed is asked once within its hold, with one request in flight -->
+func TestTST108_TheFeedHoldIsNoShorterThanADay(t *testing.T) {
+	if hold := Config().SuccessTTL; hold < 24*time.Hour {
+		t.Errorf("the feed's success hold = %s, want at least 24h", hold)
+	}
+}
+
+// TST109<!-- A failing feed is asked once within its five-minute failure window -->
+func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes(t *testing.T) {
+	if window := Config().NegativeTTL; window < 5*time.Minute {
+		t.Errorf("the failure window = %s, want at least 5m", window)
+	}
+}
+
 // TestDayStartIsTheMidnightOpeningTheInstantsOwnDay pins dayStart to the zone the instant is in.
 func TestDayStartIsTheMidnightOpeningTheInstantsOwnDay(t *testing.T) {
 	rows := []struct {
@@ -1036,38 +1074,26 @@ func TestTST146_PhotosStoredTodayAreTakenFirstInTheDaysOrderAndANewDayStartsAfre
 		name   string
 		perDay int
 		window int
-		photos func(today, yesterday time.Time) map[string]photoStub
+		photos map[string]photoStub
 		want   []string
 	}{
-		{"stored today is taken first, in day order, up to the count", 2, 4, func(today, _ time.Time) map[string]photoStub {
-			return map[string]photoStub{photoURL("k2"): {stored: today}, photoURL("k3"): {stored: today}, photoURL("k4"): {stored: today}}
-		}, []string{"k2", "k3"}},
-		{"a substitute stored today keeps its place ahead of the project it replaced, which would now answer", 1, 2, func(today, _ time.Time) map[string]photoStub {
-			return map[string]photoStub{photoURL("k2"): {stored: today}}
-		}, []string{"k2"}},
-		{"a failure stored today takes no slot", 1, 3, func(today, _ time.Time) map[string]photoStub {
-			return map[string]photoStub{photoURL("k2"): {stored: today, failure: upstream.UpstreamStatus}, photoURL("k3"): {stored: today}}
-		}, []string{"k3"}},
-		{"a craft's entries are in day order whichever pass took them", 2, 3, func(today, _ time.Time) map[string]photoStub {
-			return map[string]photoStub{photoURL("k3"): {stored: today}}
-		}, []string{"k1", "k3"}},
-		{"a new day starts afresh: a photo stored yesterday is not taken first", 1, 2, func(_, yesterday time.Time) map[string]photoStub {
-			return map[string]photoStub{photoURL("k2"): {stored: yesterday}}
-		}, []string{"k1"}},
+		{"stored today is taken first, in day order, up to the count", 2, 4,
+			map[string]photoStub{"k2": {stored: today}, "k3": {stored: today}, "k4": {stored: today}}, []string{"k2", "k3"}},
+		{"a substitute stored today keeps its place ahead of the project it replaced, which would now answer", 1, 2,
+			map[string]photoStub{"k2": {stored: today}}, []string{"k2"}},
+		{"a failure stored today takes no slot", 1, 3,
+			map[string]photoStub{"k2": {stored: today, failure: upstream.UpstreamStatus}, "k3": {stored: today}}, []string{"k3"}},
+		{"a craft's entries are in day order whichever pass took them", 2, 3,
+			map[string]photoStub{"k3": {stored: today}}, []string{"k1", "k3"}},
+		{"a new day starts afresh: a photo stored yesterday is not taken first", 1, 2,
+			map[string]photoStub{"k2": {stored: yesterday}}, []string{"k1"}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				start := time.Now().In(storedZone)
-				s := &stubSource{start: start, photos: row.photos(dayStart(start), dayStart(start).Add(-time.Hour))}
-				orders := [3][]project{orderOf("k", row.window)}
+				got := newStub(row.photos).mustWalk(t, [3][]project{orderOf("k", row.window)}, row.perDay, row.window)[knitting]
 
-				carried, err := s.walk(context.Background(), orders, feedsAsked(askingEvery(row.perDay, row.window)))
-
-				if err != nil {
-					t.Fatalf("walk returned %v", err)
-				}
-				if got := titles(carried)[knitting]; !slices.Equal(got, row.want) {
+				if !slices.Equal(got, row.want) {
 					t.Errorf("knitting carried %q, want %q", got, row.want)
 				}
 			})
@@ -1087,25 +1113,23 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusal
 		wantFetched []string
 	}{
 		{"a failed fetch is passed over for the next candidate",
-			orderOf("k", 2), map[string]photoStub{photoURL("k1"): {failure: upstream.UpstreamStatus}},
-			[]string{"k2"}, []string{photoURL("k1"), photoURL("k2")}},
+			orderOf("k", 2), map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}},
+			[]string{"k2"}, []string{"k1", "k2"}},
 		{"an address the module refuses is passed over unfetched",
-			[]project{{title: "k1", photo: elsewhere}, orderOf("k", 2)[1]}, map[string]photoStub{},
-			[]string{"k2"}, []string{photoURL("k2")}},
+			[]project{{title: "k1", photo: elsewhere}, orderOf("k", 2)[1]}, nil,
+			[]string{"k2"}, []string{"k2"}},
 		{"a fetch whose own wait ran out is passed over",
-			orderOf("k", 2), map[string]photoStub{photoURL("k1"): {failure: upstream.Timeout}},
-			[]string{"k2"}, []string{photoURL("k1"), photoURL("k2")}},
+			orderOf("k", 2), map[string]photoStub{"k1": {failure: upstream.Timeout}},
+			[]string{"k2"}, []string{"k1", "k2"}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				s := &stubSource{start: time.Now().In(storedZone), photos: row.photos}
-				carried, err := s.walk(context.Background(), [3][]project{row.order}, feedsAsked(askingEvery(1, 2)))
+				s := newStub(row.photos)
 
-				if err != nil {
-					t.Fatalf("walk returned %v", err)
-				}
-				if got := titles(carried)[knitting]; !slices.Equal(got, row.want) {
+				got := s.mustWalk(t, [3][]project{row.order}, 1, 2)[knitting]
+
+				if !slices.Equal(got, row.want) {
 					t.Errorf("knitting carried %q, want %q", got, row.want)
 				}
 				if !slices.Equal(s.fetched, row.wantFetched) {
@@ -1117,18 +1141,14 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusal
 
 	t.Run("the backend's own rate refusal ends the fill for every craft", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
-			s := &stubSource{start: time.Now().In(storedZone), photos: map[string]photoStub{photoURL("k1"): {failure: upstream.RateLimited}}}
-			orders := [3][]project{orderOf("k", 1), orderOf("s", 1)}
+			s := newStub(map[string]photoStub{"k1": {failure: upstream.RateLimited}})
 
-			carried, err := s.walk(context.Background(), orders, feedsAsked(askingEvery(1, 1)))
+			got := s.mustWalk(t, [3][]project{orderOf("k", 1), orderOf("s", 1)}, 1, 1)
 
-			if err != nil {
-				t.Fatalf("walk returned %v", err)
-			}
-			if got := titles(carried); !reflect.DeepEqual(got, [3][]string{{}, {}, {}}) {
+			if !reflect.DeepEqual(got, [3][]string{{}, {}, {}}) {
 				t.Errorf("carried %q, want nothing for any craft", got)
 			}
-			if want := []string{photoURL("k1")}; !slices.Equal(s.fetched, want) {
+			if want := []string{"k1"}; !slices.Equal(s.fetched, want) {
 				t.Errorf("fetched %q, want %q", s.fetched, want)
 			}
 		})
@@ -1139,30 +1159,21 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusal
 func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoLongerThanFiveMinutes(t *testing.T) {
 	t.Run("filling stops at the budget, spread across the crafts in turn", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
-			start := time.Now().In(storedZone)
-			photos := map[string]photoStub{}
-			for _, prefix := range titlePrefix {
-				for _, p := range orderOf(prefix, 2) {
-					photos[p.photo] = photoStub{wait: 8 * time.Second}
-				}
-			}
-			s := &stubSource{start: start, photos: photos}
+			s := newStub(nil)
+			s.wait = 8 * time.Second
 			orders := [3][]project{orderOf("k", 2), orderOf("s", 2), orderOf("q", 2)}
 
-			carried, err := s.walk(context.Background(), orders, feedsAsked(askingEvery(2, 2)))
+			got := s.mustWalk(t, orders, 2, 2)
 
-			if err != nil {
-				t.Fatalf("walk returned %v", err)
-			}
-			if want := [3][]string{{"k1"}, {"s1"}, {}}; !reflect.DeepEqual(titles(carried), want) {
-				t.Errorf("carried %q, want %q: spread across the crafts in turn", titles(carried), want)
+			if want := [3][]string{{"k1"}, {"s1"}, {}}; !reflect.DeepEqual(got, want) {
+				t.Errorf("carried %q, want %q: spread across the crafts in turn", got, want)
 			}
 			for _, began := range s.starts {
 				if began >= fillBudget {
 					t.Errorf("a fetch started at %s, want before the %s filling time", began, fillBudget)
 				}
 			}
-			if elapsed := time.Since(start); elapsed != fillBudget {
+			if elapsed := time.Since(s.start); elapsed != fillBudget {
 				t.Errorf("the walk returned after %s, want at the filling time %s", elapsed, fillBudget)
 			}
 		})
@@ -1177,51 +1188,36 @@ func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoL
 
 // TST110<!-- A photo is fetched only to fill a craft's day, never two at once, within its holds, and unread when declared oversize -->
 func TestTST110_AFullCraftFetchesNothingFetchingStopsOnceItIsFullAndNoTwoFetchesOverlap(t *testing.T) {
-	t.Run("a craft whose day is full fetches nothing", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			start := time.Now().In(storedZone)
-			s := &stubSource{start: start, photos: map[string]photoStub{photoURL("k1"): {stored: dayStart(start)}}}
-			_, err := s.walk(context.Background(), [3][]project{orderOf("k", 2)}, feedsAsked(askingEvery(1, 2)))
+	rows := []struct {
+		name        string
+		window      int
+		photos      map[string]photoStub
+		wantFetched []string
+	}{
+		{"a craft whose day is full fetches nothing", 2, map[string]photoStub{"k1": {stored: today}}, nil},
+		{"fetching stops once the day is full", 3, map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}}, []string{"k1", "k2"}},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				s := newStub(row.photos)
 
-			if err != nil {
-				t.Fatalf("walk returned %v", err)
-			}
-			if len(s.fetched) != 0 {
-				t.Errorf("fetched %q, want nothing", s.fetched)
-			}
+				s.mustWalk(t, [3][]project{orderOf("k", row.window)}, 1, row.window)
+
+				if !slices.Equal(s.fetched, row.wantFetched) {
+					t.Errorf("fetched %q, want %q", s.fetched, row.wantFetched)
+				}
+			})
 		})
-	})
-
-	t.Run("fetching stops once the day is full", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			s := &stubSource{start: time.Now().In(storedZone), photos: map[string]photoStub{photoURL("k1"): {failure: upstream.UpstreamStatus}}}
-			_, err := s.walk(context.Background(), [3][]project{orderOf("k", 3)}, feedsAsked(askingEvery(1, 3)))
-
-			if err != nil {
-				t.Fatalf("walk returned %v", err)
-			}
-			if want := []string{photoURL("k1"), photoURL("k2")}; !slices.Equal(s.fetched, want) {
-				t.Errorf("fetched %q, want %q", s.fetched, want)
-			}
-		})
-	})
+	}
 
 	t.Run("no two fetches overlap", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
-			photos := map[string]photoStub{}
-			for _, prefix := range titlePrefix {
-				for _, p := range orderOf(prefix, 3) {
-					photos[p.photo] = photoStub{wait: time.Second}
-				}
-			}
-			s := &stubSource{start: time.Now().In(storedZone), photos: photos}
-			orders := [3][]project{orderOf("k", 3), orderOf("s", 3), orderOf("q", 3)}
+			s := newStub(nil)
+			s.wait = time.Second
 
-			_, err := s.walk(context.Background(), orders, feedsAsked(askingEvery(3, 3)))
+			s.mustWalk(t, [3][]project{orderOf("k", 3), orderOf("s", 3), orderOf("q", 3)}, 3, 3)
 
-			if err != nil {
-				t.Fatalf("walk returned %v", err)
-			}
 			if s.mostOpen != 1 {
 				t.Errorf("%d fetches were open at once, want 1", s.mostOpen)
 			}
@@ -1234,26 +1230,23 @@ func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure(t *testing.T) {
 	rows := []struct {
 		name   string
 		order  []project
-		photos func(today time.Time) map[string]photoStub
+		photos map[string]photoStub
 		want   []string
 	}{
-		{"every candidate failed", orderOf("k", 2), func(time.Time) map[string]photoStub {
-			return map[string]photoStub{photoURL("k1"): {failure: upstream.UpstreamStatus}, photoURL("k2"): {failure: upstream.UpstreamStatus}}
-		}, []string{failureOf[knitting], "s1", "q1"}},
-		{"filling ended before the craft", orderOf("k", 1), func(today time.Time) map[string]photoStub {
-			return map[string]photoStub{photoURL("k1"): {stored: today}, photoURL("s1"): {failure: upstream.RateLimited}}
-		}, []string{"k1", failureOf[sewing], failureOf[quilting]}},
-		{"its feed read empty", nil, func(time.Time) map[string]photoStub { return map[string]photoStub{} },
+		{"every candidate failed", orderOf("k", 2),
+			map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}, "k2": {failure: upstream.UpstreamStatus}},
 			[]string{failureOf[knitting], "s1", "q1"}},
+		{"filling ended before the craft", orderOf("k", 1),
+			map[string]photoStub{"k1": {stored: today}, "s1": {failure: upstream.RateLimited}},
+			[]string{"k1", failureOf[sewing], failureOf[quilting]}},
+		{"its feed read empty", nil, nil, []string{failureOf[knitting], "s1", "q1"}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				start := time.Now().In(storedZone)
-				s := &stubSource{start: start, photos: row.photos(dayStart(start))}
 				orders := [3][]project{row.order, orderOf("s", 1), orderOf("q", 1)}
 
-				carried, err := s.walk(context.Background(), orders, feedsAsked(askingEvery(1, 2)))
+				carried, err := newStub(row.photos).walk(context.Background(), orders, feedsAsked(askingEvery(1, 2)))
 				if err != nil {
 					t.Fatalf("walk returned %v", err)
 				}
@@ -1273,7 +1266,7 @@ func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure(t *testing.T) {
 func TestAWalkWhoseCallerLeftFailsTheRead(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		ctx, leave := context.WithCancel(context.Background())
-		s := &stubSource{start: time.Now().In(storedZone), photos: map[string]photoStub{photoURL("k1"): {onGet: leave}}}
+		s := newStub(map[string]photoStub{"k1": {onGet: leave}})
 
 		_, err := s.walk(ctx, [3][]project{orderOf("k", 2)}, feedsAsked(askingEvery(1, 2)))
 
@@ -1281,20 +1274,6 @@ func TestAWalkWhoseCallerLeftFailsTheRead(t *testing.T) {
 			t.Error("walk returned no error, want the caller's leaving to fail the read")
 		}
 	})
-}
-
-// TST108<!-- An answering feed is asked once within its hold, with one request in flight -->
-func TestTST108_TheFeedHoldIsNoShorterThanADay(t *testing.T) {
-	if hold := Config().SuccessTTL; hold < 24*time.Hour {
-		t.Errorf("the feed's success hold = %s, want at least 24h", hold)
-	}
-}
-
-// TST109<!-- A failing feed is asked once within its five-minute failure window -->
-func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes(t *testing.T) {
-	if window := Config().NegativeTTL; window < 5*time.Minute {
-		t.Errorf("the failure window = %s, want at least 5m", window)
-	}
 }
 
 // TST105<!-- One craft's feed failing by parse leaves the other crafts unchanged -->
