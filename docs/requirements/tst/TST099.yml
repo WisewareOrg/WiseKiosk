@@ -18,7 +18,7 @@ ref: ''
 references:
 - keyword: func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusalEndsFilling
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: a7b353fa74baeb32f8792c56c6871a88b06c8b35638877d9264d07f1dc0d858f
+  sha: 755343c0037818b28c514fa81b087d61f2373d86212d010e308493ba4fbc2461
   type: file
 - keyword: func TestARateLimitedAnswerIsNeverStored
   path: backend/internal/upstream/get_test.go
@@ -28,7 +28,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: c3IThSBz3pEuipQA9aGKCxtuvu9HVV2TJITEAKjoy9w=
+reviewed: HGYGq9-F34BwMuhUuArI4MyJ_cOgbGi0_azg-KKj5vg=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk over a day's
