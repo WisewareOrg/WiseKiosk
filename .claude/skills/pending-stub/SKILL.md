@@ -82,10 +82,10 @@ re-stamping unreviews its parent's trace.
 
 **The re-read answers three questions, and none of them is answerable by looking at the stub alone.**
 
-1. **Does the test do what the text says?** The stub's text is the specification the test was
-   written to. Where the test differs — a different staging, a narrower scope, an assertion missing
-   — the test is fixed. The text changes only by the owner's decision, never rewritten to describe
-   what was built. This is the reason activation is never a bulk script: a script can drop a prefix
+1. **Does the test do what the text says?** Where it differs — a different staging, a narrower
+   scope, an assertion missing — the test is fixed, by the rule
+   [`docs/TESTING.md` § Standing obligations](../../../docs/TESTING.md#standing-obligations) holds.
+   This is the reason activation is never a bulk script: a script can drop a prefix
    and cannot read a test. The agent making the activating change does the read and the stamp itself.
 2. **Which clause of the parent does that test assert?** Name it — quote it. If no clause can be
    quoted, the item belongs under a different parent, the parent is missing a clause, or the test

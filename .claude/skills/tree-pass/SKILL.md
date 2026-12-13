@@ -126,7 +126,8 @@ that change, without stopping to ask.
 
 Inactive items are skipped by Doorstop entirely, so a stamp on a pending item carries no authority —
 edits to its *content* cost no gate, and are expensive after activation, though the text is already
-the specification its test will be written to. Its *links* are not free: re-point one and check-reqs's
+its test's specification
+([`docs/TESTING.md` § Standing obligations](../../../docs/TESTING.md#standing-obligations)). Its *links* are not free: re-point one and check-reqs's
 `check_suspect_links` stage fires. **Neither `doorstop review` nor `doorstop clear` can reach an
 inactive item at all**: `Tree.find_item` is active-only and both answer `no item with UID`. Stamping
 a pending item means a loop over `document._iter()`.

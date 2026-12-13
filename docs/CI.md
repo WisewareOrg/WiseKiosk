@@ -198,6 +198,9 @@ budget.
 - **A crasher found on the merge path fails the run**, and the corpus entry Go's minimizer writes
   under `testdata/fuzz/` is what the fixing change commits — the regression is closed by that entry
   passing under `check-go` from then on, the same way a fixed bug elsewhere gains a test.
+- **A crasher found the first time a target's fuzzing runs fails `check-fuzz` and blocks the merge**,
+  like any other: the roster is derived from the targets themselves, so no target's run can be marked
+  non-blocking.
 
 Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 

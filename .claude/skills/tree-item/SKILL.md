@@ -76,10 +76,11 @@ a deliberate stub, which stays `proposed` — see [pending-stub](../pending-stub
 - **`text` names no other item.** The obligation reads on its own; an identifier inside it defeats that
   and survives a renumber pointing at whatever now holds the number. Cite freely in `rationale` and
   `verification-justification` instead.
-- **A `TST` item's text is the specification its test is written to.** The activating change reads
-  the test that landed against the item, fixes the test where they differ — the text changes only by
-  the owner's decision — and names the parent clause the test asserts —
-  [pending-stub](../pending-stub/SKILL.md) § Activation, later carries the three questions. An item
+- **A `TST` item's text is the specification its test is written to**
+  ([`docs/TESTING.md` § Standing obligations](../../../docs/TESTING.md#standing-obligations) holds the
+  rule). The activating change reads the test that landed against the item and names the parent
+  clause the test asserts — [pending-stub](../pending-stub/SKILL.md) § Activation, later carries the
+  three questions. An item
   whose test does not do what its text says passes every gate in this repository.
 - **A citation carries the header verbatim in a comment, closed up**:
   `SRS026<!-- The display says when the backend is gone -->`. Every occurrence, not just the first —

@@ -36,7 +36,7 @@ rationale: |
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: 0GDrMQaEllL_n0379j-iSp2qFT7xL_9VMO80DnpFzdE=
+reviewed: nglzh3lBwPjPM4rOWG4DjaP9gHhcgM34mc6AIYywrkc=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
@@ -49,15 +49,16 @@ verification-justification: |
   photo fetch starts, the walk returns when it is spent, and what filled is carried, one craft's photo
   after another's in turn. Read again from the figures the route declares, against figures stated in
   the check: the filling time is no shorter than the time the route waits for its source, the filling
-  time plus a 15 s reserve is no longer than the page's 35 s read deadline, and a photo's failure is
-  remembered no longer than five minutes. That a failure is neither served nor read as stored once its
-  time is over is read from the framework's own tests, which the check cites.
+  time plus a reserve is no longer than the page's read deadline, and a photo's failure is remembered
+  no longer than five minutes. That a failure is neither served nor read as stored once its time is
+  over is read from the framework's own tests, which the check cites.
   The reserve is what the check holds back for shaping, encoding and the reply's transfer to the
-  device.
+  device. Its figure, and the page's deadline it is held against, are stated once, in
+  TST104<!-- The route's filling time fits inside the page's read deadline with its reserve -->.
   What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long a reply
   takes to reach a Pi Zero-class device, and how long a cold TLS handshake to the source takes, are
   unmeasured. The page's half of the deadline is not pinned: the figure check catches the route's
-  figures drifting up, but the 35 s it is held against is a literal stated in the check, so the page's
+  figures drifting up, but the deadline it is held against is a literal stated in the check, so the page's
   own constant moving is unseen by it. The five-minute bound is composed rather than driven: the
   stand-in does not model a failure expiring, so no check runs a read five minutes after a failure and
   watches it ask again. A lapsed failure a read never reaches, because the rate limit or the filling

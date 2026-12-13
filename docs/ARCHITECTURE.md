@@ -205,8 +205,9 @@ each; the call belongs to the supplier rather than to any caller, so a caller th
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
 mapping makes of the body is never held. A module that must start no call reads what the supplier
-stored since an instant with `upstream.HeldSince`, which answers from the cache or reports a miss, an
-entry stored earlier included, and never spends a token or joins a flight.
+stored since an instant with `upstream.HeldSince`, which answers only from an entry the cache stored
+at or after that instant, reports an entry stored before it as a miss, as it does an absent one, and
+never spends a token or joins a flight.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
