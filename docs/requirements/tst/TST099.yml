@@ -1,49 +1,54 @@
 active: true
 derived: false
 header: |
-  A failed photo is passed over, an unwell host ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill
+  A failed photo or a refused address is passed over, and a refusal by the rate limit ends the fill without passing over
 level: 121
 links:
-- SRS076: srdojuIQErME_qjCq0ysEVwmCxUR2ydZRFcfEfGgUCk=
+- SRS076: Ru5bRFhWpW7doeitEX8B--Q9hlPuxT2AFgTv0BwBjvI=
 normative: true
 rationale: |
-  An undecodable photo is a refused type, so it is not listed apart. The end of filling at an unwell host that SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->
-  obliges is asserted here for each failure that answers at once; the real
-  timeout's effect on the walk is asserted with the filling time at
-  TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->,
-  as the package cannot let that time pass. A photo the read's
-  filling time cut off, and a rate-limited photo asked again on a later read, are asserted with the
-  holds beneath
-  SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->,
-  for every module.
+  One failure the host answers with stands for every such way a photo can fail. The walk reads a
+  failure only to tell the backend's own refusals from the photo's, so which of the photo's failures it
+  was cannot change what the walk does; how each is classified is the framework's, tested in its own
+  package. A fetch whose own wait ran out is staged apart because it is the failure nearest the
+  backend's own: a wait the read's filling time cuts short ends the filling instead, at
+  TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->,
+  which drives that time.
 ref: ''
 references:
 - keyword: func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheRateLimitEndsFilling(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d0d60575eb353489deb08a7599f3e1c3213da82eec373d16bae9a141bd92497a
+  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
   type: file
-reviewed: Q24o8MuunNY3o8nUzGuqNj_rIkUXnETeaPWv611NO1s=
+- keyword: func TestARateLimitedAnswerIsNeverStored
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+- keyword: func TestALeavingCallerDoesNotCancelTheFlight
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+reviewed: AwlyhZ3QhYvbJTdiGQU7ekgiRVNS7l8vw-tl4yDr1U4=
 status: accepted
 text: |
-  Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
-  against a staged image host, asserting that a photo refused by a client-error status other than
-  408 or 429, by a refused type, by being one
-  byte over the route's declared size ceiling, read from the route rather than restated, or by the image
-  host answering with a redirect to another host, is passed over in that read and not requested
-  again on a later one; that a cold read whose first sewing candidate is over the size ceiling
-  fills all three crafts; that a photo whose request finds the host unwell, by a server-error
-  status, 408, 429 or a failed connection, ends that read's filling; that an address the module
-  refuses for its host is passed over without a request and
-  without ending the filling; that two reads in one day against the same held feed carry the same set;
-  and that a photo the rate limit refused ends that read's filling, no later photo being requested in
-  that read.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk over a day's
+  candidates against a stand-in for its photo reads, asserting that a photo that fails when fetched,
+  a fetch whose own wait ran out included, is passed over for the next candidate in that read, and
+  that an address the module refuses is passed over without a fetch; and that a refusal by the
+  backend's own rate limit ends that read's filling for every craft, nothing further being fetched and
+  its project not passed over. And, by the framework's tests in
+  backend/internal/upstream/get_test.go, that a refusal by the rate limit is not stored, so
+  the photo is asked for again once the limit has room, and that a caller which stops waiting does not
+  end its request, whose answer is held for the next caller.
 verification-justification: |
-  Settles the walk over a day's candidates at the route, for each way a photo can fail that can be
-  staged, across reads; the passing over of a refused photo and the end of the filling at an unwell
-  host are the check of
-  SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window --> clauses for them. Leaves unproven the walk's
-  behaviour on a timeout and on the read's own filling time running out, which are asserted
-  elsewhere; and the set across a refetch or a restart, a stated
-  residual.
+  Settles the walk's own decisions over a photo that fails, its own wait run out included, an address
+  it refuses and a refusal by its rate limit, and, by the cited framework tests, that neither the
+  backend's own refusal nor a wait it stopped short of is remembered against the photo; together with
+  the walk ending its filling on such a wait, those are the check of
+  SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->
+  clause that neither passes a project over. Leaves unproven that the stand-in answers as the
+  framework's fetch does, which the route's wiring test over the real supplier exercises and this item
+  does not cite; and that a later read carries a project refused or cut short, which is composed from
+  the cited tests and the walk's take of what was stored that day rather than driven in one run.
 verification-method: test

@@ -230,8 +230,7 @@ func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 
 // fillBudget bounds how long a read spends fetching photos it does not hold,
 // measured from the read's start, so the feed fetches are inside it
-// (SRS080<!-- The crafting module answers each read within the page's time for one read, however
-// slowly its source answers -->).
+// (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
 const fillBudget = 20 * time.Second
 
 // burstSpare is the tokens the burst holds beyond one cold read's walk, which takes one
@@ -250,8 +249,7 @@ const burstSpare = 13
 // craft's feed -->) and NegativeTTL holds a failure 5 minutes
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
 // for a craft's feed -->). HoldUntil holds a photo's outcome to the end of the backend's day
-// (SRS085<!-- The crafting module asks for any one photo at most once a day, and for one photo at a
-// time within a read -->). The day is in time.Local: docs/DEPLOYMENT.md says what sets it.
+// (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->). The day is in time.Local: docs/DEPLOYMENT.md says what sets it.
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 //

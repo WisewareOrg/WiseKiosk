@@ -7,67 +7,59 @@ links:
 - SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
 normative: true
 rationale: |
-  The rule is set here at the level a viewer can tell: for one day the choice is the same whenever the
-  display reads, a new day brings a new choice, and the choice is drawn only from the craft's recent
-  window. Which permutation of the window is used to make it is the module's code, not this item's - a
-  requirement fixing the permutation would settle an implementation nothing outside the module reads.
-  The day is the backend's, and the page sends no date, so every display reading the same backend sees
-  the same day's choice.
-  The choice holds while the feed it was chosen from is held, and that qualifier is what keeps the
-  sentence true. A feed's hold lapses a fixed time after its fetch rather than when the day changes,
-  and the cache is held in memory, so a refetch in the middle of a day or a backend restart can move
-  the window and change the rest of that day's choice; that residual is accepted and is argued in
+  The rule is set here at the level a viewer can tell: a day's choice is drawn only from the craft's
+  recent window, taken in an order fixed for that day, and a new day brings a new choice. Which
+  permutation of the window gives the order is the module's code, not this item's - a requirement
+  fixing the permutation would settle an implementation nothing outside the module reads. The day is
+  the backend's, and the page sends no date, so every display reading the same backend sees the same
+  day's choice.
+  A project is passed over when its photo cannot be shown - its address refused before any request,
+  or its photo failed when asked for, a wait of its own that ran out included - because a project
+  without a photo has nothing to draw, and leaving its slot empty would show a viewer less than the
+  window can supply. A refusal by the backend's own rate limit, and a wait cut short by the time the
+  module allows itself for filling a read, say nothing about the photo: passing the project over would
+  drop it for a reason that is the backend's rather than the project's, and its substitute would take
+  a slot the project never got to try. Those end the read's filling instead, and a later read asks for
+  the project again
+  (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
+  A project passed over does not take its slot back from its substitute later that day, though its
+  photo would then answer: on the owner's ruling of 2026-12-13 the substitute stays, so a viewer is
+  not shown a project replaced part-way through the day for one that had failed.
+  The choice holds through the day only as well as what it rests on holds, and the owner accepted on
+  2026-12-13 the cases where it can still move within a day. A photo stored the day before whose hold
+  lapses during the day, and which then fails when asked for again, is passed over then. Two
+  placements reading one backend share what it has stored, so a photo one placement fetched can be
+  taken first by the other ahead of a substitute it carries. A read still filling as the day changes
+  stores its photos under the new day, where they can be taken first. And a feed refetched in the
+  middle of a day, or a backend restart, can move the window, the residual argued in
   SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
   minutes behind its source -->.
-  Passing over a project whose photo is held as failed is what lets a later read fill the day's slots:
-  a project without a photo has nothing to draw, and leaving its slot empty would show a viewer less
-  than the window can supply.
-  This item states only what the walk over a day's candidates does with each one. Three things that
-  shape the walk are other items' obligations, cited here rather than stated. Whether a photo that does
-  not answer in time has failed is
-  SRS085's<!-- The crafting module asks for any one photo at most once a day, and for one photo at a time within a read -->,
-  what becomes of one the read's filling time ran out on is
-  SRS111's<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->,
-  and that a photo whose wait runs out ends the read's filling is
-  SRS080's<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->.
-  A photo refused on its own account says nothing of the host, so the walk steps past it. A photo
-  that finds the host unwell at once is a different cost from one whose wait runs out: stepping on
-  costs no time, so a source briefly unwell would have every candidate of a craft's window asked for
-  and held as failed to the day's end within one read. Stopping at the first such failure leaves the
-  rest of the window to later reads.
-  A refusal by the module's own rate limit says nothing about the photo, so it is not passed over: the
-  photo was never asked for, and passing it over would drop a project for a reason that is the
-  backend's rather than the project's. The walk stops there because the limit has no room left, and
-  asking for the next candidate would only be refused the same way.
 ref: ''
-reviewed: Aqfnp8jbdDCNJIcKTVKuDQbGaMRmX1g_8MhyRVNmzx4=
+reviewed: zUahUaVtF1R0hzh-5vKjqrQwASFzRk5jZBN_ckca408=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
-  from the recent window of that feed's newest projects, shall make the same choice for every read of
-  that day while the feed it chose from is held, and shall make it afresh when the day changes. It shall
-  pass over a project whose photo is held as failed, a project whose address it refuses before any
-  request, and a project whose photo fails when asked for in any way but those that end the filling,
-  and take the next in the day's
-  order. A photo whose request finds the image host unwell, by a server error, a 408 or 429, or an
-  unreachable host, and a photo the module's own rate limit refused, shall end that read's filling;
-  a photo the rate limit refused shall not be passed over.
+  from the recent window of that feed's newest projects, taking them in an order it fixes for that
+  day, and shall make the choice afresh when the day changes. It shall pass over a project only when
+  it refuses the project's address or the project's photo has failed when asked for, and take the next
+  in that order; a refusal by its own rate limit, or a wait cut short by the time it allows itself for
+  filling a read, shall not pass a project over. A project passed over shall not displace, later that
+  day, the project taken in its place.
 verification-justification: |
   Read from the module's shaping over a fixture feed, without a network: the same feed, window and date
   give the same choice, different dates give different choices where the window is larger than the
-  count, and the choice is the daily count drawn only from the window's newest. Read again at the
-  module's route against a staged image host: a photo already held as failed, by
-  status, by its type or by its size, is passed over for the next candidate on a later read without a
-  request; an address refused for its host is passed over without a request and without ending the
-  filling; two reads in one day against the same held feed carry the same set; and a photo the
-  rate limit refused ends that read's filling, no later photo being requested in it. A photo refused
-  by a status other than a server error, 408 or 429, by its type, by its size or by a redirect off
-  the host is passed over for its
-  next candidate in that read; one whose request finds the host unwell ends that read's filling, its
-  next candidate left to a later read.
-  What it cannot settle is a timeout's effect on the walk, which is checked beneath the read's time, and
-  the choice across a feed refetched mid-day or a backend restart, which is
-  the stated residual above rather than something a check holds; nor that the day changes when a viewer
-  would say it does, the backend's clock being the host's and outside what the tree can be failed
-  against.
+  count, and the choice is the daily count drawn only from the window's newest. Read again from the
+  module's walk over a day's candidates, against a stand-in for its photo reads and with stored
+  instants either side of the start of the read's day: a photo that fails when fetched and an address
+  the module refuses are passed over for the next candidate; a refusal by the rate limit ends the
+  filling with its project not passed over; the candidates whose photos were stored that day are taken
+  first, in the day's order, a substitute keeping its place ahead of the project it replaced; and on a
+  new day a photo stored the day before is not taken first. That neither a refusal by the rate limit
+  nor a wait the filling time cut short is remembered against the photo is read from the framework's
+  own tests, which the walk's checks cite.
+  What it cannot settle. The residuals above are cases the rule meets by design rather than ones a
+  check holds. A failure of a kind other than the one staged reaches the walk as the same kind of
+  value, so it is covered by the framework's classification of it rather than by a row of its own.
+  And that the day changes when a viewer would say it does is outside what the tree can be failed
+  against, the backend's clock being the host's.
 verification-method: test

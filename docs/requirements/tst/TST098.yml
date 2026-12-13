@@ -4,7 +4,7 @@ header: |
   A craft's choice is fixed for a date, differs across dates, and is drawn from the window
 level: 120
 links:
-- SRS076: srdojuIQErME_qjCq0ysEVwmCxUR2ydZRFcfEfGgUCk=
+- SRS076: Ru5bRFhWpW7doeitEX8B--Q9hlPuxT2AFgTv0BwBjvI=
 normative: true
 rationale: ''
 ref: ''
@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d0d60575eb353489deb08a7599f3e1c3213da82eec373d16bae9a141bd92497a
+  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
   type: file
-reviewed: twpjEuA8zi6VFUhojjrx2miGsdM2AsVfjfY4KwmUq_I=
+reviewed: wfdO8PFXGWD2u0zsd3Qr-zyuldsW2QsyIeUPubWcp9c=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,

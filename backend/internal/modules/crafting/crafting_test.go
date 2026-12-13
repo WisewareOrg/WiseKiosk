@@ -1040,7 +1040,7 @@ func setFeed(ask *boundary.CraftingRequest, craft int, replacement boundary.Craf
 }
 
 // pageReadDeadline is the time the page gives one read, a literal named as the
-// page's (SRS080<!-- The crafting module answers each read within the page's time for one read, however slowly its source answers -->).
+// page's (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
 const pageReadDeadline = 35 * time.Second
 
 // TST104<!-- The route's filling time fits inside the page's read deadline with its reserve -->
@@ -1071,7 +1071,7 @@ func TestTST107_TheFeedHoldIsNoLongerThanADay(t *testing.T) {
 	}
 }
 
-// TST099<!-- A failed photo is passed over, an unwell host ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill -->
+// TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the fill without passing over -->
 func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheRateLimitEndsFilling(t *testing.T) {
 	const elsewhere = "elsewhere.example"
 
@@ -1230,7 +1230,7 @@ func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheR
 	})
 }
 
-// TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->
+// TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->
 func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t *testing.T) {
 	t.Run("slow", func(t *testing.T) {
 		inWorld(t, func(t *testing.T, w *world) {
@@ -1282,7 +1282,7 @@ func TestTST103_FillingStopsWithinTheFillTimeAndCarriesWhatWasFilled(t *testing.
 	})
 }
 
-// TST105<!-- One craft's feed failing by status or by parse leaves the other crafts unchanged -->
+// TST105<!-- One craft's feed failing by parse leaves the other crafts unchanged -->
 func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T) {
 	rows := []struct {
 		name     string
@@ -1305,22 +1305,6 @@ func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T) {
 			})
 		})
 	}
-}
-
-// TST106<!-- A feed one byte over the size ceiling fails that craft alone -->
-func TestTST106_AFeedOneByteOverTheSizeCeilingFailsOnlyItsCraft(t *testing.T) {
-	inWorld(t, func(t *testing.T, w *world) {
-		body := standardFeed(sewing)
-		body = append(body, bytes.Repeat([]byte(" "), int(Config().MaxBytes)+1-len(body))...)
-		w.stage.answer(crafts[sewing].feedURL, response{body: body})
-
-		got := w.mustRead(standardAsk)
-
-		want := []string{"k1", failureOf[sewing], "q1"}
-		if !slices.Equal(got, want) {
-			t.Errorf("the read = %q, want %q", got, want)
-		}
-	})
 }
 
 // TST108<!-- An answering feed is asked once within its hold, with one request in flight -->
@@ -1396,7 +1380,7 @@ func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T) {
 	})
 }
 
-// TST110<!-- A photo that answered is asked once a day, and photo requests within a read never overlap -->
+// TST110<!-- A photo is fetched only to fill a craft's day, never two at once, within its holds, and unread when declared oversize -->
 func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
 		ask := askingEvery(3, 6)
@@ -1477,7 +1461,7 @@ func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T) {
 	}
 }
 
-// TST146<!-- A chosen project whose photo is held is carried though the read's filling stopped before reaching it -->
+// TST146<!-- Photos stored that day are taken first in the day's order, a substitute keeps its place, and a new day starts afresh -->
 // A project a rate-limited read did not fetch but the supplier holds is still
 // carried (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->), and a held failure takes no slot.
 func TestTST146_AHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T) {
@@ -1556,40 +1540,4 @@ func TestACallerWhoseContextEndedFailsTheRequestNotACraft(t *testing.T) {
 			})
 		})
 	}
-}
-
-// TST111<!-- A photo's outcome is held until the backend's day ends, and a feed's is left to its fixed-time holds -->
-func TestTST111_TheDayHoldCoversPhotosAndLeavesFeedsToTheirTTLs(t *testing.T) {
-	storedAt := []time.Time{
-		time.Date(2026, 12, 11, 0, 0, 0, 0, storedZone),
-		time.Date(2026, 12, 11, 13, 30, 0, 0, storedZone),
-		time.Date(2026, 12, 11, 23, 59, 59, 999999999, storedZone),
-	}
-
-	t.Run("a photo is held to the next midnight in the zone it was stored in", func(t *testing.T) {
-		for _, stored := range storedAt {
-			until, ok := Config().HoldUntil(photoURL("k1"), stored)
-
-			if !ok {
-				t.Fatalf("a photo stored at %s has no day hold", stored)
-			}
-			if !until.After(stored) {
-				t.Errorf("a photo stored at %s is held until %s, want after it", stored, until)
-			}
-			if until.Sub(stored) > 24*time.Hour {
-				t.Errorf("a photo stored at %s is held until %s, want no more than 24h ahead", stored, until)
-			}
-			if there := until.In(storedZone); there.Hour() != 0 || there.Minute() != 0 || there.Second() != 0 || there.Nanosecond() != 0 {
-				t.Errorf("a photo stored at %s is held until %s, want 00:00:00.000 in %s", stored, until.In(storedZone), storedZone)
-			}
-		}
-	})
-
-	t.Run("a feed is left to its TTLs", func(t *testing.T) {
-		_, ok := Config().HoldUntil(crafts[knitting].feedURL, storedAt[1])
-
-		if ok {
-			t.Error("a feed has a day hold, want it left to the TTLs")
-		}
-	})
 }

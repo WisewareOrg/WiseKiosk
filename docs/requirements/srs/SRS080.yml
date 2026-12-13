@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The crafting module answers each read within the page's time for one read, however slowly its source answers
+  The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest
 level: 83
 links:
 - SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
@@ -18,37 +18,50 @@ rationale: |
   contains the feed fetches, and stopping there. What that time is, is a free choice, because nothing
   in the specification could have been read to produce a different one; its record is this item's
   verification-justification, which states the bounds the time sits between and the reserve it leaves.
-  A photo whose wait runs out ends that read's filling, because it has spent the whole of the time the
-  route waits for its source, and a second such wait would leave the read no time to answer in. A
-  photo that finds the host unwell at once is a different cost, and ends the filling as
-  SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->.
+  It is that time, not any one photo's wait, that bounds the read: a photo whose own wait runs out is
+  passed over like any other failure
+  (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->),
+  and a wait the filling time cuts short ends the filling.
   What the read has filled by then is carried, spread across the crafts in turn so a short read thins
   every craft rather than emptying one, and later reads fill the rest of the day's photos.
+  Later reads fill the rest only if a failure is not remembered for longer than the photo stays
+  failed. The owner ruled on 2026-12-13 that a photo's failure is held for five minutes, as an ordinary
+  failure is; this item states that figure as the most a failure keeps a photo passed over, owed to
+  the viewer, whose display fills once the photo recovers. The bound holds only while the photo's slot
+  is still empty: once a substitute has filled it, the failed photo is not asked for again that day,
+  because the substitute stays. With the least time a failed photo is left unasked, owed to the image
+  host
+  (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->),
+  this pins the failure memory at exactly five minutes.
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: 5BJjv-nili7YbqeLLCRtIZGaijtI1E5uzF6Y-jQkFvM=
+reviewed: 0GDrMQaEllL_n0379j-iSp2qFT7xL_9VMO80DnpFzdE=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
-  its source answers. It shall start no photo fetch once the time it allows itself for filling a read is
-  spent, and a photo whose wait runs out shall end that read's filling. The read shall carry the
-  photos it has, spread across the crafts in turn, and
-  later reads shall fill the rest of the day's photos.
+  its source answers. The read shall carry the photos it has, spread across the crafts in turn; later
+  reads shall fill the rest of the day's photos, and a read that starts five minutes or more after a
+  photo failed shall not pass it over for that failure while its slot is still empty.
 verification-justification: |
-  Read at the route against a slow staged source: once the filling time is spent no further photo fetch
-  starts, each photo's wait is cut to what remains of the filling time, the first photo whose wait runs
-  out ends that read's filling with its project's next candidate not requested in that read and
-  requested on a
-  later one, and a photo already filled is carried. Read again from the figures the route declares,
-  against figures stated in the check: the filling time is no shorter than the time the route waits
-  for its source, and the filling time plus a 15 s reserve is no longer than the page's 35 s read
-  deadline.
+  Read from the module's walk over a day's candidates against a stand-in for its photo reads, under a
+  clock the check drives and with every photo slow to answer: once the filling time is spent no further
+  photo fetch starts, the walk returns when it is spent, and what filled is carried, one craft's photo
+  after another's in turn. Read again from the figures the route declares, against figures stated in
+  the check: the filling time is no shorter than the time the route waits for its source, the filling
+  time plus a 15 s reserve is no longer than the page's 35 s read deadline, and a photo's failure is
+  remembered no longer than five minutes. That a failure is neither served nor read as stored once its
+  time is over is read from the framework's own tests, which the check cites.
   The reserve is what the check holds back for shaping, encoding and the reply's transfer to the
   device.
   What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long a reply
   takes to reach a Pi Zero-class device, and how long a cold TLS handshake to the source takes, are
-  unmeasured. And the page's half of the deadline is not pinned: the figure check catches the route's
+  unmeasured. The page's half of the deadline is not pinned: the figure check catches the route's
   figures drifting up, but the 35 s it is held against is a literal stated in the check, so the page's
-  own constant moving is unseen by it.
+  own constant moving is unseen by it. The five-minute bound is composed rather than driven: the
+  stand-in does not model a failure expiring, so no check runs a read five minutes after a failure and
+  watches it ask again. A lapsed failure a read never reaches, because the rate limit or the filling
+  time runs out on candidates ahead of it, is not asked for until a read does reach it, and no check
+  stages that. The side below five minutes is the least time a failed photo is left unasked, a
+  different item's.
 verification-method: test

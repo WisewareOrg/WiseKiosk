@@ -14,7 +14,7 @@ import (
 const midday = 12 * time.Hour
 
 // TestAHeldOutcomeLastsUntilItsInstantAndOnlyARealOutcomeIsHeld holds the supplier's hold to
-// TST145<!-- A held outcome lasts until its instant, only a request's own outcome is held, and the hold can be read alone -->'s clauses, each on its own staging.
+// its clauses, each on its own staging.
 func TestAHeldOutcomeLastsUntilItsInstantAndOnlyARealOutcomeIsHeld(t *testing.T) {
 	t.Run("a held failure is returned from its hold without a new request", func(t *testing.T) {
 		rows := []struct {

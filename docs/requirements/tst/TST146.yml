@@ -1,36 +1,41 @@
 active: true
 derived: false
 header: |
-  A chosen project whose photo is held is carried though the read's filling stopped before reaching it
+  Photos stored that day are taken first in the day's order, a substitute keeps its place, and a new day starts afresh
 level: 147
 links:
-- SRS079: z4k3iKvjdUbGfr4GHzW46wQ5EeV2YZBXkZ_yG70tmBE=
+- SRS076: Ru5bRFhWpW7doeitEX8B--Q9hlPuxT2AFgTv0BwBjvI=
 normative: true
 rationale: |
-  A read that stops filling early still carries what is already held, so a viewer is shown every chosen
-  project the backend can show without a request. The places it fills are the day's chosen projects, not
-  whatever is held: a refusal says nothing about the photo, so its project keeps its place, while a
-  photo held as failed is passed over.
+  Each row checks one clause of its parent. The take of what was stored that day, and the order a
+  craft's entries come out in, check the choice in the day's order; the substitute row checks that a
+  project passed over does not displace its substitute; the row of a failure stored that day checks
+  that a project is passed over when its photo has failed; and the new-day row checks that the choice
+  is made afresh when the day changes. The new day is asserted on the set alone: nothing in the photo
+  path is keyed to a day, so there is no request count across it to check.
 ref: ''
 references:
 - keyword: func TestTST146_AHeldPhotoPastWhereFillingStoppedIsCarried(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d0d60575eb353489deb08a7599f3e1c3213da82eec373d16bae9a141bd92497a
+  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
   type: file
-reviewed: U975UnXNQy-YDSsCfl1YoV-0x4NbHjJ68r-XHk3w85Q=
+reviewed: 7_JNNo4EtTnZdcNsf3sU8FRVsqQtDRJfSwK8ZdTsNPI=
 status: accepted
 text: |
-  Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
-  against a staged image host, on a read whose filling a refusal by the rate limit ends before it
-  reaches a craft's later chosen projects, asserting that a chosen project whose photo is already held
-  is carried; that a project the rate limit refused keeps its place among the day's chosen, so a held
-  photo beyond the daily count is not carried; and that a photo held as failed gives its place to the
-  next chosen project, whose held photo is then carried.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
+  stand-in for its photo reads, with stored instants placed either side of the start of the read's
+  day in a zone the test fixes, asserting that the candidates whose photos were stored that day are
+  taken first, in the day's order and up to the count, ahead of earlier candidates that would have to
+  be fetched; that a substitute stored that day keeps its place ahead of the project it replaced,
+  though that project would now answer; that a photo stored that day as failed takes no place; that a
+  craft's entries come out in the day's order whichever way each was taken; and that on a new day a
+  photo stored the day before is not taken first.
 verification-justification: |
-  Settles which held projects a read carries once its filling has stopped, at the route, for a refusal
-  by the rate limit, a held success and a held failure. Leaves unproven the filling time itself running
-  out before a held project, which
-  TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->
-  drives without a held photo beyond its stopping point; and more than one craft at once, the test
-  staging one craft's photos.
+  Settles the walk's take of what was stored that day, with the start of the day read in the zone the
+  test fixes, so a start of day read in another zone fails it. Leaves unproven that the stand-in's
+  judgement of what was stored since an instant is the framework's, which is tested in the framework's
+  own package rather than here; the residuals the parent accepts - a photo held from the day before
+  lapsing and failing mid-day, two placements sharing what the backend stored, a read still filling as
+  the day changes, a feed refetched mid-day, and a backend restart; and that the day changes when a
+  viewer would say it does.
 verification-method: test

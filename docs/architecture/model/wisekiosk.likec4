@@ -112,7 +112,6 @@ specification {
   tag SRS086
   tag SRS087
   tag SRS088
-  tag SRS111
 }
 
 model {
@@ -183,7 +182,6 @@ model {
       }
 
       upstreamClient = component 'Upstream client' {
-        #SRS111
         #SRS011
         #SRS014
         link ../../../backend/internal/upstream

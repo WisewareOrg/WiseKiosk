@@ -7,25 +7,37 @@ links:
 - SRS083: wyef8Spq4v6E5SEMLwXji-cj2qkpX8oK60Unp9lnRHk=
 normative: true
 rationale: |
-  The shape of TST080<!-- An answering source is asked at most once every five minutes per park -->.
-  The feed's twenty-four-hour hold is the framework's plain success hold, whose expiry
-  TST025<!-- TTL cache-behaviour test (liveness canary) --> verifies, so no crafting clock test
-  re-proves it.
+  The shape of TST080<!-- An answering source is asked at most once every five minutes per park -->,
+  with the counting done where the mechanism lives: every request the module makes goes through the
+  framework's fetch, whose hold and single flight are tested in its own package and cited here, so the
+  module's own part is the figure it declares. The figure is compared with a literal stated in the
+  check, never the module's own constant, so a change to the figure fails it.
 ref: ''
 references:
 - keyword: func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d0d60575eb353489deb08a7599f3e1c3213da82eec373d16bae9a141bd92497a
+  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
   type: file
-reviewed: bJ3Ga23tyXaNFZBR63oy3begcsg7EUAZXBqgmNcQigE=
+- keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+- keyword: func TestConcurrentIdenticalMissesShareOneUpstreamCall
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+reviewed: 6I0gNX-yIE1mO8CGYbxVpt7bHTX8URg6KXl9GLMosJI=
 status: accepted
 text: |
-  Integration test in backend/internal/modules/crafting/crafting_test.go against a staged feed
-  host that answers, asserting that repeated reads within the hold cause one request per feed, that
-  simultaneous reads cause no more than one request in flight, counted at the host, and that the
-  success hold read from the route's declared policy is no shorter than twenty-four hours, declared
-  in the test.
+  Unit test over the policy the module's route declares, in
+  backend/internal/modules/crafting/crafting_test.go, asserting that its hold for an answer is no
+  shorter than twenty-four hours, declared in the test; and, by the framework's tests in
+  backend/internal/upstream/get_test.go, that a target asked for again within its hold for an answer is
+  served without a request and is fetched again once the hold is over, and that callers missing on one
+  target at once share one request.
 verification-justification: |
-  Settles the answering bound and the one-in-flight bound over the reads the test drives. Leaves
-  unproven whether the source accepts that rate, and the bound across a backend restart.
+  Settles the figure the module declares and, by the cited tests, the mechanism that turns it into one
+  request per hold and one in flight. Leaves unproven that the route reaches its feeds through that
+  mechanism, which its tests over the real supplier exercise rather than count; whether the source
+  accepts that rate; and the bound across a backend restart.
 verification-method: test

@@ -4,34 +4,32 @@ header: |
   A craft left with no chosen project whose photo is held is carried as that feed's failure
 level: 138
 links:
-- SRS079: z4k3iKvjdUbGfr4GHzW46wQ5EeV2YZBXkZ_yG70tmBE=
+- SRS079: vOC9C_dBt83EcvHoHRFMceRZ3AIsUrmhrwJL55DQBH0=
 normative: true
 rationale: |
-  It lives at the route because only the walk over the photos knows a craft was left without one: the
-  walk hands the shaping only the projects whose photos it holds, and the shaping carries a craft handed
-  none as that feed's failure, which
+  It runs the walk into the shaping because only the walk over the photos knows a craft was left
+  without one: the walk hands the shaping only the projects whose photos it holds, and the shaping
+  carries a craft handed none as that feed's failure, which
   TST102<!-- The crafting payload's shape, interleaving and failure entries from hand-written feeds -->
   asserts over hand-written feeds.
 ref: ''
 references:
 - keyword: func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d0d60575eb353489deb08a7599f3e1c3213da82eec373d16bae9a141bd92497a
+  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
   type: file
-reviewed: 7t1vX96qkcbdF8qO23ZCa8LqmQccQnNP_TzyEb5W8t8=
+reviewed: SvdHQtMyWf5sCs8Uv5xT2tqjkVDHZ_wwJ1JXFJQzWHE=
 status: accepted
 text: |
-  Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
-  against a staged image host, asserting that on a read where none of a craft's chosen projects has a
-  photo held (a cold read whose filling ends before any of that craft's photos is fetched, every
-  candidate passed over, or that craft's feed read empty) that craft is carried as that feed's failure
-  with why, while another craft whose photos are held is served.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
+  stand-in for its photo reads, its result handed to the module's shaping, asserting that a craft left
+  with no photo - every candidate failing, the filling ended before it by a refusal of the rate limit,
+  or its feed read empty - is carried as that feed's failure with why.
 verification-justification: |
-  Settles that the route carries a craft holding no chosen project's photo as that feed's failure, for a
-  read whose filling ends before any of that craft's photos is fetched, for every candidate passed over
-  and for a feed read empty, while another craft is served. Leaves unproven the filling time itself
-  running out, the filling here being ended by a refusal of the rate limit; that case is driven by
-  TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->, where
-  a craft left with no photo is likewise carried as its failure. A feed that failed outright is
-  TST105's<!-- One craft's feed failing by status or by parse leaves the other crafts unchanged -->.
+  Settles that a craft the walk leaves with no photo is carried as that feed's failure, for each way
+  the walk can leave one. Leaves unproven the filling time itself running out, the filling here being
+  ended by a refusal of the rate limit; that case is driven by
+  TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->,
+  where the walk likewise leaves a craft with no photo. A feed that failed outright is
+  TST105's<!-- One craft's feed failing by parse leaves the other crafts unchanged -->.
 verification-method: test

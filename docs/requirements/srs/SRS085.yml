@@ -1,58 +1,58 @@
 active: true
 derived: false
 header: |
-  The crafting module asks for any one photo at most once a day, and for one photo at a time within a read
+  The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size
 level: 88
 links:
 - SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
 normative: true
 rationale: |
-  Two halves reach the same figure independently, which is why one item carries both.
-  The answered half: a project's photo does not change once it is published, so asking for it again
-  within the day buys a viewer nothing. The hold lasts until the backend's day ends rather than for a
-  fixed time from the fetch, because the day's choice is made per day; the owner's twenty-four-hour
-  ruling is about feeds and does not reach photos.
-  The failed half: holding a photo's failure for the day is what lets a later read step past it to the
-  next candidate rather than retrying it, and a source's image host that has failed a photo is not asked
-  for it again within the day. A photo that did not answer in time counts as failed, and is held like any
-  other failure.
+  Every photo request lands on one image host run by somebody else, so the module asks for no photo a
+  viewer will not be shown: a craft whose day is full has nothing to gain from another.
+  The answered bound: a project's photo does not change once it is published, so asking for it again
+  within twenty-four hours buys a viewer nothing. On the owner's ruling of 2026-12-13 the need is to
+  keep the day's photos for twenty-four hours, so a photo is held for that plain time from its fetch,
+  as a feed is, rather than until any instant the day names.
+  The failed bound: a photo that has failed is left unasked for five minutes, the ordinary failure
+  hold, so a read in that time steps past it to the next candidate rather than asking the host again
+  for what it has just refused. That is the least time a failure is remembered, owed to the image host;
+  the most is owed to the viewer and stated as
+  SRS080's<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->,
+  and the two meet at the same five minutes.
   One photo request in flight at a time within a read is politeness towards a single image host, on the
   owner's ruling of 2026-12-09: the photos all come from one host, and a read that asked for a day's
   worth at once would put its whole load on that host in one moment.
-  How the module meets the answered and failed halves is by naming, for each photo, the end of the
-  backend's day as the instant its outcome is held until, and naming none for a feed, which stays held
-  for a fixed time from its fetch as
-  SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
-  minutes behind its source --> composes, the owner having accepted on 2026-12-09 that a feed's hold
-  lapses a day after its fetch rather than when the day changes. Holding to a named instant, and what
-  is and is not held, are the backend's, stated once for every module by
-  SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->;
-  this item states which of the module's targets are held to which instant, and what the source sees
-  as a result.
-  What is not restated is that the rate is bounded at all and not left for an operator to raise
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+  A photo whose answer declares a body larger than the module accepts would be refused once read, so
+  reading it spends the host's bandwidth and the backend's time on bytes that are then thrown away; on
+  the owner's ruling of 2026-12-13 it is refused from its declared length, before its body is read. An
+  answer that declares no length is still refused at the size as it is read.
+  How these are met - the holds, the single flight, the size refusal - is the backend's shared fetch,
+  the same for every module (docs/ARCHITECTURE.md, Backend); this item states what the image host sees
+  as a result. What is not restated is that the rate is bounded at all and not left for an operator to
+  raise (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: 5Z3EtpgP4btp7rRTPEFhEqVojNiRyE8M9SWqldqzlas=
+reviewed: 0iv0sgxKOPy57MLuXkOwoa8OAUNXOmGL0ZBTFCvvJYM=
 status: accepted
 text: |
-  The crafting module shall issue no more than one request for any one photo in a backend day, whether
-  that photo answered or failed, by holding each photo's outcome until the backend's day ends; a craft's
-  feed it shall hold for a fixed time from its fetch, not until the day ends. It shall have no more than
-  one photo request in flight at a time within a read. A photo that does not answer in time shall count
-  as failed.
+  The crafting module shall request a photo only to fill a craft's day that is not yet full. It shall
+  issue no more than one request for any one photo in any twenty-four hours while that photo answers,
+  and in any five minutes while it fails, and shall have no more than one photo request in flight at a
+  time within a read. It shall not read the body of a photo whose answer declares it larger than the
+  size the module accepts.
 verification-justification: |
-  Read over the requests the module's route issues against a staged image host: within one day a photo
-  that answered is requested once, and within a single read photo requests are never concurrent, counted
-  at the host. Read from the module's declared policy at stored times across a day: a photo's outcome is
-  held until the backend's day ends, and a feed's is not. That the backend holds an outcome until the
-  instant a module names, asks nothing meanwhile and holds only a request's own outcome is the
-  backend's, verified beneath the routes for every module under
-  SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->.
+  Read from the module's walk over a day's candidates against a stand-in for its photo reads: a craft
+  whose day is already full fetches nothing, fetching for a craft stops once its day is full, and no
+  two photo fetches within a read overlap. Read again from the module's declared policy against figures
+  stated in the checks: the hold for an answer is no shorter than twenty-four hours and the hold for a
+  failure no shorter than five minutes. That a target is not asked again within its hold, and that an
+  answer declaring a length over the size bound is refused with none of its body read while one at the
+  bound is read, is read from the framework's own tests, which the check cites.
   What it cannot settle. Across reads the one-in-flight bound does not hold: a request the read's
   filling time cut off, still completing in the background, can overlap one new request, such as
-  another display's read; the check drives a single read. The bound also holds over one run of the
-  backend: the holds are kept in memory, so a restart asks again, the same limit as the feeds' bounds
+  another display's read; the check drives a single read. The bound holds over one run of the backend:
+  the holds are kept in memory, so a restart asks again, the same limit as the feeds' bounds
   (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
-  craft's feed -->). And what the source's image host makes of the rate is its own policy and not
-  decidable here.
+  craft's feed -->). The size refusal before the body is read needs the image host to declare its
+  photos' length, which a live run shows and no check in the suite can. And what the image host makes
+  of the rate is its own policy and not decidable here.
 verification-method: test
