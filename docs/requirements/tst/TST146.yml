@@ -17,13 +17,13 @@ ref: ''
 references:
 - keyword: func TestTST146_ASubstituteKeepsItsSlotAfterThePhotoItReplacedRecovers
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
+  sha: 0a1afbf726633845428d5c5fcf5252870649a2524fc5f7e15bb3efd8bb2f82b6
   type: file
 - keyword: func TestHoldsReportsOnlyAHeldSuccessAndNeverCalls
   path: backend/internal/upstream/held_test.go
   sha: fb74e3dc63234d5281976a7d53a4ea0281ce7b2294dfc34e9228e972646779d1
   type: file
-reviewed: uPl4PFyX8Nz9PxjAZdcvUh4JZl0jYS-Bcugh4_AzikQ=
+reviewed: t7Ge6UAb53MfiquL7UNZy4PLB8vEMlRd5N6YzABANfQ=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
