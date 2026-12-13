@@ -1016,8 +1016,8 @@ func TestDayStartIsTheMidnightOpeningTheInstantsOwnDay(t *testing.T) {
 		at   time.Time
 		want time.Time
 	}{
-		{"late in the day", time.Date(2026, 12, 11, 23, 59, 59, 0, storedZone), time.Date(2026, 12, 11, 0, 0, 0, 0, storedZone)},
-		{"at the midnight itself, which is another day in UTC", time.Date(2026, 12, 12, 0, 0, 0, 0, storedZone), time.Date(2026, 12, 12, 0, 0, 0, 0, storedZone)},
+		{"the midnight itself", time.Date(2026, 12, 12, 0, 0, 0, 0, storedZone), time.Date(2026, 12, 12, 0, 0, 0, 0, storedZone)},
+		{"the last instant of the day, which is the next day in UTC", time.Date(2026, 12, 11, 23, 59, 59, 999999999, storedZone), time.Date(2026, 12, 11, 0, 0, 0, 0, storedZone)},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -1234,26 +1234,36 @@ func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure(t *testing.T) {
 	rows := []struct {
 		name   string
 		order  []project
-		photos map[string]photoStub
+		photos func(today time.Time) map[string]photoStub
+		want   []string
 	}{
-		{"every candidate failed", orderOf("k", 2), map[string]photoStub{
-			photoURL("k1"): {failure: upstream.UpstreamStatus}, photoURL("k2"): {failure: upstream.UpstreamStatus}}},
-		{"filling ended before the craft", orderOf("k", 1), map[string]photoStub{photoURL("k1"): {failure: upstream.RateLimited}}},
-		{"its feed read empty", nil, map[string]photoStub{}},
+		{"every candidate failed", orderOf("k", 2), func(time.Time) map[string]photoStub {
+			return map[string]photoStub{photoURL("k1"): {failure: upstream.UpstreamStatus}, photoURL("k2"): {failure: upstream.UpstreamStatus}}
+		}, []string{failureOf[knitting], "s1", "q1"}},
+		{"filling ended before the craft", orderOf("k", 1), func(today time.Time) map[string]photoStub {
+			return map[string]photoStub{photoURL("k1"): {stored: today}, photoURL("s1"): {failure: upstream.RateLimited}}
+		}, []string{"k1", failureOf[sewing], failureOf[quilting]}},
+		{"its feed read empty", nil, func(time.Time) map[string]photoStub { return map[string]photoStub{} },
+			[]string{failureOf[knitting], "s1", "q1"}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				s := &stubSource{start: time.Now().In(storedZone), photos: row.photos}
-				carried, err := s.walk(context.Background(), [3][]project{row.order}, feedsAsked(askingEvery(1, 2)))
+				start := time.Now().In(storedZone)
+				s := &stubSource{start: start, photos: row.photos(dayStart(start))}
+				orders := [3][]project{row.order, orderOf("s", 1), orderOf("q", 1)}
+
+				carried, err := s.walk(context.Background(), orders, feedsAsked(askingEvery(1, 2)))
 				if err != nil {
 					t.Fatalf("walk returned %v", err)
 				}
 
-				entries := payloadOf(carried).Entries
-
-				if len(entries) == 0 || labelOf(entries[0]) != failureOf[knitting] {
-					t.Errorf("the payload's first entry is knitting's, want its failure %q: %v", failureOf[knitting], entries)
+				var got []string
+				for _, entry := range payloadOf(carried).Entries {
+					got = append(got, labelOf(entry))
+				}
+				if !slices.Equal(got, row.want) {
+					t.Errorf("the payload = %q, want %q", got, row.want)
 				}
 			})
 		})
