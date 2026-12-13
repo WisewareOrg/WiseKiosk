@@ -152,8 +152,8 @@ afterEach(async () => {
   expect(left.outstanding, `${left.outstanding} requests were left outstanding by the case`).toBe(0);
 });
 
-/** The titles of a 200 answer's reading, in order. */
-async function titlesOf(answer: ReturnType<typeof readCrafting>): Promise<string[]> {
+/** The titles of a 200 answer's reading, in order; fails the test on any other status. */
+async function assertTitlesOf(answer: ReturnType<typeof readCrafting>): Promise<string[]> {
   const read = await answer;
   if (read.status !== 200) throw new Error(`the read answered ${read.status}, want 200`);
   return read.data.map((project) => project.title);
@@ -162,14 +162,12 @@ async function titlesOf(answer: ReturnType<typeof readCrafting>): Promise<string
 describe('the crafting read', () => {
   const stopRows = [
     {
-      craft: 'knitting',
       stops: 'stops at its first answer without a picture',
       count: 4,
       replies: [picture('k0'), picture('k1')],
       slots: [0, 1, 2],
     },
     {
-      craft: 'knitting',
       stops: 'never asks its count',
       count: 3,
       replies: [picture('k0'), picture('k1'), picture('k2'), picture('k3'), picture('k4')],
@@ -177,7 +175,7 @@ describe('the crafting read', () => {
     },
   ] as const;
 
-  it.each(stopRows)("asks $craft's slots from 0 in turn and $stops", async (row) => {
+  it.each(stopRows)("asks knitting's slots from 0 in turn and $stops", async (row) => {
     backend.stage({ knitting: [...row.replies] });
 
     await backend.read(each(row.count)).answer;
@@ -193,43 +191,31 @@ describe('the crafting read', () => {
       quilting: [picture('q0'), picture('q1')],
     });
 
-    const titles = await titlesOf(backend.read(each(3)).answer);
+    const titles = await assertTitlesOf(backend.read(each(3)).answer);
 
     expect(titles).toEqual(['k0', 'q0', 'k1', 'q1', 'k2']);
   });
 
-  it('TST105: a craft ended by a failing status keeps its pictures, and the other crafts keep theirs', async () => {
+  const endings: { rule: string; cite: string; ending: Staged }[] = [
+    { cite: 'TST105', rule: 'a rejecting status', ending: rejection('too fast') },
+    { cite: 'TST105', rule: 'a failing status', ending: failure('stopped') },
+    { cite: 'TST105', rule: 'a request that throws', ending: 'throws' },
+    { cite: 'TST103', rule: 'an abort mid-read', ending: 'held' },
+  ];
+
+  it.each(endings)('$cite: a craft ended by $rule keeps its pictures, and the other crafts keep theirs', async (row) => {
     backend.stage({
-      knitting: [picture('k0'), picture('k1'), rejection('too fast')],
-      sewing: [picture('s0'), picture('s1')],
-      quilting: [picture('q0'), picture('q1')],
-    });
-
-    const answer = await backend.read(each(3)).answer;
-
-    expect(answer.status).toBe(200);
-    expect(answer.status === 200 && answer.data.map((project) => project.title)).toEqual([
-      'k0',
-      's0',
-      'q0',
-      'k1',
-      's1',
-      'q1',
-    ]);
-  });
-
-  it('TST103: a read whose signal aborts mid-read keeps the pictures it gathered', async () => {
-    backend.stage({
-      knitting: [picture('k0'), picture('k1'), 'held'],
+      knitting: [picture('k0'), picture('k1'), row.ending],
       sewing: [picture('s0'), picture('s1')],
       quilting: [picture('q0'), picture('q1')],
     });
     const { answer, abort } = backend.read(each(3));
+    if (row.ending === 'held') {
+      await backend.nextHeld();
+      abort();
+    }
 
-    await backend.nextHeld();
-    abort();
-
-    expect(await titlesOf(answer)).toEqual(['k0', 's0', 'q0', 'k1', 's1', 'q1']);
+    expect(await assertTitlesOf(answer)).toEqual(['k0', 's0', 'q0', 'k1', 's1', 'q1']);
   });
 
   it('TST103: asks every craft’s slot before any craft’s next', async () => {
@@ -298,7 +284,7 @@ describe('the crafting read', () => {
     await expect(backend.read(each(1)).answer).rejects.toThrow();
 
     backend.stage({ knitting: [picture('k0')], sewing: [picture('s0')], quilting: [picture('q0')] });
-    const titles = await titlesOf(backend.read(each(1)).answer);
+    const titles = await assertTitlesOf(backend.read(each(1)).answer);
 
     expect(titles).toEqual(['k0', 's0', 'q0']);
   });

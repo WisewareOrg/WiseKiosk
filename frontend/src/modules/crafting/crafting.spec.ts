@@ -254,7 +254,10 @@ test('TST107: shows a changed answer within one read interval, without a reload'
 
   await expect(page.locator(`${MODULE} ${TITLE}`), 'the changed answer is shown').toHaveText(/^new-/);
   expect((await turnShown(page)).segments, 'the bar counts the grown reply').toBe(3);
-  expect(afterTheChange.urls.length, 'the reading was asked for again at least once').toBeGreaterThanOrEqual(1);
+  expect(
+    afterTheChange.bodies.filter((body) => (body as CraftingRequest).slot === 0),
+    'one read asked each of the three crafts for slot 0 once',
+  ).toHaveLength(3);
   expect(
     await page.evaluate(() => (window as unknown as { standing?: boolean }).standing),
     'the page never reloaded',

@@ -196,7 +196,8 @@ func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
 
 // FuzzValidate drives validate with a craft, a slot, a count and a window
 // (`check-fuzz`, docs/CI.md § Backend fuzz), seeded from validateRows, and asserts it
-// returns without panicking or hanging.
+// returns without panicking or hanging, and that whatever it admits lies inside
+// SRS074's bounds, written here as literals and not as the module's constants.
 func FuzzValidate(f *testing.F) {
 	for _, row := range validateRows {
 		f.Add(string(row.request.Craft), row.request.Slot, row.request.PerDay, row.request.FromNewest)
@@ -662,16 +663,23 @@ func (r reply) shown() string {
 	return project.Title
 }
 
-// mustRead posts the request under a context that never ends and returns what came back. It fails
-// the test on a 200 whose body does not decode as a slot.
-func (w *world) mustRead(ask boundary.CraftingRequest) reply {
+// body is the request as the page sends it. It fails the test on a request that does not marshal.
+func (w *world) body(ask boundary.CraftingRequest) string {
 	w.t.Helper()
 
 	body, err := json.Marshal(ask)
 	if err != nil {
 		w.t.Fatalf("marshalling the request: %v", err)
 	}
-	recorder := w.post(context.Background(), string(body))
+	return string(body)
+}
+
+// mustRead posts the request under a context that never ends and returns what came back. It fails
+// the test on a 200 whose body does not decode as a slot.
+func (w *world) mustRead(ask boundary.CraftingRequest) reply {
+	w.t.Helper()
+
+	recorder := w.post(context.Background(), w.body(ask))
 	got := reply{status: recorder.Code, body: recorder.Body.String()}
 	if recorder.Code == http.StatusOK {
 		if err := json.Unmarshal(recorder.Body.Bytes(), &got.slot); err != nil {
@@ -782,6 +790,9 @@ func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes(t *testing.T) {
 // knittingDay is the request most route cases read: three of the day's projects from the newest six.
 var knittingDay = boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 3, FromNewest: 6}
 
+// knittingOne is the request the budget, cache and rate-limit cases read: the day's first project from the newest six.
+var knittingOne = boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 1, FromNewest: 6}
+
 // TST102<!-- The crafting payload's shape, interleaving and failure entries from hand-written feeds -->
 func TestTST102_ASlotCarriesAProjectAsTitleAndPhotoOrNothing(t *testing.T) {
 	t.Run("a slot with a project", func(t *testing.T) {
@@ -889,7 +900,7 @@ func TestTST099_SlotNIsTheNthCandidateWhosePhotoLoads(t *testing.T) {
 
 // TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends that craft's filling without passing over -->
 func TestTST099_TheRateLimitsRefusalAnswers429AndPassesNothingOver(t *testing.T) {
-	ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 1, FromNewest: 6}
+	ask := knittingOne
 
 	t.Run("the refusal answers 429 and no later candidate is asked", func(t *testing.T) {
 		inWorld(t, func(t *testing.T, w *world) {
@@ -928,7 +939,7 @@ func TestTST099_TheRateLimitsRefusalAnswers429AndPassesNothingOver(t *testing.T)
 // TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->
 func TestTST103_AFailedPhotoIsTakenByTheFirstReadAfterFiveMinutes(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
-		ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 1, FromNewest: 6}
+		ask := knittingOne
 		today := w.today(ask)
 		w.stage.answer(today[0].photo, response{status: http.StatusNotFound})
 		if got := w.mustRead(ask); got.shown() != today[1].title {
@@ -950,14 +961,21 @@ func TestTST103_AFailedPhotoIsTakenByTheFirstReadAfterFiveMinutes(t *testing.T) 
 // TST104<!-- The route's filling time fits inside the page's read deadline with its reserve -->
 func TestTST104_AWalkThatSpendsItsBudgetAnswersNoProjectAtTheBudget(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
-		ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 1, FromNewest: 6}
+		ask := knittingOne
 		today := w.today(ask)
-		// Seven seconds is under the supplier's timeout, so each photo is a skip that costs seven
-		// seconds. Seven does not divide thirty, so no photo's answer lands on the budget's
-		// instant, where two fake-clock timers would race. Candidates 0 to 4 start at 0, 7, 14, 21
-		// and 28 seconds, so 5 is the first that could start only after the budget.
+		// A step under the supplier's timeout makes each photo a skip that costs a step. A step that
+		// divides the budget would land an answer on the budget's instant, where two fake-clock
+		// timers would race; candidate unreached is the first that could start only after it.
+		const step = 7 * time.Second
+		if walkBudget%step == 0 {
+			t.Fatalf("arrange: the step %s divides the budget %s", step, walkBudget)
+		}
+		unreached := int(walkBudget/step) + 1
+		if unreached >= len(today) {
+			t.Fatalf("arrange: the budget %s needs %d candidates, the feed has %d", walkBudget, unreached+1, len(today))
+		}
 		for _, candidate := range today {
-			w.stage.answer(candidate.photo, response{status: http.StatusNotFound, delay: 7 * time.Second})
+			w.stage.answer(candidate.photo, response{status: http.StatusNotFound, delay: step})
 		}
 
 		began := time.Now()
@@ -971,8 +989,8 @@ func TestTST104_AWalkThatSpendsItsBudgetAnswersNoProjectAtTheBudget(t *testing.T
 		if elapsed != walkBudget {
 			t.Errorf("the walk took %s, want the budget %s", elapsed, walkBudget)
 		}
-		if asked := w.stage.asked(today[5].photo); asked != 0 {
-			t.Errorf("the sixth candidate's photo was requested %d times, want none after the budget was spent", asked)
+		if asked := w.stage.asked(today[unreached].photo); asked != 0 {
+			t.Errorf("candidate %d's photo was requested %d times, want none after the budget was spent", unreached, asked)
 		}
 	})
 }
@@ -995,15 +1013,11 @@ func TestACallerWhoLeavesEndsTheRequestAs503(t *testing.T) {
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			inWorld(t, func(t *testing.T, w *world) {
-				ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 1, FromNewest: 6}
+				ask := knittingOne
 				row.stall(w, w.today(ask))
-				body, err := json.Marshal(ask)
-				if err != nil {
-					t.Fatalf("marshalling the request: %v", err)
-				}
 				ctx, leave := context.WithCancel(context.Background())
 				answered := make(chan *httptest.ResponseRecorder, 1)
-				go func() { answered <- w.post(ctx, string(body)) }()
+				go func() { answered <- w.post(ctx, w.body(ask)) }()
 				synctest.Wait()
 
 				leave()
