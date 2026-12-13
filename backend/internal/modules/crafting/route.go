@@ -97,13 +97,13 @@ func readFeeds(ctx context.Context, supplier *upstream.Supplier, asked [3]bounda
 	return orders, nil
 }
 
-// walk takes each craft's day from its order in two passes. The first takes the
-// photos stored since the start of the read's day, in day order, with no request.
-// The second fills the slots still empty, one slot per craft in turn so a slow
-// fill is shared across the crafts, fetching one photo at a time. A candidate
-// that fails is passed over for the craft's next. Filling ends at the first of:
-// the fill deadline, the backend's own rate limit refusing a photo, and a caller
-// who left. The one error is a caller who left.
+// walk fills each craft's day from its order, the three crafts concurrently.
+// Within a craft, the photos stored since the start of the read's day are taken
+// first, in day order, with no request. The slots still empty are then filled by
+// fetching in day order, one photo at a time, and a candidate that fails is
+// passed over for the craft's next. A craft's filling ends at the first of: the
+// fill deadline, which every craft shares; the backend's own rate limit refusing
+// one of its photos; and a caller who left. The one error is a caller who left.
 func walk(
 	ctx context.Context,
 	start time.Time,
@@ -113,53 +113,76 @@ func walk(
 	asked [3]boundary.CraftingFeed,
 ) ([3][]boundary.CraftingEntry, error) {
 	since := dayStart(start)
-	var chosen [3][]*boundary.CraftingEntry
-	var count, next [3]int
-	for i, order := range orders {
-		chosen[i] = make([]*boundary.CraftingEntry, len(order))
-		for pos, p := range order {
-			if count[i] == asked[i].PerDay {
-				break
-			}
-			if entry := storedToday(storedSince, since, p); entry != nil {
-				chosen[i][pos] = entry
-				count[i]++
-			}
-		}
-	}
-
 	fill, cancel := context.WithDeadline(ctx, start.Add(fillBudget))
 	defer cancel()
-	for ended, filled := false, true; filled && !ended; {
-		filled = false
-		for i, order := range orders {
-			for count[i] < asked[i].PerDay && next[i] < len(order) && !ended {
-				pos := next[i]
-				next[i]++
-				if chosen[i][pos] != nil {
-					continue
-				}
-				entry, stop, err := fillOne(ctx, fill, get, order[pos])
-				if err != nil {
-					return [3][]boundary.CraftingEntry{}, err
-				}
-				ended = stop
-				if entry != nil {
-					chosen[i][pos] = entry
-					count[i]++
-					filled = true
-					break
-				}
-			}
+
+	var out [3][]boundary.CraftingEntry
+	var errs [3]error
+	var wg sync.WaitGroup
+	for i := range orders {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			out[i], errs[i] = fillCraft(ctx, fill, since, storedSince, get, orders[i], asked[i].PerDay)
+		}()
+	}
+	wg.Wait()
+
+	for _, err := range errs {
+		if err != nil {
+			return [3][]boundary.CraftingEntry{}, err
+		}
+	}
+	return out, nil
+}
+
+// fillCraft fills one craft's day from its order: what was stored today first,
+// then fetches in day order until the day is full, the order runs out, or its
+// filling ends.
+func fillCraft(
+	ctx, fill context.Context,
+	since time.Time,
+	storedSince func(photo string, since time.Time) (string, bool, error),
+	get func(ctx context.Context, photo string) (string, error),
+	order []project,
+	perDay int,
+) ([]boundary.CraftingEntry, error) {
+	chosen := make([]*boundary.CraftingEntry, len(order))
+	count := 0
+	for pos, p := range order {
+		if count == perDay {
+			break
+		}
+		if entry := storedToday(storedSince, since, p); entry != nil {
+			chosen[pos] = entry
+			count++
 		}
 	}
 
-	var out [3][]boundary.CraftingEntry
-	for i := range chosen {
-		for _, entry := range chosen[i] {
-			if entry != nil {
-				out[i] = append(out[i], *entry)
-			}
+fetching:
+	for pos, p := range order {
+		if count == perDay {
+			break
+		}
+		if chosen[pos] != nil {
+			continue
+		}
+		entry, ended, err := fillOne(ctx, fill, get, p)
+		switch {
+		case err != nil:
+			return nil, err
+		case ended:
+			break fetching
+		case entry != nil:
+			chosen[pos] = entry
+			count++
+		}
+	}
+
+	var out []boundary.CraftingEntry
+	for _, entry := range chosen {
+		if entry != nil {
+			out = append(out, *entry)
 		}
 	}
 	return out, nil
