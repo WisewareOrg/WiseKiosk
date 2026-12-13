@@ -24,7 +24,7 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 5a3f640cbdd9377358ca0aeedcad0e6a72141e443b21a4bfad8a64616a7f91ee
   type: file
-reviewed: -IHnRWrR15VE_vpjKj4gUc0AUimXdGWL9uqkrVcu-1E=
+reviewed: yfYLd637LYw04lxtdCE1Bg-Of6nCthjjrqzIggROP0w=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
@@ -32,7 +32,7 @@ text: |
   408 or 429, by a refused type, by being one
   byte over the route's declared size ceiling, read from the route rather than restated, or by the image
   host answering with a redirect to another host, is passed over in that read and not requested
-  again on a later one, so that a cold read whose first sewing candidate is over the size ceiling
+  again on a later one; that a cold read whose first sewing candidate is over the size ceiling
   fills all three crafts; that a photo whose request finds the host unwell, by a server-error
   status, 408, 429 or a failed connection, ends that read's filling; that an address the module
   refuses for its host is passed over without a request and
