@@ -142,7 +142,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UpstreamFailure'
-  # A module data route: the crafting module's request and answer are the `Crafting*` components below, and the
+  # A module data route: the crafting module's payload is the `Crafting*` components below, and the
   # route declares the full set (ADR 0026 rev 2).
   /api/crafting:
     post:
@@ -159,7 +159,7 @@ paths:
               $ref: '#/components/schemas/CraftingRequest'
       responses:
         '200':
-          description: The project at the slot, or none; a source failure is answered here as none.
+          description: The entry at the slot, or none past the craft's last project.
           content:
             application/json:
               schema:
@@ -490,14 +490,14 @@ components:
         - knitting
         - sewing
         - quilting
-      description: One of the crafts the module carries, in the order the page's rounds take them.
+      description: One of the crafts the module carries.
     CraftingRequest:
       type: object
       description: >-
         One craft, and the position of one project among that craft's day
-        (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent
-        window of 1 to 50 no smaller than the count -->). It is the whole of what this route reads
-        of a request.
+        (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window
+        of 1 to 50 no smaller than the count, and a slot within the count -->). It is the whole of
+        what this route reads of a request.
       required:
         - craft
         - slot
@@ -509,7 +509,7 @@ components:
         slot:
           type: integer
           description: >-
-            The position among the day's loadable projects of this craft, from 0 to one less than
+            The position among the craft's day of the project asked for, from 0 to one less than
             `perDay`.
         perDay:
           type: integer
@@ -524,22 +524,32 @@ components:
     CraftingSlot:
       type: object
       description: >-
-        The project at one slot, or none
+        One slot of one craft's day: its project, at slot 0 the craft's failure where it has none,
+        and otherwise nothing
         (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure,
         across the boundary -->).
       properties:
-        project:
-          $ref: '#/components/schemas/CraftingProject'
-    CraftingProject:
+        entry:
+          $ref: '#/components/schemas/CraftingEntry'
+    CraftingEntry:
       type: object
-      description: One project, with its photo.
+      description: One turn's project, or why its craft has none.
       required:
-        - title
-        - photo
+        - available
       properties:
+        available:
+          type: boolean
+          description: Whether this entry carries a project.
         title:
           type: string
+          description: Present only where `available` is true.
         photo:
           type: string
           description: >-
             The project's photo as a complete `data:image/jpeg` or `data:image/png` base64 URI.
+            Present only where `available` is true.
+        message:
+          type: string
+          description: >-
+            Why this craft has no project, in plain language. Present only where `available` is
+            false.

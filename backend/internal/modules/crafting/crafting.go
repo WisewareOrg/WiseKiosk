@@ -22,13 +22,15 @@ import (
 // Module names this module in a failure body (the boundary path's final segment).
 const Module = "crafting"
 
-// crafts maps each craft the module carries to the feed its projects come from; a craft with no
-// key here is one the module does not carry (SRS079<!-- The crafting module puts each craft's chosen
+// craft is one craft and the feed its projects come from.
+type craft struct{ name, feedURL string }
+
+// crafts are the crafts the module carries (SRS079<!-- The crafting module puts each craft's chosen
 // projects, or that craft's failure, across the boundary -->).
-var crafts = map[boundary.CraftingCraft]string{
-	boundary.Knitting: "https://www.allfreeknitting.com/rss-feed",
-	boundary.Sewing:   "https://www.allfreesewing.com/rss-feed",
-	boundary.Quilting: "https://www.favequilts.com/rss-feed",
+var crafts = map[boundary.CraftingCraft]craft{
+	boundary.Knitting: {"Knitting", "https://www.allfreeknitting.com/rss-feed"},
+	boundary.Sewing:   {"Sewing", "https://www.allfreesewing.com/rss-feed"},
+	boundary.Quilting: {"Quilting", "https://www.favequilts.com/rss-feed"},
 }
 
 // imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its
@@ -149,29 +151,30 @@ func dayNumber(at time.Time) int64 {
 }
 
 // todaysOrder is the order projects are tried in on the date of at: the newest
-// request.FromNewest candidates, rotated to start at the day's offset. The first
-// request.PerDay are the day's choice and the rest the next candidates
+// asked.FromNewest candidates, rotated to start at the day's offset. The first
+// asked.PerDay are the day's choice and the rest the next candidates
 // (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
 // in its window -->).
-func todaysOrder(candidates []project, request boundary.CraftingRequest, at time.Time) []project {
-	window := candidates[:max(0, min(request.FromNewest, len(candidates)))]
-	if len(window) <= request.PerDay {
+func todaysOrder(candidates []project, asked boundary.CraftingRequest, at time.Time) []project {
+	window := candidates[:max(0, min(asked.FromNewest, len(candidates)))]
+	if len(window) <= asked.PerDay {
 		return slices.Clone(window)
 	}
-	start := int(dayNumber(at) * int64(request.PerDay) % int64(len(window)))
+	start := int(dayNumber(at) * int64(asked.PerDay) % int64(len(window)))
 	return append(slices.Clone(window[start:]), window[:start]...)
 }
 
 // The bounds a request is judged against (SRS074<!-- The crafting module admits per craft a daily
-// count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->).
+// count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the
+// count -->).
 const (
 	minPerDay     = 1
 	maxPerDay     = 16
 	maxFromNewest = 50
 )
 
-// validate refuses a request outside what the module carries. The text says what is accepted and
-// never echoes what was sent.
+// validate refuses a request outside the module's crafts and bounds. The text says what is accepted
+// and never echoes what was sent.
 func validate(request boundary.CraftingRequest) error {
 	if _, carried := crafts[request.Craft]; !carried {
 		var names []string
@@ -188,6 +191,17 @@ func validate(request boundary.CraftingRequest) error {
 		return fmt.Errorf("the slot must be from 0 to one less than the count")
 	}
 	return nil
+}
+
+// projectEntry is the entry of a project shown with its photo's data URI.
+func projectEntry(p project, photo string) *boundary.CraftingEntry {
+	return &boundary.CraftingEntry{Available: true, Title: &p.title, Photo: &photo}
+}
+
+// failureEntry is the entry of a craft that has no project to show.
+func failureEntry(c craft) *boundary.CraftingEntry {
+	message := c.name + " feed unavailable"
+	return &boundary.CraftingEntry{Available: false, Message: &message}
 }
 
 // walkBudget bounds one request's walk of the day's order, spent across the feed and every photo it
@@ -214,7 +228,7 @@ func Config() upstream.Config {
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxPerDay),
+		Burst:             len(crafts) * (1 + maxPerDay), // room for one cold read's requests at the largest daily count
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}

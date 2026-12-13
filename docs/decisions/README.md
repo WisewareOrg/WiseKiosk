@@ -68,7 +68,6 @@ amended, so a number in git history need not mean what it means here.
 | [0027](0027-frontend-test-runners.md) | 1 | 2026-08-18 | The frontend's two test tiers run on two runners: Vitest for units, Playwright for render, the render tier needing a browser that computes layout and paint |
 | [0028](0028-bundled-config-validator.md) | 2 | 2026-08-18 | The configuration validator is ajv's 2020-12 build, compiled to a standalone function at build time; ajv is a devDependency and never reaches the bundle |
 | [0029](0029-api-explorer-swagger-ui.md) | 3 | 2026-09-09 | The API explorer renders `boundary/openapi.yaml` with a build-fetched, never-committed Swagger UI; interactive locally via a self-contained dev server in `docs/site` (`just docs-serve`, :5174, no backend or frontend change), browsable-only on the published site |
-| [0030](0030-crafting-photo-per-request.md) | 1 | 2026-12-13 | The crafting photo travels one project per request, inside the module route's JSON reply; not every photo in one reply, not an image route, not one request per card turn |
 
 ## Revisions
 

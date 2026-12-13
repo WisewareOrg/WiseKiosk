@@ -23,9 +23,6 @@
       (cfg.quilting.per_day as number),
   );
 
-  /** The UI spec's nothing-to-show line (README § States). */
-  const NOTHING_LOADED = 'Craft feeds unavailable';
-
   const clock = createMarqueeClock();
 
   let tick = $state(0);
@@ -45,14 +42,12 @@
       <p class="waiting" data-module-loading>Reading projects…</p>
     {:else if reading.state === 'unavailable'}
       <p class="waiting" data-module-unavailable>{reading.failure.message}</p>
-    {:else if reading.data.length === 0}
-      <p class="waiting" data-crafting-empty>{NOTHING_LOADED}</p>
     {:else}
-      {@const projects = reading.data}
-      {@const turn = tick % projects.length}
-      {@const project = projects[turn]}
-      {@const title = project.title}
-      <Card>
+      {@const entries = reading.data}
+      {@const turn = tick % entries.length}
+      {@const entry = entries[turn]}
+      {@const title = entry.title ?? '\u00a0'}
+      <Card status={entry.available ? undefined : entry.message}>
         {#snippet header()}
           <span class="title-column">
             <span class="title section-label" data-crafting-title use:clock.marquee={title}
@@ -60,9 +55,9 @@
             >
           </span>
         {/snippet}
-        <img class="photo" data-crafting-photo src={project.photo} alt="" />
+        <img class="photo" data-crafting-photo src={entry.photo} alt="" />
         {#snippet footer()}
-          <ProgressBar count={projects.length} current={turn} {capacity} />
+          <ProgressBar count={entries.length} current={turn} {capacity} />
         {/snippet}
       </Card>
     {/if}

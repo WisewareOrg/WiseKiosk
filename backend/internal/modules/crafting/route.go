@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
@@ -43,57 +44,60 @@ func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) 
 	cr.route.ServeHTTP(w, r)
 }
 
-// fetch answers one request: the project at its slot, or none.
+// fetch answers one request: the project at its slot of the craft's day, and at slot 0 the craft's
+// failure where it has none.
 func fetch(ctx context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest) (boundary.CraftingSlot, error) {
 	if err := validate(request); err != nil {
 		return boundary.CraftingSlot{}, upstream.Invalid(err.Error())
 	}
-	return pick(ctx, supplier, request, time.Now())
-}
-
-// pick walks today's order for the request's craft and returns the project at its slot among the
-// loadable ones, or none.
-func pick(ctx context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest, at time.Time) (boundary.CraftingSlot, error) {
 	walk, cancel := context.WithTimeout(ctx, walkBudget)
 	defer cancel()
 
-	candidates, err := upstream.Get(walk, supplier, crafts[request.Craft], parseFeed)
-	if err != nil {
-		_, failure := walkEnds(ctx, walk, err)
-		return boundary.CraftingSlot{}, failure
+	entry := pick(walk, supplier, request, time.Now())
+	if entry == nil && request.Slot == 0 {
+		entry = failureEntry(crafts[request.Craft])
 	}
-	loaded := 0
-	for _, p := range todaysOrder(candidates, request, at) {
-		if !admitPhotoURL(p.photo) {
-			continue
-		}
-		uri, err := upstream.Get(walk, supplier, p.photo, photoURI)
-		if err != nil {
-			if end, failure := walkEnds(ctx, walk, err); end {
-				return boundary.CraftingSlot{}, failure
-			}
-			continue
-		}
-		if loaded == request.Slot {
-			return boundary.CraftingSlot{Project: &boundary.CraftingProject{Title: p.title, Photo: uri}}, nil
-		}
-		loaded++
-	}
-	return boundary.CraftingSlot{}, nil
+	return boundary.CraftingSlot{Entry: entry}, nil
 }
 
-// walkEnds reports whether the walk ends at err, and the error to answer with. A walk that is not
-// over leaves the choice to its caller: a feed answers no project and a photo is skipped.
-func walkEnds(ctx, walk context.Context, err error) (end bool, answer error) {
-	var failure *upstream.Error
-	switch {
-	case errors.As(err, &failure) && failure.Outcome == upstream.RateLimited:
-		return true, err
-	case ctx.Err() != nil:
-		// The caller left, so the answer is the shutting-down one whatever Get returned.
-		return true, &upstream.Error{Outcome: upstream.ShuttingDown}
-	case walk.Err() != nil:
-		return true, nil
+// pick returns the slot-th project of the craft's day whose photo loads, or nil. Photos the supplier
+// already holds come first, in the day's order, so a slot keeps the photo it got; the rest follow in
+// the day's order, a photo that fails passed over. The walk's end or a refusal by the rate limit
+// stops the walk (SRS076<!-- The crafting module chooses each craft's projects afresh each day from
+// the newest in its window -->).
+func pick(walk context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest, at time.Time) *boundary.CraftingEntry {
+	candidates, err := upstream.Get(walk, supplier, crafts[request.Craft].feedURL, parseFeed)
+	if err != nil {
+		return nil
 	}
-	return false, nil
+	var held, unheld []project
+	for _, p := range todaysOrder(candidates, request, at) {
+		switch {
+		case !admitPhotoURL(p.photo):
+		case upstream.Holds(supplier, p.photo):
+			held = append(held, p)
+		default:
+			unheld = append(unheld, p)
+		}
+	}
+
+	loaded := 0
+	for _, p := range slices.Concat(held, unheld) {
+		photo, err := upstream.Get(walk, supplier, p.photo, photoURI)
+		switch {
+		case err == nil && loaded == request.Slot:
+			return projectEntry(p, photo)
+		case err == nil:
+			loaded++
+		case walk.Err() != nil || rateLimited(err):
+			return nil
+		}
+	}
+	return nil
+}
+
+// rateLimited reports whether err is the supplier's own rate limit refusing a call.
+func rateLimited(err error) bool {
+	var failure *upstream.Error
+	return errors.As(err, &failure) && failure.Outcome == upstream.RateLimited
 }

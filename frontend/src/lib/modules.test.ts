@@ -13,7 +13,7 @@ async function postedBodies(read: () => Promise<unknown>): Promise<unknown[]> {
     bodies.push(init?.body ? JSON.parse(String(init.body)) : undefined);
     return Promise.resolve(new Response('{}', { status: 200 }));
   });
-  await read();
+  await read().catch(() => undefined);
   return bodies;
 }
 

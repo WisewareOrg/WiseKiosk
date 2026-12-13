@@ -25,8 +25,7 @@ export interface CommonProps {
 /**
  * One registered module: what draws it, and — where it is fed by the backend — how its payload is
  * read and how often. A module with no `read` is a local one: it renders from something already
- * present, needs no cadence, and the shell fetches nothing for it. A `read` may assemble its answer
- * from several of its route's answers; every failing answer is still one the route gave.
+ * present, needs no cadence, and the shell fetches nothing for it.
  */
 export interface ModuleEntry {
   readonly component: Component<CommonProps>;
@@ -42,11 +41,9 @@ export interface ModuleEntry {
  *
  * This is the one file in the shared frontend that names a module
  * (docs/contracts/module-contract.md § Dependency direction). The reading is bound here rather than
- * in the component so that the component stays fed by its props alone (part 1). A module's read
- * may live in its own directory, as crafting's does, and be bound here
- * (docs/ARCHITECTURE.md § Frontend).
- * Every request is made through the client generated from the boundary schema, so none is written
- * by hand (ADR 0008 rev 8).
+ * in the module so that the component stays fed by its props alone (part 1); what does the reading
+ * is the client generated from the boundary schema, so no request is written by hand
+ * (ADR 0008 rev 8).
  */
 export const modules: Record<string, ModuleEntry> = {
   clock: { component: Clock },

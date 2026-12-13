@@ -5,7 +5,7 @@
  */
 
 import type { CraftingOptions } from '../../config/types';
-import type { CraftingProject } from '../../lib/boundary/client';
+import type { CraftingEntry } from '../../lib/boundary/client';
 import type { Payload } from '../../lib/payload';
 import type { readCrafting } from './crafting';
 
@@ -13,7 +13,7 @@ import type { readCrafting } from './crafting';
 export interface CraftingProps {
   reachable: boolean;
   config: CraftingOptions;
-  payload: Payload<CraftingProject[]>;
+  payload: Payload<CraftingEntry[]>;
 }
 
 /** What the read hands back: its reading at 200, or a failing answer as the route gave it. */

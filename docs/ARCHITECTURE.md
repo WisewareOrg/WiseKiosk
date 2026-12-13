@@ -204,7 +204,8 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held.
+mapping makes of the body is never held. A module that must start no call asks `upstream.Holds`
+whether the cache holds a success for a URL, which never spends a token or joins a flight.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -497,9 +498,8 @@ large for one leaves it rather than growing it
 **Layout assembly places what it is handed and fetches nothing.** A configuration entry's module name
 resolves through a registry in `src/lib/` that carries what draws a module and, where it is fed by the
 backend, how its payload is read and how often. That second half is what makes a module
-upstream-backed on this side, and it is bound in the registry rather than in the component, so the
-component stays fed by its props alone. A module's read may live in its own directory, as crafting's
-does, and be bound by the registry. A name the registry cannot resolve renders as that
+upstream-backed on this side, and it is bound in the registry rather than in the module so the
+component stays fed by its props alone. A name the registry cannot resolve renders as that
 region's own state rather than as an empty region. The render tier augments the registry with its own
 stubs rather than replacing it, so a module's render test exercises the registration the display ships
 with while the framework's obligations are still read against shapes no product module has to supply.
@@ -516,18 +516,8 @@ and a waiting line that never resolves cannot be told from a module that is brok
 sits above the slowest request's worst case (the park route's two sequential outbound calls at the
 framework timeout, or one crafting request's walk budget), so a slow source is reported by the
 backend as that module's failure rather than abandoned here as an answer that never came. A
-crafting read is several requests, each under that deadline, so a slow source shows as a slot with
-no picture.
-
-**One crafting request is in flight page-wide, and that figure is a free choice.** No obligation
-names it. It is taken from the footprint every other upstream-backed placement has, one socket, and
-chosen against the browser's pool of six connections per host under HTTP/1.1, which the liveness
-probe shares: a read of several requests per craft, issued concurrently by every crafting
-placement, would take the pool and starve the probe. The cost is that a cold read is as long as its
-requests in sequence, so a read the page gives up on keeps the pictures it gathered and the
-crafts it did not reach drop out of that read, and the next read resumes from the backend's cache.
-The figure is revisited if the page is served over HTTP/2, if the probe leaves the pool, or if a
-page-wide read budget lands. The module's `readCrafting` carries the queue.
+crafting read is one request per slot, each sent after the previous one answers, all under that one
+deadline; a read the deadline cuts short keeps the entries it gathered.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

@@ -121,7 +121,8 @@ themeparks.wiki — and a new module joins it the same way.
    generated server interface declares for this path, whose one-line body hands the request to the
    module's `upstream.Route`. The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
-   as often as the module needs. Judging the request is the module's because what a request carries
+   as often as the module needs, or `upstream.Holds` to learn whether the supplier holds a success
+   for a URL, without making a call. Judging the request is the module's because what a request carries
    is the module's — the constraint its location must satisfy, and the location its answer is about,
    are both named in the module's requirements and neither is a framework universal; the URL the
    module writes from that location is the key its answer is cached under. **A field the schema
@@ -362,8 +363,8 @@ either. The enumeration's upstream rate bound is met by the success cache holdin
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
 crafting's burst is sized to one cold page's requests at the largest daily count with every photo
-loading. Under steady photo failures the tokens can run out, and a slot then answers 429, which ends
-that craft for the read; the next read resumes from the cache. That is accepted.
+loading. Under steady photo failures the tokens can run out, and a slot then answers no project,
+which ends that craft for the read; the next read resumes from the cache. That is accepted.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):

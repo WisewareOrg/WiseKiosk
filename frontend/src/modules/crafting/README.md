@@ -5,21 +5,21 @@ specification — the composition the module's component is built to and reviewe
 composition — where each element sits, at what step, and how the groups are set apart — and traces
 each choice to the obligation it realises.
 
-![Reference render of the crafting module in the bottom row of the display: at the left a closed theme-park card, a park icon and park name with hours above a dim divider and the word CLOSED under a park icon; in the middle column, at its left edge and on the row's bottom line, the plain line Craft feeds unavailable with no card around it; at the right a crafting card whose header reads MAGICAL QUILT: ENGLISH PAPER PIECING, cut off at the card's edge, over a square full-colour photograph of a red and white quilt, with an eight-segment bar at its foot and the second segment lit.](./crafting-composition.png)
+![Reference render of the crafting module in the bottom row of the display: at the left a closed theme-park card, a park icon and park name with hours above a dim divider and the word CLOSED under a park icon; in the middle column a crafting card with an empty header band over its divider, the words SEWING FEED UNAVAILABLE centred in a black body and a nine-segment bar at its foot with the second segment lit; at the right a crafting card whose header reads MAGICAL QUILT: ENGLISH PAPER PIECING, cut off at the card's edge, over a square full-colour photograph of a red and white quilt, with the same nine-segment bar and the third segment lit.](./crafting-composition.png)
 
 *Rendered at the kiosk viewport (1920×1080) with the bundled Inter face and the live configuration's
 `edge_band` of 3, which makes a column 618.4 px wide. The closed park card is the real
 [park wait-times](../park_wait_times/README.md) component drawn from a stubbed reply in which every
 ride of one park is closed, so the park's name, hours and rides are not live data. The two crafting
-placements are one module drawn in two states, side by side so they can be read against each other.
-Their placement is illustrative, as park's is — where the module goes is the configuration's, not
-this spec's. The middle placement is the *Nothing to show* state of *States*, below.
-The right placement is a project's card, in a rotation in which the sewing craft brought no picture
-and so has no turns: knitting and quilting add four turns each, the bar draws eight segments, of a
-capacity of twelve, and the second turn, a quilting project, is the one shown.
-The card is held at the start of its title's scroll. The title is a real feed title; the photograph is
-a stand-in, the Wikimedia Commons file "Mary Harris quilt Crystal Bridges Art Museum.jpg" by
-MauraWen, released under CC0 1.0. The data is staged, not live. The PNG
+cards are one card drawn in two states, side by side so they can be read against each other, which is
+why they touch where one placed module's card never would. Their placement is illustrative, as park's
+is — where the module goes is the configuration's, not this spec's — and so is their rotation: nine
+turns, which is four items from each of two feeds and one failed-feed card, with the failed card in
+its feed's first slot, as the turns interleave (*The failed-feed card*, below). The live
+card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock;
+in the module the shared card's footer, which its status does not hide, draws it (*The failed-feed
+card*, below). The title is a real feed title; the photograph is a stand-in, the Wikimedia Commons
+file "Mary Harris quilt Crystal Bridges Art Museum.jpg" by MauraWen, released under CC0 1.0. The PNG
 is reduced to 256 colours to stay under the repository's file-size limit.*
 
 It is **not** a requirement. Composition is deliberately outside the requirements tree (the
@@ -47,16 +47,14 @@ Stated here so the spec reads whole; each carries its date.
   content is admitted above the emission ceiling by SRS030<!-- Only content is rendered above the emission ceiling -->;
   how bright a photograph is on the glass is a property of the photograph and of the region the
   operator gives it, not a limit this spec sets.
-- **A craft that yields no picture has no turns** (2026-12-13). A feed that is down, or whose
-  projects have no usable photograph, adds no card and says nothing of it; the other crafts' turns
-  cycle, and the rotation is that much shorter.
-- **When nothing loads, the module says so in its own place** (2026-12-13), in words this spec
-  owns (*States*, *Nothing to show*).
-- **A photograph travels with its project, one project to a request** (2026-12-13), inside the
-  module route's reply
-  ([ADR 0030 rev 1](../../../../docs/decisions/0030-crafting-photo-per-request.md)).
+- **A failed feed borrows the closed park card's look** (2026-12-03), carrying a short
+  plain-language reason as its text, in place of that feed's turns; it takes one turn and one
+  progress segment.
 - **The progress bar is the shared bar as it is** (2026-12-06): the current segment lit, one pixel
   thick.
+- **The failed card keeps its header band and divider, empty, holding the title line's height; the
+  reason is the card's only text; the rotation bar stays drawn on the failed turn and steps onto its
+  segment** (2026-12-06).
 - **In a region shared with other modules, the card takes the height left; the photo fills what the
   header and bar leave** (2026-12-06).
 - **The module composes inside whatever region it is handed** (2026-12-03) and does not choose or
@@ -153,7 +151,7 @@ measured against the feeds as they stood that day, and nothing re-checks it.
 ### Body — the photograph
 
 The project's photograph, full colour and not dimmed, filling the card's body as above. Nothing is drawn
-over it: the card's own text is the title. A product shot on white
+over it: the card's own text is the title and, in the failed state, the reason. A product shot on white
 lights a patch of glass as large as the body it fills; imagery as content is allowed to (see
 *The rulings this composition rests on*, above), and how large that patch is, is the placement's.
 
@@ -166,7 +164,7 @@ through the day's projects the rotation has come, and that more are coming, with
 inside the card a segment is 59.9 px wide at 9 items, 43.5 px at 12, 19.1 px at 24 and 6.8 px at 48.
 A rotation larger than about 48 items reads as dots rather than segments. This spec draws no second
 form for a longer rotation; what holds the rotation inside that is
-SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s.
+SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->'s.
 
 ## Type and spacing
 
@@ -177,7 +175,7 @@ calibrated bounds).
 | Element | Step |
 |---|---|
 | project title | `body` (uppercase, tracked), at `--type-section-header-weight` |
-| nothing-to-show line | `body` |
+| failed-feed reason | `body` (uppercase, tracked), at `--type-section-header-weight` |
 | loading line | `body` |
 | unavailable message | `body` |
 
@@ -188,7 +186,7 @@ The card's outer width is one frame column (*Placement and shape*).
 ## Grouping, and coherence with the rest of the display
 
 Hierarchy is carried by size, weight and position only — never by dimming or colour (the contract's
-emission rule). The title and the plain lines are drawn at `--emission-content`; the only dim marks are the
+emission rule). The title and the reason are drawn at `--emission-content`; the only dim marks are the
 header divider, the card outline and the bar's unlit segments, all `--emission-stroke` below the
 emission ceiling. The photograph is the one thing on the card whose colours are its own.
 
@@ -208,21 +206,46 @@ never a blank region (the styling contract; the
 [module contract](../../../../docs/contracts/module-contract.md)):
 
 - **A project** — the composition above.
-- **Nothing to show** — the plain line *Craft feeds unavailable* at the `body` step, left-aligned
-  whatever the region's anchor, in the module's own place with no card, marked
-  `data-crafting-empty`. It is the has-read state with a reading that holds no project, drawn only when every request was
-  answered and none brought one
-  (SRS112<!-- The crafting module says it has nothing to show only when every request was answered and none brought a project -->).
+- **A feed failed, or was read and ended with no usable items** — the **failed-feed card**, below,
+  in place of that feed's turns.
 - **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
   region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.
 - **Unavailable** — the failure's own plain-language message at the `body` step, left-aligned whatever
-  the region's anchor, in the module's own place, affecting no other module. This is the whole
-  module having no reading, whether the route reported a failure or a request went unanswered; it is
-  not the nothing-to-show line.
+  the region's anchor, in the module's own place, affecting no other module. This is the whole module having no reading; a single feed failing
+  is the failed-feed card, not this.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable
   backend are different states*). This is not the module's own state to draw.
+
+### The failed-feed card
+
+A failed feed shows the **closed park card's look** — the shared card's `status` form, which draws the
+card at the footprint of a live one with its content hidden and the status over it — because it reads
+better than a park's failure screen. What differs from a live card:
+
+- **The header band and divider are kept, empty**, holding the title line's height, so the card is the
+  size of a live card on every turn and its divider does not move. A failed feed has no project title,
+  and nothing is drawn in the band.
+- **The reason is the card's only text**, in the status's label slot where park shows `Closed`: *Knitting
+  feed unavailable*, *Sewing feed unavailable* or *Quilting feed unavailable*, centred over the body at
+  the `body` step, uppercase and tracked as the shared card sets its status. It names the craft, so a
+  viewer can tell which feed it is, and never the source; the ban on a craft name is the header's alone.
+- **No icon.** Park's closed card carries the park's own glyph; crafting has no identity glyph and no
+  craft icon, and park draws its closed look without one where a park has no glyph.
+- **One turn, one segment.** The card takes the feed's place in the rotation, one turn and one bar
+  segment, in the feed's first slot. How the crafts' turns interleave is
+  SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->'s;
+  within a round the order is knitting, sewing, quilting.
+- **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
+  turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
+  so the bar is the card's `footer`, which its status does not hide.
+
+A feed that is read but ends with no usable items — a feed left without photos this read included — is
+the same card, so even when all three feeds are empty the region shows three of them rather than
+nothing. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
+wording: a viewer across a room cannot act on the difference between a failed fetch and an empty
+result.
 
 ## What each choice realises
 
@@ -237,9 +260,9 @@ column cites the framework item.
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
 | the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
 | the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
-| the nothing-to-show line, only when every request was answered and none brought a project | SRS112<!-- The crafting module says it has nothing to show only when every request was answered and none brought a project --> |
 | the loading line, the unavailable message and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |
 | full-white text, dim strokes only, hierarchy by size and weight | SRS032<!-- Readable text is carried at full emission --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | every type step at or above the type-size floor | SRS033<!-- Text holds a minimum size against the display, at every resolution --> |
@@ -254,6 +277,8 @@ Confirmed against a photograph of the deployed display, not a monitor (the desig
 - the **rotation bar** and the **card outline** are thin marks, and the study is explicit that thin
   strokes are the first thing a bright reflection dissolves; the bar is the one to check, since it is
   one pixel thick and its lit segment is the only sign of progress;
+- the **bar on the failed turn**, where it sits beneath a black body rather than a photograph, and
+  whether the single lit segment reads against it;
 - the **title's scroll**: its speed and holds read comfortably at the deployed viewing distance, and
   whether a title long enough to be cut short by the interval is a real loss in the shop;
 - the **cover crop in a third**, where a square or portrait product shot shows a centre strip of
