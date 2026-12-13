@@ -4,7 +4,7 @@ header: |
   A craft left with no chosen project whose photo is held is carried as that feed's failure
 level: 138
 links:
-- SRS079: vOC9C_dBt83EcvHoHRFMceRZ3AIsUrmhrwJL55DQBH0=
+- SRS079: juxiCVqlfG4wj3ZFh27carRwZtKsuYkO898p2o6Q9js=
 normative: true
 rationale: |
   It runs the walk into the shaping because only the walk over the photos knows a craft was left
@@ -16,14 +16,14 @@ ref: ''
 references:
 - keyword: func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 82aabb3fc8ea863b06ad35a5efe5d40b2a393392b0a45300366648dc234c732d
+  sha: 69ee55b6144484b4f4d9a6b2aa168c7728bbb9106edfc557eb5fb47fe7a871e2
   type: file
-reviewed: FGu98VWZHB6xnrcWSjedJ3diCCaHw4alvOQrahoQRRw=
+reviewed: VvVwXzgxVOpuVP6Ev9YZrfgBv18_8T571gkg1rQkIIc=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
   stand-in for its photo reads, its result handed to the module's shaping, asserting that a craft left
-  with no photo - every candidate failing, the filling ended before it by a refusal of the rate limit,
+  with no photo - every candidate failing, its filling ended by a refusal of the rate limit,
   or its feed read empty - is carried as that feed's failure with why.
 verification-justification: |
   Settles that a craft the walk leaves with no photo is carried as that feed's failure, for each way

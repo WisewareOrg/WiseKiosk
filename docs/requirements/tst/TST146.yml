@@ -4,7 +4,7 @@ header: |
   Photos stored that day are taken first in the day's order, a substitute keeps its place, and a new day starts afresh
 level: 147
 links:
-- SRS076: Ru5bRFhWpW7doeitEX8B--Q9hlPuxT2AFgTv0BwBjvI=
+- SRS076: 3UlKbc-fiDs8GLX6synDrjnrjPcLz7bHLNrnm3j5qoE=
 normative: true
 rationale: |
   Each row checks one clause of its parent. The take of what was stored that day, and the order a
@@ -17,9 +17,9 @@ ref: ''
 references:
 - keyword: func TestTST146_PhotosStoredTodayAreTakenFirstInTheDaysOrderAndANewDayStartsAfresh
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 82aabb3fc8ea863b06ad35a5efe5d40b2a393392b0a45300366648dc234c732d
+  sha: 69ee55b6144484b4f4d9a6b2aa168c7728bbb9106edfc557eb5fb47fe7a871e2
   type: file
-reviewed: 4SNMoiJi5dc1E3EZpNxW0Yp6HlfVEYTMu1EcH5TKzgs=
+reviewed: GJJkJgGsIXbX7C0en95siIDDfslNA9UIPljR2fyJRNA=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a

@@ -19,8 +19,8 @@ rationale: |
   window can supply. A refusal by the backend's own rate limit, and a wait cut short by the time the
   module allows itself for filling a read, say nothing about the photo: passing the project over would
   drop it for a reason that is the backend's rather than the project's, and its substitute would take
-  a slot the project never got to try. Those end the read's filling instead, and a later read asks for
-  the project again
+  a slot the project never got to try. Those end that craft's filling in the read instead, and a later
+  read asks for the project again
   (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
   A project passed over does not take its slot back from its substitute later that day, though its
   photo would then answer: on the owner's ruling of 2026-12-13 the substitute stays, so a viewer is
@@ -35,7 +35,7 @@ rationale: |
   SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
   minutes behind its source -->.
 ref: ''
-reviewed: zUahUaVtF1R0hzh-5vKjqrQwASFzRk5jZBN_ckca408=
+reviewed: zO9YsfKYyaSW-KpEjiepJcP5T8Bd-vNohmx-zrcuSwQ=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
@@ -51,9 +51,10 @@ verification-justification: |
   count, and the choice is the daily count drawn only from the window's newest. Read again from the
   module's walk over a day's candidates, against a stand-in for its photo reads and with stored
   instants either side of the start of the read's day: a photo that fails when fetched and an address
-  the module refuses are passed over for the next candidate; a refusal by the rate limit ends the
-  filling with its project not passed over; the candidates whose photos were stored that day are taken
-  first, in the day's order, a substitute keeping its place ahead of the project it replaced; and on a
+  the module refuses are passed over for the next candidate; a refusal by the rate limit ends that
+  craft's filling with its project not passed over; the candidates whose photos were stored that day
+  are taken first, in the day's order, a substitute keeping its place ahead of the project it
+  replaced; and on a
   new day a photo stored the day before is not taken first. That neither a refusal by the rate limit
   nor a wait the filling time cut short is remembered against the photo is read from the framework's
   own tests, which the walk's checks cite.

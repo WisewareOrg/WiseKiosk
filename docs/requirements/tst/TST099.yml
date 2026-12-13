@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  A failed photo or a refused address is passed over, and a refusal by the rate limit ends the fill without passing over
+  A failed photo or a refused address is passed over, and a refusal by the rate limit ends that craft's filling without passing over
 level: 121
 links:
-- SRS076: Ru5bRFhWpW7doeitEX8B--Q9hlPuxT2AFgTv0BwBjvI=
+- SRS076: 3UlKbc-fiDs8GLX6synDrjnrjPcLz7bHLNrnm3j5qoE=
 normative: true
 rationale: |
   One failure the host answers with stands for every such way a photo can fail. The walk reads a
@@ -18,7 +18,7 @@ ref: ''
 references:
 - keyword: func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusalEndsFilling
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 82aabb3fc8ea863b06ad35a5efe5d40b2a393392b0a45300366648dc234c732d
+  sha: 69ee55b6144484b4f4d9a6b2aa168c7728bbb9106edfc557eb5fb47fe7a871e2
   type: file
 - keyword: func TestARateLimitedAnswerIsNeverStored
   path: backend/internal/upstream/get_test.go
@@ -28,16 +28,16 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: HR4qQWee81KqEx-8N2X0AVtvyR-z750GeAmUHnG__uc=
+reviewed: OTgvnspt9isMsoljIZaeGH7uhboMRW5rpFhDKzqb3dM=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk over a day's
   candidates against a stand-in for its photo reads, asserting that a photo that fails when fetched,
   a fetch whose own wait ran out included, is passed over for the next candidate in that read, and
   that an address the module refuses is passed over without a fetch; and that a refusal by the
-  backend's own rate limit ends that read's filling for every craft, nothing further being fetched and
-  its project not passed over. And, by the framework's tests in
-  backend/internal/upstream/get_test.go, that a refusal by the rate limit is not stored, so
+  backend's own rate limit ends that craft's filling in the read, nothing further being fetched for it
+  and its project not passed over, while another craft goes on filling. And, by the framework's tests
+  in backend/internal/upstream/get_test.go, that a refusal by the rate limit is not stored, so
   the photo is asked for again once the limit has room, and that a caller which stops waiting does not
   end its request, whose answer is held for the next caller.
 verification-justification: |

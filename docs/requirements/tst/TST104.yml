@@ -4,7 +4,7 @@ header: |
   The route's filling time fits inside the page's read deadline with its reserve
 level: 126
 links:
-- SRS080: PE779eYu716d-W565n_NEh4zlHLyemLjqBH8bglDOiA=
+- SRS080: YzypUXtd_OXklLEPJ3_2JfJbODDT5caM7o9BbsalNgI=
 normative: true
 rationale: |
   The shape of TST079<!-- The shown wait is no more than five minutes behind the source -->,
@@ -17,9 +17,9 @@ references:
 - keyword: func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 82aabb3fc8ea863b06ad35a5efe5d40b2a393392b0a45300366648dc234c732d
+  sha: 69ee55b6144484b4f4d9a6b2aa168c7728bbb9106edfc557eb5fb47fe7a871e2
   type: file
-reviewed: j0Creaj6SnJElIfvPY5noamRGEWXOn9OxM4shgsQtHw=
+reviewed: LfE576OxJvg0K7v_pqf-eJJa1VniF1g1YTKKTld3RDY=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared

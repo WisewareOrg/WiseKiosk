@@ -239,7 +239,7 @@ const fillBudget = 20 * time.Second
 // SuccessTTL is how long a feed or a loaded photo is served from cache
 // (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
 // craft's feed --> and
-// SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->);
+// SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->);
 // NegativeTTL is the failing path's own bound
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
 // for a craft's feed -->), for a feed or a photo.

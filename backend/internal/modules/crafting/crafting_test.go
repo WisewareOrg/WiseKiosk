@@ -1091,7 +1091,7 @@ func TestTST146_PhotosStoredTodayAreTakenFirstInTheDaysOrderAndANewDayStartsAfre
 	}
 }
 
-// TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the fill without passing over -->
+// TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends that craft's filling without passing over -->
 func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusalEndsFilling(t *testing.T) {
 	const elsewhere = "https://elsewhere.example/k1.jpg"
 	offHost := []project{{title: "k1", photo: elsewhere}, orderOf("k", 2)[1]}
@@ -1168,7 +1168,7 @@ func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoL
 	})
 }
 
-// TST110<!-- A photo is fetched only to fill a craft's day, never two at once, within its holds, and unread when declared oversize -->
+// TST110<!-- A photo is fetched only to fill a craft's day, within its holds, and unread when declared oversize -->
 func TestTST110_AFullCraftFetchesNothingFetchingStopsOnceItIsFullAndNoTwoFetchesOverlap(t *testing.T) {
 	rows := []struct {
 		name        string

@@ -22,12 +22,11 @@ rationale: |
   deriving a state it was never handed.
   The crafts are interleaved by position - each craft's first entry, then each craft's second, and so
   on, a craft that has run out dropping out of later rounds - with a failure counting as one entry.
-  That is how a read that holds only some of the day's photos thins every craft rather than emptying
-  one. Which craft comes first in a round is the module's UI design spec's.
+  Which craft comes first in a round is the module's UI design spec's.
   The names of the fields and how the photo is encoded are the boundary schema's; a requirement fixing
   either would settle an interface that record is the record of.
 ref: ''
-reviewed: hgGpClUonvyIDzXGbCWQ7K5irvNNOHvEqJFCYZBR6LE=
+reviewed: CLbyCdoEw4rl6bx4HcJrEeIatKyq_pHummdf_cLJeBA=
 status: accepted
 text: |
   The crafting module shall put across the boundary, for each craft, the day's chosen projects it holds
@@ -40,7 +39,7 @@ verification-justification: |
   carries each chosen project's title with its photo inside; and the crafts are interleaved by
   position across unequal counts and a failed feed, the failure taking one entry. Read again from the
   module's walk over a day's candidates against a stand-in for its photo reads, its result handed to
-  the shaping: a craft left with no photo - every candidate failing, the filling ended before it, or its
+  the shaping: a craft left with no photo - every candidate failing, its filling ended, or its
   feed read empty - is carried as that feed's failure with why.
   What it cannot settle is that a title or a photo is true of the project, the source being another
   party's system and outside this one; nor whether the one wording drawn for a failure reads right to

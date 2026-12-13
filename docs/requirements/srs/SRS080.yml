@@ -8,9 +8,9 @@ links:
 normative: true
 rationale: |
   A read the page has stopped waiting for shows a viewer nothing, however much it would have carried.
-  The crafting module's read is three feeds and then a day's photos one at a time, so left to run until
-  its work was done it could outlast the page's patience, and the module would report as unavailable
-  while holding most of what it needed.
+  The crafting module's read is three feeds and then each craft's photos one after another, the crafts
+  side by side, so left to run until its work was done it could outlast the page's patience, and the
+  module would report as unavailable while holding most of what it needed.
   How long the page gives one read is the framework's figure rather than the module's: the module
   confirms it fits inside it rather than arguing it, and a module whose source is slow keeps its
   route's worst case below that deadline (module-contract.md, Writing the module's requirements). The
@@ -22,8 +22,9 @@ rationale: |
   passed over like any other failure
   (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->),
   and a wait the filling time cuts short ends the filling.
-  What the read has filled by then is carried, spread across the crafts in turn so a short read thins
-  every craft rather than emptying one, and later reads fill the rest of the day's photos.
+  What the read has filled by then is carried, each craft filling its own slots alongside the others
+  on the owner's ruling of 2026-12-13, so one craft's slow photos cannot empty the others, and later
+  reads fill the rest of the day's photos.
   Later reads fill the rest only if a failure is not remembered for longer than the photo stays
   failed. The owner ruled on 2026-12-13 that a photo's failure is held for five minutes, as an ordinary
   failure is; this item states that figure as the most a failure keeps a photo passed over, owed to
@@ -31,24 +32,26 @@ rationale: |
   is still empty: once a substitute has filled it, the failed photo is not asked for again that day,
   because the substitute stays. With the least time a failed photo is left unasked, owed to the image
   host
-  (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->),
+  (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->),
   this pins the failure memory at exactly five minutes.
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: nglzh3lBwPjPM4rOWG4DjaP9gHhcgM34mc6AIYywrkc=
+reviewed: 7lg90ZTyt9f5FMAzlKrtjEavGZJNMPPBqV0g8IFaliI=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
-  its source answers. The read shall carry the photos it has, spread across the crafts in turn; later
-  reads shall fill the rest of the day's photos, and a read that starts five minutes or more after a
-  photo failed shall not pass it over for that failure while its slot is still empty.
+  its source answers. The read shall carry the photos each craft has filled, and one craft's photos
+  being slow to answer shall not shorten another craft's filling; later reads shall fill the rest of
+  the day's photos, and a read that starts five minutes or more after a photo failed shall not pass it
+  over for that failure while its slot is still empty.
 verification-justification: |
   Read from the module's walk over a day's candidates against a stand-in for its photo reads, under a
   clock the check drives and with every photo slow to answer: once the filling time is spent no further
-  photo fetch starts, the walk returns when it is spent, and what filled is carried, one craft's photo
-  after another's in turn. Read again from the figures the route declares, against figures stated in
-  the check: the filling time is no shorter than the time the route waits for its source, the filling
+  photo fetch starts, the walk returns when it is spent, and each craft carries what it filled, a craft
+  whose photo hangs past the filling time leaving the other crafts' filling unchanged. Read again from
+  the figures the route declares, against figures stated in the check: the filling time is no
+  shorter than the time the route waits for its source, the filling
   time plus a reserve is no longer than the page's read deadline, and a photo's failure is remembered
   no longer than five minutes. That a failure is neither served nor read as stored once its time is
   over is read from the framework's own tests, which the check cites.
@@ -64,5 +67,11 @@ verification-justification: |
   watches it ask again. A lapsed failure a read never reaches, because the rate limit or the filling
   time runs out on candidates ahead of it, is not asked for until a read does reach it, and no check
   stages that. The side below five minutes is the least time a failed photo is left unasked, a
-  different item's.
+  different item's. The crafts share the rate limit's tokens, so a craft whose photos fail fast spends
+  more of them, and once they run out each craft's next request is refused, ending its filling; no
+  check stages that. That one craft's slow photos leave another's filling whole rests on the image host
+  multiplexing the crafts' requests over the backend's one connection to it, which it does over HTTP/2;
+  were it to answer only over HTTP/1.1, the crafts' requests would queue for that connection and a
+  queued request's own wait would run while it queued. The stand-in has no connection, so no check
+  reaches that.
 verification-method: test
