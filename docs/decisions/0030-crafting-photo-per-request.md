@@ -10,7 +10,7 @@
 
 ## Context
 
-The page may reach no origin but its own backend (SRS010), so the backend must deliver the photo
+The page may reach no origin but its own backend (SRS010<!-- The display page reaches no origin but the backend's -->), so the backend must deliver the photo
 bytes. What is open is the granularity: how many photos one boundary exchange carries.
 
 ## Decision
