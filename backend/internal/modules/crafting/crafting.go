@@ -254,8 +254,9 @@ func Config() upstream.Config {
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             20,
-		Timeout:           upstream.DefaultTimeout,
-		MaxBytes:          1 << 20,
+		// Room for one cold read's requests at the largest daily count: 3 feeds and 3 × 16 photos.
+		Burst:    51,
+		Timeout:  upstream.DefaultTimeout,
+		MaxBytes: 1 << 20,
 	}
 }
