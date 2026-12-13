@@ -382,12 +382,12 @@ count per craft for each order, an order being a local day paired with a feed ve
 orders coexist within one 24-hour hold (four across a spring-forward day): 3 × 3 × 16 = 144 photos at
 the largest daily count. Across placements the photos are drawn from the feed's window, which a
 midnight rotates but does not change, and at most two feed versions are alive within one hold:
-2 × 3 × 50 = 300 at the bounds. It excludes each request's reply, built transiently: the reply holds one photo, whose
-base64 string is about 1.33 times the photo's bytes and `json.Marshal`'s buffer is about the same
-again, so about 2.7 MiB per concurrent request at a `MaxBytes` of 1 MiB. It also excludes the walk's
-encodings of the photos it passes before its slot, each about 1.33 MiB, made one after another and
-dropped: a slot k requests makes up to k + 1 of them, short-lived allocation and not a held
-footprint.
+2 × 3 × 50 = 300 at the bounds. It excludes each request's reply, built transiently: the reply
+holds one photo, whose base64 string is about 1.33 times the photo's bytes and `json.Marshal`'s
+buffer is about the same again, so about 2.7 MiB per concurrent request at a `MaxBytes` of 1 MiB. It
+also excludes the walk's encodings of the photos it passes before its slot, each about 1.33 MiB,
+made one after another and dropped: a request for slot k makes up to k + 1 of them, short-lived
+allocation and not a held footprint.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
