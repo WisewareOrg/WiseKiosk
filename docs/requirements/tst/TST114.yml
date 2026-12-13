@@ -4,24 +4,39 @@ header: |
   An overflowing project title is revealed, and a title that fits stays still
 level: 136
 links:
-- SRS087: JY1nYzSvcaiB2vO1ubwrwS2SOj9hXPoapuOefdigoFM=
+- SRS087: GAo5K3kl68H-P406K0L3BZxKXsWwsppPSknYar04UfI=
 normative: true
 rationale: |
-  The shape of TST090<!-- An overflowing ride name is revealed, and a still one stays still -->.
+  The shape of TST090<!-- An overflowing ride name is revealed, and a still one stays still -->, with
+  the reveal read where it lives: the marquee is shared, so its cycle and its stillness for a text that
+  fits are its own tests', cited here, and this module's part is handing its title to it.
 ref: ''
 references:
-- keyword: 'test(`TST114:'
+- keyword: 'test(''TST114:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
+  sha: 0ed0c4a196355acbc2bfb448148f13132ccf789c0db4976abeb75fd8f0ddcbf4
   type: file
-reviewed: 2aXeZOzHiYI-tfxn6h7__XUR8pEbFJbXQpmCeaIGm1I=
+- keyword: it('runs one column through the whole cycle
+  path: frontend/src/lib/marquee/marquee-clock.test.ts
+  sha: 5cc84d8d78c8cc50a2f754acc480118cbdfd682c25f3a5a375adfaa0dab7ad50
+  type: file
+- keyword: test('marks and scrolls a column whose text overflows it
+  path: frontend/src/lib/marquee/marquee.spec.ts
+  sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
+  type: file
+reviewed: -z30TTF3zm2kgQ0L0tubVQRvfA_A3uAFLdq4oN4TGLw=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock, over a
-  fixture whose title genuinely overflows the header, asserting that the overflowing title is revealed -
-  it leaves its start, reaches the end of what the header does not show, and returns - and that a title
-  that fits never moves.
+  fixture whose title genuinely overflows the header, asserting that the module hands the overflowing
+  title to the marquee and that its column has moved off its start once the opening hold is over. And,
+  by the marquee's own tests, that an overflowing column is held at its start, moved to the end of what
+  it does not show, held there and returned, in frontend/src/lib/marquee/marquee-clock.test.ts; and
+  that a column whose text fits is left unmarked and still, in frontend/src/lib/marquee/marquee.spec.ts.
 verification-justification: |
-  Settles the reveal and the stillness of a title that fits. Leaves unproven that a long title is read
-  in full, which is not obliged, and the titles and viewports the suite does not supply.
+  Settles that the module hands an overflowing title to the marquee and that the title then moves, and,
+  by the cited tests, the whole reveal and the stillness of a text that fits. Leaves unproven that a
+  title fitting the crafting header stays still on a crafting page, which is read from the marquee's
+  own fixture rather than from this module's; that a long title is read in full, which is not obliged;
+  and the titles and viewports the suites do not supply.
 verification-method: test

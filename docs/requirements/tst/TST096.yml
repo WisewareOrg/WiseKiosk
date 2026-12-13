@@ -13,21 +13,26 @@ ref: ''
 references:
 - keyword: 'test(`TST096:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
+  sha: 0ed0c4a196355acbc2bfb448148f13132ccf789c0db4976abeb75fd8f0ddcbf4
   type: file
-- keyword: 'test(''TST096 each craft:'
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aa9d47883df472f966220b06e6eeec264e03502ff43210fe80a93a304e3e5fd8
+- keyword: it('reads crafting by each craft
+  path: frontend/src/lib/modules.test.ts
+  sha: e8ca520e8a7afcb930acbefb2b38059183f6cbadf44d0b6512a7cd9fda2cebec
   type: file
-reviewed: 5ziIkQ1h68wN7GEiZEY8LL78KoLzIHD7Ody7HMYRc4c=
+reviewed: iuA1zDqS1wED4O5PbETEoa1cRnf5xZqcSUq1xLnsZmA=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts against a staged backend whose
   answer is a function of the posted count and window over a shared fixture feed, asserting that at two
   values each of the count and the window the page posts the configured values and draws the different
-  projects the stage selects.
+  projects the stage selects; and, by a unit test of the module's read in
+  frontend/src/lib/modules.test.ts, that each craft is asked for its own count and window, renamed and
+  not swapped.
 verification-justification: |
   Settles that what the configuration names is what the page asks for and draws, at more than one
-  value of each key. Leaves unproven that the stage selects as the real shaping does, which the pair's
-  other half reaches over the shared fixture only.
+  value of each key, and that each craft's pair reaches the request as its own. Per-craft distinctness
+  is proven at the module's read function, not through a rendered page: the render loop posts the same
+  pair for every craft, so a page that swapped two crafts' values would pass it. Leaves unproven that
+  the stage selects as the real shaping does, which the pair's other half reaches over the shared
+  fixture only.
 verification-method: test

@@ -21,17 +21,22 @@ rationale: |
   The pace the title moves at and how long it waits at each end are composition, and the UI design
   spec's rather than this item's.
 ref: ''
-reviewed: g45SBbF7ZNGrwmxa6WA99Rd5d0qedMvpIM_lXX5tCNc=
+reviewed: qZ_8TOkcDY8ZZcxpSqo413jdfutW5SsCdf36Cm2DVAc=
 status: accepted
 text: |
   The crafting module shall bring into view the part of a project's title that its header cannot hold
   at once, by moving the title; a title the header already holds shall not move.
 verification-justification: |
   Read from a rendered page under a driven clock, over a fixture whose title genuinely overflows the
-  header - checked as part of the reading, so a header that never moves is a failure to reveal rather
-  than one with nothing to reveal: the overflowing title leaves its start, reaches the end of what the
-  header does not show, and returns; and a title that fits never moves.
+  header - checked as part of the reading, the title being handed to the marquee only when it
+  overflows, so a header that never moves is a failure to reveal rather than one with nothing to
+  reveal: the module hands the overflowing title to the shared marquee, and the title moves off its
+  start. Read again from the shared marquee's own tests: a column whose text overflows is held at its
+  start, moved to the end of what it does not show, held and returned; and a column whose text fits is
+  left unmarked and still.
   What it does not settle is that a viewer reads the whole of a long title, which the reveal does not
   oblige; nor how fast the title moves or how long it waits, which no check reads against a figure
-  here. It is bounded by the titles the suite supplies and the viewports it renders at.
+  here. That a title fitting the crafting header stays still is read from the marquee's own fixture
+  rather than from a crafting page. It is bounded by the titles the suites supply and the viewports
+  they render at.
 verification-method: test
