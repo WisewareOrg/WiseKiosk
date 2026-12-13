@@ -1093,7 +1093,7 @@ func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheR
 			{"a status asking the module to wait", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusTooManyRequests})
 			}, "", true},
-			{"a status for a request that ran out", func(w *world, first project) {
+			{"the host timing the request out (408)", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusRequestTimeout})
 			}, "", true},
 			{"the connection failing", func(w *world, first project) {

@@ -5,7 +5,7 @@ header: |
   rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: oQ7YIUJWuAW4Jn9Fqn9X9v9RLpN-K0dHaTrwZ0Q1AEg=
+- SRS076: srdojuIQErME_qjCq0ysEVwmCxUR2ydZRFcfEfGgUCk=
 normative: true
 rationale: |
   An undecodable photo is a refused type, so it is not listed apart. The end of filling at an unwell host that SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->
@@ -22,9 +22,9 @@ references:
 - keyword: func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheRateLimitEndsFilling(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 5a3f640cbdd9377358ca0aeedcad0e6a72141e443b21a4bfad8a64616a7f91ee
+  sha: d0d60575eb353489deb08a7599f3e1c3213da82eec373d16bae9a141bd92497a
   type: file
-reviewed: yfYLd637LYw04lxtdCE1Bg-Of6nCthjjrqzIggROP0w=
+reviewed: Q24o8MuunNY3o8nUzGuqNj_rIkUXnETeaPWv611NO1s=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier

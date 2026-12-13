@@ -40,14 +40,15 @@ rationale: |
   backend's rather than the project's. The walk stops there because the limit has no room left, and
   asking for the next candidate would only be refused the same way.
 ref: ''
-reviewed: Pv1DWfNKX8_VahxuMBZ6SoWnA4uMA6HIv8lu2DmpCas=
+reviewed: Aqfnp8jbdDCNJIcKTVKuDQbGaMRmX1g_8MhyRVNmzx4=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
   from the recent window of that feed's newest projects, shall make the same choice for every read of
   that day while the feed it chose from is held, and shall make it afresh when the day changes. It shall
   pass over a project whose photo is held as failed, a project whose address it refuses before any
-  request, and a project whose photo is refused on its own account, and take the next in the day's
+  request, and a project whose photo fails when asked for in any way but those that end the filling,
+  and take the next in the day's
   order. A photo whose request finds the image host unwell, by a server error, a 408 or 429, or an
   unreachable host, and a photo the module's own rate limit refused, shall end that read's filling;
   a photo the rate limit refused shall not be passed over.
@@ -60,7 +61,8 @@ verification-justification: |
   request; an address refused for its host is passed over without a request and without ending the
   filling; two reads in one day against the same held feed carry the same set; and a photo the
   rate limit refused ends that read's filling, no later photo being requested in it. A photo refused
-  by any other status, by its type, by its size or by a redirect off the host is passed over for its
+  by a status other than a server error, 408 or 429, by its type, by its size or by a redirect off
+  the host is passed over for its
   next candidate in that read; one whose request finds the host unwell ends that read's filling, its
   next candidate left to a later read.
   What it cannot settle is a timeout's effect on the walk, which is checked beneath the read's time, and
