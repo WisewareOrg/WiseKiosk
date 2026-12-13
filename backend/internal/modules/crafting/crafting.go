@@ -235,7 +235,10 @@ func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 const fillBudget = 20 * time.Second
 
 // burstSpare is the tokens the burst holds beyond one cold read's walk, which takes one
-// per feed and one per photo up to each craft's largest daily count.
+// per feed and one per photo up to each craft's largest daily count. It absorbs
+// the photos a cold read steps past (SRS076). A read meeting more refusals than
+// the spare, net of the rate's refill, is rate-limited partway and ends its
+// filling; later reads finish it, because the refusals are held to the day's end.
 const burstSpare = 13
 
 // Config is the policy this module's supplier runs under.

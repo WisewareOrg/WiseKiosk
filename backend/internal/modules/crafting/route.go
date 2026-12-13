@@ -104,9 +104,9 @@ type lane struct {
 // candidate that cannot be carried gives its slot to the craft's next. Filling
 // ends, and the candidates left are judged from the hold alone, at the first of:
 // the fill context ending, the read's own rate limit refusing a photo, and a
-// photo failing on a call made for this read, rather than read from the hold,
-// that says the image host is unwell (see imageHostUnwell). A photo refused on
-// its own account is stepped past and the walk goes on.
+// photo whose call for this read finds the image host unwell (imageHostUnwell).
+// A failure read from the hold, or a photo refused on its own account, is
+// stepped past and the walk goes on.
 // The one error is a caller who left.
 func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
 	fill, cancel := context.WithDeadline(ctx, deadline)
@@ -231,14 +231,16 @@ func held(p project, photo string, err error) (carried *boundary.CraftingEntry, 
 	return &entry, true, nil
 }
 
-// imageHostUnwell reports whether a fresh photo failure is one that ends the
-// filling, as opposed to the photo's own refusal.
+// imageHostUnwell reports whether a fresh photo failure says the image host is
+// unwell, rather than that the photo itself was refused.
 func imageHostUnwell(failure *upstream.Error) bool {
 	switch failure.Outcome {
 	case upstream.Timeout, upstream.Unreachable:
 		return true
 	case upstream.UpstreamStatus:
-		return failure.Status >= 500 || failure.Status == 408 || failure.Status == 429
+		return failure.Status >= http.StatusInternalServerError ||
+			failure.Status == http.StatusRequestTimeout ||
+			failure.Status == http.StatusTooManyRequests
 	}
 	return false
 }
