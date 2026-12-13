@@ -1,9 +1,9 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, Held and HeldSince answer from what the cache holds alone, never calling, and Route
-// serves a module's request around it. NewFallback answers the API paths no
-// route takes.
+// outbound call, HeldSince answers from what the cache stored since an instant,
+// never calling, and Route serves a module's request around it. NewFallback
+// answers the API paths no route takes.
 package upstream
 
 import (
@@ -24,8 +24,8 @@ import (
 // reasoning for the figure is docs/ARCHITECTURE.md § Outbound timeout default.
 const DefaultTimeout = 15 * time.Second
 
-// Config is the policy one Supplier runs. Every field but Secret, Inject and
-// HoldUntil is required, and only Timeout has a framework default (docs/ARCHITECTURE.md §
+// Config is the policy one Supplier runs. Every field but Secret and Inject is
+// required, and only Timeout has a framework default (docs/ARCHITECTURE.md §
 // Backend).
 type Config struct {
 	// SuccessTTL is how long a success is served from cache.
@@ -41,11 +41,6 @@ type Config struct {
 	// MaxBytes is the largest response body accepted. A body over it is a
 	// failure rather than a truncation.
 	MaxBytes int64
-	// HoldUntil, where set, decides how long the outcome for target is held,
-	// success or failure: where ok is true it is held until the returned
-	// instant, and otherwise under SuccessTTL or NegativeTTL. stored is the
-	// supplier's clock at store time.
-	HoldUntil func(target string, stored time.Time) (until time.Time, ok bool)
 	// Secret is the logical name of the secret the source needs, empty where it
 	// needs none.
 	Secret string
@@ -60,13 +55,6 @@ type answer struct {
 	failure *Error
 	// stored is the supplier's clock when fly stored the answer.
 	stored time.Time
-}
-
-// flown is what a flight hands its callers: the answer, and whether fly read
-// it from what the cache holds.
-type flown struct {
-	answer
-	fromHold bool
 }
 
 // Supplier is the policy and state one data source is called under, and the
@@ -132,28 +120,25 @@ func NewTransport() *http.Transport {
 func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, error) {
 	var zero T
 
-	got, fromHold := s.results.Get(target)
-	if !fromHold {
+	got, cached := s.results.Get(target)
+	if !cached {
 		flight := s.flights.DoChan(target, func() (any, error) { return s.fly(target), nil })
 		select {
 		case result := <-flight:
-			done := result.Val.(flown)
-			got, fromHold = done.answer, done.fromHold
+			got = result.Val.(answer)
 		case <-ctx.Done():
 			return zero, &Error{Outcome: ShuttingDown}
 		}
 	}
-	return resolve(got, fromHold, mapFn)
+	return resolve(got, mapFn)
 }
 
-// resolve makes the result of an answer: a failure comes back as a copy marked
-// Held where the answer was read from what the cache holds, and a mapFn failure is
-// Malformed and never Held.
-func resolve[T any](a answer, fromHold bool, mapFn func(body []byte) (T, error)) (T, error) {
+// resolve makes the result of an answer: a failure comes back as a copy, and a
+// mapFn failure is Malformed.
+func resolve[T any](a answer, mapFn func(body []byte) (T, error)) (T, error) {
 	var zero T
 	if a.failure != nil {
 		failure := *a.failure
-		failure.Held = fromHold
 		return zero, &failure
 	}
 
@@ -162,21 +147,6 @@ func resolve[T any](a answer, fromHold bool, mapFn func(body []byte) (T, error))
 		return zero, &Error{Outcome: Malformed}
 	}
 	return mapped, nil
-}
-
-// Held returns what mapFn makes of the body the supplier holds for target, and
-// whether it held anything. It reads the response cache alone, whatever a TTL
-// or a HoldUntil instant holds there: it joins no flight, spends
-// no token and makes no call, so a miss is (zero, false, nil). A held failure
-// comes back as an *Error with Held set, and a mapFn failure as Malformed.
-func Held[T any](s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, bool, error) {
-	a, hit := s.results.Get(target)
-	if !hit {
-		var zero T
-		return zero, false, nil
-	}
-	v, err := resolve(a, true, mapFn)
-	return v, true, err
 }
 
 // HeldSince returns what mapFn makes of the body the supplier stored for target
@@ -190,7 +160,7 @@ func HeldSince[T any](s *Supplier, target string, since time.Time, mapFn func(bo
 		var zero T
 		return zero, false, nil
 	}
-	v, err := resolve(a, true, mapFn)
+	v, err := resolve(a, mapFn)
 	return v, true, err
 }
 
@@ -198,28 +168,22 @@ func HeldSince[T any](s *Supplier, target string, since time.Time, mapFn func(bo
 // finished flight stored since the caller's cache read. A rate-limited answer
 // is not stored (docs/ARCHITECTURE.md § Backend). Only a flight that spent a
 // token stores.
-func (s *Supplier) fly(target string) flown {
+func (s *Supplier) fly(target string) answer {
 	if held, ok := s.results.Get(target); ok {
-		return flown{answer: held, fromHold: true}
+		return held
 	}
 	if !s.limiter.AllowN(s.now(), 1) {
-		return flown{answer: answer{failure: &Error{Outcome: RateLimited}}, fromHold: false}
+		return answer{failure: &Error{Outcome: RateLimited}}
 	}
 
 	result := s.call(target)
 	result.stored = s.now()
-	if s.cfg.HoldUntil != nil {
-		if until, ok := s.cfg.HoldUntil(target, s.now()); ok {
-			s.results.SetUntil(target, result, until)
-			return flown{answer: result, fromHold: false}
-		}
-	}
 	ttl := s.cfg.SuccessTTL
 	if result.failure != nil {
 		ttl = s.cfg.NegativeTTL
 	}
 	s.results.Set(target, result, ttl)
-	return flown{answer: result, fromHold: false}
+	return result
 }
 
 // call makes the outbound call under the deadline and the size bound, and

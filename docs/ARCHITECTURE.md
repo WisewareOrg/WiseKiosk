@@ -204,9 +204,9 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held. A module
-that must start no call reads the supplier's hold alone with `upstream.Held`, which answers from the
-hold or reports a miss and never spends a token or joins a flight.
+mapping makes of the body is never held. A module that must start no call reads what the supplier
+stored since an instant with `upstream.HeldSince`, which answers from the cache or reports a miss, an
+entry stored earlier included, and never spends a token or joins a flight.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -240,9 +240,8 @@ that box's `Fetch`, and the box asks the upstream client for each answer it need
 mapping — so neither half serves a payload without the other. The framework/module seam is drawn
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
 level is shared framework.
-A module's policies on its upstream calls — both cache TTLs, any hold to an instant, rate limit and
-burst, outbound timeout, maximum response size — are its supplier's `Config`, written in that
-module's own package, and live nowhere else in code
+A module's policies on its upstream calls — both cache TTLs, rate limit and burst, outbound
+timeout, maximum response size — are its supplier's `Config`, written in that module's own package, and live nowhere else in code
 ([the module contract](contracts/module-contract.md)); that `Config` is data these components
 read rather than a component of its own. A bound on the module's own work across those calls, such
 as a time budget for a walk over several of them, is the module's own constant and not a `Config`
@@ -369,14 +368,13 @@ SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obli
 **The supplier's figures multiply, which is the arithmetic a module author is choosing against.** The
 cache sweeps expired entries on every write, and only a flight that spent a token writes, so what a
 supplier can hold is what its tokens can write before the oldest entry expires: at most
-`Burst + RequestsPerMinute × (longest hold + Timeout)` entries of up to `MaxBytes` each, the longest
-hold being the longest any entry can be kept: the longer of the two TTLs, failures being held too, or
-a hold to an instant, which for a day's end is up to a calendar day, 25 hours across a clock change.
-A flight can hold its token for up to `Timeout` before it writes. That product is the supplier's
-worst-case resident bytes, and it is where the two undefaulted figures land — a generous `MaxBytes`
-is multiplied by however many distinct URLs the rate admits, not paid once. For a supplier whose module names few targets the product is a true but
-loose bound: the operative one is the number of distinct targets the module can name within one hold, times `MaxBytes`, because the
-cache keeps one entry per target. The crafting module's is about 39 MiB for one placement at the default
+`Burst + RequestsPerMinute × (max(SuccessTTL, NegativeTTL) + Timeout)` entries of up to `MaxBytes`
+each. Failures are held too, so the longer TTL governs, and a flight can hold its token for up to
+`Timeout` before it writes. That product is the supplier's worst-case resident bytes, and it is where
+the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
+the rate admits, not paid once. For a supplier whose module names few targets the product is a true
+but loose bound: the operative one is the number of distinct targets the module can name within one
+hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is about 39 MiB for one placement at the default
 counts, about 147 MiB at its largest daily count (about 195 MiB across a spring-forward day) and about
 303 MiB at its bounds across placements, at a `MaxBytes` of 1 MiB: its three feed bodies, and the photo
 bodies held as successes for 24 hours, failures holding no body. A placement keeps at most its daily
