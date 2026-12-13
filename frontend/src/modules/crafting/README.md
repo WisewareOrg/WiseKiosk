@@ -50,9 +50,8 @@ Stated here so the spec reads whole; each carries its date.
 - **A craft that yields no picture has no turns** (2026-12-13). A feed that is down, or whose
   projects have no usable photograph, adds no card and says nothing of it; the other crafts' turns
   cycle, and the rotation is that much shorter.
-- **When nothing loads, the module says so in its own place** (2026-12-13): "Craft feeds
-  unavailable", drawn in the has-read state with no card, and only when every request was answered
-  and none brought a project.
+- **When nothing loads, the module says so in its own place** (2026-12-13), in words this spec
+  owns (*States*, *Nothing to show*).
 - **A photograph travels with its project, one project to a request** (2026-12-13), inside the
   module route's reply
   ([ADR 0030 rev 1](../../../../docs/decisions/0030-crafting-photo-per-request.md)).
@@ -189,7 +188,7 @@ The card's outer width is one frame column (*Placement and shape*).
 ## Grouping, and coherence with the rest of the display
 
 Hierarchy is carried by size, weight and position only — never by dimming or colour (the contract's
-emission rule). The title and the reason are drawn at `--emission-content`; the only dim marks are the
+emission rule). The title and the plain lines are drawn at `--emission-content`; the only dim marks are the
 header divider, the card outline and the bar's unlit segments, all `--emission-stroke` below the
 emission ceiling. The photograph is the one thing on the card whose colours are its own.
 
@@ -211,9 +210,9 @@ never a blank region (the styling contract; the
 - **A project** — the composition above.
 - **Nothing to show** — the plain line *Craft feeds unavailable* at the `body` step, left-aligned
   whatever the region's anchor, in the module's own place with no card, marked
-  `data-crafting-empty`. It is the has-read state with a reading that holds no project: every request
-  was answered and none brought one. A craft that yields no picture while another does is not this
-  state; it simply has no turns.
+  `data-crafting-empty`. It is the has-read state with a reading that holds no project, drawn only when every request was
+  answered and none brought one
+  (SRS112<!-- The crafting module says it has nothing to show only when every request was answered and none brought a project -->).
 - **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
   region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.

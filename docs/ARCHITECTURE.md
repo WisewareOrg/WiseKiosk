@@ -355,8 +355,8 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
   read deadline. The crafting route's worst case is its walk budget
-  ([the module contract](contracts/module-contract.md), *The walk budget of a route that makes
-  several calls*), which sits below that deadline.
+  ([the module contract](contracts/module-contract.md), the free-choice record's outbound-timeout
+  paragraph), which sits below that deadline.
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -497,8 +497,9 @@ large for one leaves it rather than growing it
 **Layout assembly places what it is handed and fetches nothing.** A configuration entry's module name
 resolves through a registry in `src/lib/` that carries what draws a module and, where it is fed by the
 backend, how its payload is read and how often. That second half is what makes a module
-upstream-backed on this side, and it is bound in the registry rather than in the module so the
-component stays fed by its props alone. A name the registry cannot resolve renders as that
+upstream-backed on this side, and it is bound in the registry rather than in the component, so the
+component stays fed by its props alone. A module's read may live in its own directory, as crafting's
+does, and be bound by the registry. A name the registry cannot resolve renders as that
 region's own state rather than as an empty region. The render tier augments the registry with its own
 stubs rather than replacing it, so a module's render test exercises the registration the display ships
 with while the framework's obligations are still read against shapes no product module has to supply.
@@ -516,12 +517,12 @@ sits above the slowest request's worst case (the park route's two sequential out
 framework timeout, or one crafting request's walk budget), so a slow source is reported by the
 backend as that module's failure rather than abandoned here as an answer that never came. A
 crafting read is several requests, each under that deadline, so a slow source shows as a slot with
-no picture, and a cold read can end with crafts unanswered.
+no picture.
 
 **One crafting request is in flight page-wide, and that figure is a free choice.** No obligation
 names it. It is taken from the footprint every other upstream-backed placement has, one socket, and
-chosen against the browser's pool of six connections per host under HTTP/1.1, which the two-second
-liveness probe shares: a read of several requests per craft, issued concurrently by every crafting
+chosen against the browser's pool of six connections per host under HTTP/1.1, which the liveness
+probe shares: a read of several requests per craft, issued concurrently by every crafting
 placement, would take the pool and starve the probe. The cost is that a cold read is as long as its
 requests in sequence, so a read the page gives up on keeps the pictures it gathered and the
 crafts it did not reach drop out of that read, and the next read resumes from the backend's cache.

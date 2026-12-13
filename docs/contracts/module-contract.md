@@ -344,7 +344,10 @@ this section is their record. One of them, how long it waits for its source to a
 the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps
 its route's worst case, its sequential outbound calls at that timeout or the budget the module
 sets on them, below the deadline the page
-holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A comment at the constant
+holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting's refinement is a
+budget of twice `DefaultTimeout` on one request's walk, so a cold first slot, one feed call and one
+photo call, is never cut short. The time left under the page's read deadline has to cover one
+photo's encoding and transfer, about 1.33 MiB of base64, and is unmeasured. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -361,11 +364,6 @@ both are there to catch a runaway rather than to be the bound. Neither value is 
 crafting's burst is sized to one cold page's requests at the largest daily count with every photo
 loading. Under steady photo failures the tokens can run out, and a slot then answers 429, which ends
 that craft for the read; the next read resumes from the cache. That is accepted.
-
-**The walk budget of a route that makes several calls.** Crafting bounds one request's walk at twice
-`upstream.DefaultTimeout`, so a cold first slot, one feed call and one photo call, is never cut short.
-The time left under the page's 35 s deadline has to cover one photo's encoding and transfer, about
-1.33 MiB of base64, and is unmeasured.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
