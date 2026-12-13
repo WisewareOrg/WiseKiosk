@@ -839,13 +839,12 @@ type photoStub struct {
 
 // stubSource stands in for the supplier behind walk's seam, and records what walk asked of it.
 type stubSource struct {
-	mu             sync.Mutex // get may be called concurrently by a defective walk; -race stays quiet
-	start          time.Time  // the walk's start; get's start times are measured from it
-	photos         map[string]photoStub
-	wait           time.Duration   // get's time to answer a photo with no stub of its own
-	fetched        []string        // titles get was called for, in order
-	starts         []time.Duration // when each get started, since start
-	open, mostOpen int
+	mu      sync.Mutex // walk calls get from each craft's goroutine
+	start   time.Time  // the walk's start; get's start times are measured from it
+	photos  map[string]photoStub
+	wait    time.Duration   // get's time to answer a photo with no stub of its own
+	fetched []string        // titles get was called for, in order
+	starts  []time.Duration // when each get started, since start
 }
 
 // newStub starts a walk now, in the stored zone. It must be called inside synctest.Test.
@@ -886,14 +885,7 @@ func (s *stubSource) get(ctx context.Context, photo string) (string, error) {
 	}
 	s.fetched = append(s.fetched, title)
 	s.starts = append(s.starts, time.Since(s.start))
-	s.open++
-	s.mostOpen = max(s.mostOpen, s.open)
 	s.mu.Unlock()
-	defer func() {
-		s.mu.Lock()
-		s.open--
-		s.mu.Unlock()
-	}()
 
 	if stub.onGet != nil {
 		stub.onGet()
@@ -918,6 +910,18 @@ func (s *stubSource) get(ctx context.Context, photo string) (string, error) {
 // walk runs the real walk over the stub from s.start and returns its entries.
 func (s *stubSource) walk(ctx context.Context, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
 	return walk(ctx, s.start, s.storedSince, s.get, orders, asked)
+}
+
+// fetchedByCraft is the fetched titles of each craft, in the order that craft fetched them.
+func (s *stubSource) fetchedByCraft() [3][]string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out [3][]string
+	for _, title := range s.fetched {
+		craft := slices.Index(titlePrefix[:], title[:1])
+		out[craft] = append(out[craft], title)
+	}
+	return out
 }
 
 // mustWalk walks every craft for perDay of the newest window and returns the carried titles.
@@ -1101,23 +1105,23 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusal
 		orders      [3][]project
 		photos      map[string]photoStub
 		want        [3][]string
-		wantFetched []string
+		wantFetched [3][]string
 	}{
 		{"a failed fetch is passed over for the next candidate",
 			[3][]project{orderOf("k", 2)}, map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}},
-			[3][]string{{"k2"}, {}, {}}, []string{"k1", "k2"}},
+			[3][]string{{"k2"}, {}, {}}, [3][]string{{"k1", "k2"}}},
 		{"an address the module refuses is passed over unfetched",
 			[3][]project{offHost}, nil,
-			[3][]string{{"k2"}, {}, {}}, []string{"k2"}},
+			[3][]string{{"k2"}, {}, {}}, [3][]string{{"k2"}}},
 		{"an address the module refuses is not taken even where it was stored today",
 			[3][]project{offHost}, map[string]photoStub{"k1": {stored: heldToday}},
-			[3][]string{{"k2"}, {}, {}}, []string{"k2"}},
+			[3][]string{{"k2"}, {}, {}}, [3][]string{{"k2"}}},
 		{"a fetch whose own wait ran out is passed over",
 			[3][]project{orderOf("k", 2)}, map[string]photoStub{"k1": {failure: upstream.Timeout}},
-			[3][]string{{"k2"}, {}, {}}, []string{"k1", "k2"}},
-		{"the backend's own rate refusal ends the fill for every craft",
-			[3][]project{orderOf("k", 1), orderOf("s", 1)}, map[string]photoStub{"k1": {failure: upstream.RateLimited}},
-			[3][]string{{}, {}, {}}, []string{"k1"}},
+			[3][]string{{"k2"}, {}, {}}, [3][]string{{"k1", "k2"}}},
+		{"the backend's own rate refusal ends that craft's filling",
+			[3][]project{orderOf("k", 2), orderOf("s", 1)}, map[string]photoStub{"k1": {failure: upstream.RateLimited}},
+			[3][]string{{}, {"s1"}, {}}, [3][]string{{"k1"}, {"s1"}}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -1129,8 +1133,8 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusal
 				if !reflect.DeepEqual(got, row.want) {
 					t.Errorf("carried %q, want %q", got, row.want)
 				}
-				if !slices.Equal(s.fetched, row.wantFetched) {
-					t.Errorf("fetched %q, want %q", s.fetched, row.wantFetched)
+				if fetched := s.fetchedByCraft(); !reflect.DeepEqual(fetched, row.wantFetched) {
+					t.Errorf("fetched %q, want %q", fetched, row.wantFetched)
 				}
 			})
 		})
@@ -1139,16 +1143,19 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusal
 
 // TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->
 func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoLongerThanFiveMinutes(t *testing.T) {
-	t.Run("filling stops at the budget, spread across the crafts in turn", func(t *testing.T) {
+	t.Run("filling stops at the budget, and one craft's hanging photo leaves the others filling", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
-			s := newStub(nil)
+			s := newStub(map[string]photoStub{"k1": {wait: 30 * time.Second}})
 			s.wait = 8 * time.Second
-			orders := [3][]project{orderOf("k", 2), orderOf("s", 2), orderOf("q", 2)}
+			orders := [3][]project{orderOf("k", 3), orderOf("s", 3), orderOf("q", 3)}
 
-			got := s.mustWalk(t, orders, 2, 2)
+			got := s.mustWalk(t, orders, 3, 3)
 
-			if want := [3][]string{{"k1"}, {"s1"}, {}}; !reflect.DeepEqual(got, want) {
-				t.Errorf("carried %q, want %q: spread across the crafts in turn", got, want)
+			if want := [3][]string{{}, {"s1", "s2"}, {"q1", "q2"}}; !reflect.DeepEqual(got, want) {
+				t.Errorf("carried %q, want %q: the hanging craft costs the others nothing", got, want)
+			}
+			if fetched := s.fetchedByCraft()[knitting]; !slices.Equal(fetched, []string{"k1"}) {
+				t.Errorf("knitting fetched %q, want only its hanging photo", fetched)
 			}
 			for _, began := range s.starts {
 				if began >= fillBudget {
@@ -1169,7 +1176,7 @@ func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoL
 }
 
 // TST110<!-- A photo is fetched only to fill a craft's day, within its holds, and unread when declared oversize -->
-func TestTST110_AFullCraftFetchesNothingFetchingStopsOnceItIsFullAndNoTwoFetchesOverlap(t *testing.T) {
+func TestTST110_AFullCraftFetchesNothingAndFetchingStopsOnceItIsFull(t *testing.T) {
 	rows := []struct {
 		name        string
 		perDay      int
@@ -1194,19 +1201,6 @@ func TestTST110_AFullCraftFetchesNothingFetchingStopsOnceItIsFullAndNoTwoFetches
 			})
 		})
 	}
-
-	t.Run("no two fetches overlap", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			s := newStub(nil)
-			s.wait = time.Second
-
-			s.mustWalk(t, [3][]project{orderOf("k", 3), orderOf("s", 3), orderOf("q", 3)}, 3, 3)
-
-			if s.mostOpen != 1 {
-				t.Errorf("%d fetches were open at once, want 1", s.mostOpen)
-			}
-		})
-	})
 }
 
 // TST116<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->
@@ -1220,9 +1214,9 @@ func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure(t *testing.T) {
 		{"every candidate failed", orderOf("k", 2),
 			map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}, "k2": {failure: upstream.UpstreamStatus}},
 			[]string{failureOf[knitting], "s1", "q1"}},
-		{"filling ended before the craft", orderOf("k", 1),
+		{"its filling ended by a refusal of the rate limit", orderOf("k", 1),
 			map[string]photoStub{"k1": {stored: heldToday}, "s1": {failure: upstream.RateLimited}},
-			[]string{"k1", failureOf[sewing], failureOf[quilting]}},
+			[]string{"k1", failureOf[sewing], "q1"}},
 		{"its feed read empty", nil, nil, []string{failureOf[knitting], "s1", "q1"}},
 	}
 	for _, row := range rows {
