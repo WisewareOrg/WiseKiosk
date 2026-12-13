@@ -13,46 +13,47 @@ import {
 
 const CRAFTS = Object.values(CraftingCraft);
 
-/**
- * Allows one crafting request in flight page-wide, across every placement (docs/ARCHITECTURE.md
- * § Frontend). A request that throws does not stop the ones queued behind it.
- */
-let turn: Promise<unknown> = Promise.resolve();
+let queue: Promise<unknown> = Promise.resolve();
 
+/**
+ * Runs `ask` after every earlier one has settled, so one crafting request is in flight page-wide,
+ * across every placement (docs/ARCHITECTURE.md § Frontend). A request that throws does not stop
+ * the ones queued behind it.
+ */
 function inTurn<T>(ask: () => Promise<T>): Promise<T> {
-  const mine = turn.then(ask);
-  turn = mine.catch(() => undefined);
+  const mine = queue.then(ask);
+  queue = mine.catch(() => undefined);
   return mine;
 }
 
 interface CraftRead {
-  pictures: CraftingProject[];
+  projects: CraftingProject[];
   failed?: postApiCraftingResponseError;
   unanswered: boolean;
 }
 
-/** Asks one craft's slots in order until one gives no picture, a failing answer, or nothing at all. */
-async function picturesOf(
+/** Asks one craft's slots in order until one gives no project, a failing answer, or nothing at all. */
+async function projectsOf(
   craft: CraftingCraft,
   feed: { perDay: number; fromNewest: number },
   options?: RequestInit,
 ): Promise<CraftRead> {
-  const pictures: CraftingProject[] = [];
+  const projects: CraftingProject[] = [];
   for (let slot = 0; slot < feed.perDay; slot++) {
     let answer;
     try {
       answer = await inTurn(() => postApiCrafting({ craft, slot, ...feed }, options));
     } catch {
-      return { pictures, unanswered: true };
+      return { projects, unanswered: true };
     }
-    if (answer.status !== 200) return { pictures, failed: answer, unanswered: false };
+    if (answer.status !== 200) return { projects, failed: answer, unanswered: false };
     if (!answer.data.project) break;
-    pictures.push(answer.data.project);
+    projects.push(answer.data.project);
   }
-  return { pictures, unanswered: false };
+  return { projects, unanswered: false };
 }
 
-/** The pictures round by round, in craft order, a craft that has run out dropping out. */
+/** The projects round by round, in craft order, a craft that has run out dropping out. */
 function interleaved(lists: CraftingProject[][]): CraftingProject[] {
   const out: CraftingProject[] = [];
   for (let round = 0; lists.some((list) => round < list.length); round++) {
@@ -61,6 +62,11 @@ function interleaved(lists: CraftingProject[][]): CraftingProject[] {
   return out;
 }
 
+/**
+ * One reading from a read's requests: the projects if any loaded, else the first failing answer in
+ * craft order, else a throw if a craft went unanswered, else an empty reading
+ * (SRS112<!-- The crafting module says it has nothing to show only when every request was answered and none brought a project -->).
+ */
 export async function readCrafting(
   config: ModuleOptions,
   options?: RequestInit,
@@ -70,7 +76,7 @@ export async function readCrafting(
   const reads = await Promise.all(
     CRAFTS.map((craft) => {
       const { per_day, from_newest } = configured[craft];
-      return picturesOf(
+      return projectsOf(
         craft,
         { perDay: per_day as number, fromNewest: from_newest as number },
         options,
@@ -78,8 +84,8 @@ export async function readCrafting(
     }),
   );
 
-  const pictures = interleaved(reads.map((read) => read.pictures));
-  if (pictures.length > 0) return { status: 200, data: pictures };
+  const projects = interleaved(reads.map((read) => read.projects));
+  if (projects.length > 0) return { status: 200, data: projects };
   const failed = reads.find((read) => read.failed)?.failed;
   if (failed) return failed;
   if (reads.some((read) => read.unanswered)) throw new Error('a craft went unanswered');

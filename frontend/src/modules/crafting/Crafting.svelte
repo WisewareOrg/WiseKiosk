@@ -23,7 +23,7 @@
       (cfg.quilting.per_day as number),
   );
 
-  /** What the module says when every craft answered and none with a picture. */
+  /** The UI spec's nothing-to-show line (README § States). */
   const NOTHING_LOADED = 'Craft feeds unavailable';
 
   const clock = createMarqueeClock();
@@ -48,10 +48,10 @@
     {:else if reading.data.length === 0}
       <p class="waiting" data-crafting-empty>{NOTHING_LOADED}</p>
     {:else}
-      {@const entries = reading.data}
-      {@const turn = tick % entries.length}
-      {@const entry = entries[turn]}
-      {@const title = entry.title}
+      {@const projects = reading.data}
+      {@const turn = tick % projects.length}
+      {@const project = projects[turn]}
+      {@const title = project.title}
       <Card>
         {#snippet header()}
           <span class="title-column">
@@ -60,9 +60,9 @@
             >
           </span>
         {/snippet}
-        <img class="photo" data-crafting-photo src={entry.photo} alt="" />
+        <img class="photo" data-crafting-photo src={project.photo} alt="" />
         {#snippet footer()}
-          <ProgressBar count={entries.length} current={turn} {capacity} />
+          <ProgressBar count={projects.length} current={turn} {capacity} />
         {/snippet}
       </Card>
     {/if}
