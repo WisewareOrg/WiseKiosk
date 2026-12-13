@@ -1,7 +1,7 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, Held answers from what the cache holds alone, never calling, and Route
+// outbound call, Held and HeldSince answer from what the cache holds alone, never calling, and Route
 // serves a module's request around it. NewFallback answers the API paths no
 // route takes.
 package upstream
@@ -58,6 +58,8 @@ type Config struct {
 type answer struct {
 	body    []byte
 	failure *Error
+	// stored is the supplier's clock when fly stored the answer.
+	stored time.Time
 }
 
 // flown is what a flight hands its callers: the answer, and whether fly read
@@ -177,6 +179,21 @@ func Held[T any](s *Supplier, target string, mapFn func(body []byte) (T, error))
 	return v, true, err
 }
 
+// HeldSince returns what mapFn makes of the body the supplier stored for target
+// at or after since, and whether it held one. It reads the response cache alone:
+// it joins no flight, spends no token and makes no call, so a miss, or an entry
+// stored before since, is (zero, false, nil) and mapFn does not run. A held
+// failure comes back as an *Error, and a mapFn failure as Malformed.
+func HeldSince[T any](s *Supplier, target string, since time.Time, mapFn func(body []byte) (T, error)) (T, bool, error) {
+	a, hit := s.results.Get(target)
+	if !hit || a.stored.Before(since) {
+		var zero T
+		return zero, false, nil
+	}
+	v, err := resolve(a, true, mapFn)
+	return v, true, err
+}
+
 // fly produces the answer for one flight and stores it, or returns the one a
 // finished flight stored since the caller's cache read. A rate-limited answer
 // is not stored (docs/ARCHITECTURE.md § Backend). Only a flight that spent a
@@ -190,6 +207,7 @@ func (s *Supplier) fly(target string) flown {
 	}
 
 	result := s.call(target)
+	result.stored = s.now()
 	if s.cfg.HoldUntil != nil {
 		if until, ok := s.cfg.HoldUntil(target, s.now()); ok {
 			s.results.SetUntil(target, result, until)
