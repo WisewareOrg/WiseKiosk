@@ -16,17 +16,17 @@ rationale: |
   where an answer over the size is expected.
 ref: ''
 references:
-- keyword: func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T)
+- keyword: func TestTST110_AFullCraftFetchesNothingFetchingStopsOnceItIsFullAndNoTwoFetchesOverlap
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
+  sha: cdae16a45b07a68b4fc411cd3898585aaa070dd893fc6445d194a5a379f10d9f
   type: file
-- keyword: func TestTST108_AFeedIsAskedOncePerHoldAndNeverConcurrently(t *testing.T)
+- keyword: func TestTST108_TheFeedHoldIsNoShorterThanADay
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
+  sha: cdae16a45b07a68b4fc411cd3898585aaa070dd893fc6445d194a5a379f10d9f
   type: file
-- keyword: func TestTST109_AFailingFeedIsAskedOncePerFailureWindow(t *testing.T)
+- keyword: func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
+  sha: cdae16a45b07a68b4fc411cd3898585aaa070dd893fc6445d194a5a379f10d9f
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
@@ -36,7 +36,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: -yCrIn5d_UGJQ1AKVkYM-6JS07zvLUL-ObQZ9PQyoHM=
+reviewed: Ss7GNx2ng1_WZjCiLNS7LAlQolYSnp95mg4CCmqW2LE=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a

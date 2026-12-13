@@ -14,11 +14,11 @@ rationale: |
   asserts over hand-written feeds.
 ref: ''
 references:
-- keyword: func TestTST116_ACraftWithNoPhotoHeldIsCarriedAsItsFeedsFailure(t *testing.T)
+- keyword: func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
+  sha: cdae16a45b07a68b4fc411cd3898585aaa070dd893fc6445d194a5a379f10d9f
   type: file
-reviewed: SvdHQtMyWf5sCs8Uv5xT2tqjkVDHZ_wwJ1JXFJQzWHE=
+reviewed: 20wPaJJYQjYLl83KIi-1EGiZR-XAPw7GfiFqjWVqe3A=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a

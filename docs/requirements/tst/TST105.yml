@@ -14,9 +14,9 @@ rationale: |
   its own package and cited here.
 ref: ''
 references:
-- keyword: func TestTST105_AFeedThatFailsByStatusOrByParseCostsOnlyItsCraft(t *testing.T)
+- keyword: func TestTST105_AFeedThatFailsToParseCostsOnlyItsCraft
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
+  sha: cdae16a45b07a68b4fc411cd3898585aaa070dd893fc6445d194a5a379f10d9f
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -26,7 +26,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: tWCRzXpj03DdGr-dKgP39cjgHJswHGW9nB1Nqv8ahcM=
+reviewed: IcfllzplZaNymaqfsuW-bDWVzuXZ35Erj1ZTuidWuZ0=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go through the real supplier

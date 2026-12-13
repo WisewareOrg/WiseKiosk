@@ -12,13 +12,13 @@ references:
 - keyword: func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 43a0e3c39bcc4c509c30c8c46adefeefa413759f0bf38b36f98ebeff27adfc51
+  sha: cdae16a45b07a68b4fc411cd3898585aaa070dd893fc6445d194a5a379f10d9f
   type: file
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
   path: backend/internal/upstream/serve_test.go
   sha: f3c535639ad248d70a16663c569f3f148550f9cdd510a7dc28f4c7efbf22ce9b
   type: file
-reviewed: A8GTuK9lDAbuUlM-CqLNCuMahW8nERm37en99NJZ4Hw=
+reviewed: 4PkjpmF5vv2YmHWTTGdwMJP2EUlO3czDSmMSLX8N5jM=
 status: accepted
 text: |
   Unit test over the backend's judgement of a request in
