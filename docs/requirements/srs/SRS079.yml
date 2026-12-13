@@ -7,40 +7,44 @@ links:
 - SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
 normative: true
 rationale: |
-  A viewer is shown a project as its title over its photograph, so for each craft the payload carries
-  the day's chosen projects as exactly that: the project's title, with its photo carried inside the
-  reply rather than as an address the page would have to reach out to.
+  A viewer is shown a project as its title over its photograph, so the backend answers for a craft's
+  slot with exactly that: the project's title, with its photo carried inside the reply rather than as
+  an address the page would have to reach out to. One request asks for one slot of one craft, so a
+  craft's projects cross the boundary one reply at a time.
   Only the projects the module holds a photo for are carried. A chosen project whose photo has not been
   fetched yet is held back rather than sent bare, and a later read carries it once its photo is held.
   A craft whose feed failed, or was read and left no chosen project whose photo it holds, is carried as
   that feed's failure in its place, saying why. That one entry kind covers a feed that failed, a feed
   read empty, and a feed read whose photos are not fetched yet. The reason drawn is one wording for all
   three, by the UI design spec's ruling under its failed-feed card, because a viewer across a room
-  cannot act on the difference; this item does not state what that wording says.
+  cannot act on the difference; this item does not state what that wording says. The failure answers
+  the craft's first slot, the one every read asks, so a craft's failure is carried once.
   The failure entry is the backend's to make because only the backend's walk over the photos knows a
-  craft was left without one; a page deciding from an empty list that a craft had failed would be
+  craft was left without one; a page deciding from an empty answer that a craft had failed would be
   deriving a state it was never handed.
   The crafts are interleaved by position - each craft's first entry, then each craft's second, and so
   on, a craft that has run out dropping out of later rounds - with a failure counting as one entry.
-  Which craft comes first in a round is the module's UI design spec's.
+  The page does the interleaving, since each reply carries one craft's slot. Which craft comes first in
+  a round is the module's UI design spec's.
   The names of the fields and how the photo is encoded are the boundary schema's; a requirement fixing
   either would settle an interface that record is the record of.
 ref: ''
-reviewed: CLbyCdoEw4rl6bx4HcJrEeIatKyq_pHummdf_cLJeBA=
+reviewed: xqPjWNt_wJoIaMzlGIN0WrxM5kqa3rBIbSa7uTk1SWk=
 status: accepted
 text: |
-  The crafting module shall put across the boundary, for each craft, the day's chosen projects it holds
-  a photo for, each as the project's title with its photo carried inside the reply. A craft whose feed
-  failed, or was read and left no chosen project whose photo it holds, shall be carried as that feed's
-  failure in its place, with why. The crafts shall be interleaved by position, a failure counting as
-  one entry.
+  The crafting module shall put across the boundary, for each slot of a craft's day it is asked for, the
+  project at that slot among the day's chosen projects it holds a photo for, as the project's title
+  with its photo carried inside the reply. A craft whose feed failed, or was read and left no chosen
+  project whose photo it holds, shall be carried at its first slot as that feed's failure in its place,
+  with why. The crafts shall be interleaved by position, a failure counting as one entry.
 verification-justification: |
-  Read from the module's shaping run against hand-written feeds, without a network: what it produces
-  carries each chosen project's title with its photo inside; and the crafts are interleaved by
-  position across unequal counts and a failed feed, the failure taking one entry. Read again from the
-  module's walk over a day's candidates against a stand-in for its photo reads, its result handed to
-  the shaping: a craft left with no photo - every candidate failing, its filling ended, or its
-  feed read empty - is carried as that feed's failure with why.
+  Read from the backend's answer to one slot, run against hand-written feeds and a stand-in for its
+  photo reads, without a network: a slot with a project carries exactly its title with its photo
+  inside; a craft left with no photo - its feed failing or read empty, every candidate failing, or its
+  walk ended by a refusal of the rate limit - is carried at its first slot as that feed's failure with
+  why; and a later slot with no project carries none. Read again from the page's read against staged
+  answers: the crafts are interleaved by position across unequal counts and a failed feed, the failure
+  taking one entry.
   What it cannot settle is that a title or a photo is true of the project, the source being another
   party's system and outside this one; nor whether the one wording drawn for a failure reads right to
   a viewer, which stays a human judgement. It is bounded by the hand-written feeds the suite holds, and how a

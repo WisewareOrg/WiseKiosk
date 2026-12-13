@@ -13,53 +13,61 @@ rationale: |
   fixing the permutation would settle an implementation nothing outside the module reads. The day is
   the backend's, and the page sends no date, so every display reading the same backend sees the same
   day's choice.
+  The new choice arrives as the previous day's photos lapse, not at the change of day. A photo is held
+  for a plain twenty-four hours from its fetch, and a held photo is taken ahead of one that would have
+  to be fetched, so nothing tracks when the day changes: each slot moves to the new day's choice when
+  the photo it holds lapses, which is within a day of the change. A viewer of a mood board cannot tell
+  which hour the choice moved at, and tracking the change of day would be state kept for nobody.
   A project is passed over when its photo cannot be shown - its address refused before any request,
   or its photo failed when asked for, a wait of its own that ran out included - because a project
   without a photo has nothing to draw, and leaving its slot empty would show a viewer less than the
   window can supply. A refusal by the backend's own rate limit, and a wait cut short by the time the
-  module allows itself for filling a read, say nothing about the photo: passing the project over would
-  drop it for a reason that is the backend's rather than the project's, and its substitute would take
-  a slot the project never got to try. Those end that craft's filling in the read instead, and a later
-  read asks for the project again
-  (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
+  module allows itself to answer, say nothing about the photo: passing the project over would drop it
+  for a reason that is the backend's rather than the project's, and its substitute would take a slot
+  the project never got to try. Those end the walk for that request instead, and a later read asks for
+  the project again
+  (SRS080<!-- The crafting module answers each read in the page's time with what it gathered, and later reads fill the rest -->).
   A project passed over does not take its slot back from its substitute later that day, though its
-  photo would then answer: the substitute stays, so a viewer is not shown a project replaced part-way through the day for one that had failed.
+  photo would then answer: the substitute stays, so a viewer is not shown a project replaced part-way
+  through the day for one that had failed. The substitute is held, and a held photo is taken ahead of
+  one that would have to be fetched, so the project it replaced is not asked for again while the day's
+  slots are full; its failure is not what keeps it out.
   The choice holds through the day only as well as what it rests on holds, and the cases where it can
-  still move within a day are accepted. A photo stored the day before whose hold
-  lapses during the day, and which then fails when asked for again, is passed over then. Two
-  placements reading one backend share what it has stored, so a photo one placement fetched can be
-  taken first by the other ahead of a substitute it carries. A read still filling as the day changes
-  stores its photos under the new day, where they can be taken first. And a feed refetched in the
-  middle of a day, or a backend restart, can move the window, the residual argued in
+  still move within a day are accepted. A photo whose hold lapses during the day, and which then fails
+  when asked for again, is passed over then. Two placements reading one backend share what it holds, so
+  a photo one placement fetched can be taken first by the other ahead of a substitute it carries.
+  Around the change of day one slot can show a project of the previous day's choice still held while
+  the next shows the new day's. And a feed refetched in the middle of a day, or a backend restart, can
+  move the window, the residual argued in
   SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
   minutes behind its source -->.
 ref: ''
-reviewed: aWm1PbcuEPYRV6NOEyni-HbJLLwqKcc189jiA1XifE0=
+reviewed: tCUvZS8enZVeJUb6koiDOxe0WsirWjLiGNxt7LyTRYI=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day
   from the recent window of that feed's newest projects, taking them in an order it fixes for that
-  day, and shall make the choice afresh when the day changes. It shall pass over a project only when
-  it refuses the project's address or the project's photo has failed when asked for, and take the next
-  in that order; a refusal by its own rate limit, or a wait cut short by the time it allows itself for
-  filling a read, shall not pass a project over. A project passed over shall not displace, later that
-  day, the project taken in its place.
+  day, and shall move to the new day's choice within a day of the day changing. It shall pass over a
+  project only when it refuses the project's address or the project's photo has failed when asked for,
+  and take the next in that order; a refusal by its own rate limit, or a wait cut short by the time it
+  allows itself to answer, shall not pass a project over. A project passed over shall not displace,
+  later that day, the project taken in its place.
 verification-justification: |
   Read from the module's shaping over a fixture feed, without a network: the same feed, window and date
   give the same choice, different dates give different choices where the window is larger than the
   count, and the choice is the daily count drawn only from the window's newest. Read again from the
-  module's walk over a day's candidates, against a stand-in for its photo reads and with stored
-  instants either side of the start of the read's day: a photo that fails when fetched and an address
-  the module refuses are passed over for the next candidate; a refusal by the rate limit ends that
-  craft's filling with its project not passed over; the candidates whose photos were stored that day
-  are taken first, in the day's order, a substitute keeping its place ahead of the project it
-  replaced; and on a
-  new day a photo stored the day before is not taken first. That neither a refusal by the rate limit
-  nor a wait the filling time cut short is remembered against the photo is read from the framework's
-  own tests, which the walk's checks cite.
-  What it cannot settle. The residuals above are cases the rule meets by design rather than ones a
-  check holds. A failure of a kind other than the one staged reaches the walk as the same kind of
-  value, so it is covered by the framework's classification of it rather than by a row of its own.
-  And that the day changes when a viewer would say it does is outside what the tree can be failed
-  against, the backend's clock being the host's.
+  module's route through its own supplier against a staged source: a photo that fails when fetched and
+  an address the module refuses are passed over for the next candidate; a refusal by the rate limit
+  ends the walk with its project not passed over; and a substitute keeps its slot once the project it
+  replaced would answer again. That neither a refusal by the rate limit nor a wait the walk's bound cut
+  short is remembered against the photo is read from the framework's own tests, which the walk's
+  checks cite.
+  What it cannot settle. The move to the new day's choice is composed rather than driven: a new date
+  gives a new order, read from the shaping, and a held photo lapses at its hold, read from the module's
+  policy and the framework's tests, but no check drives a slot across a change of day to its photo's
+  lapse. The residuals above are cases the rule meets by design rather than ones a check holds. A
+  failure of a kind other than the one staged reaches the walk as the same kind of value, so it is
+  covered by the framework's classification of it rather than by a row of its own. And that the day
+  changes when a viewer would say it does is outside what the tree can be failed against, the
+  backend's clock being the host's.
 verification-method: test

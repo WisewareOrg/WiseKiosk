@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  The route's filling time fits inside the page's read deadline with its reserve
+  A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound
 level: 126
 links:
-- SRS080: JyaRKOBZJ0WE2Kmo4shbQzGTO9lsO3rvYXLDFO-vZfQ=
+- SRS080: yk9VniPvkbXXfVrKQdULNcJL8NhFLGpO9auygcXVtis=
 normative: true
 rationale: |
   The shape of TST079<!-- The shown wait is no more than five minutes behind the source -->,
@@ -14,21 +14,27 @@ rationale: |
   module's own constants.
 ref: ''
 references:
-- keyword: func TestTST104_TheFillingTimeFitsBetweenTheSourceWaitAndThePagesDeadline(t
-    *testing.T)
+- keyword: func TestTST104_TheWalkEndsBeforeThePagesDeadline
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
   type: file
-reviewed: QcgogzK1a2vTc2gh0hTpdkUM2VnuY4GuE5ulhDApmZM=
+- keyword: func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
+  type: file
+reviewed: 4N0_3FlGFWjl3_BOzWuGcGom6zHQS4cDzT-Kbj_fAio=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared
-  figures against figures declared in the test, asserting that the read's filling time is no shorter
-  than the time the route waits for its source, 15 s, and that the filling time plus a 15 s reserve is
-  no longer than the page's read deadline, a 35 s literal named in the test as the page's.
+  Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared figures
+  against figures declared in the test, asserting that the bound on one request's walk is no shorter
+  than the time the route waits for its source, 15 s, and shorter than the page's read deadline, a 35 s
+  literal named in the test as the page's; and, through the module's own supplier against a staged
+  source under a clock the test drives, with every photo failing slowly, that the first slot answers
+  its craft's failure at the bound, the candidate first reachable after it never asked for.
 verification-justification: |
-  Settles that the route's figures leave the stated reserve inside the page's deadline, and catches
-  them drifting up. Leaves unproven the page's own constant moving, since the 35 s is a literal in the
-  test rather than read from the page; and whether the reserve is enough on a Pi Zero-class device,
-  which is arithmetic rather than measured.
+  Settles that one request's walk is bounded inside the page's deadline and no tighter than one wait
+  on the source, catching the bound drifting either way, and that a walk spending its bound answers at
+  it. Leaves unproven the page's own constant moving, since the 35 s is a literal in the test rather
+  than read from the page; and whether the margin left under the deadline covers one photo's encoding
+  and transfer to a Pi Zero-class device, which is unmeasured.
 verification-method: test

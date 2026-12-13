@@ -1,39 +1,41 @@
 active: true
 derived: false
 header: |
-  Photos stored that day are taken first in the day's order, a substitute keeps its place, and a new day starts afresh
+  A substitute keeps its slot after the photo it replaced answers again
 level: 147
 links:
-- SRS076: 6U2m-ah0WmVLhu0ehDrK9qA35WG0aOoc_Fl8Bfw6nJM=
+- SRS076: Q8PJg0FA3BJTa5qqPcZ93NrjVZK2GVLGqigkKKnF5Rs=
 normative: true
 rationale: |
-  Each row checks one clause of its parent. The take of what was stored that day, and the order a
-  craft's entries come out in, check the choice in the day's order; the substitute row checks that a
-  project passed over does not displace its substitute; the row of a failure stored that day checks
-  that a project is passed over when its photo has failed; and the new-day row checks that the choice
-  is made afresh when the day changes. The new day is asserted on the set alone: nothing in the photo
-  path is keyed to a day, so there is no request count across it to check.
+  It checks the clause of its parent that a walk taking each slot afresh could break: a project passed
+  over does not displace, later that day, the project taken in its place. The choice in the day's order
+  is
+  TST098's<!-- A craft's choice is fixed for a date, differs across dates, and is drawn from the window -->,
+  and the passing over is
+  TST099's<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over -->.
 ref: ''
 references:
-- keyword: func TestTST146_PhotosStoredTodayAreTakenFirstInTheDaysOrderAndANewDayStartsAfresh
+- keyword: func TestTST146_ASubstituteKeepsItsSlotAfterThePhotoItReplacedRecovers
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
   type: file
-reviewed: G6eHgdSMnQy5mhV3OrP6MTrc46nTCGZmYvFAF-HqGK0=
+- keyword: func TestHoldsReportsOnlyAHeldSuccessAndNeverCalls
+  path: backend/internal/upstream/held_test.go
+  sha: fb74e3dc63234d5281976a7d53a4ea0281ce7b2294dfc34e9228e972646779d1
+  type: file
+reviewed: uPl4PFyX8Nz9PxjAZdcvUh4JZl0jYS-Bcugh4_AzikQ=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
-  stand-in for its photo reads, with stored instants placed either side of the start of the read's
-  day in a zone the test fixes, asserting that the candidates whose photos were stored that day are
-  taken first, in the day's order and up to the count, ahead of earlier candidates that would have to
-  be fetched; that a substitute stored that day keeps its place ahead of the project it replaced, at a
-  read where that project's photo would answer; that a photo stored that day as failed takes no
-  place; that a craft's entries come out in the day's order whichever way each was taken; and that on
-  a new day a photo stored the day before is not taken first.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
+  own supplier against a staged source, under a clock the test drives, asserting that with a daily
+  count of one and the first candidate's photo failing, the slot shows the second candidate; and that
+  once the first photo answers again, a request for that slot five minutes later still shows the second
+  candidate, the first photo having been asked for only the once it failed. And, by the framework's
+  test in backend/internal/upstream/held_test.go, that only an answer within its hold reads as held,
+  read without a request.
 verification-justification: |
-  Settles the walk's take of what was stored that day, with the start of the day read in the zone the
-  test fixes, so a start of day read in another zone fails it. Leaves unproven that the stand-in's
-  judgement of what was stored since an instant is the framework's, which is tested in the framework's
-  own package rather than here; the cases where the choice can still move within a day, which the
-  parent's rationale accepts and lists; and that the day changes when a viewer would say it does.
+  Settles the substitute keeping its slot once the failure of the project it replaced has lapsed and
+  that project's photo would answer, within one run of the backend. Leaves unproven the cases where the
+  choice can still move within a day, which the parent's rationale accepts and lists; and the slot past
+  the substitute's own hold, beyond which nothing holds it.
 verification-method: test

@@ -1,24 +1,28 @@
 active: true
 derived: false
 header: |
-  A failed photo or a refused address is passed over, and a refusal by the rate limit ends that craft's filling without passing over
+  A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over
 level: 121
 links:
-- SRS076: 6U2m-ah0WmVLhu0ehDrK9qA35WG0aOoc_Fl8Bfw6nJM=
+- SRS076: Q8PJg0FA3BJTa5qqPcZ93NrjVZK2GVLGqigkKKnF5Rs=
 normative: true
 rationale: |
   One failure the host answers with stands for every such way a photo can fail. The walk reads a
   failure only to tell the backend's own refusals from the photo's, so which of the photo's failures it
   was cannot change what the walk does; how each is classified is the framework's, tested in its own
   package. A fetch whose own wait ran out is staged apart because it is the failure nearest the
-  backend's own: a wait the read's filling time cuts short ends the filling instead, at
-  TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->,
-  which drives that time.
+  backend's own: a wait the walk's bound cuts short ends the walk instead, at
+  TST104<!-- A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound -->,
+  which drives that bound.
 ref: ''
 references:
-- keyword: func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusalEndsFilling
+- keyword: func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
+  type: file
+- keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
   type: file
 - keyword: func TestARateLimitedAnswerIsNeverStored
   path: backend/internal/upstream/get_test.go
@@ -28,26 +32,24 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: WOZmRwEqiZdw5zMI3KgfirXfbZoAcNmeanII3tVaKKI=
+reviewed: yVNajFEgSqlWiJYNZVHOt_bbMXjnoTRmjy5q32pKKlw=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk over a day's
-  candidates against a stand-in for its photo reads, asserting that a photo that fails when fetched,
-  a fetch whose own wait ran out included, is passed over for the next candidate in that read, and
-  that an address the module refuses is passed over without a fetch; and that a refusal by the
-  backend's own rate limit ends that craft's filling in the read, nothing further being fetched for it
-  and its project not passed over, while another craft goes on filling. And, by the framework's tests
-  in backend/internal/upstream/get_test.go, that a refusal by the rate limit is not stored, so
-  the photo is asked for again once the limit has room, and that a caller which stops waiting does not
-  end its request, whose answer is held for the next caller.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
+  own supplier against a staged source, asserting that with the first candidate's address refused, or
+  its photo failing, its own wait running out or its bytes not an admitted type, the first slot shows
+  the second candidate and the next slot the third, the refused address never fetched and a failed
+  photo fetched once; and that a refusal by the backend's own rate limit ends the walk with no photo
+  fetched and its project not passed over, the first slot showing the first candidate once the limit
+  has room. And, by the framework's tests in backend/internal/upstream/get_test.go, that a refusal by
+  the rate limit is not stored, and that a caller which stops waiting does not end its request, whose
+  answer is held for the next caller.
 verification-justification: |
-  Settles the walk's own decisions over a photo that fails, its own wait run out included, an address
-  it refuses and a refusal by its rate limit, and, by the cited framework tests, that neither the
-  backend's own refusal nor a wait it stopped short of is remembered against the photo; together with
-  the walk ending its filling on such a wait, those are the check of
+  Settles the walk's own decisions over a photo that fails, its own wait run out and a type it refuses
+  included, an address it refuses and a refusal by its rate limit, and, by the cited framework tests,
+  that neither the backend's own refusal nor a wait it stopped short of is remembered against the
+  photo; together with the walk ending on its bound, those are the check of
   SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->
-  clause that neither passes a project over. Leaves unproven that the stand-in answers as the
-  framework's fetch does, which the route's wiring test over the real supplier exercises and this item
-  does not cite; and that a later read carries a project refused or cut short, which is composed from
-  the cited tests and the walk's take of what was stored that day rather than driven in one run.
+  clause that neither passes a project over. Leaves unproven a project cut short by the walk's bound
+  being shown by a later read, which is composed from the cited tests rather than driven in one run.
 verification-method: test

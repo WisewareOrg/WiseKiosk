@@ -13,9 +13,9 @@ ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 0ed0c4a196355acbc2bfb448148f13132ccf789c0db4976abeb75fd8f0ddcbf4
+  sha: 95095f9bb7b6340ac92bf56c55e9acad557f17e63bf24708f0059d319cc139b1
   type: file
-reviewed: AwKChpQad7s6i7r7_S51FI240jM9t2oscjcvF9Tz7AY=
+reviewed: RNXaWtDPXMZ79OCz3Tb2yDSMXgqg3gU_GaRHrNjgvtw=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts, asserting that a failure entry

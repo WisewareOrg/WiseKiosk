@@ -14,14 +14,13 @@ rationale: |
   keep the day's photos for twenty-four hours, so a photo is held for that plain time from its fetch,
   as a feed is, rather than until any instant the day names.
   The failed bound: a photo that has failed is left unasked for five minutes, the ordinary failure
-  hold, so a read in that time steps past it to the next candidate rather than asking the host again
+  hold, so a request in that time steps past it to the next candidate rather than asking the host again
   for what it has just refused. That is the least time a failure is remembered, owed to the image host;
   the most is owed to the viewer and stated as
-  SRS080's<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->,
+  SRS080's<!-- The crafting module answers each read in the page's time with what it gathered, and later reads fill the rest -->,
   and the two meet at the same five minutes.
-  The crafts fill side by side, so this item does not bound how
-  many photo requests are in flight: what the image host sees is bounded by the holds stated here and
-  by the rate limit below.
+  This item does not bound how many photo requests are in flight: what the image host sees is bounded
+  by the holds stated here and by the rate limit below.
   A photo whose answer declares a body larger than the module accepts would be refused once read, so
   reading it spends the host's bandwidth and the backend's time on bytes that are then thrown away, so
   it is refused from its declared length, before its body is read. An
@@ -32,7 +31,7 @@ rationale: |
   as a result. What is not restated is that the rate is bounded at all and not left for an operator to
   raise (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: wHmuK4BIKTjx594UBw6Hn423B1HVuMdA3A3K_YYZn3E=
+reviewed: d-BTS-2-yQf7TPlZG1gASksvUclPgcpJbqdykRW45Ik=
 status: accepted
 text: |
   The crafting module shall request a photo only to fill a craft's day that is not yet full. It shall
@@ -40,10 +39,11 @@ text: |
   and in any five minutes while it fails. It shall not read the body of a photo whose answer declares
   it larger than the size the module accepts.
 verification-justification: |
-  Read from the module's walk over a day's candidates against a stand-in for its photo reads: a craft
-  whose day is already full fetches nothing, and fetching for a craft stops once its day is full. Read
-  again from the module's declared policy against figures stated in the checks: the hold for an
-  answer is no shorter than twenty-four hours and the hold for a
+  Read from the module's route through its own supplier against a staged source: a request fetches no
+  photo past the project that answers its slot and none it holds, and once every slot of the day is
+  answered, a request for each slot fetches nothing, a failed photo whose failure hold has lapsed
+  included. Read again from the module's declared policy against figures stated in the checks: the
+  hold for an answer is no shorter than twenty-four hours and the hold for a
   failure no shorter than five minutes. That a target is not asked again within its hold, and that an
   answer declaring a length over the size bound is refused with none of its body read while one at the
   bound is read, is read from the framework's own tests, which the check cites.

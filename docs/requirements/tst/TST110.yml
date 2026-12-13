@@ -4,7 +4,7 @@ header: |
   A photo is fetched only to fill a craft's day, within its holds, and unread when declared oversize
 level: 132
 links:
-- SRS085: Vui__5AduQmB8OURN_opLCJ0Wooj2ofS1G9-XFCt0NE=
+- SRS085: 2yJlNBdmB2lCZCauOnzHCvXlBzCcAU4nbVZG2A6Ry9g=
 normative: true
 rationale: |
   The holds are not counted here. The module asks for its photos through the framework's fetch under
@@ -16,17 +16,17 @@ rationale: |
   where an answer over the size is expected.
 ref: ''
 references:
-- keyword: func TestTST110_AFullCraftFetchesNothingAndFetchingStopsOnceItIsFull
+- keyword: func TestTST110_ASlotReadFetchesNothingPastItsSlotAndNothingItHolds
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
   type: file
 - keyword: func TestTST108_TheFeedHoldIsNoShorterThanADay
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
   type: file
 - keyword: func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 396bb21d415033488e47b810e5f9e82a87cab8d72a171e46637515589fd661d7
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
@@ -40,24 +40,23 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: RaR7rGeBoISGNqChJqS_pNU_mlcCLPIWuY0ElNrIk2g=
+reviewed: UdhOFRKPOcpfYFE1wOjbmAznGdAIDWhTa3ogLlHhXEI=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
-  stand-in for its photo reads, asserting that a craft whose day is already full fetches nothing, that
-  fetching for a craft stops once its day is full. And, by the module's policy checks that its hold
-  for an answer is no shorter than twenty-four hours and its hold for a failure no shorter than five
-  minutes, and by the framework's
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
+  own supplier against a staged source, asserting, with a daily count of four and the first candidate's
+  photo failing, that a request for a slot fetches no photo past the project that answers it, that a
+  photo held is not fetched again, and that the failed photo is not fetched again within its failure
+  hold; and that once every slot is answered, a request for each slot after the failure hold has lapsed
+  fetches nothing. And, by the module's policy checks that its hold for an answer is no shorter than
+  twenty-four hours and its hold for a failure no shorter than five minutes, and by the framework's
   tests in backend/internal/upstream/get_test.go, that a photo is asked for no more than once within
   its hold while it answers or while it fails, and that an answer declaring a length over the size
   bound is refused with none of its body read, while one at the bound is read.
 verification-justification: |
-  Settles the walk's decision to fetch only to fill, and, by the cited figures and framework tests,
-  the holds and the size refusal. Leaves unproven, first, the change of day, which is
-  not exercised because nothing in the photo path is keyed to a day: a photo is held for its plain
-  time from its fetch whatever day it was asked on. Second, that the walk's photo reads reach the
-  framework's fetch, which the route's wiring test over the real supplier exercises and this item does
-  not cite. Third, that the live image host declares its photos' length, without which an oversize
-  photo is refused only as it is read; a live run shows it and no check in the suite can. And the
-  bound across a backend restart.
+  Settles the walk's decision to fetch only to fill, a full day included, and, by the cited figures
+  and framework tests, the holds and the size refusal. Leaves unproven, first, the change of day: a
+  photo is held for its plain time from its fetch whatever day it was asked on. Second, that the live
+  image host declares its photos' length, without which an oversize photo is refused only as it is
+  read; a live run shows it and no check in the suite can. And the bound across a backend restart.
 verification-method: test
