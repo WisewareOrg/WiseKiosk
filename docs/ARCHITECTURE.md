@@ -193,7 +193,9 @@ module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often 
 answers from the held response where there is one; where there is not, it joins the call already in
 flight for that URL or starts one, and the flight spends one of the supplier's tokens before it makes
 the outbound call under a deadline and a size ceiling
-(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). A cache hit spends no
+(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). An answer declaring a length over the ceiling is refused, once its
+status is judged, before its body is read; one declaring none is still refused at the ceiling as it is
+read. A cache hit spends no
 token and is never rejected, so the two bounds compose rather than compete
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and each
 supplier's bucket is its own, so one source's traffic never consumes another's budget. Concurrent

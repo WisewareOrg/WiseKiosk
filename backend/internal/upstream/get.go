@@ -235,6 +235,12 @@ func (s *Supplier) call(target string) answer {
 		return answer{failure: &Error{Outcome: UpstreamStatus, Status: response.StatusCode}}
 	}
 
+	// A declared length over the bound is refused unread; ContentLength is -1
+	// when the transport does not know it, which leaves the read bound below.
+	if response.ContentLength > s.cfg.MaxBytes {
+		return answer{failure: &Error{Outcome: Oversize}}
+	}
+
 	// Reading one byte past the bound is what tells a body at the bound from
 	// one over it without holding the whole of an unbounded response.
 	body, err := io.ReadAll(io.LimitReader(response.Body, s.cfg.MaxBytes+1))
