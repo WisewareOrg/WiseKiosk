@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, checkLiveness } from './liveness';
+import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS, checkLiveness } from './liveness';
 
 /**
  * Seams the ask at the global `fetch`, which is where the generated client makes it. The route and
@@ -56,5 +56,12 @@ describe('the liveness check', () => {
 
   it('bounds one ask inside the wait between two, so none overlaps the next', () => {
     expect(LIVENESS_TIMEOUT_MS).toBeLessThan(LIVENESS_INTERVAL_MS);
+  });
+
+  it('TST104: gives one read 35 s, the deadline the backend’s walk budget is held under', () => {
+    expect(
+      REQUEST_TIMEOUT_MS,
+      'the backend’s TestTST104_TheWalkEndsBeforeThePagesDeadline in crafting_test.go holds its walk budget under this literal; re-check it if this changes',
+    ).toBe(35_000);
   });
 });

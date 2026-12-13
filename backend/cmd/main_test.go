@@ -113,6 +113,10 @@ func TestApiSeamReceivesEveryApiPath(t *testing.T) {
 // its judgement can produce; a 400 is a rejection. Wiring either path to the
 // other module's handler changes one of the two, so a swap fails here.
 //
+// Crafting's route answers every source failure as a slot with no project, so it is told apart by
+// being the only module that admits its body (200 with the source called), where the other two
+// modules reject it as 400 with no call.
+//
 // The transport the server is built over counts the calls that reach it, and an
 // admitted request is one that made a call: a server that built its modules
 // over some other transport would leave the count where it was.
@@ -126,8 +130,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 	const (
 		weatherBody = `{"lat":0,"lon":0}`
 		parkBody    = `{"parks":["Magic Kingdom"]}`
-		// craftingBody asks every craft for one project from a window of one.
-		craftingBody = `{"knitting":{"perDay":1,"fromNewest":1},"sewing":{"perDay":1,"fromNewest":1},"quilting":{"perDay":1,"fromNewest":1}}`
+		// craftingBody asks knitting for its first project from a window of one.
+		craftingBody = `{"craft":"knitting","slot":0,"perDay":1,"fromNewest":1}`
 	)
 	cases := []struct {
 		name   string
@@ -141,7 +145,7 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"weather path, the body park admits", "/api/weather", parkBody, http.StatusBadRequest, "", false},
 		{"park path, the body park admits", "/api/park-wait-times", parkBody, http.StatusOK, `"parks"`, true},
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
-		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, `"entries"`, true},
+		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, "", true},
 		{"crafting path, a body naming no craft", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
 	}
 	for _, c := range cases {

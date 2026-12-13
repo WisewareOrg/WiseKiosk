@@ -7,7 +7,7 @@ const PHOTO =
 test('TST113: displays a photo its reply carried under the shipped policy', async ({ page }) => {
   await serveModuleData(page, () => ({
     status: 200,
-    data: { entries: [{ available: true, title: 'Cabled hat', photo: PHOTO }] },
+    data: { project: { title: 'Cabled hat', photo: PHOTO } },
   }));
   await render(page, { modules: [{ region: 'middle_center', module: 'crafting' }] });
 
