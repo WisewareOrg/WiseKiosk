@@ -14,7 +14,7 @@ ref: ''
 references:
 - keyword: func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0a1afbf726633845428d5c5fcf5252870649a2524fc5f7e15bb3efd8bb2f82b6
+  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
   type: file
 - keyword: 'TST103: a read cut off by its signal keeps the entries it gathered'
   path: frontend/src/modules/crafting/crafting.test.ts
@@ -24,7 +24,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: QEdHYAhAbYug0XBuGhthjzAJ-zgy_IIVyHVy5UW_KKM=
+reviewed: 4P970TtfFNEoGq7R9JaVshOHnCs3pZ98ohs8H04pmYc=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's

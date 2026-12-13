@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A slot carries its project as a title and photo or its craft's failure, and the page interleaves the crafts by position
+  A slot carries its project as a title and photo or nothing, and the page interleaves the crafts by position
 level: 124
 links:
 - SRS079: d6WERRqoFipiCPUrPznC2LNccTd30S6k-qlaGyqN3hg=
@@ -9,22 +9,21 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_ASlotCarriesAProjectOrItsCraftsFailure
+- keyword: func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0a1afbf726633845428d5c5fcf5252870649a2524fc5f7e15bb3efd8bb2f82b6
+  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
   type: file
 - keyword: 'TST102: interleaves the crafts by position'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: e1de3be5c0ec701dede64a07c0d6c0fe53b4bed30c0f7bc97593712b46dd4d50
   type: file
-reviewed: 9Gti5SLjpFAkuga02CTcqU7hpWHIf7V9djtbLGOpb-M=
+reviewed: EATdNyS9iNbNaacphdBuBmU1fbg4M3oAJhIkq8wPGQ0=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
   own supplier against a staged source, without a network, asserting that a slot with a project carries
-  exactly its title with its photo inside, the photo being that project's own; that the first slot of a
-  craft whose feed fails carries that feed's failure with why; and that a slot past the craft's last
-  project carries no project. And, by a unit test of the module's read in
+  exactly its title with its photo inside, the photo being that project's own; and that a slot past
+  the craft's last project carries no project. And, by a unit test of the module's read in
   frontend/src/modules/crafting/crafting.test.ts against staged answers, that the crafts are
   interleaved by position, so that a knitting craft of three, a failed sewing craft and a quilting
   craft of two come out as the first knitting, the sewing failure, the first quilting, the second
@@ -32,6 +31,6 @@ text: |
 verification-justification: |
   Settles what crosses the boundary for one slot, and the order the page's read puts the crafts in.
   Leaves unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of
-  the project; the other ways a craft is left with no project at its first slot are
+  the project; the failure a craft left with no project carries at its first slot is
   TST116's<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->.
 verification-method: test

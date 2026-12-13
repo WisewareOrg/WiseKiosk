@@ -13,24 +13,28 @@ rationale: |
   TST098's<!-- A craft's choice is fixed for a date, differs across dates, and is drawn from the window -->,
   and the passing over is
   TST099's<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over -->.
+  The test is the one
+  TST110<!-- A photo is fetched only to fill a craft's day, within its holds, and unread when declared oversize -->
+  names, whose same run checks what is fetched.
 ref: ''
 references:
-- keyword: func TestTST146_ASubstituteKeepsItsSlotAfterThePhotoItReplacedRecovers
+- keyword: func TestTST110_ASlotReadFetchesNothingPastItsSlotAndNothingItHolds
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0a1afbf726633845428d5c5fcf5252870649a2524fc5f7e15bb3efd8bb2f82b6
+  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
   type: file
 - keyword: func TestHoldsReportsOnlyAHeldSuccessAndNeverCalls
   path: backend/internal/upstream/held_test.go
   sha: fb74e3dc63234d5281976a7d53a4ea0281ce7b2294dfc34e9228e972646779d1
   type: file
-reviewed: t7Ge6UAb53MfiquL7UNZy4PLB8vEMlRd5N6YzABANfQ=
+reviewed: 7LVr5wTNEZ2v3-b_C8QNPoILaBH3C_oD611Yf9qmFiI=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
   own supplier against a staged source, under a clock the test drives, asserting that with a daily
-  count of one and the first candidate's photo failing, the slot shows the second candidate; and that
-  once the first photo answers again, a request for that slot five minutes later still shows the second
-  candidate, the first photo having been asked for only the once it failed. And, by the framework's
+  count of four and the first candidate's photo failing, the four slots show the second to the fifth
+  candidates; and that once the first photo answers again, a request for each slot five minutes later
+  still shows the same projects, the first photo having been asked for only the once it failed. And,
+  by the framework's
   test in backend/internal/upstream/held_test.go, that only an answer within its hold reads as held,
   read without a request.
 verification-justification: |

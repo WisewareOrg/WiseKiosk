@@ -16,13 +16,13 @@ ref: ''
 references:
 - keyword: func TestTST104_TheWalkEndsBeforeThePagesDeadline
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0a1afbf726633845428d5c5fcf5252870649a2524fc5f7e15bb3efd8bb2f82b6
+  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
   type: file
 - keyword: func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0a1afbf726633845428d5c5fcf5252870649a2524fc5f7e15bb3efd8bb2f82b6
+  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
   type: file
-reviewed: 3supeC07rqNEX6oYarlhc7sW4TSbzpIz5ZPf8ODXjTc=
+reviewed: Tkhpx20kUCoS74pHaBHOk-nS5s4KfJW0wg8JcWvKG5I=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared figures

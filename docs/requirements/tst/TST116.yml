@@ -9,20 +9,28 @@ normative: true
 rationale: |
   It drives the route rather than the walk alone, because the failure entry is made where the walk's
   result becomes the answer, and only the walk over the photos knows a craft was left without one.
+  The rate-limit case shares the test that
+  TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over -->
+  names, whose first half reads the failure at the first slot.
 ref: ''
 references:
 - keyword: func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 0a1afbf726633845428d5c5fcf5252870649a2524fc5f7e15bb3efd8bb2f82b6
+  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
   type: file
-reviewed: _YLXnR_H6Sz0kRFjV-fY2pjjQA3Pjaw7b3fKqw1KPgY=
+- keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  type: file
+reviewed: 11rGWSsfI7HQ2nkgCF3C962EFiKGjPvJPDqybnH4uno=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
   own supplier against a staged source, asserting that the first slot of a craft left with no project
-  whose photo is held answers that feed's failure with why, for each way the walk can leave one: its
-  feed failing, its feed read empty, every candidate's photo failing, and its walk ended by a refusal of
-  the rate limit.
+  whose photo is held answers that feed's failure with why, carrying nothing else, for each way the walk
+  can leave one: its feed failing, its feed read empty, and every candidate's photo failing. And, by
+  the module's rate-limit test in the same file, that a walk ended by a refusal of the rate limit
+  answers the same failure at the first slot.
 verification-justification: |
   Settles that a craft the walk leaves with no photo answers its feed's failure at its first slot, for
   each way the walk can leave one. Leaves unproven the walk's bound itself running out, which
