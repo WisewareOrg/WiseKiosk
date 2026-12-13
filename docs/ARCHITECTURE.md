@@ -274,8 +274,8 @@ connection for the life of the process. The limit relies on Go's transport relea
 connection slot when a connection dies (idle close, GOAWAY, server close); a Go upgrade that broke
 that would leave the host unreachable until restart, the failure that #402 park wait-time timeouts
 fixed, made permanent. Revisit it if an HTTP/1.1 source is added that fans out several concurrent
-calls per request, if the park source stops negotiating HTTP/2, or if a Go upgrade changes how the
-transport releases a dead connection's slot.
+calls per request, if the park source or the crafting image host stops negotiating HTTP/2, or if a Go
+upgrade changes how the transport releases a dead connection's slot.
 
 **How long a connection may take to send its request headers is the server's figure, and it is a
 free choice.** No obligation names it. It is ten seconds, set where `cmd/` builds the server and
