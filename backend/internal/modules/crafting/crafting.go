@@ -149,8 +149,8 @@ func photoURI(body []byte) (string, error) {
 }
 
 // dayStart is the midnight opening the day of at, in at's own location, which is
-// the backend's local time where the caller hands it time.Now(). The day is in
-// time.Local: docs/DEPLOYMENT.md says what sets it.
+// the backend's local time where the caller hands it time.Now()
+// (docs/DEPLOYMENT.md says what sets it).
 func dayStart(at time.Time) time.Time {
 	y, m, d := at.Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, at.Location())
@@ -236,12 +236,13 @@ const fillBudget = 20 * time.Second
 
 // Config is the policy this module's supplier runs under.
 //
-// SuccessTTL holds a feed 24 hours
+// SuccessTTL is how long a feed or a loaded photo is served from cache
 // (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
-// craft's feed -->) and NegativeTTL holds a failure 5 minutes
+// craft's feed --> and
+// SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->);
+// NegativeTTL is the failing path's own bound
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
-// for a craft's feed -->). A photo is held by the same two TTLs
-// (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->).
+// for a craft's feed -->), for a feed or a photo.
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 //
