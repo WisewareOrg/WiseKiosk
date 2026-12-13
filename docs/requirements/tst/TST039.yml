@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestServesTheHeaderSetOnEveryRoute
   path: backend/internal/headers/headers_test.go
-  sha: fb10cdc032e893f8d05c9a579a9867c505a2510f31d7e984c80c308ced0a94d2
+  sha: b42663c6afd93318e237fef284ac359f5b0f9762effd02b7db2395b5128e3e04
   type: file
-reviewed: U6tM0NtrCwVaf0l8KSVyvEs6b0kJtYN5fuL37iW_bhs=
+reviewed: b8-_jJU3NTFGgOWZ3O3EKCruAVCqewicksbYnbpJ5cM=
 status: proposed
 text: |
   Integration test asserting the frontend-serving response and every proxy response carry a

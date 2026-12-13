@@ -1,6 +1,7 @@
 package upstream
 
 import (
+	"errors"
 	"net/http"
 	"testing"
 	"time"
@@ -12,6 +13,7 @@ import (
 type heldSinceRead struct {
 	value    string
 	hit      bool
+	failed   bool // an error came back
 	outcome  Outcome
 	mapped   int
 	requests int
@@ -36,7 +38,9 @@ func (r *rig) measureHeldSince(target string, since time.Time) heldSinceRead {
 		requests: r.fake.count() - callsBefore,
 		tokens:   int(tokensBefore - r.supplier.limiter.TokensAt(r.supplier.now())),
 	}
-	if failure, isError := err.(*Error); isError {
+	read.failed = err != nil
+	var failure *Error
+	if errors.As(err, &failure) {
 		read.outcome = failure.Outcome
 	}
 	return read
@@ -49,62 +53,38 @@ func TestHeldSinceAnswersFromTheCacheStoredSinceAnInstantAndNeverAsksTheSource(t
 	const body = `{"reading":42}`
 	cfg := testConfig()
 
+	type stored int
+	const (
+		nothing stored = iota
+		success
+		failure
+	)
 	rows := []struct {
-		name  string
-		store func(r *rig) // stores the target at the rig clock's instant, if it stores
+		name   string
+		stores stored
 		// since is the instant the call passes, as an offset from the store instant.
 		since time.Duration
 		// after is how far the clock advances between the store and the call.
 		after time.Duration
 		want  heldSinceRead
 	}{
-		{
-			name:  "a success stored at since",
-			store: func(r *rig) { _, _ = fetched(r.supplier, source+"q") },
-			since: 0,
-			after: time.Second,
-			want:  heldSinceRead{value: body, hit: true, mapped: 1},
-		},
-		{
-			name: "a failure stored at since",
-			store: func(r *rig) {
-				r.fake.answers(http.StatusNotFound, "")
-				_, _ = fetched(r.supplier, source+"q")
-			},
-			since: 0,
-			after: time.Second,
-			want:  heldSinceRead{hit: true, outcome: UpstreamStatus},
-		},
-		{
-			name:  "a success stored before since",
-			store: func(r *rig) { _, _ = fetched(r.supplier, source+"q") },
-			since: time.Nanosecond,
-			after: time.Second,
-			want:  heldSinceRead{},
-		},
-		{
-			name:  "a target never asked",
-			store: func(r *rig) {},
-			since: 0,
-			after: time.Second,
-			want:  heldSinceRead{},
-		},
-		{
-			name: "a failure stored at since whose negative TTL has lapsed",
-			store: func(r *rig) {
-				r.fake.answers(http.StatusNotFound, "")
-				_, _ = fetched(r.supplier, source+"q")
-			},
-			since: 0,
-			after: cfg.NegativeTTL,
-			want:  heldSinceRead{},
-		},
+		{"a success stored at since", success, 0, time.Second, heldSinceRead{value: body, hit: true, mapped: 1}},
+		{"a failure stored at since", failure, 0, time.Second, heldSinceRead{hit: true, failed: true, outcome: UpstreamStatus}},
+		{"a success stored before since", success, time.Nanosecond, time.Second, heldSinceRead{}},
+		{"a target never asked", nothing, 0, time.Second, heldSinceRead{}},
+		{"a failure stored at since whose negative TTL has lapsed", failure, 0, cfg.NegativeTTL, heldSinceRead{}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			r := newRig(t, cfg)
 			t0 := r.clock.now()
-			row.store(r)
+			switch row.stores {
+			case success:
+				_, _ = fetched(r.supplier, source+"q")
+			case failure:
+				r.fake.answers(http.StatusNotFound, "")
+				_, _ = fetched(r.supplier, source+"q")
+			}
 			r.clock.advance(row.after)
 
 			got := r.measureHeldSince(source+"q", t0.Add(row.since))

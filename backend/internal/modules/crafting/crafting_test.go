@@ -393,48 +393,38 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		t.Errorf("the candidates = %q, want %q", got, want)
 	}
 
-	type titled struct {
+	rows := []struct {
 		name       string
 		title      string
 		categories []string
+		kept       bool
+	}{
+		{"ebook, singular", "Free Knitting ebook", nil, false},
+		{"ebooks, plural", "Two ebooks Of Mittens", nil, false},
+		{"e-book, hyphenated", "Sewing e-book", nil, false},
+		{"e-books, hyphenated plural", "Quilt e-books", nil, false},
+		{"lookbook", "Spring lookbook", nil, false},
+		{"lookbooks", "Autumn lookbooks", nil, false},
+		{"upper case", "Free Knitting EBOOK", nil, false},
+		{"under a project category", "Sewing ebook", []string{"Free Patterns"}, false},
+		{"in brackets", "Quilt Patterns (eBook)", nil, false},
+		{"before an apostrophe", "The eBook's Best Hats", nil, false},
+		{"a hyphen before the word", "Knit -eBook Collection", nil, false},
+		{"a hyphen after the word", "Quilt eBook- Patterns", nil, false},
+		{"an unspaced en dash", "Lookbook\u2013Autumn", nil, false},
+		{"a word inside a word", "Notebook Cover Pattern", nil, true},
+		{"a listed word as a suffix", "Scrapbooking Tote", nil, true},
+		{"a listed word's part", "Book Reader Pillow", nil, true},
+		{"a plural of a part", "Books And Tea Block", nil, true},
+		{"a hyphen joins the word", "Lookbook-Inspired Throw Pillow", nil, true},
+		{"a digit joins the word", "ebook2 Mitten Pack", nil, true},
 	}
-	dropped := []titled{
-		{"ebook, singular", "Free Knitting ebook", nil},
-		{"ebooks, plural", "Two ebooks Of Mittens", nil},
-		{"e-book, hyphenated", "Sewing e-book", nil},
-		{"e-books, hyphenated plural", "Quilt e-books", nil},
-		{"lookbook", "Spring lookbook", nil},
-		{"lookbooks", "Autumn lookbooks", nil},
-		{"upper case", "Free Knitting EBOOK", nil},
-		{"under a project category", "Sewing ebook", []string{"Free Patterns"}},
-		{"in brackets", "Quilt Patterns (eBook)", nil},
-		{"before an apostrophe", "The eBook's Best Hats", nil},
-		{"a hyphen before the word", "Knit -eBook Collection", nil},
-		{"a hyphen after the word", "Quilt eBook- Patterns", nil},
-		{"an unspaced en dash", "Lookbook\u2013Autumn", nil},
-	}
-	for _, row := range dropped {
-		t.Run("dropped: "+row.name, func(t *testing.T) {
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
 			got := titlesOf(parsed(t, feedItem{title: row.title, categories: row.categories}))
-			if len(got) != 0 {
-				t.Errorf("the title %q (%s) is carried, want it dropped", row.title, row.name)
-			}
-		})
-	}
 
-	kept := []titled{
-		{"a word inside a word", "Notebook Cover Pattern", nil},
-		{"a listed word as a suffix", "Scrapbooking Tote", nil},
-		{"a listed word's part", "Book Reader Pillow", nil},
-		{"a plural of a part", "Books And Tea Block", nil},
-		{"a hyphen joins the word", "Lookbook-Inspired Throw Pillow", nil},
-		{"a digit joins the word", "ebook2 Mitten Pack", nil},
-	}
-	for _, row := range kept {
-		t.Run("kept: "+row.name, func(t *testing.T) {
-			got := titlesOf(parsed(t, feedItem{title: row.title, categories: row.categories}))
-			if len(got) != 1 || got[0] != row.title {
-				t.Errorf("the title %q (%s) = %q, want it kept", row.title, row.name, got)
+			if want := map[bool][]string{true: {row.title}, false: nil}[row.kept]; !slices.Equal(got, want) {
+				t.Errorf("the title %q carried as %q, want %q", row.title, got, want)
 			}
 		})
 	}
@@ -835,8 +825,8 @@ type storedOn int
 
 const (
 	never storedOn = iota
-	today
-	yesterday
+	heldToday
+	heldYesterday
 )
 
 // photoStub is how the stub answers for one photo, keyed by its title.
@@ -873,7 +863,7 @@ func (s *stubSource) storedSince(photo string, since time.Time) (string, bool, e
 	title := titleOf(photo)
 	stub := s.photos[title]
 	storedAt := dayStart(s.start)
-	if stub.stored == yesterday {
+	if stub.stored == heldYesterday {
 		storedAt = storedAt.Add(-time.Hour)
 	}
 	if stub.stored == never || storedAt.Before(since) {
@@ -937,10 +927,10 @@ func (s *stubSource) mustWalk(t *testing.T, orders [3][]project, perDay, window 
 	if err != nil {
 		t.Fatalf("walk returned %v", err)
 	}
-	return titles(carried)
+	return carriedTitles(carried)
 }
 
-func titles(entries [3][]boundary.CraftingEntry) [3][]string {
+func carriedTitles(entries [3][]boundary.CraftingEntry) [3][]string {
 	var out [3][]string
 	for i := range entries {
 		out[i] = make([]string, len(entries[i]))
@@ -1078,15 +1068,15 @@ func TestTST146_PhotosStoredTodayAreTakenFirstInTheDaysOrderAndANewDayStartsAfre
 		want   []string
 	}{
 		{"stored today is taken first, in day order, up to the count", 2, 4,
-			map[string]photoStub{"k2": {stored: today}, "k3": {stored: today}, "k4": {stored: today}}, []string{"k2", "k3"}},
+			map[string]photoStub{"k2": {stored: heldToday}, "k3": {stored: heldToday}, "k4": {stored: heldToday}}, []string{"k2", "k3"}},
 		{"a substitute stored today keeps its place ahead of the project it replaced, which would now answer", 1, 2,
-			map[string]photoStub{"k2": {stored: today}}, []string{"k2"}},
+			map[string]photoStub{"k2": {stored: heldToday}}, []string{"k2"}},
 		{"a failure stored today takes no slot", 1, 3,
-			map[string]photoStub{"k2": {stored: today, failure: upstream.UpstreamStatus}, "k3": {stored: today}}, []string{"k3"}},
+			map[string]photoStub{"k2": {stored: heldToday, failure: upstream.UpstreamStatus}, "k3": {stored: heldToday}}, []string{"k3"}},
 		{"a craft's entries are in day order whichever pass took them", 2, 3,
-			map[string]photoStub{"k3": {stored: today}}, []string{"k1", "k3"}},
+			map[string]photoStub{"k3": {stored: heldToday}}, []string{"k1", "k3"}},
 		{"a new day starts afresh: a photo stored yesterday is not taken first", 1, 2,
-			map[string]photoStub{"k2": {stored: yesterday}}, []string{"k1"}},
+			map[string]photoStub{"k2": {stored: heldYesterday}}, []string{"k1"}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -1104,33 +1094,40 @@ func TestTST146_PhotosStoredTodayAreTakenFirstInTheDaysOrderAndANewDayStartsAfre
 // TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the fill without passing over -->
 func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusalEndsFilling(t *testing.T) {
 	const elsewhere = "https://elsewhere.example/k1.jpg"
+	offHost := []project{{title: "k1", photo: elsewhere}, orderOf("k", 2)[1]}
 
 	rows := []struct {
 		name        string
-		order       []project
+		orders      [3][]project
 		photos      map[string]photoStub
-		want        []string
+		want        [3][]string
 		wantFetched []string
 	}{
 		{"a failed fetch is passed over for the next candidate",
-			orderOf("k", 2), map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}},
-			[]string{"k2"}, []string{"k1", "k2"}},
+			[3][]project{orderOf("k", 2)}, map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}},
+			[3][]string{{"k2"}, {}, {}}, []string{"k1", "k2"}},
 		{"an address the module refuses is passed over unfetched",
-			[]project{{title: "k1", photo: elsewhere}, orderOf("k", 2)[1]}, nil,
-			[]string{"k2"}, []string{"k2"}},
+			[3][]project{offHost}, nil,
+			[3][]string{{"k2"}, {}, {}}, []string{"k2"}},
+		{"an address the module refuses is not taken even where it was stored today",
+			[3][]project{offHost}, map[string]photoStub{"k1": {stored: heldToday}},
+			[3][]string{{"k2"}, {}, {}}, []string{"k2"}},
 		{"a fetch whose own wait ran out is passed over",
-			orderOf("k", 2), map[string]photoStub{"k1": {failure: upstream.Timeout}},
-			[]string{"k2"}, []string{"k1", "k2"}},
+			[3][]project{orderOf("k", 2)}, map[string]photoStub{"k1": {failure: upstream.Timeout}},
+			[3][]string{{"k2"}, {}, {}}, []string{"k1", "k2"}},
+		{"the backend's own rate refusal ends the fill for every craft",
+			[3][]project{orderOf("k", 1), orderOf("s", 1)}, map[string]photoStub{"k1": {failure: upstream.RateLimited}},
+			[3][]string{{}, {}, {}}, []string{"k1"}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				s := newStub(row.photos)
 
-				got := s.mustWalk(t, [3][]project{row.order}, 1, 2)[knitting]
+				got := s.mustWalk(t, row.orders, 1, 2)
 
-				if !slices.Equal(got, row.want) {
-					t.Errorf("knitting carried %q, want %q", got, row.want)
+				if !reflect.DeepEqual(got, row.want) {
+					t.Errorf("carried %q, want %q", got, row.want)
 				}
 				if !slices.Equal(s.fetched, row.wantFetched) {
 					t.Errorf("fetched %q, want %q", s.fetched, row.wantFetched)
@@ -1138,21 +1135,6 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOverAndTheRateLimitsRefusal
 			})
 		})
 	}
-
-	t.Run("the backend's own rate refusal ends the fill for every craft", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			s := newStub(map[string]photoStub{"k1": {failure: upstream.RateLimited}})
-
-			got := s.mustWalk(t, [3][]project{orderOf("k", 1), orderOf("s", 1)}, 1, 1)
-
-			if !reflect.DeepEqual(got, [3][]string{{}, {}, {}}) {
-				t.Errorf("carried %q, want nothing for any craft", got)
-			}
-			if want := []string{"k1"}; !slices.Equal(s.fetched, want) {
-				t.Errorf("fetched %q, want %q", s.fetched, want)
-			}
-		})
-	})
 }
 
 // TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->
@@ -1190,19 +1172,21 @@ func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoL
 func TestTST110_AFullCraftFetchesNothingFetchingStopsOnceItIsFullAndNoTwoFetchesOverlap(t *testing.T) {
 	rows := []struct {
 		name        string
+		perDay      int
 		window      int
 		photos      map[string]photoStub
 		wantFetched []string
 	}{
-		{"a craft whose day is full fetches nothing", 2, map[string]photoStub{"k1": {stored: today}}, nil},
-		{"fetching stops once the day is full", 3, map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}}, []string{"k1", "k2"}},
+		{"a craft whose day is full fetches nothing", 1, 2, map[string]photoStub{"k1": {stored: heldToday}}, nil},
+		{"fetching stops once the day is full", 1, 3, map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}}, []string{"k1", "k2"}},
+		{"a photo stored today is not fetched again while its craft's day fills", 2, 2, map[string]photoStub{"k1": {stored: heldToday}}, []string{"k2"}},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				s := newStub(row.photos)
 
-				s.mustWalk(t, [3][]project{orderOf("k", row.window)}, 1, row.window)
+				s.mustWalk(t, [3][]project{orderOf("k", row.window)}, row.perDay, row.window)
 
 				if !slices.Equal(s.fetched, row.wantFetched) {
 					t.Errorf("fetched %q, want %q", s.fetched, row.wantFetched)
@@ -1237,7 +1221,7 @@ func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure(t *testing.T) {
 			map[string]photoStub{"k1": {failure: upstream.UpstreamStatus}, "k2": {failure: upstream.UpstreamStatus}},
 			[]string{failureOf[knitting], "s1", "q1"}},
 		{"filling ended before the craft", orderOf("k", 1),
-			map[string]photoStub{"k1": {stored: today}, "s1": {failure: upstream.RateLimited}},
+			map[string]photoStub{"k1": {stored: heldToday}, "s1": {failure: upstream.RateLimited}},
 			[]string{"k1", failureOf[sewing], failureOf[quilting]}},
 		{"its feed read empty", nil, nil, []string{failureOf[knitting], "s1", "q1"}},
 	}
@@ -1263,6 +1247,8 @@ func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure(t *testing.T) {
 	}
 }
 
+// TestAWalkWhoseCallerLeftFailsTheRead is cited by no item: it pins the walk's own seam
+// contract, that a caller leaving ends the read as the caller's own ending.
 func TestAWalkWhoseCallerLeftFailsTheRead(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		ctx, leave := context.WithCancel(context.Background())
@@ -1270,8 +1256,8 @@ func TestAWalkWhoseCallerLeftFailsTheRead(t *testing.T) {
 
 		_, err := s.walk(ctx, [3][]project{orderOf("k", 2)}, feedsAsked(askingEvery(1, 2)))
 
-		if err == nil {
-			t.Error("walk returned no error, want the caller's leaving to fail the read")
+		if !endedCaller(err) {
+			t.Errorf("walk returned %v, want the caller's own ending", err)
 		}
 	})
 }

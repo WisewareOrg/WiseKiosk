@@ -187,12 +187,16 @@ func cspDirectives(value string) map[string][]string {
 	return directives
 }
 
-func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
-	handler := assembled(t)
+// servedCSP is the directives of the policy the assembled handler serves at the root.
+func servedCSP(t *testing.T) map[string][]string {
+	t.Helper()
 	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	assembled(t).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	return cspDirectives(recorder.Header().Get("Content-Security-Policy"))
+}
 
-	directives := cspDirectives(recorder.Header().Get("Content-Security-Policy"))
+func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
+	directives := servedCSP(t)
 	for _, name := range []string{"default-src", "connect-src", "base-uri"} {
 		if got := directives[name]; len(got) != 1 || got[0] != "'self'" {
 			t.Errorf("%s = %v, want exactly [\"'self'\"] — no host, wildcard, scheme-source or 'unsafe-' form admitted", name, got)
@@ -201,14 +205,9 @@ func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
 }
 
 func TestCSPImagesComeFromTheSiteOrTheReplyOnly(t *testing.T) {
-	handler := assembled(t)
-	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
-
-	directives := cspDirectives(recorder.Header().Get("Content-Security-Policy"))
-	got := directives["img-src"]
-	if len(got) != 2 || got[0] != "'self'" || got[1] != "data:" {
-		t.Errorf("img-src = %v, want exactly [\"'self'\" \"data:\"] — no host, wildcard or other scheme admitted", got)
+	directives := servedCSP(t)
+	if got, want := directives["img-src"], []string{"'self'", "data:"}; !slices.Equal(got, want) {
+		t.Errorf("img-src = %v, want exactly %q — no host, wildcard or other scheme admitted", got, want)
 	}
 }
 
