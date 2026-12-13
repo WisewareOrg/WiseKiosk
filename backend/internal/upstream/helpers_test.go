@@ -59,6 +59,8 @@ type fakeSource struct {
 	body    string
 	failure error
 	release chan struct{}
+	length  int64 // the declared length of the answer; 0 declares none
+	read    int   // bytes of the answer's body the supplier took
 }
 
 // newFakeSource is a source answering 200 with a small JSON object.
@@ -71,7 +73,7 @@ func (s *fakeSource) RoundTrip(r *http.Request) (*http.Response, error) {
 	s.calls++
 	s.urls = append(s.urls, r.URL.String())
 	s.header = r.Header.Clone()
-	status, body, failure, release := s.status, s.body, s.failure, s.release
+	status, body, failure, release, length := s.status, s.body, s.failure, s.release, s.length
 	s.mu.Unlock()
 
 	// Counted before the wait, so a call that reached the source is counted
@@ -87,10 +89,39 @@ func (s *fakeSource) RoundTrip(r *http.Request) (*http.Response, error) {
 		return nil, failure
 	}
 	return &http.Response{
-		StatusCode: status,
-		Body:       io.NopCloser(strings.NewReader(body)),
-		Header:     http.Header{},
+		StatusCode:    status,
+		Body:          io.NopCloser(&countingReader{r: strings.NewReader(body), source: s}),
+		Header:        http.Header{},
+		ContentLength: length,
 	}, nil
+}
+
+// countingReader counts the bytes taken from a staged body.
+type countingReader struct {
+	r      io.Reader
+	source *fakeSource
+}
+
+func (c *countingReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.source.mu.Lock()
+	c.source.read += n
+	c.source.mu.Unlock()
+	return n, err
+}
+
+// declares stages the length the answer declares, whatever its body holds.
+func (s *fakeSource) declares(n int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.length = n
+}
+
+// bodyRead is how many bytes of the answers' bodies the supplier has taken.
+func (s *fakeSource) bodyRead() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.read
 }
 
 func (s *fakeSource) count() int {
@@ -374,9 +405,10 @@ func stationURL(station string) string {
 // rig is a fixture supplier behind a fake module's route, on a clock the test
 // advances and over a fake source it counts.
 type rig struct {
-	clock   *fakeClock
-	fake    *fakeSource
-	handler http.Handler
+	clock    *fakeClock
+	fake     *fakeSource
+	supplier *Supplier
+	handler  http.Handler
 }
 
 func newRig(t *testing.T, cfg Config) *rig {
@@ -384,11 +416,13 @@ func newRig(t *testing.T, cfg Config) *rig {
 
 	clock := newFakeClock()
 	fake := newFakeSource()
+	supplier := newSupplier(cfg, fake, clock.now)
 	return &rig{
-		clock: clock,
-		fake:  fake,
+		clock:    clock,
+		fake:     fake,
+		supplier: supplier,
 		handler: assemble(map[string]http.Handler{
-			"readings": asRoute(stationRoute("readings", newSupplier(cfg, fake, clock.now))),
+			"readings": asRoute(stationRoute("readings", supplier)),
 		}),
 	}
 }

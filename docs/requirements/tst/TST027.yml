@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: func TestEachSourceHasItsOwnBudget
   path: backend/internal/upstream/get_test.go
-  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
 - keyword: func TestTheRouteIsLimitedByTheModulesBurst
   path: backend/internal/modules/weather/weather_test.go
   sha: 09a716fa9c770a61f1cf21e006c6ffc1c161e03838498e7f931d526ada4fb5f7
   type: file
-reviewed: kEfD1Rst-m-EP7sXnxs3eBe_f2seKqUutF3Y7YvYZCY=
+reviewed: UxEcXzNVNAP4YXUxvlhHnqD9eO99PgrlTQcxFJXt8T4=
 status: proposed
 text: |
   Test asserting a route's global rate limit rejects requests over the threshold without an upstream

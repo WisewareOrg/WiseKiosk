@@ -510,6 +510,46 @@ func TestBodyOverTheSizeBoundFails(t *testing.T) {
 	}
 }
 
+// An answer declaring more than the bound is refused from its declared length,
+// before any of its body is read; a refused status stays its own outcome.
+func TestAnAnswerDeclaringMoreThanTheBoundIsRefusedUnread(t *testing.T) {
+	const bound = 16
+	cfg := testConfig()
+	cfg.MaxBytes = bound
+
+	rows := []struct {
+		name     string
+		status   int
+		size     int
+		declares int64
+		outcome  Outcome // zero: the answer succeeds
+		read     int     // -1: not asserted
+	}{
+		{"over the bound", 200, bound + 1, bound + 1, Oversize, 0},
+		{"at the bound", 200, bound, bound, 0, bound},
+		{"refused status, declared oversize", 503, bound + 1, bound + 1, UpstreamStatus, -1},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			r := newRig(t, cfg)
+			r.fake.answers(row.status, strings.Repeat("a", row.size))
+			r.fake.declares(row.declares)
+
+			_, err := fetched(r.supplier, source+"declared")
+			if row.outcome == 0 {
+				if err != nil {
+					t.Fatalf("Get returned %v, want a body", err)
+				}
+			} else if got := asError(t, err).Outcome; got != row.outcome {
+				t.Errorf("outcome = %v, want %v", got, row.outcome)
+			}
+			if got := r.fake.bodyRead(); row.read >= 0 && got != row.read {
+				t.Errorf("body bytes read = %d, want %d", got, row.read)
+			}
+		})
+	}
+}
+
 // A response whose body cannot be read is classified the same as one that
 // never arrived: both are failed exchanges.
 func TestABodyThatCannotBeReadIsClassifiedUnreachable(t *testing.T) {
