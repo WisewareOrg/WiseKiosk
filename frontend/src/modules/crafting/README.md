@@ -5,21 +5,22 @@ specification — the composition the module's component is built to and reviewe
 composition — where each element sits, at what step, and how the groups are set apart — and traces
 each choice to the obligation it realises.
 
-![Reference render of the crafting module in the bottom row of the display: at the left a closed theme-park card, a park icon and park name with hours above a dim divider and the word CLOSED under a park icon; in the middle column a crafting card with an empty header band over its divider, the words SEWING FEED UNAVAILABLE centred in a black body and a nine-segment bar at its foot with the second segment lit; at the right a crafting card whose header reads MAGICAL QUILT: ENGLISH PAPER PIECING, cut off at the card's edge, over a square full-colour photograph of a red and white quilt, with the same nine-segment bar and the third segment lit.](./crafting-composition.png)
+![Reference render of the crafting module in the bottom row of the display: at the left a closed theme-park card, a park icon and park name with hours above a dim divider and the word CLOSED under a park icon; in the middle column, at its left edge and on the row's bottom line, the plain line Craft feeds unavailable with no card around it; at the right a crafting card whose header reads MAGICAL QUILT: ENGLISH PAPER PIECING, cut off at the card's edge, over a square full-colour photograph of a red and white quilt, with an eight-segment bar at its foot and the second segment lit.](./crafting-composition.png)
 
 *Rendered at the kiosk viewport (1920×1080) with the bundled Inter face and the live configuration's
 `edge_band` of 3, which makes a column 618.4 px wide. The closed park card is the real
 [park wait-times](../park_wait_times/README.md) component drawn from a stubbed reply in which every
 ride of one park is closed, so the park's name, hours and rides are not live data. The two crafting
-cards are one card drawn in two states, side by side so they can be read against each other, which is
-why they touch where one placed module's card never would. Their placement is illustrative, as park's
-is — where the module goes is the configuration's, not this spec's — and so is their rotation: nine
-turns, which is four items from each of two feeds and one failed-feed card, with the failed card in
-its feed's first slot, as the turns interleave (*The failed-feed card*, below). The live
-card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock;
-in the module the shared card's footer, which its status does not hide, draws it (*The failed-feed
-card*, below). The title is a real feed title; the photograph is a stand-in, the Wikimedia Commons
-file "Mary Harris quilt Crystal Bridges Art Museum.jpg" by MauraWen, released under CC0 1.0. The PNG
+placements are one module drawn in two states, side by side so they can be read against each other.
+Their placement is illustrative, as park's is — where the module goes is the configuration's, not
+this spec's. The middle placement is the *Nothing to show* state of *States*, below: every request
+was answered and none brought a project, so the module draws its line in its own place and no card.
+The right placement is a project's card, in a rotation in which the sewing craft brought no picture
+and so has no turns: knitting and quilting add four turns each, the bar lights eight segments where
+the configuration's capacity is twelve, and the second turn, a quilting project, is the one shown.
+The card is held at the start of its title's scroll. The title is a real feed title; the photograph is
+a stand-in, the Wikimedia Commons file "Mary Harris quilt Crystal Bridges Art Museum.jpg" by
+MauraWen, released under CC0 1.0. The data is staged, not live. The PNG
 is reduced to 256 colours to stay under the repository's file-size limit.*
 
 It is **not** a requirement. Composition is deliberately outside the requirements tree (the
