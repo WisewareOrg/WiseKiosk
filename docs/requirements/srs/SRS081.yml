@@ -12,17 +12,17 @@ rationale: |
   between modules. Neither reaches inside one module's own reply, and the crafting module's reply is
   built from three feeds that can each fail apart from the rest: a feed that cannot be fetched, cannot
   be parsed or is over the size ceiling leaves the other two crafts with everything they need.
-  This sits here rather than as a framework item on the owner's ruling of 2026-12-03, because each
+  This sits here rather than as a framework item because each
   module defines its own unit of acceptable failure: for the crafting module it is a craft's feed, for
   the park-wait-times module a park or a part of one park's answer
   (SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure
   touches -->). This is the second module needing this obligation, which is the point
   module-contract.md's Writing the module's requirements gives for promoting it to a framework item;
-  the owner declined promotion, and a third module needing this obligation reopens that ruling.
+  promotion was declined, and a third module needing this obligation reopens that decision.
   What draws in a failed craft's place is a different item's: this states only that the failure stays
   with the craft it touched.
 ref: ''
-reviewed: 5NA7QZgq98sD9foeDtX7anWU4fFGP-vjZ0aNvt_S6DY=
+reviewed: drzxtyPBg830mav4O_egnx-mRNx7uYJt2-DPCCJG27I=
 status: accepted
 text: |
   The crafting module shall confine a craft's feed failure - its feed failing to be fetched, failing to

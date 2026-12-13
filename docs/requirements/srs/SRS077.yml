@@ -22,8 +22,8 @@ rationale: |
   as well and is accepted: a category left out can also hold a real project.
   The source also announces free eBooks and lookbooks - collections of patterns rather than a project -
   and most carry no category while some are filed under a real project category, so the category set
-  cannot reach them. They are left out by their title instead, on the owner's ruling of 2026-12-12 from
-  the feeds as read that day: a title holding ebook, ebooks, e-book, e-books, lookbook or lookbooks as a
+  cannot reach them. They are left out by their title instead, by words drawn from the feeds as read
+  on 2026-12-12: a title holding ebook, ebooks, e-book, e-books, lookbook or lookbooks as a
   whole word, in any letter case. A word in the title is the right test here where it is the wrong one
   for a category, because a title calling itself an eBook is the announcement itself, while a category
   named for tutorials can hold real patterns. The word must stand whole: a title holding the same
@@ -35,8 +35,8 @@ rationale: |
   inside a word.
   Which categories the set holds is the module's code and is not written here, since a second copy with
   nothing checking that it agrees with the first would go stale silently. The title words are written
-  here because they are the owner's ruling rather than the module's choice: the module's list is the
-  ruling's implementation, and changing a word is a change to this item. Each word is a row of
+  here because they are a decided list rather than the module's free choice: the module's list
+  implements it, and changing a word is a change to this item. Each word is a row of
   TST100<!-- Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept -->,
   so a word the code drops fails it. Both lists are in code and neither is a configuration key, so
   SRS024<!-- Every offered configuration key is exercised at a non-default value --> reaches neither.
@@ -45,7 +45,7 @@ rationale: |
   SRS066<!-- The park-wait-times module excludes entities its configuration or its own defaults name
   -->: it says what does not count as a project in the first place.
 ref: ''
-reviewed: CwpbpMi8JxYYfTdmLqNUm3Wo9V9loWFqELyv_nrecSY=
+reviewed: ehJ6YCxDkv8rhzZXQgxeWS7RLoAqHGvRNzif-6VvzXI=
 status: accepted
 text: |
   The crafting module shall leave out of each feed's candidates any post with no photo, any post filed

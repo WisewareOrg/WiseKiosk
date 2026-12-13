@@ -17,7 +17,7 @@ rationale: |
   spec, Foot). A craft's failure entry
   takes the place of that craft's projects rather than adding to them, so it counts inside the
   forty-eight rather than beyond it.
-  Fifty is the owner's bound on how far back a day's choice may reach. The window is no smaller than
+  Fifty is the chosen bound on how far back a day's choice may reach. The window is no smaller than
   the count because the day's count is chosen from the window, and a window smaller than the count
   could not supply it.
   The same figures are judged in two places, for two different callers. The page's own validator
@@ -27,7 +27,7 @@ rationale: |
   The keys' names and their defaults belong to the module's section of the configuration schema and
   not here.
 ref: ''
-reviewed: wUfQSqWjQXGnDQye7lZEEAzsyaYEM6aEKyfB2csBVI0=
+reviewed: 844NMUMZuX5BLFpQA4hjBd7UST9yFGNUzMO1k8oBWwo=
 status: accepted
 text: |
   The crafting module shall admit, for each craft, in its configuration and in the requests it judges,

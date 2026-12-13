@@ -4,7 +4,7 @@ header: |
   A photo is fetched only to fill a craft's day, within its holds, and unread when declared oversize
 level: 132
 links:
-- SRS085: FudgwAfMY5dHvogoXcTPF09yjpnjU0bhIp9Zy3Szc9Y=
+- SRS085: Vui__5AduQmB8OURN_opLCJ0Wooj2ofS1G9-XFCt0NE=
 normative: true
 rationale: |
   The holds are not counted here. The module asks for its photos through the framework's fetch under

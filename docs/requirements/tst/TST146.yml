@@ -4,7 +4,7 @@ header: |
   Photos stored that day are taken first in the day's order, a substitute keeps its place, and a new day starts afresh
 level: 147
 links:
-- SRS076: 3UlKbc-fiDs8GLX6synDrjnrjPcLz7bHLNrnm3j5qoE=
+- SRS076: 6U2m-ah0WmVLhu0ehDrK9qA35WG0aOoc_Fl8Bfw6nJM=
 normative: true
 rationale: |
   Each row checks one clause of its parent. The take of what was stored that day, and the order a

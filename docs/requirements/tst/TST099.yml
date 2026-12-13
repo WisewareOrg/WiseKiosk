@@ -4,7 +4,7 @@ header: |
   A failed photo or a refused address is passed over, and a refusal by the rate limit ends that craft's filling without passing over
 level: 121
 links:
-- SRS076: 3UlKbc-fiDs8GLX6synDrjnrjPcLz7bHLNrnm3j5qoE=
+- SRS076: 6U2m-ah0WmVLhu0ehDrK9qA35WG0aOoc_Fl8Bfw6nJM=
 normative: true
 rationale: |
   One failure the host answers with stands for every such way a photo can fail. The walk reads a

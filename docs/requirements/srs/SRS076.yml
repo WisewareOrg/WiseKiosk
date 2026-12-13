@@ -23,10 +23,9 @@ rationale: |
   read asks for the project again
   (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
   A project passed over does not take its slot back from its substitute later that day, though its
-  photo would then answer: on the owner's ruling of 2026-12-13 the substitute stays, so a viewer is
-  not shown a project replaced part-way through the day for one that had failed.
-  The choice holds through the day only as well as what it rests on holds, and the owner accepted on
-  2026-12-13 the cases where it can still move within a day. A photo stored the day before whose hold
+  photo would then answer: the substitute stays, so a viewer is not shown a project replaced part-way through the day for one that had failed.
+  The choice holds through the day only as well as what it rests on holds, and the cases where it can
+  still move within a day are accepted. A photo stored the day before whose hold
   lapses during the day, and which then fails when asked for again, is passed over then. Two
   placements reading one backend share what it has stored, so a photo one placement fetched can be
   taken first by the other ahead of a substitute it carries. A read still filling as the day changes
@@ -35,7 +34,7 @@ rationale: |
   SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
   minutes behind its source -->.
 ref: ''
-reviewed: zO9YsfKYyaSW-KpEjiepJcP5T8Bd-vNohmx-zrcuSwQ=
+reviewed: aWm1PbcuEPYRV6NOEyni-HbJLLwqKcc189jiA1XifE0=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day

@@ -10,7 +10,7 @@ rationale: |
   Every photo request lands on one image host run by somebody else, so the module asks for no photo a
   viewer will not be shown: a craft whose day is full has nothing to gain from another.
   The answered bound: a project's photo does not change once it is published, so asking for it again
-  within twenty-four hours buys a viewer nothing. On the owner's ruling of 2026-12-13 the need is to
+  within twenty-four hours buys a viewer nothing. The need is to
   keep the day's photos for twenty-four hours, so a photo is held for that plain time from its fetch,
   as a feed is, rather than until any instant the day names.
   The failed bound: a photo that has failed is left unasked for five minutes, the ordinary failure
@@ -19,12 +19,12 @@ rationale: |
   the most is owed to the viewer and stated as
   SRS080's<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->,
   and the two meet at the same five minutes.
-  On the owner's ruling of 2026-12-13 the crafts fill side by side, so this item does not bound how
+  The crafts fill side by side, so this item does not bound how
   many photo requests are in flight: what the image host sees is bounded by the holds stated here and
   by the rate limit below.
   A photo whose answer declares a body larger than the module accepts would be refused once read, so
-  reading it spends the host's bandwidth and the backend's time on bytes that are then thrown away; on
-  the owner's ruling of 2026-12-13 it is refused from its declared length, before its body is read. An
+  reading it spends the host's bandwidth and the backend's time on bytes that are then thrown away, so
+  it is refused from its declared length, before its body is read. An
   answer that declares no length is still refused at the size as it is read.
   How these are met - the holds, one flight per photo, the size refusal - is the backend's shared
   fetch, the same for every module (docs/ARCHITECTURE.md, Backend); this item states what the image
@@ -32,7 +32,7 @@ rationale: |
   as a result. What is not restated is that the rate is bounded at all and not left for an operator to
   raise (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: 1s_6J35b4a2lXZx0oU52pJhDZGB_m4gBUFEF6uVxNeg=
+reviewed: wHmuK4BIKTjx594UBw6Hn423B1HVuMdA3A3K_YYZn3E=
 status: accepted
 text: |
   The crafting module shall request a photo only to fill a craft's day that is not yet full. It shall

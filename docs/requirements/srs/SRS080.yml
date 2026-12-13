@@ -23,11 +23,10 @@ rationale: |
   (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->),
   and a wait the filling time cuts short ends the filling.
   What the read has filled by then is carried, each craft filling its own slots alongside the others
-  on the owner's ruling of 2026-12-13, so one craft's slow photos cannot empty the others, and later
-  reads fill the rest of the day's photos.
+  so one craft's slow photos cannot empty the others, and later reads fill the rest of the day's
+  photos.
   Later reads fill the rest only if a failure is not remembered for longer than the photo stays
-  failed. The owner ruled on 2026-12-13 that a photo's failure is held for five minutes, as an ordinary
-  failure is; this item states that figure as the most a failure keeps a photo passed over, owed to
+  failed. A photo's failure is held for five minutes, as an ordinary failure is; this item states that figure as the most a failure keeps a photo passed over, owed to
   the viewer, whose display fills once the photo recovers. The bound holds only while the photo's slot
   is still empty: once a substitute has filled it, the failed photo is not asked for again that day,
   because the substitute stays. With the least time a failed photo is left unasked, owed to the image
@@ -37,7 +36,7 @@ rationale: |
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: 7lg90ZTyt9f5FMAzlKrtjEavGZJNMPPBqV0g8IFaliI=
+reviewed: YU2SAIkxrWnnm4B3BuZJxR7xTMWjekbgwS_s-soLmiY=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly
