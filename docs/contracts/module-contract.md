@@ -121,8 +121,7 @@ themeparks.wiki — and a new module joins it the same way.
    generated server interface declares for this path, whose one-line body hands the request to the
    module's `upstream.Route`. The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
-   as often as the module needs, or `upstream.HeldSince` to read what the supplier stored since an
-   instant, without making a call. Judging the request is the module's because what a request carries
+   as often as the module needs. Judging the request is the module's because what a request carries
    is the module's — the constraint its location must satisfy, and the location its answer is about,
    are both named in the module's requirements and neither is a framework universal; the URL the
    module writes from that location is the key its answer is cached under. **A field the schema
