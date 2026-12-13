@@ -288,4 +288,29 @@ describe('the crafting read', () => {
 
     expect(titles).toEqual(['k0', 's0', 'q0']);
   });
+
+  it('a read whose signal aborts while its request waits behind another read’s settles unanswered at once, asking nothing', async () => {
+    backend.stage({ knitting: ['held'] });
+    const holding = backend.read(each(1));
+    await backend.nextHeld();
+    const waiting = backend.read(each(1));
+    const outcome = waiting.answer.then(
+      () => 'answered',
+      () => 'unanswered',
+    );
+    let giveUp: ReturnType<typeof setTimeout> | undefined;
+    const stillWaiting = new Promise<string>((resolve) => {
+      giveUp = setTimeout(() => resolve('still waiting'), 50);
+    });
+
+    waiting.abort();
+    const settled = await Promise.race([outcome, stillWaiting]);
+    clearTimeout(giveUp);
+    const asked = [...backend.asked];
+    holding.abort();
+    await holding.answer.catch(() => undefined);
+
+    expect(settled).toBe('unanswered');
+    expect(asked).toEqual([{ craft: 'knitting', slot: 0 }]);
+  });
 });

@@ -42,8 +42,9 @@ export interface ModuleEntry {
  *
  * This is the one file in the shared frontend that names a module
  * (docs/contracts/module-contract.md § Dependency direction). The reading is bound here rather than
- * in the component so that the component stays fed by its props alone (part 1). Crafting's read
- * lives in its own directory, because the read is that module's own rule, and the roster binds it.
+ * in the component so that the component stays fed by its props alone (part 1). A module's read
+ * may live in its own directory, as crafting's does, and be bound here
+ * (docs/ARCHITECTURE.md § Frontend).
  * Every request is made through the client generated from the boundary schema, so none is written
  * by hand (ADR 0008 rev 8).
  */
