@@ -667,6 +667,8 @@ type response struct {
 	delay time.Duration
 	// hang never answers, until the request's context ends.
 	hang bool
+	// unreachable fails the request itself, as a refused connection does.
+	unreachable bool
 }
 
 // stagedRequest is one request the stage received, in bubble time since the
@@ -738,6 +740,9 @@ func (s *stage) RoundTrip(r *http.Request) (*http.Response, error) {
 	}()
 
 	answered := s.responseFor(address)
+	if answered.unreachable {
+		return nil, errors.New("connection refused")
+	}
 	if answered.hang {
 		<-r.Context().Done()
 		return nil, r.Context().Err()
@@ -1059,8 +1064,8 @@ func TestTST107_TheFeedHoldIsNoLongerThanADay(t *testing.T) {
 	}
 }
 
-// TST099<!-- A held-failed photo is passed over, a fresh failure ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill -->
-func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByTheRateLimitEndsFilling(t *testing.T) {
+// TST099<!-- A failed photo is passed over, an unwell host ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill -->
+func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheRateLimitEndsFilling(t *testing.T) {
 	const elsewhere = "elsewhere.example"
 
 	t.Run("pass-over", func(t *testing.T) {
@@ -1069,25 +1074,38 @@ func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByThe
 			arrange func(w *world, first project)
 			// offHost is a host no request may reach.
 			offHost string
-			// endsFilling is whether the failure is a request's outcome, which ends
-			// that read's filling; an address refused before any request is passed
-			// over and filling continues.
+			// endsFilling is whether the failure finds the image host unwell, which
+			// ends that read's filling; a photo refused on its own account, or an
+			// address refused before any request, is passed over for the next
+			// candidate and the walk goes on in the same read.
 			endsFilling bool
 			// nextAskedInFirstRead is how often the next candidate is requested
 			// by that read.
 			nextAskedInFirstRead int
 		}{
-			{"a status", func(w *world, first project) {
+			{"a server error", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusInternalServerError})
 			}, "", true, 0},
+			{"a status asking the module to wait", func(w *world, first project) {
+				w.stage.answer(first.photo, response{status: http.StatusTooManyRequests})
+			}, "", true, 0},
+			{"a status for a request that ran out", func(w *world, first project) {
+				w.stage.answer(first.photo, response{status: http.StatusRequestTimeout})
+			}, "", true, 0},
+			{"the connection failing", func(w *world, first project) {
+				w.stage.answer(first.photo, response{unreachable: true})
+			}, "", true, 0},
+			{"a missing photo", func(w *world, first project) {
+				w.stage.answer(first.photo, response{status: http.StatusNotFound})
+			}, "", false, 1},
 			{"a refused type", func(w *world, first project) {
 				w.stage.answer(first.photo, response{body: []byte("GIF89a\x01\x00\x01\x00")})
-			}, "", true, 0},
+			}, "", false, 1},
 			{"one byte over the size ceiling", func(w *world, first project) {
 				body := make([]byte, Config().MaxBytes+1)
 				copy(body, []byte{0xFF, 0xD8, 0xFF})
 				w.stage.answer(first.photo, response{body: body})
-			}, "", true, 0},
+			}, "", false, 1},
 			{"a refused host", func(w *world, first project) {
 				items := plainItems("k", 6)
 				for i := range items {
@@ -1099,7 +1117,7 @@ func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByThe
 			}, elsewhere, false, 1},
 			{"a redirect to another host", func(w *world, first project) {
 				w.stage.answer(first.photo, response{status: http.StatusFound, location: "https://" + elsewhere + "/a.jpg"})
-			}, elsewhere, true, 0},
+			}, elsewhere, false, 1},
 		}
 		for _, row := range rows {
 			t.Run(row.name, func(t *testing.T) {
@@ -1146,6 +1164,25 @@ func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByThe
 				})
 			})
 		}
+	})
+
+	t.Run("a cold read whose first sewing candidate is over the size ceiling fills every craft", func(t *testing.T) {
+		inWorld(t, func(t *testing.T, w *world) {
+			ask := askingEvery(1, 2)
+			knittingFirst := w.today(knitting, ask)[0]
+			sewingOrder := w.today(sewing, ask)
+			quiltingFirst := w.today(quilting, ask)[0]
+			body := make([]byte, Config().MaxBytes+1)
+			copy(body, []byte{0xFF, 0xD8, 0xFF})
+			w.stage.answer(sewingOrder[0].photo, response{body: body})
+
+			got := w.mustRead(ask)
+
+			want := []string{knittingFirst.title, sewingOrder[1].title, quiltingFirst.title}
+			if !slices.Equal(got, want) {
+				t.Errorf("the cold read = %q, want %q: sewing's next candidate and quilting filled in the same read", got, want)
+			}
+		})
 	})
 
 	t.Run("two reads in one day carry the same set", func(t *testing.T) {
