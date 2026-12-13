@@ -54,7 +54,13 @@ func fetch(ctx context.Context, supplier *upstream.Supplier, request boundary.Cr
 	if err != nil {
 		return boundary.CraftingPayload{}, err
 	}
-	carried, err := walk(ctx, start.Add(fillBudget), supplier, orders, asked)
+	storedSince := func(photo string, since time.Time) (string, bool, error) {
+		return upstream.HeldSince(supplier, photo, since, photoURI)
+	}
+	get := func(ctx context.Context, photo string) (string, error) {
+		return upstream.Get(ctx, supplier, photo, photoURI)
+	}
+	carried, err := walk(ctx, start, storedSince, get, orders, asked)
 	if err != nil {
 		return boundary.CraftingPayload{}, err
 	}
@@ -91,158 +97,113 @@ func readFeeds(ctx context.Context, supplier *upstream.Supplier, asked [3]bounda
 	return orders, nil
 }
 
-// lane is one craft's progress through its order.
-type lane struct {
-	order       []project
-	perDay      int
-	next, taken int
-	carried     []boundary.CraftingEntry
-}
-
-// walk fills each craft's day from its order, one slot per craft in turn, so a
-// slow fill is shared across the crafts rather than spent on the first. A
-// candidate that cannot be carried gives its slot to the craft's next. Filling
-// ends, and the candidates left are judged from the hold alone, at the first of:
-// the fill context ending, the read's own rate limit refusing a photo, and a
-// photo whose call for this read finds the image host unwell (imageHostUnwell).
-// A failure read from the hold, or a photo refused on its own account, is
-// stepped past and the walk goes on.
-// The one error is a caller who left.
-func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
-	fill, cancel := context.WithDeadline(ctx, deadline)
-	defer cancel()
-	w := &walker{ctx: ctx, fill: fill, supplier: supplier, filling: true}
-
-	var lanes [3]lane
-	for i := range lanes {
-		lanes[i] = lane{order: orders[i], perDay: asked[i].PerDay}
-	}
-	for {
-		judged := false
-		for i := range lanes {
-			laneJudged, err := lanes[i].fillSlot(w)
-			if err != nil {
-				return [3][]boundary.CraftingEntry{}, err
+// walk takes each craft's day from its order in two passes. The first takes the
+// photos stored since the start of the read's day, in day order, with no request.
+// The second fills the slots still empty, one slot per craft in turn so a slow
+// fill is shared across the crafts, fetching one photo at a time. A candidate
+// that fails is passed over for the craft's next. Filling ends at the first of:
+// the fill deadline, the backend's own rate limit refusing a photo, and a caller
+// who left. The one error is a caller who left.
+func walk(
+	ctx context.Context,
+	start time.Time,
+	storedSince func(photo string, since time.Time) (uri string, hit bool, err error),
+	get func(ctx context.Context, photo string) (uri string, err error),
+	orders [3][]project,
+	asked [3]boundary.CraftingFeed,
+) ([3][]boundary.CraftingEntry, error) {
+	since := dayStart(start)
+	var chosen [3][]*boundary.CraftingEntry
+	var count, next [3]int
+	for i, order := range orders {
+		chosen[i] = make([]*boundary.CraftingEntry, len(order))
+		for pos, p := range order {
+			if count[i] == asked[i].PerDay {
+				break
 			}
-			judged = judged || laneJudged
+			if entry := storedToday(storedSince, since, p); entry != nil {
+				chosen[i][pos] = entry
+				count[i]++
+			}
 		}
-		if !judged {
-			break
+	}
+
+	fill, cancel := context.WithDeadline(ctx, start.Add(fillBudget))
+	defer cancel()
+	for ended, filled := false, true; filled && !ended; {
+		filled = false
+		for i, order := range orders {
+			for count[i] < asked[i].PerDay && next[i] < len(order) && !ended {
+				pos := next[i]
+				next[i]++
+				if chosen[i][pos] != nil {
+					continue
+				}
+				filled = true
+				entry, stop, err := fillOne(ctx, fill, get, order[pos])
+				if err != nil {
+					return [3][]boundary.CraftingEntry{}, err
+				}
+				ended = stop
+				if entry != nil {
+					chosen[i][pos] = entry
+					count[i]++
+					break
+				}
+			}
 		}
 	}
 
 	var out [3][]boundary.CraftingEntry
-	for i := range lanes {
-		out[i] = lanes[i].carried
+	for i := range chosen {
+		for _, entry := range chosen[i] {
+			if entry != nil {
+				out[i] = append(out[i], *entry)
+			}
+		}
 	}
 	return out, nil
 }
 
-// fillSlot judges the lane's candidates in order until one settles its slot or
-// the order ends, and reports whether it judged any. A candidate that does not
-// settle gives the slot to the next.
-func (l *lane) fillSlot(w *walker) (judged bool, err error) {
-	for l.taken < l.perDay && l.next < len(l.order) {
-		judged = true
-		p := l.order[l.next]
-		l.next++
-		carried, settles, err := w.judge(p)
-		if err != nil {
-			return judged, err
-		}
-		if carried != nil {
-			l.carried = append(l.carried, *carried)
-		}
-		if settles {
-			l.taken++
-			break
-		}
+// storedToday is the entry of a project whose photo was stored since the start of
+// the day, or nil.
+func storedToday(storedSince func(photo string, since time.Time) (string, bool, error), since time.Time, p project) *boundary.CraftingEntry {
+	if !admitPhotoURL(p.photo) {
+		return nil
 	}
-	return judged, nil
+	photo, hit, err := storedSince(p.photo, since)
+	if !hit || err != nil {
+		return nil
+	}
+	entry := projectEntry(p, photo)
+	return &entry
 }
 
-// walker is what every judgement of a walk reads: the caller's context, the
-// fill context under the budget, the supplier, and whether photos are still
-// being fetched or only read from the hold. filling starts true and judge sets
-// it false, once, at any of the three ends named on walk.
-type walker struct {
-	ctx, fill context.Context
-	supplier  *upstream.Supplier
-	filling   bool
-}
-
-// judge decides one candidate. carried is its entry where it is shown, and
-// settles is whether it takes its craft's slot, shown or not. A candidate stepped
-// past is (nil, false, nil). The error is only a caller who left.
-func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool, err error) {
+// fillOne fetches one project's photo under the fill deadline. entry is nil where
+// the project is passed over, ended says filling is over, and the error is only a
+// caller who left.
+func fillOne(ctx, fill context.Context, get func(ctx context.Context, photo string) (string, error), p project) (entry *boundary.CraftingEntry, ended bool, err error) {
 	if !admitPhotoURL(p.photo) {
 		return nil, false, nil
 	}
-
-	if w.filling && w.fill.Err() != nil {
-		w.filling = false
-	}
-
-	if w.filling {
-		// Get reports a held body that photoURI refuses as a fresh Malformed, so the
-		// hold is read first: what it holds is never a failure of this read.
-		if photo, hit, err := upstream.Held(w.supplier, p.photo, photoURI); hit {
-			return held(p, photo, err)
-		}
-		photo, err := upstream.Get(w.fill, w.supplier, p.photo, photoURI)
-		if err == nil {
-			entry := projectEntry(p, photo)
-			return &entry, true, nil
-		}
-		var failure *upstream.Error
-		if !errors.As(err, &failure) {
-			w.filling = false
-			return nil, false, nil
-		}
-		if failure.Outcome == upstream.ShuttingDown && w.ctx.Err() != nil {
-			return nil, false, err
-		}
-		if failure.Outcome == upstream.ShuttingDown || failure.Outcome == upstream.RateLimited {
-			w.filling = false
-			return nil, true, nil
-		}
-		// Another read's call can land between the hold read and Get, so a held
-		// failure is checked for here.
-		if !failure.Held && imageHostUnwell(failure) {
-			w.filling = false
-		}
-		return nil, false, nil
-	}
-
-	photo, hit, err := upstream.Held(w.supplier, p.photo, photoURI)
-	if !hit {
+	if fill.Err() != nil {
 		return nil, true, nil
 	}
-	return held(p, photo, err)
-}
-
-// held judges a candidate whose photo the supplier holds: carried where the
-// hold is a photo, stepped past where it is a failure.
-func held(p project, photo string, err error) (carried *boundary.CraftingEntry, settles bool, e error) {
-	if err != nil {
-		return nil, false, nil
+	photo, err := get(fill, p.photo)
+	if err == nil {
+		carried := projectEntry(p, photo)
+		return &carried, false, nil
 	}
-	entry := projectEntry(p, photo)
-	return &entry, true, nil
-}
-
-// imageHostUnwell reports whether a fresh photo failure says the image host is
-// unwell, rather than that the photo itself was refused.
-func imageHostUnwell(failure *upstream.Error) bool {
-	switch failure.Outcome {
-	case upstream.Timeout, upstream.Unreachable:
-		return true
-	case upstream.UpstreamStatus:
-		return failure.Status >= http.StatusInternalServerError ||
-			failure.Status == http.StatusRequestTimeout ||
-			failure.Status == http.StatusTooManyRequests
+	var failure *upstream.Error
+	if errors.As(err, &failure) {
+		switch {
+		case failure.Outcome == upstream.ShuttingDown && ctx.Err() != nil:
+			return nil, false, err
+		case failure.Outcome == upstream.ShuttingDown, failure.Outcome == upstream.RateLimited:
+			return nil, true, nil
+		}
 	}
-	return false
+	return nil, false, nil
 }
 
 // endedCaller reports whether err is the caller's own context ending.

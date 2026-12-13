@@ -148,11 +148,12 @@ func photoURI(body []byte) (string, error) {
 	return "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(body), nil
 }
 
-// dayEnd is the next midnight in at's own location, which is the backend's local
-// time where the caller hands it time.Now().
-func dayEnd(at time.Time) time.Time {
+// dayStart is the midnight opening the day of at, in at's own location, which is
+// the backend's local time where the caller hands it time.Now(). The day is in
+// time.Local: docs/DEPLOYMENT.md says what sets it.
+func dayStart(at time.Time) time.Time {
 	y, m, d := at.Date()
-	return time.Date(y, m, d+1, 0, 0, 0, 0, at.Location())
+	return time.Date(y, m, d, 0, 0, 0, 0, at.Location())
 }
 
 // dayNumber numbers the date of at, read in at's own location.
@@ -233,23 +234,14 @@ func payloadOf(carried [3][]boundary.CraftingEntry) boundary.CraftingPayload {
 // (SRS080<!-- The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest -->).
 const fillBudget = 20 * time.Second
 
-// burstSpare is the tokens the burst holds beyond one cold read's walk, which takes one
-// per feed and one per photo up to each craft's largest daily count. It absorbs
-// the photos a cold read steps past
-// (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
-// in its window -->). A read meeting more refusals than the spare, net of the
-// rate's refill, is rate-limited partway and ends its filling; later reads
-// finish it, because the refusals are held to the day's end.
-const burstSpare = 13
-
 // Config is the policy this module's supplier runs under.
 //
 // SuccessTTL holds a feed 24 hours
 // (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
 // craft's feed -->) and NegativeTTL holds a failure 5 minutes
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
-// for a craft's feed -->). HoldUntil holds a photo's outcome to the end of the backend's day
-// (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->). The day is in time.Local: docs/DEPLOYMENT.md says what sets it.
+// for a craft's feed -->). A photo is held by the same two TTLs
+// (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, one at a time, within its holds, and reads none declared over its size -->).
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 //
@@ -260,19 +252,9 @@ func Config() upstream.Config {
 	return upstream.Config{
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
-		HoldUntil:         holdPhotos,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) + len(crafts)*maxPerDay + burstSpare,
+		Burst:             20,
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}
-}
-
-// holdPhotos holds a photo's outcome, success or failure, to the end of the day
-// it was stored on, and leaves every other target to the TTLs.
-func holdPhotos(target string, stored time.Time) (time.Time, bool) {
-	if !admitPhotoURL(target) {
-		return time.Time{}, false
-	}
-	return dayEnd(stored), true
 }
