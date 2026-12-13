@@ -16,13 +16,13 @@ ref: ''
 references:
 - keyword: func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 755343c0037818b28c514fa81b087d61f2373d86212d010e308493ba4fbc2461
+  sha: 82aabb3fc8ea863b06ad35a5efe5d40b2a393392b0a45300366648dc234c732d
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: VsnemxoJOd2fTLuSYcOMyfKYL61q-gU4oFnpzmv1BV8=
+reviewed: 8dlY57HYgAJKLQO3t4N8zwEQ3hao0Tlvph-RLs16OQw=
 status: accepted
 text: |
   Unit test over the policy the module's route declares, in

@@ -1114,7 +1114,7 @@ func FuzzShapeRides(f *testing.F) {
 	f.Add(seed)
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzShapeRides", func() error {
+		fuzztest.RunWithin(t, "FuzzShapeRides", func() error {
 			first, firstErr := shapeRides(body, noExclusion)
 			second, secondErr := shapeRides(body, noExclusion)
 			if (firstErr == nil) != (secondErr == nil) {
@@ -1152,7 +1152,7 @@ func FuzzShapeSchedule(f *testing.F) {
 	now := time.Date(2026, 9, 13, 12, 0, 0, 0, time.UTC)
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzShapeSchedule", func() error {
+		fuzztest.RunWithin(t, "FuzzShapeSchedule", func() error {
 			_, _, _ = shapeSchedule(body, now)
 			return nil
 		})
@@ -1170,7 +1170,7 @@ func FuzzResolvePark(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, name string) {
-		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzResolvePark", func() error {
+		fuzztest.RunWithin(t, "FuzzResolvePark", func() error {
 			_, _, _ = resolvePark(name)
 			return nil
 		})

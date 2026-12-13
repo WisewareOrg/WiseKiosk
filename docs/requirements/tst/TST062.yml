@@ -29,9 +29,9 @@ references:
   type: file
 - keyword: func TestTST062_ThePolicyComesToFourRequestsAnHourForOneLocation
   path: backend/internal/modules/weather/weather_test.go
-  sha: 09a716fa9c770a61f1cf21e006c6ffc1c161e03838498e7f931d526ada4fb5f7
+  sha: da918347b9acf5456e702e8fac6350d5fd16242644c81277fab74e46d1fc5be9
   type: file
-reviewed: xak2275m_pUOUVX8zzGUWIpT1KGyxnF1DdtdyPeUTZg=
+reviewed: FkzHRjZspm_DKzVb3Dju0QuBthBW0CImR-c8UPF30QQ=
 status: proposed
 text: |
   Integration test driving the module's route under a driven clock and a slow staged source that

@@ -727,7 +727,7 @@ func FuzzShape(f *testing.F) {
 	f.Add(seed)
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzShape", func() error {
+		fuzztest.RunWithin(t, "FuzzShape", func() error {
 			first, firstErr := Shape(body)
 			second, secondErr := Shape(body)
 			if (firstErr == nil) != (secondErr == nil) {
@@ -762,7 +762,7 @@ func FuzzValidate(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, lat, lon float64) {
-		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzValidate", func() error {
+		fuzztest.RunWithin(t, "FuzzValidate", func() error {
 			_ = validate(point(lat, lon))
 			return nil
 		})

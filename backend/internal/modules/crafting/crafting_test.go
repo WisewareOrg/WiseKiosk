@@ -209,7 +209,7 @@ func FuzzValidate(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, perDay, fromNewest int) {
-		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzValidate", func() error {
+		fuzztest.RunWithin(t, "FuzzValidate", func() error {
 			valid := boundary.CraftingFeed{PerDay: 1, FromNewest: 1}
 			_ = validate(boundary.CraftingRequest{
 				Knitting: boundary.CraftingFeed{PerDay: perDay, FromNewest: fromNewest},
@@ -572,7 +572,7 @@ func FuzzParseFeed(f *testing.F) {
 	))
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		fuzztest.RunWithin(t, fuzztest.HangBudget, "FuzzParseFeed", func() error {
+		fuzztest.RunWithin(t, "FuzzParseFeed", func() error {
 			first, firstErr := parseFeed(body)
 			second, secondErr := parseFeed(body)
 
