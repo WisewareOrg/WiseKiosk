@@ -43,7 +43,7 @@ Each `POST /api/crafting` asks for one slot of one craft and returns that projec
 
 ## Consequences
 
-- A read is up to 3 times the per-day count of requests, and the module owns the whole read.
+- A read is up to the sum of the three crafts' daily counts in requests, and the module owns the whole read.
 - A reply holds one photo.
 - A cold read is serial under the one-request rule, which [`ARCHITECTURE.md`](../ARCHITECTURE.md)
   records.

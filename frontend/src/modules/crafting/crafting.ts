@@ -25,7 +25,7 @@ function inTurn<T>(ask: () => Promise<T>): Promise<T> {
   return mine;
 }
 
-interface Craft {
+interface CraftRead {
   pictures: CraftingProject[];
   failed?: postApiCraftingResponseError;
   unanswered: boolean;
@@ -36,7 +36,7 @@ async function picturesOf(
   craft: CraftingCraft,
   feed: { perDay: number; fromNewest: number },
   options?: RequestInit,
-): Promise<Craft> {
+): Promise<CraftRead> {
   const pictures: CraftingProject[] = [];
   for (let slot = 0; slot < feed.perDay; slot++) {
     let answer;
@@ -67,7 +67,7 @@ export async function readCrafting(
 ): Promise<{ status: 200; data: CraftingProject[] } | postApiCraftingResponseError> {
   // Validation has already filled each craft's count and window, so the narrowing holds.
   const configured = config as Required<CraftingOptions>;
-  const crafts = await Promise.all(
+  const reads = await Promise.all(
     CRAFTS.map((craft) => {
       const { per_day, from_newest } = configured[craft];
       return picturesOf(
@@ -78,10 +78,10 @@ export async function readCrafting(
     }),
   );
 
-  const pictures = interleaved(crafts.map((craft) => craft.pictures));
+  const pictures = interleaved(reads.map((read) => read.pictures));
   if (pictures.length > 0) return { status: 200, data: pictures };
-  const failed = crafts.find((craft) => craft.failed)?.failed;
+  const failed = reads.find((read) => read.failed)?.failed;
   if (failed) return failed;
-  if (crafts.some((craft) => craft.unanswered)) throw new Error('The reading did not come back.');
+  if (reads.some((read) => read.unanswered)) throw new Error('a craft went unanswered');
   return { status: 200, data: [] };
 }

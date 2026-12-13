@@ -73,11 +73,7 @@ export const modules: Record<string, ModuleEntry> = {
     read: (config, options) => {
       const { parks, use_default_blacklist, blacklist } = config as ParkWaitTimesOptions;
       return postApiParkWaitTimes(
-        {
-          parks,
-          useDefaultBlacklist: use_default_blacklist,
-          blacklist,
-        },
+        { parks, useDefaultBlacklist: use_default_blacklist, blacklist },
         options,
       );
     },

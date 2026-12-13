@@ -354,8 +354,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline. The crafting route's worst case is its walk budget, twice the timeout, which sits
-  below that deadline.
+  read deadline. The crafting route's worst case is its walk budget
+  ([the module contract](contracts/module-contract.md), *The walk budget of a route that makes
+  several calls*), which sits below that deadline.
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -381,9 +382,12 @@ count per craft for each order, an order being a local day paired with a feed ve
 orders coexist within one 24-hour hold (four across a spring-forward day): 3 × 3 × 16 = 144 photos at
 the largest daily count. Across placements the photos are drawn from the feed's window, which a
 midnight rotates but does not change, and at most two feed versions are alive within one hold:
-2 × 3 × 50 = 300 at the bounds. It excludes each request's reply, built transiently: the reply holds one photo, whose base64
-string is about 1.33 times the photo's bytes and `json.Marshal`'s buffer is about the same again,
-so about 2.7 MiB per concurrent request at a `MaxBytes` of 1 MiB.
+2 × 3 × 50 = 300 at the bounds. It excludes each request's reply, built transiently: the reply holds one photo, whose
+base64 string is about 1.33 times the photo's bytes and `json.Marshal`'s buffer is about the same
+again, so about 2.7 MiB per concurrent request at a `MaxBytes` of 1 MiB. It also excludes the walk's
+encodings of the photos it passes before its slot, each about 1.33 MiB, made one after another and
+dropped: a slot k requests makes up to k + 1 of them, short-lived allocation and not a held
+footprint.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.

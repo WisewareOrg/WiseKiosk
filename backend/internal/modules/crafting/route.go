@@ -84,12 +84,12 @@ func pick(ctx context.Context, supplier *upstream.Supplier, request boundary.Cra
 
 // walkEnds reports whether the walk ends at err, and the error to answer with. A walk that is not
 // over leaves the choice to its caller: a feed answers no project and a photo is skipped.
-func walkEnds(ctx, walk context.Context, err error) (bool, error) {
+func walkEnds(ctx, walk context.Context, err error) (end bool, answer error) {
 	var failure *upstream.Error
 	switch {
 	case errors.As(err, &failure) && failure.Outcome == upstream.RateLimited:
 		return true, err
-	case walk.Err() != nil && ctx.Err() != nil:
+	case ctx.Err() != nil:
 		// The caller left, so the answer is the shutting-down one whatever Get returned.
 		return true, &upstream.Error{Outcome: upstream.ShuttingDown}
 	case walk.Err() != nil:
