@@ -35,7 +35,7 @@ progress bar are the shared ones — [`Card`](../../lib/card/Card.svelte),
 
 ## The rulings this composition rests on
 
-Stated here so the spec reads whole; the dates are the owner's.
+Stated here so the spec reads whole; each carries its date.
 
 - **One card, in the wait-times card language** (2026-12-03). The module is a single card that
   changes what it shows in place, one project at a time, drawn with the shared card's outline,
@@ -141,8 +141,8 @@ the title's room is 582.0 px; the long title shown is 729.5 px wide, so it overf
 needs 8.9 s. A title longer than the interval's reach is cut short by the turn and read in part rather
 than in full, as a wait-times ride name is. The rotation interval is a configuration key with a floor,
 as weather's and park's are, and the floor is measured against the longest title the module is meant
-to reveal at the deployed viewport. **The floor is 11 s and the default equals it** (the owner's
-ruling, 2026-12-09). The basis is the longest recent real project title across the three live feeds,
+to reveal at the deployed viewport. **The floor is 11 s and the default equals it** (ruled
+2026-12-09). The basis is the longest recent real project title across the three live feeds,
 measured on 2026-12-09 at the kiosk viewport at this header's step: 791.3 px wide in the 582.0 px
 title room, an overflow of 209.3 px, so the floor is `4 s + 209.3 / 30` = 11.0 s. At 11 s every title
 among the newest 12 of each feed is revealed in full; a longer title is read in part. The floor was
@@ -193,7 +193,7 @@ emission ceiling. The photograph is the one thing on the card whose colours are 
 **This is a stated exception to the styling contract's grouping rule.** The contract's decision rule
 reserves a stroke or outline for a region that stacks two or more independently-labelled items, and
 says a single module's content "does not earn one on density alone". Crafting is one reading with one
-card and earns its outline on the owner's ruling instead — one card in the wait-times card language —
+card and earns its outline by a ruling instead — one card in the wait-times card language —
 not on the rule.
 
 The coherence device is the same as park's: the shared card, the shared dim-stroke divider weight, the
