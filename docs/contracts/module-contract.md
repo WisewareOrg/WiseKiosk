@@ -358,7 +358,8 @@ a bound the way the requirements state one — its rate is per minute and it is 
 request is about — so nothing in the specification could have been read to produce a figure for
 either. The enumeration's upstream rate bound is met by the success cache holding an answer, not
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
-both are there to catch a runaway rather than to be the bound. Neither value is derived.
+both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
+crafting's burst is sized to one cold read at its largest daily count.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
