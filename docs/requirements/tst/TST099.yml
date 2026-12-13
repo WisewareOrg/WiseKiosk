@@ -1,46 +1,40 @@
 active: true
 derived: false
 header: |
-  A held-failed photo is passed over, a fresh failure ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill
+  A failed photo is passed over, an unwell host ends the fill, a day's set holds across reads, and a rate-limited photo ends the fill
 level: 121
 links:
-- SRS076: jFnc64zC4nZN6vX3P6EJQW27BelUvwbcVth_0-0XG0E=
+- SRS076: XSf9tLswBMnZ6-KBITxZdjdBegF7aeMWKLx20jNxAx8=
 normative: true
 rationale: |
-  An undecodable photo is a refused type, so it is not listed apart. The end of filling at a failure that
-  SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->
+  An undecodable photo is a refused type, so it is not listed apart. The end of filling at an unwell host that SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->
   obliges is asserted here for each failure that answers at once; the real
   timeout's effect on the walk is asserted with the filling time at
   TST103<!-- The read's filling stops on time against a slow source and carries what it filled -->,
-  because the module's package cannot let that time pass. A photo the read's
-  filling time cut off, and that the rate-limited photo is asked again on a later read, which needs the
-  limit to refill, are asserted with the holds beneath
+  as the package cannot let that time pass. A photo the read's
+  filling time cut off, and a rate-limited photo asked again on a later read, are asserted with the holds beneath
   SRS111<!-- An upstream outcome is held until an instant its module names, and only a request's own outcome is held -->,
   for every module.
 ref: ''
 references:
-- keyword: func TestTST099_AFreshFailureEndsFillingAHeldFailureIsPassedOverAndARefusalByTheRateLimitEndsFilling(t
+- keyword: func TestTST099_AFailedPhotoIsPassedOverAnUnwellHostEndsFillingAndARefusalByTheRateLimitEndsFilling(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: b50026ae41b5ca5197644231bab0348e3dcd3ab8ead22f3776e2b9ea50e00ec9
+  sha: cb49fc9cd4a1013342c88a2ef879c7b8b39421702f9193dce9b43c7230be2f44
   type: file
-reviewed: QKEBJMs-pPdAscArY5RofyHavZaHSeTZx2gxXyyQAU8=
+reviewed: cG21boUg-J2hMTzJ1pNuOMRaQfxQ0rZjDXOFPb9SKb8=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go over the real supplier
   against a staged image host, asserting that a photo failing by status, by a refused type, by being one
   byte over the route's declared size ceiling, read from the route rather than restated, or by the image
-  host answering with a redirect to another host, ends that read's filling, its next candidate not
-  requested in that read, and is passed over for the next candidate on a later read without being
-  requested again; that an address the module refuses for its host is passed over without a request and
+  host answering with a redirect to another host, is passed over in that read and not requested again on a later one; that a photo whose request finds the host unwell, by a server-error status, 408, 429 or a failed connection, ends that read's filling; that an address the module refuses for its host is passed over without a request and
   without ending the filling; that two reads in one day against the same held feed carry the same set;
   and that a photo the rate limit refused ends that read's filling, no later photo being requested in
   that read.
 verification-justification: |
-  Settles the walk over a day's candidates at the route, for each way a photo can fail that the module
-  package can stage, over one read and the next; the end of the read's filling at a failure that answers at once is the
-  check of
-  SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window --> clause for it. Leaves unproven the walk's
+  Settles the walk over a day's candidates at the route, for each way a photo can fail that can be staged, across reads; the passing over of a refused photo and the end of the filling at an unwell host are the check of
+  SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window --> clauses for them. Leaves unproven the walk's
   behaviour on a timeout and on the read's own filling time running out, which are asserted elsewhere; and the set across a refetch or a restart, a stated
   residual.
 verification-method: test

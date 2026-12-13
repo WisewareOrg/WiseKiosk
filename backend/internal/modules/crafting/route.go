@@ -104,7 +104,9 @@ type lane struct {
 // candidate that cannot be carried gives its slot to the craft's next. Filling
 // ends, and the candidates left are judged from the hold alone, at the first of:
 // the fill context ending, the read's own rate limit refusing a photo, and a
-// photo failing on a call made for this read rather than read from the hold.
+// photo failing on a call made for this read, rather than read from the hold,
+// that says the image host is unwell (see imageHostUnwell). A photo refused on
+// its own account is stepped past and the walk goes on.
 // The one error is a caller who left.
 func walk(ctx context.Context, deadline time.Time, supplier *upstream.Supplier, orders [3][]project, asked [3]boundary.CraftingFeed) ([3][]boundary.CraftingEntry, error) {
 	fill, cancel := context.WithDeadline(ctx, deadline)
@@ -204,7 +206,7 @@ func (w *walker) judge(p project) (carried *boundary.CraftingEntry, settles bool
 			w.filling = false
 			return nil, true, nil
 		}
-		if !failure.Held { // another read's call can land between the hold read and Get
+		if !failure.Held && imageHostUnwell(failure) { // another read's call can land between the hold read and Get
 			w.filling = false
 		}
 		return nil, false, nil
@@ -225,6 +227,20 @@ func held(p project, photo string, err error) (carried *boundary.CraftingEntry, 
 	}
 	entry := projectEntry(p, photo)
 	return &entry, true, nil
+}
+
+// imageHostUnwell reports whether a fresh photo failure says the image host
+// itself is unwell: a wait that ran out, an unreachable host, a server error, or
+// the host asking the caller to slow down or having timed out the request (429, 408).
+// Any other failure is the photo's own and says nothing of the host.
+func imageHostUnwell(failure *upstream.Error) bool {
+	switch failure.Outcome {
+	case upstream.Timeout, upstream.Unreachable:
+		return true
+	case upstream.UpstreamStatus:
+		return failure.Status >= 500 || failure.Status == 408 || failure.Status == 429
+	}
+	return false
 }
 
 // endedCaller reports whether err is the caller's own context ending.

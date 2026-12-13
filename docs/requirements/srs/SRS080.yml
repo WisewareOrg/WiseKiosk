@@ -19,15 +19,14 @@ rationale: |
   in the specification could have been read to produce a different one; its record is this item's
   verification-justification, which states the bounds the time sits between and the reserve it leaves.
   A photo whose wait runs out ends that read's filling, because it has spent the whole of the time the
-  route waits for its source, and a second such wait would leave the read no time to answer in. A photo
-  that fails at once is a different cost, and the end of filling there is
+  route waits for its source, and a second such wait would leave the read no time to answer in. An unwell host at once is a different cost, and the end of filling there is
   SRS076's<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->.
   What the read has filled by then is carried, spread across the crafts in turn so a short read thins
   every craft rather than emptying one, and later reads fill the rest of the day's photos.
   The item states that the read is answered in time and does not say how: the check reads the figures
   the route declares and the reserve they leave, rather than a mechanism.
 ref: ''
-reviewed: -jNKkrMBV_kO9UJzbUg65GAjyIVBiuryflPQkakaByA=
+reviewed: 8JhC0MMSxxKl8DNtsYZC8kRPEI24NVpnxusvzlULIlw=
 status: accepted
 text: |
   The crafting module shall answer each read within the time the page gives one read, however slowly

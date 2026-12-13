@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: b50026ae41b5ca5197644231bab0348e3dcd3ab8ead22f3776e2b9ea50e00ec9
+  sha: cb49fc9cd4a1013342c88a2ef879c7b8b39421702f9193dce9b43c7230be2f44
   type: file
-reviewed: lEuKjae1q5mQGh3aEcdR6Gix5xRJi0WphRTq3_dMC_c=
+reviewed: BGsITS57va4co4rinYGzZyoQG6Zwn_nqSj4-EoMa_kg=
 status: accepted
 text: |
   Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go

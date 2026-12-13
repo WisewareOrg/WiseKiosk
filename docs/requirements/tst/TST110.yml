@@ -15,9 +15,9 @@ ref: ''
 references:
 - keyword: func TestTST110_AChosenPhotoIsRequestedOnceAndNeverConcurrently(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: b50026ae41b5ca5197644231bab0348e3dcd3ab8ead22f3776e2b9ea50e00ec9
+  sha: cb49fc9cd4a1013342c88a2ef879c7b8b39421702f9193dce9b43c7230be2f44
   type: file
-reviewed: nsUga7hokAr5xtTaq5IZwjeWpW4RmLKN6eOSiUnx7l4=
+reviewed: aANpwHt6ESb96slpBwZ-ZvaGGu14u2sg315EVo0-Tbs=
 status: accepted
 text: |
   Integration test in backend/internal/modules/crafting/crafting_test.go against a staged
