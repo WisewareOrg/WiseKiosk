@@ -1069,7 +1069,7 @@ func TestTST146_PhotosStoredTodayAreTakenFirstInTheDaysOrderAndANewDayStartsAfre
 	}{
 		{"stored today is taken first, in day order, up to the count", 2, 4,
 			map[string]photoStub{"k2": {stored: heldToday}, "k3": {stored: heldToday}, "k4": {stored: heldToday}}, []string{"k2", "k3"}},
-		{"a substitute stored today keeps its place ahead of the project it replaced, which would now answer", 1, 2,
+		{"a substitute stored today keeps its place ahead of the project it replaced, at a read where its photo would answer", 1, 2,
 			map[string]photoStub{"k2": {stored: heldToday}}, []string{"k2"}},
 		{"a failure stored today takes no slot", 1, 3,
 			map[string]photoStub{"k2": {stored: heldToday, failure: upstream.UpstreamStatus}, "k3": {stored: heldToday}}, []string{"k3"}},

@@ -15,7 +15,7 @@ ref: ''
 references:
 - keyword: func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoLongerThanFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: a7b353fa74baeb32f8792c56c6871a88b06c8b35638877d9264d07f1dc0d858f
+  sha: 755343c0037818b28c514fa81b087d61f2373d86212d010e308493ba4fbc2461
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
@@ -25,7 +25,7 @@ references:
   path: backend/internal/upstream/held_test.go
   sha: bbfb9a7c15d9948dd4132e102f71d35138b5427622a5a01834bec55e4c1c7cf2
   type: file
-reviewed: odUK3Cqt2Xl6Y5lzMD6ZaOJni937mOlYCha54VanZBQ=
+reviewed: r7TbZfzo45xAVYeJIUk5dPVp84F-u4sExCwC_PHdgZ0=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
