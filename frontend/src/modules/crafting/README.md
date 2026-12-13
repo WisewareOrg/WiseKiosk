@@ -13,11 +13,10 @@ each choice to the obligation it realises.
 ride of one park is closed, so the park's name, hours and rides are not live data. The two crafting
 placements are one module drawn in two states, side by side so they can be read against each other.
 Their placement is illustrative, as park's is — where the module goes is the configuration's, not
-this spec's. The middle placement is the *Nothing to show* state of *States*, below: every request
-was answered and none brought a project, so the module draws its line in its own place and no card.
+this spec's. The middle placement is the *Nothing to show* state of *States*, below.
 The right placement is a project's card, in a rotation in which the sewing craft brought no picture
-and so has no turns: knitting and quilting add four turns each, the bar lights eight segments where
-the configuration's capacity is twelve, and the second turn, a quilting project, is the one shown.
+and so has no turns: knitting and quilting add four turns each, the bar draws eight segments, of a
+capacity of twelve, and the second turn, a quilting project, is the one shown.
 The card is held at the start of its title's scroll. The title is a real feed title; the photograph is
 a stand-in, the Wikimedia Commons file "Mary Harris quilt Crystal Bridges Art Museum.jpg" by
 MauraWen, released under CC0 1.0. The data is staged, not live. The PNG
