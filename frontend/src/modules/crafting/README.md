@@ -47,14 +47,17 @@ Stated here so the spec reads whole; each carries its date.
   content is admitted above the emission ceiling by SRS030<!-- Only content is rendered above the emission ceiling -->;
   how bright a photograph is on the glass is a property of the photograph and of the region the
   operator gives it, not a limit this spec sets.
-- **A failed feed borrows the closed park card's look** (2026-12-03), carrying a short
-  plain-language reason as its text, in place of that feed's turns; it takes one turn and one
-  progress segment.
+- **A craft that yields no picture has no turns** (2026-12-13). A feed that is down, or whose
+  projects have no usable photograph, adds no card and says nothing of it; the other crafts' turns
+  cycle, and the rotation is that much shorter.
+- **When nothing loads, the module says so in its own place** (2026-12-13): "Craft feeds
+  unavailable", drawn in the has-read state with no card, and only when every request was answered
+  and none brought a project.
+- **A photograph travels with its project, one project to a request** (2026-12-13), inside the
+  module route's reply
+  ([ADR 0030 rev 1](../../../../docs/decisions/0030-crafting-photo-per-request.md)).
 - **The progress bar is the shared bar as it is** (2026-12-06): the current segment lit, one pixel
   thick.
-- **The failed card keeps its header band and divider, empty, holding the title line's height; the
-  reason is the card's only text; the rotation bar stays drawn on the failed turn and steps onto its
-  segment** (2026-12-06).
 - **In a region shared with other modules, the card takes the height left; the photo fills what the
   header and bar leave** (2026-12-06).
 - **The module composes inside whatever region it is handed** (2026-12-03) and does not choose or
@@ -151,7 +154,7 @@ measured against the feeds as they stood that day, and nothing re-checks it.
 ### Body — the photograph
 
 The project's photograph, full colour and not dimmed, filling the card's body as above. Nothing is drawn
-over it: the card's own text is the title and, in the failed state, the reason. A product shot on white
+over it: the card's own text is the title. A product shot on white
 lights a patch of glass as large as the body it fills; imagery as content is allowed to (see
 *The rulings this composition rests on*, above), and how large that patch is, is the placement's.
 
@@ -175,7 +178,7 @@ calibrated bounds).
 | Element | Step |
 |---|---|
 | project title | `body` (uppercase, tracked), at `--type-section-header-weight` |
-| failed-feed reason | `body` (uppercase, tracked), at `--type-section-header-weight` |
+| nothing-to-show line | `body` |
 | loading line | `body` |
 | unavailable message | `body` |
 
@@ -206,14 +209,18 @@ never a blank region (the styling contract; the
 [module contract](../../../../docs/contracts/module-contract.md)):
 
 - **A project** — the composition above.
-- **A feed failed, or was read and ended with no usable items** — the **failed-feed card**, below,
-  in place of that feed's turns.
+- **Nothing to show** — the plain line *Craft feeds unavailable* at the `body` step, left-aligned
+  whatever the region's anchor, in the module's own place with no card, marked
+  `data-crafting-empty`. It is the has-read state with a reading that holds no project: every request
+  was answered and none brought one. A craft that yields no picture while another does is not this
+  state; it simply has no turns.
 - **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
   region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.
 - **Unavailable** — the failure's own plain-language message at the `body` step, left-aligned whatever
-  the region's anchor, in the module's own place, affecting no other module. This is the whole module having no reading; a single feed failing
-  is the failed-feed card, not this.
+  the region's anchor, in the module's own place, affecting no other module. This is the whole
+  module having no reading, whether the route reported a failure or a request went unanswered; it is
+  not the nothing-to-show line.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable
   backend are different states*). This is not the module's own state to draw.
@@ -233,6 +240,7 @@ column cites the framework item.
 | a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
+| the nothing-to-show line, only when every request was answered and none brought a project | SRS112<!-- The crafting module says it has nothing to show only when every request was answered and none brought a project --> |
 | the loading line, the unavailable message and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |
 | full-white text, dim strokes only, hierarchy by size and weight | SRS032<!-- Readable text is carried at full emission --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | every type step at or above the type-size floor | SRS033<!-- Text holds a minimum size against the display, at every resolution --> |
@@ -247,8 +255,6 @@ Confirmed against a photograph of the deployed display, not a monitor (the desig
 - the **rotation bar** and the **card outline** are thin marks, and the study is explicit that thin
   strokes are the first thing a bright reflection dissolves; the bar is the one to check, since it is
   one pixel thick and its lit segment is the only sign of progress;
-- the **bar on the failed turn**, where it sits beneath a black body rather than a photograph, and
-  whether the single lit segment reads against it;
 - the **title's scroll**: its speed and holds read comfortably at the deployed viewing distance, and
   whether a title long enough to be cut short by the interval is a real loss in the shop;
 - the **cover crop in a third**, where a square or portrait product shot shows a centre strip of

@@ -381,9 +381,9 @@ count per craft for each order, an order being a local day paired with a feed ve
 orders coexist within one 24-hour hold (four across a spring-forward day): 3 × 3 × 16 = 144 photos at
 the largest daily count. Across placements the photos are drawn from the feed's window, which a
 midnight rotates but does not change, and at most two feed versions are alive within one hold:
-2 × 3 × 50 = 300 at the bounds. It excludes each read's reply, built transiently: its base64
-strings are about 1.33 times the carried photo bytes and `json.Marshal`'s buffer is about the same
-again, so about 64 MiB plus about 64 MiB per concurrent read at the bounds.
+2 × 3 × 50 = 300 at the bounds. It excludes each request's reply, built transiently: the reply holds one photo, whose base64
+string is about 1.33 times the photo's bytes and `json.Marshal`'s buffer is about the same again,
+so about 2.7 MiB per concurrent request at a `MaxBytes` of 1 MiB.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -508,10 +508,11 @@ every module, chosen against the route's success TTL
 instead, and a different question. It is far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
-sits above the slowest route's worst case (the park route's two sequential outbound calls at the
-framework timeout, or the crafting route's fill budget, which contains its feed fetches), so a slow
-source is reported by the backend as that module's failure rather than
-abandoned here as an answer that never came.
+sits above the slowest request's worst case (the park route's two sequential outbound calls at the
+framework timeout, or one crafting request's walk budget), so a slow source is reported by the
+backend as that module's failure rather than abandoned here as an answer that never came. A
+crafting read is several requests, each under that deadline, so a slow source shows as a slot with
+no picture, and a cold read can end with crafts unanswered.
 
 **One crafting request is in flight page-wide, and that figure is a free choice.** No obligation
 names it. It is taken from the footprint every other upstream-backed placement has, one socket, and

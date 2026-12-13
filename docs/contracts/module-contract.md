@@ -377,8 +377,8 @@ answer the shaping is exercised against, so an answer that runs away is refused 
 higher than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
-Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which the
-walk steps past, and it is kept for a deployment whose backend host has 512 MB in total, a host WiseKiosk
+Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which a
+slot's walk skips, and it is kept for a deployment whose backend host has 512 MB in total, a host WiseKiosk
 does not declare as its minimum.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
