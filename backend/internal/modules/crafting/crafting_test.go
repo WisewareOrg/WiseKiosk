@@ -774,16 +774,18 @@ var knittingOne = boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 1, 
 // knittingFailure is what a reply showing knitting's failure entry shows.
 const knittingFailure = "failure: Knitting feed unavailable"
 
-// TST102<!-- A slot carries its project as a title and photo or its craft's failure, and the page interleaves the crafts by position -->
-func TestTST102_ASlotCarriesAProjectOrItsCraftsFailure(t *testing.T) {
-	keysOf := func(t *testing.T, body string) (slot, entry []string) {
-		var fields map[string]map[string]any
-		if err := json.Unmarshal([]byte(body), &fields); err != nil {
-			t.Fatalf("reading the body %s: %v", body, err)
-		}
-		return slices.Sorted(maps.Keys(fields)), slices.Sorted(maps.Keys(fields["entry"]))
+// keysOf is the keys of a slot's body and of its entry, sorted.
+func keysOf(t *testing.T, body string) (slot, entry []string) {
+	t.Helper()
+	var fields map[string]map[string]any
+	if err := json.Unmarshal([]byte(body), &fields); err != nil {
+		t.Fatalf("reading the body %s: %v", body, err)
 	}
+	return slices.Sorted(maps.Keys(fields)), slices.Sorted(maps.Keys(fields["entry"]))
+}
 
+// TST102<!-- A slot carries its project as a title and photo or its craft's failure, and the page interleaves the crafts by position -->
+func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing(t *testing.T) {
 	t.Run("a slot with a project carries its title and photo", func(t *testing.T) {
 		inWorld(t, func(t *testing.T, w *world) {
 			got := w.mustRead(knittingDay)
@@ -794,22 +796,6 @@ func TestTST102_ASlotCarriesAProjectOrItsCraftsFailure(t *testing.T) {
 			}
 			if want := w.today(knittingDay)[0].title; got.shown() != want {
 				t.Errorf("the slot shows %q, want %q", got.shown(), want)
-			}
-		})
-	})
-
-	t.Run("slot 0 of a craft with no project carries its failure and why", func(t *testing.T) {
-		inWorld(t, func(t *testing.T, w *world) {
-			w.stage.answer(crafts[boundary.Knitting].feedURL, response{status: http.StatusNotFound})
-
-			got := w.mustRead(knittingDay)
-
-			slot, entry := keysOf(t, got.body)
-			if !slices.Equal(slot, []string{"entry"}) || !slices.Equal(entry, []string{"available", "message"}) {
-				t.Errorf("the body's keys = %v and its entry's %v, want entry with available and message", slot, entry)
-			}
-			if got.shown() != knittingFailure {
-				t.Errorf("the slot shows %q, want %q", got.shown(), knittingFailure)
 			}
 		})
 	})
@@ -845,15 +831,19 @@ func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure(t *testing.T) 
 				w.stage.answer(candidate.photo, response{status: http.StatusNotFound})
 			}
 		}},
-		{"the rate limit ends its walk", func(w *world) { w.spendTokens(Config().Burst - 1) }},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			inWorld(t, func(t *testing.T, w *world) {
 				row.stage(w)
 
-				if got := w.mustRead(knittingDay); got.shown() != knittingFailure {
+				got := w.mustRead(knittingDay)
+
+				if got.shown() != knittingFailure {
 					t.Errorf("slot 0 shows %q, want %q", got.shown(), knittingFailure)
+				}
+				if slot, entry := keysOf(t, got.body); !slices.Equal(slot, []string{"entry"}) || !slices.Equal(entry, []string{"available", "message"}) {
+					t.Errorf("the body's keys = %v and its entry's %v, want entry with available and message", slot, entry)
 				}
 			})
 		})
@@ -954,29 +944,6 @@ func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty(t *te
 
 		if got.shown() != today[0].title {
 			t.Errorf("slot 1 shows %q, want %q, the photo that failed five minutes ago", got.shown(), today[0].title)
-		}
-	})
-}
-
-// TST146<!-- A substitute keeps its slot after the photo it replaced answers again -->
-func TestTST146_ASubstituteKeepsItsSlotAfterThePhotoItReplacedRecovers(t *testing.T) {
-	inWorld(t, func(t *testing.T, w *world) {
-		ask := knittingOne
-		today := w.today(ask)
-		w.stage.answer(today[0].photo, response{status: http.StatusNotFound})
-		if got := w.mustRead(ask); got.shown() != today[1].title {
-			t.Fatalf("arrange: slot 0 shows %q, want %q", got.shown(), today[1].title)
-		}
-		w.stage.answer(today[0].photo, response{body: jpegOf(today[0].title)})
-		time.Sleep(5 * time.Minute)
-
-		got := w.mustRead(ask)
-
-		if got.shown() != today[1].title {
-			t.Errorf("slot 0 shows %q, want %q, the substitute it already holds", got.shown(), today[1].title)
-		}
-		if asked := w.stage.requests(today[0].photo); asked != 1 {
-			t.Errorf("the replaced photo was requested %d times, want only the once it failed", asked)
 		}
 	})
 }

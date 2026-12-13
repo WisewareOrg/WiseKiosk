@@ -8,7 +8,6 @@ import (
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
-	"maps"
 	"net/url"
 	"slices"
 	"strings"
@@ -177,11 +176,7 @@ const (
 // and never echoes what was sent.
 func validate(request boundary.CraftingRequest) error {
 	if _, carried := crafts[request.Craft]; !carried {
-		var names []string
-		for _, name := range slices.Sorted(maps.Keys(crafts)) {
-			names = append(names, string(name))
-		}
-		return fmt.Errorf("the craft must be one of %s", strings.Join(names, ", "))
+		return fmt.Errorf("the craft must be knitting, sewing or quilting")
 	}
 	if request.PerDay < minPerDay || request.PerDay > maxPerDay || request.PerDay > request.FromNewest || request.FromNewest > maxFromNewest {
 		return fmt.Errorf("the count must be %d to %d and its window no smaller than the count and at most %d",
