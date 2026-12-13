@@ -139,7 +139,6 @@ func walk(
 				if chosen[i][pos] != nil {
 					continue
 				}
-				filled = true
 				entry, stop, err := fillOne(ctx, fill, get, order[pos])
 				if err != nil {
 					return [3][]boundary.CraftingEntry{}, err
@@ -148,6 +147,7 @@ func walk(
 				if entry != nil {
 					chosen[i][pos] = entry
 					count[i]++
+					filled = true
 					break
 				}
 			}
@@ -179,7 +179,9 @@ func storedToday(storedSince func(photo string, since time.Time) (string, bool, 
 	return &entry
 }
 
-// fillOne fetches one project's photo under the fill deadline. entry is nil where
+// fillOne fetches one project's photo under the fill deadline. ctx is the
+// caller's context and fill its deadline-bounded child, and they must differ:
+// a caller who left is told from a fill that ended by ctx alone. entry is nil where
 // the project is passed over, ended says filling is over, and the error is only a
 // caller who left.
 func fillOne(ctx, fill context.Context, get func(ctx context.Context, photo string) (string, error), p project) (entry *boundary.CraftingEntry, ended bool, err error) {
