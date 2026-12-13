@@ -4,7 +4,7 @@ header: |
   The park-wait-times module keeps each park's longest current waits in view
 level: 61
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
 normative: true
 rationale: |
   The reading a viewer most wants of a park is how bad its worst queues are right now, and a rotation

@@ -4,7 +4,7 @@ header: |
   The park-wait-times module tours the remaining rides on an interval its configuration sets
 level: 62
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
 normative: true
 rationale: |
   Everything a park's held reading does not show still shows, in turn, so the module is both a glance -

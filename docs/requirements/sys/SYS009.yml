@@ -8,7 +8,7 @@ normative: true
 rationale: |
   The display's roster is a product decision, and the clock is on it; a module is a need, so the clock
   gets one need of its own decomposed by items carrying what is true of the clock and of nothing else
-  (ADR 0012 rev 3).
+  (ADR 0012 rev 2).
   The obligation is a capability rather than an unconditional guarantee, and the configuration is the
   difference. A framework need holds whatever the display is asked to show, nothing being able to
   switch it off. A module is configured in or left out, so a need obliging the display to show the
@@ -35,7 +35,7 @@ rationale: |
   obliged of every module by
   SYS002<!-- The display's rendering keeps nothing from a viewer --> and its children.
 ref: ''
-reviewed: EV2rdzpd60z6qjN3e7vnJVzFmtl_gLoZp8ybYUJX_hI=
+reviewed: Oqy0AtMBAPlYbzEGcm2h9TaTcqKrFoJzvgGk-h8y0cY=
 status: accepted
 text: |
   The display shall be capable of showing the current time of day and date.

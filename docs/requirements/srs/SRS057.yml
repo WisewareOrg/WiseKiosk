@@ -4,7 +4,7 @@ header: |
   The park-wait-times module holds every configured park on screen at once
 level: 60
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
 normative: true
 rationale: |
   What a viewer asks of a wall display is answered by a glance, and a park that is off screen when they

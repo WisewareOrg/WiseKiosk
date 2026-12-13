@@ -4,7 +4,7 @@ header: |
   The park-wait-times module arranges its parks in a grid its configuration shapes
 level: 63
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
 normative: true
 rationale: |
   The module is placed in a region whose proportion is a deployment's, and the same parks read best as a

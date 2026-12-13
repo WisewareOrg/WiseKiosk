@@ -4,7 +4,7 @@ header: |
   The crafting module answers each read within the page's time for one read, however slowly its source answers
 level: 83
 links:
-- SYS012: oAzn-JAr02B9PQsQSgJUsQp0rN0Ainxih1WiLB-eXko=
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
 normative: true
 rationale: |
   A read the page has stopped waiting for shows a viewer nothing, however much it would have carried.

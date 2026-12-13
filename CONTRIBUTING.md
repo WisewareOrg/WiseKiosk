@@ -162,10 +162,7 @@ appended for the same reason; inserting one is permitted
 14. **Module universals.** Does a module requirement the change adds or edits state something already
     obliged of every module — failure rendering, secret delivery, caching, request rejection? A
     module's requirements carry what is true of that module and nothing else
-    ([ADR 0012 rev 3](docs/decisions/0012-module-requirements-in-tree.md)). A framework mechanism a
-    module uses gets a framework requirement and its own test; the module's requirement says how the
-    mechanism applies to it and tests the integration, and does not re-prove the mechanism. And the
-    reverse: does the
+    ([ADR 0012 rev 2](docs/decisions/0012-module-requirements-in-tree.md)). And the reverse: does the
     change drop a sentence that reads as a universal but that no framework item states? That
     obligation is not the author's to drop silently — it lands as a framework item, or as this
     module's with the promotion surfaced (the dual-stage test in

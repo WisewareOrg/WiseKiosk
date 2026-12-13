@@ -4,7 +4,7 @@ header: |
   The crafting module asks a failing source no more often than once every five minutes for a craft's feed
 level: 87
 links:
-- SYS012: oAzn-JAr02B9PQsQSgJUsQp0rN0Ainxih1WiLB-eXko=
+- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
 normative: true
 rationale: |
   A source that is failing is asked on a different argument from one that is answering. The answering

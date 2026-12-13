@@ -4,7 +4,7 @@ header: |
   The park-wait-times module puts each park's identity, hours, and ride waits across the boundary
 level: 59
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
 normative: true
 rationale: |
   A viewer standing in front of the display asks, of each park, three things at once: which park this is,

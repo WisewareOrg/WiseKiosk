@@ -4,7 +4,7 @@ header: |
   The clock's hour form is the one its configuration selects
 level: 41
 links:
-- SYS009: EV2rdzpd60z6qjN3e7vnJVzFmtl_gLoZp8ybYUJX_hI=
+- SYS009: Oqy0AtMBAPlYbzEGcm2h9TaTcqKrFoJzvgGk-h8y0cY=
 normative: true
 rationale: |
   Twelve-hour and twenty-four-hour are both right answers, and which one a display should show is the

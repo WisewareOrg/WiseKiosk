@@ -4,7 +4,7 @@ header: |
   The weather module's hourly outlook switches which measure it draws, on an interval its configuration sets
 level: 56
 links:
-- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
+- SYS010: dgflQFtHGeswH-PgjWmcBkfuJujSp-a-Z5JtN4H0Low=
 normative: true
 rationale: |
   Which measures the hourly outlook carries is what SRS051<!-- The weather module shows the

@@ -25,7 +25,7 @@ a module is identified by what a viewer gets from it and never by the service it
 named in the architecture model's external system and in the route key, and nowhere in the tree.
 
 That a module is a need at all is
-[ADR 0012 rev 3](../../../docs/decisions/0012-module-requirements-in-tree.md). A module not on the
+[ADR 0012 rev 2](../../../docs/decisions/0012-module-requirements-in-tree.md). A module not on the
 roster in [`README.md`](../../../README.md) has nothing authorising a need for it.
 
 ## Which shape

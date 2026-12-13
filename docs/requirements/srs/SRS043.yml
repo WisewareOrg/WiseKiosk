@@ -4,7 +4,7 @@ header: |
   The weather module declares the known-good constraint the location it is asked about must satisfy
 level: 46
 links:
-- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
+- SYS010: dgflQFtHGeswH-PgjWmcBkfuJujSp-a-Z5JtN4H0Low=
 normative: true
 rationale: |
   The framework obliges the validating and the rejecting, and hands the pattern itself to the source

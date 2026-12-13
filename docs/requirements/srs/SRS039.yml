@@ -4,7 +4,7 @@ header: |
   The clock shows the date when its configuration asks for it
 level: 42
 links:
-- SYS009: EV2rdzpd60z6qjN3e7vnJVzFmtl_gLoZp8ybYUJX_hI=
+- SYS009: Oqy0AtMBAPlYbzEGcm2h9TaTcqKrFoJzvgGk-h8y0cY=
 normative: true
 rationale: |
   A wall display is glanced at, and what a glance is owed differs by where the display hangs: the date

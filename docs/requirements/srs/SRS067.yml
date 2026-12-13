@@ -4,7 +4,7 @@ header: |
   The park-wait-times module confines a failure to the part of its own response the failure touches
 level: 70
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
 normative: true
 rationale: |
   SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a
