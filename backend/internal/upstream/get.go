@@ -1,8 +1,7 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, Holds reads whether the cache holds a success without calling,
-// and Route serves a module's request around it. NewFallback
+// outbound call, and Route serves a module's request around it. NewFallback
 // answers the API paths no route takes.
 package upstream
 
@@ -145,13 +144,6 @@ func resolve[T any](a answer, mapFn func(body []byte) (T, error)) (T, error) {
 		return zero, &Error{Outcome: Malformed}
 	}
 	return mapped, nil
-}
-
-// Holds reports whether the supplier holds a success for target. It reads the cache alone: no
-// flight, no token, no call.
-func Holds(s *Supplier, target string) bool {
-	a, hit := s.results.Get(target)
-	return hit && a.failure == nil
 }
 
 // fly produces the answer for one flight and stores it, or returns the one a
