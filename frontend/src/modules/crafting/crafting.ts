@@ -51,7 +51,11 @@ export async function readCrafting(config: ModuleOptions, options?: RequestInit)
     made.push(url);
     return { ...entry, photo: url };
   };
-  const loaded = await Promise.all(listed.data.entries.map(withPhoto));
+  const loaded: (CraftingEntry | undefined)[] = [];
+  for (const entry of listed.data.entries) {
+    if (options?.signal?.aborted) break;
+    loaded.push(await withPhoto(entry));
+  }
   if (options?.signal?.aborted) {
     made.forEach((url) => URL.revokeObjectURL(url));
     throw options.signal.reason;
