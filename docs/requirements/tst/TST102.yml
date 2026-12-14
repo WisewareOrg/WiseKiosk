@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
 - keyword: 'TST102: interleaves the crafts by position'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: e1de3be5c0ec701dede64a07c0d6c0fe53b4bed30c0f7bc97593712b46dd4d50
+  sha: 6b24bad8cc8a48c18dfb39a085a64b7d1ecf5abe42758e26d3e9c9fb4cc2cd58
   type: file
-reviewed: EATdNyS9iNbNaacphdBuBmU1fbg4M3oAJhIkq8wPGQ0=
+reviewed: nHrAuWFZxtvPS8gEhk3sAOyEU8XuM4kYqzGlx4eILIY=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's

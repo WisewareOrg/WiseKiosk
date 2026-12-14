@@ -4,45 +4,37 @@ header: |
   A failed photo is asked for again after five minutes for a slot still empty
 level: 125
 links:
-- SRS080: _YOp9g55n1vMr2CTq78fqun2DViR51ap6o7K3UqmE00=
+- SRS080: VR6my8_2ToDxMzmdHD9czzhAg6txz3hjE9L66OvWOrk=
 normative: true
 rationale: |
   The five minutes are driven on the test's clock rather than read from the module's constant, so a
-  failure held longer than five minutes fails it. The page half sits with the module's read, because
-  carrying what a read gathered when its time runs out is the read's, not the backend's.
+  failure held longer than five minutes fails it.
 ref: ''
 references:
 - keyword: func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
-  type: file
-- keyword: 'TST103: a read cut off by its signal keeps the entries it gathered'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: e1de3be5c0ec701dede64a07c0d6c0fe53b4bed30c0f7bc97593712b46dd4d50
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: 4P970TtfFNEoGq7R9JaVshOHnCs3pZ98ohs8H04pmYc=
+reviewed: Dcsse7MQjECYLKYiYb4TVeLTB31Pv6v9VQ_gK1pfAqA=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
   own supplier against a staged source, under a clock the test drives, asserting that with a daily
   count of two and the first candidate's photo failing, the first slot shows the second candidate; and
   that once the first photo answers again, a request five minutes after the failure for the second
-  slot, still empty, shows the first candidate. And, by a unit test of the module's read in
-  frontend/src/modules/crafting/crafting.test.ts against staged answers, that a read cut off at its
-  time carries the entries it gathered before the cut and asks nothing after it. And, by the
-  framework's test in backend/internal/upstream/get_test.go, that a failure asked for again once its
+  slot, still empty, shows the first candidate. And, by the framework's test in backend/internal/upstream/get_test.go, that a failure asked for again once its
   hold is over is fetched again.
 verification-justification: |
-  Settles that a read keeps what it gathered when its time runs out, and that a failed photo is asked
-  for again five minutes after it failed for a slot still empty, driven through the real supplier.
+  Settles that a failed photo is asked for again five minutes after it failed for a slot still empty,
+  driven through the real supplier.
   Leaves unproven, first, a later read resuming where an earlier one stopped, which rests on the call
   in flight when the page stops waiting being held for the next read and is composed from the
   framework's tests rather than driven across two reads. Second, a lapsed failure that a read never reaches, because the rate
-  limit or the read's time runs out on slots ahead of it, which stays unasked until a read does reach
+  limit or a walk's bound runs out on slots ahead of it, which stays unasked until a read does reach
   it and is not staged here. Third, the side below five minutes, which is the least time a failed
   photo is left unasked and is checked under
   SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->.

@@ -4,7 +4,7 @@ header: |
   A substitute keeps its slot after the photo it replaced answers again
 level: 147
 links:
-- SRS076: Q8PJg0FA3BJTa5qqPcZ93NrjVZK2GVLGqigkKKnF5Rs=
+- SRS076: 4t8ayWtgcRgRDGZ_jR1J_KhTf3p4dPwXRk9R9ObhWsU=
 normative: true
 rationale: |
   It checks the clause of its parent that a walk taking each slot afresh could break: a project passed
@@ -20,13 +20,13 @@ ref: ''
 references:
 - keyword: func TestTST110_ASlotReadFetchesNothingPastItsSlotAndNothingItHolds
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
 - keyword: func TestHoldsReportsOnlyAHeldSuccessAndNeverCalls
   path: backend/internal/upstream/held_test.go
   sha: fb74e3dc63234d5281976a7d53a4ea0281ce7b2294dfc34e9228e972646779d1
   type: file
-reviewed: 7LVr5wTNEZ2v3-b_C8QNPoILaBH3C_oD611Yf9qmFiI=
+reviewed: XaITubP2YwlJhZDrpy4nvV2KHtkuocx5Pj9K82q7WVY=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's

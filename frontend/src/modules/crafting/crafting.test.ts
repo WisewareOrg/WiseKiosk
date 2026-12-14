@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
 import type { CraftingCraft, CraftingEntry } from '../../lib/boundary/client';
+import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { readCrafting } from './crafting';
 
 type Failing = { status: number; data: unknown };
@@ -68,6 +69,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /** What a 200 reading shows, in turn order: a project's title, or a failure's message. */
@@ -140,15 +142,33 @@ describe('the crafting read', () => {
     expect(mostInFlight).toBe(1);
   });
 
-  it('TST103: a read cut off by its signal keeps the entries it gathered and asks nothing after', async () => {
+  it("TST104: gives each request the page's read deadline of its own, one running out ending only its craft", async () => {
     replies = { knitting: [picture('k1'), 'held'], sewing: [picture('s1'), picture('s2')], quilting: [picture('q1')] };
-    const controller = new AbortController();
-    const read = readCrafting(each(2), { signal: controller.signal });
+    const deadlines: { ms: number; expire: AbortController }[] = [];
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const expire = new AbortController();
+      deadlines.push({ ms, expire });
+      return expire.signal;
+    });
+    const read = readCrafting(each(2));
     await vi.waitFor(() => expect(asked).toHaveLength(4));
 
-    controller.abort();
+    deadlines[3].expire.abort(new DOMException('timed out', 'TimeoutError'));
 
-    expect(await shown(read)).toEqual(['k1', 's1', 'q1']);
-    expect(asked).toHaveLength(4);
+    expect(await shown(read)).toEqual(['k1', 's1', 'q1', 's2']);
+    expect(deadlines.map((d) => d.ms)).toEqual(Array(asked.length).fill(REQUEST_TIMEOUT_MS));
+  });
+
+  it('a read arriving while one runs for the same config joins it, and another config reads its own', async () => {
+    replies = { knitting: [picture('k1')], sewing: [picture('s1')], quilting: [picture('q1')] };
+    const placement = each(1);
+
+    const first = readCrafting(placement);
+    const joining = readCrafting(placement);
+    const other = readCrafting(each(1));
+
+    expect(joining).toBe(first);
+    await Promise.all([first, other]);
+    expect(asked).toHaveLength(6);
   });
 });

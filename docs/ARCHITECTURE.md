@@ -516,8 +516,9 @@ and a waiting line that never resolves cannot be told from a module that is brok
 sits above the slowest request's worst case (the park route's two sequential outbound calls at the
 framework timeout, or one crafting request's walk budget), so a slow source is reported by the
 backend as that module's failure rather than abandoned here as an answer that never came. A
-crafting read is one request per slot, each sent after the previous one answers, all under that one
-deadline; a read the deadline cuts short keeps the entries it gathered.
+crafting read is one request per slot, each sent after the previous one answers and each given that
+deadline of its own, so the read itself is not held to it; a read asked for while one is still
+running joins it.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

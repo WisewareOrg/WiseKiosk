@@ -4,7 +4,7 @@ header: |
   A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound
 level: 126
 links:
-- SRS080: _YOp9g55n1vMr2CTq78fqun2DViR51ap6o7K3UqmE00=
+- SRS080: VR6my8_2ToDxMzmdHD9czzhAg6txz3hjE9L66OvWOrk=
 normative: true
 rationale: |
   The shape of TST079<!-- The shown wait is no more than five minutes behind the source -->,
@@ -16,13 +16,21 @@ ref: ''
 references:
 - keyword: func TestTST104_TheWalkEndsBeforeThePagesDeadline
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
 - keyword: func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
-reviewed: Tkhpx20kUCoS74pHaBHOk-nS5s4KfJW0wg8JcWvKG5I=
+- keyword: 'TST104: gives each request the page''s read deadline of its own'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 6b24bad8cc8a48c18dfb39a085a64b7d1ecf5abe42758e26d3e9c9fb4cc2cd58
+  type: file
+- keyword: a read arriving while one runs for the same config joins it
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 6b24bad8cc8a48c18dfb39a085a64b7d1ecf5abe42758e26d3e9c9fb4cc2cd58
+  type: file
+reviewed: mNhBTpRJ_6FPqYD23Bz_bfhJF0MnU6TqNCql9DTxnJo=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared figures
@@ -30,11 +38,17 @@ text: |
   than the time the route waits for its source, 15 s, and shorter than the page's read deadline, a 35 s
   literal named in the test as the page's; and, through the module's own supplier against a staged
   source under a clock the test drives, with every photo failing slowly, that the first slot answers
-  its craft's failure at the bound, the candidate first reachable after it never asked for.
+  its craft's failure at the bound, the candidate first reachable after it never asked for. And, by
+  unit tests of the module's read in frontend/src/modules/crafting/crafting.test.ts against staged
+  answers, that each request is given the page's read deadline, read from the page's constant, of its
+  own, and that one running out ends only its own craft while the read asks the others; and that a
+  read arriving while one runs for the same config joins it, while another config reads its own.
 verification-justification: |
   Settles that one request's walk is bounded inside the page's deadline and no tighter than one wait
-  on the source, catching the bound drifting either way, and that a walk spending its bound answers at
-  it. Leaves unproven the page's own constant moving, since the 35 s is a literal in the test rather
-  than read from the page; and whether the margin left under the deadline covers one photo's encoding
-  and transfer to a Pi Zero-class device, which is unmeasured.
+  on the source, catching the bound drifting either way, that a walk spending its bound answers at it,
+  that the page holds each request, not the whole read, to that deadline, and that a read in flight
+  is joined rather than run alongside. Leaves unproven the page's own constant moving, since the
+  backend half's 35 s is a literal in the test rather than read from the page; and whether the margin
+  left under the deadline covers one photo's encoding and transfer to a Pi Zero-class device, which is
+  unmeasured.
 verification-method: test

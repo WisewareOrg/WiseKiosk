@@ -16,13 +16,13 @@ ref: ''
 references:
 - keyword: func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
 - keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
-reviewed: 11rGWSsfI7HQ2nkgCF3C962EFiKGjPvJPDqybnH4uno=
+reviewed: fdxLDnCqD9lnQQCXppprGc8EJQYYHopCtnNfn8QF9oE=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's

@@ -4,7 +4,7 @@ header: |
   A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over
 level: 121
 links:
-- SRS076: Q8PJg0FA3BJTa5qqPcZ93NrjVZK2GVLGqigkKKnF5Rs=
+- SRS076: 4t8ayWtgcRgRDGZ_jR1J_KhTf3p4dPwXRk9R9ObhWsU=
 normative: true
 rationale: |
   One failure the host answers with stands for every such way a photo can fail. The walk reads a
@@ -18,11 +18,11 @@ ref: ''
 references:
 - keyword: func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
 - keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1b8fe5d53155069768c864e1741b04d0346c92efa40037fd2e19ced70a69e49f
+  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
   type: file
 - keyword: func TestARateLimitedAnswerIsNeverStored
   path: backend/internal/upstream/get_test.go
@@ -32,7 +32,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: TCEhXCZGnYBuanRkIaKwavx_24otZgBRCp9ueDbmPj8=
+reviewed: ymzVwenjqv4TMNi2D_sm08uIPUsp1dt9KGZh2pwTa0U=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's

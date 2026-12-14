@@ -729,7 +729,7 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 }
 
 // pageReadDeadline is the time the page gives one read, a literal named as the
-// page's (SRS080<!-- The crafting module answers each read in the page's time with what it gathered, and later reads fill the rest -->).
+// page's (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest -->).
 const pageReadDeadline = 35 * time.Second
 
 // TST104<!-- A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound -->

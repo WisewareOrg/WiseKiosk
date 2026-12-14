@@ -26,7 +26,7 @@ rationale: |
   for a reason that is the backend's rather than the project's, and its substitute would take a slot
   the project never got to try. Those end the walk for that request instead, and a later read asks for
   the project again
-  (SRS080<!-- The crafting module answers each read in the page's time with what it gathered, and later reads fill the rest -->).
+  (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest -->).
   A project passed over does not take its slot back from its substitute later that day, though its
   photo would then answer: the substitute stays, so a viewer is not shown a project replaced part-way
   through the day for one that had failed. The substitute is held, and a held photo is taken ahead of
@@ -42,7 +42,7 @@ rationale: |
   SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
   minutes behind its source -->.
 ref: ''
-reviewed: tCUvZS8enZVeJUb6koiDOxe0WsirWjLiGNxt7LyTRYI=
+reviewed: Q6BCwj6oWIuN5FlVlqRbtC7w47_iMtO1HhlfsqRDXt0=
 status: accepted
 text: |
   For each craft, the crafting module shall choose the daily count of projects for the backend's day

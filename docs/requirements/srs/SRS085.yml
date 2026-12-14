@@ -17,7 +17,7 @@ rationale: |
   hold, so a request in that time steps past it to the next candidate rather than asking the host again
   for what it has just refused. That is the least time a failure is remembered, owed to the image host;
   the most is owed to the viewer and stated as
-  SRS080's<!-- The crafting module answers each read in the page's time with what it gathered, and later reads fill the rest -->,
+  SRS080's<!-- The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest -->,
   and the two meet at the same five minutes.
   This item does not bound how many photo requests are in flight: what the image host sees is bounded
   by the holds stated here and by the rate limit below.
@@ -31,7 +31,7 @@ rationale: |
   as a result. What is not restated is that the rate is bounded at all and not left for an operator to
   raise (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: d-BTS-2-yQf7TPlZG1gASksvUclPgcpJbqdykRW45Ik=
+reviewed: z5YoGlwlIdZvpid2Phhn3SQjUu8-A8S7Z2TTKE0I3Mo=
 status: accepted
 text: |
   The crafting module shall request a photo only to fill a craft's day that is not yet full. It shall
