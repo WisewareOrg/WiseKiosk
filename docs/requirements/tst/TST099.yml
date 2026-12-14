@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'it(''TST099:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 186e34ced6f1ce485ebef9dd0938e1701365be19099705f26b68ff70fe356bcd
+  sha: ff08e4caf5496baeee9afde0b3c116adfcff696c1680c70d607d1c33d5a45809
   type: file
-reviewed: APuOUjB9crbgWSHIzp-dL8Fb9U9cV1vfGLaC7UG5LAQ=
+reviewed: AYItmz3bdNrm3jsAhisVuufTPaE-8zdJEpWKHia__EM=
 status: accepted
 text: |
   In the page's read, against a stubbed list and photo route and without a network: a project whose

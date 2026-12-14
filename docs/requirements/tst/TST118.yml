@@ -4,15 +4,16 @@ header: |
   Photo requests are issued one at a time
 level: 140
 links:
-- SRS089: null
+- SRS089: QcNAwehUn6aXtWHt-Jn90gajKaBAr1aQM31HsK7qHpc=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'it(''TST118:'
   path: frontend/src/modules/crafting/crafting.test.ts
+  sha: ff08e4caf5496baeee9afde0b3c116adfcff696c1680c70d607d1c33d5a45809
   type: file
-reviewed: null
+reviewed: torcem91ycg0kGaoglgcSV2lTlYJdCCtBjGva312PDE=
 status: accepted
 text: |
   Given a crafting list of several projects and a photo route whose every answer is held open, when

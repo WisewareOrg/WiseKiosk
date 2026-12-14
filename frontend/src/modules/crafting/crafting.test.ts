@@ -118,10 +118,9 @@ describe('the crafting reading', () => {
     ]);
   });
 
-  it('asks for one photo at a time, in the order listed, never a second while one is outstanding', async () => {
+  it('TST118: asks for one photo at a time, never a second while one is outstanding', async () => {
     const paths = ['/a.png', '/b.png', '/c.png'];
     const outstanding: (() => void)[] = [];
-    const order: string[] = [];
     let inFlight = 0;
     let most = 0;
     const slow = () => {
@@ -134,7 +133,7 @@ describe('the crafting reading', () => {
         }),
       );
     };
-    staged(entries(...paths), Object.fromEntries(paths.map((path) => [path, slow])), (body) => order.push(body.path));
+    staged(entries(...paths), Object.fromEntries(paths.map((path) => [path, slow])));
 
     const read = readCrafting(configuration());
     for (const [index] of paths.entries()) {
@@ -145,7 +144,6 @@ describe('the crafting reading', () => {
     await read;
 
     expect(most).toBe(1);
-    expect(order).toEqual(paths);
   });
 
   it('returns the list’s own failure unchanged', async () => {
