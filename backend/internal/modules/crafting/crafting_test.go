@@ -1013,6 +1013,9 @@ func TestTST099_ACandidateThatCannotBeShownIsReplacedByTheNext(t *testing.T) {
 				if asked := w.stage.requests(sample[0].photo); asked != row.asked {
 					t.Errorf("the defective photo %s was requested %d times, want %d", sample[0].photo, asked, row.asked)
 				}
+				if asked := w.stage.requests(elsewhere(sample[0].title)); asked != 0 {
+					t.Errorf("the address off the image host was requested %d times, want 0", asked)
+				}
 			})
 		})
 	}
