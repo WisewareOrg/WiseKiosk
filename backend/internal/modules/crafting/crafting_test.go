@@ -285,19 +285,27 @@ func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
 	s.answers[photoURL("stranger")] = jpegOf("stranger")
 	route := NewRoute(s)
 	rows := []struct {
-		craft  boundary.CraftingCraft
-		path   string
-		served bool
+		craft     boundary.CraftingCraft
+		path      string
+		served    bool
+		feedFails bool // the craft's feed is failing when the photo is asked for
 	}{
-		{boundary.Knitting, "/k1.jpg", true},
-		{boundary.Knitting, "/stranger.jpg", false},
-		{boundary.Knitting, "@evil.example/a.jpg", false},
-		{boundary.Knitting, ":8443/a.jpg", false},
-		{boundary.Knitting, ".evil.example/a.jpg", false},
-		{boundary.Knitting, "", false},
+		{boundary.Knitting, "/k1.jpg", true, false},
+		{boundary.Knitting, "/stranger.jpg", false, false},
+		{boundary.Knitting, "@evil.example/a.jpg", false, false},
+		{boundary.Knitting, ":8443/a.jpg", false, false},
+		{boundary.Knitting, ".evil.example/a.jpg", false, false},
+		{boundary.Knitting, "", false, false},
+		{boundary.Knitting, "/k1.jpg", false, true},
 	}
 	for _, row := range rows {
-		got := askPhoto(route, row.craft, 6, row.path)
+		asked := route
+		if row.feedFails {
+			failing := newStage()
+			failing.status[craftOf(row.craft).feedURL] = http.StatusInternalServerError
+			asked = NewRoute(failing)
+		}
+		got := askPhoto(asked, row.craft, 6, row.path)
 
 		if row.served {
 			assertServedPhoto(t, got, fmt.Sprintf("%s %q", row.craft, row.path))
@@ -410,6 +418,16 @@ func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t *testin
 				t.Errorf("a minute past twenty-four hours: k5 held the place on all 30 reads, want it drawn afresh")
 			}
 		})
+	})
+
+	t.Run("a feed with fewer projects than the window is sampled from the whole feed", func(t *testing.T) {
+		route := NewRoute(newStage())
+		for read := range 20 {
+			got := listedTitles(t, route, newRequest(3, 12), boundary.Knitting)
+			if len(got) != 3 || len(slices.Compact(slices.Sorted(slices.Values(got)))) != 3 {
+				t.Errorf("read %d: knitting = %q, want 3 distinct projects from the feed's six", read, got)
+			}
+		}
 	})
 
 	t.Run("a held answer that is not a photo is not held", func(t *testing.T) {
