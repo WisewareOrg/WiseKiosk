@@ -85,8 +85,6 @@ func TestFailureIsServedFromCacheForTheNegativeTTL(t *testing.T) {
 	}
 }
 
-// A refused status is an outcome of its own, and carries the code a caller
-// needs to tell it from a source that could not be reached at all.
 // Holds reads the cache alone: it reports a success whose body the mapping
 // reads, and never a miss, a held failure, a body the mapping refuses or a
 // lapsed answer, and none of its reads calls the source or spends a token.
@@ -138,6 +136,8 @@ func TestHoldsReportsAHeldSuccessTheMappingReadsWithoutCallingTheSource(t *testi
 	}
 }
 
+// A refused status is an outcome of its own, and carries the code a caller
+// needs to tell it from a source that could not be reached at all.
 func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode(t *testing.T) {
 	fake := newFakeSource()
 	fake.answers(503, "upstream is down")
