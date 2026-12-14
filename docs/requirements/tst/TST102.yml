@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
+  sha: 81ab60bcafe841f89c4e85cc1827bd602a109fc81e23d74aca5fefbb1be5bc4f
   type: file
-reviewed: NUhhZdBtsqKqwlOX_BEDZM3liafxtZi8RkSkYmd8T7g=
+reviewed: tKBmcdep3DwMJOt9NvUbBB_vzJWuZpbaXoO1FwlHSJk=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source, over crafts of different

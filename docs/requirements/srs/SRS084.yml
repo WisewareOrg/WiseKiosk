@@ -4,7 +4,7 @@ header: |
   The crafting module asks a failing source no more often than once every five minutes for a craft's feed
 level: 87
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: frrbCGxwQ4AbW-IwkeQllQjVMiYNjDfhXO_iNOfhsiQ=
 normative: true
 rationale: |
   A failing source holds no answer, so the figure is argued from recovery, as the park-wait-times

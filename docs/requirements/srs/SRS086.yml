@@ -4,7 +4,7 @@ header: |
   The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets
 level: 89
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: frrbCGxwQ4AbW-IwkeQllQjVMiYNjDfhXO_iNOfhsiQ=
 normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it. A turn

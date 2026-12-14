@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
+  sha: 81ab60bcafe841f89c4e85cc1827bd602a109fc81e23d74aca5fefbb1be5bc4f
   type: file
 - keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
+  sha: 81ab60bcafe841f89c4e85cc1827bd602a109fc81e23d74aca5fefbb1be5bc4f
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
-  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  sha: c5440e7ae48a3fb88ca1d399a6040239191e1bddf9a3f066fd8a32856104ea0c
   type: file
-reviewed: 5o6XMUQmWklGPtlT8igiwgZb7G3IIGYx22UlT-aRQwY=
+reviewed: 79IYyQVURHYcVD97KS1pC3ovwpSDT-JXEXKLGHIv3l0=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for a failure is no shorter than five minutes.

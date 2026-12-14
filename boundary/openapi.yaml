@@ -147,7 +147,7 @@ paths:
   /api/crafting:
     post:
       operationId: postApiCrafting
-      summary: Report the projects the crafts show in the current interval.
+      summary: Report the projects the crafts show.
       tags:
         - module-route
       requestBody:

@@ -378,7 +378,7 @@ the rate admits, not paid once. For a supplier whose module names few targets th
 but loose bound: the operative one is the number of distinct targets the module can name within one
 hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is about
 303 MiB at a `MaxBytes` of 1 MiB, however many placements there are: its three feed bodies, and the
-photo bodies held as successes for 24 hours, failures holding no body. The photo route admits only
+photo bodies held as successes for 24 hours, a photo's failure not held. The photo route admits only
 the photo of one of the newest posts of the craft a request names, within the largest window a
 request may name, 50, so the photos it can hold are 3 crafts × 50 per feed version, and at most two
 feed versions are alive within one hold: (3 + 2 × 3 × 50) × 1 MiB = 303 MiB. It excludes each reply,

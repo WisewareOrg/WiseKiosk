@@ -363,8 +363,10 @@ either. The enumeration's upstream rate bound is met by the success cache holdin
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
 crafting's burst is sized to one cold reading's requests at the largest count: each craft's feed, and
-the photo of each of its projects, `3 × (1 + 16) = 51`. A photo the bucket refuses fails like any
-other and is left out of the reading; the next read resumes from the cache. That is accepted.
+the photo of each of its projects, `3 × (1 + 16) = 51`. Its feeds and its photos each run their own
+supplier under these figures, so each bucket holds its share of that reading. A photo the bucket
+refuses fails like any other and is left out of the reading, and the next read fills its place
+afresh. That is accepted.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):

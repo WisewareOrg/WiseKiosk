@@ -1,25 +1,27 @@
 active: true
 derived: false
 header: |
-  A craft's sample is fixed within an interval, differs across intervals, and is drawn from the window
+  A held photo keeps its place across reads, and a place with no held photo is drawn from the window
 level: 120
 links:
-- SRS076: i2RrPx2NQ9UiYpCOM0S687FEbyVimUe6oZkZZPOOMzs=
+- SRS076: pMvlwxPgCkaLUVF4nAlqUvVwfqGrsiCYnyMwD8zrpkQ=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST098_TheSampleIsFixedByTheIntervalAndDrawnFromTheNewestWindow(t
+- keyword: func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
+  sha: 81ab60bcafe841f89c4e85cc1827bd602a109fc81e23d74aca5fefbb1be5bc4f
   type: file
-reviewed: -wDQ3_i8354AEqJRhXiFSakXSv5tCH96GReU7BkqU74=
+reviewed: 0ablYpT4TeTG52Min6LQkxvNBZtPGK69_qq3AXDqJlQ=
 status: accepted
 text: |
-  In the module's shaping, without a network, at times the test names: the same feed, count, window and
-  interval give the same choice; consecutive intervals give different choices where the window is
-  larger than the count; and the choice is the count, drawn only from the window's newest projects.
+  At the module's routes, through their own suppliers against a staged source: given a held photo,
+  each read keeps it in its craft's first place; given more held photos than the count, the newest of
+  them are kept; a photo that came back but is not admitted holds no place; and given no held photo,
+  each read fills the count with distinct projects from the window's newest.
 verification-justification: |
-  Settles the sample as a function of feed, count, window and interval. Leaves unproven the move
-  between intervals across a running backend, and which permutation is used.
+  Settles that a held photo keeps its place and that a place with no held photo is filled from the
+  window's newest. Leaves unproven which project a place is filled with and that it differs from one
+  read to the next, the draw being random, and the move as a hold lapses across a running backend.
 verification-method: test

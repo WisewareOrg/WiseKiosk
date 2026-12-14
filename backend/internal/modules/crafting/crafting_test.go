@@ -299,38 +299,74 @@ func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T
 	}
 }
 
-// TST098<!-- A craft's sample is fixed within an interval, differs across intervals, and is drawn from the window -->
-func TestTST098_TheSampleIsFixedByTheIntervalAndDrawnFromTheNewestWindow(t *testing.T) {
-	candidates, _ := parseFeed(feed(plainItems("k", 12)...))
-	hold := Config().SuccessTTL
-	start := time.Unix(0, 0).Add(20000 * hold)
-	chosen := func(count, window int, at time.Time) []string {
-		return slices.Sorted(slices.Values(titlesOf(sample(candidates, boundary.CraftingFeedRequest{Count: count, FromNewest: window}, at))))
+// listedTitles is each project's title, of craft, in the list the route answers request with.
+func listedTitles(t *testing.T, route CraftingRoute, request boundary.CraftingRequest, craft boundary.CraftingCraft) []string {
+	t.Helper()
+	var list boundary.CraftingEntries
+	if got := post(route.PostApiCrafting, request); got.Code != http.StatusOK || json.Unmarshal(got.Body.Bytes(), &list) != nil {
+		t.Fatalf("status = %d body = %s, want 200 and the list", got.Code, got.Body)
 	}
-
-	if first, last := chosen(4, 10, start), chosen(4, 10, start.Add(hold-time.Second)); !slices.Equal(first, last) {
-		t.Errorf("one interval chose %v at its start and %v at its last second, want the same", first, last)
-	}
-	for n := range time.Duration(6) {
-		if this, next := chosen(4, 10, start.Add(n*hold)), chosen(4, 10, start.Add((n+1)*hold)); slices.Equal(this, next) {
-			t.Errorf("intervals %d and %d both chose %v, want different choices", n, n+1, this)
+	var titles []string
+	for _, entry := range list.Entries {
+		if entry.Craft == craft && entry.Available {
+			titles = append(titles, *entry.Title)
 		}
 	}
-	for _, pair := range [][2]int{{1, 1}, {2, 3}, {4, 10}, {3, 12}, {4, 50}, {16, 16}} {
-		newest := titlesOf(candidates[:min(pair[1], len(candidates))])
-		for n := range time.Duration(7) {
-			got := chosen(pair[0], pair[1], start.Add(n*hold))
+	return titles
+}
 
-			if want := min(pair[0], len(newest)); len(got) != want || len(slices.Compact(slices.Clone(got))) != want {
-				t.Errorf("count %d window %d, interval %d: chose %v, want %d distinct projects", pair[0], pair[1], n, got, want)
+// TST098<!-- A held photo keeps its place across reads, and a place with no held photo is drawn from the window -->
+func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t *testing.T) {
+	hold := func(route CraftingRoute, title string) {
+		post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 6, Path: "/" + title + ".jpg"})
+	}
+
+	t.Run("a held photo is kept, first, on every read", func(t *testing.T) {
+		route := NewRoute(newStage())
+		hold(route, "k5")
+		for read := range 10 {
+			got := listedTitles(t, route, newRequest(2, 6), boundary.Knitting)
+			if len(got) != 2 || got[0] != "k5" || got[1] == "k5" {
+				t.Errorf("read %d: knitting = %q, want k5 first and one other project", read, got)
+			}
+		}
+	})
+
+	t.Run("held photos past the count give way to the newest of them", func(t *testing.T) {
+		route := NewRoute(newStage())
+		hold(route, "k5")
+		hold(route, "k2")
+		if got := listedTitles(t, route, newRequest(1, 6), boundary.Knitting); !slices.Equal(got, []string{"k2"}) {
+			t.Errorf("knitting = %q, want the newer held k2", got)
+		}
+	})
+
+	t.Run("a held answer that is not a photo is not held", func(t *testing.T) {
+		s := newStage()
+		s.answers[photoURL("k1")] = []byte("not a photo")
+		route := NewRoute(s)
+		hold(route, "k1")
+		hold(route, "k2")
+		if got := listedTitles(t, route, newRequest(1, 6), boundary.Knitting); !slices.Equal(got, []string{"k2"}) {
+			t.Errorf("knitting = %q, want k2, the one held photo", got)
+		}
+	})
+
+	t.Run("with no photo held, each read draws distinct projects from the window", func(t *testing.T) {
+		route := NewRoute(newStage())
+		window := []string{"k1", "k2", "k3", "k4"}
+		for read := range 20 {
+			got := listedTitles(t, route, newRequest(3, 4), boundary.Knitting)
+			if len(got) != 3 || len(slices.Compact(slices.Sorted(slices.Values(got)))) != 3 {
+				t.Errorf("read %d: knitting = %q, want 3 distinct projects", read, got)
 			}
 			for _, title := range got {
-				if !slices.Contains(newest, title) {
-					t.Errorf("count %d window %d, interval %d: chose %q, outside the newest %v", pair[0], pair[1], n, title, newest)
+				if !slices.Contains(window, title) {
+					t.Errorf("read %d: knitting chose %q, outside the newest %q", read, title, window)
 				}
 			}
 		}
-	}
+	})
 }
 
 // TST100<!-- Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept -->
@@ -464,16 +500,12 @@ func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(
 				Sewing:   boundary.CraftingFeedRequest{Count: 1, FromNewest: 6},
 				Quilting: boundary.CraftingFeedRequest{Count: 2, FromNewest: 6},
 			}
-			at := time.Now()
-			knitting, _ := parseFeed(s.answers[crafts[0].feedURL])
-			quilting, _ := parseFeed(s.answers[crafts[2].feedURL])
-			k, q := titlesOf(sample(knitting, request.Knitting, at)), titlesOf(sample(quilting, request.Quilting, at))
-
 			route := NewRoute(s)
 			got := assertOwnPhotos(t, route, request)
 
-			if want := []string{k[0], "Sewing feed unavailable", q[0], k[1], q[1], k[2]}; !slices.Equal(got, want) {
-				t.Errorf("the list shows %q, want %q", got, want)
+			if want := []string{"k", "Sewing feed unavailable", "q", "k", "q", "k"}; len(got) != len(want) ||
+				!slices.EqualFunc(got, want, func(shown, prefix string) bool { return strings.HasPrefix(shown, prefix) }) {
+				t.Errorf("the list shows %q, want knitting, the sewing failure, quilting, knitting, quilting, knitting", got)
 			}
 
 			post(route.PostApiCrafting, request)
@@ -519,7 +551,7 @@ func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(
 	})
 }
 
-// TST110<!-- A photo is fetched only among the newest posts its craft samples from, within its holds -->
+// TST110<!-- A photo is fetched only among the newest posts its craft samples from, within its hold -->
 func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold(t *testing.T) {
 	s := newStage()
 	route := NewRoute(s)
@@ -559,6 +591,14 @@ func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold(t *t
 	post(route.PostApiCraftingPhoto, asked)
 	if fetched := s.photosAsked(); fetched != 1 {
 		t.Errorf("one photo asked for twice within its hold was fetched %d times, want once", fetched)
+	}
+
+	s.status[photoURL("k2")] = http.StatusInternalServerError
+	failing := boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 6, Path: "/k2.jpg"}
+	post(route.PostApiCraftingPhoto, failing)
+	post(route.PostApiCraftingPhoto, failing)
+	if fetched := s.asked[photoURL("k2")]; fetched != 2 {
+		t.Errorf("one failing photo asked for twice was fetched %d times, want twice, its failure not held", fetched)
 	}
 }
 

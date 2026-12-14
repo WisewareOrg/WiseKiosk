@@ -1,32 +1,32 @@
 active: true
 derived: false
 header: |
-  The crafting module samples each craft's projects from the newest in its window, the same through an interval and different the next
+  The crafting module shows each craft's projects from the newest in its window, keeping a project while its photo is held
 level: 79
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: frrbCGxwQ4AbW-IwkeQllQjVMiYNjDfhXO_iNOfhsiQ=
 normative: true
 rationale: |
-  A sample holds still through an interval so a viewer sees a settled set, and changes the next
-  interval so the display keeps showing something new. The interval is the feed's hold, whose length
-  SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source -->
-  and
-  SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a craft's feed -->
-  bound.
+  A viewer sees a settled set while its photos are held, and something new as each hold lapses; a
+  place whose photo did not load is filled afresh on the next read, so a craft comes to fill its count
+  with photos that load. The hold is a photo's answer held for twenty-four hours, which
+  SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
+  bounds.
 ref: ''
-reviewed: PFvfmKC75eJHbA4oOwiCxValW2kNb4SRkTeHm-rcnXY=
+reviewed: aMPWmDKkB9p88KRirZFjkSBL9zWd-vOOp5dVZzGK3tg=
 status: accepted
 text: |
-  For each craft, the crafting module shall choose up to the count of projects its configuration names
-  from the recent window of that feed's newest projects its configuration names: the same choice for
-  every read within one interval of a fixed length that asks the same count and sees the same window,
-  and a different choice in the next interval wherever the window holds more than the count. It shall
-  leave out a project whose photo it cannot fetch or does not admit.
+  For each craft, the crafting module shall show up to the count of projects its configuration names
+  from the recent window of that feed's newest projects its configuration names. A project whose photo
+  has loaded shall keep its place while its photo is held, and a place whose photo is not held shall be
+  filled afresh on each read. It shall leave out a project whose photo it cannot fetch or does not
+  admit.
 verification-justification: |
-  Settles the choice as a function of the count, window, feed and interval, taken only from the
-  window's newest and different between consecutive intervals where the window holds more than the
-  count, and that a project whose photo does not come back is left out. Leaves unproven the move
-  between intervals driven across a running backend rather than at times the check names, a photo that
-  comes back but does not decode, and any failure other than those staged; a refetched feed moving the
-  window mid-interval moves the sample, which the text permits.
+  Settles, at the module's routes, that a project whose photo is held keeps its place first across
+  reads, that held photos past the count give way to the newest of them, that a photo which came back
+  but is not admitted holds no place, and that a place with no held photo is filled with a distinct
+  project from the window's newest; and, in the page's read, that a project whose photo does not come
+  back is left out. Leaves unproven which project a place is filled with and that it differs from one
+  read to the next, the draw being random; the move as a hold lapses across a running backend; and a
+  photo that comes back but does not decode in the browser.
 verification-method: test

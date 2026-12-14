@@ -253,15 +253,16 @@ model {
           recent window the request carries for each craft, decoded through
           the type generated from the boundary schema, against the constraint
           this module declares, and asks the upstream client for each craft's
-          feed and for the photos it names with its own mappings. Samples each
-          craft's projects from the newest in its window, afresh each interval,
+          feed and for the photos it names with its own mappings. Chooses each
+          craft's projects from the newest in its window, keeping those whose
+          photo is held and filling the other places afresh on each read,
           leaving out posts with no photo, filed under a category that holds no
           project, or titled as an eBook or lookbook. Puts across the boundary,
           interleaved by position, each craft's chosen projects as their titles
           and photos, or that craft's failure in its place, and serves a photo
           only from the source's image host, only for one of the newest posts its
           feeds name and only when its bytes are a JPEG or a PNG image. Owns the Config of the
-          supplier it asks through. Its mappings are pure, reading nothing and
+          suppliers it asks through, the photos' holding no failure. Its mappings are pure, reading nothing and
           calling nothing.
         '''
       }

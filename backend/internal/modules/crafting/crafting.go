@@ -134,23 +134,6 @@ func photoType(body []byte) (string, error) {
 	return "", fmt.Errorf("the photo is neither a JPEG nor a PNG")
 }
 
-// sample is a craft's projects for the interval at falls in: the count asked for of the newest
-// asked.FromNewest, taken in turn from an offset the interval sets. An interval is one feed hold,
-// counted from the epoch.
-func sample(projects []project, asked boundary.CraftingFeedRequest, at time.Time) []project {
-	window := projects[:min(asked.FromNewest, len(projects))]
-	chosen := make([]project, min(asked.Count, len(window)))
-	if len(chosen) == 0 {
-		return chosen
-	}
-	interval := at.Unix() / int64(Config().SuccessTTL/time.Second)
-	start := int(interval * int64(asked.Count) % int64(len(window)))
-	for i := range chosen {
-		chosen[i] = window[(start+i)%len(window)]
-	}
-	return chosen
-}
-
 // The bounds a request is judged against.
 const (
 	maxCount      = 16
@@ -170,18 +153,18 @@ func validate(request boundary.CraftingRequest) error {
 	return nil
 }
 
-// Config is the policy this module's supplier runs under.
+// Config is the policy this module's suppliers run under.
 //
-// SuccessTTL is how long a feed or a photo is served from cache, and the length of the interval a
-// sample holds for. NegativeTTL is the failing path's own bound. RequestsPerMinute, Burst and
-// MaxBytes are this module's free choices, recorded in docs/contracts/module-contract.md § Writing
-// the module's requirements.
+// SuccessTTL is how long a feed or a photo is served from cache. NegativeTTL is a failing feed's
+// own bound; the photo supplier runs this policy with none, so a photo that fails is not held.
+// RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
+// docs/contracts/module-contract.md § Writing the module's requirements.
 func Config() upstream.Config {
 	return upstream.Config{
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxCount), // one cold reading: each craft's feed, and the photo of each of its projects at the largest count
+		Burst:             len(crafts) * (1 + maxCount), // each supplier's: one cold reading, each craft's feed and the photo of each of its projects at the largest count
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}
