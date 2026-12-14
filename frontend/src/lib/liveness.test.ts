@@ -58,7 +58,7 @@ describe('the liveness check', () => {
     expect(LIVENESS_TIMEOUT_MS).toBeLessThan(LIVENESS_INTERVAL_MS);
   });
 
-  it('TST104: gives one request 35 s, the deadline the backend’s walk budget is held under', () => {
+  it('gives one request 35 s, the deadline the backend’s walk budget is held under', () => {
     expect(
       REQUEST_TIMEOUT_MS,
       'the backend’s TestTST104_TheWalkEndsBeforeThePagesDeadline in crafting_test.go holds its walk budget under this literal; re-check it if this changes',

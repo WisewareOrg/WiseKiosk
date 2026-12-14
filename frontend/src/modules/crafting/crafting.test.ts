@@ -155,7 +155,7 @@ describe('the crafting read', () => {
     expect(deadlines.map((d) => d.ms)).toEqual(Array(asked.length).fill(REQUEST_TIMEOUT_MS));
   });
 
-  it('TST104: a read arriving while one runs for the same config joins it, and another config reads its own', async () => {
+  it('a read arriving while one runs for the same config joins it, and another config reads its own', async () => {
     replies = { knitting: [picture('k1')], sewing: [picture('s1')], quilting: [picture('q1')] };
     const placement = each(1);
 

@@ -394,6 +394,7 @@ describe('the crafting section of the configuration validator', () => {
   it.each([
     { given: { per_day: 0 }, where: 'per_day', what: 'must be >= 1' },
     { given: { per_day: 17 }, where: 'per_day', what: 'must be <= 16' },
+    { given: { per_day: 1, from_newest: 0 }, where: 'from_newest', what: 'must be >= 1' },
     { given: { per_day: 4, from_newest: 51 }, where: 'from_newest', what: 'must be <= 50' },
     { given: { per_day: 5, from_newest: 4 }, where: 'from_newest', what: 'must be >= 5' },
     // A window given alone is judged against the count the schema defaults to, which is the order
@@ -409,7 +410,7 @@ describe('the crafting section of the configuration validator', () => {
     expect(result.faults).toContainEqual({ where: `/modules/0/options/sewing/${where}`, what });
   });
 
-  it('TST095: refuses a key the feed does not offer, naming it', () => {
+  it('refuses a key the feed does not offer, naming it', () => {
     const result = validateConfiguration(crafting({ quilting: { per_week: 2 } }));
 
     expect(result.valid).toBe(false);
