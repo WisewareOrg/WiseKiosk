@@ -208,6 +208,9 @@ never a blank region (the styling contract; the
 - **A project** — the composition above.
 - **A feed failed, or was read and ended with no usable items** — the **failed-feed card**, below,
   in place of that feed's turns.
+- **A project whose photo does not come back** — left out of the rotation, which moves on to the next
+  turn; no card is drawn without its photo. Where that leaves nothing to show, the module is
+  unavailable, saying why the photo failed.
 - **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
   region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.
@@ -241,8 +244,7 @@ better than a park's failure screen. What differs from a live card:
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so the bar is the card's `footer`, which its status does not hide.
 
-A feed that is read but ends with no usable items — a feed left without photos this read included — is
-the same card, so even when all three feeds are empty the region shows three of them rather than
+A feed that is read but ends with no usable items is the same card, so even when all three feeds are empty the region shows three of them rather than
 nothing. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
 wording: a viewer across a room cannot act on the difference between a failed fetch and an empty
 result.

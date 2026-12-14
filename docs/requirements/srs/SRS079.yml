@@ -9,21 +9,20 @@ normative: true
 rationale: |
   A viewer is shown a project as its title over its photograph, so that is what crosses the boundary,
   the photo served by the backend so the page reaches nowhere else for it. A craft's failure is the
-  backend's to carry because only it knows which photos loaded, and the failure's one wording and the
-  order of crafts within a round are the module's UI design spec's.
+  backend's to carry because only it reads the feeds, and the failure's one wording and the order of
+  crafts within a round are the module's UI design spec's.
 ref: ''
-reviewed: IV1xhLbRsMT1FaOjrKtU5P9dOsBtR4J2J7De3ljpnEQ=
+reviewed: LY08cWIGpN1REpQCYpiqhnwc_rXP9oOoTzcJyYzIOhw=
 status: accepted
 text: |
-  The crafting module shall put across the boundary each craft's chosen projects whose photo loads,
-  each as its title and its photo, the crafts interleaved by position. A craft whose feed failed, or
-  left no project whose photo loads, shall be carried as that feed's failure in its place, with why,
-  counting as one entry.
+  The crafting module shall put across the boundary each craft's chosen projects, each as its title and
+  its photo, the crafts interleaved by position. A craft whose feed failed, or left no project, shall be
+  carried as that feed's failure in its place, with why, counting as one entry.
 verification-justification: |
   Settles, at the module's route, that each project crosses as exactly its title and its own photo,
   served by the backend, interleaved by position across unequal counts, and that a craft left without a
-  photo that loads crosses as its feed's failure. Leaves unproven that a title or photo is true of the
-  project; whether the failure's wording reads right to a viewer; feeds beyond the hand-written ones;
-  and how a failure is drawn, which is
+  project crosses as its feed's failure. Leaves unproven that a title or photo is true of the project;
+  whether the failure's wording reads right to a viewer; feeds beyond the hand-written ones; and how a
+  failure is drawn, which is
   SRS088's<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place -->.
 verification-method: test

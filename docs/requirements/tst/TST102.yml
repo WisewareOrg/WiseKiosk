@@ -4,16 +4,16 @@ header: |
   Each project crosses as its title and its own photo, and the crafts are interleaved by position
 level: 124
 links:
-- SRS079: prcLECVLsq1g0VJsKH_vmWzVyNnSZntHybaqbOzvjoo=
+- SRS079: xBQKRKPgrNp6A_-TQiV0HHgB1JuZty8ZpBWR7lE7PV4=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
+  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
   type: file
-reviewed: 1xIh5duj3ebZJTpaTUo1LNJYHbvdXRoYcldM1vdhxfg=
+reviewed: BhI7GCYnNJpkkybmTdcB9POy1e36Q6Iu9W_G0mLsYcU=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source, over crafts of different
@@ -24,6 +24,6 @@ text: |
 verification-justification: |
   Settles what crosses the boundary and the order it crosses in. Leaves unproven a feed shape the
   hand-written feeds do not hold, and that a title or photo is true of the project; the failure a craft
-  without a photo that loads carries is
-  TST116's<!-- A craft left with no project whose photo loads is carried as that feed's failure -->.
+  without a project carries is
+  TST116's<!-- A craft left with no project is carried as that feed's failure -->.
 verification-method: test

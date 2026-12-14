@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestHangingFetchEndsAtTheDeadline
   path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
 - keyword: func TestOneHangingSourceDoesNotStallAnother
   path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
 - keyword: func TestBodyOverTheSizeBoundFails
   path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: BBN6g4DxSGHTlreDMwfqovq5XNivDUqPlUBS9ZOairk=
+reviewed: 7n_73Sg3MOTy6wIkn-4YGtw30zeJC6tth8t92uBXME4=
 status: proposed
 text: |
   Test asserting an upstream that hangs past the outbound timeout, or returns a response over the

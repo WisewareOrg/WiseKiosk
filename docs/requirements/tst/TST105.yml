@@ -4,35 +4,31 @@ header: |
   One craft's feed failing by parse leaves the other crafts unchanged
 level: 127
 links:
-- SRS081: 4f16S98xYXKIvvnQgiwS4dtoaqVt_4Iw1Ax9WTkQmEQ=
+- SRS081: -YlvEp4qRQoxaGsbJRaAcLREt_6oNIesiAOBn5fzlVM=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST105_AFeedThatFailsToParseCostsOnlyItsCraft
+- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
+  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
 - keyword: func TestBodyOverTheSizeBoundFails
   path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-- keyword: func TestAnAnswerDeclaringMoreThanTheBoundIsRefusedUnread
-  path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
-  type: file
-reviewed: 1amSiJTQUEQUaN5orVJZMHaHU2MRtjhrrteEBQFUWps=
+reviewed: UDdO2mlRXQDe9j06tQu0wTT38OlfYBMdd1etDNMxkyc=
 status: accepted
 text: |
   At the module's route, through the real supplier against a staged feed host, with one craft's feed
   staged so it does not parse while the others answer: the failed craft carries its failure and every
   other craft carries its projects unchanged. And, by the framework's tests, a feed refused by its
-  status, or over the size ceiling whether it declares its length or not, reaches the module as a
-  failure of its fetch, as a feed that does not parse does.
+  status, or over the size ceiling, reaches the module as a failure of its fetch, as a feed that does
+  not parse does.
 verification-justification: |
   Settles confinement for a feed failure, staged as one that does not parse, through the module's real
   read of its feeds, and by the cited tests that every other kind of feed failure the parent names

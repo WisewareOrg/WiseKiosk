@@ -9,19 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST108_TheFeedHoldIsNoShorterThanADay
+- keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
+  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
 - keyword: func TestConcurrentIdenticalMissesShareOneUpstreamCall
   path: backend/internal/upstream/get_test.go
-  sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: QrCTacPAlX6sVeqfuxTsyk-MVWs5Cgr4Xxh36w1OAbg=
+reviewed: TjMld0NEVdnul1DTaLBAUkPhMZ4sMFTtNszwgWbzMGM=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for an answer is no shorter than twenty-four

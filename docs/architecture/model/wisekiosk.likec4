@@ -256,12 +256,11 @@ model {
           feed and for the photos it names with its own mappings. Samples each
           craft's projects from the newest in its window, afresh each interval,
           leaving out posts with no photo, filed under a category that holds no
-          project, or titled as an eBook or lookbook, and replacing a project
-          whose photo cannot be had with the next. Puts across the boundary,
+          project, or titled as an eBook or lookbook. Puts across the boundary,
           interleaved by position, each craft's chosen projects as their titles
           and photos, or that craft's failure in its place, and serves a photo
-          only from the source's image host, only for a post its feeds name and
-          only when its bytes are a JPEG or a PNG image. Owns the Config of the
+          only from the source's image host, only for one of the newest posts its
+          feeds name and only when its bytes are a JPEG or a PNG image. Owns the Config of the
           supplier it asks through. Its mappings are pure, reading nothing and
           calling nothing.
         '''

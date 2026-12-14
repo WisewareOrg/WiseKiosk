@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The feed hold and read cadence keep the choice within a day and five minutes of the source
+  The feed hold and read cadence keep the choice within twenty-four hours and five minutes of the source
 level: 129
 links:
 - SRS082: 2E6h9wvY17lX5JKieloflrROEkroMHHIam-tmJBaPuc=
@@ -9,15 +9,15 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST107_TheFeedHoldIsNoLongerThanADay(t *testing.T)
+- keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
+  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 8e6ddb2382d6bff60bc680fe2225ef54cd1384db91fdb51e23159b3ee62b80a8
   type: file
-reviewed: -ham3gObSvd_9ccKDCdH9EpGUcjNepj1PN_SUdDgvwU=
+reviewed: eNd0KtDSEB9VNMLn2tbd_U1VfiKFJXfhSvqePA_KT64=
 status: accepted
 text: |
   On the route's declared policy: the feed's success hold is no longer than twenty-four hours. And on
@@ -25,8 +25,8 @@ text: |
   five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
 verification-justification: |
   Settles the stated bound from the figure side and the viewer side: the feed's hold is no longer than
-  a day, and the page shows a changed answer once its five-minute read interval has passed. Leaves
-  unproven the bound as one observed age, each half holding only its own figure and the bound being
-  their sum by the parent's arithmetic; and any ageing that appears only over a span longer than the
-  suite runs.
+  twenty-four hours, and the page shows a changed answer once its five-minute read interval has passed.
+  Leaves unproven the bound as one observed age, each half holding only its own figure and the bound
+  being their sum by the parent's arithmetic; and any ageing that appears only over a span longer than
+  the suite runs.
 verification-method: test

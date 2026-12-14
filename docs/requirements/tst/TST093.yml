@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
+  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
   type: file
-reviewed: vpBXRFn6kIlbYjdLC5qAErpoSf_vSaJa1BSfeGBMxcQ=
+reviewed: AzUYx6dG2C-phrUlvvq8iDkRDZ1F1Hf-gX2CSrjsn0Q=
 status: accepted
 text: |
   In the module's shaping, without a network: a photo address is refused for each of an http scheme;
@@ -22,11 +22,12 @@ text: |
   port; and an unrelated host, by name and as a public IP literal. The valid variant, the image host
   spelled in a different case, is admitted. And at the module's photo route, through its own supplier
   against a staged source: a path that would make the photo's address name another host or another
-  port, and the path of an image-host photo no post in the feeds names, are each refused as invalid
-  parameters with nothing fetched, while the photo of a post a feed names is served.
+  port, the path of an image-host photo no post in the feeds names, and the photo of a feed's post past
+  its newest fifty are each refused as invalid parameters with no photo fetched, while the photo of the
+  fiftieth newest post is served.
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
-  https, across the hostile spellings listed, and that the photo route fetches a photo only for a post
-  the feeds name, refusing every other path with nothing fetched. Leaves unproven any hostile spelling
-  the checks do not hold.
+  https, across the hostile spellings listed, and that the photo route fetches a photo only for one of
+  the newest posts the feeds name, refusing every other path with no photo fetched. Leaves unproven any
+  hostile spelling the checks do not hold.
 verification-method: test
