@@ -10,6 +10,7 @@ import type {
   postApiCraftingResponseSuccess,
 } from '../../lib/boundary/client';
 import type { Payload } from '../../lib/payload';
+import type { readCrafting } from './crafting';
 
 /** What the host hands this module: whether the backend is there, the placement's configuration, and its payload. */
 export interface CraftingProps {
@@ -33,3 +34,10 @@ drawnReading satisfies postApiCraftingResponseSuccess['data'];
 servedReading satisfies Extract<CraftingProps['payload'], { state: 'ok' }>['data'];
 drawnFailure satisfies Pick<postApiCraftingResponseError['data'], 'message'>;
 servedFailure satisfies Extract<CraftingProps['payload'], { state: 'unavailable' }>['failure'];
+
+/** The read's own reading, both ways round, so what it hands the host is what the component draws. */
+declare const handedOn: Extract<Awaited<ReturnType<typeof readCrafting>>, { status: 200 }>['data'];
+declare const drawn: Extract<CraftingProps['payload'], { state: 'ok' }>['data'];
+
+handedOn satisfies Extract<CraftingProps['payload'], { state: 'ok' }>['data'];
+drawn satisfies Extract<Awaited<ReturnType<typeof readCrafting>>, { status: 200 }>['data'];

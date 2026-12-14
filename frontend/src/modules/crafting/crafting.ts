@@ -2,9 +2,24 @@ import type { CraftingOptions, ModuleOptions } from '../../config/types';
 import {
   postApiCrafting,
   postApiCraftingPhoto,
+  type ClientRejection,
+  type CraftingEntries,
   type CraftingEntry,
+  type postApiCraftingResponseError,
+  type UpstreamFailure,
 } from '../../lib/boundary/client';
-import type { ModuleAnswer } from '../../lib/payload';
+
+/** A photo route failure with its body read as the JSON the route wrote. */
+interface PhotoFailure {
+  readonly status: number;
+  readonly data: ClientRejection | UpstreamFailure;
+}
+
+/** What the read hands the host: the reading the component draws, or a failure of either route. */
+export type CraftingReading =
+  | { readonly status: 200; readonly data: CraftingEntries }
+  | postApiCraftingResponseError
+  | PhotoFailure;
 
 /**
  * The object URLs each placement's last reading holds, by the placement's configuration. A reading
@@ -22,17 +37,21 @@ function pair(feed: Required<CraftingOptions>['knitting']) {
  * A failing photo answer with its body read as the JSON the route wrote. The generated client reads
  * every photo answer as bytes, so a failure's structured body arrives as a Blob.
  */
-async function asFailure(answer: { status: number; data: unknown }): Promise<ModuleAnswer> {
-  if (!(answer.data instanceof Blob)) return answer;
+async function asFailure(answer: { status: number; data: unknown }): Promise<PhotoFailure> {
+  const data = answer.data instanceof Blob ? await answer.data.text().then(parsed, () => answer.data) : answer.data;
+  return { status: answer.status, data: data as PhotoFailure['data'] };
+}
+
+function parsed(text: string): unknown {
   try {
-    return { status: answer.status, data: JSON.parse(await answer.data.text()) };
+    return JSON.parse(text);
   } catch {
-    return answer;
+    return undefined;
   }
 }
 
 /** Why an entry's photo did not come back: the answer the photo route gave, or what was thrown. */
-type Missing = { answer: ModuleAnswer } | { thrown: unknown };
+type Missing = { answer: PhotoFailure } | { thrown: unknown };
 
 /**
  * An entry with its photo drawn from the bytes the photo route answers, as an object URL; an entry
@@ -66,7 +85,7 @@ async function withPhoto(
  * whose `photo` is an object URL the component draws as it is. Where no entry's photo comes back, the
  * reading is the first photo failure.
  */
-export async function readCrafting(config: ModuleOptions, options?: RequestInit): Promise<ModuleAnswer> {
+export async function readCrafting(config: ModuleOptions, options?: RequestInit): Promise<CraftingReading> {
   const { knitting, sewing, quilting } = config as Required<CraftingOptions>;
   const listed = await postApiCrafting(
     { knitting: pair(knitting), sewing: pair(sewing), quilting: pair(quilting) },
