@@ -74,10 +74,19 @@ function placed(options: Record<string, unknown> = {}, region = 'middle_center')
   return { modules: [{ region, module: 'crafting', options }] };
 }
 
-async function answering(page: Page, entries: CraftingEntry[] | ((body: CraftingRequest) => ModuleAnswer)) {
-  return serveModuleData(page, (_asked, body) =>
-    typeof entries === 'function' ? entries(body as CraftingRequest) : { status: 200, data: { entries } },
-  );
+type Staged = Partial<Record<CraftingRequest['craft'], readonly CraftingEntry[]>>;
+
+/**
+ * Stages the route: craft c, slot k answers the k-th entry of c's list while k is inside it, and
+ * no entry past it or for a craft not given. A function answers for the stages that compute theirs.
+ */
+async function answering(page: Page, staged: Staged | ((body: CraftingRequest) => ModuleAnswer)) {
+  return serveModuleData(page, (_asked, body) => {
+    const asked = body as CraftingRequest;
+    if (typeof staged === 'function') return staged(asked);
+    const chosen = staged[asked.craft]?.[asked.slot];
+    return { status: 200, data: chosen === undefined ? {} : { entry: chosen } };
+  });
 }
 
 /** A route that answers only once the returned `release` is called. */
@@ -131,11 +140,17 @@ async function turnShown(page: Page): Promise<Turn> {
   });
 }
 
-/** Holds the host clock, answers the route with `entries`, renders the module at `intervalS`, awaits its first title. */
-async function rotating(page: Page, entries: CraftingEntry[], intervalS: number) {
+/** The largest count and window the schema admits, so a list staged on a craft is asked in full. */
+const LARGEST = { per_day: 16, from_newest: 16 };
+
+/** Holds the host clock, stages each craft's entries, renders the module at `intervalS`, awaits its first title. */
+async function rotating(page: Page, staged: Staged, intervalS: number) {
   await holdHostClock(page, HOST_TIME);
-  await answering(page, entries);
-  await render(page, placed({ rotation_interval_seconds: intervalS }));
+  await answering(page, staged);
+  await render(
+    page,
+    placed({ rotation_interval_seconds: intervalS, knitting: LARGEST, sewing: LARGEST, quilting: LARGEST }),
+  );
   await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
 }
 
@@ -166,7 +181,7 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
 }) => {
   const entries = [project('Cabled hat', 0), project('Linen apron', 1), project('Nine patch', 2)];
   const traffic = watchTraffic(page);
-  await answering(page, entries);
+  await answering(page, { knitting: entries });
   await render(page, placed());
 
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Cabled hat');
@@ -204,20 +219,26 @@ for (const row of SELECTION.rows) {
   }) => {
     const served = await answering(page, (body) => {
       const staged = SELECTION.rows.find(
-        (known) => known.perDay === body.knitting.perDay && known.fromNewest === body.knitting.fromNewest,
+        (known) => known.perDay === body.perDay && known.fromNewest === body.fromNewest,
       );
-      return staged === undefined
-        ? { status: 500, data: { module: 'crafting', cause: 'unstaged', message: 'no staged answer for this pair' } }
-        : { status: 200, data: { entries: staged.titles.map((title, position) => project(title, position)) } };
+      if (staged === undefined) {
+        return { status: 500, data: { module: 'crafting', cause: 'unstaged', message: 'no staged answer for this pair' } };
+      }
+      const chosen = body.craft === 'knitting' ? staged.titles[body.slot] : undefined;
+      return {
+        status: 200,
+        data: chosen === undefined ? {} : { entry: project(chosen, body.slot) },
+      };
     });
     await holdHostClock(page, HOST_TIME);
     await render(page, placed(perCraft(sameForEveryCraft(row))));
 
     const turns = await turnsShown(page, row.titles.length, 11_000);
 
-    expect(served.bodies[0], 'the posted body carries the configured pair for each craft').toEqual(
-      sameForEveryCraft({ perDay: row.perDay, fromNewest: row.fromNewest }),
-    );
+    expect(
+      new Set((served.bodies as CraftingRequest[]).map(({ perDay, fromNewest }) => `${perDay}/${fromNewest}`)),
+      'every posted body carries the configured pair',
+    ).toEqual(new Set([`${row.perDay}/${row.fromNewest}`]));
     expect(
       turns.map((turn) => turn.title),
       'the titles drawn over a full rotation are the stage’s for that pair',
@@ -226,13 +247,15 @@ for (const row of SELECTION.rows) {
 }
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await rotating(page, [project('old-0', 0), project('old-1', 1)], 11);
+  await rotating(page, { knitting: [project('old-0', 0), project('old-1', 1)] }, 11);
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText(/^old-/);
 
   await page.evaluate(() => {
     (window as unknown as { standing?: boolean }).standing = true;
   });
-  const afterTheChange = await answering(page, [project('new-0', 0), project('new-1', 1), project('new-2', 2)]);
+  const afterTheChange = await answering(page, {
+    knitting: [project('new-0', 0), project('new-1', 1), project('new-2', 2)],
+  });
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   expect(afterTheChange.urls, 'it had not asked again before its interval was up').toEqual([]);
@@ -240,7 +263,10 @@ test('TST107: shows a changed answer within one read interval, without a reload'
 
   await expect(page.locator(`${MODULE} ${TITLE}`), 'the changed answer is shown').toHaveText(/^new-/);
   expect((await turnShown(page)).segments, 'the bar counts the grown reply').toBe(3);
-  expect(afterTheChange.urls, 'the reading was asked for again').toHaveLength(1);
+  expect(
+    afterTheChange.bodies.filter((body) => (body as CraftingRequest).slot === 0),
+    'one read asked each of the three crafts for slot 0 once',
+  ).toHaveLength(3);
   expect(
     await page.evaluate(() => (window as unknown as { standing?: boolean }).standing),
     'the page never reloaded',
@@ -252,7 +278,7 @@ for (const intervalS of [11, 17]) {
     page,
   }) => {
     const entries = [project('Cabled hat', 0), project('Linen apron', 1), project('Nine patch', 2)];
-    await rotating(page, entries, intervalS);
+    await rotating(page, { knitting: entries }, intervalS);
 
     const turns = await turnsShown(page, entries.length, intervalS * 1000);
 
@@ -272,12 +298,12 @@ for (const intervalS of [11, 17]) {
 
 test('TST112: a reply landing mid-rotation does not restart it', async ({ page }) => {
   const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => project(`${prefix}-${index}`, index));
-  await rotating(page, titled('old'), 11);
+  await rotating(page, { knitting: titled('old') }, 11);
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   const before = await turnIndex(page);
   expect((before + 1) % 5, 'the turn after the reply is not the first, so a restart tells').not.toBe(0);
-  await answering(page, titled('new'));
+  await answering(page, { knitting: titled('new') });
   await advanceHostClock(page, ALMOST);
 
   await expect(
@@ -292,7 +318,7 @@ test('TST112: a reply landing mid-rotation does not restart it', async ({ page }
 
 test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
   const entries = [0, 1, 2, 3, 4].map((index) => project(`turn-${index}`, index));
-  await rotating(page, entries, 11);
+  await rotating(page, { knitting: entries }, 11);
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   await heldReply(page);
@@ -313,7 +339,7 @@ const OVERFLOWING =
   'A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing';
 
 test('TST114: hands an overflowing title to the marquee, which moves it off its start', async ({ page }) => {
-  await rotating(page, [project(OVERFLOWING, 0)], 120);
+  await rotating(page, { knitting: [project(OVERFLOWING, 0)] }, 120);
   await page.clock.runFor(MEASURE_FRAME_MS);
   const title = page.locator(`${MODULE} ${TITLE}`);
   const column = title.locator('..');
@@ -324,19 +350,31 @@ test('TST114: hands an overflowing title to the marquee, which moves it off its 
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column has moved off its start').toBeGreaterThan(0);
 });
 
-for (const [name, entries] of [
+const SEWING_FAILED = failure('Sewing has nothing to show today.');
+
+for (const [name, staged, entries] of [
   [
     'a failure between two projects is its own turn, in its place, its reason verbatim',
-    [project('Cabled hat', 0), failure('Sewing has nothing to show today.'), project('Nine patch', 2)],
+    { knitting: [project('Cabled hat', 0)], sewing: [SEWING_FAILED], quilting: [project('Nine patch', 2)] },
+    [project('Cabled hat', 0), SEWING_FAILED, project('Nine patch', 2)],
   ],
   [
     'three failures draw three turns',
+    {
+      knitting: [failure('Knitting is unavailable.')],
+      sewing: [failure('Sewing is unavailable.')],
+      quilting: [failure('Quilting is unavailable.')],
+    },
     [failure('Knitting is unavailable.'), failure('Sewing is unavailable.'), failure('Quilting is unavailable.')],
   ],
-  ['a craft with no entry draws no turn', [project('Cabled hat', 0), project('Nine patch', 1)]],
+  [
+    'a craft with no entry draws no turn',
+    { knitting: [project('Cabled hat', 0)], quilting: [project('Nine patch', 1)] },
+    [project('Cabled hat', 0), project('Nine patch', 1)],
+  ],
 ] as const) {
   test(`TST115: ${name}`, async ({ page }) => {
-    await rotating(page, [...entries], 11);
+    await rotating(page, staged, 11);
 
     const turns = await turnsShown(page, entries.length + 1, 11_000);
 
@@ -357,9 +395,9 @@ for (const [name, entries] of [
 test('wires its card to the frame column and its bar to the turn shown, the bar drawn on a failed turn', async ({
   page,
 }) => {
-  const entries = [project('Cabled hat', 0), failure('Sewing has nothing to show today.'), project('Nine patch', 2)];
+  const entries = [project('Cabled hat', 0), SEWING_FAILED, project('Nine patch', 2)];
   await holdHostClock(page, HOST_TIME);
-  await answering(page, entries);
+  await answering(page, { knitting: [entries[0]], sewing: [entries[1]], quilting: [entries[2]] });
   await render(page, {
     modules: [
       { region: 'top_left', module: 'fits' },
@@ -397,12 +435,12 @@ test('shows that it is reading until its route answers, then why its route faile
 test('stands down to nothing while the backend is unreachable, and stops asking it', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   const entries = [project('Cabled hat', 0)];
-  const whileServing = await answering(page, entries);
+  const whileServing = await answering(page, { knitting: entries });
   await render(page, placed());
   await expect(page.locator(MODULE)).toBeVisible();
   expect(whileServing.urls.length, 'it asked while the backend was serving').toBeGreaterThan(0);
 
-  const whileGone = await answering(page, entries);
+  const whileGone = await answering(page, { knitting: entries });
   await render(page, placed(), 'frame', { healthz: 'abort' });
 
   await expect(page.locator(UNREACHABLE)).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
@@ -416,7 +454,7 @@ test('stands down to nothing while the backend is unreachable, and stops asking 
 });
 
 test('fits its card inside a third-height region, the photo shrinking rather than overflowing', async ({ page }) => {
-  await answering(page, [project('Cabled hat', 0)]);
+  await answering(page, { knitting: [project('Cabled hat', 0)] });
   await render(page, placed({}, 'upper_third'));
   await expect(page.locator(CARD)).toBeVisible();
 

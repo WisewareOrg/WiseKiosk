@@ -14,9 +14,9 @@ ref: ''
 references:
 - keyword: 'test(''TST113:'
   path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: 9aff2c3e0701df91246d8106e1e14e389123224f74f9777062bd58e228d4eb89
+  sha: 730d75077590cdb96e05e9c1077a273c6dc971d042a93b3cea81c77e4c317f3c
   type: file
-reviewed: N35UfDVoP1vZx_cO7tlXEvVS_fKybY8P92nbyruTBzs=
+reviewed: cqSBYLO1ji0eFNzb43y8d17FFlFCvXPG-Ox3SPBewig=
 status: accepted
 text: |
   Render test against the served page under the policy it ships with, asserting that a photo

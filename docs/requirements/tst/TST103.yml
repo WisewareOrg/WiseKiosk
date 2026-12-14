@@ -1,54 +1,42 @@
 active: true
 derived: false
 header: |
-  The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes
+  A failed photo is asked for again after five minutes for a slot still empty
 level: 125
 links:
-- SRS080: JyaRKOBZJ0WE2Kmo4shbQzGTO9lsO3rvYXLDFO-vZfQ=
+- SRS080: G49KD_yW2DoN36kS9HP4rUoB6q7t60m7N2K41H4Rkow=
 normative: true
 rationale: |
-  It sits with the module's walk because the filling time is the module's own bound on its walk over
-  several upstream calls rather than a figure of the backend's.
-  The five minutes are compared with a literal stated in the check, never the module's own constant,
-  so a change to the figure fails it.
+  The five minutes are driven on the test's clock rather than read from the module's constant, so a
+  failure held longer than five minutes fails it.
 ref: ''
 references:
-- keyword: func TestTST103_FillingStopsAtTheBudgetAcrossTheCraftsAndAFailureIsRememberedNoLongerThanFiveMinutes
+- keyword: func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-- keyword: func TestHeldSinceAnswersFromTheCacheStoredSinceAnInstantAndNeverAsksTheSource
-  path: backend/internal/upstream/held_test.go
-  sha: bbfb9a7c15d9948dd4132e102f71d35138b5427622a5a01834bec55e4c1c7cf2
-  type: file
-reviewed: hko_WzyohyCWXb-3QgH3_8la_byvMEJ346JDb7WCAik=
+reviewed: 5MqB49WJOA-aIEr5wcH-cDD_aCPtVgi8gxZVjkrJbNU=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
-  stand-in for its photo reads, under a clock the test drives and with every photo slow to answer,
-  asserting that no photo fetch starts once the read's filling time is spent, that the walk returns
-  when that time is spent, and that each craft carries what it filled, a craft whose photo's wait the
-  filling time cut short fetching no further candidate while the other crafts fill alongside it; and,
-  from the policy the route declares against five minutes stated in the test, that the module
-  remembers a photo's failure no longer than five minutes. And, by the framework's tests, that a
-  failure is remembered no longer than its policy's time: in backend/internal/upstream/get_test.go a
-  failure asked for again once that time is over is fetched again, and in
-  backend/internal/upstream/held_test.go a failure whose time is over reads as not stored.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
+  own supplier against a staged source, under a clock the test drives, asserting that with a daily
+  count of two and the first candidate's photo failing, the first slot shows the second candidate; and
+  that once the first photo answers again, a request five minutes after the failure for the second
+  slot, still empty, shows the first candidate. And, by the framework's test in
+  backend/internal/upstream/get_test.go, that a failure asked for again once its hold is over is
+  fetched again.
 verification-justification: |
-  Settles the walk's stop at the filling time and that one craft's slow photo costs the others
-  nothing, and, by composition, the five-minute bound on remembering a failure: the module declares
-  no longer, and the framework
-  neither serves a failure past its time nor reads it as stored. Leaves unproven, first, that the
-  composition holds end to end: the stand-in does not model a failure expiring, so no run shows a read
-  asking again for a photo five minutes after it failed. Second, a lapsed failure that a read never
-  reaches, because the rate limit or the filling time runs out on candidates ahead of it, which stays
-  unasked until a read does reach it and is not staged here. Third, the side below five minutes, which
-  is the least time a failed photo is left unasked and is checked under
+  Settles that a failed photo is asked for again five minutes after it failed for a slot still empty,
+  driven through the real supplier.
+  Leaves unproven, first, a later read resuming where an earlier one stopped, which rests on the call
+  in flight when the page stops waiting being held for the next read and is composed from the
+  framework's tests rather than driven across two reads. Second, a lapsed failure that a read never reaches, because the rate
+  limit or a walk's bound runs out on slots ahead of it, which stays unasked until a read does reach
+  it and is not staged here. Third, the side below five minutes, which is the least time a failed
+  photo is left unasked and is checked under
   SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->.
-  And how long the reply then takes to reach a Pi Zero-class device, and cold TLS latency to the
-  source, which are unmeasured.
 verification-method: test

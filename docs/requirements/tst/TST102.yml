@@ -1,30 +1,37 @@
 active: true
 derived: false
 header: |
-  The crafting payload's shape, interleaving and failure entries from hand-written feeds
+  A slot carries its project as a title and photo or nothing, and the page interleaves the crafts by position
 level: 124
 links:
-- SRS079: juxiCVqlfG4wj3ZFh27carRwZtKsuYkO898p2o6Q9js=
+- SRS079: d6WERRqoFipiCPUrPznC2LNccTd30S6k-qlaGyqN3hg=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_ThePayloadCarriesTheSpecifiedShapeAndInterleavesTheCrafts(t
-    *testing.T)
+- keyword: func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
-reviewed: OPu_tJxBP6Dk79wpdHlfy2zSTqEE68MXnfXICIydATw=
+- keyword: 'TST102: interleaves the crafts by position'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: a40aaa71ef9fe76b3547671e86ee7c61a40f0f3cfb18485fbf216a1d9e4f23a4
+  type: file
+reviewed: 8l9D6iRFKOVlpLMYPnIP7FpSHrlx8HU18INLgQATiiM=
 status: accepted
 text: |
-  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go
-  against hand-written feeds, without a network, asserting the payload's shape; that crafts are
-  interleaved by position, so that a knitting feed of three, a failed sewing feed and a quilting feed
-  of two come out as the first knitting, the sewing failure, the first quilting, the second knitting,
-  the second quilting and the third knitting.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
+  own supplier against a staged source, without a network, asserting that a slot with a project carries
+  exactly its title with its photo inside, the photo being that project's own; and that a slot past
+  the craft's last project carries no project. And, by a unit test of the module's read in
+  frontend/src/modules/crafting/crafting.test.ts against staged answers, that the crafts are
+  interleaved by position, so that a knitting craft of three, a sewing craft whose first slot is its
+  failure and whose second holds a project, and a quilting craft of two come out as the first
+  knitting, the sewing failure, the first quilting, the second knitting, the second quilting and the
+  third knitting.
 verification-justification: |
-  Settles what crosses the boundary for the hand-written feeds, its order and its failure entries. Leaves
-  unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of the project; a
-  craft carried as a failure for holding no chosen project's photo is asserted at the route, by
-  TST116<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->.
+  Settles what crosses the boundary for one slot, and the order the page's read puts the crafts in.
+  Leaves unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of
+  the project; the failure a craft left with no project carries at its first slot is
+  TST116's<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->.
 verification-method: test

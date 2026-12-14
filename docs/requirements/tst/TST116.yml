@@ -4,32 +4,37 @@ header: |
   A craft left with no chosen project whose photo is held is carried as that feed's failure
 level: 138
 links:
-- SRS079: juxiCVqlfG4wj3ZFh27carRwZtKsuYkO898p2o6Q9js=
+- SRS079: d6WERRqoFipiCPUrPznC2LNccTd30S6k-qlaGyqN3hg=
 normative: true
 rationale: |
-  It runs the walk into the shaping because only the walk over the photos knows a craft was left
-  without one: the walk hands the shaping only the projects whose photos it holds, and the shaping
-  carries a craft handed none as that feed's failure, which
-  TST102<!-- The crafting payload's shape, interleaving and failure entries from hand-written feeds -->
-  asserts over hand-written feeds.
+  It drives the route rather than the walk alone, because the failure entry is made where the walk's
+  result becomes the answer, and only the walk over the photos knows a craft was left without one.
+  The rate-limit case shares the test that
+  TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over -->
+  names, whose first half reads the failure at the first slot.
 ref: ''
 references:
-- keyword: func TestTST116_ACraftLeftWithNoPhotoIsCarriedAsItsFeedsFailure
+- keyword: func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 661d802ec57957b6cd1ee4178f673065136f165d961653e53d0c6b236fe37d19
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
-reviewed: ULRuxQMa9eh_QSqlbe2_18ohKFYgOPvlkn3FpqtqNLs=
+- keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  type: file
+reviewed: TUoFFQ76FFRfOT_GL_xIQBily9OhwHmNonUfnnIUKP0=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the module's walk against a
-  stand-in for its photo reads, its result handed to the module's shaping, asserting that a craft left
-  with no photo - every candidate failing, its filling ended by a refusal of the rate limit,
-  or its feed read empty - is carried as that feed's failure with why.
+  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
+  own supplier against a staged source, asserting that the first slot of a craft left with no project
+  whose photo is held answers that feed's failure with why, carrying nothing else, for each way the walk
+  can leave one: its feed failing, its feed read empty, and every candidate's photo failing. And, by
+  the module's rate-limit test in the same file, that a walk ended by a refusal of the rate limit
+  answers the same failure at the first slot.
 verification-justification: |
-  Settles that a craft the walk leaves with no photo is carried as that feed's failure, for each way
-  the walk can leave one. Leaves unproven the filling time itself running out, the filling here being
-  ended by a refusal of the rate limit; that case is driven by
-  TST103<!-- The read's filling stops on time and carries what filled across the crafts, and a failure is remembered no more than five minutes -->,
-  where the walk likewise leaves a craft with no photo. A feed that failed outright is
+  Settles that a craft the walk leaves with no photo answers its feed's failure at its first slot, for
+  each way the walk can leave one. Leaves unproven the walk's bound itself running out, which
+  TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->
+  drives, the walk there likewise leaving a craft with no photo; a feed that fails to parse is
   TST105's<!-- One craft's feed failing by parse leaves the other crafts unchanged -->.
 verification-method: test

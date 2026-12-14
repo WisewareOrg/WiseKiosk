@@ -204,10 +204,8 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held. A module that must start no call reads what the supplier
-stored since an instant with `upstream.HeldSince`, which answers only from an entry the cache stored
-at or after that instant, reports an entry stored before it as a miss, as it does an absent one, and
-never spends a token or joins a flight.
+mapping makes of the body is never held. A module that must start no call asks `upstream.Holds`
+whether the cache holds a success for a URL, which never spends a token or joins a flight.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -357,7 +355,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline.
+  read deadline. The crafting route's worst case is its walk budget
+  ([the module contract](contracts/module-contract.md), the free-choice record's outbound-timeout
+  paragraph), which sits below that deadline.
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -383,9 +383,12 @@ count per craft for each order, an order being a local day paired with a feed ve
 orders coexist within one 24-hour hold (four across a spring-forward day): 3 × 3 × 16 = 144 photos at
 the largest daily count. Across placements the photos are drawn from the feed's window, which a
 midnight rotates but does not change, and at most two feed versions are alive within one hold:
-2 × 3 × 50 = 300 at the bounds. It excludes each read's reply, built transiently: its base64
-strings are about 1.33 times the carried photo bytes and `json.Marshal`'s buffer is about the same
-again, so about 64 MiB plus about 64 MiB per concurrent read at the bounds.
+2 × 3 × 50 = 300 at the bounds. It excludes each request's reply, built transiently: the reply
+holds one photo, whose base64 string is about 1.33 times the photo's bytes and `json.Marshal`'s
+buffer is about the same again, so about 2.7 MiB per concurrent request at a `MaxBytes` of 1 MiB. It
+also excludes the walk's encodings of the photos it passes before its slot, each about 1.33 MiB,
+made one after another and dropped: a request for slot k makes up to k + 1 of them, short-lived
+allocation and not a held footprint.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -510,10 +513,12 @@ every module, chosen against the route's success TTL
 instead, and a different question. It is far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
-sits above the slowest route's worst case (the park route's two sequential outbound calls at the
-framework timeout, or the crafting route's fill budget, which contains its feed fetches), so a slow
-source is reported by the backend as that module's failure rather than
-abandoned here as an answer that never came.
+sits above the slowest request's worst case (the park route's two sequential outbound calls at the
+framework timeout, or one crafting request's walk budget), so a slow source is reported by the
+backend as that module's failure rather than abandoned here as an answer that never came. A
+crafting read is one request per slot, each sent after the previous one answers and each given that
+deadline of its own, so the read itself is not held to it; a read asked for while one is still
+running joins it.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

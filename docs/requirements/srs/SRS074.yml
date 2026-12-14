@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count
+  The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count
 level: 77
 links:
 - SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
@@ -24,23 +24,28 @@ rationale: |
   refuses a configuration outside them where it is applied (ADR 0007 rev 2), and the backend refuses
   a request outside them that the page never made, under the framework's obligation above, so a bound
   held by one side alone would hold against only one of the two.
+  A request asks for one slot of one craft's day, so the slot is judged with the figures it is read
+  against: a slot outside the day's count names a project the day does not have. The slot is never
+  configured; it is the page's, and only the backend judges it.
   The keys' names and their defaults belong to the module's section of the configuration schema and
   not here.
 ref: ''
-reviewed: 844NMUMZuX5BLFpQA4hjBd7UST9yFGNUzMO1k8oBWwo=
+reviewed: DF575UMz0-PWyUBtSMm6mWdjPVPeqzne98mVNEgWIwE=
 status: accepted
 text: |
   The crafting module shall admit, for each craft, in its configuration and in the requests it judges,
   a daily count from 1 to 16 and a recent window from 1 to 50 that is no smaller than the daily count,
-  and no other values; a request carrying any other value shall be rejected with nothing sent upstream.
+  and in a request a slot within that daily count, and no other values; a request carrying any other
+  value shall be rejected with nothing sent upstream.
 verification-justification: |
   Read against the backend's judgement of a request without a network, at each bound and just past it:
   a count of 1 and 16, a window of 1 and 50 and a window equal to the count are admitted, and a count of
-  0 or 17, a window of 51 and a window below the count are rejected with nothing sent upstream. Read
-  again against the configuration's validation at the same cases, with the two sides held to one set of
-  figures so a change on one side alone fails.
-  What it cannot settle is what the largest reply these bounds permit costs the browser that holds it.
-  The worst-case size of the largest reply these bounds permit is derived in docs/ARCHITECTURE.md
+  0 or 17, a window of 51 and a window below the count are rejected with nothing sent upstream; the
+  first and last slot of the count are admitted, and a slot below the first or at the count rejected.
+  Read again against the configuration's validation at the same cases of count and window, with the
+  two sides held to one set of figures so a change on one side alone fails.
+  What it cannot settle is what the largest reading these bounds permit costs the browser that holds
+  it. The worst-case size of the photos these bounds permit is derived in docs/ARCHITECTURE.md
   (Backend, the supplier's worst-case resident bytes), against a typical 3 to 5 MB, the design's
   estimate for four projects per craft; the JPEG photos
   sampled from the source on 2026-12-09 were 40 to 241 KB each. What decoding and holding that costs a

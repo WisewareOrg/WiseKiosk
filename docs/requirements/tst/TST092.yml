@@ -15,9 +15,9 @@ ref: ''
 references:
 - keyword: 'test(''TST092:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 0ed0c4a196355acbc2bfb448148f13132ccf789c0db4976abeb75fd8f0ddcbf4
+  sha: 95095f9bb7b6340ac92bf56c55e9acad557f17e63bf24708f0059d319cc139b1
   type: file
-reviewed: 72--Qzus3Nbex62W4YCNf_XTHnmBtzcOVp2spj07lbM=
+reviewed: 7tvt5dDMt-j0zpRSUaNwLbrlJlh8QglL8YH3u7bm_Gk=
 status: accepted
 text: |
   Render test in frontend/src/modules/crafting/crafting.spec.ts driving the module against a

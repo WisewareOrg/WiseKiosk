@@ -1,18 +1,17 @@
 <script lang="ts">
   import type { CraftingOptions } from '../../config/types';
-  import type { CraftingPayload } from '../../lib/boundary/client';
   import Card from '../../lib/card/Card.svelte';
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
   import type { CommonProps } from '../../lib/modules';
-  import type { Payload } from '../../lib/payload';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
+  import type { CraftingProps } from './props';
 
   /** docs/contracts/module-contract.md § The six parts (part 1); § An unavailable module and an
       unreachable backend are different states. */
   const { reachable, config, payload }: CommonProps = $props();
 
   const cfg = $derived(config as Required<CraftingOptions>);
-  const reading = $derived(payload as Payload<CraftingPayload>);
+  const reading = $derived(payload as CraftingProps['payload']);
 
   /** Schema default filled by ajv's `useDefaults` (vite-plugin-config-validator.ts). */
   const rotationSeconds = $derived(cfg.rotation_interval_seconds as number);
@@ -44,7 +43,7 @@
     {:else if reading.state === 'unavailable'}
       <p class="waiting" data-module-unavailable>{reading.failure.message}</p>
     {:else}
-      {@const entries = reading.data.entries}
+      {@const entries = reading.data}
       {@const turn = tick % entries.length}
       {@const entry = entries[turn]}
       {@const title = entry.title ?? '\u00a0'}

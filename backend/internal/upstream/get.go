@@ -1,8 +1,8 @@
 // Package upstream is the one path from a module to its data source: a Supplier
 // holds the policy a source is called under, Get makes one call through the
 // response cache, a shared in-flight call, the source's rate limit and a bounded
-// outbound call, HeldSince answers from what the cache stored since an instant,
-// never calling, and Route serves a module's request around it. NewFallback
+// outbound call, Holds reads whether the cache holds a success without calling,
+// and Route serves a module's request around it. NewFallback
 // answers the API paths no route takes.
 package upstream
 
@@ -53,8 +53,6 @@ type Config struct {
 type answer struct {
 	body    []byte
 	failure *Error
-	// stored is the supplier's clock when fly stored the answer.
-	stored time.Time
 }
 
 // Supplier is the policy and state one data source is called under, and the
@@ -149,19 +147,11 @@ func resolve[T any](a answer, mapFn func(body []byte) (T, error)) (T, error) {
 	return mapped, nil
 }
 
-// HeldSince returns what mapFn makes of the body the supplier stored for target
-// at or after since, and whether it held one. It reads the response cache alone:
-// it joins no flight, spends no token and makes no call, so a miss, or an entry
-// stored before since, is (zero, false, nil) and mapFn does not run. A held
-// failure comes back as an *Error, and a mapFn failure as Malformed.
-func HeldSince[T any](s *Supplier, target string, since time.Time, mapFn func(body []byte) (T, error)) (T, bool, error) {
+// Holds reports whether the supplier holds a success for target. It reads the cache alone: no
+// flight, no token, no call.
+func Holds(s *Supplier, target string) bool {
 	a, hit := s.results.Get(target)
-	if !hit || a.stored.Before(since) {
-		var zero T
-		return zero, false, nil
-	}
-	v, err := resolve(a, mapFn)
-	return v, true, err
+	return hit && a.failure == nil
 }
 
 // fly produces the answer for one flight and stores it, or returns the one a
@@ -177,7 +167,6 @@ func (s *Supplier) fly(target string) answer {
 	}
 
 	result := s.call(target)
-	result.stored = s.now()
 	ttl := s.cfg.SuccessTTL
 	if result.failure != nil {
 		ttl = s.cfg.NegativeTTL

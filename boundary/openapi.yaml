@@ -147,25 +147,25 @@ paths:
   /api/crafting:
     post:
       operationId: postApiCrafting
-      summary: Report the day's craft projects for the counts and windows a request names.
+      summary: Report one craft's project at one slot of the day.
       tags:
         - module-route
       requestBody:
         required: true
-        description: The count and window per craft.
+        description: The craft, the slot, and the craft's count and window.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CraftingRequest'
       responses:
         '200':
-          description: The day's projects, the crafts interleaved by position.
+          description: The entry at the slot, or none past the craft's last project.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CraftingPayload'
+                $ref: '#/components/schemas/CraftingSlot'
         '400':
-          description: The request named a count or window this route will not carry upstream.
+          description: The request named a craft, slot, count or window this route will not carry upstream.
           content:
             application/json:
               schema:
@@ -484,31 +484,33 @@ components:
         A ride's operating state — `Operating`, or the not-operating state it is in
         (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state
         it is handed -->), the single generated set both sides read.
-    CraftingRequest:
-      type: object
-      description: >-
-        The count and window per craft. It is the whole of what this route reads of a request.
-      required:
+    CraftingCraft:
+      type: string
+      enum:
         - knitting
         - sewing
         - quilting
-      properties:
-        knitting:
-          $ref: '#/components/schemas/CraftingFeed'
-        sewing:
-          $ref: '#/components/schemas/CraftingFeed'
-        quilting:
-          $ref: '#/components/schemas/CraftingFeed'
-    CraftingFeed:
+      description: One of the crafts the module carries.
+    CraftingRequest:
       type: object
       description: >-
-        One craft's count and window
-        (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent
-        window of 1 to 50 no smaller than the count -->).
+        One craft, and the position of one project among that craft's day
+        (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window
+        of 1 to 50 no smaller than the count, and a slot within the count -->). It is the whole of
+        what this route reads of a request.
       required:
+        - craft
+        - slot
         - perDay
         - fromNewest
       properties:
+        craft:
+          $ref: '#/components/schemas/CraftingCraft'
+        slot:
+          type: integer
+          description: >-
+            The position among the craft's day of the project asked for, from 0 to one less than
+            `perDay`.
         perDay:
           type: integer
           description: >-
@@ -519,19 +521,16 @@ components:
           type: integer
           description: >-
             How many of the feed's newest posts the day's projects are chosen from.
-    CraftingPayload:
+    CraftingSlot:
       type: object
       description: >-
-        One entry per turn, in turn order, the crafts interleaved by position
+        One slot of one craft's day: its project, at slot 0 the craft's failure where it has none,
+        and otherwise nothing
         (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure,
         across the boundary -->).
-      required:
-        - entries
       properties:
-        entries:
-          type: array
-          items:
-            $ref: '#/components/schemas/CraftingEntry'
+        entry:
+          $ref: '#/components/schemas/CraftingEntry'
     CraftingEntry:
       type: object
       description: One turn's project, or why its craft has none.

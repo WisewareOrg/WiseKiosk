@@ -1,20 +1,23 @@
 active: true
 derived: false
 header: |
-  The crafting module answers each read in the page's time, spread across the crafts, and later reads fill the rest
+  The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest
 level: 83
 links:
 - SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
 normative: true
 rationale: |
-  A read the page has stopped waiting for shows a viewer nothing. The crafting module's read is three
-  feeds and then each craft's photos one after another, so left to run to its end it could outlast the
-  page and be reported as unavailable while holding most of what it needed. The page's deadline is the
-  framework's figure (module-contract.md, Writing the module's requirements); the module fits inside
-  it by ending its filling at a time measured from the read's start, a free choice whose bounds this
-  item's verification-justification records.
+  A request the page has stopped waiting for shows a viewer nothing. The crafting module's read asks
+  each craft's slots in the order the card shows them, each request after the one before has answered,
+  and the page gives each request its read deadline of its own, so a slow request costs its own slot
+  and leaves the requests after it their full time. The page's deadline is the framework's figure
+  (module-contract.md, Writing the module's requirements); each request fits inside it because its
+  walk is bounded below the deadline, a free choice whose bounds this item's
+  verification-justification records.
   The crafts fill side by side so that one craft's slow photos cannot empty the others, and what one
-  read does not fill, later reads do.
+  read does not fill, later reads do. When the page stops waiting, the request's walk ends with it, but
+  the one call to the source then in flight runs to its end and its answer is held, so a later read
+  resumes from what is held rather than from the start.
   Later reads fill only if a failure is remembered no longer than the photo stays failed, so five
   minutes is the most a failure keeps a photo passed over, owed to the viewer. It binds only while the
   photo's slot is empty, because a substitute that has filled it stays
@@ -23,30 +26,39 @@ rationale: |
   (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->),
   it pins the failure memory at five minutes.
 ref: ''
-reviewed: OfwjgwNJ75Z6vmWPeJKRybgUhlvm_8XD-bDxfCJ2U6w=
+reviewed: zvq0hko_5V2EkvM8z5DvX899og6nsw2Naob7gkT3RMc=
 status: accepted
 text: |
-  The crafting module shall answer each read within the time the page gives one read, however slowly
-  its source answers. The read shall carry the photos each craft has filled, and one craft's photos
-  being slow to answer shall not shorten another craft's filling; later reads shall fill the rest of
-  the day's photos, and a read that starts five minutes or more after a photo failed shall not pass it
-  over for that failure while its slot is still empty.
+  The crafting module shall answer each request within the time the page gives one request, however
+  slowly its source answers. The read shall carry the photos each craft has filled, and one craft's
+  photos being slow to answer shall not shorten another craft's filling; later reads shall fill the rest
+  of the day's photos, and a read that starts five minutes or more after a photo failed shall not pass
+  it over for that failure while its slot is still empty.
 verification-justification: |
-  Read from the module's walk against a stand-in for its photo reads, under a clock the check drives
-  and with every photo slow to answer: no photo fetch starts once the filling time is spent, the walk
-  returns when it is spent, and each craft carries what it filled, a craft whose photo hangs leaving
-  the others' filling unchanged. Read again from the route's declared figures against figures the check
-  states (TST104<!-- The route's filling time fits inside the page's read deadline with its reserve -->):
-  the filling time is no shorter than the route's wait for its source, and with a reserve for shaping,
-  encoding and the reply's transfer it is no longer than the page's read deadline; and a failure is
-  remembered no longer than five minutes. That a failure is neither served nor read as stored past its
-  time is read from the framework's tests, which the check cites.
-  What it cannot settle. The reserve is arithmetic: a reply's transfer to a Pi Zero-class device and a
-  cold TLS handshake to the source are unmeasured. The page's deadline is a literal in the check, so
-  the page's own constant moving goes unseen. The five-minute bound is composed: the stand-in does not
-  model a failure expiring, and a lapsed failure a read never reaches, because the tokens or the
-  filling time run out first, stays unasked. The crafts share the rate limit's tokens, so one craft's
-  fast failures can end the others' filling. And the crafts' independence rests on the image host
-  multiplexing their requests over HTTP/2 on the backend's one connection to it; over HTTP/1.1 a
-  queued request would spend its own wait queueing. No check reaches any of these.
+  Read from the module's route through its own supplier against a staged source, under a clock the
+  check drives and with every photo slow to answer: a request's walk answers at its bound and fetches
+  nothing it could first reach after it. Read from the route's declared figures against figures the
+  check states
+  (TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->):
+  the walk's bound is no shorter than the route's wait for its source and shorter than the page's read
+  deadline. Read from the page's read against staged answers: each request is given the page's read
+  deadline of its own, and one that runs out ends only its own craft, the read going on to ask the
+  others; and a read arriving while one runs for the same placement joins it rather than asking
+  alongside it. And a photo that failed is asked for again by a request five minutes later for a slot
+  still empty, while the framework's tests, which the check cites, read a failure as not stored past
+  its time.
+  What it cannot settle. The margin under the page's deadline that one photo's encoding and transfer to
+  a Pi Zero-class device has to fit, and a cold TLS handshake to the source, are unmeasured. The
+  page's deadline is a literal in the check, so the page's own constant moving goes unseen. That a
+  later read resumes where an earlier one stopped is composed from the framework's tests - the call in
+  flight when the page stops waiting runs to its end and is held - rather than driven across two
+  reads. A read is bounded only by its requests: a source slow enough that every slot loads just
+  inside its walk's bound takes up to the sum of the crafts' daily counts times that bound, which can
+  outlast the interval between the page's reads, and no check stages that. The crafts share the rate
+  limit's tokens, so one craft's failures can end another's filling. And the crafts' independence
+  rests on the image host multiplexing over HTTP/2 on the backend's one connection to it: over
+  HTTP/1.1 a photo call that outlives one craft's walk holds that connection, and the next craft's
+  photo call can spend its own wait queueing and fail, a failure then held for five minutes. The
+  five-minute bound is composed too: a lapsed failure a read never reaches, because the tokens or a
+  walk's bound run out first, stays unasked. No check reaches any of these.
 verification-method: test

@@ -164,7 +164,7 @@ through the day's projects the rotation has come, and that more are coming, with
 inside the card a segment is 59.9 px wide at 9 items, 43.5 px at 12, 19.1 px at 24 and 6.8 px at 48.
 A rotation larger than about 48 items reads as dots rather than segments. This spec draws no second
 form for a longer rotation; what holds the rotation inside that is
-SRS074<!-- The crafting module admits per craft a daily count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s.
+SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->'s.
 
 ## Type and spacing
 
