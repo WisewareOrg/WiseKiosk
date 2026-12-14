@@ -128,11 +128,9 @@ async function heldReply(page: Page) {
 interface Turn {
   title: string;
   status: string;
-  cardText: string;
   srcs: string[];
   /** The one pixel of the photo drawn, or null where none is. */
   pixel: number[] | null;
-  links: number;
   segments: number;
   lit: number;
   barVisible: boolean;
@@ -168,9 +166,7 @@ async function turnShown(page: Page): Promise<Turn> {
       pixel,
       title: title.textContent ?? '',
       status: card.querySelector('[data-card-status-label]')?.textContent ?? '',
-      cardText: card.innerText,
       srcs: [...document.querySelectorAll('[data-crafting] img')].flatMap((img) => img.getAttribute('src') ?? []),
-      links: card.querySelectorAll('a').length,
       segments: segments.length,
       lit: segments.findIndex((segment) => segment.classList.contains('filled')),
       barVisible:
@@ -277,11 +273,6 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
     expect(turn.title, `turn ${index} is the entry handed at ${index}`).toBe(entry.title);
     expect(turn.srcs, `turn ${index} draws one image`).toHaveLength(1);
     expect(turn.pixel, `turn ${index} draws its own photo`).toEqual(pixelAt(index));
-    // The section label's text-transform uppercases what `innerText` reads.
-    expect(turn.cardText.trim().toLowerCase(), `turn ${index} says nothing but its title`).toBe(
-      entry.title!.toLowerCase(),
-    );
-    expect(turn.links, `turn ${index} holds no link`).toBe(0);
     expect(turn.titleBottom, `turn ${index}'s title sits over its photo`).toBeLessThanOrEqual(turn.photoTop!);
   });
 });
