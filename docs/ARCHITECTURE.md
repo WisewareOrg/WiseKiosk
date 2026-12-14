@@ -193,9 +193,8 @@ module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often 
 answers from the held response where there is one; where there is not, it joins the call already in
 flight for that URL or starts one, and the flight spends one of the supplier's tokens before it makes
 the outbound call under a deadline and a size ceiling
-(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). An answer declaring a length over the ceiling is refused, once its
-status is judged, before its body is read; one declaring none is still refused at the ceiling as it is
-read. A cache hit spends no
+(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). An answer over the
+ceiling is refused as its body is read, once its status is judged. A cache hit spends no
 token and is never rejected, so the two bounds compose rather than compete
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and each
 supplier's bucket is its own, so one source's traffic never consumes another's budget. Concurrent
@@ -354,10 +353,12 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline. The crafting list request sets no budget and its worst case can run past that
-  deadline; a read the page abandons leaves its calls running and their answers cached
-  ([the module contract](contracts/module-contract.md), the free-choice record's outbound-timeout
-  paragraph).
+  read deadline. The crafting list makes its three feed calls at once, so its worst case is one call
+  at the timeout. Its photos are the page's own fan-out, one photo request per listed project, each at
+  most one call at the timeout, run as many at a time as the browser opens to one origin; a fan-out
+  that outlasts the deadline abandons the whole reading, and the calls it leaves running cache their
+  answers for the next ([the module contract](contracts/module-contract.md), the free-choice record's
+  outbound-timeout paragraph).
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -378,11 +379,10 @@ but loose bound: the operative one is the number of distinct targets the module 
 hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is about
 303 MiB at a `MaxBytes` of 1 MiB, however many placements there are: its three feed bodies, and the
 photo bodies held as successes for 24 hours, failures holding no body. The photo route admits only
-the photo of one of a craft's 50 newest posts, so the photos it can hold are 3 crafts × 50 per feed
-version, and at most two feed versions are alive within one hold: 2 × 3 × 50 = 300. It excludes
-each request's reply, which is built transiently and holds at most one photo's bytes.
-At the default four projects per craft, the twelve photos held come to about 0.5 to 2.8 MiB, the
-JPEG photos sampled from the source on 2026-12-09 being 40 to 241 KB each.
+the photo of one of the newest posts of the craft a request names, within the largest window a
+request may name, 50, so the photos it can hold are 3 crafts × 50 per feed version, and at most two
+feed versions are alive within one hold: (3 + 2 × 3 × 50) × 1 MiB = 303 MiB. It excludes each reply,
+built transiently, a photo's reply holding that photo's bytes and the list's none.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -509,9 +509,9 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. The crafting list request sets no budget and can run past it (§ Backend);
-it is held to the deadline like every other, and a read abandoned there leaves its calls running and
-their answers cached for the next.
+an answer that never came. The crafting reading's photo fan-out can run past it (§ Backend); it is
+held to the deadline like every other, and a read abandoned there leaves its calls running and their
+answers cached for the next.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

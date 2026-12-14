@@ -52,7 +52,7 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
   so a test about cache *and* limit *and* the outbound call sits there rather than with any one of them.
 
   A module's route tests can build the module's upstream hosts once, as a named standard world that
-  each case overrides one URL at a time; crafting's `newWorld` is the instance.
+  each case overrides one URL at a time; crafting's `newStage` is the instance.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
   the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process

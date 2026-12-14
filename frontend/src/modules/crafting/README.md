@@ -33,31 +33,31 @@ progress bar are the shared ones — [`Card`](../../lib/card/Card.svelte),
 [`marquee-clock`](../../lib/marquee/marquee-clock.ts) and
 [`ProgressBar`](../../lib/progress-bar/ProgressBar.svelte) — not restyled here.
 
-## The rulings this composition rests on
+## The decisions this composition rests on
 
-Stated here so the spec reads whole; each carries its date.
+Stated here so the spec reads whole.
 
-- **One card, in the wait-times card language** (2026-12-03). The module is a single card that
+- **One card, in the wait-times card language**. The module is a single card that
   changes what it shows in place, one project at a time, drawn with the shared card's outline,
   header divider and footer bar.
-- **The header is the project's title** (2026-12-03), scrolling above the divider. It carries no
+- **The header is the project's title**, scrolling above the divider. It carries no
   craft icon, craft name or category, and nowhere on the card is there a source name, a QR code or a
   link.
-- **The photo is shown in full colour, as published, not dimmed** (2026-12-03). Imagery presented as
+- **The photo is shown in full colour, as published, not dimmed**. Imagery presented as
   content is admitted above the emission ceiling by SRS030<!-- Only content is rendered above the emission ceiling -->;
   how bright a photograph is on the glass is a property of the photograph and of the region the
   operator gives it, not a limit this spec sets.
-- **A failed feed borrows the closed park card's look** (2026-12-03), carrying a short
+- **A failed feed borrows the closed park card's look**, carrying a short
   plain-language reason as its text, in place of that feed's turns; it takes one turn and one
   progress segment.
-- **The progress bar is the shared bar as it is** (2026-12-06): the current segment lit, one pixel
+- **The progress bar is the shared bar as it is**: the current segment lit, one pixel
   thick.
 - **The failed card keeps its header band and divider, empty, holding the title line's height; the
   reason is the card's only text; the rotation bar stays drawn on the failed turn and steps onto its
-  segment** (2026-12-06).
+  segment**.
 - **In a region shared with other modules, the card takes the height left; the photo fills what the
-  header and bar leave** (2026-12-06).
-- **The module composes inside whatever region it is handed** (2026-12-03) and does not choose or
+  header and bar leave**.
+- **The module composes inside whatever region it is handed** and does not choose or
   size its place on the display; a sensible configuration is the operator's responsibility.
 
 ## The reading — one card, cycling in place
@@ -141,12 +141,12 @@ the title's room is 582.0 px; the long title shown is 729.5 px wide, so it overf
 needs 8.9 s. A title longer than the interval's reach is cut short by the turn and read in part rather
 than in full, as a wait-times ride name is. The rotation interval is a configuration key with a floor,
 as weather's and park's are, and the floor is measured against the longest title the module is meant
-to reveal at the deployed viewport. **The floor is 11 s and the default equals it** (ruled
-2026-12-09). The basis is the longest recent real project title across the three live feeds,
-measured on 2026-12-09 at the kiosk viewport at this header's step: 791.3 px wide in the 582.0 px
+to reveal at the deployed viewport. **The floor is 11 s and the default equals it.** The basis is
+the longest recent real project title across the three live feeds, measured at the kiosk viewport at
+this header's step: 791.3 px wide in the 582.0 px
 title room, an overflow of 209.3 px, so the floor is `4 s + 209.3 / 30` = 11.0 s. At 11 s every title
 among the newest 12 of each feed is revealed in full; a longer title is read in part. The floor was
-measured against the feeds as they stood that day, and nothing re-checks it.
+measured against the feeds as they stood when it was set, and nothing re-checks it.
 
 ### Body — the photograph
 
@@ -209,8 +209,8 @@ never a blank region (the styling contract; the
 - **A feed failed, or was read and ended with no usable items** — the **failed-feed card**, below,
   in place of that feed's turns.
 - **A project whose photo does not come back** — left out of the rotation, which moves on to the next
-  turn; no card is drawn without its photo. Where that leaves nothing to show, the module is
-  unavailable, saying why the photo failed.
+  turn; no card is drawn without its photo. A craft none of whose photos comes back is that craft's
+  **failed-feed card**, in its place.
 - **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
   region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.
@@ -244,7 +244,8 @@ better than a park's failure screen. What differs from a live card:
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so the bar is the card's `footer`, which its status does not hide.
 
-A feed that is read but ends with no usable items is the same card, so even when all three feeds are empty the region shows three of them rather than
+A feed that is read but ends with no usable items is the same card, and so is a craft none of whose
+photos comes back, so even when all three feeds are empty the region shows three of them rather than
 nothing. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
 wording: a viewer across a room cannot act on the difference between a failed fetch and an empty
 result.
