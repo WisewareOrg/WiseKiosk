@@ -4,7 +4,7 @@ header: |
   A craft left with no project, or with no photo that comes back, is shown as that feed's failure
 level: 138
 links:
-- SRS079: 90J3g2sflW-NWRUvkUzQFs4v_XZDfTcc1imLW_d8Rzs=
+- SRS079: 7Zg-JTXgImh0BUJZYO_L-rJsu8CbIg0AZYNMxhO9-po=
 normative: true
 rationale: ''
 ref: ''
@@ -15,9 +15,13 @@ references:
   type: file
 - keyword: 'it(''TST116:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 21cbb709e0eb7446b9823209bd3db701be2c7237163d17e867383db32227128f
+  sha: cdf5b499bf94d988b6ca294c6db4db38f8d40ba67124b089694f75cf3bf6562f
   type: file
-reviewed: oZAGdbLlNNkCdEOmDdM71_Hl9lpHo6B-q2Old9PK7js=
+- keyword: '] as const)(''TST116:'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: cdf5b499bf94d988b6ca294c6db4db38f8d40ba67124b089694f75cf3bf6562f
+  type: file
+reviewed: -7ch5PSr7HwY2u7B6Yz5n4NrbTgoiFyrfYUMKuw0sUQ=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source: a craft left with no project

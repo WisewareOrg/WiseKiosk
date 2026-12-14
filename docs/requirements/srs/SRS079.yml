@@ -8,11 +8,12 @@ links:
 normative: true
 rationale: |
   A viewer is shown a project as its title over its photograph, so that is what crosses the boundary,
-  the photo served by the backend so the page reaches nowhere else for it. A craft's failure is the
-  backend's to carry because only it reads the feeds, and the failure's one wording and the order of
+  the photo served by the backend so the page reaches nowhere else for it. A craft whose feed is empty or
+  refused is the backend's to carry because only it reads the feeds, and a craft whose photos all failed
+  to load is the page's to draw, because only the page fetches them; and the failure's one wording and the order of
   crafts within a round are the module's UI design spec's.
 ref: ''
-reviewed: hzA4QvRH-8OGtZ_hzJD-MPG2d6SCv52wgaBV8HGH_1Y=
+reviewed: h8kAaXEmLqBNj7KYVjyl70_3poP8JxLJldaXCQr0D2Q=
 status: accepted
 text: |
   The crafting module shall put across the boundary each craft's chosen projects, each as its title and

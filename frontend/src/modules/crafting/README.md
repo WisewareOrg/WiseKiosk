@@ -153,7 +153,7 @@ measured against the feeds as they stood when it was set, and nothing re-checks 
 The project's photograph, full colour and not dimmed, filling the card's body as above. Nothing is drawn
 over it: the card's own text is the title and, in the failed state, the reason. A product shot on white
 lights a patch of glass as large as the body it fills; imagery as content is allowed to (see
-*The rulings this composition rests on*, above), and how large that patch is, is the placement's.
+*The decisions this composition rests on*, above), and how large that patch is, is the placement's.
 
 ### Foot — the rotation bar
 
@@ -193,7 +193,7 @@ emission ceiling. The photograph is the one thing on the card whose colours are 
 **This is a stated exception to the styling contract's grouping rule.** The contract's decision rule
 reserves a stroke or outline for a region that stacks two or more independently-labelled items, and
 says a single module's content "does not earn one on density alone". Crafting is one reading with one
-card and earns its outline by a ruling instead — one card in the wait-times card language —
+card and earns its outline by a decision instead — one card in the wait-times card language —
 not on the rule.
 
 The coherence device is the same as park's: the shared card, the shared dim-stroke divider weight, the

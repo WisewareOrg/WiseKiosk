@@ -73,6 +73,17 @@ describe('the crafting reading', () => {
     });
   });
 
+  it('TST116: shows a craft whose first photo fails and a later one loads as its projects, not its failure', async () => {
+    staged(
+      { entries: [project('/s1.png', 'sewing'), project('/s2.png', 'sewing')] },
+      { '/s1.png': failing, '/s2.png': image },
+    );
+
+    const answer = await readCrafting(configuration());
+
+    expect(answer).toEqual({ status: 200, data: { entries: [{ ...project('/s2.png', 'sewing'), photo: created[0] }] } });
+  });
+
   it.each([
     ['knitting', CraftingFailureMessage.Knitting_feed_unavailable],
     ['sewing', CraftingFailureMessage.Sewing_feed_unavailable],
