@@ -4,7 +4,7 @@ header: |
   A failed photo is asked for again after five minutes for a slot still empty
 level: 125
 links:
-- SRS080: Lkm9ZWynLayQOQ8a-BqX7t4ILRjPf399VqhgCUn7nm0=
+- SRS080: G49KD_yW2DoN36kS9HP4rUoB6q7t60m7N2K41H4Rkow=
 normative: true
 rationale: |
   The five minutes are driven on the test's clock rather than read from the module's constant, so a

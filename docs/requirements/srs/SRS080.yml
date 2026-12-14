@@ -26,7 +26,7 @@ rationale: |
   (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->),
   it pins the failure memory at five minutes.
 ref: ''
-reviewed: hT9-imOvMm8_9EzpR5u469lgyb2dw0stoC8WeWjtSWY=
+reviewed: zvq0hko_5V2EkvM8z5DvX899og6nsw2Naob7gkT3RMc=
 status: accepted
 text: |
   The crafting module shall answer each request within the time the page gives one request, however
@@ -58,7 +58,7 @@ verification-justification: |
   limit's tokens, so one craft's failures can end another's filling. And the crafts' independence
   rests on the image host multiplexing over HTTP/2 on the backend's one connection to it: over
   HTTP/1.1 a photo call that outlives one craft's walk holds that connection, and the next craft's
-  photo call can spend its own wait queueing and fail, a failure then held for five minutes. The five-minute bound is composed too: a lapsed failure a read never
-  reaches, because the tokens or a walk's bound run out first, stays unasked. No check reaches any of
-  these.
+  photo call can spend its own wait queueing and fail, a failure then held for five minutes. The
+  five-minute bound is composed too: a lapsed failure a read never reaches, because the tokens or a
+  walk's bound run out first, stays unasked. No check reaches any of these.
 verification-method: test

@@ -17,7 +17,7 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: a40aaa71ef9fe76b3547671e86ee7c61a40f0f3cfb18485fbf216a1d9e4f23a4
   type: file
-reviewed: LhU7T6ZDRkDjWy2gOHkHXGe-uNJSskfMiIMZXYap0cs=
+reviewed: 8l9D6iRFKOVlpLMYPnIP7FpSHrlx8HU18INLgQATiiM=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
@@ -26,8 +26,9 @@ text: |
   the craft's last project carries no project. And, by a unit test of the module's read in
   frontend/src/modules/crafting/crafting.test.ts against staged answers, that the crafts are
   interleaved by position, so that a knitting craft of three, a sewing craft whose first slot is its
-  failure and whose second holds a project, and a quilting craft of two come out as the first knitting, the sewing failure, the first quilting, the second
-  knitting, the second quilting and the third knitting.
+  failure and whose second holds a project, and a quilting craft of two come out as the first
+  knitting, the sewing failure, the first quilting, the second knitting, the second quilting and the
+  third knitting.
 verification-justification: |
   Settles what crosses the boundary for one slot, and the order the page's read puts the crafts in.
   Leaves unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of

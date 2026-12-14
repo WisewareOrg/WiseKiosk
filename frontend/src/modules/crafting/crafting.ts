@@ -23,7 +23,8 @@ const inFlight = new WeakMap<ModuleOptions, Promise<Reading>>();
  * (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and
  * later reads fill the rest -->), and a read arriving while one runs for the same config joins it. A
  * craft drops out at its count, at a reply with no entry or with its failure entry, at a failing
- * answer, or at a request that throws. The reading is the entries in the order asked, which interleaves the crafts by position
+ * answer, or at a request that throws. The reading is the entries in the order asked, which
+ * interleaves the crafts by position
  * (SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across
  * the boundary -->); where none came back, it is the first failing answer, or else a throw.
  */
