@@ -13,19 +13,23 @@ references:
   path: backend/internal/headers/headers_test.go
   sha: 7826897cc485ee4e6d1e046ceee5e6397e4b1489420a60eb6a53c1d61378b404
   type: file
+- keyword: func TestCSPImagesComeFromTheSiteOrAnObjectURLOnly
+  path: backend/internal/headers/headers_test.go
+  sha: 7826897cc485ee4e6d1e046ceee5e6397e4b1489420a60eb6a53c1d61378b404
+  type: file
 - keyword: test('renders the shipped example configuration with no validation report'
   path: frontend/tests/render/example-configuration.spec.ts
   sha: 52b50e74a42c5cae56e62545522f70d5b182b713fbfb6a139a85cf37b3c6e451
   type: file
-reviewed: iNZoJUaKNzKiGr5WlHY6RIvhRlTJHjO3ROgqzz3sTVI=
+reviewed: UF7wxqD8THP2lYPOrh_PhlBALP2w49F167WCPZlA5mA=
 status: proposed
 text: |
   Integration test requesting the backend's frontend-serving route and asserting the response
   carries a Content-Security-Policy whose connect-src is exactly 'self', whose default-src is
-  'self', and whose base-uri is exactly 'self', and asserting the page still renders under the
+  'self', and whose base-uri is exactly 'self', and whose img-src is exactly 'self' and blob:, and asserting the page still renders under the
   served policy. Fails if the header is absent, if connect-src, default-src or base-uri admits any
-  host, wildcard, scheme-source, or 'unsafe-' form, or if the served policy breaks rendering.
+  host, wildcard, scheme-source, or 'unsafe-' form, if img-src admits anything but 'self' and blob:, or if the served policy breaks rendering.
 verification-justification: |
-  Settles that the served policy restricts connect-src and default-src to 'self' and that the page
+  Settles that the served policy restricts connect-src and default-src to 'self' and img-src to 'self' and blob: and that the page
   renders under it. Leaves unproven whether the browser in the field enforces the policy as served.
 verification-method: test
