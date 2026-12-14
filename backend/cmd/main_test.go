@@ -128,7 +128,7 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		parkBody    = `{"parks":["Magic Kingdom"]}`
 		// craftingBody asks each craft for one project from a window of one.
 		craftingBody = `{"knitting":{"count":1,"fromNewest":1},"sewing":{"count":1,"fromNewest":1},"quilting":{"count":1,"fromNewest":1}}`
-		// craftingPhotoBody names a path the source's feed does not list, so the route reads the feed and refuses it.
+		// craftingPhotoBody asks for a photo, which the route reads its craft's feed for first.
 		craftingPhotoBody = `{"craft":"knitting","fromNewest":1,"path":"/a.jpg"}`
 	)
 	cases := []struct {
@@ -144,8 +144,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"park path, the body park admits", "/api/park-wait-times", parkBody, http.StatusOK, `"parks"`, true},
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
 		// Ahead of the list row: the list's read holds the knitting feed's failure, and a photo asked after
-		// it would be answered from the hold without reaching the source.
-		{"crafting photo path, a body crafting admits", "/api/crafting/photo", craftingPhotoBody, http.StatusBadRequest, "the path names no photo this route fetches", true},
+		// it would be answered from the held failure without reaching the source.
+		{"crafting photo path, a body crafting admits", "/api/crafting/photo", craftingPhotoBody, http.StatusBadGateway, `"module":"crafting"`, true},
 		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, `"entries"`, true},
 		{"crafting path, a body naming no count", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
 	}

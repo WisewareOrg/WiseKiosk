@@ -299,13 +299,23 @@ func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
 		{boundary.Knitting, "/k1.jpg", false, true},
 	}
 	for _, row := range rows {
-		asked := route
 		if row.feedFails {
 			failing := newStage()
 			failing.status[craftOf(row.craft).feedURL] = http.StatusInternalServerError
-			asked = NewRoute(failing)
+			got := askPhoto(NewRoute(failing), row.craft, 6, row.path)
+			what := fmt.Sprintf("%s %q with its feed failing", row.craft, row.path)
+			if got.Code != http.StatusBadGateway {
+				t.Errorf("%s: status = %d body = %s, want the feed's own failure, 502", what, got.Code, got.Body)
+			}
+			if !strings.Contains(got.Body.String(), `"cause":"upstream-status"`) {
+				t.Errorf("%s: body = %s, want the feed's upstream-status cause", what, got.Body)
+			}
+			if fetched := failing.photosAsked(); fetched != 0 {
+				t.Errorf("%s: the image host was asked %d times, want none", what, fetched)
+			}
+			continue
 		}
-		got := askPhoto(asked, row.craft, 6, row.path)
+		got := askPhoto(route, row.craft, 6, row.path)
 
 		if row.served {
 			assertServedPhoto(t, got, fmt.Sprintf("%s %q", row.craft, row.path))
