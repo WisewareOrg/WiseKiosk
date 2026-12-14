@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
 import { CraftingFailureMessage, type CraftingCraft } from '../../lib/boundary/client';
+import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { readCrafting } from './crafting';
 
 const PAIR = { count: 1, from_newest: 1 };
 const configuration = () => ({ knitting: PAIR, sewing: PAIR, quilting: PAIR }) as unknown as ModuleOptions;
 
-type PhotoAnswer = () => Response | Error | Promise<Response>;
+type PhotoAnswer = (signal?: AbortSignal | null) => Response | Error | Promise<Response>;
 
 type PhotoAsked = { craft: string; fromNewest: number; path: string };
 
@@ -17,7 +18,7 @@ function staged(list: unknown, photos: Record<string, PhotoAnswer>, onPhoto: (as
     if (String(input) === '/api/crafting') return Promise.resolve(Response.json(list));
     const asked = JSON.parse(String(init?.body)) as PhotoAsked;
     onPhoto(asked);
-    const answer = photos[asked.path]();
+    const answer = photos[asked.path](init?.signal);
     return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
   });
 }
@@ -144,6 +145,49 @@ describe('the crafting reading', () => {
     await read;
 
     expect(most).toBe(1);
+  });
+
+  /** An answer that stays out until its request's signal aborts, which rejects it as a fetch does. */
+  const outUntilAborted = (signal?: AbortSignal | null) =>
+    new Promise<Response>((_resolve, reject) => signal?.addEventListener('abort', () => reject(signal.reason)));
+
+  it('gives each photo request its own deadline, so photo requests that outlast the list request’s still show the photos that came back', async () => {
+    const timeouts = vi.spyOn(AbortSignal, 'timeout');
+    const listDeadline = new AbortController();
+    let releaseFirst = () => {};
+    const first = new Promise<void>((resolve) => (releaseFirst = resolve));
+    staged(entries('/a.png', '/b.png'), { '/a.png': () => first.then(image), '/b.png': image });
+
+    const read = readCrafting(configuration(), { signal: listDeadline.signal });
+    await vi.waitFor(() => expect(created).toEqual([]));
+    listDeadline.abort(new DOMException('the list request’s deadline', 'TimeoutError'));
+    releaseFirst();
+    const answer = await read;
+
+    expect(answer.status).toBe(200);
+    expect((answer.data as { entries: { photo: string }[] }).entries.map((entry) => entry.photo)).toEqual(created);
+    expect(created, 'both photos came back').toHaveLength(2);
+    expect(timeouts.mock.calls, 'each photo request has its own full deadline').toEqual([
+      [REQUEST_TIMEOUT_MS],
+      [REQUEST_TIMEOUT_MS],
+    ]);
+  });
+
+  it('leaves out a photo whose own request runs out its deadline, and shows the others', async () => {
+    const deadlines: AbortController[] = [];
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      deadlines.push(new AbortController());
+      return deadlines[deadlines.length - 1].signal;
+    });
+    staged(entries('/a.png', '/b.png', '/c.png'), { '/a.png': image, '/b.png': outUntilAborted, '/c.png': image });
+
+    const read = readCrafting(configuration());
+    await vi.waitFor(() => expect(deadlines).toHaveLength(2));
+    deadlines[1].abort(new DOMException('the photo request’s deadline', 'TimeoutError'));
+    const answer = await read;
+
+    expect(answer.status).toBe(200);
+    expect((answer.data as { entries: { title: string }[] }).entries.map((entry) => entry.title)).toEqual(['/a.png', '/c.png']);
   });
 
   it('returns the list’s own failure unchanged', async () => {
