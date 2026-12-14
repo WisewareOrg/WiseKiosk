@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The crafting module leaves out posts with no photo, filed under a category that holds no project, or titled as an eBook or lookbook
+level: 80
+links:
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+normative: true
+rationale: |
+  A craft feed also posts tutorials, profiles, collections and announcements, which give a viewer
+  nothing to make or see, so they are left out before the window is taken.
+ref: ''
+reviewed: yQ-fMbTW_Nx5isohxp-OeRhPrk5j4MofTaSIXPuJR0A=
+status: accepted
+text: |
+  The crafting module shall leave out of each feed's candidates any post with no photo, any post filed
+  under a category the module names as holding no project, and any post whose title calls it an eBook
+  or a lookbook.
+verification-justification: |
+  Settles, against hand-written feeds, that posts with no photo, under a category the module names,
+  matched whole and case-folded, or titled with an announcement word as a whole word in any case are
+  left out, and their lookalikes kept. Leaves unproven categories the feeds do not hold or the source
+  adds; that a kept category holds only projects, the accepted imperfection; whether every
+  announcement, and no project, carries those words; and titles the suite does not write.
+verification-method: test

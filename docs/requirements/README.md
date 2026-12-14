@@ -29,6 +29,19 @@ references to it stay valid.
 > children) was placeholder content and was cleared by the requirements rewrite; IDs were
 > re-established from `001` with new meanings. Permanence applies from that reset forward.
 
+## Standards this tree follows
+
+Three attributes follow a named external practice, so an author or an agent can read the rule at its
+source rather than infer it from the items already in the tree. Each rule is stated once, in
+[§ Item attributes](#item-attributes); this names where it comes from.
+
+- **`rationale`** — the requirement attribute of the INCOSE *Guide to Writing Requirements* and the
+  NASA *Systems Engineering Handbook* (NASA/SP-2016-6105 Rev 2, § 4.2 and Appendix C).
+- **A `TST` item's text** — the test case of RTCA DO-178C. The tree adopts DO-178C's split between
+  test case and test procedure, not DO-178C conformance.
+- **`verification-justification`** — this tree's own
+  ([ADR 0009 rev 3](../decisions/0009-verification-justification-attribute.md)).
+
 ## Item attributes
 
 Beyond Doorstop's native fields, every item carries four stored attributes
@@ -39,8 +52,8 @@ Beyond Doorstop's native fields, every item carries four stored attributes
 |---|---|---|
 | `status` | `proposed` \| `accepted` | Human review state. `proposed` items live on `main` — the tree is the backlog — but implementing against one is building on unbaselined spec |
 | `verification-method` | `test` \| `inspection` \| `analysis` \| `demonstration` | How the requirement is verified; gates route on it |
-| `verification-justification` | free text | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. **Required on every item** |
-| `rationale` | free text | Why the requirement exists. **Required at the `SYS` tier**, optional below |
+| `verification-justification` | one or two sentences | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. **Required on every item** |
+| `rationale` | one or two sentences | Why the requirement exists — a comment on the text, not an argument. Analysis and rejected alternatives live in the decision record it points at: an ADR, the module contract, a module's UI design spec. A decision no record holds keeps one clause in the rationale. **Required on every `SYS` and `SRS` item**; a `TST` item carries none, its why being its parent's |
 
 **A requirement states the property and names no resources** — which file, endpoint, package or tool
 delivers it is not the item's. Nothing decides this mechanically, so it is question 15, *Named
@@ -51,6 +64,13 @@ obligation that leaves no artifact is carried
 **A `TST` item is a verification obligation, not a test function.** It states what must be proven, so
 several items may be discharged by one test and one item may need several. Counting `TST` items
 against test functions measures nothing.
+
+**A `TST` item's text is a test case in DO-178C's sense — conditions, inputs and expected results —
+read as: given a precondition, apply a stimulus, observe a response.** It names the classes of input
+and every boundary its parent states a figure for, and where the response is observed — at the route, the page, the configuration — which is
+what places the test at its level. Which file holds the test, its cases within a class and its
+parametrisation are the test procedure's: the test's own, reached through `references`, and free to
+change without a specification change.
 
 **`header` is machine-read, so it is constrained.** Prose cites an item by identifier and header
 together, the header carried verbatim inside an HTML comment ([`../CI.md`](../CI.md) § Documentation

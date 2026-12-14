@@ -1,0 +1,36 @@
+active: true
+derived: false
+header: |
+  A failing feed is asked once within its five-minute failure window
+level: 131
+links:
+- SRS084: KWBmqliqmziS4jE9FYJsX_HCXsAXpDA1rV4aNXnu2A4=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+- keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+- keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
+  path: backend/internal/upstream/get_test.go
+  sha: ee4de93722e6018ce786db244bf9ac7edeb90d53391bda1242b86911429937ae
+  type: file
+reviewed: voINcCKy3kKeX4sTuo2Za65_s14SqMum7ugB8ZnJZ-8=
+status: accepted
+text: |
+  On the policy the module's route declares: its hold for a failure is no shorter than five minutes.
+  At the module's route, through its own supplier against a staged source: a refused feed is asked
+  once over two lists. And, by the framework's test, a failure asked for again within its hold is served without a request
+  and is fetched again once the hold is over.
+verification-justification: |
+  Settles the figure the module declares, that the route reaches a failing feed through a supplier
+  that holds its failure, and, by the cited test, the mechanism that turns the figure into one request
+  per failure window. Leaves unproven what the source makes of being retried, and the bound across a
+  backend restart.
+verification-method: test

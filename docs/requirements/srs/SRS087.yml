@@ -1,0 +1,31 @@
+active: true
+derived: false
+header: |
+  The crafting module brings the hidden part of a project's title into view
+level: 90
+links:
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+normative: true
+rationale: |
+  A photograph a viewer cannot put a name to is half of what the card is for, and the card is one
+  width whatever the region, so a title it cannot hold is moved, the response
+  SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> argues for
+  over a second line or a title shown in part. The reveal runs once per turn, so a long title may be
+  read only in part, and the rotation floor that lets the feeds' newest titles finish is the module's
+  UI design spec's.
+ref: ''
+reviewed: BNAgi_rVhbDvAsBG40rXAhrb5gVJZQP1BdKaxgffSIg=
+status: accepted
+text: |
+  The crafting module shall bring into view the part of a project's title that its header cannot hold
+  at once, by moving the title; a title the header already holds shall not move.
+verification-justification: |
+  Settles, on a rendered page under a driven clock with a title that overflows the header, that the
+  module hands the title to the shared marquee and the title moves off its start, and, by the
+  marquee's own tests, that an overflowing column is held at its start, moved to the end of what it
+  does not show, held and returned, while a column whose text fits is left unmarked and still. Leaves
+  unproven a title fitting the crafting header staying still on a crafting page, read from the
+  marquee's own fixture instead; a viewer reading the whole of a long title, which the reveal does not
+  oblige; how fast the title moves or how long it waits, which no check reads against a figure; and
+  the titles and viewports the suites do not supply.
+verification-method: test

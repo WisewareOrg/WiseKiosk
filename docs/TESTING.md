@@ -22,7 +22,7 @@ Each tier states what it **guarantees** and when it runs.
 | **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
 | **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
 | **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path |
-| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to the parsers the module contract names for fuzzing: a shaping library's response parsers, and a module's own request validation, within a fixed ten-second search budget | this document | Every commit, in CI |
+| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to every backend fuzz target (the module contract requires them over the response parsers of a module's shaping library and a module's own request validation), within a fixed ten-second search budget | this document | Every commit, in CI |
 
 The canary tier's guarantee rests on planting: a sweep that never proves the value *reached* the
 backend passes on a backend that never held one, so each canary case asserts the upstream saw the
@@ -45,10 +45,14 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
 - **Package mechanics** — beside the package, `backend/internal/<package>/*_test.go`. What one
   package's own logic does, decided without a server: the cache against its clock, the secret
   type against its own formatting paths.
-- **Route and integration behaviour** — `backend/internal/upstream/`. Anything answered in terms of a
-  request and a response: status, cause, which module a failure names, what reached upstream and what
-  did not. This is the altitude `Get` and the supplier's bounds compose at, so a test about cache
-  *and* limit *and* the outbound call sits here rather than with any one of them.
+- **Route and integration behaviour** — anything answered in terms of a request and a response:
+  status, cause, which module a failure names, what reached upstream and what did not. A module's route
+  tests sit beside its `route.go`, in `backend/internal/modules/<module>/`. `backend/internal/upstream/`
+  holds the supplier's own composition: it is the altitude `Get` and the supplier's bounds compose at,
+  so a test about cache *and* limit *and* the outbound call sits there rather than with any one of them.
+
+  A module's route tests can build the module's upstream hosts once, as a named standard world that
+  each case overrides one URL at a time; crafting's `newStage` is the instance.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
   the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
@@ -58,7 +62,9 @@ The canary tier is deliberately in two of those three places at once, `internal/
 `cmd/`, because the surfaces it sweeps are different: one is what a route returns, the other is what
 the assembled process emits. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the two tiers cannot drift into sweeping for different
-things while reading as one mechanism.
+things while reading as one mechanism. The same holds for any test plumbing more than one package's
+tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test` and
+tested beside itself, as `canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline.
 
 ### Where a frontend test goes
 
@@ -93,10 +99,10 @@ code left out of the schema is exactly the value that crosses unproven.
 tier designer's decision and this document is where tier strategy lives. What the tier must prove is
 unchanged: **an upstream API still returns what the shaping library expects.**
 
-- **Recorded fixtures, replayed in CI, on every commit.** Each upstream's response is captured and
-  the shaping library asserted against it. No credential anywhere, and it gates every change like
-  every other tier. Its limit is inherent: a fixture is a snapshot, so it detects drift only when
-  someone re-records.
+- **Recorded or hand-written fixtures, replayed in CI, on every commit.** Each upstream's response is
+  captured or written by hand, and the shaping library asserted against it. No credential anywhere,
+  and it gates every change like every other tier. Its limit is inherent: a fixture is a snapshot,
+  so it detects drift only when someone re-records or rewrites it.
 - **A scheduled live run, off the pull-request gate.** Credentialed, against the real APIs. This is
   what catches the drift fixtures cannot — and because it is off the merge path, an upstream having
   a bad afternoon fails a nightly rather than somebody's change.
@@ -117,7 +123,7 @@ still returns what we expect" — that obligation is on somebody else's API. The
 what the product does when an upstream returns what the shaping library did not expect, is already
 **SRS001<!-- A failed module shows why, and only that module -->**, whose
 `TST001`<!-- Pending: upstream-failure error payload test --> names malformed payload as a failure
-class, so a tree item here would restate it. What is left is machinery — recording a fixture is a
+class, so a tree item here would restate it. What is left is machinery — making a fixture is a
 procedure an author follows, a scheduled credentialed job is a repository-facing check — so both sit
 in [`CI.md § Upstream contract checks`](CI.md#upstream-contract-checks)
 ([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)), and the fuzz tier's own budget and
@@ -215,11 +221,13 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
 
   **Two things are read, not one.** The clause: name the sentence in the parent that this check
   asserts, and if none can be named, the check belongs under a different parent or asserts something
-  nobody required. And the item's own text: a stub's text was written before the code and describes
-  the test somebody planned, so at activation it is read against the test that exists and rewritten
-  where the two differ. An item activated with its stub wording intact describes a test nobody wrote,
-  and it reads in the trace exactly like verification — which is worse than an absent item, because
-  an absent item is visible to the gate and this is not.
+  nobody required. And the item's own text: a test case, never the test procedure
+  ([`requirements/README.md` § Item attributes](requirements/README.md#item-attributes)). At
+  activation the test that exists is read against that obligation. Where the test does not prove it,
+  the test is fixed; the item's text changes only by a specification change, never to match a test.
+  An item activated over a test that does not prove what it says reads in the trace exactly like
+  verification — which is worse than an absent item, because an absent item is visible to the gate
+  and this is not.
 - **A test's declaration is its trace, and the item owns that trace.** The `TST` item that a test
   discharges names *it* — one `references` entry per verifying site, keyed on the line that declares
   the test ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)). **The citation is the trace and

@@ -1,0 +1,31 @@
+active: true
+derived: false
+header: |
+  The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers
+level: 88
+links:
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+normative: true
+rationale: |
+  Every photo request lands on an image host run by somebody else, so the module asks for none a
+  viewer will not be shown, and none again within twenty-four hours since a published photo does not
+  change. A photo that fails to fetch, or is not a JPEG or PNG, is never shown and is asked for again only
+  when a read draws it; that is bounded by the module's rate bound
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and the
+  photos in flight by
+  SRS089<!-- The crafting page asks for its photos one at a time -->.
+ref: ''
+reviewed: sxJfCzMIZ_nKTOHLnBS6qYcPLHfEjftG_a7BpALHngI=
+status: accepted
+text: |
+  The crafting module shall request a photo only for a post among the newest of its craft's feed that
+  the craft's configuration samples from. It shall issue no more than one request for any one photo in
+  any twenty-four hours while that photo answers.
+verification-justification: |
+  Settles, at the module's routes, that a list read fetches no photo, that a photo is fetched only
+  among the newest posts of the craft and window the request names, and that a photo asked for again
+  within its hold is not fetched again; in the page's read, that a photo is asked for only for a
+  project the list carries, under its craft's configured window; and, by the declared hold and the
+  framework's test, the per-photo bound. Leaves unproven the bound across a backend restart, the hold
+  being in memory, and what the image host makes of the rate.
+verification-method: test

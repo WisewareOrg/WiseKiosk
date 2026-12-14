@@ -1,0 +1,33 @@
+active: true
+derived: false
+header: |
+  A photo off the source's image host, not over https, or named by no post in the feeds is refused
+level: 115
+links:
+- SRS073: 2acjLfORsXzzN7a9S-qEHdGekvNaJ_gK0LdTpB8Cim0=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+reviewed: tvp4R8NxoYWJ1uP071FUirUWkySG9BpNWHB68kajeBU=
+status: accepted
+text: |
+  In the module's shaping, without a network: a photo address is refused for each of an http scheme;
+  a loopback or internal address; a user-information trick, the image host written before an at-sign
+  and another host after it; a suffix trick, the image host followed by another domain; a different
+  port; and an unrelated host, by name and as a public IP literal. The valid variant, the image host
+  spelled in a different case, is admitted. And at the module's photo route, through its own supplier
+  against a staged source: a path that would make the photo's address name another host or another
+  port, and the path of an image-host photo no post in the feeds names, are each refused as invalid
+  parameters with no photo fetched, while a path asked while its craft's feed is failing is answered with that feed's own failure, and
+  the photo a post names is served.
+verification-justification: |
+  Settles that the shaping admits a photo address only where it names the source's image host over
+  https, across the hostile spellings listed, and that the photo route fetches a photo only for a post
+  the feeds name, refusing every other path with no photo fetched. Leaves unproven any hostile spelling
+  the checks do not hold.
+verification-method: test

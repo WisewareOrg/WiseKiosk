@@ -41,6 +41,10 @@ func (stubModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) 
 	w.WriteHeader(http.StatusBadGateway)
 }
 
+func (stubModules) PostApiCrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+
+func (stubModules) PostApiCraftingPhoto(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+
 func answerJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
@@ -185,16 +189,27 @@ func cspDirectives(value string) map[string][]string {
 	return directives
 }
 
-func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
-	handler := assembled(t)
+// servedCSP is the directives of the policy the assembled handler serves at the root.
+func servedCSP(t *testing.T) map[string][]string {
+	t.Helper()
 	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	assembled(t).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	return cspDirectives(recorder.Header().Get("Content-Security-Policy"))
+}
 
-	directives := cspDirectives(recorder.Header().Get("Content-Security-Policy"))
+func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
+	directives := servedCSP(t)
 	for _, name := range []string{"default-src", "connect-src", "base-uri"} {
 		if got := directives[name]; len(got) != 1 || got[0] != "'self'" {
 			t.Errorf("%s = %v, want exactly [\"'self'\"] — no host, wildcard, scheme-source or 'unsafe-' form admitted", name, got)
 		}
+	}
+}
+
+func TestCSPImagesComeFromTheSiteOrAnObjectURLOnly(t *testing.T) {
+	directives := servedCSP(t)
+	if got, want := directives["img-src"], []string{"'self'", "blob:"}; !slices.Equal(got, want) {
+		t.Errorf("img-src = %v, want exactly %q — no host, wildcard or other scheme admitted", got, want)
 	}
 }
 

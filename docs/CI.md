@@ -168,12 +168,13 @@ without a detected race.
 
 ## Backend fuzz
 
-Every module's fuzz targets — over its shaping library's parsers and its own request validation —
-run under `go test -fuzz` for a fixed ten seconds, one invocation per target, in `check-fuzz`, whose
-recipe is the roster. Every target asserts no panic and no hang within the budget; a target over a
-shaping parser may additionally assert its result is deterministic across two calls on the same
-bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives
-and the reopen premise are recorded on
+Every backend fuzz target runs under `go test -fuzz` for a fixed ten seconds, one invocation per
+target, in `check-fuzz`, whose roster is every `Fuzz*` function `go test -list` finds. The module
+contract requires targets over the response parsers of a module's shaping library and a module's own
+request validation. Every target asserts no panic and no hang
+within the budget; a target over a shaping parser may additionally assert its result is
+deterministic across two calls on the same bytes. What they must guarantee is
+[`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives and the reopen premise are recorded on
 [#267 backend fuzz tier](https://github.com/WisewareOrg/WiseKiosk/issues/267).
 
 **No panic is the engine's to catch; no hang is the target's own.** Go's fuzzing engine reports a
@@ -183,8 +184,10 @@ panic the moment it happens, which a ten-second search catches reliably. Its own
 but that detection did not resolve inside this tier's ten-second search in testing — the search's own
 graceful end-of-run reliably arrived first, silently dropping the hung input rather than reporting it
 (`scripts/cases/check-fuzz.md` records the runs this was measured against). So each target wraps its
-own call in a one-second per-input wall-clock deadline (`runWithin`, in each module's own test file)
-that fails the test and names the target that hung, rather than leaning on a mechanism that arrives too late to help at this budget.
+own call in a one-second per-input wall-clock deadline (`fuzztest.RunWithin`, in the shared
+`backend/internal/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
+names the target that hung, rather than leaning on a mechanism that arrives too late to help at this
+budget.
 
 - **The seed corpus is `f.Add` calls in the test file**, shared with the table tests that carry the
   same bounds rather than duplicated. Go's own default location, `testdata/fuzz/<FuzzFuncName>/`,
@@ -195,10 +198,9 @@ that fails the test and names the target that hung, rather than leaning on a mec
 - **A crasher found on the merge path fails the run**, and the corpus entry Go's minimizer writes
   under `testdata/fuzz/` is what the fixing change commits — the regression is closed by that entry
   passing under `check-go` from then on, the same way a fixed bug elsewhere gains a test.
-- **A crasher found the first time a target's fuzzing actually runs is reported, not blocked on.**
-  Per the reporting-first rule, that target's `check-fuzz` line lands non-blocking (a `-` prefix, a
-  comment naming the follow-on ticket) until the finding is fixed, rather than failing every
-  subsequent change for a defect this tier alone is able to see.
+- **A crasher found the first time a target's fuzzing runs fails `check-fuzz` and blocks the merge**,
+  like any other: the roster is derived from the targets themselves, so no target's run can be marked
+  non-blocking.
 
 Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 
@@ -629,8 +631,8 @@ release whose signature or attestation failed to verify.
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
   from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
-  backend's served headers (#266 security response headers): it runs the example-configuration and
-  emission specs and fails on a console warning of a rejected policy directive or an unrecognised
+  backend's served headers (#266 security response headers): it runs the example-configuration, emission and
+  crafting policy specs and fails on a console warning of a rejected policy directive or an unrecognised
   Permissions-Policy feature.
 - **An image swap preserves the deployment.** `just check-image-swap`, run by the `image-swap` job in
   [`../.github/workflows/publish.yml`](../.github/workflows/publish.yml): the release under test
@@ -1079,9 +1081,10 @@ Two jobs, deliberately unequal. What they must prove, and why the pair is compos
 alone, is [`TESTING.md § Where the Contract tier runs`](TESTING.md#where-the-contract-tier-runs-and-how-it-reaches-upstream);
 what runs where, and what each is allowed to let through, is here.
 
-- **Recorded upstream fixtures are replayed on every commit, and block a merge.** Each shaping library
-  is asserted against a captured response. No credential is present in this job, and no network call
-  is made. What it cannot catch is an upstream that changed after the fixture was recorded — a
+- **Recorded or hand-written upstream fixtures are replayed on every commit, and block a merge.** Each
+  shaping library is asserted against a captured or hand-written response. No credential is present
+  in this job, and no network call is made. What it cannot catch is an upstream that changed after
+  the fixture was recorded or written — a
   fixture is a snapshot, and it stays green against a reality that has moved.
 - **A scheduled job runs the same shaping libraries against the live upstreams, off the pull-request
   path.** It is the only thing that detects the drift above. It fails a scheduled run, never
@@ -1152,7 +1155,8 @@ already decided, which is what makes it a check and not a want.
   and `*.spec.tsx` — repository-wide and deliberately broader than any runner's own configuration,
   so a glob gap is a difference rather than a definition. The reach is the union of what each runner
   answers when asked what it would discover: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  `vitest list --filesOnly`, and `playwright test --list`. Asking the runners is what makes the
+  `vitest list --filesOnly`, and `playwright test --list` over every
+  `frontend/playwright*.config.ts`. Asking the runners is what makes the
   answer faithful — a build tag, a host filename suffix and a config-level exclude are already
   applied in what they say, where a check restating their globs would decide none of them.
   A source-level `t.Skip` is outside this: the file still compiles and is still discovered, so it is
@@ -1236,8 +1240,9 @@ need not carry its template's headings — templates churn, and gating them buys
 ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
-malformed ticket left in the backlog stays malformed and stays absent from its milestone's progress.
-A scheduled read-only sweep over every open issue would close that; it was rejected as more machinery
+malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work, and the milestone is
+checked when a pull request from the ticket's branch is opened.
+A scheduled read-only sweep over every open issue would close the malformed case; it was rejected as more machinery
 than a backlog small enough to read by eye has earned, and it is the named remedy if the drift
 recurs.
 

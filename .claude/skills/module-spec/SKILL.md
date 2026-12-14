@@ -53,8 +53,8 @@ requirements](../../../docs/contracts/module-contract.md)) and is not restated h
 goes stale against the governing one with nothing comparing them. This is the place in the sequence
 where that enumeration is discharged.
 
-**Each figure leaves the list by one of exactly two routes.** Into a requirement that argues it — and
-then the figure is in the item, argued in the item, and the code reads it from there. Or into the
+**Each figure leaves the list by one of exactly two routes.** Into a requirement that states it — the
+figure in the item's text, its basis in one clause of its rationale — and the code reads it from there. Or into the
 module's own written record that nothing constrains it, saying which choice it is and why the
 specification could not have decided it. A figure that leaves by neither route is invented, and it is
 invented whether or not it is a good number: what makes it invention is that nothing in the

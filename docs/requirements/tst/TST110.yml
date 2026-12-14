@@ -1,0 +1,44 @@
+active: true
+derived: false
+header: |
+  A photo is fetched only among the newest posts its craft samples from, within its hold
+level: 132
+links:
+- SRS085: qCW3JCkiXbjNoUJCC-TR09LqegO4qduiiscBEzJYAsw=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+- keyword: 'it(''TST110:'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
+  type: file
+- keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+- keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
+  path: backend/internal/upstream/get_test.go
+  sha: ee4de93722e6018ce786db244bf9ac7edeb90d53391bda1242b86911429937ae
+  type: file
+reviewed: WkOQ7XDKIcat7FWBD5V-UPOLXeIk3-GFvYUQPpu4IBs=
+status: accepted
+text: |
+  At the module's routes, through their own suppliers against a staged source: a list read fetches no
+  photo; the photo of a post past the newest the request's window names, of another craft's post, or
+  of a craft the module does not carry is refused as invalid parameters with no photo fetched, while
+  one within the window is served; one photo asked for twice within its hold is fetched once; and one
+  photo that fails, asked for twice, is fetched twice. In the page's read, against a stubbed list and
+  photo route: the photo route is asked once for each project the list carries, under its craft and
+  that craft's configured window, and for nothing else. And, by the module's policy check that its
+  hold for an answer is twenty-four hours, and by the framework's test, a photo is asked for no more
+  than once within its hold while it answers.
+verification-justification: |
+  Settles that a photo is fetched only among the newest posts of the craft and window asked for, that
+  the page asks only for the projects a reading shows, that a photo's failure is not held, and, by the
+  cited figure and framework test, the hold. Leaves unproven the bound across a backend restart.
+verification-method: test

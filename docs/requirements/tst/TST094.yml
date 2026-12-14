@@ -1,0 +1,36 @@
+active: true
+derived: false
+header: |
+  The backend admits a request's count and window at their bounds and rejects them just past
+level: 116
+links:
+- SRS074: 16DPNNZgxiUXB6wGOgsW4P9kKK8lcuiW6hkWA96xqyU=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t
+    *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+- keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
+  path: backend/internal/upstream/serve_test.go
+  sha: a3270d13f3267f55b305a2f7aae4cc774307e02f51994a882b7f1a08f892891f
+  type: file
+reviewed: -VCKoNH8i4NDwsS3n3jTmuzdRQWJ75BUyA6XSYsQz7E=
+status: accepted
+text: |
+  In the backend's judgement of a request, for each of the three crafts: a count of 1 and 16, a window
+  of 1 and 50, and a window equal to the count are admitted; and a count of 0 or 17, a window of 0 or
+  51, and a window below the count are rejected. At the module's route, a request outside the bounds
+  is rejected as invalid parameters before anything is asked of its source; at its photo route, a
+  window of 1 and 50 is admitted and a window of 0 and 51 rejected as invalid parameters before
+  anything is asked; and, by the framework's rejection test, a rejected request sends nothing
+  upstream.
+verification-justification: |
+  Settles the bounds the backend admits for a request the page may never have made, at each end and
+  just past it in every craft and at the photo route, and that each route judges a request before it
+  asks its source for anything. Leaves unproven what the largest reading these bounds permit costs the browser that holds
+  it, the residual SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count --> carries.
+verification-method: test
