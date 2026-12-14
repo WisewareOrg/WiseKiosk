@@ -40,7 +40,9 @@ Stated here so the spec reads whole.
 - **One card, in the wait-times card language**. The module is a single card that
   changes what it shows in place, one project at a time, drawn with the shared card's outline,
   header divider and footer bar.
-- **The header is the project's title**, scrolling above the divider.
+- **The header is the project's title**, scrolling above the divider. It carries no
+  craft icon, craft name or category, and nowhere on the card is there a source name, a QR code or a
+  link.
 - **The photo is shown in full colour, as published, not dimmed**. Imagery presented as
   content is admitted above the emission ceiling by SRS030<!-- Only content is rendered above the emission ceiling -->;
   how bright a photograph is on the glass is a property of the photograph and of the region the
@@ -121,7 +123,7 @@ One line, left-aligned whatever the region's anchor (the card fills its own widt
 moves the card). The title is set at the `body` step, **uppercase and tracked** through the shared
 `section-label` idiom and bold, as a park's name is, and **never wraps**. It sits above the shared
 card's divider, `--space-xs` over a `--divider-stroke-width` dim rule — the label-over-rule idiom the
-whole display shares.
+whole display shares. The header carries nothing else: no icon, no craft or category, no source.
 
 **A title wider than the card scrolls to reveal itself**, as a ride name does in the wait-times card
 (*The grid* in [its spec](../park_wait_times/README.md)): held at home, scrolled left to its end,
