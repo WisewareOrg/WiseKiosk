@@ -430,16 +430,6 @@ func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t *testin
 		})
 	})
 
-	t.Run("a feed with fewer projects than the window is sampled from the whole feed", func(t *testing.T) {
-		route := NewRoute(newStage())
-		for read := range 20 {
-			got := listedTitles(t, route, newRequest(3, 12), boundary.Knitting)
-			if len(got) != 3 || len(slices.Compact(slices.Sorted(slices.Values(got)))) != 3 {
-				t.Errorf("read %d: knitting = %q, want 3 distinct projects from the feed's six", read, got)
-			}
-		}
-	})
-
 	t.Run("a held answer that is not a photo is not held", func(t *testing.T) {
 		s := newStage()
 		s.answers[photoURL("k1")] = []byte("not a photo")
@@ -451,21 +441,29 @@ func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t *testin
 		}
 	})
 
-	t.Run("with no photo held, each read draws distinct projects from the window", func(t *testing.T) {
-		route := NewRoute(newStage())
-		window := []string{"k1", "k2", "k3", "k4"}
-		for read := range 20 {
-			got := listedTitles(t, route, newRequest(3, 4), boundary.Knitting)
-			if len(got) != 3 || len(slices.Compact(slices.Sorted(slices.Values(got)))) != 3 {
-				t.Errorf("read %d: knitting = %q, want 3 distinct projects", read, got)
-			}
-			for _, title := range got {
-				if !slices.Contains(window, title) {
-					t.Errorf("read %d: knitting chose %q, outside the newest %q", read, title, window)
+	for _, row := range []struct {
+		name          string
+		count, window int
+		among         []string
+	}{
+		{"a window inside the feed", 3, 4, []string{"k1", "k2", "k3", "k4"}},
+		{"a window longer than the feed", 3, 12, []string{"k1", "k2", "k3", "k4", "k5", "k6"}},
+	} {
+		t.Run("with no photo held, each read draws distinct projects from the whole window: "+row.name, func(t *testing.T) {
+			route := NewRoute(newStage())
+			for read := range 20 {
+				got := listedTitles(t, route, newRequest(row.count, row.window), boundary.Knitting)
+				if len(got) != row.count || len(slices.Compact(slices.Sorted(slices.Values(got)))) != row.count {
+					t.Errorf("read %d: knitting = %q, want %d distinct projects", read, got, row.count)
+				}
+				for _, title := range got {
+					if !slices.Contains(row.among, title) {
+						t.Errorf("read %d: knitting chose %q, outside the newest %q", read, title, row.among)
+					}
 				}
 			}
-		}
-	})
+		})
+	}
 }
 
 // TST100<!-- Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept -->

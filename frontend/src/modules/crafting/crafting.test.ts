@@ -156,10 +156,11 @@ describe('the crafting reading', () => {
     const listDeadline = new AbortController();
     let releaseFirst = () => {};
     const first = new Promise<void>((resolve) => (releaseFirst = resolve));
-    staged(entries('/a.png', '/b.png'), { '/a.png': () => first.then(image), '/b.png': image });
+    const asked: string[] = [];
+    staged(entries('/a.png', '/b.png'), { '/a.png': () => first.then(image), '/b.png': image }, (body) => asked.push(body.path));
 
     const read = readCrafting(configuration(), { signal: listDeadline.signal });
-    await vi.waitFor(() => expect(created).toEqual([]));
+    await vi.waitFor(() => expect(asked).toEqual(['/a.png']));
     listDeadline.abort(new DOMException('the list request’s deadline', 'TimeoutError'));
     releaseFirst();
     const answer = await read;

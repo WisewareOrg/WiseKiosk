@@ -11,21 +11,21 @@ ref: ''
 references:
 - keyword: func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 6c88ffb1c501f8436fb053f21cd2103c837a24bacf4976a665d3aa5d5924036b
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
   type: file
 - keyword: 'it(''TST110:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 101afb7ad43ab7babdbe8448b919b75b93f282106b5756163d5f517b34265c34
+  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
   type: file
 - keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 6c88ffb1c501f8436fb053f21cd2103c837a24bacf4976a665d3aa5d5924036b
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
   sha: ee4de93722e6018ce786db244bf9ac7edeb90d53391bda1242b86911429937ae
   type: file
-reviewed: rWyiy68rcKY2wTg4InIZtX6iuXs89TgDb-xQeoFcg4w=
+reviewed: WkOQ7XDKIcat7FWBD5V-UPOLXeIk3-GFvYUQPpu4IBs=
 status: accepted
 text: |
   At the module's routes, through their own suppliers against a staged source: a list read fetches no

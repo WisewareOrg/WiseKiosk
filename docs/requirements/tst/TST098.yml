@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 6c88ffb1c501f8436fb053f21cd2103c837a24bacf4976a665d3aa5d5924036b
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
   type: file
-reviewed: TcYs6U_irpA-7iUOg2TTg_MgnJSNVHhXrat78IKv7vQ=
+reviewed: IBdrHlfsIpvEPTmZxrF3_naEISFw85yOQa7jUgT-KF0=
 status: accepted
 text: |
   At the module's routes, through their own suppliers against a staged source: given a held photo,

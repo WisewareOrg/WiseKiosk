@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 6c88ffb1c501f8436fb053f21cd2103c837a24bacf4976a665d3aa5d5924036b
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
   type: file
-reviewed: qFEn5PzEB-dlzidxCJw14GCRWCGNdFraJpnE6VhG7UI=
+reviewed: p8VQw9TfOS2p0NyXA4qAkaaod2sin6SoxaaHcnRhsUA=
 status: accepted
 text: |
   At the module's photo route, through its own supplier against a staged source: a photo whose bytes

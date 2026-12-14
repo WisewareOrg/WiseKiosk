@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'it(''TST118:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 101afb7ad43ab7babdbe8448b919b75b93f282106b5756163d5f517b34265c34
+  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
   type: file
-reviewed: Pb0nggNriz-TI-wpPvOQlzlzrzYybEX2SUPBCMY-8bk=
+reviewed: rgF2BVM52HP91vICPBiYy53mAtyyit8n0HRs8PjsiPw=
 status: accepted
 text: |
   Given a crafting list of several projects and a photo route whose every answer is held open, when
