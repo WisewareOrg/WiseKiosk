@@ -13,13 +13,18 @@ references:
   path: frontend/src/lib/modules.test.ts
   sha: cb5c4b763464721845c7233aadce61783933ec9a0534dcc8f1d586b9a91d53e9
   type: file
-reviewed: iTSaEGp0Q_o-i4oMNCxdF-PY1igUZ-diw8N-jRMmTt0=
+- keyword: 'TST096: asks a craft''s slots from 0 in turn'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 54833f1bee97b24b57a5a26d204bf4f828050e86d37e14386c06342e4802abef
+  type: file
+reviewed: q2MaaBtk8VyATrC-_M4FxAswEjDkjpbs0uzHgQ4bSL8=
 status: accepted
 text: |
   Given a configuration naming, for each craft, a daily count and recent window that differ from each
   other craft's and from the schema defaults, apply one read of the module, and observe at the
   requests the page sends that each craft is asked for its own configured count and window, none
-  taking another craft's.
+  taking another craft's; and that each craft is asked for its slots from 0 up to its configured
+  count, and none past it.
 verification-justification: |
   Settles that each craft's configured pair reaches the request for that craft; that the backend
   chooses by the pair it is asked for is the shaping's, checked beside it under the same parent.

@@ -9,9 +9,9 @@ normative: true
 rationale: |
   A craft project does not change once published, so a post reaching the display up to a day late
   costs a viewer nothing. The figure is the twenty-four-hour feed hold plus the five-minute read, as
-  the module contract's Cadence and TTL are chosen together composes them.
+  the module contract's § Cadence and TTL are chosen together composes them.
 ref: ''
-reviewed: Ueh3fSZHkCvQmPunhl2Oudu8wooVShZjMjtAQ7koH-0=
+reviewed: 12tmhLE5LZ58TSpGbPW3bp9iLrn1QZlvpchw4mMnhkY=
 status: accepted
 text: |
   What the crafting module chooses its projects from shall be no more than twenty-four hours and five

@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST104_TheWalkEndsBeforeThePagesDeadline
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 311b1baceaeeb8ee7cb384ee7cf6b2db776f11ab8d0e5993e14b76308a482bcf
+  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
   type: file
 - keyword: func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 311b1baceaeeb8ee7cb384ee7cf6b2db776f11ab8d0e5993e14b76308a482bcf
+  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
   type: file
 - keyword: 'TST104: gives each request the page''s read deadline of its own'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 793f921e2ece8aa35e00bf31cfe1f528e1d336d2ff6167ca8016ca3eec007888
+  sha: 54833f1bee97b24b57a5a26d204bf4f828050e86d37e14386c06342e4802abef
   type: file
-reviewed: FZSrxj8fvZtkbZhUx_IEK5hVffYaKpL7GKZKJz3fd8I=
+reviewed: lUsV-6slCJYY2r-uZd84kKzx9Ar-s4b-pRJpx7Calj8=
 status: accepted
 text: |
   On the route's declared figures: the bound on one request's walk is no shorter than the time the
@@ -34,8 +34,7 @@ text: |
 verification-justification: |
   Settles that one request's walk is bounded inside the page's deadline and no tighter than one wait
   on the source, catching the bound drifting either way, that a walk spending its bound answers at it,
-  and that the page holds each request, not the whole read, to that deadline. Leaves unproven the page's own constant moving, since the
-  backend half's 35 s is a literal in the test rather than read from the page; and whether the margin
-  left under the deadline covers one photo's encoding and transfer to a Pi Zero-class device, which is
-  unmeasured.
+  and that the page holds each request, not the whole read, to that deadline. Leaves unproven whether
+  the margin left under the deadline covers one photo's encoding and transfer to a Pi Zero-class
+  device, which is unmeasured.
 verification-method: test

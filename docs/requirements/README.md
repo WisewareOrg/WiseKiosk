@@ -53,7 +53,7 @@ Beyond Doorstop's native fields, every item carries four stored attributes
 | `status` | `proposed` \| `accepted` | Human review state. `proposed` items live on `main` — the tree is the backlog — but implementing against one is building on unbaselined spec |
 | `verification-method` | `test` \| `inspection` \| `analysis` \| `demonstration` | How the requirement is verified; gates route on it |
 | `verification-justification` | one or two sentences | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. **Required on every item** |
-| `rationale` | one or two sentences | Why the requirement exists — a comment on the text, not an argument. Analysis and rejected alternatives live in the decision record it points at: an ADR, the module contract, a module's UI design spec. **Required on every `SYS` and `SRS` item**; a `TST` item carries none, its why being its parent's |
+| `rationale` | one or two sentences | Why the requirement exists — a comment on the text, not an argument. Analysis and rejected alternatives live in the decision record it points at: an ADR, the module contract, a module's UI design spec. A decision no record holds keeps one clause in the rationale. **Required on every `SYS` and `SRS` item**; a `TST` item carries none, its why being its parent's |
 
 **A requirement states the property and names no resources** — which file, endpoint, package or tool
 delivers it is not the item's. Nothing decides this mechanically, so it is question 15, *Named
