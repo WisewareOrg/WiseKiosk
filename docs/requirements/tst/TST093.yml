@@ -13,7 +13,7 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 3aa1dee72dc64b14a450510abc7da6ef057dca8a27dc5fb2c8e5eceb0ee20755
   type: file
-reviewed: zR2xBCLsIntjH6a_DEBQkfn6V6slmHk95y0skGq_6nQ=
+reviewed: hj41L35cqZhmDdIvT9B6Yj69I4ZjePXuJnzf_xDUd6Y=
 status: accepted
 text: |
   In the module's shaping, without a network: a photo address is refused for each of an http scheme;
@@ -23,7 +23,8 @@ text: |
   spelled in a different case, is admitted. And at the module's photo route, through its own supplier
   against a staged source: a path that would make the photo's address name another host or another
   port, and the path of an image-host photo no post in the feeds names, are each refused as invalid
-  parameters with no photo fetched, while the photo a post names is served.
+  parameters with no photo fetched, as is any path asked while its craft's feed is failing, while the
+  photo a post names is served.
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
   https, across the hostile spellings listed, and that the photo route fetches a photo only for a post

@@ -13,12 +13,13 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 3aa1dee72dc64b14a450510abc7da6ef057dca8a27dc5fb2c8e5eceb0ee20755
   type: file
-reviewed: 7aph9xraGNhWbHecmYFpFgdyFc-qk0znSknESTi9rto=
+reviewed: Ze031PRBL-tLeks4pqZQXgWYyKmi7RtGUMUoH7xeODw=
 status: accepted
 text: |
   At the module's routes, through their own suppliers against a staged source: given a held photo,
   each read keeps its place; a photo that came back but is not admitted holds no place; and given no held photo,
-  each read fills the count with distinct projects from the window's newest; and once twenty-four
+  each read fills the count with distinct projects from the window's newest; a feed with fewer projects
+  than the requested window is sampled from the whole feed without failing; and once twenty-four
   hours have passed since a held photo loaded, the next read no longer keeps that project in its
   place, the case staged with the module's own clock.
 verification-justification: |
