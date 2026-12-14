@@ -351,9 +351,9 @@ holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
 its three feeds at once, each call at `DefaultTimeout`, and fetches no photo; the page then asks the
 photo route for its photos as
 SRS089<!-- The crafting page asks for its photos one at a time -->
-obliges, so a cold reading with many slow photos
-can run past the page's deadline. A read the page abandons leaves its calls running and their answers cached, so the next
-read gets them. A comment at the constant
+obliges, each photo request with a deadline of its own, so a photo that runs out is left out and the
+others are unaffected. A request the page gives up on leaves the backend's call running and its answer
+cached, so the next request for it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.

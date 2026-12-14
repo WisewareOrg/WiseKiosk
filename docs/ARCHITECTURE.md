@@ -355,9 +355,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
   read deadline. The crafting list makes its three feed calls at once, so its worst case is one call
-  at the timeout. Its photos are asked one at a time by the page and can outlast the deadline, which abandons
-  the whole reading ([the module
-  contract](contracts/module-contract.md), the free-choice record's outbound-timeout paragraph).
+  at the timeout. Its photos are asked one at a time by the page, each request with a deadline of its own, and
+  one that runs out is left out ([the module contract](contracts/module-contract.md), the free-choice
+  record's outbound-timeout paragraph).
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -508,9 +508,10 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. The crafting reading's photos, asked one at a time, can run past it (§ Backend); it is
-held to the deadline like every other, and what a read abandoned there leaves behind is
-[the module contract](contracts/module-contract.md)'s, in the free-choice record's outbound-timeout paragraph.
+an answer that never came. Each photo request of the crafting module has a deadline of its own (§ Backend), so
+the photos asked one after another are not held to one between them; what a photo request the page
+gives up on leaves behind is [the module contract](contracts/module-contract.md)'s, in the
+free-choice record's outbound-timeout paragraph.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

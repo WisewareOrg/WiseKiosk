@@ -8,6 +8,7 @@ import {
   type CraftingEntry,
   type postApiCraftingResponseError,
 } from '../../lib/boundary/client';
+import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 
 /** What the read hands the host: the reading the component draws, or the list's failure. */
 export type CraftingReading = { readonly status: 200; readonly data: CraftingEntries } | postApiCraftingResponseError;
@@ -30,7 +31,8 @@ function pair(feed: Required<CraftingOptions>['knitting']) {
 /**
  * The crafting reading: the list, then each listed photo as an object URL the component draws. A
  * project whose photo does not come back is left out, and a craft left with no photo is its failure
- * in its first entry's place.
+ * in its first entry's place. The list request carries the signal it is given; each photo request
+ * has its own deadline, so one that runs out is left out and the others are unaffected.
  */
 export async function readCrafting(config: ModuleOptions, options?: RequestInit): Promise<CraftingReading> {
   const crafts = config as Required<CraftingOptions>;
@@ -45,7 +47,9 @@ export async function readCrafting(config: ModuleOptions, options?: RequestInit)
   const withPhoto = async (entry: CraftingEntry): Promise<CraftingEntry | undefined> => {
     if (!entry.available) return entry;
     const asked = { craft: entry.craft, fromNewest: pair(crafts[entry.craft]).fromNewest, path: entry.photo as string };
-    const answer = await postApiCraftingPhoto(asked, options).catch(() => undefined);
+    const answer = await postApiCraftingPhoto(asked, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }).catch(
+      () => undefined,
+    );
     if (answer?.status !== 200) return undefined;
     const url = URL.createObjectURL(answer.data);
     made.push(url);
@@ -53,12 +57,7 @@ export async function readCrafting(config: ModuleOptions, options?: RequestInit)
   };
   const loaded: (CraftingEntry | undefined)[] = [];
   for (const entry of listed.data.entries) {
-    if (options?.signal?.aborted) break;
     loaded.push(await withPhoto(entry));
-  }
-  if (options?.signal?.aborted) {
-    made.forEach((url) => URL.revokeObjectURL(url));
-    throw options.signal.reason;
   }
 
   const readings = held.get(config) ?? new Set();
