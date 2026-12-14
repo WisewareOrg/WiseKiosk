@@ -4,7 +4,7 @@ header: |
   A held photo keeps its place across reads, and a place with no held photo is drawn from the window
 level: 120
 links:
-- SRS076: xpSqz4MJpjd5E1xb2g09gX3jvP_PimejZna2xz8bgcE=
+- SRS076: i7g0Gm03lTDwJ3xqJ7DVlPCcnlV2gCI5mo3J11ci2Jc=
 normative: true
 rationale: ''
 ref: ''

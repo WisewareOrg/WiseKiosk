@@ -12,7 +12,7 @@ rationale: |
   SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
   bounds.
 ref: ''
-reviewed: WD-11bs69TnpQCdCi4HmzLwRRd0X6jNOT0VBfDRV1Ac=
+reviewed: 4-bMffir5ZN75sTvTSJcgnJ0JoXuEKyGWQVDae_ZQkQ=
 status: accepted
 text: |
   For each craft, the crafting module shall show up to the count of projects its configuration names
@@ -21,8 +21,7 @@ text: |
   its photo loaded, and a place whose photo is not held shall be filled afresh on each read. It shall leave out a project whose photo it cannot fetch or does not
   admit.
 verification-justification: |
-  Settles, at the module's routes, how places are kept and filled; and, in the page's read, that a project whose photo does not come
-  back is left out. Leaves unproven which project a place is filled with and that it differs from one
-  read to the next, the draw being random; the move as a hold lapses across a running backend; and a
-  photo that comes back but does not decode in the browser.
+  Which projects keep their places, how long they keep them, and which are left out for a photo that
+  fails are decidable from a staged source, a driven clock and a stubbed photo route, so a machine
+  settles them.
 verification-method: test
