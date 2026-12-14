@@ -213,7 +213,7 @@
       "properties": {
         "rotation_interval_seconds": {
           "title": "Rotation interval seconds",
-          "description": "Seconds each project is shown before the rotation advances to the next (SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets -->). Floored at eleven seconds; the crafting module README gives the derivation of the floor (SRS087<!-- The crafting module brings the hidden part of a project's title into view -->).",
+          "description": "Seconds each project is shown before the rotation advances to the next (SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets -->). Floored at eleven seconds; the crafting module README gives the derivation of the floor (SRS087<!-- The crafting module brings the hidden part of a project's title into view -->).",
           "type": "number",
           "minimum": 11,
           "default": 11
@@ -241,16 +241,16 @@
     "craftingFeed": {
       "title": "Crafting feed options",
       "description": "What a placement asks of one craft's feed. Every key is omissible, each taking its default below.",
-      "$comment": "The if/then ladder in allOf encodes from_newest >= per_day (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->), which JSON Schema cannot state as a comparison between two properties: one rung per per_day value, the top rung being per_day's maximum.",
+      "$comment": "The if/then ladder in allOf encodes from_newest >= count (SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->), which JSON Schema cannot state as a comparison between two properties: one rung per count value, the top rung being count's maximum.",
       "type": "object",
       "allOf": [
         {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "per_day": {
-              "title": "Per day",
-              "description": "How many of the day's projects this craft shows (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->, SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its window -->).",
+            "count": {
+              "title": "Count",
+              "description": "How many projects this craft shows (SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->, SRS076<!-- The crafting module samples each craft's projects from the newest in its window, afresh each interval -->).",
               "type": "integer",
               "minimum": 1,
               "maximum": 16,
@@ -258,7 +258,7 @@
             },
             "from_newest": {
               "title": "From newest",
-              "description": "How many of the feed's newest posts they are chosen from; no fewer than the daily count (SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->).",
+              "description": "How many of the feed's newest posts they are chosen from; no fewer than the count (SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->).",
               "type": "integer",
               "minimum": 1,
               "maximum": 50,
@@ -266,21 +266,21 @@
             }
           }
         },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 2 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 2 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 3 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 3 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 4 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 4 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 5 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 5 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 6 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 6 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 7 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 7 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 8 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 8 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 9 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 9 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 10 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 10 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 11 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 11 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 12 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 12 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 13 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 13 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 14 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 14 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 15 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 15 } } } },
-        { "if": { "required": ["per_day"], "properties": { "per_day": { "type": "integer", "minimum": 16 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 16 } } } }
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 2 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 2 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 3 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 3 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 4 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 4 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 5 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 5 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 6 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 6 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 7 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 7 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 8 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 8 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 9 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 9 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 10 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 10 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 11 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 11 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 12 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 12 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 13 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 13 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 14 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 14 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 15 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 15 } } } },
+        { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 16 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 16 } } } }
       ]
     }
   }

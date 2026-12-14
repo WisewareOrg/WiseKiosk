@@ -363,24 +363,24 @@ describe('the configuration validator', () => {
   });
 });
 
-// The crafting module's section. The bounds are SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->'s literals, stated again here rather than
+// The crafting module's section. The bounds are SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s literals, stated again here rather than
 // derived from the backend's (TST095<!-- The configuration refuses a craft's count and window just past their bounds, as the backend does -->: each side holds the same literals).
 describe('the crafting section of the configuration validator', () => {
   const crafting = (options?: unknown) => ({
     modules: [{ region: 'middle_center', module: 'crafting', ...(options === undefined ? {} : { options }) }],
   });
   // Spelled here on purpose, not read from schema.json: a schema default that drifts fails the defaults test.
-  const FEED_DEFAULTS = { per_day: 4, from_newest: 30 };
+  const FEED_DEFAULTS = { count: 4, from_newest: 30 };
 
   // The expected pair is the whole feed as the validator leaves it, so a row also fails on a
   // schema that admits the value but never fills the omitted half.
   it.each([
-    { given: { per_day: 1 }, filled: { per_day: 1, from_newest: 30 } },
-    { given: { per_day: 16 }, filled: { per_day: 16, from_newest: 30 } },
-    { given: { from_newest: 1, per_day: 1 }, filled: { per_day: 1, from_newest: 1 } },
-    { given: { per_day: 16, from_newest: 50 }, filled: { per_day: 16, from_newest: 50 } },
-    { given: { per_day: 5, from_newest: 5 }, filled: { per_day: 5, from_newest: 5 } },
-    { given: { from_newest: 4 }, filled: { per_day: 4, from_newest: 4 } },
+    { given: { count: 1 }, filled: { count: 1, from_newest: 30 } },
+    { given: { count: 16 }, filled: { count: 16, from_newest: 30 } },
+    { given: { from_newest: 1, count: 1 }, filled: { count: 1, from_newest: 1 } },
+    { given: { count: 16, from_newest: 50 }, filled: { count: 16, from_newest: 50 } },
+    { given: { count: 5, from_newest: 5 }, filled: { count: 5, from_newest: 5 } },
+    { given: { from_newest: 4 }, filled: { count: 4, from_newest: 4 } },
   ])('TST095: admits a feed asking $given and leaves it as $filled', ({ given, filled }) => {
     const result = validateConfiguration(crafting({ knitting: given }));
 
@@ -392,11 +392,11 @@ describe('the crafting section of the configuration validator', () => {
   });
 
   it.each([
-    { given: { per_day: 0 }, where: 'per_day', what: 'must be >= 1' },
-    { given: { per_day: 17 }, where: 'per_day', what: 'must be <= 16' },
-    { given: { per_day: 1, from_newest: 0 }, where: 'from_newest', what: 'must be >= 1' },
-    { given: { per_day: 4, from_newest: 51 }, where: 'from_newest', what: 'must be <= 50' },
-    { given: { per_day: 5, from_newest: 4 }, where: 'from_newest', what: 'must be >= 5' },
+    { given: { count: 0 }, where: 'count', what: 'must be >= 1' },
+    { given: { count: 17 }, where: 'count', what: 'must be <= 16' },
+    { given: { count: 1, from_newest: 0 }, where: 'from_newest', what: 'must be >= 1' },
+    { given: { count: 4, from_newest: 51 }, where: 'from_newest', what: 'must be <= 50' },
+    { given: { count: 5, from_newest: 4 }, where: 'from_newest', what: 'must be >= 5' },
     // A window given alone is judged against the count the schema defaults to, which is the order
     // the allOf has to be written in.
     { given: { from_newest: 3 }, where: 'from_newest', what: 'must be >= 4' },

@@ -15,7 +15,7 @@ cards are one card drawn in two states, side by side so they can be read against
 why they touch where one placed module's card never would. Their placement is illustrative, as park's
 is — where the module goes is the configuration's, not this spec's — and so is their rotation: nine
 turns, which is four items from each of two feeds and one failed-feed card, with the failed card in
-its feed's first slot, as the turns interleave (*The failed-feed card*, below). The live
+its feed's place, as the turns interleave (*The failed-feed card*, below). The live
 card is held at the start of its title's scroll. The failed card's bar is drawn by the render's mock;
 in the module the shared card's footer, which its status does not hide, draws it (*The failed-feed
 card*, below). The title is a real feed title; the photograph is a stand-in, the Wikimedia Commons
@@ -64,14 +64,14 @@ Stated here so the spec reads whole; each carries its date.
 
 One project is on the display at a time, as one **card**: a header, a photograph and a rotation bar,
 stacked in the shared card's chrome. After the configured interval the card shows the next project in
-the day's rotation, which interleaves the feeds (knitting, sewing, quilting, knitting, and so on);
+the rotation, which interleaves the feeds (knitting, sewing, quilting, knitting, and so on);
 nothing moves except what is in the card.
 
 | Zone | What it holds |
 |---|---|
 | header | the project's title, one line, left-aligned, over the shared card's dim divider |
 | body | the project's photograph, full colour, filling the card's width |
-| foot | the rotation bar: one segment per item in the day's rotation, the current one lit |
+| foot | the rotation bar: one segment per item in the rotation, the current one lit |
 
 The card is the display's bordered, rounded treatment for one self-contained reading, as the wait-times
 card is: `--emission-stroke` at `--divider-stroke-width × 2` with a `--space-sm` radius, the
@@ -157,14 +157,14 @@ lights a patch of glass as large as the body it fills; imagery as content is all
 
 ### Foot — the rotation bar
 
-The shared progress bar, as it is: one `flex: 1` segment per item in the day's rotation, separated by
+The shared progress bar, as it is: one `flex: 1` segment per item in the rotation, separated by
 `--space-xs`, the current segment lit at `--emission-content` and the rest at `--emission-stroke`,
 `--divider-stroke-width` thick. It is the card's chrome rather than a datum — it tells a viewer how far
-through the day's projects the rotation has come, and that more are coming, without a number. At 582 px
+through the projects the rotation has come, and that more are coming, without a number. At 582 px
 inside the card a segment is 59.9 px wide at 9 items, 43.5 px at 12, 19.1 px at 24 and 6.8 px at 48.
 A rotation larger than about 48 items reads as dots rather than segments. This spec draws no second
 form for a longer rotation; what holds the rotation inside that is
-SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->'s.
+SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s.
 
 ## Type and spacing
 
@@ -234,7 +234,7 @@ better than a park's failure screen. What differs from a live card:
 - **No icon.** Park's closed card carries the park's own glyph; crafting has no identity glyph and no
   craft icon, and park draws its closed look without one where a park has no glyph.
 - **One turn, one segment.** The card takes the feed's place in the rotation, one turn and one bar
-  segment, in the feed's first slot. How the crafts' turns interleave is
+  segment, in the feed's place. How the crafts' turns interleave is
   SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->'s;
   within a round the order is knitting, sewing, quilting.
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
@@ -255,11 +255,11 @@ column cites the framework item.
 
 | Composition choice | Realises |
 |---|---|
-| one card, cycling through the day's projects in place | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
-| the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| one card, cycling through the day's projects in place | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
-| the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
-| a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
+| a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
 | the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |

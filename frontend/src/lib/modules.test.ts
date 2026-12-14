@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import Clock from '../modules/clock/Clock.svelte';
-import { readCrafting } from '../modules/crafting/crafting';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
 import { modules } from './modules';
@@ -73,23 +72,20 @@ describe('the module registry', () => {
 
   // Each craft's count and window are renamed from the config's own spelling, and three crafts hold
   // the same two numeric fields: a swap between them compiles clean, so each takes a distinct value.
-  it('reads crafting by each craft’s count and window, renamed and not swapped', async () => {
-    expect(modules.crafting.read).toBe(readCrafting);
-
+  it('TST096: reads crafting once, by each craft’s count and window, renamed and not swapped', async () => {
     const bodies = await postedBodies(() => modules.crafting.read!({
       rotation_interval_seconds: 11,
-      knitting: { per_day: 1, from_newest: 2 },
-      sewing: { per_day: 3, from_newest: 4 },
-      quilting: { per_day: 5, from_newest: 6 },
+      knitting: { count: 1, from_newest: 2 },
+      sewing: { count: 3, from_newest: 4 },
+      quilting: { count: 5, from_newest: 6 },
     }));
 
-    expect(bodies).toHaveLength(3);
-    expect(bodies).toEqual(
-      expect.arrayContaining([
-        { craft: 'knitting', slot: 0, perDay: 1, fromNewest: 2 },
-        { craft: 'sewing', slot: 0, perDay: 3, fromNewest: 4 },
-        { craft: 'quilting', slot: 0, perDay: 5, fromNewest: 6 },
-      ]),
-    );
+    expect(bodies).toEqual([
+      {
+        knitting: { count: 1, fromNewest: 2 },
+        sewing: { count: 3, fromNewest: 4 },
+        quilting: { count: 5, fromNewest: 6 },
+      },
+    ]);
   });
 });

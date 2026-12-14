@@ -7,7 +7,7 @@
   fixture rests on.
 -->
 <div class="stub" data-stub="bright-image">
-  <img alt="A white field" src={new URL('./bright-image.gif', import.meta.url).href} />
+  <img alt="A white field" src={new URL('./bright-image.gif?no-inline', import.meta.url).href} />
 </div>
 
 <style>

@@ -33,7 +33,7 @@ const ALMOST = 10_000;
 const HOST_TIME = new Date('2026-08-31T14:00:00Z');
 const MEASURE_FRAME_MS = 100;
 
-/** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host -->). */
+/** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->). */
 const IMAGE_HOST = 'irepo.primecp.com';
 
 function chunk(type: string, data: Buffer): Buffer {
@@ -44,21 +44,43 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, body, check]);
 }
 
-/** A 1×1 PNG `data:` URI told apart by position. */
-function photoAt(position: number): string {
+/** The pixel a photo's bytes carry, told apart by position. */
+function pixelAt(position: number): [number, number, number] {
+  return [(position * 53) % 256, (position * 97 + 40) % 256, (position * 31 + 90) % 256];
+}
+
+/** A 1×1 PNG whose one pixel is `pixelAt(position)`. */
+function pngAt(position: number): Buffer {
   const header = Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]);
-  const pixel = Buffer.from([0, (position * 53) % 256, (position * 97 + 40) % 256, (position * 31 + 90) % 256]);
-  const png = Buffer.concat([
+  const pixel = Buffer.from([0, ...pixelAt(position)]);
+  return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', header),
     chunk('IDAT', deflateSync(pixel)),
     chunk('IEND', Buffer.alloc(0)),
   ]);
-  return `data:image/png;base64,${png.toString('base64')}`;
+}
+
+/** The path on the image host a photo at `position` is named by. */
+function pathAt(position: number): string {
+  return `/photo-${position}.png`;
+}
+
+const PHOTO_ROUTE = '/api/crafting/photo';
+
+/** Serves the photo route: the bytes of the photo whose path the request names. */
+async function servePhotos(page: Page) {
+  const asked: string[] = [];
+  await page.route(`**${PHOTO_ROUTE}`, async (route) => {
+    const { path } = route.request().postDataJSON() as { path: string };
+    asked.push(path);
+    await route.fulfill({ status: 200, contentType: 'image/png', body: pngAt(Number(/(\d+)\.png$/.exec(path)![1])) });
+  });
+  return { asked };
 }
 
 function project(title: string, position: number): CraftingEntry {
-  return { available: true, title, photo: photoAt(position) };
+  return { available: true, title, photo: pathAt(position) };
 }
 
 function failure(message: string): CraftingEntry {
@@ -69,19 +91,20 @@ function placed(options: Record<string, unknown> = {}, region = 'middle_center')
   return { modules: [{ region, module: 'crafting', options }] };
 }
 
-type Staged = Partial<Record<CraftingRequest['craft'], readonly CraftingEntry[]>>;
+/** The list the route answers: the entries as the page is to rotate through them. */
+type Staged = readonly CraftingEntry[];
 
 /**
- * Stages the route: craft c, slot k answers the k-th entry of c's list while k is inside it, and
- * no entry past it or for a craft not given. A function answers for the stages that compute theirs.
+ * Stages the routes: the list route answers the entries, and the photo route answers each photo's
+ * bytes. A function answers for the stages that compute the list.
  */
 async function answering(page: Page, staged: Staged | ((body: CraftingRequest) => ModuleAnswer)) {
-  return serveModuleData(page, (_asked, body) => {
-    const asked = body as CraftingRequest;
-    if (typeof staged === 'function') return staged(asked);
-    const chosen = staged[asked.craft]?.[asked.slot];
-    return { status: 200, data: chosen === undefined ? {} : { entry: chosen } };
-  });
+  await servePhotos(page);
+  return serveModuleData(page, (_asked, body) =>
+    typeof staged === 'function'
+      ? staged(body as CraftingRequest)
+      : { status: 200, data: { entries: staged } },
+  );
 }
 
 /** A route that answers only once the returned `release` is called. */
@@ -102,6 +125,8 @@ interface Turn {
   status: string;
   cardText: string;
   srcs: string[];
+  /** The one pixel of the photo drawn, or null where none is. */
+  pixel: number[] | null;
   links: number;
   segments: number;
   lit: number;
@@ -111,7 +136,13 @@ interface Turn {
 }
 
 async function turnShown(page: Page): Promise<Turn> {
-  return page.evaluate(() => {
+  // A project's photo arrives from its own route after the turn changes; a failed turn has none.
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-crafting] [data-card-status-label]') !== null ||
+      document.querySelector('[data-crafting-photo]')?.getAttribute('src')?.startsWith('blob:'),
+  );
+  return page.evaluate(async () => {
     const card = document.querySelector<HTMLElement>('[data-crafting] [data-card]')!;
     const title = card.querySelector('[data-crafting-title]')!;
     const photo = card.querySelector('[data-crafting-photo]');
@@ -119,7 +150,17 @@ async function turnShown(page: Page): Promise<Turn> {
     const segments = [...card.querySelectorAll('[data-progress-segment]')].filter(
       (segment) => getComputedStyle(segment).display !== 'none',
     );
+    let pixel: number[] | null = null;
+    if (photo instanceof HTMLImageElement && photo.getAttribute('src')) {
+      await photo.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(photo, 0, 0, 1, 1);
+      pixel = [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    }
     return {
+      pixel,
       title: title.textContent ?? '',
       status: card.querySelector('[data-card-status-label]')?.textContent ?? '',
       cardText: card.innerText,
@@ -135,17 +176,11 @@ async function turnShown(page: Page): Promise<Turn> {
   });
 }
 
-/** The largest count and window the schema admits, so a list staged on a craft is asked in full. */
-const LARGEST = { per_day: 16, from_newest: 16 };
-
 /** Holds the host clock, stages each craft's entries, renders the module at `intervalS`, awaits its first title. */
 async function rotating(page: Page, staged: Staged, intervalS: number) {
   await holdHostClock(page, HOST_TIME);
   await answering(page, staged);
-  await render(
-    page,
-    placed({ rotation_interval_seconds: intervalS, knitting: LARGEST, sewing: LARGEST, quilting: LARGEST }),
-  );
+  await render(page, placed({ rotation_interval_seconds: intervalS }));
   await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
 }
 
@@ -176,13 +211,15 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
 }) => {
   const entries = [project('Cabled hat', 0), project('Linen apron', 1), project('Nine patch', 2)];
   const traffic = watchTraffic(page);
-  await answering(page, { knitting: entries });
+  await answering(page, entries);
   await render(page, placed());
 
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Cabled hat');
-  await expect(page.locator(`${MODULE} [data-crafting-photo]`)).toHaveAttribute('src', entries[0].photo!);
+  const first = await turnShown(page);
+  expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
+  expect(first.pixel, 'and they are the photo the entry names').toEqual(pixelAt(0));
 
-  expect([...new Set(asksBeyondTheShell(traffic))], 'the one ask beyond the shell').toEqual(['/api/crafting']);
+  expect([...new Set(asksBeyondTheShell(traffic))].sort(), 'the asks beyond the shell are the two routes of the module').toEqual(['/api/crafting', PHOTO_ROUTE]);
   const reached = traffic.requests
     .map((request) => new URL(request.url))
     .filter((url) => url.protocol === 'http:' || url.protocol === 'https:');
@@ -198,15 +235,13 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
 });
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await rotating(page, { knitting: [project('old-0', 0), project('old-1', 1)] }, 11);
+  await rotating(page, [project('old-0', 0), project('old-1', 1)], 11);
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText(/^old-/);
 
   await page.evaluate(() => {
     (window as unknown as { standing?: boolean }).standing = true;
   });
-  const afterTheChange = await answering(page, {
-    knitting: [project('new-0', 0), project('new-1', 1), project('new-2', 2)],
-  });
+  const afterTheChange = await answering(page, [project('new-0', 0), project('new-1', 1), project('new-2', 2)]);
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   expect(afterTheChange.urls, 'it had not asked again before its interval was up').toEqual([]);
@@ -214,10 +249,7 @@ test('TST107: shows a changed answer within one read interval, without a reload'
 
   await expect(page.locator(`${MODULE} ${TITLE}`), 'the changed answer is shown').toHaveText(/^new-/);
   expect((await turnShown(page)).segments, 'the bar counts the grown reply').toBe(3);
-  expect(
-    afterTheChange.bodies.filter((body) => (body as CraftingRequest).slot === 0),
-    'one read asked each of the three crafts for slot 0 once',
-  ).toHaveLength(3);
+  expect(afterTheChange.bodies, 'one read asked the one list').toHaveLength(1);
   expect(
     await page.evaluate(() => (window as unknown as { standing?: boolean }).standing),
     'the page never reloaded',
@@ -231,14 +263,15 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
   page,
 }) => {
   const entries = [project('Cabled hat', 0), project('Linen apron', 1), project('Nine patch', 2)];
-  await rotating(page, { knitting: entries }, NON_DEFAULT_INTERVAL_S);
+  await rotating(page, entries, NON_DEFAULT_INTERVAL_S);
 
   const turns = await turnsShown(page, entries.length, NON_DEFAULT_INTERVAL_S * 1000);
 
   entries.forEach((entry, index) => {
     const turn = turns[index];
     expect(turn.title, `turn ${index} is the entry handed at ${index}`).toBe(entry.title);
-    expect(turn.srcs, `turn ${index} draws no image but its own photo`).toEqual([entry.photo]);
+    expect(turn.srcs, `turn ${index} draws one image`).toHaveLength(1);
+    expect(turn.pixel, `turn ${index} draws its own photo`).toEqual(pixelAt(index));
     // The section label's text-transform uppercases what `innerText` reads.
     expect(turn.cardText.trim().toLowerCase(), `turn ${index} says nothing but its title`).toBe(
       entry.title!.toLowerCase(),
@@ -250,12 +283,12 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
 
 test('TST112: a reply landing mid-rotation does not restart it', async ({ page }) => {
   const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => project(`${prefix}-${index}`, index));
-  await rotating(page, { knitting: titled('old') }, 11);
+  await rotating(page, titled('old'), 11);
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   const before = await turnIndex(page);
   expect((before + 1) % 5, 'the turn after the reply is not the first, so a restart tells').not.toBe(0);
-  await answering(page, { knitting: titled('new') });
+  await answering(page, titled('new'));
   await advanceHostClock(page, ALMOST);
 
   await expect(
@@ -270,7 +303,7 @@ test('TST112: a reply landing mid-rotation does not restart it', async ({ page }
 
 test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
   const entries = [0, 1, 2, 3, 4].map((index) => project(`turn-${index}`, index));
-  await rotating(page, { knitting: entries }, 11);
+  await rotating(page, entries, 11);
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   await heldReply(page);
@@ -291,7 +324,7 @@ const OVERFLOWING =
   'A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing';
 
 test('TST114: hands an overflowing title to the marquee, which moves it off its start', async ({ page }) => {
-  await rotating(page, { knitting: [project(OVERFLOWING, 0)] }, 120);
+  await rotating(page, [project(OVERFLOWING, 0)], 120);
   await page.clock.runFor(MEASURE_FRAME_MS);
   const title = page.locator(`${MODULE} ${TITLE}`);
   const column = title.locator('..');
@@ -307,21 +340,17 @@ const SEWING_FAILED = failure('Sewing has nothing to show today.');
 for (const [name, staged, entries] of [
   [
     'a failure between two projects is its own turn, in its place, its reason verbatim',
-    { knitting: [project('Cabled hat', 0)], sewing: [SEWING_FAILED], quilting: [project('Nine patch', 2)] },
+    [project('Cabled hat', 0), SEWING_FAILED, project('Nine patch', 2)],
     [project('Cabled hat', 0), SEWING_FAILED, project('Nine patch', 2)],
   ],
   [
     'three failures draw three turns',
-    {
-      knitting: [failure('Knitting is unavailable.')],
-      sewing: [failure('Sewing is unavailable.')],
-      quilting: [failure('Quilting is unavailable.')],
-    },
+    [failure('Knitting is unavailable.'), failure('Sewing is unavailable.'), failure('Quilting is unavailable.')],
     [failure('Knitting is unavailable.'), failure('Sewing is unavailable.'), failure('Quilting is unavailable.')],
   ],
   [
     'a craft with no entry draws no turn',
-    { knitting: [project('Cabled hat', 0)], quilting: [project('Nine patch', 1)] },
+    [project('Cabled hat', 0), project('Nine patch', 1)],
     [project('Cabled hat', 0), project('Nine patch', 1)],
   ],
 ] as const) {
@@ -349,7 +378,7 @@ test('wires its card to the frame column and its bar to the turn shown, the bar 
 }) => {
   const entries = [project('Cabled hat', 0), SEWING_FAILED, project('Nine patch', 2)];
   await holdHostClock(page, HOST_TIME);
-  await answering(page, { knitting: [entries[0]], sewing: [entries[1]], quilting: [entries[2]] });
+  await answering(page, entries);
   await render(page, {
     modules: [
       { region: 'top_left', module: 'fits' },
@@ -387,12 +416,12 @@ test('shows that it is reading until its route answers, then why its route faile
 test('stands down to nothing while the backend is unreachable, and stops asking it', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   const entries = [project('Cabled hat', 0)];
-  const whileServing = await answering(page, { knitting: entries });
+  const whileServing = await answering(page, entries);
   await render(page, placed());
   await expect(page.locator(MODULE)).toBeVisible();
   expect(whileServing.urls.length, 'it asked while the backend was serving').toBeGreaterThan(0);
 
-  const whileGone = await answering(page, { knitting: entries });
+  const whileGone = await answering(page, entries);
   await render(page, placed(), 'frame', { healthz: 'abort' });
 
   await expect(page.locator(UNREACHABLE)).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
@@ -406,7 +435,7 @@ test('stands down to nothing while the backend is unreachable, and stops asking 
 });
 
 test('fits its card inside a third-height region, the photo shrinking rather than overflowing', async ({ page }) => {
-  await answering(page, { knitting: [project('Cabled hat', 0)] });
+  await answering(page, [project('Cabled hat', 0)]);
   await render(page, placed({}, 'upper_third'));
   await expect(page.locator(CARD)).toBeVisible();
 

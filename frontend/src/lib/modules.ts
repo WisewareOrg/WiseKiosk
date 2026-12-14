@@ -1,12 +1,11 @@
 import type { Component } from 'svelte';
 
-import type { ModuleOptions, ParkWaitTimesOptions, WeatherOptions } from '../config/types';
+import type { CraftingOptions, ModuleOptions, ParkWaitTimesOptions, WeatherOptions } from '../config/types';
 import Clock from '../modules/clock/Clock.svelte';
 import Crafting from '../modules/crafting/Crafting.svelte';
-import { readCrafting } from '../modules/crafting/crafting';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
-import { postApiParkWaitTimes, postApiWeather } from './boundary/client';
+import { postApiCrafting, postApiParkWaitTimes, postApiWeather } from './boundary/client';
 import type { ModuleAnswer, Payload } from './payload';
 
 /**
@@ -83,15 +82,23 @@ export const modules: Record<string, ModuleEntry> = {
   },
   crafting: {
     component: Crafting,
-    // Not held to the host's signal: each request carries the page's deadline of its own
-    // (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and
-    // later reads fill the rest -->).
-    read: readCrafting,
+    // The narrowing is what validation already guarantees: the schema fills every craft's count
+    // and window. Each craft's pair is renamed from the config's own spelling and handed over in
+    // one request body.
+    read: (config, options) => {
+      const { knitting, sewing, quilting } = config as Required<CraftingOptions>;
+      const pair = (feed: Required<CraftingOptions>['knitting']) => ({
+        count: feed.count as number,
+        fromNewest: feed.from_newest as number,
+      });
+      return postApiCrafting(
+        { knitting: pair(knitting), sewing: pair(sewing), quilting: pair(quilting) },
+        options,
+      );
+    },
     // How often the module is re-read, which is where
     // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
-    // five minutes behind its source -->'s and
-    // SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
-    // for a craft's feed -->'s figures are met.
+    // five minutes behind its source -->'s figure is met.
     readIntervalMs: 5 * 60 * 1000,
   },
 };
