@@ -143,10 +143,6 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
 		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, `"entries"`, true},
 		{"crafting path, a body naming no count", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
-		// The feeds the list row reads are held, failing, so this row's 502 is the module's own failure
-		// answered from that hold and makes no further call.
-		{"crafting photo path, a path the module admits", "/api/crafting/photo", `{"path":"/a.jpg"}`, http.StatusBadGateway, `"module":"crafting"`, false},
-		{"crafting photo path, a body naming no path", "/api/crafting/photo", `{}`, http.StatusBadRequest, "", false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -164,6 +160,31 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 				t.Errorf("POST %s: body = %q, want it to carry %s", c.path, recorder.Body, c.module)
 			}
 		})
+	}
+}
+
+// The photo route is reached through the assembly: the path its module admits reads the source and
+// answers the module's own failure, and a body naming no path is the module's rejection with no call.
+func TestTheCraftingPhotoRouteIsReachedThroughTheAssembly(t *testing.T) {
+	var calls atomic.Int64
+	handler := assembled(t, roundTripFunc(func(*http.Request) (*http.Response, error) {
+		calls.Add(1)
+		return nil, errors.New("no source in this test")
+	}), nil)
+	post := func(body string) *httptest.ResponseRecorder {
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(body)))
+		return recorder
+	}
+
+	rejected := post(`{}`)
+	if rejected.Code != http.StatusBadRequest || calls.Load() != 0 {
+		t.Errorf("a body naming no path: status = %d with %d calls, want 400 with none (%s)", rejected.Code, calls.Load(), rejected.Body)
+	}
+
+	admitted := post(`{"path":"/a.jpg"}`)
+	if admitted.Code != http.StatusBadGateway || !strings.Contains(admitted.Body.String(), `"module":"crafting"`) || calls.Load() == 0 {
+		t.Errorf("an admitted path: status = %d with %d calls, want the module's 502 after reading the source (%s)", admitted.Code, calls.Load(), admitted.Body)
 	}
 }
 

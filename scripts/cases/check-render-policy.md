@@ -14,21 +14,21 @@ and asserts none matches `Content Security Policy`, `Permissions-Policy` or `Unr
 Each row below but the CSP one was seeded into the working tree at the kiosk viewport
 (`--project=kiosk`) and reverted; `git diff --quiet` confirmed both the seed landing and the
 revert leaving no residue. The population is the example-configuration and emission specs (WI3, #266 security response
-headers) and the crafting module's TST113<!-- A photo carried in the reply decodes and displays on the served page under its shipped policy -->.
+headers) and the crafting module's TST113<!-- A photo the backend serves decodes and displays on the served page under its shipped policy -->.
 
 | Direction | Case | Input | Result |
 |---|---|---|---|
 | Must pass | The tree as it stands | — | all pass |
 | Must pass | A legal Permissions-Policy addition | `backend/internal/headers/permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(self)` | all pass — granting a real feature raises no console message, so the regex is not tripped merely by the header naming one |
-| Must fail | A CSP violation | TST113<!-- A photo carried in the reply decodes and displays on the served page under its shipped policy --> (`crafting.policy.spec.ts`) against a `csp.txt` reading `img-src 'self'`: `cd frontend && npx playwright test -c playwright.policy.config.ts src/modules/crafting` | fails at each viewport — console: ``Loading the image 'data:image/png;base64,…' violates the following Content Security Policy directive: "img-src 'self'". The action has been blocked.`` |
+| Must fail | A CSP violation | TST113<!-- A photo the backend serves decodes and displays on the served page under its shipped policy --> (`crafting.policy.spec.ts`) against a `csp.txt` reading `img-src 'self'`: `cd frontend && npx playwright test -c playwright.policy.config.ts src/modules/crafting` | fails at each viewport — console: ``Loading the image 'blob:http://127.0.0.1:4174/…' violates the following Content Security Policy directive: "img-src 'self'". The action has been blocked.`` |
 | Must fail | An unrecognised Permissions-Policy feature | `permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(), frobulate=()` | all fail — console: `Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'frobulate'.` |
 
-**The CSP row is a recorded run, not a seeded defect.** TST113<!-- A photo carried in the reply decodes and displays on the served page under its shipped policy --> renders a photo carried inside a reply
-as a `data:` URI, which `img-src 'self'` blocks. The failing run above is that spec against a
-`csp.txt` reading `img-src 'self'`; against `img-src 'self' data:` it passes. The run is the
+**The CSP row is a recorded run, not a seeded defect.** TST113<!-- A photo the backend serves decodes and displays on the served page under its shipped policy --> renders a photo the backend serves
+as an object URL, which `img-src 'self'` blocks. The failing run above is that spec against a
+`csp.txt` reading `img-src 'self'`; against `img-src 'self' blob:` it passes. The run is the
 evidence that the check fails on a rejected image source. It is not re-seeded.
 `headers_test.go`'s `img-src` test is a separate guard that the directive does not widen beyond
-`'self' data:` (SRS010<!-- The display page reaches no origin but the backend's -->).
+`'self' blob:` (SRS010<!-- The display page reaches no origin but the backend's -->).
 
 **The unrecognised-feature row uses a name this repository already knows is invalid.**
 `frobulate` was in `permissions_policy.go`'s universe before the #266 security response headers

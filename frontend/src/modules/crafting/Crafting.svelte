@@ -2,7 +2,6 @@
   import type { CraftingOptions } from '../../config/types';
   import Card from '../../lib/card/Card.svelte';
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
-  import { postApiCraftingPhoto } from '../../lib/boundary/client';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
   import type { CraftingProps } from './props';
@@ -27,29 +26,7 @@
   let tick = $state(0);
 
   const entries = $derived(reading.state === 'ok' ? reading.data.entries : []);
-  const shownPhoto = $derived(entries.length > 0 ? entries[tick % entries.length].photo : undefined);
 
-  /** The object URL of the photo shown, made from the bytes the photo route answers and revoked once
-      the entry is no longer shown. */
-  let photoSrc = $state<string | undefined>(undefined);
-  $effect(() => {
-    const path = shownPhoto;
-    photoSrc = undefined;
-    if (path === undefined) return;
-    const asking = new AbortController();
-    let made: string | undefined;
-    postApiCraftingPhoto({ path }, { signal: asking.signal })
-      .then((answer) => {
-        if (answer.status !== 200 || asking.signal.aborted) return;
-        made = URL.createObjectURL(answer.data);
-        photoSrc = made;
-      })
-      .catch(() => undefined);
-    return () => {
-      asking.abort();
-      if (made !== undefined) URL.revokeObjectURL(made);
-    };
-  });
   $effect(() => {
     clock.start();
     const advance = setInterval(() => {
@@ -78,7 +55,7 @@
             >
           </span>
         {/snippet}
-        <img class="photo" data-crafting-photo src={photoSrc} alt="" />
+        <img class="photo" data-crafting-photo src={entry.photo} alt="" />
         {#snippet footer()}
           <ProgressBar count={entries.length} current={turn} {capacity} />
         {/snippet}
