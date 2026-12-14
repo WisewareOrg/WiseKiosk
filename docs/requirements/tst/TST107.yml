@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: ac6ce88e3a2bc3c8ae3096fe4af661e9ee1301ddfc36afa85b14b033eebef78c
+  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
   type: file
-reviewed: Q_uybmTHJVCd3usN3wyc_oS-Z-Z6DJ2u1xvGmouBufU=
+reviewed: cLKB2imC8DUDnXYVhv5O9Dxnn6XnZBtjTgo1TnyZ0Lo=
 status: accepted
 text: |
   On the route's declared policy: the feed's success hold is no longer than twenty-four hours. And on
