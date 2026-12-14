@@ -331,14 +331,14 @@ describe('the configuration validator', () => {
     expect(zeroRows.faults).toContainEqual({ where: '/modules/0/options/rows', what: 'must be >= 1' });
   });
 
-  it('rejects a park-wait-times rotation interval below the eight-second floor', () => {
+  // Each floor is spelled here on purpose, not read from schema.json, so a floor that drifts fails.
+  it.each([
+    { module: 'park_wait_times', options: { parks: ['Epcot'], columns: 1, rows: 1 }, floor: 8 },
+    { module: 'crafting', options: {}, floor: 11 },
+  ])('rejects a $module rotation interval one second below its $floor-second floor', ({ module, options, floor }) => {
     const result = validateConfiguration({
       modules: [
-        {
-          region: 'middle_center',
-          module: 'park_wait_times',
-          options: { parks: ['Epcot'], columns: 1, rows: 1, rotation_interval_seconds: 1 },
-        },
+        { region: 'middle_center', module, options: { ...options, rotation_interval_seconds: floor - 1 } },
       ],
     });
 
@@ -348,7 +348,7 @@ describe('the configuration validator', () => {
     }
     expect(result.faults).toContainEqual({
       where: '/modules/0/options/rotation_interval_seconds',
-      what: 'must be >= 8',
+      what: `must be >= ${floor}`,
     });
   });
 
@@ -408,16 +408,6 @@ describe('the crafting section of the configuration validator', () => {
       return;
     }
     expect(result.faults).toContainEqual({ where: `/modules/0/options/sewing/${where}`, what });
-  });
-
-  it('rejects a crafting rotation interval below the eleven-second floor', () => {
-    const result = validateConfiguration(crafting({ rotation_interval_seconds: 10 }));
-
-    expect(result.valid).toBe(false);
-    if (result.valid) {
-      return;
-    }
-    expect(result.faults).toContainEqual({ where: '/modules/0/options/rotation_interval_seconds', what: 'must be >= 11' });
   });
 
   it('refuses a key the feed does not offer, naming it', () => {

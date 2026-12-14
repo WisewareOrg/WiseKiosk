@@ -224,7 +224,7 @@ test('TST107: shows a changed answer within one read interval, without a reload'
   ).toBe(true);
 });
 
-/** A rotation interval other than the schema's default, so the configured value is the one shown. */
+/** A rotation interval other than the schema's default. */
 const NON_DEFAULT_INTERVAL_S = 17;
 
 test('TST112: shows one project at a time, in the order handed, at a non-default interval, its title over its own photo', async ({

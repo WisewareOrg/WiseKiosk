@@ -276,17 +276,26 @@ func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *test
 		}
 	})
 
-	t.Run("the choice is the count, drawn only from the window's newest", func(t *testing.T) {
-		window := titlesOf(candidates[:fromNewest])
+	t.Run("the choice is the count asked for, drawn only from the newest the window asks for", func(t *testing.T) {
+		pairs := []struct{ perDay, fromNewest int }{{1, 1}, {2, 3}, {4, 10}, {3, 12}}
+		for _, pair := range pairs {
+			ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: pair.perDay, FromNewest: pair.fromNewest}
+			window := titlesOf(candidates[:pair.fromNewest])
+			for day := 10; day <= 16; day++ {
+				order := todaysOrder(candidates, ask, time.Date(2026, 12, day, 9, 0, 0, 0, time.UTC))
+				if len(order) < pair.perDay {
+					t.Fatalf("count %d window %d on 2026-12-%d: the order has %d projects", pair.perDay, pair.fromNewest, day, len(order))
+				}
+				chosen := slices.Sorted(slices.Values(titlesOf(order[:pair.perDay])))
 
-		chosen := choiceOn(time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC))
-
-		if len(slices.Compact(slices.Clone(chosen))) != perDay {
-			t.Errorf("the choice = %v, want %d distinct projects", chosen, perDay)
-		}
-		for _, title := range chosen {
-			if !slices.Contains(window, title) {
-				t.Errorf("the choice %v holds %q, which is outside the window's newest %v", chosen, title, window)
+				if len(slices.Compact(slices.Clone(chosen))) != pair.perDay {
+					t.Errorf("count %d window %d on 2026-12-%d: the choice = %v, want %d distinct projects", pair.perDay, pair.fromNewest, day, chosen, pair.perDay)
+				}
+				for _, title := range chosen {
+					if !slices.Contains(window, title) {
+						t.Errorf("count %d window %d on 2026-12-%d: the choice %v holds %q, outside the window's newest %v", pair.perDay, pair.fromNewest, day, chosen, title, window)
+					}
+				}
 			}
 		}
 	})
