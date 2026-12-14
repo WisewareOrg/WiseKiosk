@@ -2,7 +2,12 @@ import { crc32, deflateSync } from 'node:zlib';
 
 import type { Page } from '@playwright/test';
 
-import type { CraftingEntry, CraftingRequest } from '../../lib/boundary/client';
+import {
+  CraftingFailureMessage,
+  type CraftingCraft,
+  type CraftingEntry,
+  type CraftingRequest,
+} from '../../lib/boundary/client';
 import { LIVENESS_INTERVAL_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
@@ -79,12 +84,12 @@ async function servePhotos(page: Page) {
   return { asked };
 }
 
-function project(title: string, position: number): CraftingEntry {
-  return { available: true, title, photo: pathAt(position) };
+function project(title: string, position: number, craft: CraftingCraft = 'knitting'): CraftingEntry {
+  return { available: true, craft, title, photo: pathAt(position) };
 }
 
-function failure(message: string): CraftingEntry {
-  return { available: false, message };
+function failure(craft: CraftingCraft, message: CraftingFailureMessage): CraftingEntry {
+  return { available: false, craft, message };
 }
 
 function placed(options: Record<string, unknown> = {}, region = 'middle_center'): Fixture {
@@ -335,7 +340,9 @@ test('TST114: hands an overflowing title to the marquee, which moves it off its 
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column has moved off its start').toBeGreaterThan(0);
 });
 
-const SEWING_FAILED = failure('Sewing has nothing to show today.');
+const KNITTING_FAILED = failure('knitting', CraftingFailureMessage.Knitting_feed_unavailable);
+const SEWING_FAILED = failure('sewing', CraftingFailureMessage.Sewing_feed_unavailable);
+const QUILTING_FAILED = failure('quilting', CraftingFailureMessage.Quilting_feed_unavailable);
 
 for (const [name, staged, entries] of [
   [
@@ -345,8 +352,8 @@ for (const [name, staged, entries] of [
   ],
   [
     'three failures draw three turns',
-    [failure('Knitting is unavailable.'), failure('Sewing is unavailable.'), failure('Quilting is unavailable.')],
-    [failure('Knitting is unavailable.'), failure('Sewing is unavailable.'), failure('Quilting is unavailable.')],
+    [KNITTING_FAILED, SEWING_FAILED, QUILTING_FAILED],
+    [KNITTING_FAILED, SEWING_FAILED, QUILTING_FAILED],
   ],
   [
     'a craft with no entry draws no turn',

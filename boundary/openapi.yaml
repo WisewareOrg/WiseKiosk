@@ -221,7 +221,7 @@ paths:
                 type: string
                 format: binary
         '400':
-          description: The path names no photo this route will fetch.
+          description: The craft, window or path names no photo this route will fetch.
           content:
             application/json:
               schema:
@@ -571,12 +571,37 @@ components:
           $ref: '#/components/schemas/CraftingFeedRequest'
         quilting:
           $ref: '#/components/schemas/CraftingFeedRequest'
+    CraftingCraft:
+      type: string
+      enum:
+        - knitting
+        - sewing
+        - quilting
+      description: A craft, by the name its request pair carries.
+    CraftingFailureMessage:
+      type: string
+      enum:
+        - Knitting feed unavailable
+        - Sewing feed unavailable
+        - Quilting feed unavailable
+      description: >-
+        Why a craft has no project, in plain language, one wording for each craft; the single
+        generated set both sides read.
     CraftingPhotoRequest:
       type: object
-      description: The photo asked for, by its path on the image host.
+      description: >-
+        The photo asked for, by its path on the image host, and the craft and window whose newest posts
+        it must be among.
       required:
+        - craft
+        - fromNewest
         - path
       properties:
+        craft:
+          $ref: '#/components/schemas/CraftingCraft'
+        fromNewest:
+          type: integer
+          description: How many of the craft's feed's newest posts the photo must be among.
         path:
           type: string
           description: >-
@@ -597,10 +622,13 @@ components:
       description: One turn's project, or why its craft has none.
       required:
         - available
+        - craft
       properties:
         available:
           type: boolean
           description: Whether this entry carries a project.
+        craft:
+          $ref: '#/components/schemas/CraftingCraft'
         title:
           type: string
           description: Present only where `available` is true.
@@ -610,7 +638,4 @@ components:
             The photo's path on the image host, which the photo route is asked for. Present only
             where `available` is true.
         message:
-          type: string
-          description: >-
-            Why this craft has no project, in plain language. Present only where `available` is
-            false.
+          $ref: '#/components/schemas/CraftingFailureMessage'

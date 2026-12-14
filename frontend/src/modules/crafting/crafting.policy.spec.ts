@@ -12,7 +12,7 @@ test('TST113: displays a photo its own route answered under the shipped policy',
   );
   await serveModuleData(page, () => ({
     status: 200,
-    data: { entries: [{ available: true, title: 'Cabled hat', photo: '/photo-0.png' }] },
+    data: { entries: [{ available: true, craft: 'knitting', title: 'Cabled hat', photo: '/photo-0.png' }] },
   }));
   await render(page, { modules: [{ region: 'middle_center', module: 'crafting' }] });
 

@@ -20,18 +20,21 @@ import (
 // Module names this module in a failure body (the boundary path's final segment).
 const Module = "crafting"
 
-// craft is one craft: its name, its feed, and what a request asks of it.
+// craft is one craft: its name on the boundary, its feed, its failure's wording, and what a
+// request asks of it.
 type craft struct {
-	name, feedURL string
-	asked         func(boundary.CraftingRequest) boundary.CraftingFeedRequest
+	key     boundary.CraftingCraft
+	feedURL string
+	failure boundary.CraftingFailureMessage
+	asked   func(boundary.CraftingRequest) boundary.CraftingFeedRequest
 }
 
 // crafts are the crafts the module carries, in the order they are shown (SRS079<!-- The crafting
 // module puts each craft's chosen projects, or that craft's failure, across the boundary -->).
 var crafts = []craft{
-	{"Knitting", "https://www.allfreeknitting.com/rss-feed", func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Knitting }},
-	{"Sewing", "https://www.allfreesewing.com/rss-feed", func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Sewing }},
-	{"Quilting", "https://www.favequilts.com/rss-feed", func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Quilting }},
+	{boundary.Knitting, "https://www.allfreeknitting.com/rss-feed", boundary.KnittingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Knitting }},
+	{boundary.Sewing, "https://www.allfreesewing.com/rss-feed", boundary.SewingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Sewing }},
+	{boundary.Quilting, "https://www.favequilts.com/rss-feed", boundary.QuiltingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Quilting }},
 }
 
 // imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->).
@@ -58,12 +61,26 @@ func listed(names []string, word string) bool {
 	return slices.ContainsFunc(names, func(name string) bool { return strings.EqualFold(name, word) })
 }
 
-// excludedTitle reports whether title has a word in excludedTitleWords. A word is a
-// whitespace-separated token with the punctuation around it trimmed.
+// excludedTitle reports whether title has a word in excludedTitleWords. A word is a run of
+// letters and digits, joined by a hyphen-minus only where a letter or digit stands on each side;
+// any other character ends it.
 func excludedTitle(title string) bool {
-	return slices.ContainsFunc(strings.Fields(title), func(token string) bool {
-		return listed(excludedTitleWords, strings.TrimFunc(token, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }))
-	})
+	runes := []rune(title)
+	forming := func(i int) bool {
+		return i >= 0 && i < len(runes) && (unicode.IsLetter(runes[i]) || unicode.IsDigit(runes[i]))
+	}
+	var word strings.Builder
+	for i, r := range runes {
+		if forming(i) || r == '-' && forming(i-1) && forming(i+1) {
+			word.WriteRune(r)
+			continue
+		}
+		if listed(excludedTitleWords, word.String()) {
+			return true
+		}
+		word.Reset()
+	}
+	return listed(excludedTitleWords, word.String())
 }
 
 // parseFeed reads a feed's posts, newest first as the feed gives them, leaving out those with no
@@ -126,7 +143,8 @@ func sample(projects []project, asked boundary.CraftingFeedRequest, at time.Time
 	if len(chosen) == 0 {
 		return chosen
 	}
-	start := int(at.Unix() / int64(Config().SuccessTTL/time.Second) * int64(asked.Count) % int64(len(window)))
+	interval := at.Unix() / int64(Config().SuccessTTL/time.Second)
+	start := int(interval * int64(asked.Count) % int64(len(window)))
 	for i := range chosen {
 		chosen[i] = window[(start+i)%len(window)]
 	}
@@ -163,7 +181,7 @@ func Config() upstream.Config {
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxCount), // each feed, and one photo for each project at the largest count
+		Burst:             len(crafts) * (1 + maxCount), // one cold reading: each craft's feed, and the photo of each of its projects at the largest count
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}

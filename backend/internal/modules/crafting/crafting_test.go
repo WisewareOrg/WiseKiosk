@@ -101,7 +101,7 @@ type stage struct {
 func newStage() *stage {
 	s := &stage{answers: map[string][]byte{}, status: map[string]int{}, declared: map[string]string{}, asked: map[string]int{}}
 	for _, c := range crafts {
-		items := plainItems(strings.ToLower(c.name[:1]), 6)
+		items := plainItems(string(c.key[:1]), 6)
 		s.answers[c.feedURL] = feed(items...)
 		for _, item := range items {
 			s.answers[photoURL(item.title)] = jpegOf(item.title)
@@ -168,7 +168,7 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 				boundary.CraftingFeedRequest{Count: row.count, FromNewest: row.window}
 
 			if err := validate(request); (err == nil) != row.admitted {
-				t.Errorf("%s, count %d window %d: validate = %v, want admitted %t", crafts[craft].name, row.count, row.window, err, row.admitted)
+				t.Errorf("%s, count %d window %d: validate = %v, want admitted %t", crafts[craft].key, row.count, row.window, err, row.admitted)
 			}
 		}
 	}
@@ -177,6 +177,21 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 	got := post(NewRoute(s).PostApiCrafting, newRequest(0, 5))
 	if got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`) || len(s.asked) != 0 {
 		t.Errorf("the route: status = %d body = %s with %d addresses asked, want the 400 invalid-parameters rejection with none", got.Code, got.Body, len(s.asked))
+	}
+
+	for _, row := range []struct {
+		window   int
+		admitted bool
+	}{{1, true}, {50, true}, {0, false}, {51, false}} {
+		s := newStage()
+		got := post(NewRoute(s).PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: row.window, Path: "/k1.jpg"})
+
+		if row.admitted && got.Code != http.StatusOK {
+			t.Errorf("the photo route, window %d: status = %d body = %s, want the photo served", row.window, got.Code, got.Body)
+		}
+		if !row.admitted && (got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`) || len(s.asked) != 0) {
+			t.Errorf("the photo route, window %d: status = %d body = %s with %d addresses asked, want the 400 invalid-parameters rejection with none", row.window, got.Code, got.Body, len(s.asked))
+		}
 	}
 }
 
@@ -221,33 +236,28 @@ func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
 	}
 
 	s := newStage()
-	items := plainItems("k", maxFromNewest+1)
-	s.answers[crafts[0].feedURL] = feed(items...)
-	for _, item := range items {
-		s.answers[photoURL(item.title)] = jpegOf(item.title)
-	}
 	s.answers[photoURL("stranger")] = jpegOf("stranger")
 	route := NewRoute(s)
 	rows := []struct {
+		craft  boundary.CraftingCraft
 		path   string
 		served bool
 	}{
-		{"/k50.jpg", true},
-		{"/k51.jpg", false},
-		{"/stranger.jpg", false},
-		{"@evil.example/a.jpg", false},
-		{":8443/a.jpg", false},
-		{".evil.example/a.jpg", false},
-		{"", false},
+		{boundary.Knitting, "/k1.jpg", true},
+		{boundary.Knitting, "/stranger.jpg", false},
+		{boundary.Knitting, "@evil.example/a.jpg", false},
+		{boundary.Knitting, ":8443/a.jpg", false},
+		{boundary.Knitting, ".evil.example/a.jpg", false},
+		{boundary.Knitting, "", false},
 	}
 	for _, row := range rows {
-		got := post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Path: row.path})
+		got := post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: row.craft, FromNewest: 6, Path: row.path})
 
 		if row.served && got.Code != http.StatusOK {
-			t.Errorf("%q: status = %d, want the photo served", row.path, got.Code)
+			t.Errorf("%s %q: status = %d, want the photo served", row.craft, row.path, got.Code)
 		}
 		if !row.served && (got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`)) {
-			t.Errorf("%q: status = %d body = %s, want the 400 invalid-parameters rejection", row.path, got.Code, got.Body)
+			t.Errorf("%s %q: status = %d body = %s, want the 400 invalid-parameters rejection", row.craft, row.path, got.Code, got.Body)
 		}
 	}
 	if fetched := s.photosAsked(); fetched != 1 {
@@ -277,7 +287,7 @@ func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T
 			s.answers[photoURL("k1")] = []byte(row.body)
 			s.declared[photoURL("k1")] = row.declared
 
-			got := post(NewRoute(s).PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Path: "/k1.jpg"})
+			got := post(NewRoute(s).PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 1, Path: "/k1.jpg"})
 
 			if row.mime != "" && (got.Code != http.StatusOK || got.Header().Get("Content-Type") != row.mime || got.Body.String() != row.body) {
 				t.Errorf("status = %d type = %q, want 200 %s carrying the source's bytes", got.Code, got.Header().Get("Content-Type"), row.mime)
@@ -357,7 +367,10 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		{"Free Knitting EBOOK", nil, false},
 		{"Sewing ebook", []string{"Free Patterns"}, false},
 		{"Quilt Patterns (eBook)", nil, false},
+		{"The eBook's Best Hats", nil, false},
 		{"Free e-Book: Cosy Socks", nil, false},
+		{"Pattern eBook/PDF", nil, false},
+		{"Lookbook–Autumn", nil, false},
 		{"Knit -eBook Collection", nil, false},
 		{"Quilt eBook- Patterns", nil, false},
 		{"Notebook Cover Pattern", nil, true},
@@ -366,8 +379,6 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		{"Books And Tea Block", nil, true},
 		{"Lookbook-Inspired Throw Pillow", nil, true},
 		{"ebook2 Mitten Pack", nil, true},
-		{"The eBook's Best Hats", nil, true},
-		{"Lookbook–Autumn", nil, true},
 	}
 	for _, row := range rows {
 		got, _ := parseFeed(feed(feedItem{title: row.title, categories: row.categories}))
@@ -406,10 +417,10 @@ func FuzzParseFeed(f *testing.F) {
 	})
 }
 
-// shownBy is what the list route answers request with, each entry as the page would show it: a
-// project as its title, after checking its photo at the photo route is its own, and a failure as
-// its message.
-func shownBy(t *testing.T, route CraftingRoute, request boundary.CraftingRequest) []string {
+// assertOwnPhotos asserts the list route answers request, and that each project's photo, asked for
+// at the photo route under its craft's window, is its own. It returns each entry as the page would
+// show it: a project as its title and a failure as its message.
+func assertOwnPhotos(t *testing.T, route CraftingRoute, request boundary.CraftingRequest) []string {
 	t.Helper()
 	got := post(route.PostApiCrafting, request)
 	var list boundary.CraftingEntries
@@ -419,10 +430,12 @@ func shownBy(t *testing.T, route CraftingRoute, request boundary.CraftingRequest
 	var shown []string
 	for _, entry := range list.Entries {
 		if !entry.Available {
-			shown = append(shown, *entry.Message)
+			shown = append(shown, string(*entry.Message))
 			continue
 		}
-		if photo := post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Path: *entry.Photo}); !bytes.Equal(photo.Body.Bytes(), jpegOf(*entry.Title)) {
+		window := crafts[slices.IndexFunc(crafts, func(c craft) bool { return c.key == entry.Craft })].asked(request).FromNewest
+		asked := boundary.CraftingPhotoRequest{Craft: entry.Craft, FromNewest: window, Path: *entry.Photo}
+		if photo := post(route.PostApiCraftingPhoto, asked); !bytes.Equal(photo.Body.Bytes(), jpegOf(*entry.Title)) {
 			t.Errorf("%q's photo is not its own: status %d", *entry.Title, photo.Code)
 		}
 		shown = append(shown, *entry.Title)
@@ -432,7 +445,7 @@ func shownBy(t *testing.T, route CraftingRoute, request boundary.CraftingRequest
 
 // TST102<!-- Each project crosses as its title and its own photo, and the crafts are interleaved by position -->
 // TST105<!-- One craft's feed failing by parse leaves the other crafts unchanged -->
-// TST116<!-- A craft left with no project is carried as that feed's failure -->
+// TST116<!-- A craft left with no project, or with no photo that comes back, is shown as that feed's failure -->
 func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(t *testing.T) {
 	rows := []struct {
 		name  string
@@ -456,13 +469,42 @@ func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(
 			quilting, _ := parseFeed(s.answers[crafts[2].feedURL])
 			k, q := titlesOf(sample(knitting, request.Knitting, at)), titlesOf(sample(quilting, request.Quilting, at))
 
-			got := shownBy(t, NewRoute(s), request)
+			route := NewRoute(s)
+			got := assertOwnPhotos(t, route, request)
 
 			if want := []string{k[0], "Sewing feed unavailable", q[0], k[1], q[1], k[2]}; !slices.Equal(got, want) {
 				t.Errorf("the list shows %q, want %q", got, want)
 			}
+
+			post(route.PostApiCrafting, request)
+			for _, c := range crafts {
+				if asked := s.asked[c.feedURL]; asked != 1 {
+					t.Errorf("%s's feed was asked %d times over two lists, want once", c.key, asked)
+				}
+			}
 		})
 	}
+
+	t.Run("each craft's failure carries its craft and its own wording", func(t *testing.T) {
+		for _, row := range []struct {
+			craft   boundary.CraftingCraft
+			wording boundary.CraftingFailureMessage
+		}{
+			{boundary.Knitting, boundary.KnittingFeedUnavailable},
+			{boundary.Sewing, boundary.SewingFeedUnavailable},
+			{boundary.Quilting, boundary.QuiltingFeedUnavailable},
+		} {
+			s := newStage()
+			s.status[crafts[slices.IndexFunc(crafts, func(c craft) bool { return c.key == row.craft })].feedURL] = http.StatusInternalServerError
+			var list boundary.CraftingEntries
+			_ = json.Unmarshal(post(NewRoute(s).PostApiCrafting, newRequest(1, 1)).Body.Bytes(), &list)
+
+			failed := slices.IndexFunc(list.Entries, func(e boundary.CraftingEntry) bool { return !e.Available })
+			if failed < 0 || list.Entries[failed].Craft != row.craft || *list.Entries[failed].Message != row.wording {
+				t.Errorf("%s's feed failing: the list = %+v, want its failure carrying %q", row.craft, list.Entries, row.wording)
+			}
+		}
+	})
 
 	t.Run("each entry carries its title and photo, or its message, and nothing else", func(t *testing.T) {
 		s := newStage()
@@ -470,25 +512,51 @@ func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(
 
 		got := post(NewRoute(s).PostApiCrafting, newRequest(1, 1)).Body.String()
 
-		want := `{"entries":[{"available":true,"photo":"/k1.jpg","title":"k1"},{"available":false,"message":"Sewing feed unavailable"},{"available":true,"photo":"/q1.jpg","title":"q1"}]}`
+		want := `{"entries":[{"available":true,"craft":"knitting","photo":"/k1.jpg","title":"k1"},{"available":false,"craft":"sewing","message":"Sewing feed unavailable"},{"available":true,"craft":"quilting","photo":"/q1.jpg","title":"q1"}]}`
 		if strings.TrimSpace(got) != want {
 			t.Errorf("the body = %s, want %s", got, want)
 		}
 	})
 }
 
-// TST110<!-- A photo is fetched only for a project the reading shows, within its holds -->
-func TestTST110_AListFetchesNoPhotoAndThePhotoRouteFetchesAPhotoOnceWithinItsHold(t *testing.T) {
+// TST110<!-- A photo is fetched only among the newest posts its craft samples from, within its holds -->
+func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold(t *testing.T) {
 	s := newStage()
 	route := NewRoute(s)
+	for _, row := range []struct {
+		craft  boundary.CraftingCraft
+		path   string
+		served bool
+	}{
+		{boundary.Knitting, "/k3.jpg", true},
+		{boundary.Knitting, "/k4.jpg", false},
+		{boundary.Knitting, "/s1.jpg", false},
+		{"crochet", "/k1.jpg", false},
+	} {
+		got := post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: row.craft, FromNewest: 3, Path: row.path})
+
+		if row.served && got.Code != http.StatusOK {
+			t.Errorf("%s %q in a window of 3: status = %d, want the photo served", row.craft, row.path, got.Code)
+		}
+		if !row.served && (got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`)) {
+			t.Errorf("%s %q in a window of 3: status = %d body = %s, want the 400 invalid-parameters rejection", row.craft, row.path, got.Code, got.Body)
+		}
+	}
+	if fetched := s.photosAsked(); fetched != 1 {
+		t.Errorf("the image host was asked %d times, want once, for the one photo served", fetched)
+	}
+
+	s = newStage()
+	route = NewRoute(s)
 
 	post(route.PostApiCrafting, newRequest(3, 6))
 	if fetched := s.photosAsked(); fetched != 0 {
 		t.Errorf("a list fetched %d photos, want none", fetched)
 	}
 
-	post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Path: "/k1.jpg"})
-	post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Path: "/k1.jpg"})
+	asked := boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 6, Path: "/k1.jpg"}
+	post(route.PostApiCraftingPhoto, asked)
+	post(route.PostApiCraftingPhoto, asked)
 	if fetched := s.photosAsked(); fetched != 1 {
 		t.Errorf("one photo asked for twice within its hold was fetched %d times, want once", fetched)
 	}

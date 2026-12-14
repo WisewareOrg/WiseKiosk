@@ -2,6 +2,7 @@ package crafting
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"slices"
 	"sync"
@@ -33,7 +34,7 @@ func NewRoute(transport http.RoundTripper) CraftingRoute {
 		photo: upstream.Route[boundary.CraftingPhotoRequest, photo]{
 			Module: Module,
 			Fetch: func(ctx context.Context, request boundary.CraftingPhotoRequest) (photo, error) {
-				return fetchPhoto(ctx, supplier, request.Path)
+				return fetchPhoto(ctx, supplier, request)
 			},
 			Write: func(w http.ResponseWriter, p photo) {
 				w.Header().Set("Content-Type", p.mediaType)
@@ -67,12 +68,11 @@ func list(ctx context.Context, supplier *upstream.Supplier, request boundary.Cra
 			projects, err := upstream.Get(ctx, supplier, c.feedURL, parseFeed)
 			chosen := sample(projects, c.asked(request), at)
 			if err != nil || len(chosen) == 0 {
-				message := c.name + " feed unavailable"
-				perCraft[i] = []boundary.CraftingEntry{{Available: false, Message: &message}}
+				perCraft[i] = []boundary.CraftingEntry{{Available: false, Craft: c.key, Message: &c.failure}}
 				return
 			}
 			for _, p := range chosen {
-				perCraft[i] = append(perCraft[i], boundary.CraftingEntry{Available: true, Title: &p.title, Photo: &p.photo})
+				perCraft[i] = append(perCraft[i], boundary.CraftingEntry{Available: true, Craft: c.key, Title: &p.title, Photo: &p.photo})
 			}
 		})
 	}
@@ -100,15 +100,18 @@ func loadPhoto(body []byte) (photo, error) {
 	return photo{mediaType: mediaType, body: body}, err
 }
 
-// fetchPhoto answers the photo at path on the image host where it is the photo of one of the newest
-// maxFromNewest projects of a craft's feed, and refuses any other path.
-func fetchPhoto(ctx context.Context, supplier *upstream.Supplier, path string) (photo, error) {
-	for _, c := range crafts {
-		projects, err := upstream.Get(ctx, supplier, c.feedURL, parseFeed)
-		newest := projects[:min(len(projects), maxFromNewest)]
-		if err == nil && slices.ContainsFunc(newest, func(p project) bool { return p.photo == path }) {
-			return upstream.Get(ctx, supplier, "https://"+imageHost+path, loadPhoto)
-		}
+// fetchPhoto answers the photo at the request's path on the image host where it is the photo of one
+// of the newest request.FromNewest projects of the request's craft's feed, reading that feed alone,
+// and refuses any other request.
+func fetchPhoto(ctx context.Context, supplier *upstream.Supplier, request boundary.CraftingPhotoRequest) (photo, error) {
+	at := slices.IndexFunc(crafts, func(c craft) bool { return c.key == request.Craft })
+	if at < 0 || request.FromNewest < 1 || request.FromNewest > maxFromNewest {
+		return photo{}, upstream.Invalid(fmt.Sprintf("the craft must be one the module carries and its window 1 to %d", maxFromNewest))
 	}
-	return photo{}, upstream.Invalid("the path names no photo this route fetches")
+	projects, err := upstream.Get(ctx, supplier, crafts[at].feedURL, parseFeed)
+	newest := projects[:min(len(projects), request.FromNewest)]
+	if err != nil || !slices.ContainsFunc(newest, func(p project) bool { return p.photo == request.Path }) {
+		return photo{}, upstream.Invalid("the path names no photo this route fetches")
+	}
+	return upstream.Get(ctx, supplier, "https://"+imageHost+request.Path, loadPhoto)
 }

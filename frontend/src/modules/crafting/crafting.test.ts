@@ -1,13 +1,16 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
+import { CraftingFailureMessage, type CraftingCraft } from '../../lib/boundary/client';
 import { readCrafting } from './crafting';
 
 const PAIR = { count: 1, from_newest: 1 };
 const configuration = () => ({ knitting: PAIR, sewing: PAIR, quilting: PAIR }) as unknown as ModuleOptions;
 
+type PhotoAnswer = () => Response | Error | Promise<Response>;
+
 /** Stages the list route's answer and, for the photo route, each path's answer; `onPhoto` runs as each photo is asked. */
-function staged(list: unknown, photos: Record<string, () => Response | Error>, onPhoto = () => {}) {
+function staged(list: unknown, photos: Record<string, PhotoAnswer>, onPhoto = () => {}) {
   vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
     if (String(input) === '/api/crafting') return Promise.resolve(Response.json(list));
     onPhoto();
@@ -19,29 +22,27 @@ function staged(list: unknown, photos: Record<string, () => Response | Error>, o
 const image = () => new Response(new Blob(['x'], { type: 'image/png' }), { headers: { 'Content-Type': 'image/png' } });
 const failing = () => Response.json({ module: 'crafting', cause: 'upstream_unavailable', message: 'down' }, { status: 502 });
 const thrown = () => new Error('network');
-const project = (path: string) => ({ available: true, title: path, photo: path });
-const entries = (...paths: string[]) => ({ entries: paths.map(project) });
+const project = (path: string, craft: CraftingCraft = 'knitting') => ({ available: true, craft, title: path, photo: path });
+const entries = (...paths: string[]) => ({ entries: paths.map((path) => project(path)) });
 
-const created: string[] = [];
-const revoked: string[] = [];
+let created: string[];
+let revoked: string[];
 
-function stubObjectUrls() {
-  vi.stubGlobal('URL', Object.assign(URL, {
-    createObjectURL: () => created[created.push(`blob:test/${created.length}`) - 1],
-    revokeObjectURL: (url: string) => revoked.push(url),
-  }));
-}
+beforeEach(() => {
+  created = [];
+  revoked = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation(() => created[created.push(`blob:test/${created.length}`) - 1]);
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url) => void revoked.push(url));
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  created.length = 0;
-  revoked.length = 0;
+  vi.restoreAllMocks();
 });
 
 describe('the crafting reading', () => {
   it('TST099: hands on each project with its photo as an object URL and a failure entry unchanged, leaving out a project whose photo does not come back', async () => {
-    stubObjectUrls();
-    const sewing = { available: false, message: 'Sewing feed unavailable' };
+    const sewing = { available: false, craft: 'sewing', message: CraftingFailureMessage.Sewing_feed_unavailable };
     staged(
       { entries: [project('/a.png'), sewing, project('/b.png'), project('/c.png')] },
       { '/a.png': image, '/b.png': failing, '/c.png': thrown },
@@ -52,43 +53,71 @@ describe('the crafting reading', () => {
     expect(answer).toEqual({ status: 200, data: { entries: [{ ...project('/a.png'), photo: created[0] }, sewing] } });
   });
 
-  it('TST099: is the first photo failure, its body read, when no project’s photo comes back', async () => {
-    stubObjectUrls();
-    staged(entries('/a.png', '/b.png'), { '/a.png': thrown, '/b.png': failing });
+  it('TST116: shows a craft none of whose photos comes back as that craft’s failure, in its first entry’s place', async () => {
+    staged(
+      { entries: [project('/k.png'), project('/s1.png', 'sewing'), project('/q.png', 'quilting'), project('/s2.png', 'sewing')] },
+      { '/k.png': image, '/s1.png': failing, '/q.png': image, '/s2.png': thrown },
+    );
 
     const answer = await readCrafting(configuration());
 
-    expect(answer).toEqual({ status: 502, data: { module: 'crafting', cause: 'upstream_unavailable', message: 'down' } });
-  });
-
-  it('TST099: rejects when no project’s photo comes back and no photo answered', async () => {
-    stubObjectUrls();
-    staged(entries('/a.png'), { '/a.png': thrown });
-
-    await expect(readCrafting(configuration())).rejects.toThrow();
-  });
-
-  it('TST110: asks the photo route once for each project the list carries, and for nothing else', async () => {
-    stubObjectUrls();
-    const asked: string[] = [];
-    staged({ entries: [project('/a.png'), { available: false, message: 'Sewing feed unavailable' }, project('/b.png')] }, {
-      '/a.png': () => (asked.push('/a.png'), image()),
-      '/b.png': () => (asked.push('/b.png'), image()),
+    expect(answer).toEqual({
+      status: 200,
+      data: {
+        entries: [
+          { ...project('/k.png'), photo: created[0] },
+          { available: false, craft: 'sewing', message: CraftingFailureMessage.Sewing_feed_unavailable },
+          { ...project('/q.png', 'quilting'), photo: created[1] },
+        ],
+      },
     });
+  });
 
-    await readCrafting(configuration());
+  it.each([
+    ['knitting', CraftingFailureMessage.Knitting_feed_unavailable],
+    ['sewing', CraftingFailureMessage.Sewing_feed_unavailable],
+    ['quilting', CraftingFailureMessage.Quilting_feed_unavailable],
+  ] as const)('TST116: words %s’s failure as the list words it', async (craft, wording) => {
+    staged({ entries: [project('/a.png', craft)] }, { '/a.png': failing });
 
-    expect(asked).toEqual(['/a.png', '/b.png']);
+    const answer = await readCrafting(configuration());
+
+    expect(answer).toEqual({ status: 200, data: { entries: [{ available: false, craft, message: wording }] } });
+  });
+
+  it('TST110: asks the photo route once for each project the list carries, under its craft’s window, and for nothing else', async () => {
+    const asked: unknown[] = [];
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) === '/api/crafting') {
+        return Promise.resolve(
+          Response.json({
+            entries: [project('/a.png'), { available: false, craft: 'sewing', message: 'Sewing feed unavailable' }, project('/b.png', 'quilting')],
+          }),
+        );
+      }
+      asked.push(JSON.parse(String(init?.body)));
+      return Promise.resolve(image());
+    });
+    const config = { knitting: { count: 1, from_newest: 7 }, sewing: PAIR, quilting: { count: 2, from_newest: 9 } };
+
+    await readCrafting(config as unknown as ModuleOptions);
+
+    expect(asked).toEqual([
+      { craft: 'knitting', fromNewest: 7, path: '/a.png' },
+      { craft: 'quilting', fromNewest: 9, path: '/b.png' },
+    ]);
   });
 
   it('returns the list’s own failure unchanged', async () => {
-    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ module: 'crafting', message: 'no' }, { status: 429 })));
+    const body = { module: 'crafting', cause: 'rate-limited', message: 'no' };
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json(body, { status: 429 })));
 
-    expect((await readCrafting(configuration())).status).toBe(429);
+    const answer = await readCrafting(configuration());
+
+    expect(answer).toEqual({ status: 429, data: body, headers: expect.any(Headers) });
   });
 
   it('revokes a placement’s previous object URLs when its next reading replaces them, and no other placement’s', async () => {
-    stubObjectUrls();
     staged(entries('/a.png'), { '/a.png': image });
     const [one, other] = [configuration(), configuration()];
 
@@ -100,8 +129,24 @@ describe('the crafting reading', () => {
     expect(revoked).toEqual([created[0]]);
   });
 
+  it('never revokes the object URLs of a newer reading that settled while an older read was still out', async () => {
+    let release = () => {};
+    const outstanding = new Promise<void>((resolve) => (release = resolve));
+    let asked = 0;
+    staged(entries('/a.png'), { '/a.png': () => (asked++ === 0 ? outstanding.then(image) : image()) });
+    const config = configuration();
+
+    const older = readCrafting(config);
+    await vi.waitFor(() => expect(asked).toBe(1));
+    await readCrafting(config);
+    release();
+    await older;
+
+    expect(created).toHaveLength(2);
+    expect(revoked).toEqual([]);
+  });
+
   it('revokes the object URLs of a read that is abandoned, and rejects', async () => {
-    stubObjectUrls();
     const abandoned = new AbortController();
     staged(entries('/a.png'), { '/a.png': image }, () => abandoned.abort(new Error('abandoned')));
 

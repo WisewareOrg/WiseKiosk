@@ -163,8 +163,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 	}
 }
 
-// The photo route is reached through the assembly: a path reads the module's feeds through the
-// source, and with none of them answering the path is the module's own refusal.
+// The photo route is reached through the assembly: a path reads its craft's feed through the
+// source, and with it not answering the path is the module's own refusal.
 func TestTheCraftingPhotoRouteIsReachedThroughTheAssembly(t *testing.T) {
 	var calls atomic.Int64
 	handler := assembled(t, roundTripFunc(func(*http.Request) (*http.Response, error) {
@@ -173,7 +173,7 @@ func TestTheCraftingPhotoRouteIsReachedThroughTheAssembly(t *testing.T) {
 	}), nil)
 	recorder := httptest.NewRecorder()
 
-	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(`{"path":"/a.jpg"}`)))
+	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(`{"craft":"knitting","fromNewest":1,"path":"/a.jpg"}`)))
 
 	if recorder.Code != http.StatusBadRequest || !strings.Contains(recorder.Body.String(), "the path names no photo this route fetches") || calls.Load() == 0 {
 		t.Errorf("status = %d with %d calls, want the module's 400 after reading the source (%s)", recorder.Code, calls.Load(), recorder.Body)
