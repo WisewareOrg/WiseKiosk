@@ -52,6 +52,13 @@ obligation that leaves no artifact is carried
 several items may be discharged by one test and one item may need several. Counting `TST` items
 against test functions measures nothing.
 
+**A `TST` item's text is a test case, in the sense DO-178C gives one: given a precondition, apply a
+stimulus, observe a response.** It names the classes of input and every boundary its parent states a
+figure for, and where the response is observed — at the route, the page, the configuration — which is
+what places the test at its level. Which file holds the test, its cases within a class and its
+parametrisation are the test procedure's: the test's own, reached through `references`, and free to
+change without a specification change.
+
 **`header` is machine-read, so it is constrained.** Prose cites an item by identifier and header
 together, the header carried verbatim inside an HTML comment ([`../CI.md`](../CI.md) § Documentation
 integrity), so header text is embedded into running Markdown. Every header must therefore be

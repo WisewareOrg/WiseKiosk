@@ -68,8 +68,8 @@ flip it back.
   (`docs/requirements/README.md` § Traps). A per-item stamp after a read is not the scripting this
   skill forbids.
 - **Its own content costs no gate**, since nothing reads it until activation — but it is the
-  specification the test will be written to, which is exactly why activation is a full re-read
-  rather than a formality.
+  obligation, stimuli and responses, the test will be held to, which is exactly why activation is a
+  full re-read rather than a formality.
 - **One stub per active parent, not one per test.** An active parent with no child links errors the
   strict gate, so every active requirement needs at least one child even when several would be
   discharged by a single test later. A `TST` item is a verification obligation, not a test function.
@@ -82,8 +82,8 @@ re-stamping unreviews its parent's trace.
 
 **The re-read answers three questions, and none of them is answerable by looking at the stub alone.**
 
-1. **Does the test do what the text says?** Where it differs — a different staging, a narrower
-   scope, an assertion missing — the test is fixed, by the rule
+1. **Does the test prove the obligation the text names?** Where it does not — a stimulus not
+   applied, a response not observed — the test is fixed, by the rule
    [`docs/TESTING.md` § Standing obligations](../../../docs/TESTING.md#standing-obligations) holds.
    This is the reason activation is never a bulk script: a script can drop a prefix
    and cannot read a test. The agent making the activating change does the read and the stamp itself.
