@@ -9,12 +9,15 @@ const configuration = () => ({ knitting: PAIR, sewing: PAIR, quilting: PAIR }) a
 
 type PhotoAnswer = () => Response | Error | Promise<Response>;
 
-/** Stages the list route's answer and, for the photo route, each path's answer; `onPhoto` runs as each photo is asked. */
-function staged(list: unknown, photos: Record<string, PhotoAnswer>, onPhoto = () => {}) {
+type PhotoAsked = { craft: string; fromNewest: number; path: string };
+
+/** Stages the list route's answer and, for the photo route, each path's answer; `onPhoto` receives each photo's request body as it is asked. */
+function staged(list: unknown, photos: Record<string, PhotoAnswer>, onPhoto: (asked: PhotoAsked) => void = () => {}) {
   vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
     if (String(input) === '/api/crafting') return Promise.resolve(Response.json(list));
-    onPhoto();
-    const answer = photos[(JSON.parse(String(init?.body)) as { path: string }).path]();
+    const asked = JSON.parse(String(init?.body)) as PhotoAsked;
+    onPhoto(asked);
+    const answer = photos[asked.path]();
     return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
   });
 }
@@ -97,18 +100,14 @@ describe('the crafting reading', () => {
   });
 
   it('TST110: asks the photo route once for each project the list carries, under its craft’s window, and for nothing else', async () => {
-    const asked: unknown[] = [];
-    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
-      if (String(input) === '/api/crafting') {
-        return Promise.resolve(
-          Response.json({
-            entries: [project('/a.png'), { available: false, craft: 'sewing', message: 'Sewing feed unavailable' }, project('/b.png', 'quilting')],
-          }),
-        );
-      }
-      asked.push(JSON.parse(String(init?.body)));
-      return Promise.resolve(image());
-    });
+    const asked: PhotoAsked[] = [];
+    staged(
+      {
+        entries: [project('/a.png'), { available: false, craft: 'sewing', message: 'Sewing feed unavailable' }, project('/b.png', 'quilting')],
+      },
+      { '/a.png': image, '/b.png': image },
+      (body) => asked.push(body),
+    );
     const config = { knitting: { count: 1, from_newest: 7 }, sewing: PAIR, quilting: { count: 2, from_newest: 9 } };
 
     await readCrafting(config as unknown as ModuleOptions);
@@ -117,6 +116,36 @@ describe('the crafting reading', () => {
       { craft: 'knitting', fromNewest: 7, path: '/a.png' },
       { craft: 'quilting', fromNewest: 9, path: '/b.png' },
     ]);
+  });
+
+  it('asks for one photo at a time, in the order listed, never a second while one is outstanding', async () => {
+    const paths = ['/a.png', '/b.png', '/c.png'];
+    const outstanding: (() => void)[] = [];
+    const order: string[] = [];
+    let inFlight = 0;
+    let most = 0;
+    const slow = () => {
+      inFlight++;
+      most = Math.max(most, inFlight);
+      return new Promise<Response>((resolve) =>
+        outstanding.push(() => {
+          inFlight--;
+          resolve(image());
+        }),
+      );
+    };
+    staged(entries(...paths), Object.fromEntries(paths.map((path) => [path, slow])), (body) => order.push(body.path));
+
+    const read = readCrafting(configuration());
+    for (const [index] of paths.entries()) {
+      await vi.waitFor(() => expect(outstanding).toHaveLength(index + 1));
+      expect(inFlight, `photo ${index} is the only one outstanding`).toBe(1);
+      outstanding[index]();
+    }
+    await read;
+
+    expect(most).toBe(1);
+    expect(order).toEqual(paths);
   });
 
   it('returns the list’s own failure unchanged', async () => {

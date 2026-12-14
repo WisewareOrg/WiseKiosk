@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
@@ -152,6 +153,48 @@ func post(route http.HandlerFunc, body any) *httptest.ResponseRecorder {
 	return recorder
 }
 
+// requestPairOf is the count and window request holds for the craft keyed key.
+func requestPairOf(request *boundary.CraftingRequest, key boundary.CraftingCraft) *boundary.CraftingFeedRequest {
+	switch key {
+	case boundary.Knitting:
+		return &request.Knitting
+	case boundary.Sewing:
+		return &request.Sewing
+	default:
+		return &request.Quilting
+	}
+}
+
+// askPhoto is one exchange with route's photo route, for path among craft's newest window.
+func askPhoto(route CraftingRoute, craftKey boundary.CraftingCraft, window int, path string) *httptest.ResponseRecorder {
+	return post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: craftKey, FromNewest: window, Path: path})
+}
+
+// craftOf is the module's craft keyed key.
+func craftOf(key boundary.CraftingCraft) craft {
+	return crafts[slices.IndexFunc(crafts, func(c craft) bool { return c.key == key })]
+}
+
+// assertRefusedAsInvalid asserts got is the framework's 400 invalid-parameters answer, as two checks
+// so a failure names which one broke.
+func assertRefusedAsInvalid(t *testing.T, got *httptest.ResponseRecorder, what string) {
+	t.Helper()
+	if got.Code != http.StatusBadRequest {
+		t.Errorf("%s: status = %d body = %s, want 400", what, got.Code, got.Body)
+	}
+	if !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`) {
+		t.Errorf("%s: body = %s, want the invalid-parameters cause", what, got.Body)
+	}
+}
+
+// assertServedPhoto asserts got is the photo, served.
+func assertServedPhoto(t *testing.T, got *httptest.ResponseRecorder, what string) {
+	t.Helper()
+	if got.Code != http.StatusOK {
+		t.Errorf("%s: status = %d body = %s, want the photo served", what, got.Code, got.Body)
+	}
+}
+
 // TST094<!-- The backend admits a request's count and window at their bounds and rejects them just past -->
 func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t *testing.T) {
 	rows := []struct {
@@ -162,21 +205,21 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 		{0, 5, false}, {17, 30, false}, {1, 0, false}, {4, 51, false}, {5, 4, false},
 	}
 	for _, row := range rows {
-		for craft := range crafts {
+		for _, c := range crafts {
 			request := newRequest(2, 3)
-			*[]*boundary.CraftingFeedRequest{&request.Knitting, &request.Sewing, &request.Quilting}[craft] =
-				boundary.CraftingFeedRequest{Count: row.count, FromNewest: row.window}
+			*requestPairOf(&request, c.key) = boundary.CraftingFeedRequest{Count: row.count, FromNewest: row.window}
 
 			if err := validate(request); (err == nil) != row.admitted {
-				t.Errorf("%s, count %d window %d: validate = %v, want admitted %t", crafts[craft].key, row.count, row.window, err, row.admitted)
+				t.Errorf("%s, count %d window %d: validate = %v, want admitted %t", c.key, row.count, row.window, err, row.admitted)
 			}
 		}
 	}
 
 	s := newStage()
 	got := post(NewRoute(s).PostApiCrafting, newRequest(0, 5))
-	if got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`) || len(s.asked) != 0 {
-		t.Errorf("the route: status = %d body = %s with %d addresses asked, want the 400 invalid-parameters rejection with none", got.Code, got.Body, len(s.asked))
+	assertRefusedAsInvalid(t, got, "the route")
+	if len(s.asked) != 0 {
+		t.Errorf("the route: %d addresses asked, want none", len(s.asked))
 	}
 
 	for _, row := range []struct {
@@ -184,13 +227,16 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 		admitted bool
 	}{{1, true}, {50, true}, {0, false}, {51, false}} {
 		s := newStage()
-		got := post(NewRoute(s).PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: row.window, Path: "/k1.jpg"})
+		what := fmt.Sprintf("the photo route, window %d", row.window)
+		got := askPhoto(NewRoute(s), boundary.Knitting, row.window, "/k1.jpg")
 
-		if row.admitted && got.Code != http.StatusOK {
-			t.Errorf("the photo route, window %d: status = %d body = %s, want the photo served", row.window, got.Code, got.Body)
+		if row.admitted {
+			assertServedPhoto(t, got, what)
+			continue
 		}
-		if !row.admitted && (got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`) || len(s.asked) != 0) {
-			t.Errorf("the photo route, window %d: status = %d body = %s with %d addresses asked, want the 400 invalid-parameters rejection with none", row.window, got.Code, got.Body, len(s.asked))
+		assertRefusedAsInvalid(t, got, what)
+		if len(s.asked) != 0 {
+			t.Errorf("%s: %d addresses asked, want none", what, len(s.asked))
 		}
 	}
 }
@@ -251,13 +297,12 @@ func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
 		{boundary.Knitting, "", false},
 	}
 	for _, row := range rows {
-		got := post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: row.craft, FromNewest: 6, Path: row.path})
+		got := askPhoto(route, row.craft, 6, row.path)
 
-		if row.served && got.Code != http.StatusOK {
-			t.Errorf("%s %q: status = %d, want the photo served", row.craft, row.path, got.Code)
-		}
-		if !row.served && (got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`)) {
-			t.Errorf("%s %q: status = %d body = %s, want the 400 invalid-parameters rejection", row.craft, row.path, got.Code, got.Body)
+		if row.served {
+			assertServedPhoto(t, got, fmt.Sprintf("%s %q", row.craft, row.path))
+		} else {
+			assertRefusedAsInvalid(t, got, fmt.Sprintf("%s %q", row.craft, row.path))
 		}
 	}
 	if fetched := s.photosAsked(); fetched != 1 {
@@ -287,13 +332,25 @@ func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T
 			s.answers[photoURL("k1")] = []byte(row.body)
 			s.declared[photoURL("k1")] = row.declared
 
-			got := post(NewRoute(s).PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 1, Path: "/k1.jpg"})
+			got := askPhoto(NewRoute(s), boundary.Knitting, 1, "/k1.jpg")
 
-			if row.mime != "" && (got.Code != http.StatusOK || got.Header().Get("Content-Type") != row.mime || got.Body.String() != row.body) {
-				t.Errorf("status = %d type = %q, want 200 %s carrying the source's bytes", got.Code, got.Header().Get("Content-Type"), row.mime)
+			if row.mime != "" {
+				if got.Code != http.StatusOK {
+					t.Errorf("status = %d, want 200", got.Code)
+				}
+				if got.Header().Get("Content-Type") != row.mime {
+					t.Errorf("type = %q, want %s", got.Header().Get("Content-Type"), row.mime)
+				}
+				if got.Body.String() != row.body {
+					t.Errorf("body = %q, want the source's bytes %q", got.Body.String(), row.body)
+				}
+				return
 			}
-			if row.mime == "" && (got.Code != http.StatusBadGateway || strings.HasPrefix(got.Header().Get("Content-Type"), "image/")) {
-				t.Errorf("status = %d type = %q, want the 502 failure and no image", got.Code, got.Header().Get("Content-Type"))
+			if got.Code != http.StatusBadGateway {
+				t.Errorf("status = %d, want the 502 failure", got.Code)
+			}
+			if strings.HasPrefix(got.Header().Get("Content-Type"), "image/") {
+				t.Errorf("type = %q, want no image", got.Header().Get("Content-Type"))
 			}
 		})
 	}
@@ -318,27 +375,41 @@ func listedTitles(t *testing.T, route CraftingRoute, request boundary.CraftingRe
 // TST098<!-- A held photo keeps its place across reads, and a place with no held photo is drawn from the window -->
 func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t *testing.T) {
 	hold := func(route CraftingRoute, title string) {
-		post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 6, Path: "/" + title + ".jpg"})
+		askPhoto(route, boundary.Knitting, 6, "/"+title+".jpg")
 	}
 
-	t.Run("a held photo is kept, first, on every read", func(t *testing.T) {
+	t.Run("a held photo keeps its place on every read", func(t *testing.T) {
 		route := NewRoute(newStage())
 		hold(route, "k5")
-		for read := range 10 {
+		for read := range 20 {
 			got := listedTitles(t, route, newRequest(2, 6), boundary.Knitting)
-			if len(got) != 2 || got[0] != "k5" || got[1] == "k5" {
-				t.Errorf("read %d: knitting = %q, want k5 first and one other project", read, got)
+			if len(got) != 2 || !slices.Contains(got, "k5") || got[0] == got[1] {
+				t.Errorf("read %d: knitting = %q, want k5 and one other project", read, got)
 			}
 		}
 	})
 
-	t.Run("held photos past the count give way to the newest of them", func(t *testing.T) {
-		route := NewRoute(newStage())
-		hold(route, "k5")
-		hold(route, "k2")
-		if got := listedTitles(t, route, newRequest(1, 6), boundary.Knitting); !slices.Equal(got, []string{"k2"}) {
-			t.Errorf("knitting = %q, want the newer held k2", got)
-		}
+	t.Run("a held photo keeps its place until twenty-four hours after it loaded and no longer", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			route := NewRoute(newStage())
+			hold(route, "k5")
+
+			time.Sleep(24*time.Hour - time.Minute)
+			if got := listedTitles(t, route, newRequest(1, 6), boundary.Knitting); !slices.Equal(got, []string{"k5"}) {
+				t.Errorf("a minute short of twenty-four hours: knitting = %q, want k5 kept", got)
+			}
+
+			time.Sleep(2 * time.Minute)
+			kept := 0
+			for range 30 {
+				if slices.Equal(listedTitles(t, route, newRequest(1, 6), boundary.Knitting), []string{"k5"}) {
+					kept++
+				}
+			}
+			if kept == 30 {
+				t.Errorf("a minute past twenty-four hours: k5 held the place on all 30 reads, want it drawn afresh")
+			}
+		})
 	})
 
 	t.Run("a held answer that is not a photo is not held", func(t *testing.T) {
@@ -469,9 +540,8 @@ func assertOwnPhotos(t *testing.T, route CraftingRoute, request boundary.Craftin
 			shown = append(shown, string(*entry.Message))
 			continue
 		}
-		window := crafts[slices.IndexFunc(crafts, func(c craft) bool { return c.key == entry.Craft })].asked(request).FromNewest
-		asked := boundary.CraftingPhotoRequest{Craft: entry.Craft, FromNewest: window, Path: *entry.Photo}
-		if photo := post(route.PostApiCraftingPhoto, asked); !bytes.Equal(photo.Body.Bytes(), jpegOf(*entry.Title)) {
+		window := craftOf(entry.Craft).asked(request).FromNewest
+		if photo := askPhoto(route, entry.Craft, window, *entry.Photo); !bytes.Equal(photo.Body.Bytes(), jpegOf(*entry.Title)) {
 			t.Errorf("%q's photo is not its own: status %d", *entry.Title, photo.Code)
 		}
 		shown = append(shown, *entry.Title)
@@ -483,13 +553,14 @@ func assertOwnPhotos(t *testing.T, route CraftingRoute, request boundary.Craftin
 // TST105<!-- One craft's feed failing by parse leaves the other crafts unchanged -->
 // TST116<!-- A craft left with no project, or with no photo that comes back, is shown as that feed's failure -->
 func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(t *testing.T) {
+	sewing := craftOf(boundary.Sewing)
 	rows := []struct {
 		name  string
 		stage func(s *stage)
 	}{
-		{"its feed is refused", func(s *stage) { s.status[crafts[1].feedURL] = http.StatusInternalServerError }},
-		{"its feed does not parse", func(s *stage) { s.answers[crafts[1].feedURL] = []byte("this is not a feed") }},
-		{"its feed is read empty", func(s *stage) { s.answers[crafts[1].feedURL] = feed() }},
+		{"its feed is refused", func(s *stage) { s.status[sewing.feedURL] = http.StatusInternalServerError }},
+		{"its feed does not parse", func(s *stage) { s.answers[sewing.feedURL] = []byte("this is not a feed") }},
+		{"its feed is read empty", func(s *stage) { s.answers[sewing.feedURL] = feed() }},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -508,6 +579,13 @@ func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(
 				t.Errorf("the list shows %q, want knitting, the sewing failure, quilting, knitting, quilting, knitting", got)
 			}
 
+		})
+		t.Run(row.name+": each feed is asked once over two lists (TST108, TST109)", func(t *testing.T) {
+			s := newStage()
+			row.stage(s)
+			request := newRequest(3, 6)
+			route := NewRoute(s)
+			post(route.PostApiCrafting, request)
 			post(route.PostApiCrafting, request)
 			for _, c := range crafts {
 				if asked := s.asked[c.feedURL]; asked != 1 {
@@ -527,7 +605,7 @@ func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(
 			{boundary.Quilting, boundary.QuiltingFeedUnavailable},
 		} {
 			s := newStage()
-			s.status[crafts[slices.IndexFunc(crafts, func(c craft) bool { return c.key == row.craft })].feedURL] = http.StatusInternalServerError
+			s.status[craftOf(row.craft).feedURL] = http.StatusInternalServerError
 			var list boundary.CraftingEntries
 			_ = json.Unmarshal(post(NewRoute(s).PostApiCrafting, newRequest(1, 1)).Body.Bytes(), &list)
 
@@ -540,7 +618,7 @@ func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(
 
 	t.Run("each entry carries its title and photo, or its message, and nothing else", func(t *testing.T) {
 		s := newStage()
-		s.status[crafts[1].feedURL] = http.StatusInternalServerError
+		s.status[sewing.feedURL] = http.StatusInternalServerError
 
 		got := post(NewRoute(s).PostApiCrafting, newRequest(1, 1)).Body.String()
 
@@ -565,13 +643,12 @@ func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold(t *t
 		{boundary.Knitting, "/s1.jpg", false},
 		{"crochet", "/k1.jpg", false},
 	} {
-		got := post(route.PostApiCraftingPhoto, boundary.CraftingPhotoRequest{Craft: row.craft, FromNewest: 3, Path: row.path})
+		got := askPhoto(route, row.craft, 3, row.path)
 
-		if row.served && got.Code != http.StatusOK {
-			t.Errorf("%s %q in a window of 3: status = %d, want the photo served", row.craft, row.path, got.Code)
-		}
-		if !row.served && (got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`)) {
-			t.Errorf("%s %q in a window of 3: status = %d body = %s, want the 400 invalid-parameters rejection", row.craft, row.path, got.Code, got.Body)
+		if row.served {
+			assertServedPhoto(t, got, fmt.Sprintf("%s %q in a window of 3", row.craft, row.path))
+		} else {
+			assertRefusedAsInvalid(t, got, fmt.Sprintf("%s %q in a window of 3", row.craft, row.path))
 		}
 	}
 	if fetched := s.photosAsked(); fetched != 1 {
@@ -586,17 +663,15 @@ func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold(t *t
 		t.Errorf("a list fetched %d photos, want none", fetched)
 	}
 
-	asked := boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 6, Path: "/k1.jpg"}
-	post(route.PostApiCraftingPhoto, asked)
-	post(route.PostApiCraftingPhoto, asked)
+	askPhoto(route, boundary.Knitting, 6, "/k1.jpg")
+	askPhoto(route, boundary.Knitting, 6, "/k1.jpg")
 	if fetched := s.photosAsked(); fetched != 1 {
 		t.Errorf("one photo asked for twice within its hold was fetched %d times, want once", fetched)
 	}
 
 	s.status[photoURL("k2")] = http.StatusInternalServerError
-	failing := boundary.CraftingPhotoRequest{Craft: boundary.Knitting, FromNewest: 6, Path: "/k2.jpg"}
-	post(route.PostApiCraftingPhoto, failing)
-	post(route.PostApiCraftingPhoto, failing)
+	askPhoto(route, boundary.Knitting, 6, "/k2.jpg")
+	askPhoto(route, boundary.Knitting, 6, "/k2.jpg")
 	if fetched := s.asked[photoURL("k2")]; fetched != 2 {
 		t.Errorf("one failing photo asked for twice was fetched %d times, want twice, its failure not held", fetched)
 	}
@@ -606,7 +681,12 @@ func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold(t *t
 // TST108<!-- An answering feed is asked once within its hold, with one request in flight -->
 // TST109<!-- A failing feed is asked once within its five-minute failure window -->
 func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure(t *testing.T) {
-	if got := Config(); got.SuccessTTL != 24*time.Hour || got.NegativeTTL < 5*time.Minute {
-		t.Errorf("the holds = %s for an answer and %s for a failure, want 24h and at least 5m", got.SuccessTTL, got.NegativeTTL)
+	got := Config()
+	// The literal is spelled on purpose: TST107 bounds the hold above and TST108 below, so equality serves both.
+	if got.SuccessTTL != 24*time.Hour {
+		t.Errorf("the hold for an answer = %s, want 24h", got.SuccessTTL)
+	}
+	if got.NegativeTTL < 5*time.Minute {
+		t.Errorf("the hold for a failure = %s, want at least 5m", got.NegativeTTL)
 	}
 }

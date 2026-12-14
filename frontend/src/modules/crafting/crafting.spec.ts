@@ -340,29 +340,40 @@ test('TST114: hands an overflowing title to the marquee, which moves it off its 
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column has moved off its start').toBeGreaterThan(0);
 });
 
+test('TST114: leaves a title its header already holds where it is', async ({ page }) => {
+  await rotating(page, [project('Cabled hat', 0)], 120);
+  await page.clock.runFor(MEASURE_FRAME_MS);
+  const column = page.locator(`${MODULE} ${TITLE}`).locator('..');
+  expect(
+    await column.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    'the title fits its column, so the case is the one that must not move',
+  ).toBe(true);
+
+  await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
+
+  expect(await column.evaluate((el) => el.scrollLeft), 'the title column is still at its start').toBe(0);
+});
+
 const KNITTING_FAILED = failure('knitting', CraftingFailureMessage.Knitting_feed_unavailable);
 const SEWING_FAILED = failure('sewing', CraftingFailureMessage.Sewing_feed_unavailable);
 const QUILTING_FAILED = failure('quilting', CraftingFailureMessage.Quilting_feed_unavailable);
 
-for (const [name, staged, entries] of [
+for (const [name, entries] of [
   [
     'a failure between two projects is its own turn, in its place, its reason verbatim',
-    [project('Cabled hat', 0), SEWING_FAILED, project('Nine patch', 2)],
     [project('Cabled hat', 0), SEWING_FAILED, project('Nine patch', 2)],
   ],
   [
     'three failures draw three turns',
     [KNITTING_FAILED, SEWING_FAILED, QUILTING_FAILED],
-    [KNITTING_FAILED, SEWING_FAILED, QUILTING_FAILED],
   ],
   [
     'a craft with no entry draws no turn',
     [project('Cabled hat', 0), project('Nine patch', 1)],
-    [project('Cabled hat', 0), project('Nine patch', 1)],
   ],
 ] as const) {
   test(`TST115: ${name}`, async ({ page }) => {
-    await rotating(page, staged, 11);
+    await rotating(page, entries, 11);
 
     const turns = await turnsShown(page, entries.length + 1, 11_000);
 

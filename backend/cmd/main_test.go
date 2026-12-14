@@ -128,6 +128,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		parkBody    = `{"parks":["Magic Kingdom"]}`
 		// craftingBody asks each craft for one project from a window of one.
 		craftingBody = `{"knitting":{"count":1,"fromNewest":1},"sewing":{"count":1,"fromNewest":1},"quilting":{"count":1,"fromNewest":1}}`
+		// craftingPhotoBody names a path the source's feed does not list, so the route reads the feed and refuses it.
+		craftingPhotoBody = `{"craft":"knitting","fromNewest":1,"path":"/a.jpg"}`
 	)
 	cases := []struct {
 		name   string
@@ -141,6 +143,9 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"weather path, the body park admits", "/api/weather", parkBody, http.StatusBadRequest, "", false},
 		{"park path, the body park admits", "/api/park-wait-times", parkBody, http.StatusOK, `"parks"`, true},
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
+		// Ahead of the list row: the list's read holds the knitting feed's failure, and a photo asked after
+		// it would be answered from the hold without reaching the source.
+		{"crafting photo path, a body crafting admits", "/api/crafting/photo", craftingPhotoBody, http.StatusBadRequest, "the path names no photo this route fetches", true},
 		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, `"entries"`, true},
 		{"crafting path, a body naming no count", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
 	}
@@ -160,23 +165,6 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 				t.Errorf("POST %s: body = %q, want it to carry %s", c.path, recorder.Body, c.module)
 			}
 		})
-	}
-}
-
-// The photo route is reached through the assembly: a path reads its craft's feed through the
-// source, and with it not answering the path is the module's own refusal.
-func TestTheCraftingPhotoRouteIsReachedThroughTheAssembly(t *testing.T) {
-	var calls atomic.Int64
-	handler := assembled(t, roundTripFunc(func(*http.Request) (*http.Response, error) {
-		calls.Add(1)
-		return nil, errors.New("no source in this test")
-	}), nil)
-	recorder := httptest.NewRecorder()
-
-	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(`{"craft":"knitting","fromNewest":1,"path":"/a.jpg"}`)))
-
-	if recorder.Code != http.StatusBadRequest || !strings.Contains(recorder.Body.String(), "the path names no photo this route fetches") || calls.Load() == 0 {
-		t.Errorf("status = %d with %d calls, want the module's 400 after reading the source (%s)", recorder.Code, calls.Load(), recorder.Body)
 	}
 }
 
