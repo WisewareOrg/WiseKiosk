@@ -15,7 +15,7 @@ references:
   type: file
 - keyword: 'it(''TST110:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 60c4806e66462e188e263b7cb7116ac79dcb56783d1e3dd9bc961712cc027a84
+  sha: 101afb7ad43ab7babdbe8448b919b75b93f282106b5756163d5f517b34265c34
   type: file
 - keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
@@ -25,7 +25,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: ee4de93722e6018ce786db244bf9ac7edeb90d53391bda1242b86911429937ae
   type: file
-reviewed: DrVmATzHhJrNRO8OWJ0jtsYdfoaFoO9BXgC_8AHwIJI=
+reviewed: JZJgHnR-L4cfP4x8MK5g2eOeY1_8NriTyUeJPvTgerU=
 status: accepted
 text: |
   At the module's routes, through their own suppliers against a staged source: a list read fetches no

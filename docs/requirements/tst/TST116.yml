@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: 'it(''TST116:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 60c4806e66462e188e263b7cb7116ac79dcb56783d1e3dd9bc961712cc027a84
+  sha: 101afb7ad43ab7babdbe8448b919b75b93f282106b5756163d5f517b34265c34
   type: file
 - keyword: '] as const)(''TST116:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 60c4806e66462e188e263b7cb7116ac79dcb56783d1e3dd9bc961712cc027a84
+  sha: 101afb7ad43ab7babdbe8448b919b75b93f282106b5756163d5f517b34265c34
   type: file
-reviewed: dBdPQpaAyVNphSinphGYcoE0N8EkMuVE_SZyMv0so5g=
+reviewed: u9Y_s6muIkP0vVX9iKFVprUpOQ2ceOiRHHYBYUw_TTs=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source: a craft left with no project
