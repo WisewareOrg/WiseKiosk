@@ -1,29 +1,26 @@
 active: true
 derived: false
 header: |
-  A project whose photo does not come back is left out, and a reading left with none is the photo's failure
+  A project whose photo does not come back is left out
 level: 121
 links:
-- SRS076: 7l44-NndF14TRsgNb2LviRTAB8z9KHNlrbQYyFBq7SI=
+- SRS076: i2RrPx2NQ9UiYpCOM0S687FEbyVimUe6oZkZZPOOMzs=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'it(''TST099:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 73c96664c0fe94b91f6bfe06c913fe14f65c01f7765c593fc6771933f3658350
+  sha: 21cbb709e0eb7446b9823209bd3db701be2c7237163d17e867383db32227128f
   type: file
-reviewed: oFcJESvdI-Tf2JzIAhSy6fs3BUWbDB7l3Zgckbk1VnE=
+reviewed: dQa9xpylv6SJQy4nAsscaU-Ec7_Y8rEmsKQcuTTnNCw=
 status: accepted
 text: |
   In the page's read, against a stubbed list and photo route and without a network: a project whose
   photo route answers with a failure, or does not answer, is left out of the reading, while a project
-  whose photo comes back is handed on with it and a failure entry passes unchanged; where no project's
-  photo comes back, the reading is the first failure the photo route answered, its body read as the
-  route wrote it, and where the photo route answered nothing the read fails.
+  whose photo comes back is handed on with it and a failure entry passes unchanged.
 verification-justification: |
-  Settles the leaving out of a project whose photo cannot be had, for each way staged, and that leaving
-  out every project hands the component a failure rather than an empty reading. Leaves unproven a photo
-  that comes back but does not decode in the browser, and a photo failing in a way other than those
-  staged, which the framework's classification covers.
+  Settles the leaving out of a project whose photo cannot be had, for each way staged. Leaves unproven
+  a photo that comes back but does not decode in the browser, and a photo failing in a way other than
+  those staged, which the framework's classification covers.
 verification-method: test

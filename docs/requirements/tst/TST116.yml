@@ -1,27 +1,34 @@
 active: true
 derived: false
 header: |
-  A craft left with no project is carried as that feed's failure
+  A craft left with no project, or with no photo that comes back, is shown as that feed's failure
 level: 138
 links:
-- SRS079: xBQKRKPgrNp6A_-TQiV0HHgB1JuZty8ZpBWR7lE7PV4=
+- SRS079: 90J3g2sflW-NWRUvkUzQFs4v_XZDfTcc1imLW_d8Rzs=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
   type: file
-reviewed: VySp-IoN2JAEH_SKT5uiXgTMGI5Nvao52nBC2zo-NDY=
+- keyword: 'it(''TST116:'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 21cbb709e0eb7446b9823209bd3db701be2c7237163d17e867383db32227128f
+  type: file
+reviewed: oZAGdbLlNNkCdEOmDdM71_Hl9lpHo6B-q2Old9PK7js=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source: a craft left with no project
   is carried as that feed's failure with why, in its place, for each way it can be left so: its feed
-  refused, and its feed read empty.
+  refused, and its feed read empty; and each craft's failure carries that craft and its own wording.
+  In the page's read, against a stubbed list and photo route: a craft none of whose photos comes back,
+  by a failure or no answer, is that craft's failure in its first entry's place, its other entries
+  left out, and each craft's failure is worded as the route words it.
 verification-justification: |
-  Settles that a craft left without a project crosses as its feed's failure, for each way staged, a
-  feed failing to parse being
+  Settles that a craft left without a project crosses as its feed's failure, for each way staged, and
+  that a craft left without a photo is shown as that same failure, a feed failing to parse being
   TST105's<!-- One craft's feed failing by parse leaves the other crafts unchanged -->. Leaves unproven
   a feed failing in a way the staged source does not produce, which the framework's classification
   covers.

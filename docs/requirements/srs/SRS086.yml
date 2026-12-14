@@ -4,7 +4,7 @@ header: |
   The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets
 level: 89
 links:
-- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it. A turn
@@ -12,7 +12,7 @@ rationale: |
   SYS012<!-- A viewer can see a sample of recent craft projects, drawn afresh on an interval, without looking elsewhere -->
   bounds what a viewer sees.
 ref: ''
-reviewed: fWqodIlW3ZGeI6XRq1AH1H5RCdSfiGs3gPeOAG88fhA=
+reviewed: yWatXVRq1BZkJRTQTPw32GWRc7JgwvezEoms1Kjq1f8=
 status: accepted
 text: |
   The crafting module shall show the projects it is handed one at a time, each as its title over its
@@ -24,7 +24,7 @@ verification-justification: |
   at a time in the order handed, its title over its photo and nothing else, advancing on its own
   clock, neither restarted nor held by a reply. Leaves unproven the interval to the second; a photo
   decoding on the viewer's device,
-  TST113<!-- A photo the backend serves decodes and displays on the served page under its shipped policy -->
+  TST113<!-- A photo its photo route answers decodes and displays on the served page under its shipped policy -->
   reading it in the harness's browser; a name, link or QR code
   inside the photo or in an unread channel such as alt text; and unsupplied payloads.
 verification-method: test

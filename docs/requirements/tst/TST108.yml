@@ -9,9 +9,13 @@ normative: true
 rationale: ''
 ref: ''
 references:
+- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
+  type: file
 - keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
@@ -21,16 +25,17 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: TjMld0NEVdnul1DTaLBAUkPhMZ4sMFTtNszwgWbzMGM=
+reviewed: 6go4O0dfdS-CcqoDDDvL0O9HlVU0QN9x3VxHl2a4IpI=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for an answer is no shorter than twenty-four
-  hours. And, by the framework's tests, a target asked for again within its hold for an answer is
+  hours. At the module's route, through its own supplier against a staged source: each answering feed
+  is asked once over two lists. And, by the framework's tests, a target asked for again within its hold for an answer is
   served without a request and is fetched again once the hold is over, and callers missing on one
   target at once share one request.
 verification-justification: |
-  Settles the figure the module declares and, by the cited tests, the mechanism that turns it into one
-  request per hold and one in flight. Leaves unproven that the route reaches its feeds through that
-  mechanism, which its tests over the real supplier exercise rather than count; whether the source
-  accepts that rate; and the bound across a backend restart.
+  Settles the figure the module declares, that the route reaches its feeds through a supplier that
+  holds them, and, by the cited tests, the mechanism that turns the figure into one request per hold
+  and one in flight. Leaves unproven whether the source accepts that rate, and the bound across a
+  backend restart.
 verification-method: test

@@ -9,23 +9,28 @@ normative: true
 rationale: ''
 ref: ''
 references:
+- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
+  type: file
 - keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: gjH9N3eStPDMSRUMeBcTMSiHC9zFhmGKo80O6h-5DXY=
+reviewed: 5o6XMUQmWklGPtlT8igiwgZb7G3IIGYx22UlT-aRQwY=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for a failure is no shorter than five minutes.
-  And, by the framework's test, a failure asked for again within its hold is served without a request
+  At the module's route, through its own supplier against a staged source: a refused feed is asked
+  once over two lists. And, by the framework's test, a failure asked for again within its hold is served without a request
   and is fetched again once the hold is over.
 verification-justification: |
-  Settles the figure the module declares and, by the cited test, the mechanism that turns it into one
-  request per failure window. Leaves unproven that the route reaches its feeds through that mechanism,
-  which its tests over the real supplier exercise rather than count; what the source makes of being
-  retried; and the bound across a backend restart.
+  Settles the figure the module declares, that the route reaches a failing feed through a supplier
+  that holds its failure, and, by the cited test, the mechanism that turns the figure into one request
+  per failure window. Leaves unproven what the source makes of being retried, and the bound across a
+  backend restart.
 verification-method: test

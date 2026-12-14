@@ -1,32 +1,32 @@
 active: true
 derived: false
 header: |
-  The crafting module samples each craft's projects from the newest in its window, afresh each interval
+  The crafting module samples each craft's projects from the newest in its window, the same through an interval and different the next
 level: 79
 links:
-- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
-  A sample holds still through an interval so a viewer sees a settled set, and is drawn afresh each
+  A sample holds still through an interval so a viewer sees a settled set, and changes the next
   interval so the display keeps showing something new. The interval is the feed's hold, whose length
   SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source -->
   and
   SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a craft's feed -->
   bound.
 ref: ''
-reviewed: dGM8HQMaVYT7XmHYd_Nvb2l-WUI90OfYI-UIGQwrs_A=
+reviewed: PFvfmKC75eJHbA4oOwiCxValW2kNb4SRkTeHm-rcnXY=
 status: accepted
 text: |
   For each craft, the crafting module shall choose up to the count of projects its configuration names
-  from the recent window of that feed's newest projects its configuration names, in an order of that
-  window drawn afresh each interval of a fixed length and the same for every read within one interval
-  that asks the same count and sees the same window. It shall leave out a project whose photo it cannot
-  fetch or does not admit.
+  from the recent window of that feed's newest projects its configuration names: the same choice for
+  every read within one interval of a fixed length that asks the same count and sees the same window,
+  and a different choice in the next interval wherever the window holds more than the count. It shall
+  leave out a project whose photo it cannot fetch or does not admit.
 verification-justification: |
-  Settles the order as a function of the count, window, feed and interval, drawn only from the
-  window's newest, and that a project whose photo does not come back is left out, a reading left with
-  no project being the photo's failure rather than an empty one. Leaves unproven the move between
-  intervals driven across a running backend rather than at times the check names, a photo that comes
-  back but does not decode, and any failure other than those staged; a refetched feed moving the window
-  mid-interval moves the sample, which the text permits.
+  Settles the choice as a function of the count, window, feed and interval, taken only from the
+  window's newest and different between consecutive intervals where the window holds more than the
+  count, and that a project whose photo does not come back is left out. Leaves unproven the move
+  between intervals driven across a running backend rather than at times the check names, a photo that
+  comes back but does not decode, and any failure other than those staged; a refetched feed moving the
+  window mid-interval moves the sample, which the text permits.
 verification-method: test

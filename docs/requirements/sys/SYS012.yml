@@ -6,13 +6,13 @@ level: 17
 links: []
 normative: true
 rationale: |
-  Crafting is on the display's roster, a module being a need named for what a viewer gets (ADR 0012
-  rev 2; the module contract, A module is its capability, not its supplier). The display is an
-  inspiration tool showing real projects people made, not AI-written ones, to look at rather than to
-  follow, so nothing a viewer sees names the source or offers a link or QR code, and it serves no
+  Crafting is on the display's roster, a module being a need named for what a viewer gets
+  (ADR 0012 rev 2; the module contract, A module is its capability, not its supplier). The display is
+  an inspiration tool showing real projects people made, not AI-written ones, to look at rather than
+  to follow, so nothing a viewer sees names the source or offers a link or QR code, and it serves no
   business use.
 ref: ''
-reviewed: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
+reviewed: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 status: accepted
 text: |
   The display shall be capable of showing a sample of the most recently published projects of each

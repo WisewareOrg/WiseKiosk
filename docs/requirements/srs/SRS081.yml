@@ -4,7 +4,7 @@ header: |
   The crafting module confines a craft's feed failure to that craft
 level: 84
 links:
-- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a
@@ -15,7 +15,7 @@ rationale: |
   SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->,
   and a third module needing it reopens that decision.
 ref: ''
-reviewed: -QZfnz8QYPhDpGwvls6n-ZzO1hFvqUL1I2S3VB5HeiY=
+reviewed: F7kjbAbSDlUmcWhuEsZvbnbm6qWTdPZB5bSAO0q24Pg=
 status: accepted
 text: |
   The crafting module shall confine a craft's feed failure - its feed failing to be fetched, failing to
@@ -23,11 +23,11 @@ text: |
   unaffected.
 verification-justification: |
   Settles, through the module's real read of its feeds against a staged feed host, that one craft's
-  feed failing to parse leaves that craft carrying its failure and every other craft its projects
-  unchanged, and, by the framework's tests, that a feed refused by its status or over the size
-  ceiling reaches the module as a failure of its fetch as one that does not parse does. Leaves unproven
-  a module that treated those failure kinds differently, one kind alone being staged through it; a
-  failure of every feed at once, three confined failures rather than one, which no check stages; and
-  how a failed craft is drawn on a rendered page, which is
+  feed refused by its status, failing to parse, or read empty leaves that craft carrying its failure
+  and every other craft its projects unchanged, and, by the framework's tests, that a feed over the
+  size ceiling reaches the module as a failure of its fetch as a refused one does. Leaves unproven a
+  module that treated an oversized feed differently from a refused one, that kind alone not being
+  staged through it; a failure of every feed at once, three confined failures rather than one, which
+  no check stages; and how a failed craft is drawn on a rendered page, which is
   SRS088's<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place -->.
 verification-method: test

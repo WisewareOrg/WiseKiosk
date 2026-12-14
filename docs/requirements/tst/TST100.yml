@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
   type: file
-reviewed: z5YJc8m6meWUYz86iWGRhPzIfnfLlGk45eFw2EhRj_M=
+reviewed: 0EBb5MyeIvhxvhZrpSlWbzUR27BfpaYLHuZYLCFQD74=
 status: accepted
 text: |
   In the module's shaping, against hand-written feeds and without a network: posts filed under a

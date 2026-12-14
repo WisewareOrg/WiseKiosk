@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  The crafting module asks for a photo only for a project in a craft's sample, within its holds
+  The crafting module asks for a photo only among the newest posts its craft samples from, within its holds
 level: 88
 links:
-- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   Every photo request lands on an image host run by somebody else, so the module asks for none a
@@ -15,18 +15,17 @@ rationale: |
   behind them as a backstop
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: CwhJLvhzVvSfHwIhgx2nD-6EM7pFekOOT3KM8yuOqk8=
+reviewed: 4uvQm3sRIOZQwpIUj9pn3RKlEaa8EwV6TWC8wV0JKzQ=
 status: accepted
 text: |
-  The crafting module shall request a photo only for a project in a craft's sample. It shall issue no
-  more than one request for any one photo in any twenty-four hours while that photo answers, and in any
-  five minutes while it fails.
+  The crafting module shall request a photo only for a post among the newest of its craft's feed that
+  the craft's configuration samples from. It shall issue no more than one request for any one photo in
+  any twenty-four hours while that photo answers, and in any five minutes while it fails.
 verification-justification: |
-  Settles, at the module's route, that a list read fetches no photo and a photo asked for again within
-  its hold is not fetched again; in the page's read, that a photo is asked for only for a project the
-  list carries; and, by the declared holds and the framework's tests, the per-photo bounds. Leaves
-  unproven the bounds across a backend restart, the holds being in memory; what the image host makes of
-  the rate; and a caller asking the photo route for a photo no sample needs, which it fetches within its
-  holds, the newest posts the feeds name bounding which
-  (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->).
+  Settles, at the module's routes, that a list read fetches no photo, that a photo is fetched only
+  among the newest posts of the craft and window the request names, and that a photo asked for again
+  within its hold is not fetched again; in the page's read, that a photo is asked for only for a
+  project the list carries, under its craft's configured window; and, by the declared holds and the
+  framework's tests, the per-photo bounds. Leaves unproven the bounds across a backend restart, the
+  holds being in memory, and what the image host makes of the rate.
 verification-method: test

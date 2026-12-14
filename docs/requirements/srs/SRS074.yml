@@ -4,7 +4,7 @@ header: |
   The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count
 level: 77
 links:
-- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   The framework hands each module its own parameter constraint
@@ -14,7 +14,7 @@ rationale: |
   as segments (the module's UI design spec, Foot), a failure entry counting inside them, and fifty is
   a free choice bounding how far back a sample may reach.
 ref: ''
-reviewed: JecPsDu_1jVfrSKPYON1HmfPVsCE0P9_T1pd2s59_VE=
+reviewed: V-_cb3RC4P3c-zBkbTcNfGzVWoVJMehhIavfz84Q-m8=
 status: accepted
 text: |
   The crafting module shall admit, for each craft, in its configuration and in the requests it judges,
@@ -23,9 +23,9 @@ text: |
 verification-justification: |
   Settles, in the backend's judgement and the configuration's validation alike, that a count and a
   window are admitted at each bound and refused just past it or with the window below the count, a
-  rejected request sending nothing upstream. Leaves unproven what decoding and holding the largest
-  reading these bounds permit costs a Pi Zero-class browser, which docs/ARCHITECTURE.md derives
-  (Backend) and nothing measures,
+  rejected request sending nothing upstream. Leaves unproven what the largest reading these bounds
+  permit costs: docs/ARCHITECTURE.md derives what the backend holds for it (Backend), and nothing
+  derives or measures what a Pi Zero-class browser spends decoding and holding it,
   TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> never seeing a crafting
   reply.
 verification-method: test

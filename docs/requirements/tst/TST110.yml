@@ -1,25 +1,25 @@
 active: true
 derived: false
 header: |
-  A photo is fetched only for a project the reading shows, within its holds
+  A photo is fetched only among the newest posts its craft samples from, within its holds
 level: 132
 links:
-- SRS085: 7IAN_dHlQWUVSK_jEmfj3-hNQB9L2qaO_W-rxABfU1s=
+- SRS085: L7zSqK42To_EHDSKofrrYeC3OxNizcigUDbaaQmqjMk=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST110_AListFetchesNoPhotoAndThePhotoRouteFetchesAPhotoOnceWithinItsHold
+- keyword: func TestTST110_APhotoIsFetchedOnlyAmongItsCraftsNewestAndOnceWithinItsHold
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
   type: file
 - keyword: 'it(''TST110:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 73c96664c0fe94b91f6bfe06c913fe14f65c01f7765c593fc6771933f3658350
+  sha: 21cbb709e0eb7446b9823209bd3db701be2c7237163d17e867383db32227128f
   type: file
 - keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 04cb3dee40f145c373faf96ddeb29426dca081d898f556ec37f9c5c8f9445f95
+  sha: 8206597c0084e54569afe606c17c491dd45330f8cfd1a7b9d5e3bca50bb4038e
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
@@ -29,17 +29,19 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: INnkX_qQf4SbTjkEMHKxzojt-aVIm3LGuSSGyvMoIGQ=
+reviewed: MR_9z-TQt2aAFrzao_nVrK8flX0LVLI8a5xYutjop1Q=
 status: accepted
 text: |
-  At the module's route, through its own supplier against a staged source: a list read fetches no
-  photo, and one photo asked for twice within its hold is fetched once. In the page's read, against a
-  stubbed list and photo route: the photo route is asked once for each project the list carries and for
-  nothing else. And, by the module's policy check that its hold for an answer is twenty-four hours and
+  At the module's routes, through their own supplier against a staged source: a list read fetches no
+  photo; the photo of a post past the newest the request's window names, of another craft's post, or
+  of a craft the module does not carry is refused as invalid parameters with no photo fetched, while
+  one within the window is served; and one photo asked for twice within its hold is fetched once. In
+  the page's read, against a stubbed list and photo route: the photo route is asked once for each
+  project the list carries, under its craft and that craft's configured window, and for nothing else. And, by the module's policy check that its hold for an answer is twenty-four hours and
   its hold for a failure no shorter than five minutes, and by the framework's tests, a photo is asked
   for no more than once within its hold while it answers or while it fails.
 verification-justification: |
-  Settles that photos are asked for only for the projects a reading shows, and, by the cited figures and
-  framework tests, the holds. Leaves unproven the bound across a backend restart, and a caller other
-  than the page asking the photo route for a photo no reading shows.
+  Settles that a photo is fetched only among the newest posts of the craft and window asked for, that
+  the page asks only for the projects a reading shows, and, by the cited figures and framework tests,
+  the holds. Leaves unproven the bound across a backend restart.
 verification-method: test
