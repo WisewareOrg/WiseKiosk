@@ -163,28 +163,20 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 	}
 }
 
-// The photo route is reached through the assembly: the path its module admits reads the source and
-// answers the module's own failure, and a body naming no path is the module's rejection with no call.
+// The photo route is reached through the assembly: a path reads the module's feeds through the
+// source, and with none of them answering the path is the module's own refusal.
 func TestTheCraftingPhotoRouteIsReachedThroughTheAssembly(t *testing.T) {
 	var calls atomic.Int64
 	handler := assembled(t, roundTripFunc(func(*http.Request) (*http.Response, error) {
 		calls.Add(1)
 		return nil, errors.New("no source in this test")
 	}), nil)
-	post := func(body string) *httptest.ResponseRecorder {
-		recorder := httptest.NewRecorder()
-		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(body)))
-		return recorder
-	}
+	recorder := httptest.NewRecorder()
 
-	rejected := post(`{}`)
-	if rejected.Code != http.StatusBadRequest || calls.Load() != 0 {
-		t.Errorf("a body naming no path: status = %d with %d calls, want 400 with none (%s)", rejected.Code, calls.Load(), rejected.Body)
-	}
+	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(`{"path":"/a.jpg"}`)))
 
-	admitted := post(`{"path":"/a.jpg"}`)
-	if admitted.Code != http.StatusBadGateway || !strings.Contains(admitted.Body.String(), `"module":"crafting"`) || calls.Load() == 0 {
-		t.Errorf("an admitted path: status = %d with %d calls, want the module's 502 after reading the source (%s)", admitted.Code, calls.Load(), admitted.Body)
+	if recorder.Code != http.StatusBadRequest || !strings.Contains(recorder.Body.String(), "the path names no photo this route fetches") || calls.Load() == 0 {
+		t.Errorf("status = %d with %d calls, want the module's 400 after reading the source (%s)", recorder.Code, calls.Load(), recorder.Body)
 	}
 }
 

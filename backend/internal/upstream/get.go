@@ -117,29 +117,22 @@ func NewTransport() *http.Transport {
 func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body []byte) (T, error)) (T, error) {
 	var zero T
 
-	got, cached := s.results.Get(target)
+	held, cached := s.results.Get(target)
 	if !cached {
 		flight := s.flights.DoChan(target, func() (any, error) { return s.fly(target), nil })
 		select {
 		case result := <-flight:
-			got = result.Val.(answer)
+			held = result.Val.(answer)
 		case <-ctx.Done():
 			return zero, &Error{Outcome: ShuttingDown}
 		}
 	}
-	return resolve(got, mapFn)
-}
-
-// resolve makes the result of an answer: a failure comes back as a copy, and a
-// mapFn failure is Malformed.
-func resolve[T any](a answer, mapFn func(body []byte) (T, error)) (T, error) {
-	var zero T
-	if a.failure != nil {
-		failure := *a.failure
+	if held.failure != nil {
+		failure := *held.failure
 		return zero, &failure
 	}
 
-	mapped, err := mapFn(a.body)
+	mapped, err := mapFn(held.body)
 	if err != nil {
 		return zero, &Error{Outcome: Malformed}
 	}
@@ -196,12 +189,6 @@ func (s *Supplier) call(target string) answer {
 
 	if response.StatusCode < 200 || response.StatusCode > 299 {
 		return answer{failure: &Error{Outcome: UpstreamStatus, Status: response.StatusCode}}
-	}
-
-	// A declared length over the bound is refused unread; ContentLength is -1
-	// when the transport does not know it, which leaves the read bound below.
-	if response.ContentLength > s.cfg.MaxBytes {
-		return answer{failure: &Error{Outcome: Oversize}}
 	}
 
 	// Reading one byte past the bound is what tells a body at the bound from

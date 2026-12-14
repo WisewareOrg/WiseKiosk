@@ -540,13 +540,6 @@ components:
         A ride's operating state — `Operating`, or the not-operating state it is in
         (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state
         it is handed -->), the single generated set both sides read.
-    CraftingCraft:
-      type: string
-      enum:
-        - knitting
-        - sewing
-        - quilting
-      description: One of the crafts the module carries.
     CraftingFeedRequest:
       type: object
       description: >-
