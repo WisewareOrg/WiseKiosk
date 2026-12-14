@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: 'test(''TST114:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: ca942711a517229276c1895efa26180830d37bb9184db3588d6db4947ef4902a
+  sha: d15b504ba98a79ff34d657e6e06ac1f31a109b52281a6d6b03f7d186df3a8cb0
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
@@ -21,18 +21,17 @@ references:
   path: frontend/src/lib/marquee/marquee.spec.ts
   sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
   type: file
-reviewed: gXkMTGgA3jHD_cKdIAizEEhlsINu79Ge8DfBjnFHWKM=
+reviewed: bRVCZyk3_MYMDGUoK22RLwjQqRYmSKZkriwvNugCFIA=
 status: accepted
 text: |
   On the rendered page under a driven clock, with a project title that genuinely overflows the header:
   the module hands the overflowing title to the marquee, and its column has moved off its start once
-  the opening hold is over. And, by the marquee's own tests, an overflowing column is held at its
+  the opening hold is over; and a title its header already holds does not move. And, by the marquee's own tests, an overflowing column is held at its
   start, moved to the end of what it does not show, held there and returned; and a column whose text
   fits is left unmarked and still.
 verification-justification: |
-  Settles that the module hands an overflowing title to the marquee and that the title then moves, and,
-  by the cited tests, the whole reveal and the stillness of a text that fits. Leaves unproven that a
-  title fitting the crafting header stays still on a crafting page, which is read from the marquee's
-  own fixture rather than from this module's; that a long title is read in full, which is not obliged;
-  and the titles and viewports the suites do not supply.
+  Settles that the module hands an overflowing title to the marquee and that the title then moves, that
+  a title its header already holds stays still on a crafting page, and, by the cited tests, the whole
+  reveal. Leaves unproven that a long title is read in full, which is not obliged; and the titles and
+  viewports the suites do not supply.
 verification-method: test
