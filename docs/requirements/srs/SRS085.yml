@@ -4,7 +4,7 @@ header: |
   The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers
 level: 88
 links:
-- SYS012: sR6b0Kjgn7jmjos6FaI6_dVyER2RykiVSiH5wX4bMb8=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   Every photo request lands on an image host run by somebody else, so the module asks for none a

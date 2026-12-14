@@ -10,9 +10,9 @@ rationale: |
   (ADR 0012 rev 2; the module contract, A module is its capability, not its supplier). The display is
   an inspiration tool showing real projects people made, not AI-written ones, to look at rather than
   to follow, so nothing a viewer sees names the source or offers a link or QR code, and it serves no
-  business use. The interval is each photo's hold.
+  business use.
 ref: ''
-reviewed: sR6b0Kjgn7jmjos6FaI6_dVyER2RykiVSiH5wX4bMb8=
+reviewed: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 status: accepted
 text: |
   The display shall be capable of showing a sample of the most recently published projects of each

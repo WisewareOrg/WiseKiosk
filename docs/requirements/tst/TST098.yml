@@ -4,22 +4,24 @@ header: |
   A held photo keeps its place across reads, and a place with no held photo is drawn from the window
 level: 120
 links:
-- SRS076: 342rotbdZ49ju4y8i6esKfqot5UHQHonQ8mIxX8sBXg=
+- SRS076: xpSqz4MJpjd5E1xb2g09gX3jvP_PimejZna2xz8bgcE=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 81ab60bcafe841f89c4e85cc1827bd602a109fc81e23d74aca5fefbb1be5bc4f
+  sha: 85aca3a8afdedf5aee7af98de41db7fc65780526f834b0ac020331d5d2959b45
   type: file
-reviewed: 0ablYpT4TeTG52Min6LQkxvNBZtPGK69_qq3AXDqJlQ=
+reviewed: uphZ6ypvhUZ9NjWjyd5P7_qmPX45FgaSskj1ssU5Qak=
 status: accepted
 text: |
   At the module's routes, through their own suppliers against a staged source: given a held photo,
   each read keeps it in its craft's first place; given more held photos than the count, the newest of
   them are kept; a photo that came back but is not admitted holds no place; and given no held photo,
-  each read fills the count with distinct projects from the window's newest.
+  each read fills the count with distinct projects from the window's newest; and once twenty-four
+  hours have passed since a held photo loaded, the next read no longer keeps that project in its
+  place, the case staged with the module's own clock.
 verification-justification: |
   Settles that a held photo keeps its place and that a place with no held photo is filled from the
   window's newest. Leaves unproven which project a place is filled with and that it differs from one

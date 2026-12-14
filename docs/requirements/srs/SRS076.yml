@@ -4,7 +4,7 @@ header: |
   The crafting module shows each craft's projects from the newest in its window, keeping a project while its photo is held
 level: 79
 links:
-- SYS012: sR6b0Kjgn7jmjos6FaI6_dVyER2RykiVSiH5wX4bMb8=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   A viewer sees a settled set rather than one that reshuffles on every read, and a craft comes to fill
@@ -12,13 +12,13 @@ rationale: |
   SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
   bounds.
 ref: ''
-reviewed: Yc0ggsh3Uaocn75njxbTxi3-bz30ax6QAyhIC1UDQhc=
+reviewed: WD-11bs69TnpQCdCi4HmzLwRRd0X6jNOT0VBfDRV1Ac=
 status: accepted
 text: |
   For each craft, the crafting module shall show up to the count of projects its configuration names
   from the recent window of that feed's newest projects its configuration names. A project whose photo
-  has loaded shall keep its place while its photo is held, and a place whose photo is not held shall be
-  filled afresh on each read. It shall leave out a project whose photo it cannot fetch or does not
+  has loaded shall keep its place while its photo is held, for no longer than twenty-four hours after
+  its photo loaded, and a place whose photo is not held shall be filled afresh on each read. It shall leave out a project whose photo it cannot fetch or does not
   admit.
 verification-justification: |
   Settles, at the module's routes, how places are kept and filled; and, in the page's read, that a project whose photo does not come

@@ -4,7 +4,7 @@ header: |
   The crafting module confines a craft's feed failure to that craft
 level: 84
 links:
-- SYS012: sR6b0Kjgn7jmjos6FaI6_dVyER2RykiVSiH5wX4bMb8=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a

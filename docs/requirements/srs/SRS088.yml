@@ -4,7 +4,7 @@ header: |
   The crafting module draws a craft's failure as the entry it is handed, in that craft's place
 level: 91
 links:
-- SYS012: sR6b0Kjgn7jmjos6FaI6_dVyER2RykiVSiH5wX4bMb8=
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   Only the backend knows whether a craft's feed is empty, so the module draws the failure
