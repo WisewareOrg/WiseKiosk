@@ -4,7 +4,7 @@ header: |
   Projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
 level: 134
 links:
-- SRS086: lhGYPyYeq5euAgq2VPxty5ENWHdp95QdCYNzg_S0Tnw=
+- SRS086: _H5DNVM1L2rKL3kWMT86EAZkqcYXVkI6eO7vvLpjors=
 normative: true
 rationale: ''
 ref: ''
@@ -21,16 +21,14 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: ac6ce88e3a2bc3c8ae3096fe4af661e9ee1301ddfc36afa85b14b033eebef78c
   type: file
-reviewed: -KxveDqO6V9ctOwF2vMvFKGI4ayoofbTEooJm5xTjI4=
+reviewed: fVne6bjYeJ01HfOBCpvSThg8FFSaY7mhn7PyCw3VSIk=
 status: accepted
 text: |
   On the rendered page under a driven clock: one project is shown at a time, in the order handed, its
-  title over its photo, advancing at a configured interval other than the schema default; a project's
-  turn renders the title as its only text, holds no link, and holds no image but its own photo; a new
+  title over its photo, advancing at a configured interval other than the schema default; a new
   reply landing mid-rotation does not restart it, the turn after it being the clock's next rather than
   the first entry; and the rotation keeps advancing at its interval while a reply is outstanding.
 verification-justification: |
-  Settles one-at-a-time display in the handed order, a turn naming nothing but its title, the configured interval, and the rotation running on its own clock, neither
-  restarted nor held by a reply. Leaves unproven the interval to the second, a name or code drawn
-  inside the photo itself, and the payloads and configurations the suite does not supply.
+  Settles one-at-a-time display in the handed order, the configured interval, and the rotation running on its own clock, neither
+  restarted nor held by a reply. Leaves unproven the interval to the second and the payloads and configurations the suite does not supply.
 verification-method: test
