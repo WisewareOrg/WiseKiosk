@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST104_TheWalkEndsBeforeThePagesDeadline
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
 - keyword: func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
 - keyword: 'TST104: gives each request the page''s read deadline of its own'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 793f921e2ece8aa35e00bf31cfe1f528e1d336d2ff6167ca8016ca3eec007888
   type: file
-reviewed: sIO25yXrRGhfsK2He45oQ855Zs_7lAEOJFu0hjCu6MI=
+reviewed: atXteaeaJU0tiNFXyKlsm1vqPLBn_7Gc1WhKsmHZboo=
 status: accepted
 text: |
   On the route's declared figures: the bound on one request's walk is no shorter than the time the

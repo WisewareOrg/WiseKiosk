@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
-reviewed: j-jipV-0r1jplgTFccehFXkQgnCLcrPcgzUjsBt86BM=
+reviewed: 2wkzAUQL8gUIDqYKSTdbsn0iMJjcOJYgxOKgmWqRZ80=
 status: accepted
 text: |
   In the module's shaping, without a network: photo bodies whose bytes are a JPEG or a PNG are

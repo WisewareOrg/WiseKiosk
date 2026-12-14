@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f7845e903286892f7af6ff7f08a4f94f4f32364fa4cc49b0105e33e85e09c0a7
+  sha: 3229e687c1ceb9eddf515a585732b91e4bac0b3de29e26aeed39c7a6c94813f2
   type: file
-reviewed: ii2eZoSpXbjJ8tFfJkDNibHYxmFYD98eoLbLILSvIYE=
+reviewed: sB8jNbLS7xexc43-paNpLLRnY4oG5dYE99g2PyVSlaI=
 status: accepted
 text: |
   On the rendered page: a failure entry the reply hands is drawn as its own turn in its place, with

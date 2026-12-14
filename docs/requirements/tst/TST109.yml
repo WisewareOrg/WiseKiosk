@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: iLMyEuErzOw_CFx_s41l3HmQ-9E0zPlLTGQSKeihjVs=
+reviewed: D3aQIPyJqJV4rFGyFOmSRtipNeGzpG6-Q13lHH6dQRQ=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for a failure is no shorter than five minutes.

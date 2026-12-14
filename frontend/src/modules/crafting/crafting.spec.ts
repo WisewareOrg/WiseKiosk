@@ -224,28 +224,29 @@ test('TST107: shows a changed answer within one read interval, without a reload'
   ).toBe(true);
 });
 
-for (const intervalS of [11, 17]) {
-  test(`TST112: shows one project at a time, in the order handed, each ${intervalS} s, its title over its own photo`, async ({
-    page,
-  }) => {
-    const entries = [project('Cabled hat', 0), project('Linen apron', 1), project('Nine patch', 2)];
-    await rotating(page, { knitting: entries }, intervalS);
+/** A rotation interval other than the schema's default, so the configured value is the one shown. */
+const NON_DEFAULT_INTERVAL_S = 17;
 
-    const turns = await turnsShown(page, entries.length, intervalS * 1000);
+test('TST112: shows one project at a time, in the order handed, at a non-default interval, its title over its own photo', async ({
+  page,
+}) => {
+  const entries = [project('Cabled hat', 0), project('Linen apron', 1), project('Nine patch', 2)];
+  await rotating(page, { knitting: entries }, NON_DEFAULT_INTERVAL_S);
 
-    entries.forEach((entry, index) => {
-      const turn = turns[index];
-      expect(turn.title, `turn ${index} is the entry handed at ${index}`).toBe(entry.title);
-      expect(turn.srcs, `turn ${index} draws no image but its own photo`).toEqual([entry.photo]);
-      // The section label's text-transform uppercases what `innerText` reads.
-      expect(turn.cardText.trim().toLowerCase(), `turn ${index} says nothing but its title`).toBe(
-        entry.title!.toLowerCase(),
-      );
-      expect(turn.links, `turn ${index} holds no link`).toBe(0);
-      expect(turn.titleBottom, `turn ${index}'s title sits over its photo`).toBeLessThanOrEqual(turn.photoTop!);
-    });
+  const turns = await turnsShown(page, entries.length, NON_DEFAULT_INTERVAL_S * 1000);
+
+  entries.forEach((entry, index) => {
+    const turn = turns[index];
+    expect(turn.title, `turn ${index} is the entry handed at ${index}`).toBe(entry.title);
+    expect(turn.srcs, `turn ${index} draws no image but its own photo`).toEqual([entry.photo]);
+    // The section label's text-transform uppercases what `innerText` reads.
+    expect(turn.cardText.trim().toLowerCase(), `turn ${index} says nothing but its title`).toBe(
+      entry.title!.toLowerCase(),
+    );
+    expect(turn.links, `turn ${index} holds no link`).toBe(0);
+    expect(turn.titleBottom, `turn ${index}'s title sits over its photo`).toBeLessThanOrEqual(turn.photoTop!);
   });
-}
+});
 
 test('TST112: a reply landing mid-rotation does not restart it', async ({ page }) => {
   const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => project(`${prefix}-${index}`, index));

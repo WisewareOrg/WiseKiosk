@@ -410,6 +410,16 @@ describe('the crafting section of the configuration validator', () => {
     expect(result.faults).toContainEqual({ where: `/modules/0/options/sewing/${where}`, what });
   });
 
+  it('rejects a crafting rotation interval below the eleven-second floor', () => {
+    const result = validateConfiguration(crafting({ rotation_interval_seconds: 10 }));
+
+    expect(result.valid).toBe(false);
+    if (result.valid) {
+      return;
+    }
+    expect(result.faults).toContainEqual({ where: '/modules/0/options/rotation_interval_seconds', what: 'must be >= 11' });
+  });
+
   it('refuses a key the feed does not offer, naming it', () => {
     const result = validateConfiguration(crafting({ quilting: { per_week: 2 } }));
 

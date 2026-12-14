@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
 - keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
 - keyword: func TestARateLimitedAnswerIsNeverStored
   path: backend/internal/upstream/get_test.go
@@ -25,7 +25,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: b5t1mXskCf5rhr75b7rZ-9souOG8agVDnozcP0Ws-LI=
+reviewed: 60nxXehAtQ5btPI4hsG7idPtHpMtWPAXocRwguY2yv4=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source: with the first candidate's

@@ -9,19 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(`TST112:'
+- keyword: 'test(''TST112: shows one project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f7845e903286892f7af6ff7f08a4f94f4f32364fa4cc49b0105e33e85e09c0a7
+  sha: 3229e687c1ceb9eddf515a585732b91e4bac0b3de29e26aeed39c7a6c94813f2
   type: file
 - keyword: 'test(''TST112: a reply landing'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f7845e903286892f7af6ff7f08a4f94f4f32364fa4cc49b0105e33e85e09c0a7
+  sha: 3229e687c1ceb9eddf515a585732b91e4bac0b3de29e26aeed39c7a6c94813f2
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f7845e903286892f7af6ff7f08a4f94f4f32364fa4cc49b0105e33e85e09c0a7
+  sha: 3229e687c1ceb9eddf515a585732b91e4bac0b3de29e26aeed39c7a6c94813f2
   type: file
-reviewed: amGmw-DbAbzX9o9W8R9bsuPw1_atm7nU6iEedh2Rss0=
+reviewed: IWmSlAWnpKHK0Q4E3WRrrDxN0sAk3Z33KSyFsIIQdWg=
 status: accepted
 text: |
   On the rendered page under a driven clock: one project is shown at a time, in the order handed, its

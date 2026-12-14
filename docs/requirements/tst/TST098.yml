@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
-reviewed: NItzFpV1eVPw8I6JIXhnHRWl4TkvORWVMQRzwW6j9dc=
+reviewed: S1Irxhe-t6s0MBC_9zBkHvwpLDJknII8GOWNXPCbWVw=
 status: accepted
 text: |
   In the module's shaping, without a network: the same feed, window and date give the same choice;

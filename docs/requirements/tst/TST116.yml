@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
 - keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
+  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
   type: file
-reviewed: TPiC8vpr41UsBWhtc9hzi_9r7_b2WNlAUHs6-9ri3EI=
+reviewed: fRBqG8R3H3mTwKOFBJSO2_MCNS07r4BLTdn5I30-FX4=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source: the first slot of a craft
