@@ -106,15 +106,17 @@ func fetchPhoto(ctx context.Context, supplier *upstream.Supplier, path string) (
 // craftOrder is the order the crafts are shown in.
 var craftOrder = []boundary.CraftingCraft{boundary.Knitting, boundary.Sewing, boundary.Quilting}
 
-// askedOf is what the request asks of craft.
+// askedOf is what the request asks of craft. A craft it does not name is a programming error.
 func askedOf(request boundary.CraftingRequest, craft boundary.CraftingCraft) boundary.CraftingFeedRequest {
 	switch craft {
+	case boundary.Knitting:
+		return request.Knitting
 	case boundary.Sewing:
 		return request.Sewing
 	case boundary.Quilting:
 		return request.Quilting
 	}
-	return request.Knitting
+	panic("crafting: the request names no pair for craft " + string(craft))
 }
 
 // fetch answers one request: each craft's projects of the interval at falls in, interleaved by
@@ -168,7 +170,7 @@ func craftEntries(ctx context.Context, supplier *upstream.Supplier, craft bounda
 	}
 
 	var shown []boundary.CraftingEntry
-	for next := 0; len(shown) < asked.Count && next < len(order); {
+	for next := 0; len(shown) < asked.Count && next < len(order) && ctx.Err() == nil; {
 		batch := order[next:min(len(order), next+asked.Count-len(shown))]
 		next += len(batch)
 

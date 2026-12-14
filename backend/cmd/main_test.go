@@ -143,6 +143,10 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
 		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, `"entries"`, true},
 		{"crafting path, a body naming no count", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
+		// The feeds the list row reads are held, failing, so this row's 502 is the module's own failure
+		// answered from that hold and makes no further call.
+		{"crafting photo path, a path the module admits", "/api/crafting/photo", `{"path":"/a.jpg"}`, http.StatusBadGateway, `"module":"crafting"`, false},
+		{"crafting photo path, a body naming no path", "/api/crafting/photo", `{}`, http.StatusBadRequest, "", false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

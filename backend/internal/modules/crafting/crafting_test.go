@@ -1159,12 +1159,61 @@ func TestThePhotoRouteAnswersAFailingFeedsFailureWhereNoAnsweringFeedNamesThePho
 // A photo the supplier refuses to call for is the framework's own rejection.
 func TestThePhotoRouteAnswersTheFrameworksRateLimitRefusal(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
+		w.photo("/k1.jpg")
 		w.spendTokens(Config().Burst)
 
-		got := w.photo("/k1.jpg")
+		got := w.photo("/k2.jpg")
 
 		if got.Code != http.StatusTooManyRequests || !strings.Contains(got.Body.String(), `"cause":"rate-limited"`) {
 			t.Errorf("status = %d body = %q, want the 429 rate-limited rejection", got.Code, got.Body)
 		}
+		if asked := w.stage.requests(photoURL("k2")); asked != 0 {
+			t.Errorf("the refused photo was requested %d times, want 0", asked)
+		}
 	})
+}
+
+// A read the page abandons leaves the calls running and takes no further round of candidates.
+func TestAnAbandonedListAsksForNoPhotoPastItsFirstRound(t *testing.T) {
+	inWorld(t, func(t *testing.T, w *world) {
+		ask := newRequest(2, 8)
+		for craft, c := range crafts {
+			items := plainItems(titlePrefix[craft], 8)
+			w.stage.answer(c.feedURL, response{body: feed(items...)})
+			for _, item := range items {
+				w.stage.answer(photoURL(item.title), response{body: jpegOf(item.title), delay: Config().Timeout - time.Second})
+			}
+		}
+		body, _ := json.Marshal(ask)
+		ctx, cancel := context.WithCancel(context.Background())
+		go func() {
+			time.Sleep(time.Second)
+			cancel()
+		}()
+
+		w.post(ctx, string(body))
+		time.Sleep(Config().Timeout)
+		synctest.Wait()
+
+		photos := 0
+		for craft := range crafts {
+			for _, p := range w.sampleOf(ask, craft) {
+				photos += w.stage.requests(p.photo)
+			}
+		}
+		if want := len(crafts) * ask.Knitting.Count; photos != want {
+			t.Errorf("an abandoned list asked for %d photos, want only the first round's %d", photos, want)
+		}
+	})
+}
+
+// A craft the request names no pair for is refused loudly rather than given another craft's.
+func TestAskedOfPanicsForACraftItDoesNotName(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("askedOf returned for an unnamed craft, want a panic")
+		}
+	}()
+
+	askedOf(newRequest(1, 1), boundary.CraftingCraft("weaving"))
 }

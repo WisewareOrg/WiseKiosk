@@ -104,9 +104,12 @@ func parseFeed(body []byte) ([]project, error) {
 // no userinfo and no explicit port.
 func admitPhotoURL(raw string) bool {
 	address, err := url.Parse(raw)
-	if err != nil {
-		return false
-	}
+	return err == nil && admittedHost(address)
+}
+
+// admittedHost reports whether address is https on the image host, with no userinfo and no
+// explicit port.
+func admittedHost(address *url.URL) bool {
 	return address.Scheme == "https" && address.User == nil && address.Port() == "" &&
 		strings.EqualFold(address.Hostname(), imageHost)
 }
@@ -114,11 +117,8 @@ func admitPhotoURL(raw string) bool {
 // photoPath is the path, with any query, of a photo address on the image host; it reports false
 // for an address admitPhotoURL refuses.
 func photoPath(raw string) (string, bool) {
-	if !admitPhotoURL(raw) {
-		return "", false
-	}
 	address, err := url.Parse(raw)
-	if err != nil {
+	if err != nil || !admittedHost(address) {
 		return "", false
 	}
 	return address.RequestURI(), true
@@ -173,7 +173,8 @@ const (
 // validate refuses a request with a count or window outside the bounds. The text says what is
 // accepted and never echoes what was sent.
 func validate(request boundary.CraftingRequest) error {
-	for _, asked := range []boundary.CraftingFeedRequest{request.Knitting, request.Sewing, request.Quilting} {
+	for _, craft := range craftOrder {
+		asked := askedOf(request, craft)
 		if asked.Count < minCount || asked.Count > maxCount || asked.Count > asked.FromNewest || asked.FromNewest > maxFromNewest {
 			return fmt.Errorf("the count must be %d to %d and its window no smaller than the count and at most %d",
 				minCount, maxCount, maxFromNewest)
