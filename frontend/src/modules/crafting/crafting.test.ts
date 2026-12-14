@@ -29,13 +29,9 @@ let asked: { craft: CraftingCraft; slot: number }[];
 let inFlight: number;
 let mostInFlight: number;
 
-/**
- * The stand-in for `fetch`: craft c, slot k answers the k-th of c's staged replies, and `{}` past them.
- * As the browser's does, it makes no request under a signal already aborted.
- */
+/** The stand-in for `fetch`: craft c, slot k answers the k-th of c's staged replies, and `{}` past them. */
 function fetchStaged(_input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const signal = init?.signal;
-  if (signal?.aborted) return Promise.reject(signal.reason);
   const { craft, slot } = JSON.parse(String(init?.body)) as { craft: CraftingCraft; slot: number };
   asked.push({ craft, slot });
   inFlight += 1;
@@ -83,7 +79,7 @@ describe('the crafting read', () => {
   it('TST102: interleaves the crafts by position, a failure counting as one entry', async () => {
     replies = {
       knitting: [picture('k1'), picture('k2'), picture('k3')],
-      sewing: [craftFailure('Sewing feed unavailable')],
+      sewing: [craftFailure('Sewing feed unavailable'), picture('s2')],
       quilting: [picture('q1'), picture('q2')],
     };
 
@@ -159,7 +155,7 @@ describe('the crafting read', () => {
     expect(deadlines.map((d) => d.ms)).toEqual(Array(asked.length).fill(REQUEST_TIMEOUT_MS));
   });
 
-  it('a read arriving while one runs for the same config joins it, and another config reads its own', async () => {
+  it('TST104: a read arriving while one runs for the same config joins it, and another config reads its own', async () => {
     replies = { knitting: [picture('k1')], sewing: [picture('s1')], quilting: [picture('q1')] };
     const placement = each(1);
 

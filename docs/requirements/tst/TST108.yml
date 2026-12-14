@@ -16,7 +16,7 @@ ref: ''
 references:
 - keyword: func TestTST108_TheFeedHoldIsNoShorterThanADay
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
@@ -26,7 +26,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: Dbw4JHYlDSIbGz4SvMBbQns6V-nn_XK18xlMoOP3lpc=
+reviewed: ASLFIwwA4TgFQu_i1ljuQpUh8xt7QJg8u6kQOiL1Pa8=
 status: accepted
 text: |
   Unit test over the policy the module's route declares, in

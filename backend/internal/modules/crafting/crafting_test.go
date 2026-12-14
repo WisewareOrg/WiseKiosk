@@ -728,11 +728,11 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 	})
 }
 
-// pageReadDeadline is the time the page gives one read, a literal named as the
+// pageReadDeadline is the time the page gives one request, a literal named as the
 // page's (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest -->).
 const pageReadDeadline = 35 * time.Second
 
-// TST104<!-- A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound -->
+// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->
 func TestTST104_TheWalkEndsBeforeThePagesDeadline(t *testing.T) {
 	if walkBudget >= pageReadDeadline {
 		t.Errorf("the walk's budget = %s, want under the page's %s", walkBudget, pageReadDeadline)
@@ -948,7 +948,7 @@ func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty(t *te
 	})
 }
 
-// TST104<!-- A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound -->
+// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->
 func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
 		ask := knittingOne

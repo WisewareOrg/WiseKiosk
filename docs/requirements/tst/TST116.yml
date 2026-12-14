@@ -16,13 +16,13 @@ ref: ''
 references:
 - keyword: func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
-reviewed: fdxLDnCqD9lnQQCXppprGc8EJQYYHopCtnNfn8QF9oE=
+reviewed: TUoFFQ76FFRfOT_GL_xIQBily9OhwHmNonUfnnIUKP0=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
@@ -34,7 +34,7 @@ text: |
 verification-justification: |
   Settles that a craft the walk leaves with no photo answers its feed's failure at its first slot, for
   each way the walk can leave one. Leaves unproven the walk's bound itself running out, which
-  TST104<!-- A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound -->
+  TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->
   drives, the walk there likewise leaving a craft with no photo; a feed that fails to parse is
   TST105's<!-- One craft's feed failing by parse leaves the other crafts unchanged -->.
 verification-method: test

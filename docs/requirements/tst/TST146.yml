@@ -20,13 +20,13 @@ ref: ''
 references:
 - keyword: func TestTST110_ASlotReadFetchesNothingPastItsSlotAndNothingItHolds
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: func TestHoldsReportsOnlyAHeldSuccessAndNeverCalls
   path: backend/internal/upstream/held_test.go
   sha: fb74e3dc63234d5281976a7d53a4ea0281ce7b2294dfc34e9228e972646779d1
   type: file
-reviewed: XaITubP2YwlJhZDrpy4nvV2KHtkuocx5Pj9K82q7WVY=
+reviewed: ZfejvuG5RFHG2GdtJPmLWWFv5qvBMc3-tldrKyuTaQQ=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's

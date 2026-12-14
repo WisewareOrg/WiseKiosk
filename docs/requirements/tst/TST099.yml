@@ -12,17 +12,17 @@ rationale: |
   was cannot change what the walk does; how each is classified is the framework's, tested in its own
   package. A fetch whose own wait ran out is staged apart because it is the failure nearest the
   backend's own: a wait the walk's bound cuts short ends the walk instead, at
-  TST104<!-- A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound -->,
+  TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->,
   which drives that bound.
 ref: ''
 references:
 - keyword: func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: func TestARateLimitedAnswerIsNeverStored
   path: backend/internal/upstream/get_test.go
@@ -32,7 +32,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: ymzVwenjqv4TMNi2D_sm08uIPUsp1dt9KGZh2pwTa0U=
+reviewed: aV64UlxDUZDucyOSv6PfdEMnSNFLAVp5LUgiJ71Ron8=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's

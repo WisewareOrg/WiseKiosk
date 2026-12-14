@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound
+  Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined
 level: 126
 links:
-- SRS080: VR6my8_2ToDxMzmdHD9czzhAg6txz3hjE9L66OvWOrk=
+- SRS080: Lkm9ZWynLayQOQ8a-BqX7t4ILRjPf399VqhgCUn7nm0=
 normative: true
 rationale: |
   The shape of TST079<!-- The shown wait is no more than five minutes behind the source -->,
@@ -16,21 +16,21 @@ ref: ''
 references:
 - keyword: func TestTST104_TheWalkEndsBeforeThePagesDeadline
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 97ae62dd1382a5becced6c99cdc743a54e87acf52b6219850cf89195b0b458cb
+  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
   type: file
 - keyword: 'TST104: gives each request the page''s read deadline of its own'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 6b24bad8cc8a48c18dfb39a085a64b7d1ecf5abe42758e26d3e9c9fb4cc2cd58
+  sha: a40aaa71ef9fe76b3547671e86ee7c61a40f0f3cfb18485fbf216a1d9e4f23a4
   type: file
 - keyword: a read arriving while one runs for the same config joins it
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 6b24bad8cc8a48c18dfb39a085a64b7d1ecf5abe42758e26d3e9c9fb4cc2cd58
+  sha: a40aaa71ef9fe76b3547671e86ee7c61a40f0f3cfb18485fbf216a1d9e4f23a4
   type: file
-reviewed: mNhBTpRJ_6FPqYD23Bz_bfhJF0MnU6TqNCql9DTxnJo=
+reviewed: 92K9M8hvc04ytacve6gZuK8FZJgZePX9dZdnLZKdVII=
 status: accepted
 text: |
   Unit test in backend/internal/modules/crafting/crafting_test.go reading the route's declared figures

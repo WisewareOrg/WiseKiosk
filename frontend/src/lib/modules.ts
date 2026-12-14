@@ -83,6 +83,9 @@ export const modules: Record<string, ModuleEntry> = {
   },
   crafting: {
     component: Crafting,
+    // Not held to the host's signal: each request carries the page's deadline of its own
+    // (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and
+    // later reads fill the rest -->).
     read: readCrafting,
     // How often the module is re-read, which is where
     // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and

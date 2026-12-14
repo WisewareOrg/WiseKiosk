@@ -26,7 +26,7 @@ rationale: |
   (SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->),
   it pins the failure memory at five minutes.
 ref: ''
-reviewed: tdLHTMgoVoYNR27C3RiYUHhywyvMlyIdR23NxF4FgZ8=
+reviewed: hT9-imOvMm8_9EzpR5u469lgyb2dw0stoC8WeWjtSWY=
 status: accepted
 text: |
   The crafting module shall answer each request within the time the page gives one request, however
@@ -39,7 +39,7 @@ verification-justification: |
   check drives and with every photo slow to answer: a request's walk answers at its bound and fetches
   nothing it could first reach after it. Read from the route's declared figures against figures the
   check states
-  (TST104<!-- A request's walk ends inside the page's read deadline, and a walk that spends its bound answers at the bound -->):
+  (TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->):
   the walk's bound is no shorter than the route's wait for its source and shorter than the page's read
   deadline. Read from the page's read against staged answers: each request is given the page's read
   deadline of its own, and one that runs out ends only its own craft, the read going on to ask the
@@ -52,9 +52,13 @@ verification-justification: |
   page's deadline is a literal in the check, so the page's own constant moving goes unseen. That a
   later read resumes where an earlier one stopped is composed from the framework's tests - the call in
   flight when the page stops waiting runs to its end and is held - rather than driven across two
-  reads. A read is bounded only by its requests: with every source hung it takes up to the sum of the
-  crafts' daily counts times the page's deadline, which can outlast the interval between the page's
-  reads, and no check stages that. The five-minute bound is composed too: a lapsed failure a read never
+  reads. A read is bounded only by its requests: a source slow enough that every slot loads just
+  inside its walk's bound takes up to the sum of the crafts' daily counts times that bound, which can
+  outlast the interval between the page's reads, and no check stages that. The crafts share the rate
+  limit's tokens, so one craft's failures can end another's filling. And the crafts' independence
+  rests on the image host multiplexing over HTTP/2 on the backend's one connection to it: over
+  HTTP/1.1 a photo call that outlives one craft's walk holds that connection, and the next craft's
+  photo call can spend its own wait queueing and fail, a failure then held for five minutes. The five-minute bound is composed too: a lapsed failure a read never
   reaches, because the tokens or a walk's bound run out first, stays unasked. No check reaches any of
   these.
 verification-method: test
