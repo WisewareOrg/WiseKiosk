@@ -164,7 +164,7 @@ func Config() upstream.Config {
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxCount), // each supplier's: one cold reading, each craft's feed and the photo of each of its projects at the largest count
+		Burst:             len(crafts) * (1 + maxCount),
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}

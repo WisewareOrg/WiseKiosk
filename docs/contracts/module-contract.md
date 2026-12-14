@@ -363,10 +363,10 @@ either. The enumeration's upstream rate bound is met by the success cache holdin
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
 crafting's burst is sized to one cold reading's requests at the largest count: each craft's feed, and
-the photo of each of its projects, `3 × (1 + 16) = 51`. Its feeds and its photos each run their own
+the photo of each of its projects, `crafts × (1 + largest count)`. Its feeds and its photos each run their own
 supplier under these figures, so each bucket holds its share of that reading. A photo the bucket
 refuses fails like any other and is left out of the reading, and the next read fills its place
-afresh. That is accepted.
+afresh.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
@@ -379,8 +379,7 @@ higher than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
 Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which the
-page leaves out as a failed photo, and it is kept for a deployment whose backend host has 512 MB in total, a host WiseKiosk
-does not declare as its minimum.
+page leaves out as a failed photo, and the next read fills its place afresh.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing

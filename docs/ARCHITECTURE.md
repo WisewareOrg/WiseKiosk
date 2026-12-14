@@ -376,12 +376,12 @@ each. Failures are held too, so the longer TTL governs, and a flight can hold it
 the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
 the rate admits, not paid once. For a supplier whose module names few targets the product is a true
 but loose bound: the operative one is the number of distinct targets the module can name within one
-hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is about
-303 MiB at a `MaxBytes` of 1 MiB, however many placements there are: its three feed bodies, and the
+hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is
+(3 + 2 × 3 × 50) × `MaxBytes`, however many placements there are: its three feed bodies, and the
 photo bodies held as successes for 24 hours, a photo's failure not held. The photo route admits only
 the photo of one of the newest posts of the craft a request names, within the largest window a
 request may name, 50, so the photos it can hold are 3 crafts × 50 per feed version, and at most two
-feed versions are alive within one hold: (3 + 2 × 3 × 50) × 1 MiB = 303 MiB. It excludes each reply,
+feed versions are alive within one hold. It excludes each reply,
 built transiently, a photo's reply holding that photo's bytes and the list's none.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host

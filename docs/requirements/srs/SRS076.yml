@@ -4,16 +4,15 @@ header: |
   The crafting module shows each craft's projects from the newest in its window, keeping a project while its photo is held
 level: 79
 links:
-- SYS012: frrbCGxwQ4AbW-IwkeQllQjVMiYNjDfhXO_iNOfhsiQ=
+- SYS012: sR6b0Kjgn7jmjos6FaI6_dVyER2RykiVSiH5wX4bMb8=
 normative: true
 rationale: |
-  A viewer sees a settled set while its photos are held, and something new as each hold lapses; a
-  place whose photo did not load is filled afresh on the next read, so a craft comes to fill its count
-  with photos that load. The hold is a photo's answer held for twenty-four hours, which
+  A viewer sees a settled set rather than one that reshuffles on every read, and a craft comes to fill
+  its count with photos that load, because a place whose photo did not load is tried afresh. The hold is a photo's answer held for twenty-four hours, which
   SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
   bounds.
 ref: ''
-reviewed: aMPWmDKkB9p88KRirZFjkSBL9zWd-vOOp5dVZzGK3tg=
+reviewed: Yc0ggsh3Uaocn75njxbTxi3-bz30ax6QAyhIC1UDQhc=
 status: accepted
 text: |
   For each craft, the crafting module shall show up to the count of projects its configuration names
@@ -22,10 +21,7 @@ text: |
   filled afresh on each read. It shall leave out a project whose photo it cannot fetch or does not
   admit.
 verification-justification: |
-  Settles, at the module's routes, that a project whose photo is held keeps its place first across
-  reads, that held photos past the count give way to the newest of them, that a photo which came back
-  but is not admitted holds no place, and that a place with no held photo is filled with a distinct
-  project from the window's newest; and, in the page's read, that a project whose photo does not come
+  Settles, at the module's routes, how places are kept and filled; and, in the page's read, that a project whose photo does not come
   back is left out. Leaves unproven which project a place is filled with and that it differs from one
   read to the next, the draw being random; the move as a hold lapses across a running backend; and a
   photo that comes back but does not decode in the browser.
