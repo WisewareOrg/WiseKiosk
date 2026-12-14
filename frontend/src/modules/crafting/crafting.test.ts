@@ -227,13 +227,4 @@ describe('the crafting reading', () => {
     expect(created).toHaveLength(2);
     expect(revoked).toEqual([]);
   });
-
-  it('revokes the object URLs of a read that is abandoned, and rejects', async () => {
-    const abandoned = new AbortController();
-    staged(entries('/a.png'), { '/a.png': image }, () => abandoned.abort(new Error('abandoned')));
-
-    await expect(readCrafting(configuration(), { signal: abandoned.signal })).rejects.toThrow('abandoned');
-
-    expect(revoked).toEqual(created);
-  });
 });

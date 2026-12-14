@@ -9,10 +9,9 @@ normative: true
 rationale: |
   The Pi Zero-class display host cannot serve every photo at once, and a burst of photo requests
   queues the backend reachability check behind them, so the display reports a backend that is up as
-  unreachable (SRS026<!-- The display says when the backend is gone -->). The module contract's
-  crafting photo-request paragraph is the record.
+  unreachable (SRS026<!-- The display says when the backend is gone -->).
 ref: ''
-reviewed: JUwtrRwAzd3Lr5v5QAwwCHhQETjZqslLVc2ZBYR4By0=
+reviewed: 9hvGhgbMevwj0yUOSkl2VkOiHf2mcKYwK2lKkTh-_cE=
 status: accepted
 text: |
   Each placement of the crafting module shall have at most one photo request outstanding at any

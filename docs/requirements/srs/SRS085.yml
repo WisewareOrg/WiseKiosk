@@ -10,10 +10,12 @@ rationale: |
   Every photo request lands on an image host run by somebody else, so the module asks for none a
   viewer will not be shown, and none again within twenty-four hours since a published photo does not
   change. A photo that fails to fetch, or is not a JPEG or PNG, is never shown and is asked for again only
-  when a read draws it; that, and photos in flight, are bounded by the module's rate bound
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+  when a read draws it; that is bounded by the module's rate bound
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and the
+  photos in flight by
+  SRS089<!-- The crafting page asks for its photos one at a time -->.
 ref: ''
-reviewed: ErmDcDA75swhrIFyKtp45fl8rt95qwO3g8w_0V-PgEk=
+reviewed: sxJfCzMIZ_nKTOHLnBS6qYcPLHfEjftG_a7BpALHngI=
 status: accepted
 text: |
   The crafting module shall request a photo only for a post among the newest of its craft's feed that
