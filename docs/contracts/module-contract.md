@@ -119,7 +119,9 @@ themeparks.wiki — and a new module joins it the same way.
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
-   module's `upstream.Route`. The route decodes the body into the module's generated request type and
+   module's `upstream.Route`. A module may serve more than one path, each with its own handler and
+   route, and a route's optional `Write` answers a successful `Fetch` with a payload that is not JSON
+   (a failure is still the framework's). The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
    as often as the module needs. Judging the request is the module's because what a request carries
    is the module's — the constraint its location must satisfy, and the location its answer is about,
@@ -137,7 +139,8 @@ themeparks.wiki — and a new module joins it the same way.
    sections of that schema rather than files of their own, and nothing recomposes them
    ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
    module's payload; the other is the request it answers, which the route carries as a JSON body
-   rather than as request parameters. These are what make the module's generated payload and request
+   rather than as request parameters; a module serving a second path declares a second pair for it, and a
+   payload that is not JSON is declared as the path's own response. These are what make the module's generated payload and request
    types exist, on both sides.
 
    The path carries the `module-route` tag, which is what marks it a module data route rather than an
@@ -346,8 +349,8 @@ its route's worst case, its sequential outbound calls at that timeout or the bud
 sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting's list fetches
 its three feeds at once, each call at `DefaultTimeout`, and fetches no photo; the page then asks the
-photo route once per listed project, so a cold reading with many slow photos can run past the page's
-deadline. A read the page abandons leaves its calls running and their answers cached, so the next
+photo route for one photo at a time, one request in flight, so a cold reading with many slow photos
+can run past the page's deadline. A read the page abandons leaves its calls running and their answers cached, so the next
 read gets them. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the

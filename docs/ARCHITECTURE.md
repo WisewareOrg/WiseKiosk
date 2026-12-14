@@ -184,7 +184,8 @@ type, and the composite is what the generated server interface is satisfied by. 
 value is written unkeyed, so a field given no route is a compile error. A route the schema declares
 and no module has taken up is therefore a compile error rather than a path answered from somewhere
 else. The module's method for its path is one line handing the request to its
-`upstream.Route`; everything that route runs on — the supplier's policies, the supplier built from
+`upstream.Route`; a module may serve more than one path, each with its own method and route, and a
+route's optional `Write` answers a successful `Fetch` in a form that is not JSON; everything that route runs on — the supplier's policies, the supplier built from
 them over the transport the route is given, the request type it decodes, the `Fetch` it calls — is
 in the module's own package.
 
@@ -354,11 +355,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
   read deadline. The crafting list makes its three feed calls at once, so its worst case is one call
-  at the timeout. Its photos are the page's own fan-out, one photo request per listed project, each at
-  most one call at the timeout, run as many at a time as the browser opens to one origin; a fan-out
-  that outlasts the deadline abandons the whole reading, and the calls it leaves running cache their
-  answers for the next ([the module contract](contracts/module-contract.md), the free-choice record's
-  outbound-timeout paragraph).
+  at the timeout. Its photos are asked one at a time by the page and can outlast the deadline, which abandons
+  the whole reading and leaves the call running to cache its answer for the next ([the module
+  contract](contracts/module-contract.md), the free-choice record's outbound-timeout paragraph).
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -509,7 +508,7 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. The crafting reading's photo fan-out can run past it (§ Backend); it is
+an answer that never came. The crafting reading's photos, asked one at a time, can run past it (§ Backend); it is
 held to the deadline like every other, and a read abandoned there leaves its calls running and their
 answers cached for the next.
 
