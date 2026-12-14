@@ -4,25 +4,22 @@ header: |
   The crafting module leaves out posts with no photo, filed under a category that holds no project, or titled as an eBook or lookbook
 level: 80
 links:
-- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
+- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
 normative: true
 rationale: |
   A craft feed also posts tutorials, profiles, collections and announcements, which give a viewer
   nothing to make or see, so they are left out before the window is taken.
 ref: ''
-reviewed: 0Aw707d8OQ5vnEKLMsKKXeM2ryANBoZz40Dc8pA5MFY=
+reviewed: yQ-fMbTW_Nx5isohxp-OeRhPrk5j4MofTaSIXPuJR0A=
 status: accepted
 text: |
   The crafting module shall leave out of each feed's candidates any post with no photo, any post filed
   under a category the module names as holding no project, and any post whose title calls it an eBook
   or a lookbook.
 verification-justification: |
-  Settles, against hand-written feeds, that a post with no photo, one filed under a category the module
-  names, matched whole-string and case-folded, and one whose title holds an announcement word as a
-  whole word, in any letter case and under any category, are left out, while a similar-looking category
-  and a title holding those letters only inside another word, the word book alone, or a word joined to
-  another by the plain hyphen between letters are kept. Leaves unproven a category the hand-written
-  feeds do not hold or the source adds; that a kept category holds only projects, the accepted
-  imperfection; that every announcement uses one of those words in its title, or that no real project's
-  title does; and any title beyond those the suite writes, none being taken from the source.
+  Settles, against hand-written feeds, that posts with no photo, under a category the module names,
+  matched whole and case-folded, or titled with an announcement word as a whole word in any case are
+  left out, and their lookalikes kept. Leaves unproven categories the feeds do not hold or the source
+  adds; that a kept category holds only projects, the accepted imperfection; whether every
+  announcement, and no project, carries those words; and titles the suite does not write.
 verification-method: test

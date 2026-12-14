@@ -4,20 +4,20 @@ header: |
   A failing feed is asked once within its five-minute failure window
 level: 131
 links:
-- SRS084: 7fOr7VvlZYuQmnVxVbM7O5o4OWgngS_a4k2TjhLQHcI=
+- SRS084: KWBmqliqmziS4jE9FYJsX_HCXsAXpDA1rV4aNXnu2A4=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: A3nmN-hiozpBYaGQ0lCCUcCTDK0Pc2mOxkijAu1Kum4=
+reviewed: joHKe93LVNDjEdKvYGkJPVEdUqytx--EYtVuBq8oSyQ=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for a failure is no shorter than five minutes.

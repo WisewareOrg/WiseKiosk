@@ -4,20 +4,20 @@ header: |
   same-origin CSP header test
 level: 1.55
 links:
-- SRS010: H90hSpc6YbZklU_PVwLNV-tRCSVs0x5zm41OUihbhEw=
+- SRS010: _7qGDjvTFMnsxF0_2QPkQGZUVGvnEQJjIr4RHv2XLg0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestCSPConnectDefaultAndBaseAreExactlySelf
   path: backend/internal/headers/headers_test.go
-  sha: b42663c6afd93318e237fef284ac359f5b0f9762effd02b7db2395b5128e3e04
+  sha: 7826897cc485ee4e6d1e046ceee5e6397e4b1489420a60eb6a53c1d61378b404
   type: file
 - keyword: test('renders the shipped example configuration with no validation report'
   path: frontend/tests/render/example-configuration.spec.ts
   sha: 52b50e74a42c5cae56e62545522f70d5b182b713fbfb6a139a85cf37b3c6e451
   type: file
-reviewed: VtW3acI6lWie1kGP3ZWHbRt9jGRL7xgu3dBZdGtMZpg=
+reviewed: iNZoJUaKNzKiGr5WlHY6RIvhRlTJHjO3ROgqzz3sTVI=
 status: proposed
 text: |
   Integration test requesting the backend's frontend-serving route and asserting the response

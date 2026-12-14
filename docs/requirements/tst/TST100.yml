@@ -4,7 +4,7 @@ header: |
   Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept
 level: 122
 links:
-- SRS077: QY0ak9sMhJXed8XEkZIxwu7rdIrxaV7uCOh2mFZi9fM=
+- SRS077: 9ru4pi5-pPIBGsJNQMEK_xGn2xainX8eN6TRk--yoXI=
 normative: true
 rationale: ''
 ref: ''
@@ -12,23 +12,21 @@ references:
 - keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
-reviewed: noZQh2V-01NK_MxEmSX9dGNSu8bpbRuCKqYb7dINsqE=
+reviewed: ScehjxsIDsirXaM5VuhapGgnTKsQ-xhTbv_PMVZswus=
 status: accepted
 text: |
   In the module's shaping, against hand-written feeds and without a network: posts filed under a
   category the module names and posts with no photo are dropped from the candidates, the category
   match case-folded and whole-string, and a post filed under a video tutorials category, the
   valid-but-similar case, is kept; a post whose title holds ebook, ebooks, e-book, e-books, lookbook or
-  lookbooks as a whole word is dropped, in another letter case, under a project's category, closed by
-  punctuation or by an apostrophe, with the plain hyphen at its start or at its end, and run into an
-  en dash; and a post whose title holds those letters only inside another word, the word book or books
-  alone, one of the words joined to another by the plain hyphen between letters, or one of the words
-  run on into a digit, is kept.
+  lookbooks as a whole word, in any letter case, under a project's category and with punctuation
+  closing or opening it, is dropped; and a post whose title holds those letters only inside a longer
+  word, a hyphenated one included, or the word book or books alone, is kept.
 verification-justification: |
-  Settles the exclusions and their match rules against the hand-written feeds. Leaves unproven any
-  category the hand-written feeds do not hold, and that a kept category holds only projects, the
-  accepted imperfection; and any announcement titled without those words, or any real project titled
-  with one, which the rule would keep or cut wrongly.
+  Settles the exclusions and their match rules against the hand-written feeds. Leaves unproven
+  categories the feeds do not hold, and that a kept category holds only projects, the accepted
+  imperfection; and announcements titled without those words, or projects titled with one, which the
+  rule would keep or cut wrongly.
 verification-method: test

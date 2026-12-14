@@ -204,8 +204,7 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held. A module that must start no call asks `upstream.Holds`
-whether the cache holds a success for a URL, which never spends a token or joins a flight.
+mapping makes of the body is never held.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -508,10 +507,11 @@ every module, chosen against the route's success TTL
 instead, and a different question. It is far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
-sits above the slowest request's worst case (the park route's two sequential outbound calls at the
-framework timeout), so a slow source is reported by the
-backend as that module's failure rather than abandoned here as an answer that never came. The
-crafting read is one request, held to the deadline like every other.
+sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
+so a slow source is reported by the backend as that module's failure rather than abandoned here as
+an answer that never came. The crafting list request sets no budget and can run past it (§ Backend);
+it is held to the deadline like every other, and a read abandoned there leaves its calls running and
+their answers cached for the next.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

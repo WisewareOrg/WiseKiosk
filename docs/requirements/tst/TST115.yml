@@ -4,16 +4,16 @@ header: |
   A handed failure entry is drawn as its own turn, and the other crafts keep theirs
 level: 137
 links:
-- SRS088: NiMRqhKiEGDo5PExb1Vmv4FUO0_s4Axp7IGlzpvwdtI=
+- SRS088: F-Dsd875ZcglSUoKeXLnghzHW9r27CaheUfQd-iL59s=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b48c1804318542aa8daa95cbee44d2b5b3503de7f9f9ea4c95e8f083125636e8
+  sha: 8e6ddb2382d6bff60bc680fe2225ef54cd1384db91fdb51e23159b3ee62b80a8
   type: file
-reviewed: bXGd-nAT7eBu4Pn4MhtFrZpWPv_jHJbQWM5_NXiwbtE=
+reviewed: -XDNRYHyU6HTm30yfzz1h7dI_90sGM4E6H4blg5YRZE=
 status: accepted
 text: |
   On the rendered page: a failure entry the reply hands is drawn as its own turn in its place, with

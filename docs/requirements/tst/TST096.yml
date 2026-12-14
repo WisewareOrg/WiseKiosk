@@ -4,28 +4,25 @@ header: |
   Each craft is asked for the count and window its configuration names
 level: 118
 links:
-- SRS076: _wQdUPY1upiLNqwr1G-AB34T4NFD5cwQClwekEBh_mk=
+- SRS076: Z-_L6jNj4eZZy60bH-Gc_B-jYwRFWeqpsoLHKP8vOhw=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: it('reads crafting by each craft
+- keyword: 'it(''TST096: reads crafting once'
   path: frontend/src/lib/modules.test.ts
-  sha: cb5c4b763464721845c7233aadce61783933ec9a0534dcc8f1d586b9a91d53e9
+  sha: 0c700d5aebce19854964bc592be8bdbca42e96ec6e7956ed3a353b2d894a66a8
   type: file
-- keyword: 'TST096: asks a craft''s slots from 0 in turn'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 54833f1bee97b24b57a5a26d204bf4f828050e86d37e14386c06342e4802abef
-  type: file
-reviewed: q2MaaBtk8VyATrC-_M4FxAswEjDkjpbs0uzHgQ4bSL8=
+reviewed: BS6uYT_zJ1QnlPiO72ALDZcfjxnEjqfJlfbNA-0hcIc=
 status: accepted
 text: |
-  Given a configuration naming, for each craft, a daily count and recent window that differ from each
-  other craft's and from the schema defaults, apply one read of the module, and observe at the
-  requests the page sends that each craft is asked for its own configured count and window, none
-  taking another craft's; and that each craft is asked for its slots from 0 up to its configured
-  count, and none past it.
+  Given a configuration naming, for each craft, a count and recent window that differ from each other
+  craft's and from the schema defaults, apply one read of the module, and observe at the request the
+  page sends that each craft is asked for its own configured count and window, none taking another
+  craft's.
 verification-justification: |
-  Settles that each craft's configured pair reaches the request for that craft; that the backend
-  chooses by the pair it is asked for is the shaping's, checked beside it under the same parent.
+  Settles that each craft's configured pair reaches the request the page sends; that the backend
+  samples by the pair it is asked for is the shaping's, checked beside it under the same parent. Leaves
+  unproven the chain from configuration through the page and the route to the sample, which no run
+  drives whole.
 verification-method: test

@@ -1,32 +1,30 @@
 active: true
 derived: false
 header: |
-  The crafting module shows the day's projects one at a time, advancing on its own clock at the interval its configuration sets
+  The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets
 level: 89
 links:
-- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
+- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
 normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it. A turn
   names nothing of its project's source because
-  SYS012<!-- A viewer can see a day's choice of recent craft projects without looking elsewhere --> bounds what a viewer sees.
+  SYS012<!-- A viewer can see a sample of recent craft projects, drawn afresh on an interval, without looking elsewhere -->
+  bounds what a viewer sees.
 ref: ''
-reviewed: Qu3gRBmCdaAOrIqoVP9qwqj8ceWyXeoxhONez-N8COw=
+reviewed: fWqodIlW3ZGeI6XRq1AH1H5RCdSfiGs3gPeOAG88fhA=
 status: accepted
 text: |
-  The crafting module shall show the day's projects one at a time, each as its title over the photo
-  carried in the reply, in the order the reply carries them, advancing at the interval its
-  configuration names, on its own clock: a new reply shall neither restart the rotation nor be waited
-  on by it. A project's turn shall name no craft, category or source, and shall carry no link or QR
-  code.
+  The crafting module shall show the projects it is handed one at a time, each as its title over its
+  photo, in the order the reply carries them, advancing at the interval its configuration names, on
+  its own clock: a new reply shall neither restart the rotation nor be waited on by it. A project's
+  turn shall name no craft, category or source, and shall carry no link or QR code.
 verification-justification: |
-  Settles, on a rendered page under a driven clock and at a configured interval other than the schema
-  default, that one project is shown at a time in the order handed, its title over the photo from the
-  reply and its only text, with no link and no other image, advancing at that interval on its own
-  clock, neither restarted nor waited on by a reply; and, on the served page under the policy it ships
-  with, that a photo carried in the reply decodes and displays. Leaves unproven the interval to the
-  second, a driven clock reading either side of a boundary rather than timing it; a photo decoding on
-  the device a viewer looks at, the served-page check running in the harness's browser; a name, a link
-  or a QR code drawn inside the photo, or carried in a channel the check does not read, such as an alt
-  or title attribute; and the payloads and configurations the suite does not supply.
+  Settles, on a rendered page under a driven clock at a non-default interval, that one project shows
+  at a time in the order handed, its title over its photo and nothing else, advancing on its own
+  clock, neither restarted nor held by a reply. Leaves unproven the interval to the second; a photo
+  decoding on the viewer's device,
+  TST113<!-- A photo the backend serves decodes and displays on the served page under its shipped policy -->
+  reading it in the harness's browser; a name, link or QR code
+  inside the photo or in an unread channel such as alt text; and unsupplied payloads.
 verification-method: test

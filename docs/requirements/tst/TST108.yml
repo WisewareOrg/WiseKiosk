@@ -4,14 +4,14 @@ header: |
   An answering feed is asked once within its hold, with one request in flight
 level: 130
 links:
-- SRS083: wwx8cjnuYJkofxvgB3VZsS-vDJsdDVLTZQopA17MhVo=
+- SRS083: 8ikIUJTtDxVKqvagrZpmbo60Z5hyic-9Ek2E7RhH228=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST108_TheFeedHoldIsNoShorterThanADay
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
@@ -21,7 +21,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: ZTxBb1VcyV6G61UZyxaUghixgFWu5zNeq0M6TPMH-lI=
+reviewed: QrCTacPAlX6sVeqfuxTsyk-MVWs5Cgr4Xxh36w1OAbg=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for an answer is no shorter than twenty-four

@@ -4,7 +4,7 @@ header: |
   The crafting module asks a failing source no more often than once every five minutes for a craft's feed
 level: 87
 links:
-- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
+- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
 normative: true
 rationale: |
   A failing source holds no answer, so the figure is argued from recovery, as the park-wait-times
@@ -12,9 +12,11 @@ rationale: |
   (SRS064<!-- The park-wait-times module asks a failing source no more often than once every five minutes -->):
   short enough that a recovered feed is back on the display soon, and no shorter, since a source is
   least able to bear load while it is failing. It assumes the page reads no more often than every five
-  minutes, below which a shorter hold would buy a viewer nothing.
+  minutes, since a hold shorter than the read interval would buy a viewer nothing, and the framework's
+  bound stands behind it as a backstop
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: sZf73JkoKz3dp2XG_mihX8GIuAu0BK7iCvLkADp-fho=
+reviewed: 5SlAbW0nVMHzVAhES1zJRNzTOJuBt-ecMWdNe8ikXwQ=
 status: accepted
 text: |
   The crafting module shall issue no more than one request to its source for any one craft's feed in

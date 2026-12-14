@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  The backend admits a request's count, window and slot at their bounds and rejects them just past
+  The backend admits a request's count and window at their bounds and rejects them just past
 level: 116
 links:
-- SRS074: FcIClSWkwvoyKlmMl_-SnGV6d_0wpqAfPRNmnRgjgNI=
+- SRS074: -m9oD60mK3sio-ooEl4qdjfj8duTy1P_PlqVxFp7iKc=
 normative: true
 rationale: ''
 ref: ''
@@ -12,27 +12,23 @@ references:
 - keyword: func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
   path: backend/internal/upstream/serve_test.go
-  sha: f3c535639ad248d70a16663c569f3f148550f9cdd510a7dc28f4c7efbf22ce9b
+  sha: a3270d13f3267f55b305a2f7aae4cc774307e02f51994a882b7f1a08f892891f
   type: file
-reviewed: I8WfQCGGjKxTzTg86fhs8V8TzlTIpZAZ0odM4vrXbaM=
+reviewed: _ppb4zLGuuz2swOYVgBG9EeUcUGZn3Nwl4K1TBhgDes=
 status: accepted
 text: |
-  In the backend's judgement of a request, over requests across the three crafts: a count of 1 and 16,
-  a window of 1 and 50, a window equal to the count, and the first and the last slot of the count are
-  admitted; and a count of 0 or 17, a window of 0 or 51, a window below the count, and a slot of -1 or
-  equal to the count are rejected. At the module's route, a request outside the bounds is
-  rejected as invalid parameters before anything is asked of its source; and, by the framework's
+  In the backend's judgement of a request, for each of the three crafts: a count of 1 and 16, a window
+  of 1 and 50, and a window equal to the count are admitted; and a count of 0 or 17, a window of 0 or
+  51, and a window below the count are rejected. At the module's route, a request outside the bounds
+  is rejected as invalid parameters before anything is asked of its source; and, by the framework's
   rejection test, a rejected request sends nothing upstream.
 verification-justification: |
   Settles the bounds the backend admits for a request the page may never have made, at each end and
-  just past it, and that the route judges a request before it asks its source for anything. Leaves
-  unproven a bound judged for some crafts and not others, each value being tried in one craft rather
-  than in all three; and what the largest reading these bounds permit costs the browser that holds it,
-  the residual
-  SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50
-  no smaller than the count, and a slot within the count --> carries in its verification-justification.
+  just past it in every craft, and that the route judges a request before it asks its source for
+  anything. Leaves unproven what the largest reading these bounds permit costs the browser that holds
+  it, the residual SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count --> carries.
 verification-method: test

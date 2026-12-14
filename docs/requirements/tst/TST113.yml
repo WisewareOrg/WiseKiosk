@@ -1,24 +1,24 @@
 active: true
 derived: false
 header: |
-  A photo carried in the reply decodes and displays on the served page under its shipped policy
+  A photo the backend serves decodes and displays on the served page under its shipped policy
 level: 135
 links:
-- SRS086: tUQz7m4mgYLyJhE31PrCaXoswhEVccvWw2Lwp_tgPiY=
+- SRS086: 3AlIa-4wIB1srmwQWe5Pgpq70Q0It7GHE31PwU7FyD0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST113:'
   path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: 730d75077590cdb96e05e9c1077a273c6dc971d042a93b3cea81c77e4c317f3c
+  sha: f3db64205204ef35d1fc6a72bdf22785acb237d58c153b3812cc70c0f35dd8ea
   type: file
-reviewed: igymSxNGarRNCx06TuNTMb5RhJRtmRO-6DPIl8ROWH8=
+reviewed: IInQh_8SZGuzbDFEwiJ4XZCHVha8aVqU9wF0evD-mbw=
 status: accepted
 text: |
-  On the served page under the policy it ships with: a photo carried inside a reply decodes and
-  displays, its natural width greater than zero.
+  On the served page under the policy it ships with: a project's photo, served by the module's photo
+  route, decodes and displays, its natural width greater than zero.
 verification-justification: |
-  Settles that the shipped page admits and decodes a photo carried in the reply. Leaves unproven that
-  it decodes on the device a viewer looks at, the check running in the harness's browser.
+  Settles that the shipped page admits and decodes a photo the backend serves. Leaves unproven that it
+  decodes on the device a viewer looks at, the check running in the harness's browser.
 verification-method: test

@@ -4,31 +4,26 @@ header: |
   The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary
 level: 82
 links:
-- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
+- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
 normative: true
 rationale: |
   A viewer is shown a project as its title over its photograph, so that is what crosses the boundary,
-  the photo carried inside the reply so the page reaches nowhere else for it. A craft's failure is the
-  backend's to carry because only its walk over the photos knows a craft was left without one, and the
-  failure's one wording and the order of crafts within a round are the module's UI design spec's.
+  the photo served by the backend so the page reaches nowhere else for it. A craft's failure is the
+  backend's to carry because only it knows which photos loaded, and the failure's one wording and the
+  order of crafts within a round are the module's UI design spec's.
 ref: ''
-reviewed: ljJyzVniTwKgfN11p86zUYJOV4fAGHdwWehtMzfAU2U=
+reviewed: IV1xhLbRsMT1FaOjrKtU5P9dOsBtR4J2J7De3ljpnEQ=
 status: accepted
 text: |
-  The crafting module shall put across the boundary, for each slot of a craft's day it is asked for, the
-  project at that slot among the day's chosen projects it holds a photo for, as the project's title
-  with its photo carried inside the reply. A craft whose feed failed, or was read and left no chosen
-  project whose photo it holds, shall be carried at its first slot as that feed's failure in its place,
-  with why. The crafts shall be interleaved by position, a failure counting as one entry.
+  The crafting module shall put across the boundary each craft's chosen projects whose photo loads,
+  each as its title and its photo, the crafts interleaved by position. A craft whose feed failed, or
+  left no project whose photo loads, shall be carried as that feed's failure in its place, with why,
+  counting as one entry.
 verification-justification: |
-  Settles, at the backend's answer for one slot, that a slot with a project carries exactly its title
-  with its photo inside, a craft left with no photo - its feed failing or read empty, every candidate
-  failing, or its walk ended by a refusal of the rate limit - is carried at its first slot as that
-  feed's failure with why, and a later slot with no project carries none; and, at the page's read, that
-  the crafts are interleaved by position across unequal counts and a failed feed, the failure taking
-  one entry. Leaves unproven that a title or a photo is true of the project, the source being another
-  party's system; whether the one wording drawn for a failure reads right to a viewer, which stays a
-  human judgement; any feed beyond the hand-written ones the suite holds; and how a failure is drawn
-  on a rendered page, which is
+  Settles, at the module's route, that each project crosses as exactly its title and its own photo,
+  served by the backend, interleaved by position across unequal counts, and that a craft left without a
+  photo that loads crosses as its feed's failure. Leaves unproven that a title or photo is true of the
+  project; whether the failure's wording reads right to a viewer; feeds beyond the hand-written ones;
+  and how a failure is drawn, which is
   SRS088's<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place -->.
 verification-method: test

@@ -4,21 +4,20 @@ header: |
   The crafting module admits a photo only when its bytes are a JPEG or a PNG image
 level: 81
 links:
-- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
+- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
 normative: true
 rationale: |
   The type a source declares is not reliable, its feeds having labelled WebP photos as another type,
   so a photo is judged on its bytes and admitted only as one of the two types the module's design names.
 ref: ''
-reviewed: yvyFrh3odTmDFlp024_-h_GXH690OXKuHUu0_crjNW4=
+reviewed: -B_ZE_nOgAtZD4tngs0RPr6uaxDRLq7H-f7ML710b6I=
 status: accepted
 text: |
   The crafting module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall
   refuse any other photo, an SVG image included.
 verification-justification: |
-  Settles that a photo whose bytes are a JPEG or a PNG is admitted and carried as the type its bytes
-  show, and that a photo of any other type, an SVG included, is refused, a GIF declared as a JPEG
-  among them. Leaves unproven that an admitted photo decodes and displays on the device a viewer
-  looks at; and that a body whose opening bytes are a JPEG's or a PNG's is a whole, well-formed
-  image beyond them.
+  Settles, at the photo route, that a photo whose bytes are a JPEG or a PNG is served as the type its
+  bytes show, and that any other type, an SVG and a GIF declared as a JPEG included, is refused. Leaves
+  unproven that an admitted photo decodes on the device a viewer looks at, and that a body whose opening
+  bytes match is a whole, well-formed image.
 verification-method: test

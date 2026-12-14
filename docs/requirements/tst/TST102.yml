@@ -1,35 +1,29 @@
 active: true
 derived: false
 header: |
-  A slot carries its project as a title and photo or nothing, and the page interleaves the crafts by position
+  Each project crosses as its title and its own photo, and the crafts are interleaved by position
 level: 124
 links:
-- SRS079: YbPN7ClcszmIgXnB89RngMnce39qGyMeY-wmuy6Q1Q0=
+- SRS079: prcLECVLsq1g0VJsKH_vmWzVyNnSZntHybaqbOzvjoo=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing
+- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
-- keyword: 'TST102: interleaves the crafts by position'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 54833f1bee97b24b57a5a26d204bf4f828050e86d37e14386c06342e4802abef
-  type: file
-reviewed: Ir6Hid5a6r5oPfIds3tIlFDVkJ3AanqL4ZSDZ1cCEto=
+reviewed: 1xIh5duj3ebZJTpaTUo1LNJYHbvdXRoYcldM1vdhxfg=
 status: accepted
 text: |
-  At the module's route, through its own supplier against a staged source and without a network: a
-  slot with a project carries exactly its title with its photo inside, the photo being that project's
-  own; and a slot past the craft's last project carries no project. And at the page's read, against
-  staged answers for crafts of different lengths, one of which answers its first slot with its failure
-  and holds a project at its second: the crafts come out interleaved by position, a failure counting
-  as one entry and standing in place of its craft's projects, and a craft that has run out dropping
-  out of later rounds.
+  At the module's route, through its own supplier against a staged source, over crafts of different
+  counts one of whose feeds fails: the answer carries each project as exactly its title and a photo
+  which, asked for at the module's photo route, is that project's own; and the crafts come out
+  interleaved by position, the failed craft's failure counting as one entry in its place and a craft
+  that has run out dropping out of later rounds.
 verification-justification: |
-  Settles what crosses the boundary for one slot, and the order the page's read puts the crafts in.
-  Leaves unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of
-  the project; the failure a craft left with no project carries at its first slot is
-  TST116's<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->.
+  Settles what crosses the boundary and the order it crosses in. Leaves unproven a feed shape the
+  hand-written feeds do not hold, and that a title or photo is true of the project; the failure a craft
+  without a photo that loads carries is
+  TST116's<!-- A craft left with no project whose photo loads is carried as that feed's failure -->.
 verification-method: test

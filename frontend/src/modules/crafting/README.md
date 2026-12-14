@@ -255,7 +255,7 @@ column cites the framework item.
 
 | Composition choice | Realises |
 |---|---|
-| one card, cycling through the day's projects in place | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| one card, cycling through its projects in place | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | the header is the project's title; no craft, category or source anywhere on the card | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
 | the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |

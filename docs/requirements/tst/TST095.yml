@@ -4,20 +4,20 @@ header: |
   The configuration refuses a craft's count and window just past their bounds, as the backend does
 level: 117
 links:
-- SRS074: FcIClSWkwvoyKlmMl_-SnGV6d_0wpqAfPRNmnRgjgNI=
+- SRS074: -m9oD60mK3sio-ooEl4qdjfj8duTy1P_PlqVxFp7iKc=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: '])(''TST095: admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 299062a2f9fa2e59e4c759c3d27e76eec843e10236df651bb8b5aea8b95cac3b
+  sha: 1bae1e30a251dd5eec70e94f4e26c0446f5e74e7570d79254e03af63c6cc4731
   type: file
 - keyword: '])(''TST095: refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 299062a2f9fa2e59e4c759c3d27e76eec843e10236df651bb8b5aea8b95cac3b
+  sha: 1bae1e30a251dd5eec70e94f4e26c0446f5e74e7570d79254e03af63c6cc4731
   type: file
-reviewed: LTkn0TJuARkzvF_zCAFnMAVkFxao4hd1GLex3jK9d5U=
+reviewed: qgZnaI_4i5mIFSYnbhn6zBkwJeAfZq5luvXT3NZnd84=
 status: accepted
 text: |
   In the configuration's validation: a craft's count of 1 and 16, a window of 1 and 50, and a window
@@ -25,7 +25,6 @@ text: |
   count are refused.
 verification-justification: |
   Settles that a configuration outside the bounds is refused where it is applied, at the same figures
-  the backend judges. Leaves unproven what the largest reading the permitted bounds allow costs the device, the
-  residual SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window
-  of 1 to 50 no smaller than the count, and a slot within the count --> carries in its verification-justification.
+  the backend judges. Leaves unproven what the largest reading the permitted bounds allow costs the
+  device, the residual SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count --> carries.
 verification-method: test

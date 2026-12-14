@@ -4,32 +4,31 @@ header: |
   Projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
 level: 134
 links:
-- SRS086: tUQz7m4mgYLyJhE31PrCaXoswhEVccvWw2Lwp_tgPiY=
+- SRS086: 3AlIa-4wIB1srmwQWe5Pgpq70Q0It7GHE31PwU7FyD0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST112: shows one project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b48c1804318542aa8daa95cbee44d2b5b3503de7f9f9ea4c95e8f083125636e8
+  sha: 8e6ddb2382d6bff60bc680fe2225ef54cd1384db91fdb51e23159b3ee62b80a8
   type: file
 - keyword: 'test(''TST112: a reply landing'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b48c1804318542aa8daa95cbee44d2b5b3503de7f9f9ea4c95e8f083125636e8
+  sha: 8e6ddb2382d6bff60bc680fe2225ef54cd1384db91fdb51e23159b3ee62b80a8
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b48c1804318542aa8daa95cbee44d2b5b3503de7f9f9ea4c95e8f083125636e8
+  sha: 8e6ddb2382d6bff60bc680fe2225ef54cd1384db91fdb51e23159b3ee62b80a8
   type: file
-reviewed: _9mVgRal5j07qnlt1R7KOGGbKjM01tpLGbVuSpGDfmg=
+reviewed: m9sdIVeg7zTM5bB_5Y1GLPTS5v2HXx7NvFyFClzvJWo=
 status: accepted
 text: |
   On the rendered page under a driven clock: one project is shown at a time, in the order handed, its
-  title over the photo from the reply, advancing at a configured interval other than the schema
-  default; a project's turn renders the title as its only text, holds no link, and holds no image but
-  the photo carried in the reply; a new reply landing mid-rotation does not restart it, the turn after
-  it being the clock's next rather than the first entry; and the rotation keeps advancing at its
-  interval while a reply is outstanding.
+  title over its photo, advancing at a configured interval other than the schema default; a project's
+  turn renders the title as its only text, holds no link, and holds no image but its own photo; a new
+  reply landing mid-rotation does not restart it, the turn after it being the clock's next rather than
+  the first entry; and the rotation keeps advancing at its interval while a reply is outstanding.
 verification-justification: |
   Settles one-at-a-time display in the handed order, a turn naming nothing but its title, the configured interval, and the rotation running on its own clock, neither
   restarted nor held by a reply. Leaves unproven the interval to the second, a name or code drawn

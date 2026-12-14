@@ -1,34 +1,29 @@
 active: true
 derived: false
 header: |
-  A craft left with no chosen project whose photo is held is carried as that feed's failure
+  A craft left with no project whose photo loads is carried as that feed's failure
 level: 138
 links:
-- SRS079: YbPN7ClcszmIgXnB89RngMnce39qGyMeY-wmuy6Q1Q0=
+- SRS079: prcLECVLsq1g0VJsKH_vmWzVyNnSZntHybaqbOzvjoo=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure
+- keyword: func TestTST116_ACraftWithNothingToShowIsCarriedAsItsFeedsFailure
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
-- keyword: func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
-  type: file
-reviewed: nNwmIJEbHn9Og0j2Kp7qcHkxYv38fV06c3-I29lwk1Q=
+reviewed: emrRCX52NsrKe-nmjSmhie_xuIkApb8IbZMqQ9RRzn0=
 status: accepted
 text: |
-  At the module's route, through its own supplier against a staged source: the first slot of a craft
-  left with no project whose photo is held answers that feed's failure with why, carrying nothing
-  else, for each way the walk can leave one: its feed failing, its feed read empty, and every
-  candidate's photo failing. And a walk ended by a refusal of the rate limit answers the same failure
-  at the first slot.
+  At the module's route, through its own supplier against a staged source: a craft left with no project
+  whose photo loads is carried as that feed's failure with why, in its place and carrying nothing else,
+  for each way it can be left so: its feed failing, its feed read empty, and every candidate's photo
+  failing.
 verification-justification: |
-  Settles that a craft the walk leaves with no photo answers its feed's failure at its first slot, for
-  each way the walk can leave one. Leaves unproven the walk's bound itself running out, which
-  TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a request running out ends only its own craft -->
-  drives, the walk there likewise leaving a craft with no photo; a feed that fails to parse is
-  TST105's<!-- One craft's feed failing by parse leaves the other crafts unchanged -->.
+  Settles that a craft left with no photo that loads crosses as its feed's failure, for each way
+  staged, a feed failing to parse being
+  TST105's<!-- One craft's feed failing by parse leaves the other crafts unchanged -->. Leaves unproven
+  a feed failing in a way the staged source does not produce, which the framework's classification
+  covers.
 verification-method: test

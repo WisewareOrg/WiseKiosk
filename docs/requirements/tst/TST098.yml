@@ -1,26 +1,25 @@
 active: true
 derived: false
 header: |
-  A craft's choice is fixed for a date, differs across dates, and is drawn from the window
+  A craft's sample is fixed within an interval, differs across intervals, and is drawn from the window
 level: 120
 links:
-- SRS076: _wQdUPY1upiLNqwr1G-AB34T4NFD5cwQClwekEBh_mk=
+- SRS076: Z-_L6jNj4eZZy60bH-Gc_B-jYwRFWeqpsoLHKP8vOhw=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t
-    *testing.T)
+- keyword: func TestTST098_TheSampleIsFixedByTheIntervalAndDrawnFromTheNewestWindow(t
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
-reviewed: EwtKlmmmhWIWdaSUvbsQsoczDMAkOAhGZb8PVO0nLMQ=
+reviewed: LqF4qsykTzuwy9kv8vwPlZa4KpCQGRh5oU3xQIyUq_0=
 status: accepted
 text: |
-  In the module's shaping, without a network: the same feed, window and date give the same choice;
-  different dates give different choices where the window is larger than the count; and the choice is
-  the daily count, drawn only from the window's newest projects.
+  In the module's shaping, without a network, at times the test names: the same feed, count, window and
+  interval give the same choice; consecutive intervals give different choices where the window is
+  larger than the count; and the choice is the count, drawn only from the window's newest projects.
 verification-justification: |
-  Settles the selection rule as a function of feed, window and date. Leaves unproven the choice across
-  a feed refetched mid-day or a backend restart, and which permutation is used.
+  Settles the sample as a function of feed, count, window and interval. Leaves unproven the move
+  between intervals across a running backend, and which permutation is used.
 verification-method: test

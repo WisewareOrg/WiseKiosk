@@ -102,7 +102,6 @@ specification {
   tag SRS077
   tag SRS078
   tag SRS079
-  tag SRS080
   tag SRS081
   tag SRS082
   tag SRS083
@@ -247,24 +246,24 @@ model {
         #SRS077
         #SRS078
         #SRS079
-        #SRS080
         #SRS081
         link ../../../backend/internal/modules/crafting
         description '''
-          The crafting module's half of this container. Judges the daily count
-          and recent window the request carries for each craft, decoded through
+          The crafting module's half of this container. Judges the count and
+          recent window the request carries for each craft, decoded through
           the type generated from the boundary schema, against the constraint
           this module declares, and asks the upstream client for each craft's
-          feed and for the photos it names with its own mappings. Chooses each
-          craft's projects for the backend's day from the newest in its window,
+          feed and for the photos it names with its own mappings. Samples each
+          craft's projects from the newest in its window, afresh each interval,
           leaving out posts with no photo, filed under a category that holds no
-          project, or titled as an eBook or lookbook, and admits a photo only when its bytes are a JPEG or a
-          PNG image. Puts across the boundary, interleaved by position, each
-          craft's chosen projects with their photos carried inside the reply,
-          or that craft's failure in its place, and answers within the time
-          the page gives one read however slowly the source answers. Owns the
-          Config of the supplier it asks through. Its mappings are pure,
-          reading nothing and calling nothing.
+          project, or titled as an eBook or lookbook, and replacing a project
+          whose photo cannot be had with the next. Puts across the boundary,
+          interleaved by position, each craft's chosen projects as their titles
+          and photos, or that craft's failure in its place, and serves a photo
+          only from the source's image host, only for a post its feeds name and
+          only when its bytes are a JPEG or a PNG image. Owns the Config of the
+          supplier it asks through. Its mappings are pure, reading nothing and
+          calling nothing.
         '''
       }
 
@@ -435,15 +434,15 @@ model {
         #SRS087
         #SRS088
         description '''
-          Renders a day's choice of recent craft projects into the region the
+          Renders a sample of recent craft projects into the region the
           configuration gives it, one project at a time, each as its title
-          over the photo carried in the reply, advancing on its own clock at
+          over its photo, advancing on its own clock at
           the interval its configuration sets rather than restarting when a
           new reply lands. A title its header cannot hold at once is moved to
           bring the rest of it into view. A craft whose feed failed is drawn
           as the entry it is handed, a turn of its own in that craft's place,
           rather than the module deciding for itself that a craft is empty.
-          Reports on each craft at the daily count and from the recent window
+          Reports on each craft at the count and from the recent window
           its configuration names for it. It draws what it is given and fetches nothing:
           the reading is its host's, on the cadence that keeps what a viewer
           reads from falling far behind the source, and a backend that is gone

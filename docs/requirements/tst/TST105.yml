@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestTST105_AFeedThatFailsToParseCostsOnlyItsCraft
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: d06c07042ee354d07466d12b36cd9f01a198fa4df8a29f19119b196313e03e85
+  sha: 032cb1443ddb58be9b048bc887238313663db98efb7ee3263337155c5dbe6161
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -25,7 +25,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: WjfSYeEuK-3A5kiA5za0iUG-RBwuqvu0hrmgP4HjG8U=
+reviewed: 1amSiJTQUEQUaN5orVJZMHaHU2MRtjhrrteEBQFUWps=
 status: accepted
 text: |
   At the module's route, through the real supplier against a staged feed host, with one craft's feed

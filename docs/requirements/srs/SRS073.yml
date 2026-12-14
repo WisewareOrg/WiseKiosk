@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host
+  The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name
 level: 76
 links:
-- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
+- SYS012: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
 normative: true
 rationale: |
   That an upstream-backed module reads exactly one source is the module contract's part 5, and this
@@ -13,18 +13,16 @@ rationale: |
   publisher's own image host would have the backend issue a request its configuration never called for
   (SYS004<!-- Upstream data reaches the display only through the backend -->).
 ref: ''
-reviewed: S34baS_cFct6Wy_Uby9Sr_LKhYEnbm7bDbNZ4Z_-p1g=
+reviewed: Gc-JeAnWccgj2u3gGFunrYvv1d7mQI2it0iS3r7_dP4=
 status: accepted
 text: |
   The crafting module shall take the craft projects it shows from one external craft-project source,
-  and shall derive them from no other; it shall fetch their photos only from that source's own image
-  host, over https, and shall fetch no photo named anywhere else.
+  and shall derive them from no other; it shall fetch a photo only from that source's own image host,
+  over https, and only for a project its feeds name, and shall fetch no other photo.
 verification-justification: |
-  Settles that the page draws only what its own route answered and causes no request beyond that
-  route, the image host included, and that a photo address is admitted only where it names the
-  source's image host over https, every other spelling of a host the check stages being refused.
-  Leaves unproven that no second source sits behind the first, the source being another party's
-  system; the absence of other requests beyond the traffic the harness observes; any hostile spelling
-  the check does not stage; and that a refused address is never contacted, the address being judged
-  rather than the wire watched.
+  Settles that the page reaches only the module's own routes and draws what they answer, and that a
+  photo is fetched only on the source's image host over https and only for a post the feeds name, a
+  refused one never fetched. Leaves unproven a second source behind the first, the source being
+  another party's system; requests beyond the traffic the harness observes; and any hostile spelling
+  the checks do not stage.
 verification-method: test

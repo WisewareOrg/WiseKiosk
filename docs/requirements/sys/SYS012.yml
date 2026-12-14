@@ -1,26 +1,24 @@
 active: true
 derived: false
 header: |
-  A viewer can see a day's choice of recent craft projects without looking elsewhere
+  A viewer can see a sample of recent craft projects, drawn afresh on an interval, without looking elsewhere
 level: 17
 links: []
 normative: true
 rationale: |
-  Crafting is on the display's roster, and a module is a need decomposed by what is true of it alone
-  (ADR 0012 rev 2), named for what a viewer gets rather than for its supplier (the module contract, A
-  module is its capability, not its supplier). The display is an inspiration tool: a viewer is shown
-  real projects that people made, not AI-written ones, as something to look at rather than somewhere
-  to go, so nothing a viewer sees names the source or offers a link or QR code to follow, and the
-  display is not put to a business use.
+  Crafting is on the display's roster, a module being a need named for what a viewer gets (ADR 0012
+  rev 2; the module contract, A module is its capability, not its supplier). The display is an
+  inspiration tool showing real projects people made, not AI-written ones, to look at rather than to
+  follow, so nothing a viewer sees names the source or offers a link or QR code, and it serves no
+  business use.
 ref: ''
-reviewed: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
+reviewed: e1XQxfF6dJTyCqF70rXTQxU0rT1JxvMr_2vGZ6egmLM=
 status: accepted
 text: |
-  The display shall be capable of showing a selection of recently published craft projects, chosen
-  afresh each day.
+  The display shall be capable of showing a sample of the most recently published projects of each
+  of its craft feeds, drawn afresh on an interval and shown interleaved.
 verification-justification: |
-  Settles, through its children, what a display configured to show crafting draws, where its projects
-  come from, how they are chosen and how far behind the source they may be. Leaves unproven that a
-  project shown is real, made by a person, in season or inspiring, the source being another party's
-  system.
+  Settles, through its children, what a display configured for crafting draws and where it comes
+  from. Leaves unproven that a project shown is real, made by a person, in season or inspiring, the
+  source being another party's system.
 verification-method: test
