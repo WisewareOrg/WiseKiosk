@@ -12,10 +12,11 @@ rationale: |
   unreachable (SRS026<!-- The display says when the backend is gone -->). The module contract's
   crafting photo-request paragraph is the record.
 ref: ''
-reviewed: PponMKAwA3FXynnB7LHzHBcg3LzRIpO6hbyb6rXc-OA=
+reviewed: JUwtrRwAzd3Lr5v5QAwwCHhQETjZqslLVc2ZBYR4By0=
 status: accepted
 text: |
-  The crafting page shall have at most one photo request outstanding at any time.
+  Each placement of the crafting module shall have at most one photo request outstanding at any
+  time.
 verification-justification: |
   Settles, by driving the page's reading with photo answers held open, that no second photo request is
   outstanding while one is. Leaves unproven the behaviour on the real Pi Zero-class host, and that the
