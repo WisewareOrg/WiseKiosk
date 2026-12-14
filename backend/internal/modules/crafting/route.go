@@ -25,9 +25,7 @@ type CraftingRoute struct {
 // holds no failure.
 func NewRoute(transport http.RoundTripper) CraftingRoute {
 	feeds := upstream.NewSupplier(Config(), transport)
-	photoPolicy := Config()
-	photoPolicy.NegativeTTL = 0
-	photos := upstream.NewSupplier(photoPolicy, transport)
+	photos := upstream.NewSupplier(photoConfig(), transport)
 	return CraftingRoute{
 		list: upstream.Route[boundary.CraftingRequest, boundary.CraftingEntries]{
 			Module: Module,

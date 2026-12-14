@@ -153,10 +153,13 @@ func validate(request boundary.CraftingRequest) error {
 	return nil
 }
 
-// Config is the policy this module's suppliers run under.
+// Config is the policy this module's feed supplier runs under.
 //
-// SuccessTTL is how long a feed or a photo is served from cache. NegativeTTL is a failing feed's
-// own bound; the photo supplier runs this policy with none, so a photo that fails is not held.
+// SuccessTTL is how long a feed or a photo is served from cache, which meets
+// SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a craft's feed -->
+// for a feed and SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
+// for a photo; NegativeTTL is a failing feed's own bound
+// (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->).
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 func Config() upstream.Config {
@@ -168,4 +171,12 @@ func Config() upstream.Config {
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}
+}
+
+// photoConfig is the policy the photo supplier runs under: Config with no failure held, so a photo
+// that fails is asked for again.
+func photoConfig() upstream.Config {
+	policy := Config()
+	policy.NegativeTTL = 0
+	return policy
 }
