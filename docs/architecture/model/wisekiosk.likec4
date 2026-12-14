@@ -110,6 +110,7 @@ specification {
   tag SRS086
   tag SRS087
   tag SRS088
+  tag SRS089
 }
 
 model {
@@ -433,6 +434,7 @@ model {
         #SRS086
         #SRS087
         #SRS088
+        #SRS089
         description '''
           Renders a sample of recent craft projects into the region the
           configuration gives it, one project at a time, each as its title

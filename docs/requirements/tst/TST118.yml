@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  Photo requests are issued one at a time
+level: 140
+links:
+- SRS089: null
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: 'it(''TST118:'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  type: file
+reviewed: null
+status: accepted
+text: |
+  Given a crafting list of several projects and a photo route whose every answer is held open, when
+  the page reads crafting, then at no point is more than one photo request outstanding at the photo
+  route, and each next request is issued only after the previous answer returns.
+verification-justification: |
+  Settles that the page never has a second photo request outstanding while one is, across a list of
+  several projects. Leaves unproven the behaviour on the real host and a failing photo's effect on the
+  queue, which no case here stages.
+verification-method: test

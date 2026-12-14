@@ -349,7 +349,9 @@ its route's worst case, its sequential outbound calls at that timeout or the bud
 sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting's list fetches
 its three feeds at once, each call at `DefaultTimeout`, and fetches no photo; the page then asks the
-photo route for one photo at a time, one request in flight, so a cold reading with many slow photos
+photo route for its photos as
+SRS089<!-- The crafting page asks for its photos one at a time -->
+obliges, so a cold reading with many slow photos
 can run past the page's deadline. A read the page abandons leaves its calls running and their answers cached, so the next
 read gets them. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
