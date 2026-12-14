@@ -21,15 +21,17 @@ references:
   path: frontend/tests/render/example-configuration.spec.ts
   sha: 52b50e74a42c5cae56e62545522f70d5b182b713fbfb6a139a85cf37b3c6e451
   type: file
-reviewed: UF7wxqD8THP2lYPOrh_PhlBALP2w49F167WCPZlA5mA=
+reviewed: cpDVTN4zC3mm8hG7JZEZcxYNR3lGrgGiDMCZF0VQrmw=
 status: proposed
 text: |
   Integration test requesting the backend's frontend-serving route and asserting the response
   carries a Content-Security-Policy whose connect-src is exactly 'self', whose default-src is
-  'self', and whose base-uri is exactly 'self', and whose img-src is exactly 'self' and blob:, and asserting the page still renders under the
-  served policy. Fails if the header is absent, if connect-src, default-src or base-uri admits any
-  host, wildcard, scheme-source, or 'unsafe-' form, if img-src admits anything but 'self' and blob:, or if the served policy breaks rendering.
+  'self', whose base-uri is exactly 'self', and whose img-src is exactly 'self' and blob:, and
+  asserting the page still renders under the served policy. Fails if the header is absent, if
+  connect-src, default-src or base-uri admits any host, wildcard, scheme-source, or 'unsafe-' form,
+  if img-src admits anything but 'self' and blob:, or if the served policy breaks rendering.
 verification-justification: |
-  Settles that the served policy restricts connect-src and default-src to 'self' and img-src to 'self' and blob: and that the page
-  renders under it. Leaves unproven whether the browser in the field enforces the policy as served.
+  Settles that the served policy restricts connect-src and default-src to 'self', img-src to 'self'
+  and blob:, and that the page renders under it. Leaves unproven whether the browser in the field
+  enforces the policy as served.
 verification-method: test
