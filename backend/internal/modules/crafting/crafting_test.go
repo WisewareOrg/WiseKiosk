@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"cmp"
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -112,38 +111,6 @@ func pngOf(title string) []byte {
 	return out.Bytes()
 }
 
-// validateRow is one request, and whether SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count --> admits it.
-type validateRow struct {
-	name     string
-	request  boundary.CraftingRequest
-	admitted bool
-}
-
-// validateRows is SRS074<!-- The crafting module admits per craft a daily count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the count -->'s literals as request rows: a count of 1 to 16, a window
-// of 1 to 50, a window no smaller than the count, a craft the module carries, and a slot from 0 to one
-// less than the count. Each row names its own craft, and the count and window rows change craft from
-// one row to the next.
-var validateRows = []validateRow{
-	{"the smallest count", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: 1, FromNewest: 3}, true},
-	{"the largest count", boundary.CraftingRequest{Craft: boundary.Sewing, Slot: 0, PerDay: 16, FromNewest: 20}, true},
-	{"the smallest window", boundary.CraftingRequest{Craft: boundary.Quilting, Slot: 0, PerDay: 1, FromNewest: 1}, true},
-	{"the largest window", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: 4, FromNewest: 50}, true},
-	{"a window equal to the count", boundary.CraftingRequest{Craft: boundary.Sewing, Slot: 0, PerDay: 7, FromNewest: 7}, true},
-	{"slot 0", boundary.CraftingRequest{Craft: boundary.Quilting, Slot: 0, PerDay: 3, FromNewest: 5}, true},
-	{"the last slot at the largest count", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 15, PerDay: 16, FromNewest: 20}, true},
-	{"a count of zero", boundary.CraftingRequest{Craft: boundary.Sewing, Slot: 0, PerDay: 0, FromNewest: 5}, false},
-	{"a count past the largest", boundary.CraftingRequest{Craft: boundary.Quilting, Slot: 0, PerDay: 17, FromNewest: 30}, false},
-	{"a negative count", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: -1, FromNewest: 5}, false},
-	{"a window past the largest", boundary.CraftingRequest{Craft: boundary.Sewing, Slot: 0, PerDay: 4, FromNewest: 51}, false},
-	{"a window of zero", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: 1, FromNewest: 0}, false},
-	{"a negative window", boundary.CraftingRequest{Craft: boundary.Quilting, Slot: 0, PerDay: 1, FromNewest: -1}, false},
-	{"a window under the count", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: 5, FromNewest: 4}, false},
-	{"a craft the module does not carry", boundary.CraftingRequest{Craft: "crochet", Slot: 0, PerDay: 3, FromNewest: 5}, false},
-	{"no craft", boundary.CraftingRequest{Craft: "", Slot: 0, PerDay: 3, FromNewest: 5}, false},
-	{"a slot equal to the count", boundary.CraftingRequest{Craft: boundary.Sewing, Slot: 4, PerDay: 4, FromNewest: 6}, false},
-	{"a negative slot", boundary.CraftingRequest{Craft: boundary.Quilting, Slot: -1, PerDay: 4, FromNewest: 6}, false},
-}
-
 // titlesOf is the titles of projects, in order.
 func titlesOf(projects []project) []string {
 	titles := make([]string, len(projects))
@@ -165,7 +132,134 @@ func parsed(t *testing.T, items ...feedItem) []project {
 	return candidates
 }
 
-// TST093<!-- A photo address off the source's image host, or not over https, is refused -->
+// newRequest is a request carrying the same pair for every craft.
+func newRequest(count, window int) boundary.CraftingRequest {
+	pair := boundary.CraftingFeedRequest{Count: count, FromNewest: window}
+	return boundary.CraftingRequest{Knitting: pair, Sewing: pair, Quilting: pair}
+}
+
+// withCraft is request with craft asked for the pair instead.
+func withCraft(request boundary.CraftingRequest, craft boundary.CraftingCraft, count, window int) boundary.CraftingRequest {
+	pair := boundary.CraftingFeedRequest{Count: count, FromNewest: window}
+	switch craft {
+	case boundary.Knitting:
+		request.Knitting = pair
+	case boundary.Sewing:
+		request.Sewing = pair
+	case boundary.Quilting:
+		request.Quilting = pair
+	}
+	return request
+}
+
+// validateRow is one request, and whether the module's bounds admit it.
+type validateRow struct {
+	name     string
+	request  boundary.CraftingRequest
+	admitted bool
+}
+
+// validateRows are the bounds as request rows: a count of 1 to 16, a window of 1 to 50 and a window
+// no smaller than the count, each at its edge and just past it, on each of the three crafts.
+var validateRows = func() []validateRow {
+	edges := []struct {
+		name          string
+		count, window int
+		admitted      bool
+	}{
+		{"the smallest count", 1, 3, true},
+		{"the largest count", 16, 20, true},
+		{"the smallest window", 1, 1, true},
+		{"the largest window", 4, 50, true},
+		{"a window equal to the count", 7, 7, true},
+		{"a count of zero", 0, 5, false},
+		{"a count past the largest", 17, 30, false},
+		{"a negative count", -1, 5, false},
+		{"a window past the largest", 4, 51, false},
+		{"a window of zero", 1, 0, false},
+		{"a negative window", 1, -1, false},
+		{"a window under the count", 5, 4, false},
+	}
+	var rows []validateRow
+	for _, craft := range craftOrder {
+		for _, edge := range edges {
+			rows = append(rows, validateRow{
+				name:     string(craft) + ": " + edge.name,
+				request:  withCraft(newRequest(2, 3), craft, edge.count, edge.window),
+				admitted: edge.admitted,
+			})
+		}
+	}
+	return rows
+}()
+
+// TST094<!-- The backend admits a request's count and window at their bounds and rejects them just past -->
+func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t *testing.T) {
+	for _, row := range validateRows {
+		t.Run(row.name, func(t *testing.T) {
+			err := validate(row.request)
+
+			if row.admitted && err != nil {
+				t.Errorf("validate refused %+v with %v, want it admitted", row.request, err)
+			}
+			if !row.admitted && err == nil {
+				t.Errorf("validate admitted %+v, want it refused", row.request)
+			}
+		})
+	}
+
+	t.Run("the route rejects a request outside the bounds before anything is asked", func(t *testing.T) {
+		pair := `{"count":1,"fromNewest":1}`
+		rows := []struct{ name, body string }{
+			{"a count of zero", `{"knitting":{"count":0,"fromNewest":5},"sewing":` + pair + `,"quilting":` + pair + `}`},
+			{"a craft left out", `{"knitting":` + pair + `,"sewing":` + pair + `}`},
+			{"a key that is no craft", `{"knitting":` + pair + `,"sewing":` + pair + `,"quilting":` + pair + `,"crochet":` + pair + `}`},
+			{"no body", `{}`},
+		}
+		for _, row := range rows {
+			t.Run(row.name, func(t *testing.T) {
+				inWorld(t, func(t *testing.T, w *world) {
+					recorder := w.post(context.Background(), row.body)
+
+					if recorder.Code != http.StatusBadRequest {
+						t.Errorf("status = %d, want 400 (%s)", recorder.Code, recorder.Body)
+					}
+					var fields map[string]any
+					_ = json.Unmarshal(recorder.Body.Bytes(), &fields)
+					if fields["cause"] != "invalid-parameters" {
+						t.Errorf("cause = %v, want invalid-parameters", fields["cause"])
+					}
+					if asked := w.stage.requests(""); asked != 0 {
+						t.Errorf("%d requests reached the stage, want nothing sent upstream", asked)
+					}
+				})
+			})
+		}
+	})
+}
+
+// FuzzValidate drives validate with a count and a window for each craft (`check-fuzz`,
+// docs/CI.md § Backend fuzz), seeded from validateRows, and asserts it returns without panicking
+// or hanging.
+func FuzzValidate(f *testing.F) {
+	for _, row := range validateRows {
+		r := row.request
+		f.Add(r.Knitting.Count, r.Knitting.FromNewest, r.Sewing.Count, r.Sewing.FromNewest, r.Quilting.Count, r.Quilting.FromNewest)
+	}
+
+	f.Fuzz(func(t *testing.T, kc, kw, sc, sw, qc, qw int) {
+		fuzztest.RunWithin(t, "FuzzValidate", func() error {
+			_ = validate(boundary.CraftingRequest{
+				Knitting: boundary.CraftingFeedRequest{Count: kc, FromNewest: kw},
+				Sewing:   boundary.CraftingFeedRequest{Count: sc, FromNewest: sw},
+				Quilting: boundary.CraftingFeedRequest{Count: qc, FromNewest: qw},
+			})
+			return nil
+		})
+	})
+}
+
+// TST093<!-- A photo off the source's image host, not over https, or named by no post in the feeds is refused -->
 func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
 	rows := []struct {
 		name    string
@@ -192,84 +286,143 @@ func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
 			}
 		})
 	}
-}
 
-// FuzzValidate drives validate with a craft, a slot, a count and a window
-// (`check-fuzz`, docs/CI.md § Backend fuzz), seeded from validateRows, and asserts
-// it returns without panicking or hanging.
-func FuzzValidate(f *testing.F) {
-	for _, row := range validateRows {
-		f.Add(string(row.request.Craft), row.request.Slot, row.request.PerDay, row.request.FromNewest)
-	}
+	t.Run("the photo route refuses a path that would name another host, port or scheme", func(t *testing.T) {
+		paths := []string{
+			"",
+			"a.jpg",
+			"@evil.example/a.jpg",
+			":8443/a.jpg",
+			".evil.example/a.jpg",
+			"\\evil.example\\a.jpg",
+			"/a\x00.jpg",
+		}
+		for _, path := range paths {
+			t.Run(fmt.Sprintf("%q", path), func(t *testing.T) {
+				inWorld(t, func(t *testing.T, w *world) {
+					got := w.photo(path)
 
-	f.Fuzz(func(t *testing.T, craft string, slot, perDay, fromNewest int) {
-		fuzztest.RunWithin(t, "FuzzValidate", func() error {
-			_ = validate(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Slot: slot, PerDay: perDay, FromNewest: fromNewest})
-			return nil
+					if got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`) {
+						t.Errorf("status = %d body = %q, want the 400 invalid-parameters rejection", got.Code, got.Body)
+					}
+					if asked := w.stage.requests(""); asked != 0 {
+						t.Errorf("%d requests reached the stage, want nothing fetched", asked)
+					}
+				})
+			})
+		}
+	})
+
+	t.Run("the photo route refuses a path no feed's newest posts name", func(t *testing.T) {
+		inWorld(t, func(t *testing.T, w *world) {
+			w.stage.answer(photoURL("stranger"), response{body: jpegOf("stranger")})
+
+			got := w.photo("/stranger.jpg")
+
+			if got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), `"cause":"invalid-parameters"`) {
+				t.Errorf("status = %d body = %q, want the 400 invalid-parameters rejection", got.Code, got.Body)
+			}
+			if asked := w.stage.requests(photoURL("stranger")); asked != 0 {
+				t.Errorf("the photo was requested %d times, want it not fetched", asked)
+			}
+		})
+	})
+
+	t.Run("the photo route serves the photo of a post a feed names, and not one past the feed's newest", func(t *testing.T) {
+		inWorld(t, func(t *testing.T, w *world) {
+			items := plainItems("k", maxFromNewest+1)
+			w.stage.answer(crafts[boundary.Knitting].feedURL, response{body: feed(items...)})
+			for _, item := range items {
+				w.stage.answer(photoURL(item.title), response{body: jpegOf(item.title)})
+			}
+
+			newest := w.photo("/k50.jpg")
+			past := w.photo("/k51.jpg")
+
+			if newest.Code != http.StatusOK {
+				t.Errorf("the 50th newest: status = %d, want 200", newest.Code)
+			}
+			if past.Code != http.StatusBadRequest {
+				t.Errorf("the 51st newest: status = %d, want 400", past.Code)
+			}
+		})
+	})
+
+	t.Run("the photo route refuses a request naming no path", func(t *testing.T) {
+		inWorld(t, func(t *testing.T, w *world) {
+			recorder := httptest.NewRecorder()
+			w.route.PostApiCraftingPhoto(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(`{}`)))
+
+			if recorder.Code != http.StatusBadRequest {
+				t.Errorf("status = %d, want 400", recorder.Code)
+			}
+			if asked := w.stage.requests(""); asked != 0 {
+				t.Errorf("%d requests reached the stage, want nothing fetched", asked)
+			}
 		})
 	})
 }
 
-// storedZone is a fixed zone with a non-zero offset, so a reading of a date in UTC
-// or in the host's zone disagrees with a reading in the instant's own zone.
-var storedZone = time.FixedZone("five hours behind UTC", -5*60*60)
+// atInterval is an instant n intervals from the epoch, plus offset.
+func atInterval(n int64, offset time.Duration) time.Time {
+	return time.Unix(n*int64(Config().SuccessTTL/time.Second), 0).Add(offset)
+}
 
-// TST098<!-- A craft's choice is fixed for a date, differs across dates, and is drawn from the window -->
-func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *testing.T) {
+// TST098<!-- A craft's sample is fixed within an interval, differs across intervals, and is drawn from the window -->
+func TestTST098_TheSampleIsFixedByTheIntervalAndDrawnFromTheNewestWindow(t *testing.T) {
 	const (
-		perDay     = 4
-		fromNewest = 10
+		count  = 4
+		window = 10
 	)
-	asked := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: perDay, FromNewest: fromNewest}
+	asked := boundary.CraftingFeedRequest{Count: count, FromNewest: window}
 	candidates := parsed(t, plainItems("k", 12)...)
-	choiceOn := func(at time.Time) []string {
-		order := todaysOrder(candidates, asked, at)
-		if len(order) < perDay {
-			t.Fatalf("on %s the order has %d projects, want at least the count %d", at.Format(time.DateOnly), len(order), perDay)
+	choiceAt := func(at time.Time) []string {
+		order := sampleOrder(candidates, asked, at)
+		if len(order) < count {
+			t.Fatalf("at %s the order has %d projects, want at least the count %d", at, len(order), count)
 		}
-		chosen := titlesOf(order[:perDay])
+		chosen := titlesOf(order[:count])
 		slices.Sort(chosen)
 		return chosen
 	}
 
-	t.Run("the same date gives the same choice", func(t *testing.T) {
-		morning := choiceOn(time.Date(2026, 12, 11, 1, 0, 0, 0, storedZone))
-		night := choiceOn(time.Date(2026, 12, 11, 23, 0, 0, 0, storedZone))
+	t.Run("one interval gives the same choice", func(t *testing.T) {
+		first := choiceAt(atInterval(20000, 0))
+		last := choiceAt(atInterval(20000, Config().SuccessTTL-time.Second))
 
-		if !slices.Equal(morning, night) {
-			t.Errorf("the choice at 01:00 = %v and at 23:00 on one date = %v, want the same", morning, night)
+		if !slices.Equal(first, last) {
+			t.Errorf("the choice at an interval's start = %v and at its last second = %v, want the same", first, last)
 		}
 	})
 
-	t.Run("adjacent dates give different choices", func(t *testing.T) {
-		for day := 10; day < 16; day++ {
-			today := choiceOn(time.Date(2026, 12, day, 9, 0, 0, 0, time.UTC))
-			tomorrow := choiceOn(time.Date(2026, 12, day+1, 9, 0, 0, 0, time.UTC))
+	t.Run("consecutive intervals give different choices", func(t *testing.T) {
+		for n := int64(20000); n < 20006; n++ {
+			this := choiceAt(atInterval(n, time.Hour))
+			next := choiceAt(atInterval(n+1, time.Hour))
 
-			if slices.Equal(today, tomorrow) {
-				t.Errorf("2026-12-%d and 2026-12-%d both chose %v, want different choices", day, day+1, today)
+			if slices.Equal(this, next) {
+				t.Errorf("intervals %d and %d both chose %v, want different choices", n, n+1, this)
 			}
 		}
 	})
 
 	t.Run("a feed shorter than the window gives every post, once", func(t *testing.T) {
-		const window = 10
-		rows := []struct{ posts, perDay int }{
+		rows := []struct{ posts, count int }{
 			{3, 4},
 			{3, 2},
 			{0, 1},
 		}
 		for _, row := range rows {
-			t.Run(fmt.Sprintf("%d posts, count %d", row.posts, row.perDay), func(t *testing.T) {
+			t.Run(fmt.Sprintf("%d posts, count %d", row.posts, row.count), func(t *testing.T) {
 				short := parsed(t, plainItems("k", row.posts)...)
 				want := slices.Sorted(slices.Values(titlesOf(short)))
 
-				for day := 10; day <= 16; day++ {
-					order := todaysOrder(short, boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: row.perDay, FromNewest: window}, time.Date(2026, 12, day, 9, 0, 0, 0, time.UTC))
+				for n := int64(20000); n < 20007; n++ {
+					order := sampleOrder(short, boundary.CraftingFeedRequest{Count: row.count, FromNewest: window}, atInterval(n, 0))
 
 					got := slices.Sorted(slices.Values(titlesOf(order)))
 					if !slices.Equal(got, want) {
-						t.Errorf("on 2026-12-%d the order = %v, want every post once: %v", day, got, want)
+						t.Errorf("in interval %d the order = %v, want every post once: %v", n, got, want)
 					}
 				}
 			})
@@ -277,23 +430,23 @@ func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t *test
 	})
 
 	t.Run("the choice is the count asked for, drawn only from the newest the window asks for", func(t *testing.T) {
-		pairs := []struct{ perDay, fromNewest int }{{1, 1}, {2, 3}, {4, 10}, {3, 12}}
+		pairs := []struct{ count, window int }{{1, 1}, {2, 3}, {4, 10}, {3, 12}}
 		for _, pair := range pairs {
-			ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: pair.perDay, FromNewest: pair.fromNewest}
-			window := titlesOf(candidates[:pair.fromNewest])
-			for day := 10; day <= 16; day++ {
-				order := todaysOrder(candidates, ask, time.Date(2026, 12, day, 9, 0, 0, 0, time.UTC))
-				if len(order) < pair.perDay {
-					t.Fatalf("count %d window %d on 2026-12-%d: the order has %d projects", pair.perDay, pair.fromNewest, day, len(order))
+			ask := boundary.CraftingFeedRequest{Count: pair.count, FromNewest: pair.window}
+			newest := titlesOf(candidates[:pair.window])
+			for n := int64(20000); n < 20007; n++ {
+				order := sampleOrder(candidates, ask, atInterval(n, 0))
+				if len(order) < pair.count {
+					t.Fatalf("count %d window %d in interval %d: the order has %d projects", pair.count, pair.window, n, len(order))
 				}
-				chosen := slices.Sorted(slices.Values(titlesOf(order[:pair.perDay])))
+				chosen := slices.Sorted(slices.Values(titlesOf(order[:pair.count])))
 
-				if len(slices.Compact(slices.Clone(chosen))) != pair.perDay {
-					t.Errorf("count %d window %d on 2026-12-%d: the choice = %v, want %d distinct projects", pair.perDay, pair.fromNewest, day, chosen, pair.perDay)
+				if len(slices.Compact(slices.Clone(chosen))) != pair.count {
+					t.Errorf("count %d window %d in interval %d: the choice = %v, want %d distinct projects", pair.count, pair.window, n, chosen, pair.count)
 				}
 				for _, title := range chosen {
-					if !slices.Contains(window, title) {
-						t.Errorf("count %d window %d on 2026-12-%d: the choice %v holds %q, outside the window's newest %v", pair.perDay, pair.fromNewest, day, chosen, title, window)
+					if !slices.Contains(newest, title) {
+						t.Errorf("count %d window %d in interval %d: the choice %v holds %q, outside the window's newest %v", pair.count, pair.window, n, chosen, title, newest)
 					}
 				}
 			}
@@ -339,16 +492,17 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		{"upper case", "Free Knitting EBOOK", nil, false},
 		{"under a project category", "Sewing ebook", []string{"Free Patterns"}, false},
 		{"in brackets", "Quilt Patterns (eBook)", nil, false},
-		{"before an apostrophe", "The eBook's Best Hats", nil, false},
+		{"before a colon", "Free e-Book: Cosy Socks", nil, false},
 		{"a hyphen before the word", "Knit -eBook Collection", nil, false},
 		{"a hyphen after the word", "Quilt eBook- Patterns", nil, false},
-		{"an unspaced en dash", "Lookbook\u2013Autumn", nil, false},
 		{"a word inside a word", "Notebook Cover Pattern", nil, true},
 		{"a listed word as a suffix", "Scrapbooking Tote", nil, true},
 		{"a listed word's part", "Book Reader Pillow", nil, true},
 		{"a plural of a part", "Books And Tea Block", nil, true},
 		{"a hyphen joins the word", "Lookbook-Inspired Throw Pillow", nil, true},
 		{"a digit joins the word", "ebook2 Mitten Pack", nil, true},
+		{"an apostrophe joins the word", "The eBook's Best Hats", nil, true},
+		{"an en dash joins the word", "Lookbook–Autumn", nil, true},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -361,51 +515,67 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 	}
 }
 
-// TST101<!-- JPEG and PNG photos are admitted by their bytes, and every other type is refused -->
+// refusedBodies are bodies that are neither a JPEG nor a PNG.
+var refusedBodies = []struct {
+	name string
+	body []byte
+}{
+	{"an SVG", []byte(`<svg xmlns="http://www.w3.org/2000/svg"></svg>`)},
+	{"a WebP", []byte("RIFF\x24\x00\x00\x00WEBPVP8 ")},
+	{"a GIF", []byte("GIF89a\x01\x00\x01\x00")},
+	{"an empty body", nil},
+	{"a body shorter than a JPEG's opening", []byte{0xFF, 0xD8}},
+	{"a body shorter than a PNG's opening", []byte{0x89, 'P', 'N'}},
+}
+
+// TST101<!-- JPEG and PNG photos are served by their bytes, and every other type is refused -->
 func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T) {
-	t.Run("a JPEG or a PNG is admitted with the type its bytes give", func(t *testing.T) {
+	t.Run("a JPEG or a PNG is served with the type its bytes give", func(t *testing.T) {
 		rows := []struct {
 			name string
 			body []byte
-			mime string
+			// declared is the type the source declares, which the module does not believe.
+			declared string
+			mime     string
 		}{
-			{"a JPEG", jpegOf("a"), "image/jpeg"},
-			{"a PNG", pngOf("a"), "image/png"},
+			{"a JPEG", jpegOf("a"), "", "image/jpeg"},
+			{"a PNG", pngOf("a"), "", "image/png"},
+			{"a PNG declared as a JPEG", pngOf("a"), "image/jpeg", "image/png"},
 		}
 		for _, row := range rows {
 			t.Run(row.name, func(t *testing.T) {
-				got, err := photoURI(row.body)
+				inWorld(t, func(t *testing.T, w *world) {
+					w.stage.answer(photoURL("k1"), response{body: row.body, contentType: row.declared})
 
-				if err != nil {
-					t.Fatalf("photoURI refused %s: %v", row.name, err)
-				}
-				want := "data:" + row.mime + ";base64," + base64.StdEncoding.EncodeToString(row.body)
-				if got != want {
-					t.Errorf("photoURI = %.60q, want %.60q", got, want)
-				}
+					got := w.photo("/k1.jpg")
+
+					if got.Code != http.StatusOK {
+						t.Fatalf("status = %d, want 200 (%s)", got.Code, got.Body)
+					}
+					if got.Header().Get("Content-Type") != row.mime {
+						t.Errorf("Content-Type = %q, want %q", got.Header().Get("Content-Type"), row.mime)
+					}
+					if !bytes.Equal(got.Body.Bytes(), row.body) {
+						t.Errorf("the photo's bytes differ from the source's")
+					}
+				})
 			})
 		}
 	})
 
 	t.Run("anything else is refused", func(t *testing.T) {
-		rows := []struct {
-			name string
-			body []byte
-		}{
-			{"an SVG", []byte(`<svg xmlns="http://www.w3.org/2000/svg"></svg>`)},
-			{"a WebP", []byte("RIFF\x24\x00\x00\x00WEBPVP8 ")},
-			{"a GIF", []byte("GIF89a\x01\x00\x01\x00")},
-			{"an empty body", nil},
-			{"a body shorter than a JPEG's opening", []byte{0xFF, 0xD8}},
-			{"a body shorter than a PNG's opening", []byte{0x89, 'P', 'N'}},
-		}
-		for _, row := range rows {
+		// Each body is declared a JPEG, which the module does not believe.
+		for _, row := range refusedBodies {
 			t.Run(row.name, func(t *testing.T) {
-				got, err := photoURI(row.body)
+				inWorld(t, func(t *testing.T, w *world) {
+					w.stage.answer(photoURL("k1"), response{body: row.body, contentType: "image/jpeg"})
 
-				if err == nil {
-					t.Errorf("photoURI admitted %s as %.60q, want it refused", row.name, got)
-				}
+					got := w.photo("/k1.jpg")
+
+					if got.Code != http.StatusBadGateway || strings.HasPrefix(got.Header().Get("Content-Type"), "image/") {
+						t.Errorf("status = %d type = %q for %s, want the 502 failure and no image", got.Code, got.Header().Get("Content-Type"), row.name)
+					}
+				})
 			})
 		}
 	})
@@ -558,7 +728,7 @@ func newWorld(t *testing.T) *world {
 	return &world{t: t, stage: stage, supplier: supplier, route: routeOver(supplier)}
 }
 
-// post is one raw exchange with the route, the body written as the page would send it.
+// post is one raw exchange with the list route, the body written as the page would send it.
 func (w *world) post(ctx context.Context, body string) *httptest.ResponseRecorder {
 	request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/crafting", strings.NewReader(body))
 	recorder := httptest.NewRecorder()
@@ -566,61 +736,75 @@ func (w *world) post(ctx context.Context, body string) *httptest.ResponseRecorde
 	return recorder
 }
 
-// reply is what one exchange measured.
-type reply struct {
-	status int
-	slot   boundary.CraftingSlot
-	body   string
+// photo is one exchange with the photo route, asking for the photo at path as the page does.
+func (w *world) photo(path string) *httptest.ResponseRecorder {
+	body, _ := json.Marshal(boundary.CraftingPhotoRequest{Path: path})
+	recorder := httptest.NewRecorder()
+	w.route.PostApiCraftingPhoto(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting/photo", strings.NewReader(string(body))))
+	return recorder
 }
 
-// shown is the title of the project the reply carries where its photo is that title's own bytes,
-// and otherwise the title with what is wrong with its photo; a failure entry is "failure: " and its
-// message, and "" is no entry.
-func (r reply) shown() string {
-	entry := r.slot.Entry
-	switch {
-	case entry == nil:
-		return ""
-	case !entry.Available:
+// reply is what one list exchange measured.
+type reply struct {
+	status  int
+	entries []boundary.CraftingEntry
+	body    string
+}
+
+// shown is how the page would show an entry: the project's title where the photo its path names
+// is that title's own bytes, the title with what is wrong with its photo otherwise, and a failure
+// entry as "failure: " and its message.
+func (w *world) shown(entry boundary.CraftingEntry) string {
+	if !entry.Available {
 		return "failure: " + *entry.Message
 	}
-	const prefix = "data:image/jpeg;base64,"
-	carried, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(*entry.Photo, prefix))
-	if !strings.HasPrefix(*entry.Photo, prefix) || err != nil || !bytes.Equal(carried, jpegOf(*entry.Title)) {
+	got := w.photo(*entry.Photo)
+	if got.Code != http.StatusOK || got.Header().Get("Content-Type") != "image/jpeg" || !bytes.Equal(got.Body.Bytes(), jpegOf(*entry.Title)) {
 		return *entry.Title + " (photo not its own)"
 	}
 	return *entry.Title
 }
 
-// mustRead posts the request as the page sends it and returns what came back. It fails the test on
-// a 200 whose body does not decode as a slot.
-func (w *world) mustRead(ask boundary.CraftingRequest) reply {
+// shownAll is shown for each entry of the reply.
+func (w *world) shownAll(r reply) []string {
+	shown := make([]string, len(r.entries))
+	for i, entry := range r.entries {
+		shown[i] = w.shown(entry)
+	}
+	return shown
+}
+
+// mustList posts the request as the page sends it and returns what came back. It fails the test on
+// a 200 whose body does not decode as the list.
+func (w *world) mustList(ask boundary.CraftingRequest) reply {
 	w.t.Helper()
 
 	body, _ := json.Marshal(ask)
 	recorder := w.post(context.Background(), string(body))
 	got := reply{status: recorder.Code, body: recorder.Body.String()}
 	if recorder.Code == http.StatusOK {
-		if err := json.Unmarshal(recorder.Body.Bytes(), &got.slot); err != nil {
-			w.t.Fatalf("a 200 whose body does not decode as a slot: %s: %v", recorder.Body, err)
+		var list boundary.CraftingEntries
+		if err := json.Unmarshal(recorder.Body.Bytes(), &list); err != nil {
+			w.t.Fatalf("a 200 whose body does not decode as the list: %s: %v", recorder.Body, err)
 		}
+		got.entries = list.Entries
 	}
 	return got
 }
 
-// today is the day's order for the request's craft, as the route reads it: the staged feed and
-// the same instant.
-func (w *world) today(ask boundary.CraftingRequest) []project {
+// sampleOf is the craft's sample for ask, as the route reads it: the staged feed and the same
+// instant, in the interval's order.
+func (w *world) sampleOf(ask boundary.CraftingRequest, craft boundary.CraftingCraft) []project {
 	w.t.Helper()
 
 	w.stage.mu.Lock()
-	body := w.stage.answers[crafts[ask.Craft].feedURL].body
+	body := w.stage.answers[crafts[craft].feedURL].body
 	w.stage.mu.Unlock()
 	candidates, err := parseFeed(body)
 	if err != nil {
 		w.t.Fatalf("the staged feed does not parse: %v", err)
 	}
-	return todaysOrder(candidates, ask, time.Now())
+	return sampleOrder(candidates, askedOf(ask, craft), time.Now())
 }
 
 // spendTokens takes n tokens of the route's own supplier, by n reads of distinct addresses the
@@ -632,59 +816,20 @@ func (w *world) spendTokens(n int) {
 	}
 }
 
-// TST094<!-- The backend admits a request's count, window and slot at their bounds and rejects them just past -->
-func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(t *testing.T) {
-	for _, row := range validateRows {
-		t.Run(row.name, func(t *testing.T) {
-			err := validate(row.request)
-
-			if row.admitted && err != nil {
-				t.Errorf("validate refused %+v with %v, want it admitted", row.request, err)
+// interleaved is lists taken by position, one from each in turn.
+func interleaved(lists ...[]string) []string {
+	var out []string
+	for position := 0; ; position++ {
+		taken := false
+		for _, list := range lists {
+			if position < len(list) {
+				out = append(out, list[position])
+				taken = true
 			}
-			if !row.admitted && err == nil {
-				t.Errorf("validate admitted %+v, want it refused", row.request)
-			}
-		})
-	}
-
-	t.Run("the route rejects a request outside the bounds before anything is asked", func(t *testing.T) {
-		rows := []struct{ name, body string }{
-			{"a count of zero", `{"craft":"knitting","slot":0,"perDay":0,"fromNewest":5}`},
-			{"no slot", `{"craft":"knitting","perDay":1,"fromNewest":1}`},
 		}
-		for _, row := range rows {
-			t.Run(row.name, func(t *testing.T) {
-				inWorld(t, func(t *testing.T, w *world) {
-					recorder := w.post(context.Background(), row.body)
-
-					if recorder.Code != http.StatusBadRequest {
-						t.Errorf("status = %d, want 400 (%s)", recorder.Code, recorder.Body)
-					}
-					var fields map[string]any
-					_ = json.Unmarshal(recorder.Body.Bytes(), &fields)
-					if fields["cause"] != "invalid-parameters" {
-						t.Errorf("cause = %v, want invalid-parameters", fields["cause"])
-					}
-					if asked := w.stage.requests(""); asked != 0 {
-						t.Errorf("%d requests reached the stage, want nothing sent upstream", asked)
-					}
-				})
-			})
+		if !taken {
+			return out
 		}
-	})
-}
-
-// pageReadDeadline is the time the page gives one request, a literal named as the
-// page's (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest -->).
-const pageReadDeadline = 35 * time.Second
-
-// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a request running out ends only its own craft -->
-func TestTST104_TheWalkEndsBeforeThePagesDeadline(t *testing.T) {
-	if walkBudget >= pageReadDeadline {
-		t.Errorf("the walk's budget = %s, want under the page's %s", walkBudget, pageReadDeadline)
-	}
-	if walkBudget < Config().Timeout {
-		t.Errorf("the walk's budget = %s, want no shorter than the route's wait for its source, %s", walkBudget, Config().Timeout)
 	}
 }
 
@@ -711,57 +856,75 @@ func TestTST109_TheFailureWindowIsNoShorterThanFiveMinutes(t *testing.T) {
 	}
 }
 
-// knittingDay is the request most route cases read: three of the day's projects from the newest six.
-var knittingDay = boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 3, FromNewest: 6}
+// threeEach is a request asking each craft for three of its newest six.
+var threeEach = newRequest(3, 6)
 
-// knittingOne is the request the budget, cache and rate-limit cases read: the day's first project from the newest six.
-var knittingOne = boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 1, FromNewest: 6}
-
-// knittingFailure is what a reply showing knitting's failure entry shows.
+// knittingFailure is what a list showing knitting's failure entry shows.
 const knittingFailure = "failure: Knitting feed unavailable"
 
-// keysOf is the keys of a slot's body and of its entry, sorted.
-func keysOf(t *testing.T, body string) (slot, entry []string) {
+// keysOf is the keys of the list's body and of each of its entries, sorted.
+func keysOf(t *testing.T, body string) (list []string, entries [][]string) {
 	t.Helper()
-	var fields map[string]map[string]any
+	var fields map[string][]map[string]any
 	if err := json.Unmarshal([]byte(body), &fields); err != nil {
 		t.Fatalf("reading the body %s: %v", body, err)
 	}
-	return slices.Sorted(maps.Keys(fields)), slices.Sorted(maps.Keys(fields["entry"]))
+	for _, entry := range fields["entries"] {
+		entries = append(entries, slices.Sorted(maps.Keys(entry)))
+	}
+	return slices.Sorted(maps.Keys(fields)), entries
 }
 
-// TST102<!-- A slot carries its project as a title and photo or its craft's failure, and the page interleaves the crafts by position -->
-func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing(t *testing.T) {
-	t.Run("a slot with a project carries its title and photo", func(t *testing.T) {
+// TST102<!-- Each project crosses as its title and its own photo, and the crafts are interleaved by position -->
+func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts(t *testing.T) {
+	t.Run("a project carries its title and the address of its own photo", func(t *testing.T) {
 		inWorld(t, func(t *testing.T, w *world) {
-			got := w.mustRead(knittingDay)
+			got := w.mustList(threeEach)
 
-			slot, entry := keysOf(t, got.body)
-			if !slices.Equal(slot, []string{"entry"}) || !slices.Equal(entry, []string{"available", "photo", "title"}) {
-				t.Errorf("the body's keys = %v and its entry's %v, want entry with available, photo and title", slot, entry)
+			list, entries := keysOf(t, got.body)
+			if !slices.Equal(list, []string{"entries"}) {
+				t.Errorf("the body's keys = %v, want entries alone", list)
 			}
-			if want := w.today(knittingDay)[0].title; got.shown() != want {
-				t.Errorf("the slot shows %q, want %q", got.shown(), want)
+			for i, keys := range entries {
+				if !slices.Equal(keys, []string{"available", "photo", "title"}) {
+					t.Errorf("entry %d's keys = %v, want available, photo and title", i, keys)
+				}
+			}
+			if want := w.sampleOf(threeEach, boundary.Knitting)[0].title; got.entries[0].Title == nil || *got.entries[0].Title != want {
+				t.Errorf("the first entry is %v, want knitting's %q", got.entries[0].Title, want)
+			}
+			for i, shown := range w.shownAll(got) {
+				if want := *got.entries[i].Title; shown != want {
+					t.Errorf("entry %d shows %q, want its photo to be %q's own", i, shown, want)
+				}
 			}
 		})
 	})
 
-	t.Run("a later slot past the craft's last project carries nothing", func(t *testing.T) {
+	t.Run("the crafts are interleaved by position across unequal counts and one failed feed", func(t *testing.T) {
 		inWorld(t, func(t *testing.T, w *world) {
-			ask := boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 2, PerDay: 3, FromNewest: 3}
-			w.stage.answer(w.today(ask)[0].photo, response{status: http.StatusNotFound})
+			ask := boundary.CraftingRequest{
+				Knitting: boundary.CraftingFeedRequest{Count: 3, FromNewest: 6},
+				Sewing:   boundary.CraftingFeedRequest{Count: 1, FromNewest: 6},
+				Quilting: boundary.CraftingFeedRequest{Count: 4, FromNewest: 6},
+			}
+			w.stage.answer(crafts[boundary.Sewing].feedURL, response{status: http.StatusInternalServerError})
+			titles := func(craft boundary.CraftingCraft, count int) []string {
+				return titlesOf(w.sampleOf(ask, craft)[:count])
+			}
 
-			got := w.mustRead(ask)
+			got := w.shownAll(w.mustList(ask))
 
-			if got.status != http.StatusOK || got.body != "{}" {
-				t.Errorf("the answer = %d %q, want 200 {}", got.status, got.body)
+			want := interleaved(titles(boundary.Knitting, 3), []string{"failure: Sewing feed unavailable"}, titles(boundary.Quilting, 4))
+			if !slices.Equal(got, want) {
+				t.Errorf("the list shows %q, want %q", got, want)
 			}
 		})
 	})
 }
 
-// TST116<!-- A craft left with no chosen project whose photo is held is carried as that feed's failure -->
-func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure(t *testing.T) {
+// TST116<!-- A craft left with no project whose photo loads is carried as that feed's failure -->
+func TestTST116_ACraftWithNothingToShowIsCarriedAsItsFeedsFailure(t *testing.T) {
 	rows := []struct {
 		name  string
 		stage func(w *world)
@@ -773,7 +936,7 @@ func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure(t *testing.T) 
 			w.stage.answer(crafts[boundary.Knitting].feedURL, response{body: feed()})
 		}},
 		{"every candidate's photo fails", func(w *world) {
-			for _, candidate := range w.today(knittingDay) {
+			for _, candidate := range w.sampleOf(threeEach, boundary.Knitting) {
 				w.stage.answer(candidate.photo, response{status: http.StatusNotFound})
 			}
 		}},
@@ -783,21 +946,26 @@ func TestTST116_ACraftWithNothingAtSlotZeroAnswersItsFeedsFailure(t *testing.T) 
 			inWorld(t, func(t *testing.T, w *world) {
 				row.stage(w)
 
-				got := w.mustRead(knittingDay)
+				got := w.mustList(threeEach)
 
-				if got.shown() != knittingFailure {
-					t.Errorf("slot 0 shows %q, want %q", got.shown(), knittingFailure)
+				shown := w.shownAll(got)
+				if len(shown) == 0 || shown[0] != knittingFailure {
+					t.Fatalf("the list shows %q, want it to begin with %q", shown, knittingFailure)
 				}
-				if slot, entry := keysOf(t, got.body); !slices.Equal(slot, []string{"entry"}) || !slices.Equal(entry, []string{"available", "message"}) {
-					t.Errorf("the body's keys = %v and its entry's %v, want entry with available and message", slot, entry)
+				if count := strings.Count(strings.Join(shown, "\n"), "Knitting feed unavailable"); count != 1 {
+					t.Errorf("knitting's failure appears %d times in %q, want once", count, shown)
+				}
+				_, entries := keysOf(t, got.body)
+				if !slices.Equal(entries[0], []string{"available", "message"}) {
+					t.Errorf("the failure entry's keys = %v, want available and message", entries[0])
 				}
 			})
 		})
 	}
 }
 
-// TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over -->
-func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOver(t *testing.T) {
+// TST099<!-- A project whose photo fails, is not an admitted type or has its address refused is replaced by the next -->
+func TestTST099_ACandidateThatCannotBeShownIsReplacedByTheNext(t *testing.T) {
 	elsewhere := func(title string) string { return "https://elsewhere.example/" + title + ".jpg" }
 	rows := []struct {
 		name  string
@@ -829,104 +997,76 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOver(t *testing.T) {
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			inWorld(t, func(t *testing.T, w *world) {
-				ask := knittingDay
-				row.stage(w, w.today(ask)[0])
-				today := w.today(ask)
+				ask := threeEach
+				sample := w.sampleOf(ask, boundary.Knitting)
+				row.stage(w, sample[0])
 
-				first := w.mustRead(ask)
-				ask.Slot = 1
-				second := w.mustRead(ask)
+				got := w.mustList(ask)
 
-				if first.shown() != today[1].title {
-					t.Errorf("slot 0 shows %q, want %q, the second in the day's order", first.shown(), today[1].title)
+				knitting := w.shownAll(got)
+				if want := titlesOf(sample[1:4]); !slices.Equal(knitting[0:1], want[0:1]) || len(knitting) < 7 {
+					t.Fatalf("the list shows %q, want knitting's first to be %q", knitting, want[0])
 				}
-				if second.shown() != today[2].title {
-					t.Errorf("slot 1 shows %q, want %q, the third in the day's order", second.shown(), today[2].title)
+				if got, want := []string{knitting[0], knitting[3], knitting[6]}, titlesOf(sample[1:4]); !slices.Equal(got, want) {
+					t.Errorf("knitting's entries = %q, want %q, the second to fourth in the interval's order", got, want)
 				}
-				if asked := w.stage.requests(today[0].photo); asked != row.asked {
-					t.Errorf("the defective photo %s was requested %d times, want %d", today[0].photo, asked, row.asked)
+				if asked := w.stage.requests(sample[0].photo); asked != row.asked {
+					t.Errorf("the defective photo %s was requested %d times, want %d", sample[0].photo, asked, row.asked)
 				}
 			})
 		})
 	}
-}
 
-// TST099<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over -->
-func TestTST099_TheRateLimitsRefusalEndsTheWalkAndPassesNothingOver(t *testing.T) {
-	inWorld(t, func(t *testing.T, w *world) {
-		ask := knittingOne
-		w.spendTokens(Config().Burst - 1)
-		if refused := w.mustRead(ask); refused.shown() != knittingFailure {
-			t.Fatalf("arrange: slot 0 shows %q, want %q", refused.shown(), knittingFailure)
-		}
-		for _, candidate := range w.today(ask) {
-			if asked := w.stage.requests(candidate.photo); asked != 0 {
-				t.Errorf("the photo %s was requested %d times, want none: the limiter refused the first", candidate.photo, asked)
+	t.Run("a craft with fewer photos that load than its count lists only those, with no failure entry", func(t *testing.T) {
+		inWorld(t, func(t *testing.T, w *world) {
+			ask := newRequest(4, 6)
+			sample := w.sampleOf(ask, boundary.Knitting)
+			for _, candidate := range sample[:5] {
+				w.stage.answer(candidate.photo, response{status: http.StatusNotFound})
 			}
-		}
-		time.Sleep(time.Minute)
 
-		got := w.mustRead(ask)
+			got := w.shownAll(w.mustList(ask))
 
-		if want := w.today(ask)[0].title; got.shown() != want {
-			t.Errorf("once the limiter allows it the slot shows %q, want %q, the first in the day's order", got.shown(), want)
-		}
+			var knitting []string
+			for _, shown := range got {
+				if strings.HasPrefix(shown, "k") {
+					knitting = append(knitting, shown)
+				}
+			}
+			if want := titlesOf(sample[5:]); !slices.Equal(knitting, want) {
+				t.Errorf("knitting shows %q, want only %q", knitting, want)
+			}
+			if strings.Contains(strings.Join(got, "\n"), "failure") {
+				t.Errorf("the list shows %q, want no failure entry", got)
+			}
+		})
 	})
-}
 
-// TST103<!-- A failed photo is asked for again after five minutes for a slot still empty -->
-func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty(t *testing.T) {
-	inWorld(t, func(t *testing.T, w *world) {
-		ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 2, FromNewest: 6}
-		today := w.today(ask)
-		w.stage.answer(today[0].photo, response{status: http.StatusNotFound})
-		if got := w.mustRead(ask); got.shown() != today[1].title {
-			t.Fatalf("arrange: slot 0 shows %q, want %q", got.shown(), today[1].title)
-		}
-		w.stage.answer(today[0].photo, response{body: jpegOf(today[0].title)})
+	t.Run("a cold list at the largest count with every first photo failing is not rate limited", func(t *testing.T) {
+		inWorld(t, func(t *testing.T, w *world) {
+			ask := newRequest(maxCount, maxFromNewest)
+			for craft, c := range crafts {
+				items := plainItems(titlePrefix[craft], maxFromNewest)
+				w.stage.answer(c.feedURL, response{body: feed(items...)})
+				for _, item := range items {
+					w.stage.answer(photoURL(item.title), response{body: jpegOf(item.title)})
+				}
+				for _, candidate := range w.sampleOf(ask, craft)[:maxCount] {
+					w.stage.answer(candidate.photo, response{status: http.StatusNotFound})
+				}
+			}
 
-		// The cache counts an entry expired at its expiry instant, so exactly five minutes is
-		// five minutes or more.
-		time.Sleep(5 * time.Minute)
-		ask.Slot = 1
-		got := w.mustRead(ask)
+			got := w.mustList(ask)
 
-		if got.shown() != today[0].title {
-			t.Errorf("slot 1 shows %q, want %q, the photo that failed five minutes ago", got.shown(), today[0].title)
-		}
-	})
-}
-
-// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a request running out ends only its own craft -->
-func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget(t *testing.T) {
-	inWorld(t, func(t *testing.T, w *world) {
-		ask := knittingOne
-		today := w.today(ask)
-		// Each photo fails after a step that does not divide the budget, so no answer lands on the
-		// budget's own instant; candidate unreached is the first that could start only after it.
-		const step = 7 * time.Second
-		unreached := int(walkBudget/step) + 1
-		if walkBudget%step == 0 || unreached >= len(today) {
-			t.Fatalf("arrange: the step %s does not fit the budget %s over %d candidates", step, walkBudget, len(today))
-		}
-		for _, candidate := range today {
-			w.stage.answer(candidate.photo, response{status: http.StatusNotFound, delay: step})
-		}
-
-		began := time.Now()
-		got := w.mustRead(ask)
-		elapsed := time.Since(began)
-		synctest.Wait()
-
-		if got.shown() != knittingFailure {
-			t.Errorf("slot 0 shows %q, want %q", got.shown(), knittingFailure)
-		}
-		if elapsed != walkBudget {
-			t.Errorf("the walk took %s, want the budget %s", elapsed, walkBudget)
-		}
-		if asked := w.stage.requests(today[unreached].photo); asked != 0 {
-			t.Errorf("candidate %d's photo was requested %d times, want none after the budget was spent", unreached, asked)
-		}
+			if got.status != http.StatusOK || len(got.entries) != len(crafts)*maxCount {
+				t.Errorf("status = %d with %d entries, want 200 with %d", got.status, len(got.entries), len(crafts)*maxCount)
+			}
+			for _, shown := range w.shownAll(got) {
+				if strings.Contains(shown, "failure") || strings.Contains(shown, "photo not") {
+					t.Errorf("an entry shows %q, want a project with its own photo", shown)
+				}
+			}
+		})
 	})
 }
 
@@ -934,64 +1074,94 @@ func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget(t *testing.T) {
 func TestTST105_AFeedThatFailsToParseCostsOnlyItsCraft(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
 		w.stage.answer(crafts[boundary.Sewing].feedURL, response{body: []byte("this is not a feed")})
-		ask := func(craft boundary.CraftingCraft) boundary.CraftingRequest {
-			return boundary.CraftingRequest{Craft: craft, PerDay: 1, FromNewest: 2}
-		}
+		ask := newRequest(1, 2)
 
-		sewing := w.mustRead(ask(boundary.Sewing))
-		knitting := w.mustRead(ask(boundary.Knitting))
-		quilting := w.mustRead(ask(boundary.Quilting))
+		got := w.shownAll(w.mustList(ask))
 
-		if want := "failure: Sewing feed unavailable"; sewing.shown() != want {
-			t.Errorf("sewing shows %q, want %q", sewing.shown(), want)
+		want := []string{
+			w.sampleOf(ask, boundary.Knitting)[0].title,
+			"failure: Sewing feed unavailable",
+			w.sampleOf(ask, boundary.Quilting)[0].title,
 		}
-		if want := w.today(ask(boundary.Knitting))[0].title; knitting.shown() != want {
-			t.Errorf("knitting shows %q, want %q", knitting.shown(), want)
-		}
-		if want := w.today(ask(boundary.Quilting))[0].title; quilting.shown() != want {
-			t.Errorf("quilting shows %q, want %q", quilting.shown(), want)
+		if !slices.Equal(got, want) {
+			t.Errorf("the list shows %q, want %q", got, want)
 		}
 	})
 }
 
-// TST110<!-- A photo is fetched only to fill a craft's day, within its holds, and unread when declared oversize -->
-func TestTST110_ASlotReadFetchesNothingPastItsSlotAndNothingItHolds(t *testing.T) {
+// TST110<!-- A photo is fetched only to fill a craft's sample, within its holds, and unread when declared oversize -->
+func TestTST110_AListFetchesNoPhotoPastItsCountsAndNothingItHolds(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
-		ask := boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: 4, FromNewest: 6}
-		today := w.today(ask)
-		w.stage.answer(today[0].photo, response{status: http.StatusNotFound})
+		ask := newRequest(4, 6)
+		sample := w.sampleOf(ask, boundary.Knitting)
+		w.stage.answer(sample[0].photo, response{status: http.StatusNotFound})
 		requested := func() []int {
 			var counts []int
-			for _, candidate := range today {
+			for _, candidate := range sample {
 				counts = append(counts, w.stage.requests(candidate.photo))
 			}
 			return counts
 		}
-		readDay := func() []string {
-			var shown []string
-			for slot := range ask.PerDay {
-				ask.Slot = slot
-				shown = append(shown, w.mustRead(ask).shown())
-			}
-			return shown
-		}
 
-		ask.Slot = 1
-		w.mustRead(ask)
-		if got, want := requested(), []int{1, 1, 1, 0, 0, 0}; !slices.Equal(got, want) {
-			t.Errorf("after slot 1, requests per candidate = %v, want %v: nothing past the slot", got, want)
-		}
-
-		day := readDay()
-		w.stage.answer(today[0].photo, response{body: jpegOf(today[0].title)})
-		time.Sleep(5 * time.Minute)
-		again := readDay()
-
-		if want := titlesOf(today[1:5]); !slices.Equal(day, want) || !slices.Equal(again, want) {
-			t.Errorf("the day's slots = %q, then %q five minutes later, want %q both times", day, again, want)
-		}
+		w.mustList(ask)
 		if got, want := requested(), []int{1, 1, 1, 1, 1, 0}; !slices.Equal(got, want) {
-			t.Errorf("requests per candidate = %v, want %v: nothing asked again for a day already full", got, want)
+			t.Errorf("after one list, requests per candidate = %v, want %v: the failed one and the four that fill the count, nothing past", got, want)
+		}
+
+		before := w.stage.requests("")
+		w.mustList(ask)
+		if after := w.stage.requests(""); after != before {
+			t.Errorf("a second list within the holds made %d requests, want none", after-before)
+		}
+	})
+}
+
+// TST110<!-- A photo is fetched only to fill a craft's sample, within its holds, and unread when declared oversize -->
+func TestTST110_ThePhotoRouteReadsThroughTheSupplierSoAServedPhotoIsNotFetchedAgain(t *testing.T) {
+	inWorld(t, func(t *testing.T, w *world) {
+		w.photo("/k1.jpg")
+		w.photo("/k1.jpg")
+
+		if asked := w.stage.requests(photoURL("k1")); asked != 1 {
+			t.Errorf("the photo was requested %d times by two reads, want once", asked)
+		}
+
+		time.Sleep(Config().SuccessTTL)
+		w.photo("/k1.jpg")
+
+		if asked := w.stage.requests(photoURL("k1")); asked != 2 {
+			t.Errorf("the photo was requested %d times after its hold ran out, want asked again (2)", asked)
+		}
+	})
+}
+
+// Where no feed that answered names the photo, the photo route answers with a failing feed's
+// failure, and otherwise with its refusal.
+func TestThePhotoRouteAnswersAFailingFeedsFailureWhereNoAnsweringFeedNamesThePhoto(t *testing.T) {
+	inWorld(t, func(t *testing.T, w *world) {
+		w.stage.answer(crafts[boundary.Sewing].feedURL, response{status: http.StatusInternalServerError})
+
+		named := w.photo("/q1.jpg")
+		unnamed := w.photo("/stranger.jpg")
+
+		if named.Code != http.StatusOK {
+			t.Errorf("a photo a feed that answered names: status = %d, want 200", named.Code)
+		}
+		if unnamed.Code != http.StatusBadGateway || !strings.Contains(unnamed.Body.String(), `"module":"crafting"`) {
+			t.Errorf("an unnamed photo with a feed failing: status = %d body = %q, want the 502 failure", unnamed.Code, unnamed.Body)
+		}
+	})
+}
+
+// A photo the supplier refuses to call for is the framework's own rejection.
+func TestThePhotoRouteAnswersTheFrameworksRateLimitRefusal(t *testing.T) {
+	inWorld(t, func(t *testing.T, w *world) {
+		w.spendTokens(Config().Burst)
+
+		got := w.photo("/k1.jpg")
+
+		if got.Code != http.StatusTooManyRequests || !strings.Contains(got.Body.String(), `"cause":"rate-limited"`) {
+			t.Errorf("status = %d body = %q, want the 429 rate-limited rejection", got.Code, got.Body)
 		}
 	})
 }

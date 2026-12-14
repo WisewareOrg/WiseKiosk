@@ -1,10 +1,11 @@
 package crafting
 
 import (
+	"cmp"
 	"context"
-	"errors"
 	"net/http"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
@@ -12,10 +13,12 @@ import (
 )
 
 // CraftingRoute is this module's whole footprint in the shared tree: the
-// generated server interface is what obliges the method below to exist. Build
+// generated server interface is what obliges the methods below to exist. Build
 // one with NewRoute.
 type CraftingRoute struct {
-	route upstream.Route[boundary.CraftingRequest, boundary.CraftingSlot]
+	list     upstream.Route[boundary.CraftingRequest, boundary.CraftingEntries]
+	photo    upstream.Route[boundary.CraftingPhotoRequest, loadedPhoto]
+	supplier *upstream.Supplier
 }
 
 // NewRoute returns the module's route, answered through a supplier built from
@@ -25,79 +28,169 @@ func NewRoute(transport http.RoundTripper) CraftingRoute {
 }
 
 // routeOver builds the route over a supplier the caller keeps, which is how the
-// tests share the route's own supplier to warm its holds and spend its tokens.
+// tests share the route's own supplier to warm its cache and spend its tokens.
 //
-// A slot the body omits stays -1, which validate refuses; an omitted craft decodes to "" and an
-// omitted count or window to 0, which validate refuses too.
+// An omitted craft decodes to a count and window of 0, which validate refuses; an omitted path
+// decodes to "", which no photo has.
 func routeOver(supplier *upstream.Supplier) CraftingRoute {
-	return CraftingRoute{route: upstream.Route[boundary.CraftingRequest, boundary.CraftingSlot]{
-		Module: Module,
-		New:    func() boundary.CraftingRequest { return boundary.CraftingRequest{Slot: -1} },
-		Fetch: func(ctx context.Context, request boundary.CraftingRequest) (boundary.CraftingSlot, error) {
-			return fetch(ctx, supplier, request)
+	return CraftingRoute{
+		supplier: supplier,
+		list: upstream.Route[boundary.CraftingRequest, boundary.CraftingEntries]{
+			Module: Module,
+			Fetch: func(ctx context.Context, request boundary.CraftingRequest) (boundary.CraftingEntries, error) {
+				return fetch(ctx, supplier, request, time.Now())
+			},
 		},
-	}}
+		photo: upstream.Route[boundary.CraftingPhotoRequest, loadedPhoto]{
+			Module: Module,
+			Fetch: func(ctx context.Context, request boundary.CraftingPhotoRequest) (loadedPhoto, error) {
+				return fetchPhoto(ctx, supplier, request.Path)
+			},
+			Write: func(w http.ResponseWriter, photo loadedPhoto) {
+				w.Header().Set("Content-Type", photo.mediaType)
+				_, _ = w.Write(photo.body)
+			},
+		},
+	}
 }
 
 // PostApiCrafting serves the schema's POST /api/crafting.
 func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) {
-	cr.route.ServeHTTP(w, r)
+	cr.list.ServeHTTP(w, r)
 }
 
-// fetch answers one request: the project at its slot of the craft's day, and at slot 0 the craft's
-// failure where it has none.
-func fetch(ctx context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest) (boundary.CraftingSlot, error) {
+// PostApiCraftingPhoto serves the schema's POST /api/crafting/photo.
+func (cr CraftingRoute) PostApiCraftingPhoto(w http.ResponseWriter, r *http.Request) {
+	cr.photo.ServeHTTP(w, r)
+}
+
+// loadedPhoto is a photo's bytes with the media type they give.
+type loadedPhoto struct {
+	mediaType string
+	body      []byte
+}
+
+func loadPhoto(body []byte) (loadedPhoto, error) {
+	mediaType, err := photoType(body)
+	return loadedPhoto{mediaType: mediaType, body: body}, err
+}
+
+// fetchPhoto answers the photo at path on the image host, where that address is admitted and is
+// the photo of one of the newest maxFromNewest projects of a craft's feed. The feeds are read
+// through the supplier. Where none that answered names the photo, a feed that failed is the answer,
+// the first in display order, and otherwise the path is refused.
+func fetchPhoto(ctx context.Context, supplier *upstream.Supplier, path string) (loadedPhoto, error) {
+	address, admitted := photoAddress(path)
+	if !admitted {
+		return loadedPhoto{}, upstream.Invalid("the path names no photo this route fetches")
+	}
+
+	var failure error
+	for _, craft := range craftOrder {
+		candidates, err := upstream.Get(ctx, supplier, crafts[craft].feedURL, parseFeed)
+		if err != nil {
+			failure = cmp.Or(failure, err)
+			continue
+		}
+		newest := candidates[:min(len(candidates), maxFromNewest)]
+		if slices.ContainsFunc(newest, func(p project) bool { named, _ := photoPath(p.photo); return named == path }) {
+			return upstream.Get(ctx, supplier, address, loadPhoto)
+		}
+	}
+	if failure != nil {
+		return loadedPhoto{}, failure
+	}
+	return loadedPhoto{}, upstream.Invalid("the path names no photo this route fetches")
+}
+
+// craftOrder is the order the crafts are shown in.
+var craftOrder = []boundary.CraftingCraft{boundary.Knitting, boundary.Sewing, boundary.Quilting}
+
+// askedOf is what the request asks of craft.
+func askedOf(request boundary.CraftingRequest, craft boundary.CraftingCraft) boundary.CraftingFeedRequest {
+	switch craft {
+	case boundary.Sewing:
+		return request.Sewing
+	case boundary.Quilting:
+		return request.Quilting
+	}
+	return request.Knitting
+}
+
+// fetch answers one request: each craft's projects of the interval at falls in, interleaved by
+// position, with a craft's failure in its place.
+func fetch(ctx context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest, at time.Time) (boundary.CraftingEntries, error) {
 	if err := validate(request); err != nil {
-		return boundary.CraftingSlot{}, upstream.Invalid(err.Error())
+		return boundary.CraftingEntries{}, upstream.Invalid(err.Error())
 	}
-	walk, cancel := context.WithTimeout(ctx, walkBudget)
-	defer cancel()
 
-	entry := pick(walk, supplier, request, time.Now())
-	if entry == nil && request.Slot == 0 {
-		entry = failureEntry(crafts[request.Craft])
+	perCraft := make([][]boundary.CraftingEntry, len(craftOrder))
+	var wg sync.WaitGroup
+	for i, craft := range craftOrder {
+		wg.Go(func() { perCraft[i] = craftEntries(ctx, supplier, craft, askedOf(request, craft), at) })
 	}
-	return boundary.CraftingSlot{Entry: entry}, nil
+	wg.Wait()
+
+	entries := []boundary.CraftingEntry{}
+	for position := 0; ; position++ {
+		taken := false
+		for _, own := range perCraft {
+			if position < len(own) {
+				entries = append(entries, own[position])
+				taken = true
+			}
+		}
+		if !taken {
+			return boundary.CraftingEntries{Entries: entries}, nil
+		}
+	}
 }
 
-// pick returns the slot-th project of the craft's day whose photo loads, or nil. Photos the supplier
-// already holds come first, in the day's order, so a slot keeps the photo it got; the rest follow in
-// the day's order, a photo that fails passed over. The walk's end or a refusal by the rate limit
-// stops the walk (SRS076<!-- The crafting module chooses each craft's projects afresh each day from
-// the newest in its window -->).
-func pick(walk context.Context, supplier *upstream.Supplier, request boundary.CraftingRequest, at time.Time) *boundary.CraftingEntry {
-	candidates, err := upstream.Get(walk, supplier, crafts[request.Craft].feedURL, parseFeed)
+// craftEntries is one craft's projects of the interval: the first asked.Count of the interval's
+// order whose photos load, each photo that fails replaced by the next candidate. A craft whose feed
+// fails, or has no photo that loads, is its failure alone.
+func craftEntries(ctx context.Context, supplier *upstream.Supplier, craft boundary.CraftingCraft, asked boundary.CraftingFeedRequest, at time.Time) []boundary.CraftingEntry {
+	own := crafts[craft]
+	candidates, err := upstream.Get(ctx, supplier, own.feedURL, parseFeed)
 	if err != nil {
-		return nil
+		return []boundary.CraftingEntry{failureEntry(own)}
 	}
-	var held, unheld []project
-	for _, p := range todaysOrder(candidates, request, at) {
-		switch {
-		case !admitPhotoURL(p.photo):
-		case upstream.Holds(supplier, p.photo):
-			held = append(held, p)
-		default:
-			unheld = append(unheld, p)
+
+	type source struct {
+		project project
+		path    string
+	}
+	var order []source
+	for _, p := range sampleOrder(candidates, asked, at) {
+		if path, admitted := photoPath(p.photo); admitted {
+			order = append(order, source{p, path})
 		}
 	}
 
-	loaded := 0
-	for _, p := range slices.Concat(held, unheld) {
-		photo, err := upstream.Get(walk, supplier, p.photo, photoURI)
-		switch {
-		case err == nil && loaded == request.Slot:
-			return projectEntry(p, photo)
-		case err == nil:
-			loaded++
-		case walk.Err() != nil || rateLimited(err):
-			return nil
+	var shown []boundary.CraftingEntry
+	for next := 0; len(shown) < asked.Count && next < len(order); {
+		batch := order[next:min(len(order), next+asked.Count-len(shown))]
+		next += len(batch)
+
+		loads := make([]bool, len(batch))
+		var wg sync.WaitGroup
+		for i, s := range batch {
+			wg.Go(func() {
+				address, _ := photoAddress(s.path)
+				_, err := upstream.Get(ctx, supplier, address, loadPhoto)
+				loads[i] = err == nil
+			})
+		}
+		wg.Wait()
+
+		for i, s := range batch {
+			if loads[i] {
+				shown = append(shown, projectEntry(s.project, s.path))
+			}
 		}
 	}
-	return nil
-}
-
-// rateLimited reports whether err is the supplier's own rate limit refusing a call.
-func rateLimited(err error) bool {
-	var failure *upstream.Error
-	return errors.As(err, &failure) && failure.Outcome == upstream.RateLimited
+	if len(shown) == 0 {
+		return []boundary.CraftingEntry{failureEntry(own)}
+	}
+	return shown
 }

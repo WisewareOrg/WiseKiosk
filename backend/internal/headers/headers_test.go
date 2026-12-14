@@ -43,6 +43,8 @@ func (stubModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) 
 
 func (stubModules) PostApiCrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
+func (stubModules) PostApiCraftingPhoto(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+
 func answerJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
@@ -204,9 +206,9 @@ func TestCSPConnectDefaultAndBaseAreExactlySelf(t *testing.T) {
 	}
 }
 
-func TestCSPImagesComeFromTheSiteOrTheReplyOnly(t *testing.T) {
+func TestCSPImagesComeFromTheSiteOrAnObjectURLOnly(t *testing.T) {
 	directives := servedCSP(t)
-	if got, want := directives["img-src"], []string{"'self'", "data:"}; !slices.Equal(got, want) {
+	if got, want := directives["img-src"], []string{"'self'", "blob:"}; !slices.Equal(got, want) {
 		t.Errorf("img-src = %v, want exactly %q — no host, wildcard or other scheme admitted", got, want)
 	}
 }

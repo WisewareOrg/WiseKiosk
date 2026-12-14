@@ -126,8 +126,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 	const (
 		weatherBody = `{"lat":0,"lon":0}`
 		parkBody    = `{"parks":["Magic Kingdom"]}`
-		// craftingBody asks knitting for its first project from a window of one.
-		craftingBody = `{"craft":"knitting","slot":0,"perDay":1,"fromNewest":1}`
+		// craftingBody asks each craft for one project from a window of one.
+		craftingBody = `{"knitting":{"count":1,"fromNewest":1},"sewing":{"count":1,"fromNewest":1},"quilting":{"count":1,"fromNewest":1}}`
 	)
 	cases := []struct {
 		name   string
@@ -141,8 +141,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"weather path, the body park admits", "/api/weather", parkBody, http.StatusBadRequest, "", false},
 		{"park path, the body park admits", "/api/park-wait-times", parkBody, http.StatusOK, `"parks"`, true},
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
-		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, `"entry"`, true},
-		{"crafting path, a body naming no craft", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
+		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusOK, `"entries"`, true},
+		{"crafting path, a body naming no count", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

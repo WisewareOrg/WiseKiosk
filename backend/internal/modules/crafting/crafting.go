@@ -5,7 +5,6 @@ package crafting
 
 import (
 	"bytes"
-	"encoding/base64"
 	"encoding/xml"
 	"fmt"
 	"net/url"
@@ -32,9 +31,7 @@ var crafts = map[boundary.CraftingCraft]craft{
 	boundary.Quilting: {"Quilting", "https://www.favequilts.com/rss-feed"},
 }
 
-// imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its
-// projects from one external craft-project source, and their photos only from that source's image
-// host -->).
+// imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->).
 const imageHost = "irepo.primecp.com"
 
 // project is one post of a feed that can be shown: its title and the address of
@@ -63,30 +60,17 @@ func excluded(category string) bool {
 // no project, or titled as an eBook or lookbook -->).
 var excludedTitleWords = []string{"ebook", "ebooks", "e-book", "e-books", "lookbook", "lookbooks"}
 
-// excludedTitle reports whether title has a word in excludedTitleWords, compared
-// whole and case-folded. A word is a run of letters and digits, joined by a
-// hyphen-minus only where a letter or digit stands on each side.
+// excludedTitle reports whether title has a word in excludedTitleWords. A word is a
+// whitespace-separated token with the punctuation around it trimmed, compared whole and
+// case-folded.
 func excludedTitle(title string) bool {
-	runes := []rune(title)
-	forming := func(i int) bool {
-		return i >= 0 && i < len(runes) && (unicode.IsLetter(runes[i]) || unicode.IsDigit(runes[i]))
-	}
-	isListed := func(word string) bool {
-		return slices.ContainsFunc(excludedTitleWords, func(listed string) bool { return strings.EqualFold(listed, word) })
-	}
-	var word strings.Builder
-	for i, r := range runes {
-		switch {
-		case forming(i), r == '-' && forming(i-1) && forming(i+1):
-			word.WriteRune(r)
-		default:
-			if isListed(word.String()) {
-				return true
-			}
-			word.Reset()
+	for _, token := range strings.Fields(title) {
+		word := strings.TrimFunc(token, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+		if slices.ContainsFunc(excludedTitleWords, func(listed string) bool { return strings.EqualFold(listed, word) }) {
+			return true
 		}
 	}
-	return isListed(word.String())
+	return false
 }
 
 // parseFeed reads a feed's posts, newest first as the feed gives them, leaving out
@@ -127,103 +111,100 @@ func admitPhotoURL(raw string) bool {
 		strings.EqualFold(address.Hostname(), imageHost)
 }
 
-// photoURI makes the data URI of a photo, typed by its bytes alone: a JPEG or a
-// PNG, and nothing else (SRS078<!-- The crafting module admits a photo only when its bytes are a
-// JPEG or a PNG image -->).
-func photoURI(body []byte) (string, error) {
-	var mime string
+// photoPath is the path, with any query, of a photo address on the image host; it reports false
+// for an address admitPhotoURL refuses.
+func photoPath(raw string) (string, bool) {
+	if !admitPhotoURL(raw) {
+		return "", false
+	}
+	address, err := url.Parse(raw)
+	if err != nil {
+		return "", false
+	}
+	return address.RequestURI(), true
+}
+
+// photoAddress is the address of the photo at path on the image host; it reports false for a path
+// that does not make an address admitPhotoURL admits.
+func photoAddress(path string) (string, bool) {
+	if !strings.HasPrefix(path, "/") {
+		return "", false
+	}
+	address := "https://" + imageHost + path
+	return address, admitPhotoURL(address)
+}
+
+// photoType is the media type of a photo, typed by its bytes alone: a JPEG or a PNG, and nothing
+// else (SRS078<!-- The crafting module admits a photo only when its bytes are a JPEG or a PNG image -->).
+func photoType(body []byte) (string, error) {
 	switch {
 	case bytes.HasPrefix(body, []byte("\xFF\xD8\xFF")):
-		mime = "image/jpeg"
+		return "image/jpeg", nil
 	case bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")):
-		mime = "image/png"
-	default:
-		return "", fmt.Errorf("the photo is neither a JPEG nor a PNG")
+		return "image/png", nil
 	}
-	return "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(body), nil
+	return "", fmt.Errorf("the photo is neither a JPEG nor a PNG")
 }
 
-// dayNumber numbers the date of at, read in at's own location.
-func dayNumber(at time.Time) int64 {
-	y, m, d := at.Date()
-	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC).Unix() / 86400
+// intervalNumber numbers the interval at falls in: the feed's cache hold, counted from the epoch.
+func intervalNumber(at time.Time) int64 {
+	return at.Unix() / int64(Config().SuccessTTL/time.Second)
 }
 
-// todaysOrder is the order projects are tried in on the date of at: the newest
-// asked.FromNewest candidates, rotated to start at the day's offset. The first
-// asked.PerDay are the day's choice and the rest the next candidates
-// (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
-// in its window -->).
-func todaysOrder(candidates []project, asked boundary.CraftingRequest, at time.Time) []project {
+// sampleOrder is the order projects are tried in during the interval at falls in: the newest
+// asked.FromNewest candidates, rotated to start at the interval's offset. The first asked.Count
+// are the sample and the rest the next candidates.
+func sampleOrder(candidates []project, asked boundary.CraftingFeedRequest, at time.Time) []project {
 	window := candidates[:max(0, min(asked.FromNewest, len(candidates)))]
-	if len(window) <= asked.PerDay {
+	if len(window) <= asked.Count {
 		return slices.Clone(window)
 	}
-	start := int(dayNumber(at) * int64(asked.PerDay) % int64(len(window)))
+	start := int(intervalNumber(at) * int64(asked.Count) % int64(len(window)))
 	return append(slices.Clone(window[start:]), window[:start]...)
 }
 
-// The bounds a request is judged against (SRS074<!-- The crafting module admits per craft a daily
-// count of 1 to 16, a recent window of 1 to 50 no smaller than the count, and a slot within the
-// count -->).
+// The bounds a request is judged against.
 const (
-	minPerDay     = 1
-	maxPerDay     = 16
+	minCount      = 1
+	maxCount      = 16
 	maxFromNewest = 50
 )
 
-// validate refuses a request outside the module's crafts and bounds. The text says what is accepted
-// and never echoes what was sent.
+// validate refuses a request with a count or window outside the bounds. The text says what is
+// accepted and never echoes what was sent.
 func validate(request boundary.CraftingRequest) error {
-	if _, carried := crafts[request.Craft]; !carried {
-		return fmt.Errorf("the craft must be knitting, sewing or quilting")
-	}
-	if request.PerDay < minPerDay || request.PerDay > maxPerDay || request.PerDay > request.FromNewest || request.FromNewest > maxFromNewest {
-		return fmt.Errorf("the count must be %d to %d and its window no smaller than the count and at most %d",
-			minPerDay, maxPerDay, maxFromNewest)
-	}
-	if request.Slot < 0 || request.Slot >= request.PerDay {
-		return fmt.Errorf("the slot must be from 0 to one less than the count")
+	for _, asked := range []boundary.CraftingFeedRequest{request.Knitting, request.Sewing, request.Quilting} {
+		if asked.Count < minCount || asked.Count > maxCount || asked.Count > asked.FromNewest || asked.FromNewest > maxFromNewest {
+			return fmt.Errorf("the count must be %d to %d and its window no smaller than the count and at most %d",
+				minCount, maxCount, maxFromNewest)
+		}
 	}
 	return nil
 }
 
-// projectEntry is the entry of a project shown with its photo's data URI.
-func projectEntry(p project, photo string) *boundary.CraftingEntry {
-	return &boundary.CraftingEntry{Available: true, Title: &p.title, Photo: &photo}
+// projectEntry is the entry of a project shown with its photo's path on the image host.
+func projectEntry(p project, path string) boundary.CraftingEntry {
+	return boundary.CraftingEntry{Available: true, Title: &p.title, Photo: &path}
 }
 
 // failureEntry is the entry of a craft that has no project to show.
-func failureEntry(c craft) *boundary.CraftingEntry {
+func failureEntry(c craft) boundary.CraftingEntry {
 	message := c.name + " feed unavailable"
-	return &boundary.CraftingEntry{Available: false, Message: &message}
+	return boundary.CraftingEntry{Available: false, Message: &message}
 }
-
-// walkBudget bounds one request's walk of the day's order, spent across the feed and every photo it
-// asks for (docs/contracts/module-contract.md § Writing the module's requirements).
-const walkBudget = 2 * upstream.DefaultTimeout
 
 // Config is the policy this module's supplier runs under.
 //
-// SuccessTTL is how long a feed or a loaded photo is served from cache
-// (SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a
-// craft's feed --> and
-// SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->);
-// NegativeTTL is the failing path's own bound
-// (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes
-// for a craft's feed -->), for a feed or a photo.
+// SuccessTTL is how long a feed or a loaded photo is served from cache, and the length of the
+// interval a sample holds for. NegativeTTL is the failing path's own bound.
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
-//
-// The page's read cadence is the crafting module's readIntervalMs in frontend/src/lib/modules.ts
-// (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
-// five minutes behind its source -->).
 func Config() upstream.Config {
 	return upstream.Config{
 		SuccessTTL:        24 * time.Hour,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxPerDay), // room for one cold read's requests at the largest daily count
+		Burst:             len(crafts) * (1 + 2*maxCount), // one feed, and each photo at the largest count with one replacement
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}
