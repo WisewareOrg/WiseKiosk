@@ -4,26 +4,21 @@ header: |
   The crafting module draws only its own route's answer and reaches no other origin
 level: 114
 links:
-- SRS073: 4IRXfAGUrVoSJfbZpFbnZrt6QSBwnLyDX5BVHtz3rQo=
+- SRS073: SvM1gc9t5NnW6zM0XKTMnI9SY9QV9T1RwUawMjqYC2g=
 normative: true
-rationale: |
-  The shape of TST082<!-- The park-wait-times module reads one external source and no other -->. No
-  request for a photo leaves the page either, the image host included, so the photo it draws is the one
-  its route carried. That such a photo decodes and displays on the served page is
-  TST113's<!-- A photo carried in the reply decodes and displays on the served page under its shipped policy -->.
+rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST092:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 95095f9bb7b6340ac92bf56c55e9acad557f17e63bf24708f0059d319cc139b1
+  sha: f7845e903286892f7af6ff7f08a4f94f4f32364fa4cc49b0105e33e85e09c0a7
   type: file
-reviewed: 7tvt5dDMt-j0zpRSUaNwLbrlJlh8QglL8YH3u7bm_Gk=
+reviewed: EAy2YtFVFdX2qWBmA-J_JDeiIlAl2PmNHmciSpf6sIc=
 status: accepted
 text: |
-  Render test in frontend/src/modules/crafting/crafting.spec.ts driving the module against a
-  staged route, asserting it draws only what that route answered, and observing the traffic the page
-  causes to assert that no request leaves the page except to the module's own route, and none to the
-  source's image host.
+  On the rendered page, with the module's route staged: the module draws only what that route
+  answered, and the traffic the page causes holds no request that leaves the page except to the
+  module's own route.
 verification-justification: |
   Settles that the page asks one party, its own route, and draws that party's answer, photos included.
   Leaves unproven that no second source sits behind the route, which the shaping checks reach rather

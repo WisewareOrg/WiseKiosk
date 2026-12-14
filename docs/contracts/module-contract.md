@@ -320,8 +320,8 @@ constraint that is, that item's own rationale hands to the module, and it is sta
 `SRS`.
 
 An upstream-backed module's timing is stated in its requirements, and each figure is carried together
-with the rationale that produced it — the figure in the item, argued in the item, rather than a
-constant somewhere with a comment beside it. **Before any of them is written, the author enumerates
+with its basis — the figure in the item's text, its basis in one clause of the item's rationale,
+rather than a constant somewhere with a comment beside it. **Before any of them is written, the author enumerates
 every observable figure the module will ship**: both cache TTLs, the poll cadence, the upstream rate
 bound, the rate its rate bucket admits and the burst that bucket holds, how far ahead anything it
 forecasts reaches, how long it waits for its source to answer before abandoning the ask, how much of

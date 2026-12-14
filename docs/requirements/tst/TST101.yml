@@ -4,27 +4,23 @@ header: |
   JPEG and PNG photos are admitted by their bytes, and every other type is refused
 level: 123
 links:
-- SRS078: 9ZTdW3TvFlgh4cxOcVfVGiCyQkiGnoH3D6PRVb1TtLo=
+- SRS078: 5GojWbYFwX-abS-DmijZw-_CZA5ZhixRINwny1VLkPQ=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
-reviewed: NhccB9M7ubxWTQoXiKuYPDzjNFTAsDvzkOASEN0X1Eg=
+reviewed: j-jipV-0r1jplgTFccehFXkQgnCLcrPcgzUjsBt86BM=
 status: accepted
 text: |
-  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
-  without a network, asserting that photo bodies whose bytes are a JPEG or a PNG are admitted, the
-  type carried with the photo taken from the bytes; and that SVG, WebP and GIF bodies, an empty body and
-  a body shorter than an image's opening bytes are refused.
+  In the module's shaping, without a network: photo bodies whose bytes are a JPEG or a PNG are
+  admitted, the type carried with the photo taken from the bytes; and a body of any other image type,
+  an SVG included, an empty body and a body shorter than an image's opening bytes are refused.
 verification-justification: |
-  Settles the admitted set. That a photo is judged on its bytes rather than on the type its source
-  declares holds by the shape of the module's photo judgement, which is handed the body alone and never
-  the declared type, so a declared type cannot reach it and a check staging a mismatched label would
-  assert nothing more; a change that handed it the declared type is not one this check catches. Leaves
-  unproven that an admitted photo decodes on the device, and that a body whose opening bytes match is
-  well formed beyond them.
+  Settles the admitted set over the bytes the judgement is handed. Leaves unproven a change that handed the
+  judgement the type the source declares, which this check does not catch; that an admitted photo
+  decodes on the device; and that a body whose opening bytes match is well formed beyond them.
 verification-method: test

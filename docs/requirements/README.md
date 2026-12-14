@@ -29,6 +29,22 @@ references to it stay valid.
 > children) was placeholder content and was cleared by the requirements rewrite; IDs were
 > re-established from `001` with new meanings. Permanence applies from that reset forward.
 
+## Standards this tree follows
+
+Three attributes follow a named external practice, so an author or an agent can read the rule at its
+source rather than infer it from the items already in the tree:
+
+- **`rationale`** — the requirement attribute of the INCOSE *Guide to Writing Requirements* and the
+  NASA *Systems Engineering Handbook* (NASA/SP-2016-6105 Rev 2, § 4.2 and Appendix C): every `SYS` and `SRS`
+  item states in one or two sentences why it exists. Analysis and rejected alternatives live in the
+  decision record the rationale points to — an ADR, the module contract, a module's UI design spec —
+  never in the item.
+- **A `TST` item's text** — the test case of RTCA DO-178C: the conditions, the inputs, and the
+  expected results, read in this tree as given / apply / observe. The test procedure — its file, its steps, its cases within a class — is the
+  test's own. The tree adopts that split, not DO-178C conformance.
+- **`verification-justification`** — this tree's own ([ADR 0009 rev 3](../decisions/0009-verification-justification-attribute.md)),
+  held to the same length as `rationale`.
+
 ## Item attributes
 
 Beyond Doorstop's native fields, every item carries four stored attributes
@@ -39,8 +55,8 @@ Beyond Doorstop's native fields, every item carries four stored attributes
 |---|---|---|
 | `status` | `proposed` \| `accepted` | Human review state. `proposed` items live on `main` — the tree is the backlog — but implementing against one is building on unbaselined spec |
 | `verification-method` | `test` \| `inspection` \| `analysis` \| `demonstration` | How the requirement is verified; gates route on it |
-| `verification-justification` | one or two sentences | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. Why the check is shaped as it is belongs in `rationale`, or nowhere. **Required on every item** |
-| `rationale` | free text | Why the requirement exists. **Required at the `SYS` tier**, optional below |
+| `verification-justification` | one or two sentences | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. **Required on every item** |
+| `rationale` | one or two sentences | Why the requirement exists — a comment on the text, not an argument, pointing at the decision record where one exists. **Required on every `SYS` and `SRS` item**; a `TST` item carries none, its why being its parent's |
 
 **A requirement states the property and names no resources** — which file, endpoint, package or tool
 delivers it is not the item's. Nothing decides this mechanically, so it is question 15, *Named
@@ -52,8 +68,8 @@ obligation that leaves no artifact is carried
 several items may be discharged by one test and one item may need several. Counting `TST` items
 against test functions measures nothing.
 
-**A `TST` item's text is a test case, in the sense DO-178C gives one: given a precondition, apply a
-stimulus, observe a response.** It names the classes of input and every boundary its parent states a
+**A `TST` item's text is a test case in DO-178C's sense — conditions, inputs and expected results —
+read as: given a precondition, apply a stimulus, observe a response.** It names the classes of input and every boundary its parent states a
 figure for, and where the response is observed — at the route, the page, the configuration — which is
 what places the test at its level. Which file holds the test, its cases within a class and its
 parametrisation are the test procedure's: the test's own, reached through `references`, and free to

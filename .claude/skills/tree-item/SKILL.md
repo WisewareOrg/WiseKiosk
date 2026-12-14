@@ -69,7 +69,8 @@ a deliberate stub, which stays `proposed` — see [pending-stub](../pending-stub
   ([ADR 0009 rev 3](../../../docs/decisions/0009-verification-justification-attribute.md)); at `test`
   it says what the check leaves unproven, below `test` what blocks a mechanical check. The single most
   commonly missed attribute, because it is the one an item copied from older content will not have.
-- **`rationale` is required at the `SYS` tier**, optional below.
+- **`rationale` is one or two sentences, required on every `SYS` and `SRS` item and absent on a `TST`**
+  ([`docs/requirements/README.md` § Standards this tree follows](../../../docs/requirements/README.md#standards-this-tree-follows)).
 - **`header`**: non-empty, drawn only from `A-Z a-z 0-9` space and `` , . ' ( ) & : ; - ``, and not a
   prefix of any other item's header. The charset is an allowlist, so a `/` or a `|` is rejected — write
   *twelve-hour*, not `12/24-hour`.

@@ -4,65 +4,25 @@ header: |
   The crafting module leaves out posts with no photo, filed under a category that holds no project, or titled as an eBook or lookbook
 level: 80
 links:
-- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+- SYS012: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
 normative: true
 rationale: |
-  A craft feed carries more than projects. Beside the things people made it posts tutorials and tips,
-  profiles of companies and designers, charity lists and collections, and a post that files no project
-  answers nothing a viewer looking for something to make is asking. A post with no photo has nothing
-  the card can show. All three are left out before the window is taken, so the window is counted in projects
-  rather than in posts.
-  The module names the categories that file no project, and a post's category is matched as a whole:
-  the category string, trimmed and case-folded, compared exactly against the module's set - never a
-  substring or a word within it. A word match would cut real projects, because a category named for
-  tutorials or basics can hold real patterns.
-  Some categories are deliberately not left out. The video-tutorial categories mostly hold real patterns
-  with a project's photo, and the miscellaneous categories hold both kinds; the error that costs a
-  viewer a real project is the worse of the two, so they are kept. The imperfection runs the other way
-  as well and is accepted: a category left out can also hold a real project.
-  The source also announces free eBooks and lookbooks - collections of patterns rather than a project -
-  and most carry no category while some are filed under a real project category, so the category set
-  cannot reach them. They are left out by their title instead, by words drawn from the feeds as read
-  on 2026-12-12: a title holding ebook, ebooks, e-book, e-books, lookbook or lookbooks as a
-  whole word, in any letter case. A word in the title is the right test here where it is the wrong one
-  for a category, because a title calling itself an eBook is the announcement itself, while a category
-  named for tutorials can hold real patterns. The word must stand whole: a title holding the same
-  letters inside another word, or the word book on its own, names a project - a notebook, a scrapbooking
-  quilt, a cover for a book reader - and is kept. The plain keyboard hyphen joins a word when it stands
-  between two letters or digits, which is how e-book stands whole, so a title calling a project
-  lookbook-inspired is kept. That hyphen with nothing on one side joins the word to nothing, and so
-  ends it; so does every other hyphen or dash character, none of which the feeds were seen to use
-  inside a word.
-  Which categories the set holds is the module's code and is not written here, since a second copy with
-  nothing checking that it agrees with the first would go stale silently. The title words are written
-  here because they are a decided list rather than the module's free choice: the module's list
-  implements it, and changing a word is a change to this item. Each word is a row of
-  TST100<!-- Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept -->,
-  so a word the code drops fails it. Both lists are in code and neither is a configuration key, so
-  SRS024<!-- Every offered configuration key is exercised at a non-default value --> reaches neither.
-  This is a refinement of what the module puts across the boundary rather than a competing obligation,
-  in the shape of
-  SRS066<!-- The park-wait-times module excludes entities its configuration or its own defaults name
-  -->: it says what does not count as a project in the first place.
+  A craft feed also posts tutorials, profiles, collections and announcements, which give a viewer
+  nothing to make or see, so they are left out before the window is taken.
 ref: ''
-reviewed: ehJ6YCxDkv8rhzZXQgxeWS7RLoAqHGvRNzif-6VvzXI=
+reviewed: 0Aw707d8OQ5vnEKLMsKKXeM2ryANBoZz40Dc8pA5MFY=
 status: accepted
 text: |
   The crafting module shall leave out of each feed's candidates any post with no photo, any post filed
   under a category the module names as holding no project, and any post whose title calls it an eBook
   or a lookbook.
 verification-justification: |
-  Read from the module's shaping against hand-written feeds, without a network: a post with no photo, a
-  post filed under a category the module names, and a post whose title holds one of the module's
-  announcement words as a whole word, in any letter case and whatever its category, are absent from the
-  candidates; a post filed under a similar-looking category the module does not name is kept, and the
-  category match is whole-string and case-folded; and a post whose title holds those letters only inside
-  another word, or the word book alone, or one of the words joined to another by the plain hyphen
-  between letters, is kept.
-  What it cannot settle is that the set names every category the source files non-projects under, or
-  will - a category the hand-written feeds do not hold, or one the source adds, is unproven here - nor
-  that a kept category holds only projects, which is the accepted imperfection rather than a defect; nor
-  that every announcement the source posts uses one of those words in its title, or that no real
-  project's title does. It is bounded by the hand-written feeds the suite holds, whose titles are written
-  for the suite rather than taken from the source.
+  Settles, against hand-written feeds, that a post with no photo, one filed under a category the module
+  names, matched whole-string and case-folded, and one whose title holds an announcement word as a
+  whole word, in any letter case and under any category, are left out, while a similar-looking category
+  and a title holding those letters only inside another word, the word book alone, or a word joined to
+  another by the plain hyphen between letters are kept. Leaves unproven a category the hand-written
+  feeds do not hold or the source adds; that a kept category holds only projects, the accepted
+  imperfection; that every announcement uses one of those words in its title, or that no real project's
+  title does; and any title beyond those the suite writes, none being taken from the source.
 verification-method: test

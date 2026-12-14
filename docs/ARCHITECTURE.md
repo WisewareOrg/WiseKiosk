@@ -389,6 +389,8 @@ buffer is about the same again, so about 2.7 MiB per concurrent request at a `Ma
 also excludes the walk's encodings of the photos it passes before its slot, each about 1.33 MiB,
 made one after another and dropped: a request for slot k makes up to k + 1 of them, short-lived
 allocation and not a held footprint.
+Against those bounds, a typical crafting footprint is about 3 to 5 MB at four projects per craft:
+the JPEG photos sampled from the source on 2026-12-09 were 40 to 241 KB each.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.

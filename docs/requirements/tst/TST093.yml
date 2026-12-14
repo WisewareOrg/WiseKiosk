@@ -4,28 +4,23 @@ header: |
   A photo address off the source's image host, or not over https, is refused
 level: 115
 links:
-- SRS073: 4IRXfAGUrVoSJfbZpFbnZrt6QSBwnLyDX5BVHtz3rQo=
+- SRS073: SvM1gc9t5NnW6zM0XKTMnI9SY9QV9T1RwUawMjqYC2g=
 normative: true
-rationale: |
-  The host pin, judged by rejection. That a refused photo is passed over for the next candidate is the
-  walk's, and is asserted beneath
-  SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest in its
-  window -->, not here.
+rationale: ''
 ref: ''
 references:
 - keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
-reviewed: c7_TBZgx1RUFqaNt8gZkNE3S3yX3LHWnMvNrWEDJLyE=
+reviewed: sL0p8JnEIpun9PAQWtfdG_5niHGPCIfOoSFCN5UBRbs=
 status: accepted
 text: |
-  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
-  without a network, asserting a photo address is refused for each of: an http scheme; a loopback or
-  internal address; a user-information trick, the image host written before an at-sign and another host
-  after it; a suffix trick, the image host followed by another domain; a different port; and an
-  unrelated host, by name and as a public IP literal. The valid variant, the image host spelled in a
-  different case, is admitted.
+  In the module's shaping, without a network: a photo address is refused for each of an http scheme;
+  a loopback or internal address; a user-information trick, the image host written before an at-sign
+  and another host after it; a suffix trick, the image host followed by another domain; a different
+  port; and an unrelated host, by name and as a public IP literal. The valid variant, the image host
+  spelled in a different case, is admitted.
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
   https, across the hostile spellings listed. Leaves unproven that a refused address is never

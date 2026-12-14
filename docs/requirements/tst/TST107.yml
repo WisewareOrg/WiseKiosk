@@ -4,36 +4,28 @@ header: |
   The feed hold and read cadence keep the choice within a day and five minutes of the source
 level: 129
 links:
-- SRS082: YHskwYs6xTo9jk4zjIsG-cEn1vedl-yBahs2QATO1tM=
+- SRS082: 72CXVcup4cpNzpRqe1x3QOCU3MHwy8VLPfyPT5_P2_A=
 normative: true
-rationale: |
-  Two halves in one item, the split of
-  TST079<!-- The shown wait is no more than five minutes behind the source -->: one reads the hold from
-  the route's declared policy, the other reads the page's read cadence from what a viewer sees. Neither
-  half reads the other's figure; that the hold and the cadence compose into the parent's bound is the
-  arithmetic its rationale states.
+rationale: ''
 ref: ''
 references:
 - keyword: func TestTST107_TheFeedHoldIsNoLongerThanADay(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 95095f9bb7b6340ac92bf56c55e9acad557f17e63bf24708f0059d319cc139b1
+  sha: f7845e903286892f7af6ff7f08a4f94f4f32364fa4cc49b0105e33e85e09c0a7
   type: file
-reviewed: 63I9oCO8KOcp6btnyL38aEZCZx9WGqo5ESz0QgO3i60=
+reviewed: b5ndRCw-4KAV3PHLmyQADmsbujdBoSX2yCEsC_0IL9M=
 status: accepted
 text: |
-  Two checks. A unit test in backend/internal/modules/crafting/crafting_test.go reading the route's
-  declared policy, asserting the feed's success hold is no longer than twenty-four hours. And a render
-  test in frontend/src/modules/crafting/crafting.spec.ts under a driven clock against a staged answer
-  that changes, asserting that the page does not read again before its five-minute read interval,
-  stated in the test as a literal, is nearly up, and that once that interval has passed the changed
-  answer is shown, without the page being reloaded.
+  On the route's declared policy: the feed's success hold is no longer than twenty-four hours. And on
+  the rendered page under a driven clock, against a staged answer that changes: once the page's
+  five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
 verification-justification: |
   Settles the stated bound from the figure side and the viewer side: the feed's hold is no longer than
-  a day, and the page reads again at five minutes and not before that interval is nearly up. Leaves
+  a day, and the page shows a changed answer once its five-minute read interval has passed. Leaves
   unproven the bound as one observed age, each half holding only its own figure and the bound being
   their sum by the parent's arithmetic; and any ageing that appears only over a span longer than the
   suite runs.

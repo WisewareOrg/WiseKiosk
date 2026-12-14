@@ -4,7 +4,7 @@ header: |
   A craft's choice is fixed for a date, differs across dates, and is drawn from the window
 level: 120
 links:
-- SRS076: 4t8ayWtgcRgRDGZ_jR1J_KhTf3p4dPwXRk9R9ObhWsU=
+- SRS076: _wQdUPY1upiLNqwr1G-AB34T4NFD5cwQClwekEBh_mk=
 normative: true
 rationale: ''
 ref: ''
@@ -12,17 +12,15 @@ references:
 - keyword: func TestTST098_TheDaysChoiceIsFixedByTheDateAndDrawnFromTheNewestWindow(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
-reviewed: G7dmGrYEWUPL-w4y0jJ8-0g1omWkjeiAkv4RX7_6Y4I=
+reviewed: NItzFpV1eVPw8I6JIXhnHRWl4TkvORWVMQRzwW6j9dc=
 status: accepted
 text: |
-  Unit test over the module's shaping in backend/internal/modules/crafting/crafting_test.go,
-  without a network, asserting that the same feed, window and date give the same choice; that different
-  dates give different choices on a fixture where the window is larger than the count; and that the
-  choice is the daily count, drawn only from the window's newest projects.
+  In the module's shaping, without a network: the same feed, window and date give the same choice;
+  different dates give different choices where the window is larger than the count; and the choice is
+  the daily count, drawn only from the window's newest projects.
 verification-justification: |
   Settles the selection rule as a function of feed, window and date. Leaves unproven the choice across
-  a feed refetched mid-day or a backend restart, which is a stated residual rather than a property a
-  check holds; and which permutation is used, which the rule does not oblige.
+  a feed refetched mid-day or a backend restart, and which permutation is used.
 verification-method: test

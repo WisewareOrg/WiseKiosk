@@ -4,31 +4,29 @@ header: |
   A slot carries its project as a title and photo or nothing, and the page interleaves the crafts by position
 level: 124
 links:
-- SRS079: d6WERRqoFipiCPUrPznC2LNccTd30S6k-qlaGyqN3hg=
+- SRS079: YbPN7ClcszmIgXnB89RngMnce39qGyMeY-wmuy6Q1Q0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
 - keyword: 'TST102: interleaves the crafts by position'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: a40aaa71ef9fe76b3547671e86ee7c61a40f0f3cfb18485fbf216a1d9e4f23a4
+  sha: 793f921e2ece8aa35e00bf31cfe1f528e1d336d2ff6167ca8016ca3eec007888
   type: file
-reviewed: 8l9D6iRFKOVlpLMYPnIP7FpSHrlx8HU18INLgQATiiM=
+reviewed: jWMig4JdE7Hi9E1EmQudbhlh27IWiftmnmKLh0H8eAk=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
-  own supplier against a staged source, without a network, asserting that a slot with a project carries
-  exactly its title with its photo inside, the photo being that project's own; and that a slot past
-  the craft's last project carries no project. And, by a unit test of the module's read in
-  frontend/src/modules/crafting/crafting.test.ts against staged answers, that the crafts are
-  interleaved by position, so that a knitting craft of three, a sewing craft whose first slot is its
-  failure and whose second holds a project, and a quilting craft of two come out as the first
-  knitting, the sewing failure, the first quilting, the second knitting, the second quilting and the
-  third knitting.
+  At the module's route, through its own supplier against a staged source and without a network: a
+  slot with a project carries exactly its title with its photo inside, the photo being that project's
+  own; and a slot past the craft's last project carries no project. And at the page's read, against
+  staged answers for crafts of different lengths, one of which answers its first slot with its failure
+  and holds a project at its second: the crafts come out interleaved by position, a failure counting
+  as one entry and standing in place of its craft's projects, and a craft that has run out dropping
+  out of later rounds.
 verification-justification: |
   Settles what crosses the boundary for one slot, and the order the page's read puts the crafts in.
   Leaves unproven a feed shape the hand-written feeds do not hold, and that a title or photo is true of

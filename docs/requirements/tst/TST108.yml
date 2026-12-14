@@ -4,19 +4,14 @@ header: |
   An answering feed is asked once within its hold, with one request in flight
 level: 130
 links:
-- SRS083: wyef8Spq4v6E5SEMLwXji-cj2qkpX8oK60Unp9lnRHk=
+- SRS083: wwx8cjnuYJkofxvgB3VZsS-vDJsdDVLTZQopA17MhVo=
 normative: true
-rationale: |
-  The shape of TST080<!-- An answering source is asked at most once every five minutes per park -->,
-  with the counting done where the mechanism lives: every request the module makes goes through the
-  framework's fetch, whose hold and single flight are tested in its own package and cited here, so the
-  module's own part is the figure it declares. The figure is compared with a literal stated in the
-  check, never the module's own constant, so a change to the figure fails it.
+rationale: ''
 ref: ''
 references:
 - keyword: func TestTST108_TheFeedHoldIsNoShorterThanADay
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
 - keyword: func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL
   path: backend/internal/upstream/get_test.go
@@ -26,14 +21,12 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: ASLFIwwA4TgFQu_i1ljuQpUh8xt7QJg8u6kQOiL1Pa8=
+reviewed: aa7mi8k4iv0uzJBTOFhLN_O_1uRr0arDx_7vR1cWVB8=
 status: accepted
 text: |
-  Unit test over the policy the module's route declares, in
-  backend/internal/modules/crafting/crafting_test.go, asserting that its hold for an answer is no
-  shorter than twenty-four hours, declared in the test; and, by the framework's tests in
-  backend/internal/upstream/get_test.go, that a target asked for again within its hold for an answer is
-  served without a request and is fetched again once the hold is over, and that callers missing on one
+  On the policy the module's route declares: its hold for an answer is no shorter than twenty-four
+  hours. And, by the framework's tests, a target asked for again within its hold for an answer is
+  served without a request and is fetched again once the hold is over, and callers missing on one
   target at once share one request.
 verification-justification: |
   Settles the figure the module declares and, by the cited tests, the mechanism that turns it into one

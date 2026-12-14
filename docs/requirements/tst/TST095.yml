@@ -4,34 +4,25 @@ header: |
   The configuration refuses a craft's count and window just past their bounds, as the backend does
 level: 117
 links:
-- SRS074: CGROCRbjAqlYg84EkckButf0u0nacBCemNqc3jm4uLM=
+- SRS074: FcIClSWkwvoyKlmMl_-SnGV6d_0wpqAfPRNmnRgjgNI=
 normative: true
-rationale: |
-  At the configuration-validation tier, the tier of
-  SRS002<!-- A module-scoped configuration error is reported at that module -->. How the figures the
-  configuration admits are held to the figures the backend judges is the implementation's to choose;
-  this states only that they are held to one set.
+rationale: ''
 ref: ''
 references:
 - keyword: '])(''TST095: admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 789b00723814f0ceea00e902e9d53d80c3a197b04476570f946f52e326a230c7
+  sha: 35bc6766a31a4c47ca3cd192851e9347802ce17c90bbbd66e4a5403c352b8533
   type: file
 - keyword: '])(''TST095: refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 789b00723814f0ceea00e902e9d53d80c3a197b04476570f946f52e326a230c7
+  sha: 35bc6766a31a4c47ca3cd192851e9347802ce17c90bbbd66e4a5403c352b8533
   type: file
-- keyword: 'it(''TST095: refuses a key'
-  path: frontend/src/config/validate.test.ts
-  sha: 789b00723814f0ceea00e902e9d53d80c3a197b04476570f946f52e326a230c7
-  type: file
-reviewed: v0EGGM90s7Tu9dper_r2RW3N_qc6UoZMOsQCrxn95mc=
+reviewed: syqg1W5fD47PV_p_Zw6YpdJD4lLtHcU73fGPw_O0A7c=
 status: accepted
 text: |
-  Configuration-validation test asserting the configuration admits a craft's count and window
-  at each bound, and refuses a count of 17, a window of 51 and a window below the count; and that the
-  figures the configuration admits and the figures the backend judges are one set, so that a change to
-  either side alone fails.
+  In the configuration's validation: a craft's count of 1 and 16, a window of 1 and 50, and a window
+  equal to the count are admitted; and a count of 0 or 17, a window of 0 or 51, and a window below the
+  count are refused.
 verification-justification: |
   Settles that a configuration outside the bounds is refused where it is applied, at the same figures
   the backend judges. Leaves unproven what the largest reading the permitted bounds allow costs the device, the

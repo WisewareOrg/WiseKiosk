@@ -4,42 +4,30 @@ header: |
   A substitute keeps its slot after the photo it replaced answers again
 level: 147
 links:
-- SRS076: 4t8ayWtgcRgRDGZ_jR1J_KhTf3p4dPwXRk9R9ObhWsU=
+- SRS076: _wQdUPY1upiLNqwr1G-AB34T4NFD5cwQClwekEBh_mk=
 normative: true
-rationale: |
-  It checks the clause of its parent that a walk taking each slot afresh could break: a project passed
-  over does not displace, later that day, the project taken in its place. The choice in the day's order
-  is
-  TST098's<!-- A craft's choice is fixed for a date, differs across dates, and is drawn from the window -->,
-  and the passing over is
-  TST099's<!-- A failed photo or a refused address is passed over, and a refusal by the rate limit ends the walk without passing over -->.
-  The test is the one
-  TST110<!-- A photo is fetched only to fill a craft's day, within its holds, and unread when declared oversize -->
-  names, whose same run checks what is fetched.
+rationale: ''
 ref: ''
 references:
 - keyword: func TestTST110_ASlotReadFetchesNothingPastItsSlotAndNothingItHolds
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
 - keyword: func TestHoldsReportsOnlyAHeldSuccessAndNeverCalls
   path: backend/internal/upstream/held_test.go
   sha: fb74e3dc63234d5281976a7d53a4ea0281ce7b2294dfc34e9228e972646779d1
   type: file
-reviewed: ZfejvuG5RFHG2GdtJPmLWWFv5qvBMc3-tldrKyuTaQQ=
+reviewed: 9w_F8jMVRHs2MX9RI0LRgAFu1uZGLNtI9Ewr9tZj4XY=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
-  own supplier against a staged source, under a clock the test drives, asserting that with a daily
-  count of four and the first candidate's photo failing, the four slots show the second to the fifth
-  candidates; and that once the first photo answers again, a request for each slot five minutes later
-  still shows the same projects, the first photo having been asked for only the once it failed. And,
-  by the framework's
-  test in backend/internal/upstream/held_test.go, that only an answer within its hold reads as held,
-  read without a request.
+  At the module's route, through its own supplier against a staged source under a clock the test
+  drives: with the first candidate's photo failing, the day's slots show the candidates after it in the day's
+  order; and once that photo answers again, a request for each slot five minutes later still shows the
+  same projects, the failed photo having been asked for only the once it failed. And, by the
+  framework's test, only an answer within its hold reads as held, read without a request.
 verification-justification: |
   Settles the substitute keeping its slot once the failure of the project it replaced has lapsed and
   that project's photo would answer, within one run of the backend. Leaves unproven the cases where the
-  choice can still move within a day, which the parent's rationale accepts and lists; and the slot past
+  choice can still move within a day, which the parent's text permits; and the slot past
   the substitute's own hold, beyond which nothing holds it.
 verification-method: test

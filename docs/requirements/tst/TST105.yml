@@ -4,19 +4,14 @@ header: |
   One craft's feed failing by parse leaves the other crafts unchanged
 level: 127
 links:
-- SRS081: kaF8O0yWcgJVs_M54gXMOsOp0n7mvXTzF_SHjZIzNl4=
+- SRS081: 4f16S98xYXKIvvnQgiwS4dtoaqVt_4Iw1Ax9WTkQmEQ=
 normative: true
-rationale: |
-  The shape of TST085<!-- A park's own upstream failure does not withhold the parks that answered -->.
-  One failure stands for every kind because a feed is parsed inside the framework's fetch: a feed that
-  is refused by its status, is over the size ceiling or does not parse all reach the module as a
-  failure of that one fetch. That each of those becomes such a failure is the framework's, tested in
-  its own package and cited here.
+rationale: ''
 ref: ''
 references:
 - keyword: func TestTST105_AFeedThatFailsToParseCostsOnlyItsCraft
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -30,19 +25,18 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: Hmi6Ja0j2lzcL6f_zo_o5Mo7vNcbqwfZfHBscWp2cxo=
+reviewed: I0N5R4fd4e8fAmnhDqCvJVFZLoendDk2tq_dlHQoL20=
 status: accepted
 text: |
-  Integration test in backend/internal/modules/crafting/crafting_test.go through the real supplier
-  against a staged feed host, with one craft's feed staged so it does not parse while the others
-  answer, asserting that the failed craft carries its failure and every other craft carries its
-  projects unchanged. And, by the framework's tests in backend/internal/upstream/get_test.go, that a
-  feed refused by its status, or over the size ceiling whether it declares its length or not, reaches
-  the module as a failure of its fetch, as a feed that does not parse does.
+  At the module's route, through the real supplier against a staged feed host, with one craft's feed
+  staged so it does not parse while the others answer: the failed craft carries its failure and every
+  other craft carries its projects unchanged. And, by the framework's tests, a feed refused by its
+  status, or over the size ceiling whether it declares its length or not, reaches the module as a
+  failure of its fetch, as a feed that does not parse does.
 verification-justification: |
   Settles confinement for a feed failure, staged as one that does not parse, through the module's real
   read of its feeds, and by the cited tests that every other kind of feed failure the parent names
   reaches the module by the same path. Leaves unproven a module that treated failure kinds differently
-  when reading its feeds, which would escape this check because it stages one kind; a failure of every
-  feed at once; and how a failed craft is drawn on a page.
+  when reading its feeds, one kind being staged; a failure of every feed at once; and how a failed
+  craft is drawn on a page.
 verification-method: test

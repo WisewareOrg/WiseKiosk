@@ -4,39 +4,32 @@ header: |
   A failed photo is asked for again after five minutes for a slot still empty
 level: 125
 links:
-- SRS080: G49KD_yW2DoN36kS9HP4rUoB6q7t60m7N2K41H4Rkow=
+- SRS080: gXbRWZtAET3dK3LEXQnnliTYKWYrUG-AAVUWTR92b00=
 normative: true
-rationale: |
-  The five minutes are driven on the test's clock rather than read from the module's constant, so a
-  failure held longer than five minutes fails it.
+rationale: ''
 ref: ''
 references:
 - keyword: func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 11c2281a064b4ef35bed14d8549cea16f096562e44dd5fbb78015b5aa79de9af
+  sha: ae6e72bf36721a2c90e9bdaf7bbe5ad56429daae77060a15098002ae19993e17
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 34eef61fec01cfee719be889f13a63de767ae8d2da1788c2898fecbb5336c2f5
   type: file
-reviewed: 5MqB49WJOA-aIEr5wcH-cDD_aCPtVgi8gxZVjkrJbNU=
+reviewed: 2gUrO5zCvDvcWZfMCSdXwZ2u2fCc3MKql-_eYjvDHW0=
 status: accepted
 text: |
-  Unit test in backend/internal/modules/crafting/crafting_test.go of the route through the module's
-  own supplier against a staged source, under a clock the test drives, asserting that with a daily
-  count of two and the first candidate's photo failing, the first slot shows the second candidate; and
-  that once the first photo answers again, a request five minutes after the failure for the second
-  slot, still empty, shows the first candidate. And, by the framework's test in
-  backend/internal/upstream/get_test.go, that a failure asked for again once its hold is over is
-  fetched again.
+  At the module's route, through its own supplier against a staged source under a clock the test
+  drives: with a candidate's photo failing, the slot it would fill shows the next candidate; and once
+  that photo answers again, a request five minutes after the failure for a later slot, still empty,
+  shows the failed photo's project. And, by the framework's test, a failure asked for again once its
+  hold is over is fetched again.
 verification-justification: |
-  Settles that a failed photo is asked for again five minutes after it failed for a slot still empty,
-  driven through the real supplier.
-  Leaves unproven, first, a later read resuming where an earlier one stopped, which rests on the call
-  in flight when the page stops waiting being held for the next read and is composed from the
-  framework's tests rather than driven across two reads. Second, a lapsed failure that a read never reaches, because the rate
-  limit or a walk's bound runs out on slots ahead of it, which stays unasked until a read does reach
-  it and is not staged here. Third, the side below five minutes, which is the least time a failed
-  photo is left unasked and is checked under
+  Settles, through the real supplier, that a failed photo is asked for again five minutes after it
+  failed for a slot still empty. Leaves unproven a later read resuming where an earlier one stopped,
+  composed from the framework's tests rather than driven across two reads; a lapsed failure that a
+  read never reaches, because the rate limit or a walk's bound runs out on slots ahead of it; and the
+  side below five minutes, checked under
   SRS085<!-- The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size -->.
 verification-method: test
