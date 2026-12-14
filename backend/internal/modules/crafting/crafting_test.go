@@ -452,6 +452,8 @@ func photoURL(title string) string { return "https://" + imageHost + "/" + title
 type response struct {
 	status int
 	body   []byte
+	// contentType is the Content-Type the answer declares, none where "".
+	contentType string
 	// delay holds the answer back, and ends early where the request's context ends.
 	delay time.Duration
 }
@@ -505,7 +507,11 @@ func (s *stage) RoundTrip(r *http.Request) (*http.Response, error) {
 		}
 	}
 	status := cmp.Or(answered.status, http.StatusOK)
-	return &http.Response{StatusCode: status, Header: http.Header{}, Body: io.NopCloser(bytes.NewReader(answered.body))}, nil
+	header := http.Header{}
+	if answered.contentType != "" {
+		header.Set("Content-Type", answered.contentType)
+	}
+	return &http.Response{StatusCode: status, Header: header, Body: io.NopCloser(bytes.NewReader(answered.body))}, nil
 }
 
 // requests is how many requests reached address, or every address where it is "".
@@ -815,6 +821,9 @@ func TestTST099_AFailedPhotoOrARefusedAddressIsPassedOver(t *testing.T) {
 		}, 1},
 		{"the photo's bytes are a GIF", func(w *world, candidate project) {
 			w.stage.answer(candidate.photo, response{body: []byte("GIF89a\x01\x00\x01\x00")})
+		}, 1},
+		{"the photo's bytes are a GIF under a declared JPEG type", func(w *world, candidate project) {
+			w.stage.answer(candidate.photo, response{body: []byte("GIF89a\x01\x00\x01\x00"), contentType: "image/jpeg"})
 		}, 1},
 	}
 	for _, row := range rows {

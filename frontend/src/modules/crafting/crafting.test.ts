@@ -89,7 +89,7 @@ describe('the crafting read', () => {
   it.each([
     { stops: 'stops at its first reply with no entry', count: 4, staged: 2, slots: [0, 1, 2] },
     { stops: 'never asks past its count', count: 3, staged: 5, slots: [0, 1, 2] },
-  ])("asks a craft's slots from 0 in turn and $stops", async (row) => {
+  ])("TST096: asks a craft's slots from 0 in turn and $stops", async (row) => {
     replies = { knitting: Array.from({ length: row.staged }, (_, k) => picture(`k${k}`)) };
 
     await readCrafting(each(row.count));
