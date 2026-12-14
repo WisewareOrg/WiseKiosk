@@ -355,9 +355,10 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline. The crafting route's worst case is its walk budget
+  read deadline. The crafting list request sets no budget and its worst case can run past that
+  deadline; a read the page abandons leaves its calls running and their answers cached
   ([the module contract](contracts/module-contract.md), the free-choice record's outbound-timeout
-  paragraph), which sits below that deadline.
+  paragraph).
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -375,20 +376,12 @@ each. Failures are held too, so the longer TTL governs, and a flight can hold it
 the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
 the rate admits, not paid once. For a supplier whose module names few targets the product is a true
 but loose bound: the operative one is the number of distinct targets the module can name within one
-hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is about 39 MiB for one placement at the default
-counts, about 147 MiB at its largest daily count (about 195 MiB across a spring-forward day) and about
-303 MiB at its bounds across placements, at a `MaxBytes` of 1 MiB: its three feed bodies, and the photo
-bodies held as successes for 24 hours, failures holding no body. A placement keeps at most its daily
-count per craft for each order, an order being a local day paired with a feed version, and up to three
-orders coexist within one 24-hour hold (four across a spring-forward day): 3 × 3 × 16 = 144 photos at
-the largest daily count. Across placements the photos are drawn from the feed's window, which a
-midnight rotates but does not change, and at most two feed versions are alive within one hold:
-2 × 3 × 50 = 300 at the bounds. It excludes each request's reply, built transiently: the reply
-holds one photo, whose base64 string is about 1.33 times the photo's bytes and `json.Marshal`'s
-buffer is about the same again, so about 2.7 MiB per concurrent request at a `MaxBytes` of 1 MiB. It
-also excludes the walk's encodings of the photos it passes before its slot, each about 1.33 MiB,
-made one after another and dropped: a request for slot k makes up to k + 1 of them, short-lived
-allocation and not a held footprint.
+hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is about
+303 MiB at a `MaxBytes` of 1 MiB, however many placements there are: its three feed bodies, and the
+photo bodies held as successes for 24 hours, failures holding no body. The photo route admits only
+the photo of one of a craft's 50 newest posts, so the photos it can hold are 3 crafts × 50 per feed
+version, and at most two feed versions are alive within one hold: 2 × 3 × 50 = 300. It excludes
+each request's reply, which is built transiently and holds at most one photo's bytes.
 At the default four projects per craft, the twelve photos held come to about 0.5 to 2.8 MiB, the
 JPEG photos sampled from the source on 2026-12-09 being 40 to 241 KB each.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
@@ -516,11 +509,9 @@ instead, and a different question. It is far shorter than any module's cadence. 
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the slowest request's worst case (the park route's two sequential outbound calls at the
-framework timeout, or one crafting request's walk budget), so a slow source is reported by the
-backend as that module's failure rather than abandoned here as an answer that never came. A
-crafting read is one request per slot, each sent after the previous one answers and each given that
-deadline of its own, so the read itself is not held to it; a read asked for while one is still
-running joins it.
+framework timeout), so a slow source is reported by the
+backend as that module's failure rather than abandoned here as an answer that never came. The
+crafting read is one request, held to the deadline like every other.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

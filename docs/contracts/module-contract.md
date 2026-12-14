@@ -345,10 +345,11 @@ this section is their record. One of them, how long it waits for its source to a
 the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps
 its route's worst case, its sequential outbound calls at that timeout or the budget the module
 sets on them, below the deadline the page
-holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting's refinement is a
-budget of twice `DefaultTimeout` on one request's walk, so a cold first slot, one feed call and one
-photo call, is never cut short. The time left under the page's read deadline has to cover one
-photo's encoding and transfer, about 1.33 MiB of base64, and is unmeasured. A comment at the constant
+holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting sets no budget:
+a list request fetches each craft's feed and then its photos in rounds, a round per failed photo
+to replace, each call at `DefaultTimeout`, so a cold list with many failing photos can run past
+the page's deadline. A read the page abandons leaves its calls running and their answers cached,
+so the next read gets them. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -362,9 +363,10 @@ request is about — so nothing in the specification could have been read to pro
 either. The enumeration's upstream rate bound is met by the success cache holding an answer, not
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
-crafting's burst is sized to one cold page's requests at the largest daily count with every photo
-loading. Under steady photo failures the tokens can run out, and a slot then answers no project,
-which ends that craft for the read; the next read resumes from the cache. That is accepted.
+crafting's burst is sized to one cold list's requests at the largest count: one feed, and each photo
+at the largest count with one replacement. Under steady photo failures the tokens can run out, and a
+photo then fails like any other, so a craft lists fewer projects; the next read resumes from the
+cache. That is accepted.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
@@ -377,7 +379,7 @@ higher than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
 Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which a
-slot's walk skips, and it is kept for a deployment whose backend host has 512 MB in total, a host WiseKiosk
+list passes over as a failed photo, and it is kept for a deployment whose backend host has 512 MB in total, a host WiseKiosk
 does not declare as its minimum.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
