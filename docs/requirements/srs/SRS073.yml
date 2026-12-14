@@ -4,7 +4,7 @@ header: |
   The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host
 level: 76
 links:
-- SYS012: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
+- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
 normative: true
 rationale: |
   That an upstream-backed module reads exactly one source is the module contract's part 5, and this

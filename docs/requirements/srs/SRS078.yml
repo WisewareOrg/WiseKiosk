@@ -4,14 +4,13 @@ header: |
   The crafting module admits a photo only when its bytes are a JPEG or a PNG image
 level: 81
 links:
-- SYS012: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
+- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
 normative: true
 rationale: |
-  The type a source declares is not reliable, having been wrong for every one of the three WebP photos
-  among 21 sampled from its feeds on 2026-12-09, so a photo is judged on its bytes and admitted only
-  as one of the two types the module's design names.
+  The type a source declares is not reliable, its feeds having labelled WebP photos as another type,
+  so a photo is judged on its bytes and admitted only as one of the two types the module's design names.
 ref: ''
-reviewed: vjjV4G8B2rFx71VIm_n9BKEIqG7b2PO1_6IDxUeR9mk=
+reviewed: 3iqiB_wxVhNlxSKhGH2n7luLCbzjc2fMjPAJmp8iqwY=
 status: accepted
 text: |
   The crafting module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall

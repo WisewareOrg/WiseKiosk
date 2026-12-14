@@ -221,9 +221,8 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
 
   **Two things are read, not one.** The clause: name the sentence in the parent that this check
   asserts, and if none can be named, the check belongs under a different parent or asserts something
-  nobody required. And the item's own text: it names the obligation as the stimuli applied and the
-  responses that must follow — never the test's file, cases or parametrisation, which are the test's
-  and which its `references` entry points at ([`requirements/README.md`](requirements/README.md)). At
+  nobody required. And the item's own text: a test case, never the test procedure
+  ([`requirements/README.md` § Item attributes](requirements/README.md#item-attributes)). At
   activation the test that exists is read against that obligation. Where the test does not prove it,
   the test is fixed; the item's text changes only by a specification change, never to match a test.
   An item activated over a test that does not prove what it says reads in the trace exactly like

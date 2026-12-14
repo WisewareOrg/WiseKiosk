@@ -4,7 +4,7 @@ header: |
   The crafting module asks for a photo only to fill a craft's day, within its holds, and reads none declared over its size
 level: 88
 links:
-- SYS012: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
+- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
 normative: true
 rationale: |
   Every photo request lands on one image host run by somebody else, so the module asks for no photo a

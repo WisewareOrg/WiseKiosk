@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
+  sha: 311b1baceaeeb8ee7cb384ee7cf6b2db776f11ab8d0e5993e14b76308a482bcf
   type: file
-reviewed: 6gdz6CHnJ_9bTNRbWpM3t2VTr1YyCYSpUPLG3V-8tho=
+reviewed: QIxGMr1EdPIvLdEGWSV_Bm9QKj59W7DB6mCowXMRTvM=
 status: accepted
 text: |
   In the module's shaping, without a network: a photo address is refused for each of an http scheme;

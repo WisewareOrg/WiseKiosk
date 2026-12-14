@@ -4,16 +4,16 @@ header: |
   JPEG and PNG photos are admitted by their bytes, and every other type is refused
 level: 123
 links:
-- SRS078: 5GojWbYFwX-abS-DmijZw-_CZA5ZhixRINwny1VLkPQ=
+- SRS078: w1PzHuhAKCJajsc2ZfgX_lAdf8lPmMsWT_GFh8hGYs0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
+  sha: 311b1baceaeeb8ee7cb384ee7cf6b2db776f11ab8d0e5993e14b76308a482bcf
   type: file
-reviewed: 2wkzAUQL8gUIDqYKSTdbsn0iMJjcOJYgxOKgmWqRZ80=
+reviewed: ROK3blrOJn8AX0W_2QAWqLDyxzcylOzTSgcVdbbIm4M=
 status: accepted
 text: |
   In the module's shaping, without a network: photo bodies whose bytes are a JPEG or a PNG are

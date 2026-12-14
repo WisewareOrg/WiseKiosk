@@ -4,7 +4,7 @@ header: |
   The crafting module draws a craft's failure as the entry it is handed, in that craft's place
 level: 91
 links:
-- SYS012: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
+- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
 normative: true
 rationale: |
   Only the backend's walk over the photos knows whether a craft was left without a project, so the

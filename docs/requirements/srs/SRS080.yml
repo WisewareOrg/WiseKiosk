@@ -4,7 +4,7 @@ header: |
   The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest
 level: 83
 links:
-- SYS012: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
+- SYS012: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
 normative: true
 rationale: |
   A request the page has stopped waiting for shows a viewer nothing, so each request's walk is bounded

@@ -13,21 +13,14 @@ rationale: |
   to go, so nothing a viewer sees names the source or offers a link or QR code to follow, and the
   display is not put to a business use.
 ref: ''
-reviewed: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
+reviewed: B48ZDzD4IX_lyae--hKrHRpyrSZdHZUVdPfNopJuhfE=
 status: accepted
 text: |
   The display shall be capable of showing a selection of recently published craft projects, chosen
   afresh each day.
 verification-justification: |
-  Its children are read from a rendered page whose configuration asks for crafting, and from the shaping
-  that feeds it: where the projects are taken from, which of them are chosen for a day and from how
-  recent a window, what crosses the boundary, how far behind the source the choice may be, how often
-  that source is asked and what a viewer is shown in the region. A capability is settled by exercising
-  it, so the evidence is a display configured to show crafting; one configured without it is outside
-  what this claims rather than a failure of it.
-  What none of them can reach is whether a project shown is real, made by a person, in season or
-  inspiring. The source is another party's system and lies outside this one, so a check can establish
-  that what is shown is what the source published and how far behind it the choice may fall, never that
-  the source told the truth about it. A display faithfully showing an AI-made image the source published
-  as a project is this need met.
+  Settles, through its children, what a display configured to show crafting draws, where its projects
+  come from, how they are chosen and how far behind the source they may be. Leaves unproven that a
+  project shown is real, made by a person, in season or inspiring, the source being another party's
+  system.
 verification-method: test

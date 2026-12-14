@@ -327,7 +327,7 @@ bound, the rate its rate bucket admits and the burst that bucket holds, how far 
 forecasts reaches, how long it waits for its source to answer before abandoning the ask, how much of
 that source's answer it reads before refusing the rest, how long the page gives one read before
 abandoning it, and how much of a request body its route reads before refusing the rest. Each one
-leaves that list in one of two ways — into a requirement that argues it, or into a written record
+leaves that list in one of two ways — into a requirement that states it, or into a written record
 that it is a free choice and why nothing constrains it. **A figure that leaves the list by neither
 route is an invented figure**, and it is invented whether or not it is a good number: what makes it
 invention is that nothing in the specification could have been read differently to produce a

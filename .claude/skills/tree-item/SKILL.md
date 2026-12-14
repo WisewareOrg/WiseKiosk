@@ -69,7 +69,7 @@ a deliberate stub, which stays `proposed` — see [pending-stub](../pending-stub
   ([ADR 0009 rev 3](../../../docs/decisions/0009-verification-justification-attribute.md)); at `test`
   it says what the check leaves unproven, below `test` what blocks a mechanical check. The single most
   commonly missed attribute, because it is the one an item copied from older content will not have.
-- **`rationale` is one or two sentences, required on every `SYS` and `SRS` item and absent on a `TST`**
+- **`rationale` is one or two sentences, required on every `SYS` and `SRS` item and empty on a `TST`**
   ([`docs/requirements/README.md` § Standards this tree follows](../../../docs/requirements/README.md#standards-this-tree-follows)).
 - **`header`**: non-empty, drawn only from `A-Z a-z 0-9` space and `` , . ' ( ) & : ; - ``, and not a
   prefix of any other item's header. The charset is an allowlist, so a `/` or a `|` is rejected — write
@@ -77,10 +77,9 @@ a deliberate stub, which stays `proposed` — see [pending-stub](../pending-stub
 - **`text` names no other item.** The obligation reads on its own; an identifier inside it defeats that
   and survives a renumber pointing at whatever now holds the number. Cite freely in `rationale` and
   `verification-justification` instead.
-- **A `TST` item's text names the obligation: the stimuli applied and the responses that must
-  follow** — not the test's file, cases or parametrisation
-  ([`docs/TESTING.md` § Standing obligations](../../../docs/TESTING.md#standing-obligations) holds the
-  rule). The activating change reads the test that landed against that obligation and names the
+- **A `TST` item's text is a test case, never the test procedure**
+  ([`docs/requirements/README.md` § Item attributes](../../../docs/requirements/README.md#item-attributes)
+  holds the rule). The activating change reads the test that landed against that obligation and names the
   parent clause the test asserts — [pending-stub](../pending-stub/SKILL.md) § Activation, later
   carries the three questions. An item whose test does not prove what its text says passes every
   gate in this repository.

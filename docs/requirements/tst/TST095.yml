@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: '])(''TST095: admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 0712575970bff077dded50de30ea08fd2839defef321df0d0309d8e1a56e07d6
+  sha: 299062a2f9fa2e59e4c759c3d27e76eec843e10236df651bb8b5aea8b95cac3b
   type: file
 - keyword: '])(''TST095: refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 0712575970bff077dded50de30ea08fd2839defef321df0d0309d8e1a56e07d6
+  sha: 299062a2f9fa2e59e4c759c3d27e76eec843e10236df651bb8b5aea8b95cac3b
   type: file
-reviewed: Ed54P5M2JInLzDpM7KxfqFvDSabQUmvEtJfsBUYTVVU=
+reviewed: LTkn0TJuARkzvF_zCAFnMAVkFxao4hd1GLex3jK9d5U=
 status: accepted
 text: |
   In the configuration's validation: a craft's count of 1 and 16, a window of 1 and 50, and a window

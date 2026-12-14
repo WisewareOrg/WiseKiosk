@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST102_ASlotCarriesItsProjectAsTitleAndPhotoOrNothing
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 2dab8d0dad7f85675bc4e82f2a9ec2113b249c48638d9b758dd3253c895f7328
+  sha: 311b1baceaeeb8ee7cb384ee7cf6b2db776f11ab8d0e5993e14b76308a482bcf
   type: file
 - keyword: 'TST102: interleaves the crafts by position'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 793f921e2ece8aa35e00bf31cfe1f528e1d336d2ff6167ca8016ca3eec007888
   type: file
-reviewed: cFQmNtTaTtUWqg6rfB8Hb5eIZY8dqWe_OaUt0qYJ10s=
+reviewed: fkmvjHgWpMgY8uS3d-9YCwFUFV3vy8lPyqTI5u159Z4=
 status: accepted
 text: |
   At the module's route, through its own supplier against a staged source and without a network: a
