@@ -39,7 +39,7 @@ Beyond Doorstop's native fields, every item carries four stored attributes
 |---|---|---|
 | `status` | `proposed` \| `accepted` | Human review state. `proposed` items live on `main` — the tree is the backlog — but implementing against one is building on unbaselined spec |
 | `verification-method` | `test` \| `inspection` \| `analysis` \| `demonstration` | How the requirement is verified; gates route on it |
-| `verification-justification` | free text | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. **Required on every item** |
+| `verification-justification` | one or two sentences | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. Why the check is shaped as it is belongs in `rationale`, or nowhere. **Required on every item** |
 | `rationale` | free text | Why the requirement exists. **Required at the `SYS` tier**, optional below |
 
 **A requirement states the property and names no resources** — which file, endpoint, package or tool
