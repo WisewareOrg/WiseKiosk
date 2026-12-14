@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 
 import type { Page } from '@playwright/test';
@@ -36,10 +35,6 @@ const MEASURE_FRAME_MS = 100;
 
 /** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from that source's image host -->). */
 const IMAGE_HOST = 'irepo.primecp.com';
-
-const SELECTION = JSON.parse(
-  readFileSync(new URL('../../../../backend/internal/modules/crafting/testdata/selection.json', import.meta.url), 'utf8'),
-) as { rows: { perDay: number; fromNewest: number; titles: string[] }[] };
 
 function chunk(type: string, data: Buffer): Buffer {
   const [length, check] = [Buffer.alloc(4), Buffer.alloc(4)];
@@ -201,50 +196,6 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
   ).toEqual([]);
   expect(channelsBeyondTheTier(traffic, baseURL), 'no channel opens').toEqual([]);
 });
-
-type Pair = { perDay: number; fromNewest: number };
-
-/** The config options that place each craft's own count and window. */
-function perCraft(pairs: Record<'knitting' | 'sewing' | 'quilting', Pair>) {
-  return Object.fromEntries(
-    Object.entries(pairs).map(([craft, pair]) => [craft, { per_day: pair.perDay, from_newest: pair.fromNewest }]),
-  );
-}
-
-const sameForEveryCraft = (pair: Pair) => ({ knitting: pair, sewing: pair, quilting: pair });
-
-for (const row of SELECTION.rows) {
-  test(`TST096: posts ${row.perDay} of the newest ${row.fromNewest} for every craft and draws what the stage selects for that pair`, async ({
-    page,
-  }) => {
-    const served = await answering(page, (body) => {
-      const staged = SELECTION.rows.find(
-        (known) => known.perDay === body.perDay && known.fromNewest === body.fromNewest,
-      );
-      if (staged === undefined) {
-        return { status: 500, data: { module: 'crafting', cause: 'unstaged', message: 'no staged answer for this pair' } };
-      }
-      const chosen = body.craft === 'knitting' ? staged.titles[body.slot] : undefined;
-      return {
-        status: 200,
-        data: chosen === undefined ? {} : { entry: project(chosen, body.slot) },
-      };
-    });
-    await holdHostClock(page, HOST_TIME);
-    await render(page, placed(perCraft(sameForEveryCraft(row))));
-
-    const turns = await turnsShown(page, row.titles.length, 11_000);
-
-    expect(
-      new Set((served.bodies as CraftingRequest[]).map(({ perDay, fromNewest }) => `${perDay}/${fromNewest}`)),
-      'every posted body carries the configured pair',
-    ).toEqual(new Set([`${row.perDay}/${row.fromNewest}`]));
-    expect(
-      turns.map((turn) => turn.title),
-      'the titles drawn over a full rotation are the stage’s for that pair',
-    ).toEqual(row.titles);
-  });
-}
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
   await rotating(page, { knitting: [project('old-0', 0), project('old-1', 1)] }, 11);

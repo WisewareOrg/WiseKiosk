@@ -98,7 +98,6 @@ specification {
   tag SRS072
   tag SRS073
   tag SRS074
-  tag SRS075
   tag SRS076
   tag SRS077
   tag SRS078
@@ -430,7 +429,7 @@ model {
       crafting = component 'Crafting' {
         #SYS012
         #SRS074
-        #SRS075
+        #SRS076
         #SRS082
         #SRS086
         #SRS087

@@ -4,70 +4,29 @@ header: |
   The crafting module chooses each craft's projects afresh each day from the newest in its window
 level: 79
 links:
-- SYS012: rYEfVJIDLGiB7HnOI1crsb4eBgVI_VqRSn6MP9R06Ek=
+- SYS012: DFTW0ErIp4rB76EXA1-eGa1GKXU_ueDb1SeqrpVSjBU=
 normative: true
 rationale: |
-  The rule is set here at the level a viewer can tell: a day's choice is drawn only from the craft's
-  recent window, taken in an order fixed for that day, and a new day brings a new choice. Which
-  permutation of the window gives the order is the module's code, not this item's - a requirement
-  fixing the permutation would settle an implementation nothing outside the module reads. The day is
-  the backend's, and the page sends no date, so every display reading the same backend sees the same
-  day's choice.
-  The new choice arrives as the previous day's photos lapse, not at the change of day. A photo is held
-  for a plain twenty-four hours from its fetch, and a held photo is taken ahead of one that would have
-  to be fetched, so nothing tracks when the day changes: each slot moves to the new day's choice when
-  the photo it holds lapses, which is within a day of the change. A viewer of a mood board cannot tell
-  which hour the choice moved at, and tracking the change of day would be state kept for nobody.
-  A project is passed over when its photo cannot be shown - its address refused before any request,
-  or its photo failed when asked for, a wait of its own that ran out included - because a project
-  without a photo has nothing to draw, and leaving its slot empty would show a viewer less than the
-  window can supply. A refusal by the backend's own rate limit, and a wait cut short by the time the
-  module allows itself to answer, say nothing about the photo: passing the project over would drop it
-  for a reason that is the backend's rather than the project's, and its substitute would take a slot
-  the project never got to try. Those end the walk for that request instead, and a later read asks for
-  the project again
-  (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest -->).
-  A project passed over does not take its slot back from its substitute later that day, though its
-  photo would then answer: the substitute stays, so a viewer is not shown a project replaced part-way
-  through the day for one that had failed. The substitute is held, and a held photo is taken ahead of
-  one that would have to be fetched, so the project it replaced is not asked for again while the day's
-  slots are full; its failure is not what keeps it out.
-  The choice holds through the day only as well as what it rests on holds, and the cases where it can
-  still move within a day are accepted. A photo whose hold lapses during the day, and which then fails
-  when asked for again, is passed over then. Two placements reading one backend share what it holds, so
-  a photo one placement fetched can be taken first by the other ahead of a substitute it carries.
-  Around the change of day one slot can show a project of the previous day's choice still held while
-  the next shows the new day's. And a feed refetched in the middle of a day, or a backend restart, can
-  move the window, the residual argued in
-  SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five
-  minutes behind its source -->.
+  A day's choice holds still so a viewer sees a settled set, and is drawn afresh each day so the
+  display keeps showing something new.
 ref: ''
-reviewed: Q6BCwj6oWIuN5FlVlqRbtC7w47_iMtO1HhlfsqRDXt0=
+reviewed: JT6fXfYIBRzfNachw8m9ERF39Ixmz5VffjAOVj-Onpw=
 status: accepted
 text: |
-  For each craft, the crafting module shall choose the daily count of projects for the backend's day
-  from the recent window of that feed's newest projects, taking them in an order it fixes for that
-  day, and shall move to the new day's choice within a day of the day changing. It shall pass over a
+  For each craft, the crafting module shall choose the daily count of projects its configuration names
+  for that craft, for the backend's day, from the recent window of that feed's newest projects its
+  configuration names, taking them in an order it fixes for that day, and shall move to the new day's
+  choice within a day of the day changing. It shall pass over a
   project only when it refuses the project's address or the project's photo has failed when asked for,
   and take the next in that order; a refusal by its own rate limit, or a wait cut short by the time it
   allows itself to answer, shall not pass a project over. A project passed over shall not displace,
   later that day, the project taken in its place.
 verification-justification: |
-  Read from the module's shaping over a fixture feed, without a network: the same feed, window and date
-  give the same choice, different dates give different choices where the window is larger than the
-  count, and the choice is the daily count drawn only from the window's newest. Read again from the
-  module's route through its own supplier against a staged source: a photo that fails when fetched and
-  an address the module refuses are passed over for the next candidate; a refusal by the rate limit
-  ends the walk with its project not passed over; and a substitute keeps its slot once the project it
-  replaced would answer again. That neither a refusal by the rate limit nor a wait the walk's bound cut
-  short is remembered against the photo is read from the framework's own tests, which the walk's
-  checks cite.
-  What it cannot settle. The move to the new day's choice is composed rather than driven: a new date
-  gives a new order, read from the shaping, and a held photo lapses at its hold, read from the module's
-  policy and the framework's tests, but no check drives a slot across a change of day to its photo's
-  lapse. The residuals above are cases the rule meets by design rather than ones a check holds. A
-  failure of a kind other than the one staged reaches the walk as the same kind of value, so it is
-  covered by the framework's classification of it rather than by a row of its own. And that the day
-  changes when a viewer would say it does is outside what the tree can be failed against, the
-  backend's clock being the host's.
+  Settles the choice as a function of the count and window asked for, the feed and the date, and the
+  walk's pass-over rules for a refused address, a failed photo, the rate limit's refusal, a wait cut
+  short by the walk's bound and a substitute keeping its slot. Leaves unproven the move to a new day's
+  choice, composed from a new date's order and a held photo's lapse rather than driven across a change
+  of day; a photo failing in a way other than the one staged, which the framework's classification
+  covers; that the backend's clock keeps the viewer's day; and the moves within a day its text
+  permits.
 verification-method: test

@@ -17,8 +17,6 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -137,6 +135,7 @@ var validateRows = []validateRow{
 	{"a count past the largest", boundary.CraftingRequest{Craft: boundary.Quilting, Slot: 0, PerDay: 17, FromNewest: 30}, false},
 	{"a negative count", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: -1, FromNewest: 5}, false},
 	{"a window past the largest", boundary.CraftingRequest{Craft: boundary.Sewing, Slot: 0, PerDay: 4, FromNewest: 51}, false},
+	{"a window of zero", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: 1, FromNewest: 0}, false},
 	{"a negative window", boundary.CraftingRequest{Craft: boundary.Quilting, Slot: 0, PerDay: 1, FromNewest: -1}, false},
 	{"a window under the count", boundary.CraftingRequest{Craft: boundary.Knitting, Slot: 0, PerDay: 5, FromNewest: 4}, false},
 	{"a craft the module does not carry", boundary.CraftingRequest{Craft: "crochet", Slot: 0, PerDay: 3, FromNewest: 5}, false},
@@ -211,71 +210,6 @@ func FuzzValidate(f *testing.F) {
 			return nil
 		})
 	})
-}
-
-// TST097<!-- The real shaping selects what the page's staged backend selects -->
-func TestTST097_TheShapingSelectsWhatTheRenderTestsStageSelected(t *testing.T) {
-	raw, err := os.ReadFile(filepath.FromSlash("testdata/selection.json"))
-	if err != nil {
-		t.Fatalf("reading the shared selection fixture: %v", err)
-	}
-	var fixture struct {
-		Items []string `json:"items"`
-		Rows  []struct {
-			PerDay     int      `json:"perDay"`
-			FromNewest int      `json:"fromNewest"`
-			Date       string   `json:"date"`
-			Titles     []string `json:"titles"`
-		} `json:"rows"`
-	}
-	if err := json.Unmarshal(raw, &fixture); err != nil {
-		t.Fatalf("reading the shared selection fixture: %v", err)
-	}
-	items := make([]feedItem, len(fixture.Items))
-	for i, title := range fixture.Items {
-		items[i] = feedItem{title: title}
-	}
-	candidates := parsed(t, items...)
-
-	// A row whose titles are the newest perDay items would pass a shaping that never rotates.
-	rotates := false
-	for _, row := range fixture.Rows {
-		newest := slices.Sorted(slices.Values(fixture.Items[:row.PerDay]))
-		if !slices.Equal(slices.Sorted(slices.Values(row.Titles)), newest) {
-			rotates = true
-		}
-	}
-	if !rotates {
-		t.Fatalf("every fixture row's titles are the newest count items, so none reaches a choice a shaping that never rotates would not also make")
-	}
-
-	for _, row := range fixture.Rows {
-		t.Run(fmt.Sprintf("count %d window %d", row.PerDay, row.FromNewest), func(t *testing.T) {
-			instants := []time.Time{
-				time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC),
-				time.Date(2026, 12, 12, 9, 0, 0, 0, time.UTC),
-				time.Date(2026, 12, 13, 9, 0, 0, 0, time.UTC),
-			}
-			if row.Date != "" {
-				day, err := time.Parse(time.DateOnly, row.Date)
-				if err != nil {
-					t.Fatalf("the fixture row's date %q: %v", row.Date, err)
-				}
-				instants = []time.Time{day}
-			}
-			for _, at := range instants {
-				order := todaysOrder(candidates, boundary.CraftingRequest{Craft: boundary.Knitting, PerDay: row.PerDay, FromNewest: row.FromNewest}, at)
-
-				if len(order) < row.PerDay {
-					t.Fatalf("on %s the order has %d projects, want at least the count %d", at.Format(time.DateOnly), len(order), row.PerDay)
-				}
-				chosen := titlesOf(order[:row.PerDay])
-				if !slices.Equal(chosen, row.Titles) {
-					t.Errorf("on %s the day's choice = %v, want %v in that order", at.Format(time.DateOnly), chosen, row.Titles)
-				}
-			}
-		})
-	}
 }
 
 // storedZone is a fixed zone with a non-zero offset, so a reading of a date in UTC
@@ -732,7 +666,7 @@ func TestTST094_ARequestOutsideTheBoundsIsRejectedBeforeAnythingIsAskedUpstream(
 // page's (SRS080<!-- The crafting module answers each request in the page's time, spread across the crafts, and later reads fill the rest -->).
 const pageReadDeadline = 35 * time.Second
 
-// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->
+// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a request running out ends only its own craft -->
 func TestTST104_TheWalkEndsBeforeThePagesDeadline(t *testing.T) {
 	if walkBudget >= pageReadDeadline {
 		t.Errorf("the walk's budget = %s, want under the page's %s", walkBudget, pageReadDeadline)
@@ -948,7 +882,7 @@ func TestTST103_AFailedPhotoIsAskedAgainAfterFiveMinutesForASlotStillEmpty(t *te
 	})
 }
 
-// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a read in flight is joined -->
+// TST104<!-- Each request has the page's read deadline to itself, its walk ends inside it and answers at its bound, and a request running out ends only its own craft -->
 func TestTST104_AWalkThatSpendsItsBudgetAnswersAtTheBudget(t *testing.T) {
 	inWorld(t, func(t *testing.T, w *world) {
 		ask := knittingOne

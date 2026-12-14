@@ -515,8 +515,8 @@ components:
           type: integer
           description: >-
             How many of the day's projects the craft carries
-            (SRS075<!-- The crafting module asks for and shows each craft's projects in the count and
-            window its configuration names -->).
+            (SRS076<!-- The crafting module chooses each craft's projects afresh each day from the newest
+            in its window -->).
         fromNewest:
           type: integer
           description: >-

@@ -1,38 +1,26 @@
 active: true
 derived: false
 header: |
-  The page asks for and draws the projects its configured count and window select
+  Each craft is asked for the count and window its configuration names
 level: 118
 links:
-- SRS075: 6l2DNi4nR2W0drIv1o3p4YB3xSPE5iFh0woVmcpamzU=
+- SRS076: _wQdUPY1upiLNqwr1G-AB34T4NFD5cwQClwekEBh_mk=
 normative: true
-rationale: |
-  The first of a pair. The window is never drawn, so this half observes it through a staged backend
-  whose answer depends on it, and the second half holds that stage to the real shaping.
+rationale: ''
 ref: ''
 references:
-- keyword: 'test(`TST096:'
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 95095f9bb7b6340ac92bf56c55e9acad557f17e63bf24708f0059d319cc139b1
-  type: file
 - keyword: it('reads crafting by each craft
   path: frontend/src/lib/modules.test.ts
   sha: cb5c4b763464721845c7233aadce61783933ec9a0534dcc8f1d586b9a91d53e9
   type: file
-reviewed: KpIvvrAjR90-U79HHzny2xO9p7fMGIxtEVT7q7guN2s=
+reviewed: iTSaEGp0Q_o-i4oMNCxdF-PY1igUZ-diw8N-jRMmTt0=
 status: accepted
 text: |
-  Render test in frontend/src/modules/crafting/crafting.spec.ts against a staged backend whose
-  answer is a function of the posted count and window over a shared fixture feed, asserting that at two
-  values each of the count and the window the page posts the configured values and draws the different
-  projects the stage selects; and, by a unit test of the module's read in
-  frontend/src/lib/modules.test.ts, that each craft is asked for its own count and window, renamed and
-  not swapped.
+  Given a configuration naming, for each craft, a daily count and recent window that differ from each
+  other craft's and from the schema defaults, apply one read of the module, and observe at the
+  requests the page sends that each craft is asked for its own configured count and window, none
+  taking another craft's.
 verification-justification: |
-  Settles that what the configuration names is what the page asks for and draws, at more than one
-  value of each key, and that each craft's pair reaches the request as its own. Per-craft distinctness
-  is proven at the module's read function, not through a rendered page: the render loop posts the same
-  pair for every craft, so a page that swapped two crafts' values would pass it. Leaves unproven that
-  the stage selects as the real shaping does, which the pair's other half reaches over the shared
-  fixture only.
+  Settles that each craft's configured pair reaches the request for that craft; that the backend
+  chooses by the pair it is asked for is the shaping's, checked beside it under the same parent.
 verification-method: test
