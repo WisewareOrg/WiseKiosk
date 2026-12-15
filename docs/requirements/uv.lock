@@ -138,7 +138,7 @@ wheels = [
 [[package]]
 name = "check-reqs"
 version = "0"
-source = { git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=656d889fd170075241504e7601cbf9a3ad6d6fba#656d889fd170075241504e7601cbf9a3ad6d6fba" }
+source = { git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=56a46243cf64afe03557607fbcba6b3d5b4d00a6#56a46243cf64afe03557607fbcba6b3d5b4d00a6" }
 dependencies = [
     { name = "doorstop" },
     { name = "pyyaml" },
@@ -352,4 +352,4 @@ dev = [
 [package.metadata]
 
 [package.metadata.requires-dev]
-dev = [{ name = "check-reqs", git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=656d889fd170075241504e7601cbf9a3ad6d6fba" }]
+dev = [{ name = "check-reqs", git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=56a46243cf64afe03557607fbcba6b3d5b4d00a6" }]
