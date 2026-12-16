@@ -12,7 +12,7 @@ rationale: |
   the module scales it once and holds the result. It holds one photo per place, sized by the request
   that filled it, because crafting is placed once and a change of layout restarts the display.
 ref: ''
-reviewed: LYqoR0zPMXvI8HGN8STN-Gf9ahAXJ5mNgSCAvr3YcAg=
+reviewed: HCdhtTsrbTK6V9RWN8Bo8cajqB2EtlfHQAV8I_yyuHE=
 status: accepted
 text: |
   The crafting module shall serve a photo with its proportions kept and nothing cropped, scaled down
@@ -21,8 +21,9 @@ text: |
 verification-justification: |
   Settles, in the module's shaping against decodable JPEG and PNG photos of each orientation, the
   dimensions on each side of the size asked, a photo already within it kept at its own dimensions,
-  and, at the route, later or concurrent requests at another size answered with the first-sized photo,
-  fetched once. Leaves unproven what the served photo costs to draw on the display host, which only
-  the appliance's own suite measures, and that a scaled photo looks as published, a colour profile or
-  orientation tag the source carries being dropped from it.
+  and, at the route, later requests at another size answered with the first-sized photo while it is
+  held. Leaves unproven concurrent requests at another size sharing one fetch of the first-sized
+  photo; what the served photo costs to draw on the display host, which only the appliance's own suite
+  measures; and that a scaled photo looks as published, a colour profile or orientation tag the source
+  carries being dropped from it.
 verification-method: test
