@@ -204,7 +204,8 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held.
+mapping makes of the body is never held. A module that must hold a processed value holds it
+itself: crafting holds each place's card, its title and its photo scaled to the size the page asked.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -354,10 +355,14 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline. The crafting list makes its three feed calls at once, so its worst case is one call
-  at the timeout. Its photos are asked one at a time by the page, each request with a deadline of its own, and
-  one that runs out is left out ([the module contract](contracts/module-contract.md), the free-choice
-  record's outbound-timeout paragraph).
+  read deadline. Crafting keeps `DefaultTimeout`. A cold card request makes two sequential calls at it,
+  as the park route's request does: its feed, then a photo. It also processes the photo, which has not
+  been measured on the display's `armv6l` host. Fills run one at a time, so a request can also wait
+  behind a fill that an earlier request, which ran out of time, left running. A card request can
+  therefore run past its own deadline. Its card is then left out of that read, as any request that
+  runs out is, and its fill still stores the card for the next read. The on-device check measures the
+  cold case ([the module contract](contracts/module-contract.md), the free-choice record's
+  outbound-timeout paragraph).
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -375,13 +380,18 @@ each. Failures are held too, so the longer TTL governs, and a flight can hold it
 the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
 the rate admits, not paid once. For a supplier whose module names few targets the product is a true
 but loose bound: the operative one is the number of distinct targets the module can name within one
-hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is
-(3 + 2 × 3 × 50) × `MaxBytes`, however many placements there are: its three feed bodies, and the
-photo bodies held as successes for 24 hours, a photo's failure not held. The photo route admits only
-the photo of one of the newest posts of the craft a request names, within the largest window a
-request may name, 50, so the photos it can hold are 3 crafts × 50 per feed version, and at most two
-feed versions are alive within one hold. It excludes each reply,
-built transiently, a photo's reply holding that photo's bytes and the list's none.
+hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's, however many placements there are, is:
+
+- at most 48 cards, expired ones included until their place refills. A scaled card is at most the
+  8-bit encoding of the decode cap, 2,000,000 px, and a card kept as fetched is at most the photo
+  ceiling, 2,359,296 B;
+- at most one lingering raw body per supplier, since an entry held for no time stays until the next
+  write sweeps it;
+- held feed failures, with no body;
+- one decode as a transient, since fills run one at a time;
+- one reply per request as a transient: about 1.33 × one card for the base64, plus the marshal
+  buffer. That is one card, not the whole reading.
+
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -508,8 +518,9 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. Each photo request of the crafting module has a deadline of its own (§ Backend), so
-the photos asked one after another are not held to one between them; what a photo request the page
+an answer that never came. Each card request of the crafting module has a deadline of its own (§ Backend), so
+the cards asked one after another are not held to one between them, and one read runs at a time per
+placement; what a card request the page
 gives up on leaves behind is [the module contract](contracts/module-contract.md)'s, in the
 free-choice record's outbound-timeout paragraph.
 

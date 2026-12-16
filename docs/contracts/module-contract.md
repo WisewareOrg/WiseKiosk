@@ -115,13 +115,19 @@ themeparks.wiki — and a new module joins it the same way.
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: the routes arrived at the same
    figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
-   still names its timeout, normally that default, and a module may refine it against its source.
+   still names its timeout, normally that default, and a module may refine it against its source. A
+   module that must hold a processed value, not the source's answer, holds it in its own route; that
+   hold's figure is a constant beside the `Config`, read out of a requirement as a TTL is
+   (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->
+   and SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
+   carry crafting's 24 hours).
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
    module's `upstream.Route`. A module may serve more than one path, each with its own handler and
-   route, and a route's optional `Write` answers a successful `Fetch` with a payload that is not JSON
-   (a failure is still the framework's). The route decodes the body into the module's generated request type and
+   route, and a route's optional `Write` answers a successful `Fetch` the default 200 JSON writer
+   does not fit: a payload that is not JSON, or a success at another status (a failure is still the
+   framework's). The route decodes the body into the module's generated request type and
    calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
    as often as the module needs. Judging the request is the module's because what a request carries
    is the module's — the constraint its location must satisfy, and the location its answer is about,
@@ -140,7 +146,7 @@ themeparks.wiki — and a new module joins it the same way.
    ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
    module's payload; the other is the request it answers, which the route carries as a JSON body
    rather than as request parameters; a module serving a second path declares a second pair for it, and a
-   payload that is not JSON is declared as the path's own response. These are what make the module's generated payload and request
+   payload that is not JSON, or a success at another status, is declared as the path's own response. These are what make the module's generated payload and request
    types exist, on both sides.
 
    The path carries the `module-route` tag, which is what marks it a module data route rather than an
@@ -230,7 +236,7 @@ refused ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
 ## Cadence and TTL are chosen together
 
 The route's two cache TTLs (part 5) and the module's poll cadence are picked together, not
-independently. The success cache bounds how far behind its source a served answer can be, and the
+independently. The success cache, or a module's own hold, bounds how far behind its source a served answer can be, and the
 poll cadence bounds how long a fresh entry then waits before the display draws it — the two compose
 into the module's freshness bound rather than each answering the same question alone. The negative
 TTL is picked against a different question and comes out at a different figure: it is how long a
@@ -347,13 +353,15 @@ this section is their record. One of them, how long it waits for its source to a
 the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps
 its route's worst case, its sequential outbound calls at that timeout or the budget the module
 sets on them, below the deadline the page
-holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting's list fetches
-its three feeds at once, each call at `DefaultTimeout`, and fetches no photo; the page then asks the
-photo route for its photos as
+holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
+keeps the default and the page asks for one card per place, one at a time, as
 SRS089<!-- The crafting page asks for its photos one at a time -->
-obliges, each photo request with a deadline of its own, so a photo that runs out is left out and the
-others are unaffected. A request the page gives up on leaves the backend's call running and its answer
-cached, so the next request for it gets it. A comment at the constant
+obliges, each request with a deadline of its own. A cold card request's worst case is two sequential
+calls at `DefaultTimeout`, a feed and then a photo, plus the processing of the photo, which has not
+been measured on the display's `armv6l` host, plus any wait behind a fill that an earlier request
+left running. A card that runs out is left out of that read and the others are unaffected. A request
+the page gives up on leaves the backend's call running and its card stored, so the next request for
+it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -367,11 +375,10 @@ request is about — so nothing in the specification could have been read to pro
 either. The enumeration's upstream rate bound is met by the success cache holding an answer, not
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
 both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
-crafting's burst is sized to one cold reading's requests at the largest count: each craft's feed, and
-the photo of each of its projects, `crafts × (1 + largest count)`. Its feeds and its photos each run their own
-supplier under these figures, so each bucket holds its share of that reading. A photo the bucket
-refuses fails like any other and is left out of the reading, and the next read fills its place
-afresh.
+crafting's burst is sized to one cold reading's requests at the largest count: each supplier is
+asked once for each place, `crafts × largest count`. Its feeds and its photos each run their own
+supplier under these figures, so each bucket holds its share of that reading. A fill the bucket
+refuses fails like any other and leaves its place to the next read.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
@@ -383,8 +390,9 @@ answer the shaping is exercised against, so an answer that runs away is refused 
 higher than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
-Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which the
-page leaves out as a failed photo, and the next read fills its place afresh.
+Crafting's trade is the instance: its photo ceiling is 2,359,296 B, a transient download bound just
+above the largest measured body, 2,229,186 B, and its feeds stay at 1 MiB; a decoded photo is bounded
+besides at 2,000,000 px.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing
@@ -513,7 +521,9 @@ UI design spec above.
    will remind you of — it is what says which kind of path this is
    ([§ The six parts](#the-six-parts), part 6).
 5. *(every module)* Write the component, plus its render test. Where the module has a payload, write
-   the component against the generated type rather than hand-declaring it. Where the module is
+   the component against the generated type rather than hand-declaring it. Where the page assembles
+   its reading from several answers, write the component against that reading, with its fields typed
+   off the generated types. Where the module is
    upstream-backed, declare the `reachable` prop and honour the stand-down it signals
    ([§ An unavailable module and an unreachable backend are different states](#an-unavailable-module-and-an-unreachable-backend-are-different-states)).
 6. *(upstream-backed only)* Set the module's poll cadence to what its freshness obligation comes to,
