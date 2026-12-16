@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The crafting page asks for each photo at the size it draws its photos at
+  The crafting page asks for each photo at a size covering the box it draws a photo in
 level: 93
 links:
 - SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
@@ -12,11 +12,12 @@ rationale: |
   SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. Crafting is placed once and a
   change of layout restarts the display, so the size a page asks does not change while it runs.
 ref: ''
-reviewed: 0UarDMNGrKq6TQK0wed4KA5JiRFLwubt9UMGVxSmJjk=
+reviewed: 40hkg0cPUBD54X3hCWOH3IgMQ74zrm2SCWaqOAxlzZQ=
 status: accepted
 text: |
-  The crafting page shall ask for each photo at the size, in device pixels, at which it draws its
-  photos, and shall ask for none while it cannot tell that size.
+  The crafting page shall ask for each photo at a size, in device pixels, no smaller than either side
+  of the box it draws a photo in and no larger than its placement's width, and shall ask for none
+  while it cannot tell that box's size.
 verification-justification: |
   Settles, on a rendered page across the regions, viewports, edge band and pixel ratio staged, that
   each request asks a size covering the drawn photo and no wider than its placement, and that a page

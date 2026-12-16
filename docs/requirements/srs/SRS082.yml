@@ -7,22 +7,23 @@ links:
 - SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
-  A craft project does not change once published, so a post reaching the display up to a day late
-  costs a viewer nothing. The figure is the twenty-four-hour hold on a project shown plus the
-  five-minute read, which leaves no room for a feed's answer to be held as well (the module contract,
-  § Cadence and TTL are chosen together).
+  A craft project does not change once published, so a post reaching the display up to a day late,
+  and a read's length later still, costs a viewer nothing. The figure is the twenty-four-hour hold on
+  a project shown plus the five-minute read, which leaves no room for a feed's answer to be held as
+  well (the module contract, § Cadence and TTL are chosen together).
 ref: ''
-reviewed: 8rQXZ5inXgs4RGs9wgXeK8xSy0Anx644L8t9wU4c1r4=
+reviewed: 7ZzY1RgwilAcn18h8CM2STfGVjuouw7fitzoU8A_s68=
 status: accepted
 text: |
   Each project the crafting module shows shall have been chosen from an answer its source gave no more
-  than twenty-four hours and five minutes before.
+  than twenty-four hours and five minutes before, the bound running late by the time the module's
+  reads take.
 verification-justification: |
   Settles, at the module's route under the module's own clock, that each fill draws from the feed as
   it stands and that a held project is no longer answered once twenty-four hours have passed, and, on
   a rendered page under a driven clock against a staged answer that changes, that the changed answer
   is shown without a reload once the five-minute read interval has passed. Leaves unproven the bound
-  as one observed age, each part holding only its own figure; the time between a feed's answer and its
-  read being shown, by which the bound runs late; how far behind its makers the source itself runs;
-  and ageing over a span longer than the harness holds.
+  as one observed age, each part holding only its own figure; how long the module's reads take, no
+  case timing one; how far behind its makers the source itself runs; and ageing over a span longer
+  than the harness holds.
 verification-method: test
