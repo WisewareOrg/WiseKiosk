@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6f70170eabc3a8527592bdf7f2bdee83485682a734bfc05118600ec3c46593dd
+  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 79deb671f1905f33870afb987ce558456d714bb5ea90901c07263656293b3e7c
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
-reviewed: -Ycnll4aVYXPAN22T32pXCD9VCsp4NuSaPPYV6OPYKA=
+reviewed: vytN07-2drMKNkbrCFAJ3um7WIXPw7x6zcOzUPhu6L4=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, under the module's own

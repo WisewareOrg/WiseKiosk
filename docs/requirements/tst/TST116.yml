@@ -11,25 +11,21 @@ ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6f70170eabc3a8527592bdf7f2bdee83485682a734bfc05118600ec3c46593dd
+  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
-  type: file
-- keyword: '(''TST116: words'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
+  sha: c6b59396de8b244751cdf0d26ab70c0675caf40e6af45144bd6566ceba8fc7e2
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
+  sha: c6b59396de8b244751cdf0d26ab70c0675caf40e6af45144bd6566ceba8fc7e2
   type: file
 - keyword: '(''TST119: asks for nothing'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
+  sha: c6b59396de8b244751cdf0d26ab70c0675caf40e6af45144bd6566ceba8fc7e2
   type: file
-reviewed: uh2NXq9IfUXooBdapMw2-JU61Zu_JCpFurnWx05kNsw=
+reviewed: CTiuEU6sLcuD3wEtdg4pXYiTAiJ7ovvtRQpCduHc4yk=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source: a place is answered as

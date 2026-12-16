@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'test(`TST119:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 79deb671f1905f33870afb987ce558456d714bb5ea90901c07263656293b3e7c
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
 - keyword: '(''TST119: asks for nothing'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
+  sha: c6b59396de8b244751cdf0d26ab70c0675caf40e6af45144bd6566ceba8fc7e2
   type: file
-reviewed: dR9Sz3zReHz6HjB42A7kUMAWUbI33XkKYYugkfy87us=
+reviewed: 4j951eJlpB3ZaIijrmFWEGZTJY6jit3-FAEIyC3uR7o=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed, in a column region and in a third-height

@@ -9,11 +9,15 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST121_APhotoWhoseOpeningMatchesButWhichDoesNotDecodeIsRefused
+- keyword: func TestTST121_APhotoIsRefusedWhereItsBytesDoNotDecodeWholeOrItsHeaderPassesTheDecodeBound
   path: backend/internal/modules/crafting/photo_test.go
-  sha: 1f099d5f3253870809927d3cda09420a167a9c5c0dfa00869aae1f73693e1143
+  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
   type: file
-reviewed: RxER6USafJqwGm0BbDXuK-5Qx8IQOPRNEI0bjI8A6xI=
+- keyword: func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  type: file
+reviewed: bQjreJQwIrcNbBksPpLr2i0QK1myQkUioEHU_SGXfN0=
 status: accepted
 text: |
   In the module's shaping, without a network: a photo opening with a JPEG's bytes and one opening with

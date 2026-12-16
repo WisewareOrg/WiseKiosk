@@ -9,15 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST122_APhotoOverTheDecodeBoundIsRefusedFromItsHeader
+- keyword: func TestTST121_APhotoIsRefusedWhereItsBytesDoNotDecodeWholeOrItsHeaderPassesTheDecodeBound
   path: backend/internal/modules/crafting/photo_test.go
-  sha: 1f099d5f3253870809927d3cda09420a167a9c5c0dfa00869aae1f73693e1143
+  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  type: file
+- keyword: func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
   type: file
 - keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6f70170eabc3a8527592bdf7f2bdee83485682a734bfc05118600ec3c46593dd
+  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
   type: file
-reviewed: U-qdGiijvfH8qbtfBDZYJQCjQdBgtXjF6yytaSSuCps=
+reviewed: R7f6O4c_1nZifsQK9ID2g5hJ1b39PT4I66Cb0wkrvcw=
 status: accepted
 text: |
   In the module's shaping, without a network: a JPEG and a PNG declaring more pixels than the module's

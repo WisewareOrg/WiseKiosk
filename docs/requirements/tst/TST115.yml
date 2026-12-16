@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 79deb671f1905f33870afb987ce558456d714bb5ea90901c07263656293b3e7c
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
 - keyword: 'test(''TST115: a read that cannot measure'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 79deb671f1905f33870afb987ce558456d714bb5ea90901c07263656293b3e7c
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
-reviewed: wdiWOn0NC2QgCGLDNlrQICewHcMR6Q0ZZzqKyke2fQc=
+reviewed: lqWfLQOkcGk6hwUY8AlQmBoUrE0a8nTVEHdIoiDE63g=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed: a craft none of whose places comes back with
