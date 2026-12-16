@@ -4,24 +4,24 @@ header: |
   A held photo keeps its place across reads, and a place with no held photo is drawn from the window
 level: 120
 links:
-- SRS076: 2HqWgXaOjjnsmDPiHG4I3JUNuCgk1qc_sbwaPqXHC5k=
+- SRS076: OM35CKvWFrvCL1hbkYg7cQFr7jBcSXEh_Trr7HTNBRY=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  sha: c426eeab0ed49265b7acde0a464c436dde47fa29eb68b5786d7b58dc8179c46f
   type: file
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  sha: c426eeab0ed49265b7acde0a464c436dde47fa29eb68b5786d7b58dc8179c46f
   type: file
 - keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  sha: c426eeab0ed49265b7acde0a464c436dde47fa29eb68b5786d7b58dc8179c46f
   type: file
-reviewed: 65-NztV1F-gUevWaj0l3AHYwL5x3HGI6O4uNmcnerrk=
+reviewed: hFzrCo83XhIKov2Paz7tqEsQqiB_2rmNKNr_xYp5ITQ=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, each read asking every

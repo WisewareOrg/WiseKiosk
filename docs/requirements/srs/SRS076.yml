@@ -13,7 +13,7 @@ rationale: |
   SRS085's<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->,
   and this item is its ceiling.
 ref: ''
-reviewed: UP8jST5OvuD8qA0X5epK-vOutY4Y1zJur0CzYgV23lo=
+reviewed: tkgCr_r9o9E5yCpnJLmP_JInjILErUFy97PLcXdAC0A=
 status: accepted
 text: |
   For each craft, the crafting module shall show up to the count of projects its configuration names.

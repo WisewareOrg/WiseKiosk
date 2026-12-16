@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  sha: c426eeab0ed49265b7acde0a464c436dde47fa29eb68b5786d7b58dc8179c46f
   type: file
 - keyword: func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst
   path: backend/internal/modules/crafting/route_test.go
-  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  sha: c426eeab0ed49265b7acde0a464c436dde47fa29eb68b5786d7b58dc8179c46f
   type: file
-reviewed: -6UyN8IIfXK04y-iHsaljjylAPUic7ebBOSCnzIQyDw=
+reviewed: F5r4KH7ccXpvU99QIkRUe2WdZGBJ6yYet9Jr6FQ7bxA=
 status: accepted
 text: |
   In the module's shaping, without a network, over decodable JPEG and PNG photos, portrait, landscape
