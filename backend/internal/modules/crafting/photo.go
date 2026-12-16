@@ -31,7 +31,7 @@ type photo struct {
 }
 
 // overPixelBound reports whether a declared width by height exceeds maxPixels. The product is int64
-// by signature, so it cannot wrap on a 32-bit host (ticket criterion 5).
+// by signature, so it cannot wrap on a 32-bit host.
 func overPixelBound(width, height int64) bool { return width*height > maxPixels }
 
 // processPhoto admits body as a JPEG or a PNG that decodes in full within maxPixels. A photo whose

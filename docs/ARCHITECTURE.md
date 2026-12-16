@@ -356,7 +356,7 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
   read deadline. Crafting keeps `DefaultTimeout`; a cold card request makes two sequential calls at it, as the
-  park route's request does, and can run past its own deadline
+  park route's request does, and can run past the read's deadline
   ([the module contract](contracts/module-contract.md), the free-choice record's outbound-timeout
   paragraph, states the worst case).
 

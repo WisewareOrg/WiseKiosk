@@ -157,8 +157,9 @@ func Config() upstream.Config {
 	}
 }
 
-// photoConfig is the policy the photo supplier runs under: Config with no failure held, so a photo
-// that fails is asked for again, and the photo ceiling for MaxBytes.
+// photoConfig is the policy the photo supplier runs under: Config with no failure held, so the
+// supplier remembers none (photoAnswered decides which photo is asked for again), and the photo
+// ceiling for MaxBytes.
 func photoConfig() upstream.Config {
 	policy := Config()
 	policy.NegativeTTL = 0
@@ -170,13 +171,12 @@ func photoConfig() upstream.Config {
 // docs/contracts/module-contract.md § Writing the module's requirements.
 const photoCeiling = 2304 << 10
 
-// cardHold is how long a card is held from just before the feed read it was chosen from began
-// (SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->, SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->;
-// the read deadline is reasoned in docs/ARCHITECTURE.md § Frontend). A card last answered before
-// chosenAt+cardHold is replaced by the next read, which begins within 5 minutes of the read that
-// answered it began and ends within the 35 second read deadline, so a shown card is under
-// 24 h - 1 min + 5 min + 35 s old, below 24 h 5 min. 24 h - 1 min after chosenAt is also before
-// 24 h after the photo loaded.
+// cardHold is how long a card is held from chosenAt, taken before the feed read it was chosen from,
+// a minute short of a day so that a read fits inside
+// SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->'s
+// figure and
+// SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->'s
+// ceiling (docs/ARCHITECTURE.md § Frontend states the ordering).
 const cardHold = 24*time.Hour - time.Minute
 
 // photoHold is how long a photo that answered is not asked for again

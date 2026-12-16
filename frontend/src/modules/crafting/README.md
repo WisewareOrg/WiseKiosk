@@ -207,8 +207,7 @@ never a blank region (the styling contract; the
 
 - **A project** — the composition above.
 - **None of a craft's places comes back with a project** — the **failed-feed card**, below, once, in
-  the craft's first place, whatever the reason: its feed failed or was read empty, no post was left to
-  draw, or no photo came back. A craft any of whose places comes back shows those projects alone, even
+  the craft's first place, worded by cause. A craft any of whose places comes back shows those projects alone, even
   while its feed fails, because a held project outlives its feed. A project whose photo does not come
   back is left out of the rotation, which moves on to the next turn; no card is drawn without its
   photo.
@@ -248,11 +247,7 @@ better than a park's failure screen. What differs from a live card:
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so the bar is the card's `footer`, which its status does not hide.
 
-A feed that is read but ends with no usable items, or whose photo fails or is refused, is the same
-card, so even when all three crafts have none the region shows three of them rather than nothing, an
-empty place having come back as having none. Its reason is the cause's string of the three above,
-read from the craft's first place: a viewer is told whether the feed failed, nothing was left to show,
-or the place was not loaded.
+Even when all three crafts have none the region shows three of them rather than nothing.
 
 ## What each choice realises
 

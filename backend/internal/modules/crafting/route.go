@@ -27,9 +27,24 @@ type CraftingRoute struct {
 // suppliers built from Config: one for the feeds, and one for the photos that
 // holds no failure.
 func NewRoute(transport http.RoundTripper) CraftingRoute {
-	feeds := upstream.NewSupplier(Config(), transport)
-	photos := upstream.NewSupplier(photoConfig(), transport)
-	return CraftingRoute{card: newCardRoute(feeds, photos)}
+	p := &places{
+		feeds:    upstream.NewSupplier(Config(), transport),
+		photos:   upstream.NewSupplier(photoConfig(), transport),
+		held:     make([][maxCount]heldCard, len(crafts)),
+		answered: map[string]time.Time{},
+	}
+	return CraftingRoute{card: upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]{
+		Module: Module,
+		Fetch:  p.serve,
+		Write: func(w http.ResponseWriter, card *boundary.CraftingPayload) {
+			if card == nil {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(card)
+		},
+	}}
 }
 
 // PostApiCrafting serves the schema's POST /api/crafting.
@@ -58,31 +73,11 @@ type places struct {
 	storeMu sync.Mutex
 	held    [][maxCount]heldCard
 
-	// answered is each photo path's last answered request, touched only by fill under fillMu.
-	fillMu   sync.Mutex
+	// fillMu serialises fills and guards answered.
+	fillMu sync.Mutex
+	// answered is each photo path's last answered request.
 	answered map[string]time.Time
 	fills    singleflight.Group
-}
-
-func newPlaces(feeds, photos *upstream.Supplier) *places {
-	return &places{feeds: feeds, photos: photos, held: make([][maxCount]heldCard, len(crafts)), answered: map[string]time.Time{}}
-}
-
-// newCardRoute returns the card route over the two suppliers. A nil card is answered 204.
-func newCardRoute(feeds, photos *upstream.Supplier) upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload] {
-	p := newPlaces(feeds, photos)
-	return upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]{
-		Module: Module,
-		Fetch:  p.serve,
-		Write: func(w http.ResponseWriter, card *boundary.CraftingPayload) {
-			if card == nil {
-				w.WriteHeader(http.StatusNoContent)
-				return
-			}
-			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(card)
-		},
-	}
 }
 
 // serve answers the request's place with its held card, or fills the place. A nil card means the
@@ -124,7 +119,7 @@ func (p *places) heldAt(craftIndex, slot int, now time.Time) (*boundary.Crafting
 	return &card, true
 }
 
-// fill draws a post for the place from the craft's newest, none of them carded elsewhere, fetches
+// fill draws a post for the place from the craft's newest, none whose photo answered within photoHold, fetches
 // and processes its photo, and stores the card.
 func (p *places) fill(ctx context.Context, craftIndex int, request boundary.CraftingRequest) (*boundary.CraftingPayload, error) {
 	p.fillMu.Lock()

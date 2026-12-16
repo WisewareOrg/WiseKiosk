@@ -118,11 +118,10 @@ themeparks.wiki — and a new module joins it the same way.
    still names its timeout, normally that default, and a module may refine it against its source. A
    module that must hold a processed value, not the source's answer, holds it in its own route; that
    hold's figure is a constant beside the `Config`, read out of a requirement as a TTL is
-   (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->
-   and SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
-   carry crafting's 24 hours, and SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->
-   is why the card hold is a minute short of a day, so that a read fits inside its figure; the photo
-   record carries the day of the other).
+   (a card's hold, `cardHold`, is SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->'s,
+   set a minute short of a day by SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->'s figure, the ordering being in
+   [`ARCHITECTURE.md`](../ARCHITECTURE.md) § Frontend; a photo record's hold, `photoHold`, is
+   SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->'s).
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
