@@ -20,11 +20,11 @@ headers) and the crafting module's TST113<!-- A photo the card answer carries de
 |---|---|---|---|
 | Must pass | The tree as it stands | — | all pass |
 | Must pass | A legal Permissions-Policy addition | `backend/internal/headers/permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(self)` | all pass — granting a real feature raises no console message, so the regex is not tripped merely by the header naming one |
-| Must fail | A CSP violation | TST113<!-- A photo the card answer carries decodes and displays on the served page under its shipped policy --> (`crafting.policy.spec.ts`) against a `csp.txt` reading `img-src 'self'`: `cd frontend && npx playwright test -c playwright.policy.config.ts src/modules/crafting` | fails at each viewport — console: ``Loading the image 'blob:http://127.0.0.1:4174/…' violates the following Content Security Policy directive: "img-src 'self'". The action has been blocked.`` |
+| Must fail | A CSP violation | TST113<!-- A photo the card answer carries decodes and displays on the served page under its shipped policy --> (`crafting.policy.spec.ts`) against a `csp.txt` reading `img-src 'self'`: `cd frontend && npx playwright test -c playwright.policy.config.ts src/modules/crafting` | fails at each viewport — `the photo decodes: its natural width is above zero`, received 0 |
 | Must fail | An unrecognised Permissions-Policy feature | `permissions-policy.txt`'s `screen-wake-lock=()` changed to `screen-wake-lock=(), frobulate=()` | all fail — console: `Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'frobulate'.` |
 
 **The CSP row is a recorded run, not a seeded defect.** TST113<!-- A photo the card answer carries decodes and displays on the served page under its shipped policy --> renders a photo the backend serves
-as an object URL, which `img-src 'self'` blocks. The failing run above is that spec against a
+as an object URL, which `img-src 'self'` blocks. The failing run above is that spec, a card answer served through the module's route, against a
 `csp.txt` reading `img-src 'self'`; against `img-src 'self' blob:` it passes. The run is the
 evidence that the check fails on a rejected image source. It is not re-seeded.
 `headers_test.go`'s `img-src` test is a separate guard that the directive does not widen beyond

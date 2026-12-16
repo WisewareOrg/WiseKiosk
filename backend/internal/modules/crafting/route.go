@@ -65,8 +65,8 @@ type heldCard struct {
 func (h heldCard) live(now time.Time) bool { return now.Before(h.chosenAt.Add(cardHold)) }
 
 // places holds each craft's cards by position and fills an empty place from its feed and a photo.
-// Fills run one at a time, so a post is carded at most once; a held card is answered without
-// waiting for one.
+// Fills run one at a time, so the photo record is read and written by one fill at a time; a held
+// card is answered without waiting for one.
 type places struct {
 	feeds, photos *upstream.Supplier
 

@@ -86,11 +86,11 @@ async function readOnce(config: ModuleOptions, options?: RequestInit): Promise<C
           { ...options, signal },
         );
         if (answer.status === 200) {
-          came = true;
           const bytes = Uint8Array.fromBase64(answer.data.photo);
           const url = URL.createObjectURL(new Blob([bytes], { type: answer.data.mediaType }));
           made.push(url);
           cards.set(at, { available: true, craft, title: answer.data.title, photo: url });
+          came = true;
         } else if (answer.status === 204) {
           came = true;
           causes.set(at, 'none');

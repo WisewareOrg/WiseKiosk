@@ -379,8 +379,8 @@ but loose bound: the operative one is the number of distinct targets the module 
 hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's, however many placements there are, is:
 
 - the path and time of each photo answered within 24 hours, swept on each fill;
-- at most 48 cards, expired ones included until their place refills. A scaled card is at most the
-  8-bit encoding of the decode cap, and a card kept as fetched is at most the photo ceiling (both
+- at most 48 cards, expired ones included until their place refills. A scaled card is under 2,000,000 px drawn
+  as RGBA, so about 8 MB once encoded (4 B per pixel plus the PNG encoder's filter byte per row), and a card kept as fetched is at most the photo ceiling (both
   figures are in [the module contract](contracts/module-contract.md)'s free-choice record);
 - at most one lingering raw body per supplier, since an entry held for no time stays until the next
   write sweeps it;
@@ -515,13 +515,11 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. Crafting's read asks every place within this deadline, each request given an equal share of the
-time the read has left; a card not answered within its share is left out and stored for the next read; one read runs at a time per placement. The deadline
-sits below the minute by which crafting's card hold falls short of a day (`cardHold`), which is what
+an answer that never came. The deadline sits below the minute by which crafting's card hold falls short of a day (`cardHold`), which is what
 keeps a shown card inside SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->'s
-figure. What a card request the page
-gives up on leaves behind is [the module contract](contracts/module-contract.md)'s, in the
-free-choice record's outbound-timeout paragraph.
+figure. How crafting's read fits inside this deadline, and what a card request the page gives up on
+leaves behind, are [the module contract](contracts/module-contract.md)'s, in the free-choice record's
+outbound-timeout paragraph.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:
