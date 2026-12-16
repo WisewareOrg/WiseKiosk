@@ -260,9 +260,9 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 		{"two minutes short of 24 h", 0, func(*world) { time.Sleep(24*time.Hour - 2*time.Minute) }, knittingFirst(filled), []string{"k1"}, tally{}},
 		{"another place after the feed changed", 0, func(w *world) { w.stageFeed(crafts[0].feedURL, plainItems("n", 6)...) },
 			boundary.CraftingRequest{Craft: boundary.Knitting, Position: 2, FromNewest: 2, Size: filled}, []string{"n1", "n2"}, tally{1, 1}},
-		// The hold runs from the choice, before the fill's ten minutes, and ends a minute short of
+		// The hold runs from the choice, before the fill's ten minutes, and ends at least the read's 35 s deadline short of
 		// 24 h; the photo, answered within those 24 h, is not drawn again.
-		{"thirty seconds short of 24 h from its choice", 5 * time.Minute, func(*world) { time.Sleep(24*time.Hour - 30*time.Second - 10*time.Minute) },
+		{"thirty-five seconds short of 24 h from its choice", 5 * time.Minute, func(*world) { time.Sleep(24*time.Hour - 35*time.Second - 10*time.Minute) },
 			knittingFirst(filled), []string{"none"}, tally{1, 0}},
 		{"a minute past 24 h", 0, func(*world) { time.Sleep(24*time.Hour + time.Minute) }, knittingFirst(filled), []string{"k1"}, tally{1, 1}},
 	} {
@@ -270,8 +270,9 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 			synctest.Test(t, func(t *testing.T) {
 				w := newWorld()
 				w.latency = row.fillTakes
-				if a := w.ask(knittingFirst(filled)); a.outcome() != "k1" {
-					t.Fatalf("filling the place answered %q, want k1", a.outcome())
+				fill := w.ask(knittingFirst(filled))
+				if fill.outcome() != "k1" {
+					t.Fatalf("filling the place answered %q, want k1", fill.outcome())
 				}
 				before := w.tally()
 				row.change(w)
@@ -281,8 +282,8 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 				if !slices.Contains(row.titles, a.outcome()) {
 					t.Errorf("answered %q, want one of %v", a.outcome(), row.titles)
 				}
-				if shorter := a.shorter(); a.card != nil && shorter != filled {
-					t.Errorf("shorter side = %d, want %d: the card keeps the size the first request asked", shorter, filled)
+				if a.outcome() == "k1" && !bytes.Equal(a.card.Photo, fill.card.Photo) {
+					t.Error("k1 is answered with a photo other than the one its fill served")
 				}
 				after := w.tally()
 				if got := after.feeds - before.feeds; got != row.asks.feeds {
@@ -351,9 +352,13 @@ func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnP
 			w := newWorld()
 			row.stage(w)
 
-			var got []string
+			var answers []answered
 			for _, request := range row.asks {
-				a := w.ask(request)
+				answers = append(answers, w.ask(request))
+			}
+
+			var got []string
+			for _, a := range answers {
 				got = append(got, a.outcome())
 				if a.card == nil {
 					continue

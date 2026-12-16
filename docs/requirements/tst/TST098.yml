@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: 328906d008f725c6b8f7844b0ff8922b0a3fea9599d416d1329168b01e9502e6
+  sha: 8626b192cd084da80afeca304687f0d0ea8d65f989a652f13c75c6a77f2697c8
   type: file
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: 328906d008f725c6b8f7844b0ff8922b0a3fea9599d416d1329168b01e9502e6
+  sha: 8626b192cd084da80afeca304687f0d0ea8d65f989a652f13c75c6a77f2697c8
   type: file
-reviewed: wFCaN1ji3j7JQKBFQcrtZjkfY8Prf4yuYmbDykiNp7o=
+reviewed: Ww6AZ2FEILkMOI2Tl6QQ_0s9fabj_XxQKVMsb75SpE0=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, each read asking every

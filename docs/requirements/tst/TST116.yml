@@ -4,32 +4,32 @@ header: |
   A craft none of whose places comes back with a project is shown as that craft's failure
 level: 138
 links:
-- SRS079: UMVW_DYnx_LZgatBahgWklhIde8ovl0QKFZrNE_cayU=
+- SRS079: K1OzuDYVr_FjzSQdY5oJ2W26oeM3Pu3G80Q9PIOkZyQ=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: 328906d008f725c6b8f7844b0ff8922b0a3fea9599d416d1329168b01e9502e6
+  sha: 8626b192cd084da80afeca304687f0d0ea8d65f989a652f13c75c6a77f2697c8
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 7a08585ad5928b52954991fd8110a9baf68a16ca29bb1315db2beea0b5f6da33
+  sha: cfc214244a4ef9e45e59bd060f636007ffbcdc06380b339583dca573d312bfcf
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 7a08585ad5928b52954991fd8110a9baf68a16ca29bb1315db2beea0b5f6da33
+  sha: cfc214244a4ef9e45e59bd060f636007ffbcdc06380b339583dca573d312bfcf
   type: file
 - keyword: '(''TST119: asks for nothing'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 7a08585ad5928b52954991fd8110a9baf68a16ca29bb1315db2beea0b5f6da33
+  sha: cfc214244a4ef9e45e59bd060f636007ffbcdc06380b339583dca573d312bfcf
   type: file
 - keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 7a08585ad5928b52954991fd8110a9baf68a16ca29bb1315db2beea0b5f6da33
+  sha: cfc214244a4ef9e45e59bd060f636007ffbcdc06380b339583dca573d312bfcf
   type: file
-reviewed: _YVB0-GM-srdqDwzRKSc775INnzI3dTzZ57iqL40ZNw=
+reviewed: z9yP9bQ6dCQmJq7XW-WnfGsf1ZLheFpRR9NTMy238HM=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source: a place is answered as

@@ -97,7 +97,7 @@ func TestTST121_APhotoIsRefusedWhereItsBytesDoNotDecodeWholeOrItsHeaderPassesThe
 }
 
 func TestTST122_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound(t *testing.T) {
-	if !overPixelBound(65535, 65535) {
+	if !overPixelBound(int64(65535), int64(65535)) {
 		t.Error("overPixelBound(65535, 65535) = false, want true: the largest JPEG declaration is over the bound")
 	}
 }

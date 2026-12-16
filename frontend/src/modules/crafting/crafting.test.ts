@@ -66,7 +66,9 @@ class Stand {
       // Every answer is held open across a macrotask, so a request issued before it returned overlaps it.
       await new Promise((resolve) => setTimeout(resolve, 0));
       this.outstanding--;
-      return (this.answers.get(`${asked.craft}/${asked.position}`) ?? card(`${asked.craft}-${asked.position}`))();
+      const response = (this.answers.get(`${asked.craft}/${asked.position}`) ?? card(`${asked.craft}-${asked.position}`))();
+      init?.signal?.throwIfAborted();
+      return response;
     });
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => this.created[this.created.push(`blob:test/${this.created.length}`) - 1]);
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url) => void this.revoked.push(url));
@@ -92,21 +94,12 @@ afterEach(() => {
 
 /** The wordings, by why the craft's first place has no project, are literals on purpose: a test that derived them from the code would pass on any wording. */
 const WORDING = {
-  knitting: { failed: 'Knitting feed unavailable', none: 'No knitting project to show', unanswered: 'Knitting not loaded' },
-  sewing: { failed: 'Sewing feed unavailable', none: 'No sewing project to show', unanswered: 'Sewing not loaded' },
-  quilting: { failed: 'Quilting feed unavailable', none: 'No quilting project to show', unanswered: 'Quilting not loaded' },
+  knitting: { failed: 'Knitting feed unavailable', none: 'No knitting project to show', unread: 'Knitting not loaded' },
+  sewing: { failed: 'Sewing feed unavailable', none: 'No sewing project to show', unread: 'Sewing not loaded' },
+  quilting: { failed: 'Quilting feed unavailable', none: 'No quilting project to show', unread: 'Quilting not loaded' },
 } as const;
-const failure = (craft: CraftingCraft, why: keyof (typeof WORDING)[CraftingCraft]) => ({
-  available: false,
-  craft,
-  message: WORDING[craft][why],
-});
-const shown = (craft: CraftingCraft, position: number, url: string) => ({
-  available: true,
-  craft,
-  title: `${craft}-${position}`,
-  photo: url,
-});
+const failure = (craft: CraftingCraft, why: keyof (typeof WORDING)[CraftingCraft]) => ({ available: false, craft, message: WORDING[craft][why] });
+const shown = (craft: CraftingCraft, position: number, url: string) => ({ available: true, craft, title: `${craft}-${position}`, photo: url });
 
 describe('the crafting reading', () => {
   it('TST116: shows a craft none of whose places comes back as its failure in its first place, and the crafts interleaved by position', async () => {
@@ -143,17 +136,17 @@ describe('the crafting reading', () => {
 
   it('TST099: a place the read’s deadline leaves unanswered is left out, and no place is asked after it', async () => {
     const deadline = new AbortController();
-    stand.answer('knitting', 1, () => {
+    stand.answer('sewing', 1, () => {
       deadline.abort();
-      return card('knitting-1')();
+      return card('sewing-1')();
     });
 
-    const answer = await readCrafting(configuration(one), { signal: deadline.signal });
+    const answer = await readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }), { signal: deadline.signal });
 
-    expect(stand.asked, 'only the place answered before the deadline was asked').toHaveLength(1);
+    expect(stand.asked, 'no place was asked after the one the deadline overtook').toHaveLength(2);
     expect(answer).toEqual({
       status: 200,
-      data: [shown('knitting', 1, stand.created[0]), failure('sewing', 'unanswered'), failure('quilting', 'unanswered')],
+      data: [shown('knitting', 1, stand.created[0]), failure('sewing', 'unread'), failure('quilting', 'unread')],
     });
   });
 
@@ -185,7 +178,7 @@ describe('the crafting reading', () => {
     const answer = await readCrafting(configuration(one));
 
     expect(stand.asked).toEqual([]);
-    expect(answer).toEqual({ status: 200, data: CRAFTS.map((craft) => failure(craft, 'unanswered')) });
+    expect(answer).toEqual({ status: 200, data: CRAFTS.map((craft) => failure(craft, 'unread')) });
   });
 
   it.each([
