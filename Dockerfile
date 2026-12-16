@@ -10,7 +10,7 @@ RUN frontend/node_modules/.bin/vite build frontend
 # deployment's configuration comes from instead is ADR 0021 rev 4's and ADR 0020 rev 6's.
 RUN rm -f frontend/dist/config.json
 
-FROM golang:1.27-alpine@sha256:cf40e1b34de12ac6ed54971f02603801f1ae6071e4cf469d34af8b5f7ac5be3b AS build
+FROM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build
 WORKDIR /src/backend
 COPY backend/ ./
 COPY boundary/ ../boundary/
