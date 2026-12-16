@@ -571,6 +571,60 @@ components:
           $ref: '#/components/schemas/CraftingFeedRequest'
         quilting:
           $ref: '#/components/schemas/CraftingFeedRequest'
+    CraftingMediaType:
+      type: string
+      enum:
+        - image/jpeg
+        - image/png
+      description: A photo's media type, typed by its bytes; the single generated set both sides read.
+    CraftingCardRequest:
+      type: object
+      description: >-
+        One card asked for: the craft and the position the page draws it at, how many of the craft's
+        feed's newest posts it is drawn from, and the size the page draws its photo at.
+      required:
+        - craft
+        - position
+        - fromNewest
+        - size
+      properties:
+        craft:
+          $ref: '#/components/schemas/CraftingCraft'
+        position:
+          type: integer
+          minimum: 1
+          maximum: 16
+          description: The card's place among the craft's cards, counted from 1.
+        fromNewest:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: >-
+            How many of the feed's newest posts the card is drawn from; at least the position.
+        size:
+          type: integer
+          minimum: 1
+          description: >-
+            An edge, in device pixels, no smaller than either edge of the box the page draws the photo
+            in. The photo is served with its shorter side at most this, its aspect kept, never enlarged.
+    CraftingPayload:
+      type: object
+      description: One card, a project's title and its photo.
+      required:
+        - title
+        - mediaType
+        - photo
+      properties:
+        title:
+          type: string
+        mediaType:
+          $ref: '#/components/schemas/CraftingMediaType'
+        photo:
+          type: string
+          format: byte
+          description: >-
+            The photo's bytes, typed by `mediaType`: scaled down and re-encoded where its shorter side
+            exceeded the size first asked, otherwise as fetched.
     CraftingCraft:
       type: string
       enum:

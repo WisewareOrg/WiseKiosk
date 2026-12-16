@@ -124,12 +124,12 @@ func photoPath(raw string) (string, bool) {
 
 // photoType is the media type of a photo, typed by its bytes alone: a JPEG or a PNG, and nothing
 // else (SRS078<!-- The crafting module admits a photo only when its bytes are a JPEG or a PNG image -->).
-func photoType(body []byte) (string, error) {
+func photoType(body []byte) (boundary.CraftingMediaType, error) {
 	switch {
 	case bytes.HasPrefix(body, []byte("\xFF\xD8\xFF")):
-		return "image/jpeg", nil
+		return boundary.Imagejpeg, nil
 	case bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")):
-		return "image/png", nil
+		return boundary.Imagepng, nil
 	}
 	return "", fmt.Errorf("the photo is neither a JPEG nor a PNG")
 }

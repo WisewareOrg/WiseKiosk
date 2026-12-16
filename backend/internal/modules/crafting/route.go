@@ -39,7 +39,7 @@ func NewRoute(transport http.RoundTripper) CraftingRoute {
 				return fetchPhoto(ctx, feeds, photos, request)
 			},
 			Write: func(w http.ResponseWriter, p photo) {
-				w.Header().Set("Content-Type", p.mediaType)
+				w.Header().Set("Content-Type", string(p.mediaType))
 				_, _ = w.Write(p.body)
 			},
 		},
@@ -111,12 +111,6 @@ func choose(projects []project, asked boundary.CraftingFeedRequest, held func(pr
 
 // photoTarget is the address of the photo at path on the image host.
 func photoTarget(path string) string { return "https://" + imageHost + path }
-
-// photo is a photo's bytes with the media type they give.
-type photo struct {
-	mediaType string
-	body      []byte
-}
 
 func loadPhoto(body []byte) (photo, error) {
 	mediaType, err := photoType(body)
