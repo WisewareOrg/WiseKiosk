@@ -92,12 +92,8 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 		return nil, upstream.Invalid(err.Error())
 	}
 
-	p.storeMu.Lock()
-	held := p.held[craftIndex][request.Position-1]
-	p.storeMu.Unlock()
-	if held.live(time.Now()) {
-		card := held.card
-		return &card, nil
+	if card, ok := p.live(craftIndex, request.Position-1, time.Now()); ok {
+		return card, nil
 	}
 
 	key := fmt.Sprintf("%d/%d", craftIndex, request.Position)
@@ -111,13 +107,20 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 		if result.Err != nil {
 			return nil, result.Err
 		}
-		card, _ := result.Val.(*boundary.CraftingPayload)
-		if card == nil {
-			return nil, nil
-		}
-		copied := *card
-		return &copied, nil
+		return result.Val.(*boundary.CraftingPayload), nil
 	}
+}
+
+// live returns a copy of the place's card while it is held.
+func (p *places) live(craftIndex, slot int, now time.Time) (*boundary.CraftingPayload, bool) {
+	p.storeMu.Lock()
+	held := p.held[craftIndex][slot]
+	p.storeMu.Unlock()
+	if !held.live(now) {
+		return nil, false
+	}
+	card := held.card
+	return &card, true
 }
 
 // fill draws a post for the place from the craft's newest, none of them carded elsewhere, fetches
@@ -127,12 +130,8 @@ func (p *places) fill(ctx context.Context, craftIndex int, request boundary.Craf
 	defer p.fillMu.Unlock()
 
 	slot := request.Position - 1
-	p.storeMu.Lock()
-	held := p.held[craftIndex][slot]
-	p.storeMu.Unlock()
-	if held.live(time.Now()) {
-		card := held.card
-		return &card, nil
+	if card, ok := p.live(craftIndex, slot, time.Now()); ok {
+		return card, nil
 	}
 
 	projects, err := upstream.Get(ctx, p.feeds, crafts[craftIndex].feedURL, parseFeed)

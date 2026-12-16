@@ -71,31 +71,33 @@ async function readOnce(config: ModuleOptions, options?: RequestInit): Promise<C
   const cards = new Map<number, CraftingEntry>();
   let came = false;
   let firstFailure: postApiCraftingResponseError | undefined;
-  for (const [at, { craft, position }] of size === undefined ? [] : asks.entries()) {
-    try {
-      const answer = await postApiCrafting(
-        { craft, position, fromNewest: crafts[craft].from_newest as number, size: size as number },
-        { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
-      );
-      if (answer.status === 200) {
-        came = true;
-        const bytes = Uint8Array.fromBase64(answer.data.photo);
-        const url = URL.createObjectURL(new Blob([bytes], { type: answer.data.mediaType }));
-        made.push(url);
-        cards.set(at, { available: true, craft, title: answer.data.title, photo: url });
-      } else if (answer.status === 204) {
-        came = true;
-      } else {
-        firstFailure ??= answer;
+  if (size !== undefined) {
+    for (const [at, { craft, position }] of asks.entries()) {
+      try {
+        const answer = await postApiCrafting(
+          { craft, position, fromNewest: crafts[craft].from_newest as number, size },
+          { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+        );
+        if (answer.status === 200) {
+          came = true;
+          const bytes = Uint8Array.fromBase64(answer.data.photo);
+          const url = URL.createObjectURL(new Blob([bytes], { type: answer.data.mediaType }));
+          made.push(url);
+          cards.set(at, { available: true, craft, title: answer.data.title, photo: url });
+        } else if (answer.status === 204) {
+          came = true;
+        } else {
+          firstFailure ??= answer;
+        }
+      } catch {
+        // A card that does not come back is left out.
       }
-    } catch {
-      // A card that does not come back is left out.
     }
-  }
 
-  if (size !== undefined && !came) {
-    if (firstFailure) return firstFailure;
-    throw new Error('no card request was answered');
+    if (!came) {
+      if (firstFailure) return firstFailure;
+      throw new Error('no card request was answered');
+    }
   }
 
   const readings = held.get(config) ?? new Set();

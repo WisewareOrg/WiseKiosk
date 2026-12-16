@@ -522,6 +522,13 @@ components:
           description: >-
             An edge, in device pixels, no smaller than either edge of the box the page draws the photo
             in. The photo is served with its shorter side at most this, its aspect kept, never enlarged.
+    CraftingCraft:
+      type: string
+      enum:
+        - knitting
+        - sewing
+        - quilting
+      description: A craft, as a card request names it.
     CraftingPayload:
       type: object
       description: One card, a project's title and its photo.
@@ -540,10 +547,3 @@ components:
           description: >-
             The photo's bytes, typed by `mediaType`: scaled down and re-encoded where its shorter side
             exceeded the size first asked, otherwise as fetched.
-    CraftingCraft:
-      type: string
-      enum:
-        - knitting
-        - sewing
-        - quilting
-      description: A craft, by the name its request pair carries.

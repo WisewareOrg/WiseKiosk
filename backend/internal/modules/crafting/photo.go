@@ -62,6 +62,7 @@ func processPhoto(body []byte, size int) (photo, error) {
 		return photo{mediaType: mediaType, body: body}, nil
 	}
 
+	// short > size here, so long*size < long*short <= maxPixels and the product fits a 32-bit int.
 	scaled := (long*size + short/2) / short
 	target := image.Rect(0, 0, size, scaled)
 	if width > height {
