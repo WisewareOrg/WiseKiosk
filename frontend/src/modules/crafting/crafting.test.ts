@@ -18,21 +18,14 @@ const one = { knitting: 1, sewing: 1, quilting: 1 };
 type Answer = () => Response;
 
 /** A 200 carrying a card titled `title`, its photo the platform's own base64 of the title's bytes. */
-const card =
-  (title: string): Answer =>
-  () =>
-    Response.json({ title, mediaType: 'image/png', photo: Buffer.from(title).toString('base64') } satisfies CraftingPayload);
+const card = (title: string): Answer => () =>
+  Response.json({ title, mediaType: 'image/png', photo: Buffer.from(title).toString('base64') } satisfies CraftingPayload);
 const none: Answer = () => new Response(null, { status: 204 });
 const failureBody = (message: string) => ({ module: 'crafting', cause: 'upstream-status', message });
-const failing =
-  (status = 502, message = 'down'): Answer =>
-  () =>
-    Response.json(failureBody(message), { status });
-const rejected =
-  (reason: () => unknown): Answer =>
-  () => {
-    throw reason();
-  };
+const failing = (status = 502, message = 'down'): Answer => () => Response.json(failureBody(message), { status });
+const rejected = (reason: () => unknown): Answer => () => {
+  throw reason();
+};
 
 const network = () => new TypeError('network');
 const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
@@ -43,6 +36,7 @@ class Stand {
   width: number | null = 300;
   /** Each place's answer, by `craft/position`; a place with none answers a card titled `craft-position`. */
   answers = new Map<string, Answer>();
+  silent = new Set<string>();
   asked: CraftingRequest[] = [];
   /** The requests the route holds unanswered, and the most it held at once. */
   outstanding = 0;
@@ -64,9 +58,11 @@ class Stand {
       const asked = JSON.parse(String(init?.body)) as CraftingRequest;
       this.asked.push(asked);
       this.peakOutstanding = Math.max(this.peakOutstanding, ++this.outstanding);
-      // Every answer is held open across a macrotask, so a request issued before it returned overlaps it.
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      this.outstanding--;
+      // Every answer is held open across a macrotask, so a request issued before it returned overlaps it; a silent place is held until the request is aborted, as a real fetch is.
+      await new Promise((resolve, reject) => {
+        if (!this.silent.has(`${asked.craft}/${asked.position}`)) setTimeout(resolve, 0);
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+      }).finally(() => this.outstanding--);
       const response = (this.answers.get(`${asked.craft}/${asked.position}`) ?? card(`${asked.craft}-${asked.position}`))();
       init?.signal?.throwIfAborted();
       return response;
@@ -138,10 +134,10 @@ describe('the crafting reading', () => {
   it('TST099: a place the read’s deadline leaves unanswered is left out, and every later place is still asked', async () => {
     let now = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
-    const timeouts: { ms: number; cut: AbortController }[] = [];
+    const timeouts: { at: number; ms: number; cut: AbortController }[] = [];
     vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
       const cut = new AbortController();
-      timeouts.push({ ms, cut });
+      timeouts.push({ at: now, ms, cut });
       return cut.signal;
     });
     stand.answer('sewing', 1, () => {
@@ -154,11 +150,16 @@ describe('the crafting reading', () => {
 
     expect(REQUEST_TIMEOUT_MS, 'the read deadline is within the 35 s TST123’s anchor row leaves').toBeLessThanOrEqual(35_000);
     expect(stand.asked, 'every place was asked').toHaveLength(4);
+    expect(Math.max(...timeouts.map(({ at, ms }) => at + ms)), 'no share ends past the read’s deadline').toBeLessThanOrEqual(REQUEST_TIMEOUT_MS);
     const [k1, q1, k2] = stand.created;
     expect(answer).toEqual({ status: 200, data: [shown('knitting', 1, k1), failure('sewing', 'unread'), shown('quilting', 1, q1), shown('knitting', 2, k2)] });
   });
 
-  it('TST118: asks for one card at a time, never a second while one is outstanding', async () => {
+  it('TST118: asks for one card at a time, never a second while one is outstanding, one given up on included', async () => {
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => timeout(20));
+    stand.silent.add('sewing/1');
+
     await readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
 
     expect(stand.asked, 'every place was asked').toHaveLength(4);

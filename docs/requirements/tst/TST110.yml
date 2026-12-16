@@ -21,7 +21,7 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
   type: file
-reviewed: 0TYdGlqvcT1Anb7fzoueEygSg95XW7_juBXmqHMlaDk=
+reviewed: sy2OxVaRPSldA0mK_6JUSY17E3ax-CBa0wCYP6uWBgs=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, under the module's own
@@ -33,7 +33,7 @@ text: |
   is fetched twice.
 verification-justification: |
   Settles that a photo is fetched only among the newest posts of the craft and window asked for, once
-  while its project is held whatever asks for it, and that a photo's failure is not held, with the
-  twenty-four-hour floor at its edge. Leaves unproven the bound across a backend restart, the hold
-  being in memory.
+  while its project is held whatever asks for it, that a photo that answered but is refused is not fetched again within its day, nor by a refill after
+  its hold ends, and that a photo's failure is not held, with the twenty-four-hour floor at its edge.
+  Leaves unproven the bound across a backend restart, the hold and the photo record being in memory.
 verification-method: test

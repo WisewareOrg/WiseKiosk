@@ -13,7 +13,7 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
   type: file
-reviewed: BH-OGVIl5vxDKr7B3yjHto7vhejnAOXQeEI23Ke2Tr4=
+reviewed: rvwUrOHlY5T-q9RspRFAVwR9mgZO_dr5Hkct5j2xCdk=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed: a craft none of whose places comes back with
@@ -21,6 +21,6 @@ text: |
   keep their turns; and with no place of any craft coming back with a project, at least one answered
   as having none, or a read that asked for none, each craft is drawn as its own failure turn.
 verification-justification: |
-  Settles that the page draws a craft's failure in its place as a turn of its own without disturbing
+  Settles that the page draws a craft's failure in its place as a turn of its own in a wording naming its cause, without disturbing
   the others. Leaves unproven whether a viewer across a room reads the turn as a failure.
 verification-method: test

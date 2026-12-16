@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: bb819f5a8c04b5557660082626efff0c3e446b33e0e94823daee889815000d44
+  sha: 6c740c360c229da61375a65c1c76fad48bd82502f7de4bcacb9074f23aeeeec3
   type: file
-reviewed: nkUbv4yvd2n8aavoz7e16nB5p67rGt1amw0aBM2GGNo=
+reviewed: AFwE4Ng_Yn0iTwtcCYocPEoA8bIHexp3VrMu8fCYslg=
 status: accepted
 text: |
   Given a configuration naming, for each craft, a count and recent window that differ from each other
@@ -25,7 +25,8 @@ text: |
   page sends that each craft is asked for each of its places from the first to its configured count
   and for no other, each under its own configured window, none taking another craft's.
 verification-justification: |
-  Settles that each craft's configured pair reaches the requests the page sends; that the backend
+  Settles that each craft's configured pair reaches the requests the page sends, and that a read whose answer runs past its share still asks every
+  later place; that the backend
   fills by the window it is asked for is the shaping's, checked beside it under the same parent.
   Leaves unproven the chain from configuration through the page and the route to the fill, which no
   run drives whole.
