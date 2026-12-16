@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'test(''TST092:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: cf6b6bdb4299117d89e4f2937ad117e02d5405b9757bbebbdafb55063e107e01
+  sha: 79deb671f1905f33870afb987ce558456d714bb5ea90901c07263656293b3e7c
   type: file
-reviewed: FrjkQmPR5rYm9OA4IvGj_PvK9E8vrYqG27PhVgo9uNs=
+reviewed: EcUVH_CjaDJOjscISIeSDozOqBgI7N51wPu3oSQiPcY=
 status: accepted
 text: |
   On the rendered page, with the module's routes staged: the module draws only what those routes

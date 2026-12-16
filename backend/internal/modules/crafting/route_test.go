@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"hash/crc32"
 	"io"
 	"net/http"
@@ -66,6 +67,13 @@ func (h *hosts) photo(title string) {
 	h.answers[photoURL(title)] = served{body: encoded("image/jpeg", size.width, size.height), declared: "image/jpeg"}
 }
 
+// serve stages the answer the host gives for address, under the lock the exchanges read it by.
+func (h *hosts) serve(address string, answer served) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.answers[address] = answer
+}
+
 // hold keeps the answer for address from being given until release is called. Release is also
 // registered on the test that built the hosts, so a failing case cannot leave a bubble deadlocked.
 func (h *hosts) hold(address string) (release func()) {
@@ -88,7 +96,11 @@ func (h *hosts) RoundTrip(r *http.Request) (*http.Response, error) {
 	h.mu.Unlock()
 
 	if gate != nil {
-		<-gate
+		select {
+		case <-gate:
+		case <-r.Context().Done():
+			return nil, r.Context().Err()
+		}
 	}
 	status := answer.status
 	switch {
@@ -185,9 +197,7 @@ func (w *world) post(body any) answered { return w.exchange(context.Background()
 
 // stagePhoto sets the photo the image host serves for knitting's first post.
 func (w *world) stagePhoto(photo served) {
-	w.hosts.mu.Lock()
-	defer w.hosts.mu.Unlock()
-	w.hosts.answers[photoURL("k1")] = photo
+	w.hosts.serve(photoURL("k1"), photo)
 }
 
 func (w *world) asked(address string) int {
@@ -275,20 +285,22 @@ func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswere
 				"window 51":          boundary.CraftingRequest{Craft: boundary.Knitting, Position: 4, FromNewest: 51, Size: 60},
 				"window below place": boundary.CraftingRequest{Craft: boundary.Knitting, Position: 5, FromNewest: 4, Size: 60},
 			} {
-				w := newWorld(t)
-				if held {
-					if a := w.ask(boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 60}); a.status != http.StatusOK {
-						t.Fatalf("filling the place answered %d, want 200", a.status)
+				t.Run(fmt.Sprintf("%s, place held %t", name, held), func(t *testing.T) {
+					w := newWorld(t)
+					if held {
+						if a := w.ask(boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 60}); a.status != http.StatusOK {
+							t.Fatalf("filling the place answered %d, want 200", a.status)
+						}
 					}
-				}
-				before := w.total()
+					before := w.total()
 
-				a := w.post(body)
+					a := w.post(body)
 
-				assertInvalidPlace(t, a)
-				if after := w.total(); after != before {
-					t.Errorf("%s (place held: %t): %d requests reached the hosts after the post, want none", name, held, after-before)
-				}
+					assertInvalidPlace(t, a)
+					if after := w.total(); after != before {
+						t.Errorf("%d requests reached the hosts after the post, want none", after-before)
+					}
+				})
 			}
 		}
 	})
@@ -299,8 +311,11 @@ func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswere
 		if a.status != http.StatusOK || a.card == nil {
 			t.Fatalf("answered status %d card %v, want 200 with a card", a.status, a.card)
 		}
-		if shorter := min(a.card.photo.width, a.card.photo.height); a.card.title != "k1" || shorter != 1 {
-			t.Errorf("card is %q with shorter side %d, want k1 with shorter side 1", a.card.title, shorter)
+		if a.card.title != "k1" {
+			t.Errorf("card is %q, want k1", a.card.title)
+		}
+		if got := a.card.photo.shorter(); got != 1 {
+			t.Errorf("shorter side = %d, want 1", got)
 		}
 	})
 }
@@ -360,8 +375,11 @@ func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling(t *
 			if first.card == nil {
 				t.Fatalf("status %d unreadable %q, want a card", first.status, first.unreadable)
 			}
-			if first.card.declaredType != row.wantType || first.card.photo.format != row.wantFormat {
-				t.Errorf("card declares %q and decodes as %q, want %q and %q", first.card.declaredType, first.card.photo.format, row.wantType, row.wantFormat)
+			if first.card.declaredType != row.wantType {
+				t.Errorf("card declares %q, want %q", first.card.declaredType, row.wantType)
+			}
+			if first.card.photo.format != row.wantFormat {
+				t.Errorf("card decodes as %q, want %q", first.card.photo.format, row.wantFormat)
 			}
 			if got := w.asked(photoURL("k1")); got != 1 {
 				t.Errorf("k1's photo was asked %d times, want 1: a served photo is held", got)
@@ -397,7 +415,7 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 				items = append(items, feedItem{title: title})
 				w.hosts.photo(title)
 			}
-			w.hosts.answers[crafts[0].feedURL] = served{body: feed(items...)}
+			w.hosts.serve(crafts[0].feedURL, served{body: feed(items...)})
 		}, boundary.CraftingRequest{Craft: boundary.Knitting, Position: 2, FromNewest: 2, Size: filled}, []string{"n1", "n2"}, 1, 1},
 		{"a minute past 24 h", func(*world) { time.Sleep(24*time.Hour + time.Minute) }, boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: filled}, []string{"k1"}, 1, 1},
 	} {
@@ -418,7 +436,7 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 				if !slices.Contains(row.titles, a.card.title) {
 					t.Errorf("title = %q, want one of %v", a.card.title, row.titles)
 				}
-				if shorter := min(a.card.photo.width, a.card.photo.height); shorter != filled {
+				if shorter := a.card.photo.shorter(); shorter != filled {
 					t.Errorf("shorter side = %d, want %d: the card keeps the size the first request asked", shorter, filled)
 				}
 				if got := feedAsks(w) - feedBefore; got != row.feedAsks {
@@ -435,14 +453,14 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto(t *testing.T) {
 	k, s := boundary.Knitting, boundary.Sewing
 	knittingFeed := crafts[0].feedURL
-	onlyK1 := func(w *hosts) { w.answers[knittingFeed] = served{body: feed(feedItem{title: "k1"})} }
+	onlyK1 := func(h *hosts) { h.serve(knittingFeed, served{body: feed(feedItem{title: "k1"})}) }
 	var hostile []feedItem
 	for i, address := range hostileAddresses {
 		hostile = append(hostile, feedItem{title: "h" + string(rune('1'+i)), photo: address})
 	}
 	for _, row := range []struct {
 		name     string
-		stage    func(w *hosts)
+		stage    func(h *hosts)
 		asks     []boundary.CraftingRequest
 		want     []string
 		feedAsks int
@@ -452,30 +470,34 @@ func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnP
 		{"a feed of one post", onlyK1, []boundary.CraftingRequest{
 			{Craft: k, Position: 1, FromNewest: 1, Size: ownSize}, {Craft: k, Position: 2, FromNewest: 2, Size: ownSize},
 		}, []string{"k1", "none"}, 2},
-		{"another craft's feed names the same post", func(w *hosts) {
-			onlyK1(w)
-			w.answers[crafts[1].feedURL] = served{body: feed(feedItem{title: "k1"})}
+		{"another craft's feed names the same post", func(h *hosts) {
+			onlyK1(h)
+			h.serve(crafts[1].feedURL, served{body: feed(feedItem{title: "k1"})})
 		}, []boundary.CraftingRequest{
 			{Craft: k, Position: 1, FromNewest: 1, Size: ownSize}, {Craft: s, Position: 1, FromNewest: 1, Size: ownSize},
 		}, []string{"k1", "none"}, 1},
-		{"a feed naming photos off the image host", func(w *hosts) {
-			w.answers[knittingFeed] = served{body: feed(append([]feedItem{{title: "k1"}}, hostile...)...)}
+		{"a feed naming photos off the image host", func(h *hosts) {
+			h.serve(knittingFeed, served{body: feed(append([]feedItem{{title: "k1"}}, hostile...)...)})
 		}, requestsFor(k, 10, 10), []string{"k1", "none", "none", "none", "none", "none", "none", "none", "none", "none"}, 10},
-		{"its feed refused", func(w *hosts) { w.answers[knittingFeed] = served{status: http.StatusInternalServerError} },
+		{"its feed refused", func(h *hosts) { h.serve(knittingFeed, served{status: http.StatusInternalServerError}) },
 			everyCraft(2), []string{"s1", "s2", "q1", "q2", "upstream-status", "upstream-status"}, 1},
-		{"its feed does not parse", func(w *hosts) { w.answers[knittingFeed] = served{body: []byte("not a feed")} },
+		{"its feed does not parse", func(h *hosts) { h.serve(knittingFeed, served{body: []byte("not a feed")}) },
 			everyCraft(2), []string{"s1", "s2", "q1", "q2", "malformed-payload", "malformed-payload"}, 2},
-		{"its feed read empty", func(w *hosts) { w.answers[knittingFeed] = served{body: feed()} },
+		{"its feed read empty", func(h *hosts) { h.serve(knittingFeed, served{body: feed()}) },
 			everyCraft(2), []string{"s1", "s2", "q1", "q2", "none", "none"}, 2},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			w := newWorld(t)
 			row.stage(w.hosts)
 
+			var answers []answered
+			for _, request := range row.asks {
+				answers = append(answers, w.ask(request))
+			}
+
 			var got []string
 			asked := map[string]bool{}
-			for _, request := range row.asks {
-				a := w.ask(request)
+			for _, a := range answers {
 				got = append(got, a.outcome())
 				if a.card == nil {
 					continue
@@ -547,7 +569,7 @@ func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst(t *testing.
 					if a.card == nil {
 						return -1
 					}
-					return min(a.card.photo.width, a.card.photo.height)
+					return a.card.photo.shorter()
 				}
 				if got := shorter(second); got != 30 {
 					t.Errorf("second's shorter side = %d (status %d), want 30", got, second.status)

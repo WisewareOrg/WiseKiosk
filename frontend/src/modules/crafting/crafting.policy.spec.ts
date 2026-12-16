@@ -2,10 +2,8 @@ import type { CraftingPayload } from '../../lib/boundary/client';
 import { expect, render, serveModuleData, test } from '../../../tests/render/harness';
 
 /** A 1×1 PNG, the bytes the card answer carries. */
-const PHOTO = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
+const PHOTO =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 test('TST113: displays a photo the card answer carried under the shipped policy', async ({ page }) => {
   await serveModuleData(page, () => ({
@@ -13,7 +11,7 @@ test('TST113: displays a photo the card answer carried under the shipped policy'
     data: {
       title: 'Cabled hat',
       mediaType: 'image/png',
-      photo: PHOTO.toString('base64'),
+      photo: PHOTO,
     } satisfies CraftingPayload,
   }));
   await render(page, { modules: [{ region: 'middle_center', module: 'crafting' }] });

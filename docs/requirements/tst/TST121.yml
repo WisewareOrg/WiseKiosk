@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST121_APhotoWhoseOpeningMatchesButWhichDoesNotDecodeIsRefused
   path: backend/internal/modules/crafting/photo_test.go
-  sha: 428fd9877f563d190d3a2bea33a4f39e87159c834ebac2416d92659d9baee7d5
+  sha: 1f099d5f3253870809927d3cda09420a167a9c5c0dfa00869aae1f73693e1143
   type: file
-reviewed: sN9In0n_VDYRfmEzT9CmetTjmbczy93iRHLYhwnyVUA=
+reviewed: RxER6USafJqwGm0BbDXuK-5Qx8IQOPRNEI0bjI8A6xI=
 status: accepted
 text: |
   In the module's shaping, without a network: a photo opening with a JPEG's bytes and one opening with

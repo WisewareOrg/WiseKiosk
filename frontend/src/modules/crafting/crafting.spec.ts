@@ -158,7 +158,7 @@ interface Turn {
 }
 
 async function turnShown(page: Page): Promise<Turn> {
-  // A project's photo arrives from its own route after the turn changes; a failed turn has none.
+  // A project's photo is drawn from its card after the turn changes; a failed turn has none.
   await page.waitForFunction(
     () =>
       document.querySelector('[data-crafting] [data-card-status-label]') !== null ||
@@ -217,7 +217,7 @@ async function turnsShown(page: Page, n: number, intervalMs: number): Promise<Tu
   return turns;
 }
 
-/** Holds the host clock, stages the turns, renders the module at the interval, and awaits its first title. */
+/** The selector of a project's title within the module. */
 const FIRST_TITLE = `${MODULE} ${TITLE}`;
 
 test('TST092: draws the titles and photos its own route answered, and asks nothing else of anyone', async ({
@@ -374,6 +374,7 @@ test('TST114: leaves a title its header already holds where it is', async ({ pag
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column is still at its start').toBe(0);
 });
 
+/** The wordings are literals on purpose: deriving them from the module's own constants would pass on any wording. */
 const WORDING = {
   knitting: 'Knitting feed unavailable',
   sewing: 'Sewing feed unavailable',

@@ -23,6 +23,9 @@ const ownSize = 1 << 30
 // extent names a photo's dimensions.
 type extent struct{ width, height int }
 
+// shorter is the length of the photo's shorter side.
+func (e extent) shorter() int { return min(e.width, e.height) }
+
 // decodedImage is what decoding a photo's bytes in full measured.
 type decodedImage struct {
 	format string
@@ -180,8 +183,11 @@ func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged(t *tes
 				t.Errorf("mediaType = %q, want %q", got.mediaType, row.mediaType)
 			}
 			decoded := decode(got.body)
-			if decoded.err != nil || decoded.format != row.format {
-				t.Fatalf("decoded format = %q err = %v, want %q and none", decoded.format, decoded.err, row.format)
+			if decoded.err != nil {
+				t.Fatalf("decoding the processed photo: err = %v, want none", decoded.err)
+			}
+			if decoded.format != row.format {
+				t.Fatalf("decoded format = %q, want %q", decoded.format, row.format)
 			}
 			if decoded.extent != row.want {
 				t.Errorf("decoded extent = %+v, want %+v", decoded.extent, row.want)

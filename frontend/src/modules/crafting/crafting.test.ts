@@ -97,12 +97,26 @@ class Stand {
   releaseOldest() {
     this.outstanding.shift()?.();
   }
+
+  /** Releases each held answer as it arrives, until every one of `reads` has settled. */
+  async releaseUntilSettled(reads: Promise<unknown>[]) {
+    let settled = false;
+    void Promise.all(reads).then(() => (settled = true));
+    await vi.waitFor(
+      () => {
+        this.releaseOldest();
+        expect(settled).toBe(true);
+      },
+      { interval: 1 },
+    );
+  }
 }
 
 let stand: Stand;
 
 beforeEach(() => {
   stand = new Stand();
+  stand.install();
 });
 
 afterEach(() => {
@@ -110,6 +124,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The wordings are literals on purpose: a test that derived them from the code would pass on any wording. */
 const WORDING = {
   knitting: 'Knitting feed unavailable',
   sewing: 'Sewing feed unavailable',
@@ -125,8 +140,7 @@ const shown = (craft: CraftingCraft, position: number, url: string) => ({
 
 describe('the crafting reading', () => {
   it('TST116: shows a craft none of whose places comes back as its failure in its first place, and the crafts interleaved by position', async () => {
-    stand.install();
-    stand.answer('knitting', 2, rejected(network()));
+    stand.answer('knitting', 1, rejected(network()));
     stand.answer('sewing', 1, none());
     stand.answer('sewing', 2, failing());
     stand.answer('sewing', 3, rejected(timedOut()));
@@ -136,9 +150,9 @@ describe('the crafting reading', () => {
     expect(answer).toEqual({
       status: 200,
       data: [
-        shown('knitting', 1, stand.created[0]),
         failure('sewing'),
-        shown('quilting', 1, stand.created[1]),
+        shown('quilting', 1, stand.created[0]),
+        shown('knitting', 2, stand.created[1]),
         shown('quilting', 2, stand.created[2]),
         shown('knitting', 3, stand.created[3]),
       ],
@@ -146,7 +160,6 @@ describe('the crafting reading', () => {
   });
 
   it.each(CRAFTS)('TST116: words %s’s failure in its own wording', async (craft) => {
-    stand.install();
     stand.answer(craft, 1, failing());
 
     const answer = await readCrafting(configuration(one));
@@ -161,7 +174,6 @@ describe('the crafting reading', () => {
   });
 
   it('TST118: asks for one card at a time, never a second while one is outstanding', async () => {
-    stand.install();
     for (const [craft, position] of [['knitting', 1], ['sewing', 1], ['quilting', 1], ['knitting', 2]] as const) {
       stand.answer(craft, position, stand.heldOpen());
     }
@@ -178,7 +190,6 @@ describe('the crafting reading', () => {
   });
 
   it('TST118: a read begun while the placement’s read is running sends nothing and settles with that read’s reading', async () => {
-    stand.install();
     for (const craft of CRAFTS) stand.answer(craft, 1, stand.heldOpen());
     const [configA, configB] = [configuration(one), configuration(one)];
 
@@ -189,16 +200,10 @@ describe('the crafting reading', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(stand.asked, 'only the first read’s and the other placement’s first requests were sent').toHaveLength(2);
 
-    let settled = false;
-    void Promise.all([first, second, other]).then(() => (settled = true));
-    while (!settled) {
-      stand.releaseOldest();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    }
+    await stand.releaseUntilSettled([first, second, other]);
 
     expect(await second).toEqual(await first);
     expect(stand.asked, 'each placement asked its three places once, and the joined read none').toHaveLength(6);
-    expect(await other, 'the other placement’s reading is its own').toBeDefined();
 
     stand.answers.clear();
     await readCrafting(configA);
@@ -211,8 +216,7 @@ describe('the crafting reading', () => {
       ['the element is measured at width 0', 0],
     ])('TST119: asks for nothing when %s', async (_name, width) => {
       stand.width = width;
-      stand.install();
-
+  
       const answer = await readCrafting(configuration(one));
 
       expect(stand.asked).toEqual([]);
@@ -222,8 +226,7 @@ describe('the crafting reading', () => {
 
   describe('when no place comes back with a project or as having none', () => {
     it('SRS001: it answers the first failing status in ask order', async () => {
-      stand.install();
-      stand.answer('knitting', 1, rejected(network()));
+        stand.answer('knitting', 1, rejected(network()));
       const first = failing(502, 'A');
       stand.answer('sewing', 1, first);
       stand.answer('quilting', 1, failing(503, 'B'));
@@ -235,18 +238,16 @@ describe('the crafting reading', () => {
     });
 
     it('SRS001: it rejects when none came back', async () => {
-      stand.install();
-      stand.answer('knitting', 1, rejected(timedOut()));
+        stand.answer('knitting', 1, rejected(timedOut()));
       stand.answer('sewing', 1, rejected(network()));
       stand.answer('quilting', 1, rejected(network()));
 
-      await expect(readCrafting(configuration(one))).rejects.toBeDefined();
+      await expect(readCrafting(configuration(one))).rejects.toThrow();
       expect(stand.created).toEqual([]);
     });
   });
 
   it('TST116: a read in which one place answers as having none and every other fails shows each craft as its failure', async () => {
-    stand.install();
     stand.answer('knitting', 1, none());
     stand.answer('sewing', 1, failing(502, 'A'));
     stand.answer('quilting', 1, failing(502, 'B'));

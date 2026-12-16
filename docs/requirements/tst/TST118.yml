@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'it(''TST118:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: ef4a956e4248cbf851c028525e5b5884b15d8175f460c51c4b3c1557abf5cac1
+  sha: 892986115c25b92437995bc565d3b726ef7ca9fb8a04910aad9121be0746a084
   type: file
-reviewed: UxnvCZqUUinuLEu3qAfIxUhewBDdtUM3zkXGMKiWrsA=
+reviewed: IYw60-gUODEusa7aOyeG4743xM5x63s-mH9VXBuB7nQ=
 status: accepted
 text: |
   Given a crafting configuration of several places and a route whose every answer is held open, when

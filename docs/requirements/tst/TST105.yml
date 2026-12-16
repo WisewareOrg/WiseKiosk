@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: c426eeab0ed49265b7acde0a464c436dde47fa29eb68b5786d7b58dc8179c46f
+  sha: 6f70170eabc3a8527592bdf7f2bdee83485682a734bfc05118600ec3c46593dd
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -21,7 +21,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: 6UKq-T2Q0m-gqU2zfxSwfHXX-OjuTvJAdjf5p4D92Uc=
+reviewed: 3SZtqRDxb-IuPl2i7xaNgU9iUFjQk2L8dagEMC6mod8=
 status: accepted
 text: |
   At the module's route, through the real supplier against a staged feed host, asking every place of
