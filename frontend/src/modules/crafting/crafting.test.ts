@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
 import type { CraftingCraft, CraftingPayload, CraftingRequest } from '../../lib/boundary/client';
+import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { readCrafting } from './crafting';
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
@@ -134,20 +135,27 @@ describe('the crafting reading', () => {
     expect(answer).toEqual({ status: 200, data: [failure('knitting', 'none'), failure('sewing', 'failed'), failure('quilting', 'failed')] });
   });
 
-  it('TST099: a place the read’s deadline leaves unanswered is left out, and no place is asked after it', async () => {
-    const deadline = new AbortController();
+  it('TST099: a place the read’s deadline leaves unanswered is left out, and every later place is still asked', async () => {
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const timeouts: { ms: number; cut: AbortController }[] = [];
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const cut = new AbortController();
+      timeouts.push({ ms, cut });
+      return cut.signal;
+    });
     stand.answer('sewing', 1, () => {
-      deadline.abort();
+      now += REQUEST_TIMEOUT_MS / 2;
+      if (REQUEST_TIMEOUT_MS / 2 > (timeouts.at(-1)?.ms ?? Infinity)) timeouts.at(-1)?.cut.abort();
       return card('sewing-1')();
     });
 
-    const answer = await readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }), { signal: deadline.signal });
+    const answer = await readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
 
-    expect(stand.asked, 'no place was asked after the one the deadline overtook').toHaveLength(2);
-    expect(answer).toEqual({
-      status: 200,
-      data: [shown('knitting', 1, stand.created[0]), failure('sewing', 'unread'), failure('quilting', 'unread')],
-    });
+    expect(REQUEST_TIMEOUT_MS, 'the read deadline is within the 35 s TST123’s anchor row leaves').toBeLessThanOrEqual(35_000);
+    expect(stand.asked, 'every place was asked').toHaveLength(4);
+    const [k1, q1, k2] = stand.created;
+    expect(answer).toEqual({ status: 200, data: [shown('knitting', 1, k1), failure('sewing', 'unread'), shown('quilting', 1, q1), shown('knitting', 2, k2)] });
   });
 
   it('TST118: asks for one card at a time, never a second while one is outstanding', async () => {

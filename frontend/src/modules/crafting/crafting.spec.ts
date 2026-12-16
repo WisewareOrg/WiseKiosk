@@ -306,7 +306,7 @@ test('TST112: a reply outstanding does not hold the rotation', async ({ page }) 
 const OVERFLOWING =
   'A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing';
 
-test('TST114: hands an overflowing title to the marquee, which moves it off its start', async ({ page }) => {
+test('TST114: hands an overflowing title to the marquee, which moves it off its start, and leaves the next title, which its header holds, where it is', async ({ page }) => {
   await rotating(page, [OVERFLOWING, 'Cabled hat', 'Nine patch'], { intervalS: 120 });
   await page.clock.runFor(MEASURE_FRAME_MS);
   const title = page.locator(`${MODULE} ${TITLE}`);
@@ -314,21 +314,12 @@ test('TST114: hands an overflowing title to the marquee, which moves it off its 
 
   await expect(title, 'the title is registered with the marquee').toHaveAttribute('data-marquee');
   await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
-
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column has moved off its start').toBeGreaterThan(0);
-});
 
-test('TST114: leaves a title its header already holds where it is', async ({ page }) => {
-  await rotating(page, ['Cabled hat', 'Linen apron', 'Nine patch'], { intervalS: 120 });
+  await page.clock.runFor(120_000);
   await page.clock.runFor(MEASURE_FRAME_MS);
-  const column = page.locator(`${MODULE} ${TITLE}`).locator('..');
-  expect(
-    await column.evaluate((el) => el.scrollWidth <= el.clientWidth),
-    'the title fits its column, so the case is the one that must not move',
-  ).toBe(true);
-
+  expect(await column.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the next title fits its column').toBe(true);
   await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
-
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column is still at its start').toBe(0);
 });
 

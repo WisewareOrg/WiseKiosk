@@ -346,7 +346,7 @@ func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnP
 		{"a GIF declared as a JPEG", k1Answers(served{body: []byte("GIF89a not a picture"), declared: "image/jpeg"}), twice, []string{"none", "none"}, 2, 1},
 		{"an empty photo", k1Answers(served{declared: "image/jpeg"}), twice, []string{"none", "none"}, 2, 1},
 		{"a photo shorter than a JPEG's opening", k1Answers(served{body: []byte("\xFF\xD8"), declared: "image/jpeg"}), twice, []string{"none", "none"}, 2, 1},
-		{"a photo refused by its status", k1Answers(served{body: png, status: http.StatusInternalServerError}), twice, []string{"none", "none"}, 2, 2},
+		{"a photo refused by its status", k1Answers(served{body: png, status: http.StatusInternalServerError}), twice, []string{"upstream-status", "upstream-status"}, 2, 2},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			w := newWorld()
