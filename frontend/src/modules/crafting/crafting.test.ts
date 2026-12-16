@@ -128,7 +128,7 @@ describe('the crafting reading', () => {
     stand.answer('quilting', 2, failing());
     stand.answer('quilting', 3, none());
 
-    const answer = await readCrafting(configuration({ knitting: 3, sewing: 3, quilting: 3 }));
+    const answer = await readCrafting(configuration({ knitting: 4, sewing: 3, quilting: 3 }));
 
     expect(answer).toEqual({
       status: 200,
@@ -137,6 +137,7 @@ describe('the crafting reading', () => {
         shown('quilting', 1, stand.created[0]),
         shown('knitting', 2, stand.created[1]),
         shown('knitting', 3, stand.created[2]),
+        shown('knitting', 4, stand.created[3]),
       ],
     });
   });
