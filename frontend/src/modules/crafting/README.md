@@ -218,8 +218,7 @@ never a blank region (the styling contract; the
 - **Unavailable** — the failure's own plain-language message at the `body` step, left-aligned whatever
   the region's anchor, in the module's own place, affecting no other module. This is the whole module having no reading:
   no place the read asked for came back, with a project or as having none, and the message is the
-  first failure's reason. A single feed failing is the failed-feed card, not this; three empty feeds
-  still show three failed-feed cards, because an empty place came back as having none.
+  first failure's reason. A single feed failing is the failed-feed card, not this.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable
   backend are different states*). This is not the module's own state to draw.
@@ -247,9 +246,9 @@ better than a park's failure screen. What differs from a live card:
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so the bar is the card's `footer`, which its status does not hide.
 
-A feed that is read but ends with no usable items is the same card, and so is a craft none of whose
-photos comes back, so even when all three feeds are empty the region shows three of them rather than
-nothing; a read in which every place failed is the unavailable state, not three of them. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
+A feed that is read but ends with no usable items is the same card, so even when all three feeds are
+empty the region shows three of them rather than nothing, an empty place having come back as having
+none. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
 wording: a viewer across a room cannot act on the difference between a failed fetch and an empty
 result.
 

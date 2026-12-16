@@ -357,9 +357,9 @@ holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
 keeps the default and the page asks for one card per place, one at a time, as
 SRS089<!-- The crafting page asks for its photos one at a time -->
 obliges, each request with a deadline of its own. A cold card request's worst case is two sequential
-calls at `DefaultTimeout`, a feed and then a photo, plus the processing of the photo, which has not
-been measured on the display's `armv6l` host, plus any wait behind a fill that an earlier request
-left running. A card that runs out is left out of that read and the others are unaffected. A request
+calls at `DefaultTimeout`, a feed and then a photo, plus the processing of the photo, whose cost on the display's `armv6l` host
+is the on-device check's to measure, plus any wait behind a fill that an earlier request left
+running. A card that runs out is left out of that read and the others are unaffected. A request
 the page gives up on leaves the backend's call running and its card stored, so the next request for
 it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
@@ -390,8 +390,8 @@ answer the shaping is exercised against, so an answer that runs away is refused 
 higher than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
-Crafting's trade is the instance: its photo ceiling is 2,359,296 B, a transient download bound just
-above the largest measured body, 2,229,186 B, and its feeds stay at 1 MiB; a decoded photo is bounded
+Crafting's trade is the instance: its photo ceiling is 2,359,296 B, a transient download bound set
+above the publisher's largest photos, and its feeds stay at 1 MiB; a decoded photo is bounded
 besides at 2,000,000 px.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published

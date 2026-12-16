@@ -267,7 +267,7 @@ model {
           and leaving out posts with no photo, filed under a category that holds
           no project, or titled as an eBook or lookbook. Puts across the
           boundary a place's project as its title and photo scaled to that
-          size, or that the place has none, and serves a photo
+          size, or that the place has none, and takes a photo
           only from the source's image host, only for one of the newest posts its
           feeds name and only when its bytes are a JPEG or a PNG image. Owns the Config of the
           suppliers it asks through, the photos' holding no failure. Its mappings are pure, reading nothing and

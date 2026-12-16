@@ -139,12 +139,8 @@ const (
 
 // Config is the policy this module's feed supplier runs under.
 //
-// SuccessTTL is 0: a feed answered or a photo fetched is not held, because the module holds each
-// place's card itself, for cardHold, which is how a held project keeps its place
-// (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->)
-// and how a photo is asked for once in twenty-four hours
-// (SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
-// A feed is therefore asked only to fill a place no held card fills
+// SuccessTTL is 0: the module holds each place's card itself (cardHold), so a feed is asked only to
+// fill a place no held card fills
 // (SRS083<!-- The crafting module asks its source for a craft's feed only to fill a place no held project fills, one request at a time -->).
 // NegativeTTL is a failing feed's own bound
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->).
@@ -170,11 +166,13 @@ func photoConfig() upstream.Config {
 	return policy
 }
 
-// photoCeiling is the most bytes a photo's download may carry, just above the largest photo the
-// publisher serves.
+// photoCeiling is the most bytes a photo's download may carry, a free choice recorded in
+// docs/contracts/module-contract.md § Writing the module's requirements.
 const photoCeiling = 2304 << 10
 
-// cardHold is how long a card is held from the time it is stored.
+// cardHold is how long a card is held from the time it is stored
+// (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->,
+// SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
 const cardHold = 24 * time.Hour
 
 // validatePlace refuses a card request outside its bounds and returns the craft's index. The text

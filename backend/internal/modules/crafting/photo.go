@@ -13,8 +13,9 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 )
 
-// The figures photo processing runs under: the most pixels a photo may declare, and the quality a
-// scaled JPEG is encoded at.
+// The figures photo processing runs under: the most pixels a photo may declare (a free choice
+// recorded in docs/contracts/module-contract.md § Writing the module's requirements), and the
+// quality a scaled JPEG is encoded at.
 const (
 	maxPixels   = 2_000_000
 	jpegQuality = 85

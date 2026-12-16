@@ -355,14 +355,10 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline. Crafting keeps `DefaultTimeout`. A cold card request makes two sequential calls at it,
-  as the park route's request does: its feed, then a photo. It also processes the photo, which has not
-  been measured on the display's `armv6l` host. Fills run one at a time, so a request can also wait
-  behind a fill that an earlier request, which ran out of time, left running. A card request can
-  therefore run past its own deadline. Its card is then left out of that read, as any request that
-  runs out is, and its fill still stores the card for the next read. The on-device check measures the
-  cold case ([the module contract](contracts/module-contract.md), the free-choice record's
-  outbound-timeout paragraph).
+  read deadline. Crafting keeps `DefaultTimeout`; a cold card request makes two sequential calls at it, as the
+  park route's request does, and can run past its own deadline
+  ([the module contract](contracts/module-contract.md), the free-choice record's outbound-timeout
+  paragraph, states the worst case).
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -383,8 +379,8 @@ but loose bound: the operative one is the number of distinct targets the module 
 hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's, however many placements there are, is:
 
 - at most 48 cards, expired ones included until their place refills. A scaled card is at most the
-  8-bit encoding of the decode cap, 2,000,000 px, and a card kept as fetched is at most the photo
-  ceiling, 2,359,296 B;
+  8-bit encoding of the decode cap, and a card kept as fetched is at most the photo ceiling (both
+  figures are in [the module contract](contracts/module-contract.md)'s free-choice record);
 - at most one lingering raw body per supplier, since an entry held for no time stays until the next
   write sweeps it;
 - held feed failures, with no body;
