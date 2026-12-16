@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The crafting page asks for each photo at a size covering the box it draws a photo in
+  The crafting page asks for each photo at the size it draws its photos at
 level: 93
 links:
 - SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
@@ -12,15 +12,14 @@ rationale: |
   SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. Crafting is placed once and a
   change of layout restarts the display, so the size a page asks does not change while it runs.
 ref: ''
-reviewed: XXfuDU0VXMWwpc8MhlKSTL8OOHr7dTOWJVQ8yJ8xlQs=
+reviewed: 0UarDMNGrKq6TQK0wed4KA5JiRFLwubt9UMGVxSmJjk=
 status: accepted
 text: |
-  The crafting page shall ask for each photo at a size, in device pixels, no smaller than either side
-  of the box it draws a photo in and no larger than its placement's width, and shall ask for none
-  while it cannot tell that box's size.
+  The crafting page shall ask for each photo at the size, in device pixels, at which it draws its
+  photos, and shall ask for none while it cannot tell that size.
 verification-justification: |
-  Settles, in the page's read, that a page it cannot measure asks for nothing. Leaves unproven the
-  size each request asks, no smaller than either side of the box it draws a photo in and no larger
-  than its placement's width, which no check stages at any layout; and what a photo costs to draw on
-  the viewer's device, which only the appliance measures.
+  Settles, on a rendered page across the regions, viewports, edge band and pixel ratio staged, that
+  each request asks a size covering the drawn photo and no wider than its placement, and that a page
+  it cannot measure asks for nothing. Leaves unproven a layout the suite does not render, and what a
+  photo costs to draw on the viewer's device, which only the appliance measures.
 verification-method: test

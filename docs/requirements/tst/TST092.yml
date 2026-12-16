@@ -4,16 +4,16 @@ header: |
   The crafting module draws only its own routes' answers and reaches no other origin
 level: 114
 links:
-- SRS073: uE9hPV8PVTogRtuGsDbv0Ry4KzC0D3JGKd8uDCEcdJ8=
+- SRS073: 2acjLfORsXzzN7a9S-qEHdGekvNaJ_gK0LdTpB8Cim0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST092:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 59f4c9553e58c4dea47e1c8207d55732202aa87d65675b37345bc1420b4fcc5e
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
-reviewed: SPV1rylY9USgo8sLDaX39lcBuhn7De8KsSNl8DDZuVU=
+reviewed: 0jh6PSPvlWIP2Kc7-GFqzwPcaW-98U7ZCQRLG79qn34=
 status: accepted
 text: |
   On the rendered page, with the module's routes staged: the module draws only what those routes

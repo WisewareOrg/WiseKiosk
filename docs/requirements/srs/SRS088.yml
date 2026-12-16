@@ -7,20 +7,21 @@ links:
 - SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
-  A viewer sees where a craft's projects would have been that the craft has failed, without losing the
+  A viewer sees where a craft's projects would have been that its feed has failed, without losing the
   other crafts' turns. It draws it as the park-wait-times module draws a wait
   (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed -->),
   and when a craft is a failure is
   SRS079's<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->.
 ref: ''
-reviewed: c5haZoAU-jR2In1jR-GDdP6bfkOuW_e9xEDmSRdHRdM=
+reviewed: jh4zrDuuAixzIwcuSlNb5qIt-lOAMb8KYSkyxcWz5MQ=
 status: accepted
 text: |
-  The crafting module shall draw a craft's failure as a turn of its own in that craft's place, and the
-  other crafts shall keep their turns.
+  The crafting module shall draw a craft's failure as a turn of its own in that craft's place, saying
+  why, and the other crafts shall keep their turns.
 verification-justification: |
   Settles, on a rendered page, that a craft's failure is drawn as a turn of its own in its place in
   its craft's wording, the other crafts keeping their turns, and that a reading whose every craft
   failed draws each as its own turn. Leaves unproven whether a viewer across a room reads the turn as
-  a failure, a judgement about a real display rather than a rendered page.
+  a failure, a judgement about a real display rather than a rendered page, and that one wording is
+  true of every cause, which the module's UI design spec accepts.
 verification-method: test

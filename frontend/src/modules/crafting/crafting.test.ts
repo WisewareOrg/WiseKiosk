@@ -49,6 +49,7 @@ class Stand {
   answers = new Map<string, Answer>();
   asked: CraftingRequest[] = [];
   created: string[] = [];
+  revoked: string[] = [];
   /** While set, each request is held until released; `held` keeps the releases, oldest first. */
   holding = false;
   held: (() => void)[] = [];
@@ -73,6 +74,7 @@ class Stand {
       return (this.answers.get(`${asked.craft}/${asked.position}`) ?? card(`${asked.craft}-${asked.position}`))(asked);
     });
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => this.created[this.created.push(`blob:test/${this.created.length}`) - 1]);
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url) => void this.revoked.push(url));
   }
 
   /** Stages the answer for one place. */
@@ -172,6 +174,20 @@ describe('the crafting reading', () => {
     expect(stand.asked, 'a read begun after the first settled sends its own requests').toHaveLength(9);
   });
 
+  it('revokes a placement’s object URLs once a later read of it assembles a reading, a read that failed between them included', async () => {
+    const [config, other] = [configuration(one), configuration(one)];
+    await readCrafting(config);
+    await readCrafting(other);
+    for (const craft of CRAFTS) stand.answer(craft, 1, failing());
+    await readCrafting(config);
+    expect(stand.revoked, 'the read that failed revoked nothing').toEqual([]);
+    stand.answers.clear();
+
+    await readCrafting(config);
+
+    expect(stand.revoked, 'the first reading’s URLs, and none of the other placement’s').toEqual(stand.created.slice(0, 3));
+  });
+
   describe('when no place can be measured', () => {
     it.each([
       ['there is no [data-crafting] element', null],
@@ -183,6 +199,28 @@ describe('the crafting reading', () => {
 
       expect(stand.asked).toEqual([]);
       expect(answer).toEqual({ status: 200, data: CRAFTS.map(failure) });
+    });
+  });
+
+  describe('when no place comes back with a project or as having none', () => {
+    it('it answers the first failing status in ask order', async () => {
+      stand.answer('knitting', 1, rejected(network()));
+      stand.answer('sewing', 1, failing(502, 'A'));
+      stand.answer('quilting', 1, failing(503, 'B'));
+
+      const answer = await readCrafting(configuration(one));
+
+      expect(answer).toEqual({ status: 502, data: failureBody('A'), headers: expect.any(Headers) });
+      expect(stand.created).toEqual([]);
+    });
+
+    it('it rejects when none came back', async () => {
+      stand.answer('knitting', 1, rejected(timedOut()));
+      stand.answer('sewing', 1, rejected(network()));
+      stand.answer('quilting', 1, rejected(network()));
+
+      await expect(readCrafting(configuration(one))).rejects.toThrow();
+      expect(stand.created).toEqual([]);
     });
   });
 

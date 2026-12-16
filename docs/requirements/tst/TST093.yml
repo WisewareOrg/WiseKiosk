@@ -4,7 +4,7 @@ header: |
   A photo is fetched only from the source's image host over https, and only for a post its feed names
 level: 115
 links:
-- SRS073: uE9hPV8PVTogRtuGsDbv0Ry4KzC0D3JGKd8uDCEcdJ8=
+- SRS073: 2acjLfORsXzzN7a9S-qEHdGekvNaJ_gK0LdTpB8Cim0=
 normative: true
 rationale: ''
 ref: ''
@@ -13,7 +13,11 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: 27189a6e8be9bf241ebfd65fa91787739e8c0a84febc2668d31360f493fbd880
   type: file
-reviewed: fKHrhMvus6oSQlNTu1uYeeoEdRBu3xJjD_VMyV3mSns=
+- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+  path: backend/internal/modules/crafting/route_test.go
+  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  type: file
+reviewed: X-zM2f3YffMW4ht6Y-RZUkkIYHBPaTygIU0xsw22W-g=
 status: accepted
 text: |
   In the module's shaping, without a network: a photo address is refused for each of an http scheme; a
@@ -26,6 +30,6 @@ text: |
   is asked of any address.
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
-  https, across the hostile spellings listed. Leaves unproven the route fetching only a photo its feed names
-  at an admitted address, and any hostile spelling the checks do not hold.
+  https, across the hostile spellings listed, and that the route fetches only a photo its feed names
+  at an admitted address. Leaves unproven any hostile spelling the checks do not hold.
 verification-method: test

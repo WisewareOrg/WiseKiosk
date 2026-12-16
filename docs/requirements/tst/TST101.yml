@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
   path: backend/internal/modules/crafting/route_test.go
-  sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
+  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
   type: file
-reviewed: WYclktpoKbUa16qmr2fzfUrann8QK0Z3UQYjuZd_VzM=
+reviewed: hiHbEhr_ZzvskkzEH7sLlx8waBsULc1yBqMo_5SRVjY=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source: a photo whose bytes are a

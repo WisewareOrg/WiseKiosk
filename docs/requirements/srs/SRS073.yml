@@ -13,16 +13,16 @@ rationale: |
   publisher's own image host would have the backend issue a request its configuration never called for
   (SYS004<!-- Upstream data reaches the display only through the backend -->).
 ref: ''
-reviewed: acyog-IQr07DuIzo0lhyLjj-b7z1ONGkj2VyiTXc4ks=
+reviewed: Gc-JeAnWccgj2u3gGFunrYvv1d7mQI2it0iS3r7_dP4=
 status: accepted
 text: |
   The crafting module shall take the craft projects it shows from one external craft-project source,
   and shall derive them from no other; it shall fetch a photo only from that source's own image host,
   over https, and only for a project its feeds name, and shall fetch no other photo.
 verification-justification: |
-  Settles that the page reaches only the module's own routes and draws what they answer, and that the
-  shaping admits a photo address only on the source's image host over https. Leaves unproven the route
-  fetching a photo only for a post the feeds name and never at a refused address; a second source
-  behind the first, the source being another party's system; requests beyond the traffic the harness
-  observes; and any hostile spelling the checks do not stage.
+  Settles that the page reaches only the module's own routes and draws what they answer, and that a
+  photo is fetched only on the source's image host over https and only for a post the feeds name, a
+  refused one never fetched. Leaves unproven a second source behind the first, the source being
+  another party's system; requests beyond the traffic the harness observes; and any hostile spelling
+  the checks do not stage.
 verification-method: test

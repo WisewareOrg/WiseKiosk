@@ -4,20 +4,20 @@ header: |
   The project hold, the feed asked afresh and the read cadence keep a shown project within twenty-four hours and five minutes of its source
 level: 129
 links:
-- SRS082: XQo8lqsLDLdr6cikd_Pb3wPKCw4-Advey1sL-q5AR2w=
+- SRS082: RykH30iL9fgM6qZLl7_d43zvIabxs1-rm-uXUsuc_bg=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
+  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 59f4c9553e58c4dea47e1c8207d55732202aa87d65675b37345bc1420b4fcc5e
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
-reviewed: mhRQDamuKLD2p50juVgS9DqQyR6hPbpYOj7wIbgEwT8=
+reviewed: vytN07-2drMKNkbrCFAJ3um7WIXPw7x6zcOzUPhu6L4=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, under the module's own

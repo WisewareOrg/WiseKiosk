@@ -4,28 +4,27 @@ header: |
   A craft's failure is drawn as its own turn, and the other crafts keep theirs
 level: 137
 links:
-- SRS088: b1_JoUFCHex9o5SNHdP950f-ZaT-8SHv4ul5aZ00Nlk=
+- SRS088: nXGulRBfUjeKgbudhTcNKYV4QDMNTpjvvEubLQQSj3k=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 59f4c9553e58c4dea47e1c8207d55732202aa87d65675b37345bc1420b4fcc5e
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
-- keyword: '(''TST119: asks for nothing'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: d340678e7691562e0698775658ac2b6ba1f9251e817beca2d3dbf04acf0397cc
+- keyword: 'test(''TST115: a read that cannot measure'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 555873cac0859f595bd6e1b0d153252a59c9485799480d5a1c4b4244d194fd54
   type: file
-reviewed: xeCr959ITwjQHEJF71YcUUmRDY-nyFg6YdmmgeWuRxQ=
+reviewed: lqWfLQOkcGk6hwUY8AlQmBoUrE0a8nTVEHdIoiDE63g=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed: a craft none of whose places comes back with
-  a project is drawn as a turn of its own in its place, and the other crafts
+  a project is drawn as a turn of its own in its place, in its craft's wording, and the other crafts
   keep their turns; and with no place of any craft coming back with a project, at least one answered
   as having none, or a read that asked for none, each craft is drawn as its own failure turn.
 verification-justification: |
   Settles that the page draws a craft's failure in its place as a turn of its own without disturbing
-  the others. Leaves unproven the page drawing a read that asked for
-  none, and whether a viewer across a room reads the turn as a failure.
+  the others. Leaves unproven whether a viewer across a room reads the turn as a failure.
 verification-method: test
