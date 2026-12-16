@@ -11,7 +11,7 @@ rationale: |
   queues the backend reachability check behind them, so the display reports a backend that is up as
   unreachable (SRS026<!-- The display says when the backend is gone -->).
 ref: ''
-reviewed: gve-bKnyuQ1JSErwJqXfP31MpWjrkEsUCa2tyKf8Wwg=
+reviewed: ARn2xqx2kc2HLL9ke6Syig9yMwcjdy6X3prZQ5y9Xck=
 status: accepted
 text: |
   Each placement of the crafting module shall have at most one photo request outstanding at any
