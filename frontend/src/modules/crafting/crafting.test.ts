@@ -216,7 +216,7 @@ describe('the crafting reading', () => {
       ['the element is measured at width 0', 0],
     ])('TST119: asks for nothing when %s', async (_name, width) => {
       stand.width = width;
-  
+
       const answer = await readCrafting(configuration(one));
 
       expect(stand.asked).toEqual([]);
@@ -226,7 +226,7 @@ describe('the crafting reading', () => {
 
   describe('when no place comes back with a project or as having none', () => {
     it('SRS001: it answers the first failing status in ask order', async () => {
-        stand.answer('knitting', 1, rejected(network()));
+      stand.answer('knitting', 1, rejected(network()));
       const first = failing(502, 'A');
       stand.answer('sewing', 1, first);
       stand.answer('quilting', 1, failing(503, 'B'));
@@ -238,7 +238,7 @@ describe('the crafting reading', () => {
     });
 
     it('SRS001: it rejects when none came back', async () => {
-        stand.answer('knitting', 1, rejected(timedOut()));
+      stand.answer('knitting', 1, rejected(timedOut()));
       stand.answer('sewing', 1, rejected(network()));
       stand.answer('quilting', 1, rejected(network()));
 
