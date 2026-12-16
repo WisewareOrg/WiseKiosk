@@ -144,8 +144,10 @@ describe('the crafting reading', () => {
     stand.answer('sewing', 1, none());
     stand.answer('sewing', 2, failing());
     stand.answer('sewing', 3, rejected(timedOut()));
+    stand.answer('quilting', 2, failing());
+    stand.answer('quilting', 3, none());
 
-    const answer = await readCrafting(configuration({ knitting: 3, sewing: 3, quilting: 2 }));
+    const answer = await readCrafting(configuration({ knitting: 3, sewing: 3, quilting: 3 }));
 
     expect(answer).toEqual({
       status: 200,
@@ -153,8 +155,7 @@ describe('the crafting reading', () => {
         failure('sewing'),
         shown('quilting', 1, stand.created[0]),
         shown('knitting', 2, stand.created[1]),
-        shown('quilting', 2, stand.created[2]),
-        shown('knitting', 3, stand.created[3]),
+        shown('knitting', 3, stand.created[2]),
       ],
     });
   });
@@ -225,7 +226,7 @@ describe('the crafting reading', () => {
   });
 
   describe('when no place comes back with a project or as having none', () => {
-    it('SRS001: it answers the first failing status in ask order', async () => {
+    it('it answers the first failing status in ask order', async () => {
       stand.answer('knitting', 1, rejected(network()));
       const first = failing(502, 'A');
       stand.answer('sewing', 1, first);
@@ -237,7 +238,7 @@ describe('the crafting reading', () => {
       expect(stand.created).toEqual([]);
     });
 
-    it('SRS001: it rejects when none came back', async () => {
+    it('it rejects when none came back', async () => {
       stand.answer('knitting', 1, rejected(timedOut()));
       stand.answer('sewing', 1, rejected(network()));
       stand.answer('quilting', 1, rejected(network()));
