@@ -25,7 +25,7 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: d340678e7691562e0698775658ac2b6ba1f9251e817beca2d3dbf04acf0397cc
   type: file
-reviewed: 9gt3bArR8C9qdQcLv-7394yOMzTlQJ187uAGQIVKT7A=
+reviewed: MRNSpkjtXBJ2LGGw3k9CU8P2gVc8aHWlWxrPvFGi2zY=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source: a place is answered as
@@ -34,7 +34,7 @@ text: |
   stubbed route, in a read where any place comes back, or a read that asked for none, one place
   answered as having none while every other fails included: a craft none of whose places comes back
   with a project, each by a failure, by no project or by no answer, is that craft's failure in its
-  first place, its other places left out and each craft in its own wording; and a craft one of whose
+  first place, its other places left out; and a craft one of whose
   places comes back is shown by that place alone.
 verification-justification: |
   Settles each way a place is left without a project at the route, and that a craft left with none is

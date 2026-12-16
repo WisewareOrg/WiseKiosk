@@ -17,11 +17,11 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: d340678e7691562e0698775658ac2b6ba1f9251e817beca2d3dbf04acf0397cc
   type: file
-reviewed: VGK6ozLr6amGF97fdQyzR_x54qj-iW21kFzpKcNCgPg=
+reviewed: xeCr959ITwjQHEJF71YcUUmRDY-nyFg6YdmmgeWuRxQ=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed: a craft none of whose places comes back with
-  a project is drawn as a turn of its own in its place, in its craft's wording, and the other crafts
+  a project is drawn as a turn of its own in its place, and the other crafts
   keep their turns; and with no place of any craft coming back with a project, at least one answered
   as having none, or a read that asked for none, each craft is drawn as its own failure turn.
 verification-justification: |

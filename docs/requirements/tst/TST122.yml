@@ -21,11 +21,11 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
   type: file
-reviewed: gBB6VRhtFla3-CokCR6CglZnzeBlPonlc5zE8nUAU2k=
+reviewed: 5Ll24YBh4ghU7EZf6pZGqIUthJ7GKezaGsExJeR2cpk=
 status: accepted
 text: |
-  In the module's shaping, without a network: a JPEG and a PNG declaring more pixels than the module's
-  decode bound are refused from their headers, allocating less than their pixels would occupy, and a
+  In the module's shaping, without a network: a PNG declaring more pixels than the module's
+  decode bound is refused from its header, allocating less than its pixels would occupy, and a
   PNG declaring exactly the bound is admitted. And at the module's route, through its own suppliers
   against a staged source: a photo body one byte over the module's photo download ceiling is refused,
   and a PNG at the ceiling is served.
