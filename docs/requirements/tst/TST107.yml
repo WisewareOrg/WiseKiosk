@@ -4,24 +4,24 @@ header: |
   The project hold, the feed asked afresh and the read cadence keep a shown project within twenty-four hours and five minutes of its source
 level: 129
 links:
-- SRS082: dnw1flP_tDoON1x7MBeLHklmxt6cSBL3-VcTncvfMyc=
+- SRS082: s-wcuqKzeribm1ndHLnd_ije0JB3bppYKnNHNHKMWWc=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: 8626b192cd084da80afeca304687f0d0ea8d65f989a652f13c75c6a77f2697c8
+  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 371775f7e9136af2b782b3f6147c0e001c09a5e1862fa105689a0fbb5d81b96e
+  sha: 13d5a916fa2a84971202decd62eb3696a55e8d3815c70a857ee5e9b5860d90de
   type: file
 - keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: cfc214244a4ef9e45e59bd060f636007ffbcdc06380b339583dca573d312bfcf
+  sha: bb819f5a8c04b5557660082626efff0c3e446b33e0e94823daee889815000d44
   type: file
-reviewed: C08_1DLHOdgyCR518we4_Js7Qsz2DFVTSKuesnAOwGM=
+reviewed: U-9UlVoJSLFGK6gx6FrubgfXkqy4QxYo9v6syiFKXnc=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, under the module's own

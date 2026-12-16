@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 371775f7e9136af2b782b3f6147c0e001c09a5e1862fa105689a0fbb5d81b96e
+  sha: 13d5a916fa2a84971202decd62eb3696a55e8d3815c70a857ee5e9b5860d90de
   type: file
-reviewed: 0EjWbs_nyeLZ5gRT0NFhhEc-gIqvqe9LZGn_1ip_q_s=
+reviewed: QocZQq167cm34ILkTqor0JDUvQ_ZN8O_X3QkqAhJp-M=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed: a craft none of whose places comes back with

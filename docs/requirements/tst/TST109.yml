@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: 8626b192cd084da80afeca304687f0d0ea8d65f989a652f13c75c6a77f2697c8
+  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
   type: file
 - keyword: func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
@@ -21,7 +21,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: o3-h37lxeOm3e0DL1TZwGNxY23XmvMRbxb_pDElh__4=
+reviewed: qTMUTVuHUHmtrbxWC3seR1cv-cZyiaTYmdIST1MfZq8=
 status: accepted
 text: |
   On the policy the module's route declares: its hold for a failure is no shorter than five minutes.

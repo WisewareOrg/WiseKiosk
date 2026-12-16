@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: 8626b192cd084da80afeca304687f0d0ea8d65f989a652f13c75c6a77f2697c8
+  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
   type: file
-reviewed: qELz-C0HYLlGVJ3Y-zaCGzIMjwzxRE-1GeCZaR-9qNc=
+reviewed: gftfUxzTEPQf5N9vmx9JCD19KaIEFI4UNF32fRDpMew=
 status: accepted
 text: |
   In the module's shaping, without a network: a photo address is refused for each of an http scheme; a

@@ -13,7 +13,11 @@ references:
   path: frontend/src/lib/modules.test.ts
   sha: 400b1959ab4753f591e06ad0e0867cf226381513318713f899875cd78327fa84
   type: file
-reviewed: ZRjhnwQJ5apWOMSFdA3D20_1U61GEZoniPY_hVI-u84=
+- keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: bb819f5a8c04b5557660082626efff0c3e446b33e0e94823daee889815000d44
+  type: file
+reviewed: nkUbv4yvd2n8aavoz7e16nB5p67rGt1amw0aBM2GGNo=
 status: accepted
 text: |
   Given a configuration naming, for each craft, a count and recent window that differ from each other
