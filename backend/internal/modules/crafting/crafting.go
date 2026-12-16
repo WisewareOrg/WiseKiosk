@@ -180,3 +180,15 @@ func photoConfig() upstream.Config {
 	policy.NegativeTTL = 0
 	return policy
 }
+
+// cardHold is how long a card is held from the time it is stored.
+const cardHold = 24 * time.Hour
+
+// photoCeiling is the most bytes a photo's download may carry.
+const photoCeiling = 2304 << 10
+
+// validatePlace is the stub of the card request's validation.
+func validatePlace(request boundary.CraftingCardRequest) (int, error) { return 0, nil }
+
+// candidates is the stub of the posts a fill draws from.
+func candidates(projects []project, fromNewest int, carded []string) []project { return nil }

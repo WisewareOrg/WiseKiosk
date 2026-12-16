@@ -135,3 +135,13 @@ func fetchPhoto(ctx context.Context, feeds, photos *upstream.Supplier, request b
 	}
 	return upstream.Get(ctx, photos, photoTarget(request.Path), loadPhoto)
 }
+
+// newCardRoute is the stub of the card route.
+func newCardRoute(feeds, photos *upstream.Supplier) upstream.Route[boundary.CraftingCardRequest, *boundary.CraftingPayload] {
+	return upstream.Route[boundary.CraftingCardRequest, *boundary.CraftingPayload]{
+		Module: Module,
+		Fetch: func(context.Context, boundary.CraftingCardRequest) (*boundary.CraftingPayload, error) {
+			return &boundary.CraftingPayload{}, nil
+		},
+	}
+}
