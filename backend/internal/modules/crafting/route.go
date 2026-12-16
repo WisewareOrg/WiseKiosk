@@ -92,7 +92,7 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 		return nil, upstream.Invalid(err.Error())
 	}
 
-	if card, ok := p.live(craftIndex, request.Position-1, time.Now()); ok {
+	if card, ok := p.heldAt(craftIndex, request.Position-1, time.Now()); ok {
 		return card, nil
 	}
 
@@ -111,8 +111,8 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 	}
 }
 
-// live returns a copy of the place's card while it is held.
-func (p *places) live(craftIndex, slot int, now time.Time) (*boundary.CraftingPayload, bool) {
+// heldAt returns a copy of the place's card while it is held.
+func (p *places) heldAt(craftIndex, slot int, now time.Time) (*boundary.CraftingPayload, bool) {
 	p.storeMu.Lock()
 	held := p.held[craftIndex][slot]
 	p.storeMu.Unlock()
@@ -130,7 +130,7 @@ func (p *places) fill(ctx context.Context, craftIndex int, request boundary.Craf
 	defer p.fillMu.Unlock()
 
 	slot := request.Position - 1
-	if card, ok := p.live(craftIndex, slot, time.Now()); ok {
+	if card, ok := p.heldAt(craftIndex, slot, time.Now()); ok {
 		return card, nil
 	}
 
