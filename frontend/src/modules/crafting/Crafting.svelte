@@ -25,7 +25,7 @@
 
   let tick = $state(0);
 
-  const entries = $derived(reading.state === 'ok' ? reading.data.entries : []);
+  const entries = $derived(reading.state === 'ok' ? reading.data : []);
 
   $effect(() => {
     clock.start();
@@ -46,7 +46,7 @@
     {:else}
       {@const turn = tick % entries.length}
       {@const entry = entries[turn]}
-      {@const title = entry.title ?? '\u00a0'}
+      {@const title = entry.available ? entry.title : '\u00a0'}
       <Card status={entry.available ? undefined : entry.message}>
         {#snippet header()}
           <span class="title-column">
@@ -55,7 +55,7 @@
             >
           </span>
         {/snippet}
-        <img class="photo" data-crafting-photo src={entry.photo} alt="" />
+        <img class="photo" data-crafting-photo src={entry.available ? entry.photo : undefined} alt="" />
         {#snippet footer()}
           <ProgressBar count={entries.length} current={turn} {capacity} />
         {/snippet}

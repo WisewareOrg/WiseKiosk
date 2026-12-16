@@ -20,21 +20,18 @@ import (
 // Module names this module in a failure body (the boundary path's final segment).
 const Module = "crafting"
 
-// craft is one craft: its name on the boundary, its feed, its failure's wording, and what a
-// request asks of it.
+// craft is one craft: its name on the boundary and its feed.
 type craft struct {
 	key     boundary.CraftingCraft
 	feedURL string
-	failure boundary.CraftingFailureMessage
-	asked   func(boundary.CraftingRequest) boundary.CraftingFeedRequest
 }
 
 // crafts are the crafts the module carries, in the order they are shown (SRS079<!-- The crafting
 // module puts each craft's chosen projects, or that craft's failure, across the boundary -->).
 var crafts = []craft{
-	{boundary.Knitting, "https://www.allfreeknitting.com/rss-feed", boundary.KnittingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Knitting }},
-	{boundary.Sewing, "https://www.allfreesewing.com/rss-feed", boundary.SewingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Sewing }},
-	{boundary.Quilting, "https://www.favequilts.com/rss-feed", boundary.QuiltingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Quilting }},
+	{boundary.Knitting, "https://www.allfreeknitting.com/rss-feed"},
+	{boundary.Sewing, "https://www.allfreesewing.com/rss-feed"},
+	{boundary.Quilting, "https://www.favequilts.com/rss-feed"},
 }
 
 // imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->).
@@ -140,19 +137,6 @@ const (
 	maxFromNewest = 50
 )
 
-// validate refuses a request with a count or window outside the bounds. The text says what is
-// accepted and never echoes what was sent.
-func validate(request boundary.CraftingRequest) error {
-	for _, c := range crafts {
-		asked := c.asked(request)
-		if asked.Count < 1 || asked.Count > maxCount || asked.Count > asked.FromNewest || asked.FromNewest > maxFromNewest {
-			return fmt.Errorf("the count must be 1 to %d and its window no smaller than the count and at most %d",
-				maxCount, maxFromNewest)
-		}
-	}
-	return nil
-}
-
 // Config is the policy this module's feed supplier runs under.
 //
 // SuccessTTL is how long a feed or a photo is served from cache, which meets
@@ -181,12 +165,15 @@ func photoConfig() upstream.Config {
 	return policy
 }
 
+// photoCeiling is the most bytes a photo's download may carry.
+const photoCeiling = 2304 << 10
+
 // cardHold is how long a card is held from the time it is stored.
 const cardHold = 24 * time.Hour
 
 // validatePlace refuses a card request outside its bounds and returns the craft's index. The text
 // says what is accepted and never echoes what was sent.
-func validatePlace(request boundary.CraftingCardRequest) (int, error) {
+func validatePlace(request boundary.CraftingRequest) (int, error) {
 	at := slices.IndexFunc(crafts, func(c craft) bool { return c.key == request.Craft })
 	if at < 0 || request.Position < 1 || request.Position > maxCount ||
 		request.FromNewest < 1 || request.FromNewest > maxFromNewest || request.Position > request.FromNewest ||
