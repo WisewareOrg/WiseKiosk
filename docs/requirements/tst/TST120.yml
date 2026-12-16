@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged
   path: backend/internal/modules/crafting/photo_test.go
-  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  sha: e7ecde91afd7b8d6a65cab68336cb236159a08b8cc55a15f58d21312216a803f
   type: file
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: fce90b96633b9f0f80dcb5dbb04980556cf681acc492544f024a12f90830dea8
   type: file
 - keyword: func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: fce90b96633b9f0f80dcb5dbb04980556cf681acc492544f024a12f90830dea8
   type: file
-reviewed: BKF8r2MTInD9sd3Hx_KPTxGPsEcqlx_B5_HOmEIx1xo=
+reviewed: ozOfB6Yit4hpzKBHBfWFNia0SV3hdXy_11-MFAif7Nw=
 status: accepted
 text: |
   In the module's shaping, without a network, over decodable JPEG and PNG photos, portrait, landscape

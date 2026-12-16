@@ -85,22 +85,16 @@ describe('the module registry', () => {
       quilting: { count: 5, from_newest: 6 },
     }));
 
-    const asked = (craft: string, position: number, fromNewest: number) => ({
-      craft,
-      position,
-      fromNewest,
-      size: expect.any(Number),
-    });
     expect(bodies).toEqual([
-      asked('knitting', 1, 2),
-      asked('sewing', 1, 4),
-      asked('quilting', 1, 6),
-      asked('sewing', 2, 4),
-      asked('quilting', 2, 6),
-      asked('sewing', 3, 4),
-      asked('quilting', 3, 6),
-      asked('quilting', 4, 6),
-      asked('quilting', 5, 6),
+      { craft: 'knitting', position: 1, fromNewest: 2, size: 300 },
+      { craft: 'sewing', position: 1, fromNewest: 4, size: 300 },
+      { craft: 'quilting', position: 1, fromNewest: 6, size: 300 },
+      { craft: 'sewing', position: 2, fromNewest: 4, size: 300 },
+      { craft: 'quilting', position: 2, fromNewest: 6, size: 300 },
+      { craft: 'sewing', position: 3, fromNewest: 4, size: 300 },
+      { craft: 'quilting', position: 3, fromNewest: 6, size: 300 },
+      { craft: 'quilting', position: 4, fromNewest: 6, size: 300 },
+      { craft: 'quilting', position: 5, fromNewest: 6, size: 300 },
     ]);
   });
 });

@@ -359,7 +359,8 @@ export interface Served {
  * (docs/contracts/module-contract.md § Dependency direction). What distinguishes one module's ask
  * from another's is therefore the ask itself: `answer` is handed the parsed URL and the parsed
  * request body, which is also how two placements at two locations get two answers from one
- * registration — a module data route carries what it is asked about in its body.
+ * registration — a module data route carries what it is asked about in its body. An answer given as
+ * a promise is held until it settles, which is how a case holds a reply outstanding.
  *
  * Registered before `render`, since the component asks on mount and a route added after the
  * navigation misses that first ask. Playwright matches routes most-recently-registered first, so
@@ -373,7 +374,7 @@ export interface Served {
  */
 export async function serveModuleData(
   page: Page,
-  answer: (asked: URL, body: unknown) => ModuleAnswer,
+  answer: (asked: URL, body: unknown) => ModuleAnswer | Promise<ModuleAnswer>,
 ): Promise<Served> {
   const urls: string[] = [];
   const bodies: unknown[] = [];
@@ -382,7 +383,7 @@ export async function serveModuleData(
     const body: unknown = route.request().postDataJSON();
     urls.push(`${asked.pathname}${asked.search}`);
     bodies.push(body);
-    const answered = answer(asked, body);
+    const answered = await answer(asked, body);
     await route.fulfill({
       status: answered.status,
       contentType: 'application/json',

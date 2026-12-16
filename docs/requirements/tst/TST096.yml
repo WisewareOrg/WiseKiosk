@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'it(''TST096: asks for each craft'
   path: frontend/src/lib/modules.test.ts
-  sha: c15a7daaf2f9e72ea37bf2fddafbce9b1b7a229ed2d3413916e887b103fd63d1
+  sha: 400b1959ab4753f591e06ad0e0867cf226381513318713f899875cd78327fa84
   type: file
-reviewed: X6lh22TRN8C3smJR-UeLw97h4uvOFRTy6RYlE5JnAkE=
+reviewed: ZRjhnwQJ5apWOMSFdA3D20_1U61GEZoniPY_hVI-u84=
 status: accepted
 text: |
   Given a configuration naming, for each craft, a count and recent window that differ from each other

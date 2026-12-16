@@ -14,6 +14,7 @@ import {
   holdHostClock,
   regionBoxes,
   render,
+  serveModuleData,
   test,
   watchTraffic,
   type Fixture,
@@ -90,38 +91,28 @@ async function staging(
       ]),
     ),
   };
-  const bodies: CraftingRequest[] = [];
   let held: Promise<void> | undefined;
-  await page.route('**/api/crafting', async (route) => {
-    const body = route.request().postDataJSON() as CraftingRequest;
-    bodies.push(body);
+  const served = await serveModuleData(page, async (_asked, body) => {
+    const { craft, position } = body as CraftingRequest;
     const waiting = held;
     held = undefined;
     await waiting;
-    const at = (body.position - 1) * 3 + CRAFTS.indexOf(body.craft);
+    const at = (position - 1) * 3 + CRAFTS.indexOf(craft);
     const title = turns[at];
-    const answer: ModuleAnswer =
-      title === failed
-        ? failedReply
-        : {
-            status: 200,
-            data: { title, mediaType: 'image/png', photo: pngAt(at).toString('base64') } satisfies CraftingPayload,
-          };
-    await route.fulfill({
-      status: answer.status,
-      contentType: 'application/json',
-      body: answer.data === undefined ? undefined : JSON.stringify(answer.data),
-    });
+    return title === failed
+      ? failedReply
+      : { status: 200, data: { title, mediaType: 'image/png', photo: pngAt(at).toString('base64') } satisfies CraftingPayload };
   });
   return {
     options,
-    bodies,
+    bodies: served.bodies as CraftingRequest[],
+    /** Holds the next reply until the returned release is called. */
     heldReply() {
       let release!: () => void;
       held = new Promise<void>((resolve) => {
         release = resolve;
       });
-      return { release };
+      return release;
     },
   };
 }
@@ -139,20 +130,8 @@ function placed(options: Record<string, unknown> = {}, region = 'middle_center')
   return { modules: [{ region, module: 'crafting', options }] };
 }
 
-interface Turn {
-  title: string;
-  status: string;
-  srcs: string[];
-  /** The one pixel of the photo drawn, or null where none is. */
-  pixel: number[] | null;
-  segments: number;
-  lit: number;
-  barVisible: boolean;
-  titleBottom: number;
-  photoTop: number | null;
-}
-
-async function turnShown(page: Page): Promise<Turn> {
+/** The turn the card shows: its title, failure status, photo and bar, and where the title and photo sit. */
+async function turnShown(page: Page) {
   // A project's photo is drawn from its card after the turn changes; a failed turn has none.
   await page.waitForFunction(
     () =>
@@ -167,6 +146,7 @@ async function turnShown(page: Page): Promise<Turn> {
     const segments = [...card.querySelectorAll('[data-progress-segment]')].filter(
       (segment) => getComputedStyle(segment).display !== 'none',
     );
+    // The one pixel of the photo drawn, or null where none is.
     let pixel: number[] | null = null;
     if (photo instanceof HTMLImageElement && photo.getAttribute('src')) {
       await photo.decode();
@@ -190,6 +170,8 @@ async function turnShown(page: Page): Promise<Turn> {
     };
   });
 }
+
+type Turn = Awaited<ReturnType<typeof turnShown>>;
 
 /** The index in a `prefix-N` title: where the rotation stands. */
 async function turnIndex(page: Page): Promise<number> {
@@ -350,25 +332,35 @@ test('TST114: leaves a title its header already holds where it is', async ({ pag
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column is still at its start').toBe(0);
 });
 
-/** The wordings are literals on purpose: deriving them from the module's own constants would pass on any wording. */
+/** The wordings, by why a craft's first place has no project, are literals on purpose: deriving them from the module's own constants would pass on any wording. */
 const WORDING = {
-  knitting: 'Knitting feed unavailable',
-  sewing: 'Sewing feed unavailable',
-  quilting: 'Quilting feed unavailable',
+  none: { knitting: 'No knitting project to show', sewing: 'No sewing project to show', quilting: 'No quilting project to show' },
+  unanswered: { knitting: 'Knitting not loaded', sewing: 'Sewing not loaded', quilting: 'Quilting not loaded' },
 } as const;
 
-for (const [name, turns] of [
-  ['a failure between two projects is its own turn, in its place, its reason verbatim', ['Cabled hat', failed, 'Nine patch']],
-  ['three failures draw three turns', [failed, failed, failed]],
-] as const satisfies readonly (readonly [string, readonly Staged[]])[]) {
+for (const [name, turns, measurable] of [
+  ['a failure between two projects is its own turn, in its place, its reason verbatim', ['Cabled hat', failed, 'Nine patch'], true],
+  ['three failures draw three turns', [failed, failed, failed], true],
+  ['a read that cannot measure its placement asks nothing and draws each craft\'s failure turn', [failed, failed, failed], false],
+] as const satisfies readonly (readonly [string, readonly Staged[], boolean])[]) {
   test(`TST115: ${name}`, async ({ page }) => {
-    await rotating(page, turns);
+    if (!measurable) {
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.head.append(Object.assign(document.createElement('style'), { textContent: '[data-crafting]{width:0 !important}' }));
+        });
+      });
+    }
+    const rotation = await rotating(page, turns);
 
     const shown = await turnsShown(page, turns.length + 1, 11_000);
 
+    expect(rotation.bodies, 'the page asked each place, or none where it cannot measure').toHaveLength(measurable ? turns.length : 0);
     turns.forEach((turn, index) => {
       if (turn === failed) {
-        expect(shown[index].status, `turn ${index} is its craft's failure, verbatim`).toBe(WORDING[CRAFTS[index % 3]]);
+        expect(shown[index].status, `turn ${index} is its craft's failure, saying why`).toBe(
+          WORDING[measurable ? 'none' : 'unanswered'][CRAFTS[index % 3]],
+        );
       } else {
         expect(shown[index].title, `turn ${index} is the card handed`).toBe(turn);
         expect(shown[index].status, `turn ${index} shows no failure`).toBe('');
@@ -378,24 +370,6 @@ for (const [name, turns] of [
     expect(shown[turns.length].status, 'and none is invented').toBe(shown[0].status);
   });
 }
-
-test('TST115: a read that cannot measure its placement draws each craft\'s failure turn', async ({ page }) => {
-  await page.addInitScript(() => {
-    document.addEventListener('DOMContentLoaded', () => {
-      const style = Object.assign(document.createElement('style'), { textContent: '[data-crafting]{width:0 !important}' });
-      document.head.append(style);
-    });
-  });
-  const rotation = await rotating(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-
-  const shown = await turnsShown(page, 3, 11_000);
-
-  CRAFTS.forEach((craft, index) => {
-    expect(shown[index].status, `turn ${index} is ${craft}'s failure, in its wording`).toBe(WORDING[craft]);
-    expect(shown[index].srcs, `turn ${index} draws no photo`).toEqual([]);
-  });
-  expect(rotation.bodies, 'nothing was asked of the route').toHaveLength(0);
-});
 
 test('wires its card to the frame column and its bar to the turn shown, the bar drawn on a failed turn', async ({
   page,
@@ -427,14 +401,14 @@ test('shows that it is reading until its route answers, then why its route faile
   const rotation = await staging(page, [failed, failed, failed], {
     failedReply: { status: 503, data: { module: 'crafting', cause: 'upstream_unavailable', message: REASON } },
   });
-  const held = rotation.heldReply();
+  const release = rotation.heldReply();
   await render(page, placed(rotation.options));
 
   const loading = page.locator(`[data-region="middle_center"] ${LOADING}`);
   await expect(loading, 'the loading marker is drawn while the reply is held').toBeVisible();
   await expect(loading).not.toBeEmpty();
 
-  held.release();
+  release();
 
   await expect(page.locator(`[data-region="middle_center"] ${MODULE_UNAVAILABLE}`)).toContainText(REASON);
   await expect(page.locator(LOADING), 'and the loading marker is gone').toHaveCount(0);

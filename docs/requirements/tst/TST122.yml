@@ -11,17 +11,21 @@ ref: ''
 references:
 - keyword: func TestTST121_APhotoIsRefusedWhereItsBytesDoNotDecodeWholeOrItsHeaderPassesTheDecodeBound
   path: backend/internal/modules/crafting/photo_test.go
-  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  sha: e7ecde91afd7b8d6a65cab68336cb236159a08b8cc55a15f58d21312216a803f
   type: file
 - keyword: func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged
   path: backend/internal/modules/crafting/photo_test.go
-  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  sha: e7ecde91afd7b8d6a65cab68336cb236159a08b8cc55a15f58d21312216a803f
   type: file
-- keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
+- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: fce90b96633b9f0f80dcb5dbb04980556cf681acc492544f024a12f90830dea8
   type: file
-reviewed: R7f6O4c_1nZifsQK9ID2g5hJ1b39PT4I66Cb0wkrvcw=
+- keyword: func TestTST122_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: e7ecde91afd7b8d6a65cab68336cb236159a08b8cc55a15f58d21312216a803f
+  type: file
+reviewed: h3WXQjbo9uN99WXT3EVI0AXYlvJq0LyOiEHiK1oVJw4=
 status: accepted
 text: |
   In the module's shaping, without a network: a JPEG and a PNG declaring more pixels than the module's
@@ -33,6 +37,5 @@ verification-justification: |
   Settles that the shaping refuses from its header a photo whose decode would pass the bound and that
   the route refuses a download past the ceiling, each bound admitting a PNG that sits on it. Leaves
   unproven that either figure fits the display host's memory beside its browser, free choices recorded
-  in the module contract; a declaration whose width and height overflow the host's integer, which a
-  64-bit test host cannot stage; and the scaler's transient below the bound.
+  in the module contract; and the scaler's transient below the bound.
 verification-method: test
