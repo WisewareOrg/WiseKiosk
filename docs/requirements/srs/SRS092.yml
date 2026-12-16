@@ -14,7 +14,7 @@ rationale: |
   (SRS091<!-- The crafting module serves each photo scaled down to the size its place was filled at, and that same photo while it holds it -->),
   so none is set.
 ref: ''
-reviewed: V4UeIvdidK9iKZzTGXI0XzbVXYDcaLSW3qY1JfoMjsI=
+reviewed: YCgpR2Nf7SWmvBHpWneK4pugpVExLT8B0SBpiVJBtz4=
 status: accepted
 text: |
   The crafting module shall admit, in the requests it judges, a size that is a whole number of at
@@ -23,6 +23,6 @@ text: |
 verification-justification: |
   Settles, at the module's route, that a size of 1 is admitted and one below it or absent is rejected
   with nothing fetched, a request for a held place included, and that a size far above any photo is
-  admitted. Leaves unproven a size beyond the integer the request is decoded into, which the decoding
-  refuses rather than the module.
+  admitted. Leaves unproven a size beyond the integer the request is decoded into, and a size that is not
+  a whole number, which the decoding refuses rather than the module.
 verification-method: test

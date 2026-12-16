@@ -4,7 +4,7 @@ header: |
   The backend admits a size of 1 and rejects one below it, setting no upper bound
 level: 146
 links:
-- SRS092: EI8mPZyADJUoC8f4H0hfxJ_z3RSbetq30DUEGmA_DEA=
+- SRS092: 8VuwWFo6HuyNnK3HYl1NT-4STD_HyIqLaZPHl6kheTE=
 normative: true
 rationale: ''
 ref: ''
@@ -17,7 +17,7 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: 6f70170eabc3a8527592bdf7f2bdee83485682a734bfc05118600ec3c46593dd
   type: file
-reviewed: 9p_LHAlieedp1X7WQcVLh6mhebQHtaFZp7bW6UJrMSQ=
+reviewed: O1mH7fgjuRVAqX2iSghc59tmf5KYc4I9a2wV7t_XqpE=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source: a request for an empty
@@ -27,5 +27,6 @@ text: |
 verification-justification: |
   Settles the lower bound at and just past it, a held place judged before it is answered, and that no
   upper bound turns a large size away. Leaves unproven a size beyond the integer the request is
-  decoded into.
+  decoded into, and a size that is not a whole number, which the decoding refuses rather than the
+  module.
 verification-method: test

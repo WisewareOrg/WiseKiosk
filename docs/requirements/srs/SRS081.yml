@@ -15,7 +15,7 @@ rationale: |
   SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->,
   and a third module needing it reopens that decision.
 ref: ''
-reviewed: T8WkNUkHV3dT5I_V9fBlddCvvF4rZxqtYMe40AwA_Tc=
+reviewed: T8tbJhyUFpCWKEI0HzOz_GX0wD7skNHN0LRMlXOllSU=
 status: accepted
 text: |
   The crafting module shall confine a craft's feed failure - its feed failing to be fetched, failing to
@@ -23,11 +23,12 @@ text: |
   unaffected.
 verification-justification: |
   Settles, through the module's real read of its feeds against a staged feed host, that one craft's
-  feed refused by its status, failing to parse, or read empty leaves that craft carrying its failure
-  and every other craft its projects unchanged, and, by the framework's tests, that a feed over the
+  feed refused by its status or failing to parse is answered at that craft's places as its failure,
+  and one read empty as having no project, every other craft's places keeping their projects
+  unchanged, and, by the framework's tests, that a feed over the
   size ceiling reaches the module as a failure of its fetch as a refused one does. Leaves unproven a
   module that treated an oversized feed differently from a refused one, that kind alone not being
-  staged through it; a failure of every feed at once, three confined failures rather than one, which
-  no check stages; and how a failed craft is drawn on a rendered page, which is
+  staged through it; a failure of every feed at once, which is three confined failures where some place is held
+  and otherwise the module's one unavailable state, and which no check stages; and how a failed craft is drawn on a rendered page, which is
   SRS088's<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place -->.
 verification-method: test
