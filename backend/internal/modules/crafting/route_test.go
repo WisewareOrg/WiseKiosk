@@ -267,8 +267,13 @@ func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswere
 	t.Run("at the route", func(t *testing.T) {
 		for _, held := range []bool{false, true} {
 			for name, body := range map[string]any{
-				"size 0":  boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 0},
-				"no size": map[string]any{"craft": "knitting", "position": 1, "fromNewest": 1},
+				"size 0":             boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 0},
+				"no size":            map[string]any{"craft": "knitting", "position": 1, "fromNewest": 1},
+				"place 0":            boundary.CraftingRequest{Craft: boundary.Knitting, Position: 0, FromNewest: 5, Size: 60},
+				"place 17":           boundary.CraftingRequest{Craft: boundary.Knitting, Position: 17, FromNewest: 30, Size: 60},
+				"window 0":           boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 0, Size: 60},
+				"window 51":          boundary.CraftingRequest{Craft: boundary.Knitting, Position: 4, FromNewest: 51, Size: 60},
+				"window below place": boundary.CraftingRequest{Craft: boundary.Knitting, Position: 5, FromNewest: 4, Size: 60},
 			} {
 				w := newWorld(t)
 				if held {

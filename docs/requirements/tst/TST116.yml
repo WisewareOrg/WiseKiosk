@@ -25,6 +25,10 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: ef4a956e4248cbf851c028525e5b5884b15d8175f460c51c4b3c1557abf5cac1
   type: file
+- keyword: '(''TST119: asks for nothing'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: ef4a956e4248cbf851c028525e5b5884b15d8175f460c51c4b3c1557abf5cac1
+  type: file
 reviewed: gcbwKt4m9Nl2ohLGIErISddklTVhns6Bml1-AcCf8E4=
 status: accepted
 text: |
