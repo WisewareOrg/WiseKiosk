@@ -1,3 +1,4 @@
+import type { CraftingPayload } from '../../lib/boundary/client';
 import { expect, render, serveModuleData, test } from '../../../tests/render/harness';
 
 /** A 1×1 PNG, the bytes the photo route answers with. */
@@ -7,12 +8,13 @@ const PHOTO = Buffer.from(
 );
 
 test('TST113: displays a photo its own route answered under the shipped policy', async ({ page }) => {
-  await page.route('**/api/crafting/photo', (route) =>
-    route.fulfill({ status: 200, contentType: 'image/png', body: PHOTO }),
-  );
   await serveModuleData(page, () => ({
     status: 200,
-    data: { entries: [{ available: true, craft: 'knitting', title: 'Cabled hat', photo: '/photo-0.png' }] },
+    data: {
+      title: 'Cabled hat',
+      mediaType: 'image/png',
+      photo: PHOTO.toString('base64'),
+    } satisfies CraftingPayload,
   }));
   await render(page, { modules: [{ region: 'middle_center', module: 'crafting' }] });
 

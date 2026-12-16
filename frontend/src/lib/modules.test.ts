@@ -70,9 +70,14 @@ describe('the module registry', () => {
     });
   });
 
-  // Each craft's count and window are renamed from the config's own spelling, and three crafts hold
-  // the same two numeric fields: a swap between them compiles clean, so each takes a distinct value.
-  it('TST096: reads crafting once, by each craft’s count and window, renamed and not swapped', async () => {
+  // Each craft's count and window are the places asked of it, and three crafts hold the same two
+  // numeric fields: a swap between them compiles clean, so each takes a distinct value.
+  it('TST096: asks for each craft’s places by its own count and window, and for no other', async () => {
+    vi.stubGlobal('document', {
+      querySelector: () => ({ getBoundingClientRect: () => ({ width: 300 }) }),
+    });
+    vi.stubGlobal('devicePixelRatio', 1);
+
     const bodies = await postedBodies(() => modules.crafting.read!({
       rotation_interval_seconds: 11,
       knitting: { count: 1, from_newest: 2 },
@@ -80,12 +85,22 @@ describe('the module registry', () => {
       quilting: { count: 5, from_newest: 6 },
     }));
 
+    const asked = (craft: string, position: number, fromNewest: number) => ({
+      craft,
+      position,
+      fromNewest,
+      size: expect.any(Number),
+    });
     expect(bodies).toEqual([
-      {
-        knitting: { count: 1, fromNewest: 2 },
-        sewing: { count: 3, fromNewest: 4 },
-        quilting: { count: 5, fromNewest: 6 },
-      },
+      asked('knitting', 1, 2),
+      asked('sewing', 1, 4),
+      asked('quilting', 1, 6),
+      asked('sewing', 2, 4),
+      asked('quilting', 2, 6),
+      asked('sewing', 3, 4),
+      asked('quilting', 3, 6),
+      asked('quilting', 4, 6),
+      asked('quilting', 5, 6),
     ]);
   });
 });
