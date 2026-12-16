@@ -145,12 +145,15 @@ func (p *places) fill(ctx context.Context, craftIndex int, request boundary.Craf
 	made, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) (photo, error) {
 		return processPhoto(body, request.Size)
 	})
-	if photoAnswered(err) {
-		p.answered[chosen.photo] = time.Now()
+	if !photoAnswered(err) {
+		// SRS088<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place -->:
+		// a photo the host did not answer is the place's failure, so the turn says the source failed.
+		return nil, err
 	}
+	p.answered[chosen.photo] = time.Now()
 	if err != nil {
 		// SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->:
-		// a project whose photo cannot be fetched or is not admitted is left out.
+		// a project whose photo the host answered but does not admit is left out.
 		return nil, nil
 	}
 

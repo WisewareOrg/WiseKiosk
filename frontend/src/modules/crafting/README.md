@@ -232,7 +232,7 @@ better than a park's failure screen. What differs from a live card:
   size of a live card on every turn and its divider does not move. A failed feed has no project title,
   and nothing is drawn in the band.
 - **The reason is the card's only text**, in the status's label slot where park shows `Closed`, by cause: *Knitting
-  feed unavailable* (or the sewing or quilting one) where the feed failed, *No knitting project to show*
+  feed unavailable* (or the sewing or quilting one) where the feed, or the photo drawn for the craft's first place, did not answer, *No knitting project to show*
   where the craft's first place came back with none, and *Knitting not loaded* where it was not
   answered, centred over the body at
   the `body` step, uppercase and tracked as the shared card sets its status. It names the craft, so a

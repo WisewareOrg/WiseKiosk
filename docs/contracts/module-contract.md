@@ -357,10 +357,10 @@ sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
 keeps the default and the page asks for one card per place, one at a time, as
 SRS089<!-- The crafting page asks for its photos one at a time -->
-obliges, each request carrying the read's signal. A cold card request's worst case is two sequential
+obliges, each request carrying the read's signal and an equal share of the time the read has left, so every place is asked within the deadline. A cold card request's worst case is two sequential
 calls at `DefaultTimeout`, a feed and then a photo, plus the processing of the photo, whose cost on the display's `armv6l` host
 is the on-device check's to measure, plus any wait behind a fill that an earlier request left
-running. A card that runs out is left out of that read, and the read as a whole is held to the page's read deadline. A request
+running. A card that runs out of its share is left out of that read. A request
 the page gives up on leaves the backend's call running and its card stored, so the next request for
 it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason

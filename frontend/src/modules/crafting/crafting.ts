@@ -5,6 +5,7 @@ import {
   type CraftingPayload,
   type postApiCraftingResponseError,
 } from '../../lib/boundary/client';
+import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 
 /** One turn of the rotation: a card with its photo as an object URL, or a craft's failure. */
 export type CraftingEntry =
@@ -45,8 +46,8 @@ function measuredSize(): number | undefined {
  * The crafting reading: each card asked for in turn, one request at a time, at the size the page
  * draws its photo, with the photo as an object URL the component draws. A card that does not come
  * back is left out, and a craft left with none is its failure in its first card's place. One read
- * runs at a time per placement; a read begun while it runs joins it. The read is held to the
- * deadline its host gives it.
+ * runs at a time per placement; a read begun while it runs joins it. Every place is asked within the
+ * read's deadline, each request given an equal share of the time the read has left.
  */
 export function readCrafting(config: ModuleOptions, options?: RequestInit): Promise<CraftingReading> {
   const joined = running.get(config);
@@ -75,11 +76,14 @@ async function readOnce(config: ModuleOptions, options?: RequestInit): Promise<C
   let came = false;
   let firstFailure: postApiCraftingResponseError | undefined;
   if (size !== undefined) {
+    const end = performance.now() + REQUEST_TIMEOUT_MS;
     for (const [at, { craft, position }] of asks.entries()) {
       try {
+        const share = Math.floor(Math.max(0, end - performance.now()) / (asks.length - at));
+        const signal = AbortSignal.any([AbortSignal.timeout(share), ...(options?.signal ? [options.signal] : [])]);
         const answer = await postApiCrafting(
           { craft, position, fromNewest: crafts[craft].from_newest as number, size },
-          options,
+          { ...options, signal },
         );
         if (answer.status === 200) {
           came = true;

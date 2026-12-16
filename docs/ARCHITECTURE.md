@@ -515,8 +515,8 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. Crafting's read is held to this deadline like every module's, and a card not answered by
-then is left out and stored for the next read; one read runs at a time per placement. The deadline
+an answer that never came. Crafting's read asks every place within this deadline, each request given an equal share of the
+time the read has left; a card not answered within its share is left out and stored for the next read; one read runs at a time per placement. The deadline
 sits below the minute by which crafting's card hold falls short of a day (`cardHold`), which is what
 keeps a shown card inside SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->'s
 figure. What a card request the page
