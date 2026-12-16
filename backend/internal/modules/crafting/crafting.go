@@ -184,11 +184,26 @@ func photoConfig() upstream.Config {
 // cardHold is how long a card is held from the time it is stored.
 const cardHold = 24 * time.Hour
 
-// photoCeiling is the most bytes a photo's download may carry.
-const photoCeiling = 2304 << 10
+// validatePlace refuses a card request outside its bounds and returns the craft's index. The text
+// says what is accepted and never echoes what was sent.
+func validatePlace(request boundary.CraftingCardRequest) (int, error) {
+	at := slices.IndexFunc(crafts, func(c craft) bool { return c.key == request.Craft })
+	if at < 0 || request.Position < 1 || request.Position > maxCount ||
+		request.FromNewest < 1 || request.FromNewest > maxFromNewest || request.Position > request.FromNewest ||
+		request.Size < 1 {
+		return 0, fmt.Errorf("the craft must be one the module carries, the position 1 to %d, the window no smaller than the position and at most %d, and the size at least 1",
+			maxCount, maxFromNewest)
+	}
+	return at, nil
+}
 
-// validatePlace is the stub of the card request's validation.
-func validatePlace(request boundary.CraftingCardRequest) (int, error) { return 0, nil }
-
-// candidates is the stub of the posts a fill draws from.
-func candidates(projects []project, fromNewest int, carded []string) []project { return nil }
+// candidates is the newest fromNewest of projects, less those whose photo path is in carded.
+func candidates(projects []project, fromNewest int, carded []string) []project {
+	var out []project
+	for _, p := range projects[:min(fromNewest, len(projects))] {
+		if !slices.Contains(carded, p.photo) {
+			out = append(out, p)
+		}
+	}
+	return out
+}

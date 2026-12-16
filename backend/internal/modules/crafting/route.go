@@ -2,11 +2,15 @@ package crafting
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math/rand/v2"
 	"net/http"
 	"slices"
 	"sync"
+	"time"
+
+	"golang.org/x/sync/singleflight"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
@@ -136,12 +140,134 @@ func fetchPhoto(ctx context.Context, feeds, photos *upstream.Supplier, request b
 	return upstream.Get(ctx, photos, photoTarget(request.Path), loadPhoto)
 }
 
-// newCardRoute is the stub of the card route.
+// heldCard is a card kept in its place, with the path of the photo it was made from and the
+// moment it stops being served.
+type heldCard struct {
+	card      boundary.CraftingPayload
+	path      string
+	expiresAt time.Time
+}
+
+// live reports whether the card is still served at now. A zero entry is never live.
+func (h heldCard) live(now time.Time) bool { return now.Before(h.expiresAt) }
+
+// places holds each craft's cards by position and fills an empty place from its feed and a photo.
+// Fills run one at a time, so a post is carded at most once; a held card is answered without
+// waiting for one.
+type places struct {
+	feeds, photos *upstream.Supplier
+
+	storeMu sync.Mutex
+	held    [][maxCount]heldCard
+
+	fillMu sync.Mutex
+	fills  singleflight.Group
+}
+
+func newPlaces(feeds, photos *upstream.Supplier) *places {
+	return &places{feeds: feeds, photos: photos, held: make([][maxCount]heldCard, len(crafts))}
+}
+
+// newCardRoute returns the card route over the two suppliers. A nil card is answered 204.
 func newCardRoute(feeds, photos *upstream.Supplier) upstream.Route[boundary.CraftingCardRequest, *boundary.CraftingPayload] {
+	p := newPlaces(feeds, photos)
 	return upstream.Route[boundary.CraftingCardRequest, *boundary.CraftingPayload]{
 		Module: Module,
-		Fetch: func(context.Context, boundary.CraftingCardRequest) (*boundary.CraftingPayload, error) {
-			return &boundary.CraftingPayload{}, nil
+		Fetch:  p.serve,
+		Write: func(w http.ResponseWriter, card *boundary.CraftingPayload) {
+			if card == nil {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(card)
 		},
 	}
+}
+
+// serve answers the request's place with its held card, or fills the place. A nil card means the
+// place has no project.
+func (p *places) serve(ctx context.Context, request boundary.CraftingCardRequest) (*boundary.CraftingPayload, error) {
+	craftIndex, err := validatePlace(request)
+	if err != nil {
+		return nil, upstream.Invalid(err.Error())
+	}
+
+	p.storeMu.Lock()
+	held := p.held[craftIndex][request.Position-1]
+	p.storeMu.Unlock()
+	if held.live(time.Now()) {
+		card := held.card
+		return &card, nil
+	}
+
+	key := fmt.Sprintf("%d/%d", craftIndex, request.Position)
+	filled := p.fills.DoChan(key, func() (any, error) {
+		return p.fill(context.WithoutCancel(ctx), craftIndex, request)
+	})
+	select {
+	case <-ctx.Done():
+		return nil, &upstream.Error{Outcome: upstream.ShuttingDown}
+	case result := <-filled:
+		if result.Err != nil {
+			return nil, result.Err
+		}
+		card, _ := result.Val.(*boundary.CraftingPayload)
+		if card == nil {
+			return nil, nil
+		}
+		copied := *card
+		return &copied, nil
+	}
+}
+
+// fill draws a post for the place from the craft's newest, none of them carded elsewhere, fetches
+// and processes its photo, and stores the card.
+func (p *places) fill(ctx context.Context, craftIndex int, request boundary.CraftingCardRequest) (*boundary.CraftingPayload, error) {
+	p.fillMu.Lock()
+	defer p.fillMu.Unlock()
+
+	slot := request.Position - 1
+	p.storeMu.Lock()
+	held := p.held[craftIndex][slot]
+	p.storeMu.Unlock()
+	if held.live(time.Now()) {
+		card := held.card
+		return &card, nil
+	}
+
+	projects, err := upstream.Get(ctx, p.feeds, crafts[craftIndex].feedURL, parseFeed)
+	if err != nil {
+		return nil, err
+	}
+
+	var carded []string
+	now := time.Now()
+	p.storeMu.Lock()
+	for _, row := range p.held {
+		for _, h := range row {
+			if h.live(now) {
+				carded = append(carded, h.path)
+			}
+		}
+	}
+	p.storeMu.Unlock()
+	options := candidates(projects, request.FromNewest, carded)
+	if len(options) == 0 {
+		return nil, nil
+	}
+	chosen := options[rand.IntN(len(options))]
+
+	made, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) (photo, error) {
+		return processPhoto(body, request.Size)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	card := boundary.CraftingPayload{Title: chosen.title, MediaType: made.mediaType, Photo: made.body}
+	p.storeMu.Lock()
+	p.held[craftIndex][slot] = heldCard{card: card, path: chosen.photo, expiresAt: time.Now().Add(cardHold)}
+	p.storeMu.Unlock()
+	return &card, nil
 }
