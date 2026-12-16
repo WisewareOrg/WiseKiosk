@@ -23,6 +23,6 @@ text: |
   configuration names. It shall leave out a project whose photo it cannot fetch or does not admit.
 verification-justification: |
   Which projects keep their places, how long they keep them, and which are left out for a photo that
-  fails are decidable from a staged source, a driven clock and a stubbed photo route, so a machine
+  fails are decidable from a staged source, a driven clock and a stubbed route, so a machine
   settles them.
 verification-method: test
