@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  Each photo request asks a size that covers the drawn photo and stays within its placement
+  A page that cannot measure its placement asks for no photo
 level: 141
 links:
 - SRS090: jgSdlHd4NTnkfgU-y9i0tmTPtEoR3p6a0E7DOhDTIos=
