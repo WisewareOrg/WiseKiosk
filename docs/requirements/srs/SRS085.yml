@@ -15,17 +15,15 @@ rationale: |
   photos in flight by
   SRS089<!-- The crafting page asks for its photos one at a time -->.
 ref: ''
-reviewed: sxJfCzMIZ_nKTOHLnBS6qYcPLHfEjftG_a7BpALHngI=
+reviewed: WY9AyY7NE0SN1F-vjCamFcmGvl4AtEWblXePqhkhcDM=
 status: accepted
 text: |
   The crafting module shall request a photo only for a post among the newest of its craft's feed that
   the craft's configuration samples from. It shall issue no more than one request for any one photo in
   any twenty-four hours while that photo answers.
 verification-justification: |
-  Settles, at the module's routes, that a list read fetches no photo, that a photo is fetched only
-  among the newest posts of the craft and window the request names, and that a photo asked for again
-  within its hold is not fetched again; in the page's read, that a photo is asked for only for a
-  project the list carries, under its craft's configured window; and, by the declared hold and the
-  framework's test, the per-photo bound. Leaves unproven the bound across a backend restart, the hold
-  being in memory, and what the image host makes of the rate.
+  Settles, at the module's route under the module's own clock, that a photo is fetched only among the
+  newest posts of the craft and window a request names, and not again while its project is held, for
+  its own place at any size, for any other place, or for requests at once. Leaves unproven the bound
+  across a backend restart, the hold being in memory, and what the image host makes of the rate.
 verification-method: test

@@ -1,31 +1,27 @@
 active: true
 derived: false
 header: |
-  The crafting module draws a craft's failure as the entry it is handed, in that craft's place
+  The crafting module draws a craft's failure as a turn of its own, in that craft's place
 level: 91
 links:
 - SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
-  Only the backend knows whether a craft's feed is empty, so the module draws the failure
-  entry it is handed rather than one it derives from a craft missing from the reply; a craft whose
-  photos all failed to load is the page's to draw, which
-  SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->
-  settles. It draws it as the
-  park-wait-times module draws a wait
-  (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed -->).
+  A viewer sees where a craft's projects would have been that its feed has failed, without losing the
+  other crafts' turns. It draws it as the park-wait-times module draws a wait
+  (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed -->),
+  and when a craft is a failure is
+  SRS079's<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->.
 ref: ''
-reviewed: QtmEHn73gsB5jpVS8qLZlEDArUDOHGsrZd-kiQ8Mpz4=
+reviewed: jh4zrDuuAixzIwcuSlNb5qIt-lOAMb8KYSkyxcWz5MQ=
 status: accepted
 text: |
-  The crafting module shall draw a craft's failure entry, as the reply hands it, as a turn of its own in
-  that craft's place, saying why; it shall never decide for itself that a craft is empty, and the other
-  crafts shall keep their turns.
+  The crafting module shall draw a craft's failure as a turn of its own in that craft's place, saying
+  why, and the other crafts shall keep their turns.
 verification-justification: |
-  Settles, on a rendered page, that a failure entry the reply hands is drawn as a turn of its own in
-  its place with its reason as handed, the other crafts keeping their turns, that a reply whose every
-  entry is a failure draws each as its own turn, and that a craft the reply carries no entry for is
-  drawn no turn, the page inventing none. Leaves unproven whether a viewer across a room reads the
-  turn as a failure, a judgement about a real display rather than a rendered page, and that the
-  reason is true of the feed, which is the backend's to know.
+  Settles, on a rendered page, that a craft's failure is drawn as a turn of its own in its place in
+  its craft's wording, the other crafts keeping their turns, and that a reading whose every craft
+  failed draws each as its own turn. Leaves unproven whether a viewer across a room reads the turn as
+  a failure, a judgement about a real display rather than a rendered page, and that one wording is
+  true of every cause, which the module's UI design spec accepts.
 verification-method: test

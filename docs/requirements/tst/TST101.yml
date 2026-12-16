@@ -9,16 +9,16 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T)
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
   type: file
-reviewed: p8VQw9TfOS2p0NyXA4qAkaaod2sin6SoxaaHcnRhsUA=
+reviewed: WLuJlfaw3JgK_HGBxDpjDMNPFubk2MLo9jxv_eQZrew=
 status: accepted
 text: |
-  At the module's photo route, through its own supplier against a staged source: a photo whose bytes
-  are a JPEG or a PNG is served with the type its bytes give, whatever type its answer declares; and a
-  photo of any other image type, an SVG and a GIF declared as a JPEG included, an empty body and a body
+  At the module's route, through its own suppliers against a staged source: a photo whose bytes are a
+  JPEG or a PNG is served with the type its bytes give, whatever type its answer declares; and a photo
+  of any other image type, an SVG and a GIF declared as a JPEG included, an empty body and a body
   shorter than an image's opening bytes are refused.
 verification-justification: |
   Settles the admitted set, and the type served by the bytes rather than the declaration. Leaves

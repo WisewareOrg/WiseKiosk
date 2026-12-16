@@ -11,13 +11,16 @@ rationale: |
   queues the backend reachability check behind them, so the display reports a backend that is up as
   unreachable (SRS026<!-- The display says when the backend is gone -->).
 ref: ''
-reviewed: 9hvGhgbMevwj0yUOSkl2VkOiHf2mcKYwK2lKkTh-_cE=
+reviewed: gve-bKnyuQ1JSErwJqXfP31MpWjrkEsUCa2tyKf8Wwg=
 status: accepted
 text: |
   Each placement of the crafting module shall have at most one photo request outstanding at any
   time.
 verification-justification: |
-  Settles, by driving the page's reading with photo answers held open, that no second photo request is
-  outstanding while one is. Leaves unproven the behaviour on the real Pi Zero-class host, and that the
-  reachability check is not delayed in a real browser's connection pool.
+  Settles, by driving the page's reading with answers held open, that no second request, which now
+  asks for a place's card and so its photo, is outstanding for a placement while one is, within one
+  read and across a read begun while another of that placement is still running. Leaves unproven the
+  behaviour on the real Pi Zero-class host, the host's own ticks and its reachability changes, which
+  the test replaces with direct calls, and that the reachability check is not delayed in a real
+  browser's connection pool.
 verification-method: test

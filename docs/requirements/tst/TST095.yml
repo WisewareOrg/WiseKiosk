@@ -4,7 +4,7 @@ header: |
   The configuration refuses a craft's count and window just past their bounds, as the backend does
 level: 117
 links:
-- SRS074: 16DPNNZgxiUXB6wGOgsW4P9kKK8lcuiW6hkWA96xqyU=
+- SRS074: tH8gaDbEJfAMaDW4_5xTRPVnhDMdMYhEqmu8F-gb-Yk=
 normative: true
 rationale: ''
 ref: ''

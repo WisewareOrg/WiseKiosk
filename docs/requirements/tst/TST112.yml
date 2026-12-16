@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: 'test(''TST112: shows one project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  sha: ab9222dd8173e568c8954743fd33734d6cd03a15471890457e0df2fd500ee046
   type: file
 - keyword: 'test(''TST112: a reply landing'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  sha: ab9222dd8173e568c8954743fd33734d6cd03a15471890457e0df2fd500ee046
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  sha: ab9222dd8173e568c8954743fd33734d6cd03a15471890457e0df2fd500ee046
   type: file
-reviewed: XRvHWsAE-OHVeIpabDhKSumdo-7tdD9Xm3TAipCUiFc=
+reviewed: 9DhijCu7-9jbzYHbcb4ph3umqHA_oJYQO8zXUrxk_Y4=
 status: accepted
 text: |
   On the rendered page under a driven clock: one project is shown at a time, in the order handed, its

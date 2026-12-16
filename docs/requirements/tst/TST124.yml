@@ -1,0 +1,31 @@
+active: true
+derived: false
+header: |
+  The backend admits a size of 1 and rejects one below it, setting no upper bound
+level: 146
+links:
+- SRS092: EI8mPZyADJUoC8f4H0hfxJ_z3RSbetq30DUEGmA_DEA=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswered
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+reviewed: OXnguWZGNKGd3hIvM_jE5eL633hU8DcFuUQKTW1sjyc=
+status: accepted
+text: |
+  At the module's route, through its own suppliers against a staged source: a request for an empty
+  place and one for a held place, each with a size of 0 and with no size, are rejected as invalid
+  parameters with nothing fetched; a size of 1 is admitted; and a size far above every staged photo's
+  shorter side is admitted and the photo served at its own dimensions.
+verification-justification: |
+  Settles the lower bound at and just past it, a held place judged before it is answered, and that no
+  upper bound turns a large size away. Leaves unproven a size beyond the integer the request is
+  decoded into.
+verification-method: test

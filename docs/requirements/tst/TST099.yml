@@ -1,26 +1,26 @@
 active: true
 derived: false
 header: |
-  A project whose photo does not come back is left out
+  A place that does not come back with a project is left out
 level: 121
 links:
-- SRS076: i7g0Gm03lTDwJ3xqJ7DVlPCcnlV2gCI5mo3J11ci2Jc=
+- SRS076: 2HqWgXaOjjnsmDPiHG4I3JUNuCgk1qc_sbwaPqXHC5k=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST099:'
+- keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
+  sha: ef4a956e4248cbf851c028525e5b5884b15d8175f460c51c4b3c1557abf5cac1
   type: file
-reviewed: S9wINgV0svxZkOkv6p_pwKqnM7BgYfvgY2LwQaC8piY=
+reviewed: UfxH7oK9dPgacKfM40VsbIJC6MdvTe1S1CRJ3BPgt7U=
 status: accepted
 text: |
-  In the page's read, against a stubbed list and photo route and without a network: a project whose
-  photo route answers with a failure, or does not answer, is left out of the reading, while a project
-  whose photo comes back is handed on with it and a failure entry passes unchanged.
+  In the page's read, against a stubbed route and without a network: a place whose request is answered
+  with a failure, answered as having no project, or not answered is left out of the reading, while a
+  place answered with a project is handed on as its title and photo.
 verification-justification: |
-  Settles the leaving out of a project whose photo cannot be had, for each way staged. Leaves unproven
-  a photo that comes back but does not decode in the browser, and a photo failing in a way other than
-  those staged, which the framework's classification covers.
+  Settles the leaving out of a place that does not come back with a project, for each way staged.
+  Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing in
+  a way other than those staged, which the framework's classification covers.
 verification-method: test

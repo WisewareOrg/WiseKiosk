@@ -4,14 +4,14 @@ header: |
   One craft's feed failing by parse leaves the other crafts unchanged
 level: 127
 links:
-- SRS081: vosHKRM7vJ8YSxeIaLMjV_WeX-3XuZ1sl0l4irn0K1Y=
+- SRS081: Qq9l4_biaNSj3IIV8JJpVP40gwlXSRIDCORMQ86Wv2c=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -21,14 +21,15 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: ee4de93722e6018ce786db244bf9ac7edeb90d53391bda1242b86911429937ae
   type: file
-reviewed: 2Qb2aXzMzYEXiM9udAfv2CkvMqqjO8slbCGpPSx7dwA=
+reviewed: 5oZlxvpra12rWnitbZn0xpNND58Tc8PS_bm3A-1JBlM=
 status: accepted
 text: |
-  At the module's route, through the real supplier against a staged feed host, with one craft's feed
-  staged in turn so it is refused by its status, does not parse, or is read empty while the others
-  answer: the failed craft carries its failure and every other craft carries its projects unchanged.
-  And, by the framework's tests, a feed refused by its status, or over the size ceiling, reaches the
-  module as a failure of its fetch.
+  At the module's route, through the real supplier against a staged feed host, asking every place of
+  every craft, with one craft's feed staged in turn so it is refused by its status, does not parse, or
+  is read empty while the others answer: the failed craft's places are each answered with its failure,
+  or as having no project where it is read empty, and every other craft's places with their projects,
+  unchanged. And, by the framework's tests, a feed refused by its status, or over the size ceiling,
+  reaches the module as a failure of its fetch.
 verification-justification: |
   Settles confinement through the module's real read of its feeds for a feed refused, one that does
   not parse and one read empty, and by the cited tests that a feed over the size ceiling reaches the

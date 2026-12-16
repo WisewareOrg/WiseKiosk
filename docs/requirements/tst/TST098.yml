@@ -4,24 +4,33 @@ header: |
   A held photo keeps its place across reads, and a place with no held photo is drawn from the window
 level: 120
 links:
-- SRS076: i7g0Gm03lTDwJ3xqJ7DVlPCcnlV2gCI5mo3J11ci2Jc=
+- SRS076: 2HqWgXaOjjnsmDPiHG4I3JUNuCgk1qc_sbwaPqXHC5k=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST098_AHeldPhotoKeepsItsPlaceAndTheRestAreDrawnFromTheWindow(t
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
   type: file
-reviewed: IBdrHlfsIpvEPTmZxrF3_naEISFw85yOQa7jUgT-KF0=
+- keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+- keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+reviewed: 65-NztV1F-gUevWaj0l3AHYwL5x3HGI6O4uNmcnerrk=
 status: accepted
 text: |
-  At the module's routes, through their own suppliers against a staged source: given a held photo,
-  each read keeps its place; a photo that came back but is not admitted holds no place; and given no held photo,
-  each read fills the count with distinct projects from the window's newest; a feed with fewer projects
-  than the requested window is sampled from the whole feed without failing; and once twenty-four
-  hours have passed since a held photo loaded, the next read no longer keeps that project in its
-  place, the case staged with the module's own clock.
+  At the module's route, through its own suppliers against a staged source, each read asking every
+  place of a craft in turn: given a held project, each read answers its place with it; a photo that
+  came back but is not admitted holds no place, which the next read fills afresh; given nothing held,
+  a read fills the craft's places with distinct projects from the window's newest; a feed with fewer
+  projects than the window asked is drawn from whole without failing; and once twenty-four hours have
+  passed since a held project's photo loaded, the next read fills its place afresh, the case staged
+  with the module's own clock.
 verification-justification: |
   Settles that a held photo keeps its place and that a place with no held photo is filled from the
   window's newest. Leaves unproven which project a place is filled with and that it differs from one

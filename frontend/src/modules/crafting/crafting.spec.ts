@@ -26,7 +26,7 @@ const LOADING = '[data-module-loading]';
 const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 const UNREACHABLE = '[data-backend-unreachable]';
 
-/** The page's read cadence for this module, as a literal (SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source -->). */
+/** The page's read cadence for this module, as a literal (SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->). */
 const READ_INTERVAL_MS = 5 * 60 * 1000;
 const ALMOST = 10_000;
 const HOST_TIME = new Date('2026-08-31T14:00:00Z');

@@ -325,8 +325,8 @@ where one is named`" .-> WisekioskBackend.SecretResolution
 an address, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.WaitTimesShaping -. "`Gets live and schedule
 answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
-  WisekioskBackend.CraftingShaping -. "`Gets each craft feed and the
-photos it names, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CraftingShaping -. "`Gets a craft feed and the photo it
+names, for each place, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo

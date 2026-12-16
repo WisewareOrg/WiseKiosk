@@ -11,14 +11,13 @@ ref: ''
 references:
 - keyword: 'test(''TST113:'
   path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: f6883016ea9ef3a0f3b22cbd5567f890a429ea672646056a58fa3dcd85d4ac98
+  sha: 9d0221d7981c9dda343ce813f0f6d66b57799da511bfaa5bf3b5752c2e71c871
   type: file
-reviewed: 7FVMxI3_tzVEeQj9hSO0orZQ3p8Cuq8r94DFGJwX5b4=
+reviewed: aQ7OybYn8FrlDE8EEtDZMDrvPDQXU4MNMc614uo1TcE=
 status: accepted
 text: |
-  On the served page under the policy it ships with, with the module's list and photo routes stubbed:
-  a project's photo, answered by the stubbed photo route, decodes and displays, its natural width
-  greater than zero.
+  On the served page under the policy it ships with, with the module's route stubbed: a project's
+  photo, answered by the stubbed route, decodes and displays, its natural width greater than zero.
 verification-justification: |
   Settles that the shipped page admits and decodes a photo its photo route answers. Leaves unproven
   that it decodes on the device a viewer looks at, the check running in the harness's browser, and the

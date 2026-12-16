@@ -1,32 +1,34 @@
 active: true
 derived: false
 header: |
-  The feed hold and read cadence keep the choice within twenty-four hours and five minutes of the source
+  The project hold, the feed asked afresh and the read cadence keep a shown project within twenty-four hours and five minutes of its source
 level: 129
 links:
-- SRS082: 2E6h9wvY17lX5JKieloflrROEkroMHHIam-tmJBaPuc=
+- SRS082: RykH30iL9fgM6qZLl7_d43zvIabxs1-rm-uXUsuc_bg=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  sha: ab9222dd8173e568c8954743fd33734d6cd03a15471890457e0df2fd500ee046
   type: file
-reviewed: 3aLYzV74VxGi0fSufj2Y6VoQrPhJIaf_-_mYKa_jbCw=
+reviewed: Yilc0muViY8W4XN3f0FLgEcJTr9syp_APlhkCuqsB2M=
 status: accepted
 text: |
-  On the route's declared policy: the feed's success hold is no longer than twenty-four hours. And on
-  the rendered page under a driven clock, against a staged answer that changes: once the page's
+  At the module's route, through its own suppliers against a staged source, under the module's own
+  clock: two places filled one after the other, the staged feed changing between them, the second is
+  drawn from the feed as changed; and a held project is answered for its place just short of
+  twenty-four hours after it was held, and its place filled afresh once they have passed. And on the
+  rendered page under a driven clock, against a staged answer that changes: once the page's
   five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
 verification-justification: |
-  Settles the stated bound from the figure side and the viewer side: the feed's hold is no longer than
-  twenty-four hours, and the page shows a changed answer once its five-minute read interval has passed.
-  Leaves unproven the bound as one observed age, each half holding only its own figure and the bound
-  being their sum by the parent's arithmetic; and any ageing that appears only over a span longer than
-  the suite runs.
+  Settles each part of the bound: a fill draws from the feed as it stands, a project is held for no
+  longer than twenty-four hours, and the page shows a changed answer once its five-minute read
+  interval has passed. Leaves unproven the bound as one observed age, each part holding only its own
+  figure; and any ageing that appears only over a span longer than the suite runs.
 verification-method: test

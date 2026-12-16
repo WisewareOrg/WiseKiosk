@@ -83,11 +83,11 @@ export const modules: Record<string, ModuleEntry> = {
   },
   crafting: {
     component: Crafting,
-    // The reading is the list and then each listed photo, in modules/crafting/crafting.ts.
+    // The reading is each of its cards in turn, in modules/crafting/crafting.ts.
     read: readCrafting,
     // How often the module is re-read, which is where
-    // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
-    // five minutes behind its source -->'s figure is met.
+    // SRS082<!-- Each project the crafting module shows was chosen from its source no more than
+    // twenty-four hours and five minutes before -->'s figure is met.
     readIntervalMs: 5 * 60 * 1000,
   },
 };

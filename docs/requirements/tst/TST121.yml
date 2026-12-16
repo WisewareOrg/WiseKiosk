@@ -1,0 +1,27 @@
+active: true
+derived: false
+header: |
+  A photo whose opening bytes match but which does not decode is refused
+level: 143
+links:
+- SRS078: BS4iczmHwt-51R5ybMPW3L0duUqMJGh_KBuw25m_BEo=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST121_APhotoWhoseOpeningMatchesButWhichDoesNotDecodeIsRefused
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: 428fd9877f563d190d3a2bea33a4f39e87159c834ebac2416d92659d9baee7d5
+  type: file
+reviewed: sN9In0n_VDYRfmEzT9CmetTjmbczy93iRHLYhwnyVUA=
+status: accepted
+text: |
+  In the module's shaping, without a network: a photo opening with a JPEG's bytes and one opening with
+  a PNG's signature, each cut off after its header, are refused; a whole JPEG and a whole PNG are
+  admitted.
+verification-justification: |
+  Settles that admission rests on the bytes decoding whole as the type they open as, for a body cut
+  off after its header; that a refusal reaches the route's answer is TST101's<!-- JPEG and PNG photos are served by their bytes, and every other type is refused -->. Leaves unproven damage
+  within a body's image data, which the decoder may tolerate, and that an admitted photo decodes on
+  the viewer's device.
+verification-method: test

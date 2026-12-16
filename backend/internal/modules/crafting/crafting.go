@@ -26,8 +26,8 @@ type craft struct {
 	feedURL string
 }
 
-// crafts are the crafts the module carries, in the order they are shown (SRS079<!-- The crafting
-// module puts each craft's chosen projects, or that craft's failure, across the boundary -->).
+// crafts are the crafts the module carries; the order they are shown in is the page's
+// (SRS079<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->).
 var crafts = []craft{
 	{boundary.Knitting, "https://www.allfreeknitting.com/rss-feed"},
 	{boundary.Sewing, "https://www.allfreesewing.com/rss-feed"},
@@ -139,33 +139,39 @@ const (
 
 // Config is the policy this module's feed supplier runs under.
 //
-// SuccessTTL is how long a feed or a photo is served from cache, which meets
-// SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a craft's feed -->
-// for a feed and SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
-// for a photo; NegativeTTL is a failing feed's own bound
+// SuccessTTL is 0: a feed answered or a photo fetched is not held, because the module holds each
+// place's card itself, for cardHold, which is how a held project keeps its place
+// (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->)
+// and how a photo is asked for once in twenty-four hours
+// (SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
+// A feed is therefore asked only to fill a place no held card fills
+// (SRS083<!-- The crafting module asks its source for a craft's feed only to fill a place no held project fills, one request at a time -->).
+// NegativeTTL is a failing feed's own bound
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->).
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 func Config() upstream.Config {
 	return upstream.Config{
-		SuccessTTL:        24 * time.Hour,
+		SuccessTTL:        0,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxCount),
+		Burst:             len(crafts) * maxCount,
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}
 }
 
 // photoConfig is the policy the photo supplier runs under: Config with no failure held, so a photo
-// that fails is asked for again.
+// that fails is asked for again, and the photo ceiling for MaxBytes.
 func photoConfig() upstream.Config {
 	policy := Config()
 	policy.NegativeTTL = 0
+	policy.MaxBytes = photoCeiling
 	return policy
 }
 
-// photoCeiling is the most bytes a photo's download may carry.
+// photoCeiling is the most bytes a photo's download may carry, just above the largest photo the
+// publisher serves.
 const photoCeiling = 2304 << 10
 
 // cardHold is how long a card is held from the time it is stored.

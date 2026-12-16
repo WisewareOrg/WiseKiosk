@@ -1,0 +1,28 @@
+active: true
+derived: false
+header: |
+  The crafting module admits a photo size of 1 or more, with no upper bound
+level: 95
+links:
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+normative: true
+rationale: |
+  The framework hands each module its own parameter constraint
+  (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and a page
+  draws a photo at no less than one device pixel. A larger size costs nothing, a photo never being
+  enlarged
+  (SRS091<!-- The crafting module serves each photo scaled down to the size its place was filled at, and that same photo while it holds it -->),
+  so none is set.
+ref: ''
+reviewed: V4UeIvdidK9iKZzTGXI0XzbVXYDcaLSW3qY1JfoMjsI=
+status: accepted
+text: |
+  The crafting module shall admit, in the requests it judges, a size that is a whole number of at
+  least 1, setting it no upper bound, and shall reject a request carrying any other size with nothing
+  sent upstream.
+verification-justification: |
+  Settles, at the module's route, that a size of 1 is admitted and one below it or absent is rejected
+  with nothing fetched, a request for a held place included, and that a size far above any photo is
+  admitted. Leaves unproven a size beyond the integer the request is decoded into, which the decoding
+  refuses rather than the module.
+verification-method: test

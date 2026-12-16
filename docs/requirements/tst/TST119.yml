@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  Each photo request asks a size that covers the drawn photo and stays within its placement
+level: 141
+links:
+- SRS090: 8eRT5gTgmPCDm5poxR8vzsfL9H_1mbVKPo923f5rcCE=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: 'test(`TST119:'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: ab9222dd8173e568c8954743fd33734d6cd03a15471890457e0df2fd500ee046
+  type: file
+- keyword: '(''TST119: asks for nothing'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: ef4a956e4248cbf851c028525e5b5884b15d8175f460c51c4b3c1557abf5cac1
+  type: file
+reviewed: lZ8olLkr6EyqVNVThgPtYZVSpkS_SzdMP4tq27wMU38=
+status: accepted
+text: |
+  On the rendered page, with the module's route stubbed, in a column region and in a third-height
+  region, at each viewport the render suite runs, at an edge band other than its default and at a
+  device pixel ratio above one: each request asks a size no smaller than the drawn photo's width and
+  its height and no larger than its placement's width, in device pixels. In the page's read, with no
+  placement laid out to measure and with one measured at zero width: no request is made.
+verification-justification: |
+  Settles that the size the page asks covers what it draws without exceeding its placement, the
+  placement's width in device pixels counted as a whole number, rounded up, for each layout input
+  staged, and that an unmeasured page asks for nothing. Leaves unproven a layout the suite does not
+  render, and how the crafts are then shown, which is
+  SRS079's<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->.
+verification-method: test

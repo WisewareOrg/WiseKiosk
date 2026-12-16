@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  The crafting module refuses a photo over its download ceiling or its decode bound
+level: 144
+links:
+- SRS014: xvMprbY5yEQ_CFgYhxVQ83Odizu1zM1AuDK_sQ2RZUQ=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST122_APhotoOverTheDecodeBoundIsRefusedFromItsHeader
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: 428fd9877f563d190d3a2bea33a4f39e87159c834ebac2416d92659d9baee7d5
+  type: file
+- keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+reviewed: rrfBhkO3tgAYPcegi0uQal_7-EPlFONn1C5zTIBIOcs=
+status: accepted
+text: |
+  In the module's shaping, without a network: a JPEG and a PNG declaring more pixels than the module's
+  decode bound are refused from their headers, allocating less than their pixels would occupy, and a
+  PNG declaring exactly the bound is admitted. And at the module's route, through its own suppliers
+  against a staged source: a photo body one byte over the module's photo download ceiling is refused,
+  and a PNG at the ceiling is served.
+verification-justification: |
+  Settles that the shaping refuses from its header a photo whose decode would pass the bound and that
+  the route refuses a download past the ceiling, each bound admitting a PNG that sits on it. Leaves
+  unproven that either figure fits the display host's memory beside its browser, free choices recorded
+  in the module contract; a declaration whose width and height overflow the host's integer, which a
+  64-bit test host cannot stage; and the scaler's transient below the bound.
+verification-method: test

@@ -1,0 +1,39 @@
+active: true
+derived: false
+header: |
+  A photo is served scaled to the size its place was filled at, and that same photo within its hold
+level: 142
+links:
+- SRS091: OFl9IogpEMxKH1weQKx_edNZb2V2DxSxfqr5I08wYcE=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: 428fd9877f563d190d3a2bea33a4f39e87159c834ebac2416d92659d9baee7d5
+  type: file
+- keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+- keyword: func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+reviewed: -6UyN8IIfXK04y-iHsaljjylAPUic7ebBOSCnzIQyDw=
+status: accepted
+text: |
+  In the module's shaping, without a network, over decodable JPEG and PNG photos, portrait, landscape
+  and square among them: a photo of each type whose shorter side is one pixel longer than the size
+  asked, and one several times longer, comes out with its shorter side the size asked and its
+  proportions kept, uncropped; and a photo whose shorter side is shorter than the size asked comes out
+  at its own dimensions. And at the module's route, through its own suppliers against a staged source:
+  while a project is held, a later request for its place at a smaller and at a larger size is answered
+  with the first request's photo; and two requests at once for one empty place, at different sizes,
+  are both answered with one photo sized by the request that started its fill, fetched once.
+verification-justification: |
+  Settles the scaling on each side of the size asked and no enlargement, in the shaping, and that the
+  route answers a place with one first-sized photo while it is held. Leaves unproven the cost on the
+  display host, which only the appliance measures, and that a scaled photo looks as published.
+verification-method: test

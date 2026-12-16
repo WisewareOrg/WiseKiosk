@@ -4,23 +4,27 @@ header: |
   Photo requests are issued one at a time
 level: 140
 links:
-- SRS089: htKnsVSq1_x4U6vGDpEimzz_P69K8A54sOu4qAG6Vrs=
+- SRS089: 8F0wDg51GMQ6fx6XFxyVGDED63ff6VWyMr8OWO49j0s=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'it(''TST118:'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
+  sha: ef4a956e4248cbf851c028525e5b5884b15d8175f460c51c4b3c1557abf5cac1
   type: file
-reviewed: rgF2BVM52HP91vICPBiYy53mAtyyit8n0HRs8PjsiPw=
+reviewed: UxnvCZqUUinuLEu3qAfIxUhewBDdtUM3zkXGMKiWrsA=
 status: accepted
 text: |
-  Given a crafting list of several projects and a photo route whose every answer is held open, when
-  the page reads crafting, then at no point is more than one photo request outstanding at the photo
-  route, and each next request is issued only after the previous answer returns.
+  Given a crafting configuration of several places and a route whose every answer is held open, when
+  the page reads crafting, then at no point is more than one request outstanding at the route, and
+  each next request is issued only after the previous answer returns. And given a read of a placement
+  that is still running, when the page reads that placement again, then the second read sends no
+  request, while a read of a different placement sends its own.
 verification-justification: |
-  Settles that the page never has a second photo request outstanding while one is, across a list of
-  several projects. Leaves unproven the behaviour on the real host and a failing photo's effect on the
-  queue, which no case here stages.
+  Settles that the page never has a second request outstanding for a placement while one is, across
+  several places and across a read begun while another of that placement is running, and that another
+  placement's read is not held back by it. Leaves unproven the behaviour on the real host, the host's
+  own ticks and reachability changes, which the case replaces with direct calls, and a failing
+  answer's effect on the queue, which no case here stages.
 verification-method: test

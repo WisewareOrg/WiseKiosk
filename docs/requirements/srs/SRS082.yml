@@ -1,27 +1,28 @@
 active: true
 derived: false
 header: |
-  The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source
+  Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before
 level: 85
 links:
 - SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
 normative: true
 rationale: |
   A craft project does not change once published, so a post reaching the display up to a day late
-  costs a viewer nothing. The figure is the twenty-four-hour feed hold plus the five-minute read, as
-  the module contract's § Cadence and TTL are chosen together composes them.
+  costs a viewer nothing. The figure is the twenty-four-hour hold on a project shown plus the
+  five-minute read, which leaves no room for a feed's answer to be held as well (the module contract,
+  § Cadence and TTL are chosen together).
 ref: ''
-reviewed: 12tmhLE5LZ58TSpGbPW3bp9iLrn1QZlvpchw4mMnhkY=
+reviewed: 8rQXZ5inXgs4RGs9wgXeK8xSy0Anx644L8t9wU4c1r4=
 status: accepted
 text: |
-  What the crafting module chooses its projects from shall be no more than twenty-four hours and five
-  minutes behind what its source publishes.
+  Each project the crafting module shows shall have been chosen from an answer its source gave no more
+  than twenty-four hours and five minutes before.
 verification-justification: |
-  Settles, from the route's declared policy, that a feed's answer is held for no longer than
-  twenty-four hours, and, on a rendered page under a driven clock against a staged answer that
-  changes, that the changed answer is shown without a reload once the page's five-minute read interval
-  has passed. Leaves unproven the bound as one observed age, each half holding only its own figure and
-  the bound being their sum by the rationale's arithmetic; how far behind its makers the source itself
-  runs, which is another party's; and any ageing that shows only over a span longer than the harness
-  holds.
+  Settles, at the module's route under the module's own clock, that each fill draws from the feed as
+  it stands and that a held project is no longer answered once twenty-four hours have passed, and, on
+  a rendered page under a driven clock against a staged answer that changes, that the changed answer
+  is shown without a reload once the five-minute read interval has passed. Leaves unproven the bound
+  as one observed age, each part holding only its own figure; the time between a feed's answer and its
+  read being shown, by which the bound runs late; how far behind its makers the source itself runs;
+  and ageing over a span longer than the harness holds.
 verification-method: test

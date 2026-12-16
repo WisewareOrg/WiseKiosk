@@ -206,17 +206,20 @@ never a blank region (the styling contract; the
 [module contract](../../../../docs/contracts/module-contract.md)):
 
 - **A project** — the composition above.
-- **A feed failed, or was read and ended with no usable items** — the **failed-feed card**, below,
-  in place of that feed's turns.
-- **A project whose photo does not come back** — left out of the rotation, which moves on to the next
-  turn; no card is drawn without its photo. A craft none of whose photos comes back is that craft's
-  **failed-feed card**, in its place.
+- **None of a craft's places comes back with a project** — the **failed-feed card**, below, once, in
+  the craft's first place, whatever the reason: its feed failed or was read empty, no post was left to
+  draw, or no photo came back. A craft any of whose places comes back shows those projects alone, even
+  while its feed fails, because a held project outlives its feed. A project whose photo does not come
+  back is left out of the rotation, which moves on to the next turn; no card is drawn without its
+  photo.
 - **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
   region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.
 - **Unavailable** — the failure's own plain-language message at the `body` step, left-aligned whatever
-  the region's anchor, in the module's own place, affecting no other module. This is the whole module having no reading; a single feed failing
-  is the failed-feed card, not this.
+  the region's anchor, in the module's own place, affecting no other module. This is the whole module having no reading:
+  no place the read asked for came back, with a project or as having none, and the message is the
+  first failure's reason. A single feed failing is the failed-feed card, not this; three empty feeds
+  still show three failed-feed cards, because an empty place came back as having none.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable
   backend are different states*). This is not the module's own state to draw.
@@ -238,7 +241,7 @@ better than a park's failure screen. What differs from a live card:
   craft icon, and park draws its closed look without one where a park has no glyph.
 - **One turn, one segment.** The card takes the feed's place in the rotation, one turn and one bar
   segment, in the feed's place. How the crafts' turns interleave is
-  SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->'s;
+  SRS079<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->'s;
   within a round the order is knitting, sewing, quilting.
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
@@ -246,7 +249,7 @@ better than a park's failure screen. What differs from a live card:
 
 A feed that is read but ends with no usable items is the same card, and so is a craft none of whose
 photos comes back, so even when all three feeds are empty the region shows three of them rather than
-nothing. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
+nothing; a read in which every place failed is the unavailable state, not three of them. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
 wording: a viewer across a room cannot act on the difference between a failed fetch and an empty
 result.
 
@@ -262,7 +265,7 @@ column cites the framework item.
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
 | the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
-| a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
+| a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
 | the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | the loading line, the unavailable message and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |

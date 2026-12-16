@@ -14,18 +14,20 @@ rationale: |
   as segments (the module's UI design spec, Foot), a failure entry counting inside them, and fifty is
   a free choice bounding how far back a sample may reach.
 ref: ''
-reviewed: V-_cb3RC4P3c-zBkbTcNfGzVWoVJMehhIavfz84Q-m8=
+reviewed: p-l_TctQHh3D8UP7mj4Gezcyvmuld9mqza7BGikl4cA=
 status: accepted
 text: |
-  The crafting module shall admit, for each craft, in its configuration and in the requests it judges,
-  a count from 1 to 16 and a recent window from 1 to 50 that is no smaller than the count, and no other
-  values; a request carrying any other value shall be rejected with nothing sent upstream.
+  The crafting module shall admit, in its configuration, for each craft a count from 1 to 16 and a
+  recent window from 1 to 50 that is no smaller than the count; and, in the requests it judges, a
+  place from 1 to 16, counted from a craft's first, and a recent window from 1 to 50 that is no
+  smaller than the place. It shall admit no other count, place or window, and a request carrying any
+  other shall be rejected with nothing sent upstream.
 verification-justification: |
-  Settles, in the backend's judgement and the configuration's validation alike, that a count and a
-  window are admitted at each bound and refused just past it or with the window below the count, a
-  rejected request sending nothing upstream. Leaves unproven what the largest reading these bounds
-  permit costs: docs/ARCHITECTURE.md derives what the backend holds for it (Backend), and nothing
-  derives or measures what a Pi Zero-class browser spends decoding and holding it,
+  Settles, in the backend's judgement and the configuration's validation alike, that a count or place
+  and a window are admitted at each bound and refused just past it or with the window below the count
+  or place, a rejected request sending nothing upstream. Leaves unproven what the largest reading
+  these bounds permit costs: docs/ARCHITECTURE.md derives what the backend holds for it (Backend), and
+  nothing derives or measures what a Pi Zero-class browser spends decoding and holding it,
   TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> never seeing a crafting
   reply.
 verification-method: test

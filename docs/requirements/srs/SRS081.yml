@@ -15,7 +15,7 @@ rationale: |
   SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->,
   and a third module needing it reopens that decision.
 ref: ''
-reviewed: F7kjbAbSDlUmcWhuEsZvbnbm6qWTdPZB5bSAO0q24Pg=
+reviewed: T8WkNUkHV3dT5I_V9fBlddCvvF4rZxqtYMe40AwA_Tc=
 status: accepted
 text: |
   The crafting module shall confine a craft's feed failure - its feed failing to be fetched, failing to
@@ -29,5 +29,5 @@ verification-justification: |
   module that treated an oversized feed differently from a refused one, that kind alone not being
   staged through it; a failure of every feed at once, three confined failures rather than one, which
   no check stages; and how a failed craft is drawn on a rendered page, which is
-  SRS088's<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place -->.
+  SRS088's<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place -->.
 verification-method: test

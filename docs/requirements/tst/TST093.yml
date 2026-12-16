@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A photo off the source's image host, not over https, or named by no post in the feeds is refused
+  A photo is fetched only from the source's image host over https, and only for a post its feed names
 level: 115
 links:
 - SRS073: 2acjLfORsXzzN7a9S-qEHdGekvNaJ_gK0LdTpB8Cim0=
@@ -11,23 +11,25 @@ ref: ''
 references:
 - keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  sha: 27189a6e8be9bf241ebfd65fa91787739e8c0a84febc2668d31360f493fbd880
   type: file
-reviewed: tvp4R8NxoYWJ1uP071FUirUWkySG9BpNWHB68kajeBU=
+- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 6e36a2419b5c9ad38b1bfb02a6b37ce5acc8269bccb579e3fbb5f952032e403b
+  type: file
+reviewed: 2aJoS10Dai6gYKYjDb4TDEfQ5C0Xb86JsBJ7Ke5TuNc=
 status: accepted
 text: |
-  In the module's shaping, without a network: a photo address is refused for each of an http scheme;
-  a loopback or internal address; a user-information trick, the image host written before an at-sign
-  and another host after it; a suffix trick, the image host followed by another domain; a different
-  port; and an unrelated host, by name and as a public IP literal. The valid variant, the image host
-  spelled in a different case, is admitted. And at the module's photo route, through its own supplier
-  against a staged source: a path that would make the photo's address name another host or another
-  port, and the path of an image-host photo no post in the feeds names, are each refused as invalid
-  parameters with no photo fetched, while a path asked while its craft's feed is failing is answered with that feed's own failure, and
-  the photo a post names is served.
+  In the module's shaping, without a network: a photo address is refused for each of an http scheme; a
+  loopback or internal address; a user-information trick, the image host written before an at-sign and
+  another host after it; a suffix trick, the image host followed by another domain; a different port;
+  and an unrelated host, by name and as a public IP literal. The valid variant, the image host spelled
+  in a different case, is admitted. And at the module's route, through its own suppliers against a
+  staged source whose feed names, beside a photo on the image host, a photo at each of those refused
+  addresses: requests for every place of that craft fetch only the image-host photo, and nothing else
+  is asked of any address.
 verification-justification: |
   Settles that the shaping admits a photo address only where it names the source's image host over
-  https, across the hostile spellings listed, and that the photo route fetches a photo only for a post
-  the feeds name, refusing every other path with no photo fetched. Leaves unproven any hostile spelling
-  the checks do not hold.
+  https, across the hostile spellings listed, and that the route fetches only a photo its feed names
+  at an admitted address. Leaves unproven any hostile spelling the checks do not hold.
 verification-method: test
