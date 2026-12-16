@@ -4,7 +4,7 @@ header: |
   Projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
 level: 134
 links:
-- SRS086: _H5DNVM1L2rKL3kWMT86EAZkqcYXVkI6eO7vvLpjors=
+- SRS086: C62PrpgD8VJ-OiKp790N0xems6fO05w-0N9kg0VxB-Q=
 normative: true
 rationale: ''
 ref: ''

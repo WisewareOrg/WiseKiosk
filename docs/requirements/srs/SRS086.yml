@@ -9,7 +9,7 @@ normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it.
 ref: ''
-reviewed: zWHvAh2mBnlEj-9ye-RJ2yA3inztxKngjd6lmF_I35g=
+reviewed: Vy-xwJpX20R_eLkGlj6PfW9zF-u01iDXz2cLqO5wcOY=
 status: accepted
 text: |
   The crafting module shall show the projects it is handed one at a time, each as its title over its
@@ -20,6 +20,6 @@ verification-justification: |
   at a time in the order handed, its title over its photo, advancing on its own
   clock, neither restarted nor held by a reply. Leaves unproven the interval to the second; a photo
   decoding on the viewer's device,
-  TST113<!-- A photo its photo route answers decodes and displays on the served page under its shipped policy -->
+  TST113<!-- A photo the card answer carries decodes and displays on the served page under its shipped policy -->
   reading it in the harness's browser; and unsupplied payloads.
 verification-method: test
