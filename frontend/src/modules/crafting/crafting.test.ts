@@ -193,6 +193,7 @@ describe('the crafting reading', () => {
   it.each([
     ['answers the first failing status in ask order', [rejected(network), failing(502, 'A'), failing(503, 'B')], { status: 502, data: failureBody('A'), headers: expect.any(Headers) }],
     ['rejects when none came back', [rejected(timedOut), rejected(network), rejected(network)], expect.any(Error)],
+    ['rejects when every answer is a 200 whose photo does not decode', CRAFTS.map(() => (): Response => Response.json({ title: 't', mediaType: 'image/png', photo: '!' })), expect.any(Error)],
   ])('when no place comes back with a project or as having none, it %s', async (_name, answers, expected) => {
     CRAFTS.forEach((craft, at) => stand.answer(craft, 1, answers[at]));
 
