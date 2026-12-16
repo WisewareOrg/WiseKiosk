@@ -13,7 +13,7 @@ rationale: |
   and when a craft is a failure is
   SRS079's<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->.
 ref: ''
-reviewed: c4GZh6V3HNiBI9XANJ6kKG9GIemG6e-vpudoaBquupU=
+reviewed: Zu5EcHE4hYK8XKqiHAN84O7XY-j0lcLSeC2H6kCCcZg=
 status: accepted
 text: |
   The crafting module shall draw a craft's failure as a turn of its own in that craft's place, saying
@@ -21,6 +21,7 @@ text: |
 verification-justification: |
   Settles, on a rendered page, that a craft's failure is drawn as a turn of its own in its place in
   its craft's wording, the other crafts keeping their turns, and that a reading whose every craft
-  failed draws each as its own turn. Leaves unproven whether a viewer across a room reads the turn as
+  failed draws each as its own turn, and that the wording differs by cause, none, failure and not
+  loaded each worded in its own way (TST115<!-- A craft's failure is drawn as its own turn, and the other crafts keep theirs -->, TST116<!-- A craft none of whose places comes back with a project is shown as that craft's failure -->). Leaves unproven whether a viewer across a room reads the turn as
   a failure, a judgement about a real display rather than a rendered page.
 verification-method: test

@@ -12,7 +12,7 @@ rationale: |
   five-minute read, which leaves no room for a feed's answer to be held as well (the module contract,
   § Cadence and TTL are chosen together).
 ref: ''
-reviewed: Anz4GXxbv7dmmFX5g8CbCyRqZxqUJX0IFJjO-9f7j4E=
+reviewed: FOf6wHl4OtpC0qUn8L3eYZOKCMSufCfLaiQd4mhZBXw=
 status: accepted
 text: |
   Each project the crafting module shows shall have been chosen from an answer its source gave no more
@@ -21,7 +21,8 @@ verification-justification: |
   Settles, at the module's route under the module's own clock, that each fill draws from the feed as
   it stands and that a held project is no longer answered once twenty-four hours have passed, and, on
   a rendered page under a driven clock against a staged answer that changes, that the changed answer
-  is shown without a reload once the five-minute read interval has passed. Leaves unproven the bound
+  is shown without a reload once the five-minute read interval has passed, and that a read stops
+  asking at its own deadline, which bounds its length (TST099<!-- A place that does not come back with a project is left out -->, TST107<!-- The project hold, the feed asked afresh and the read cadence keep a shown project within twenty-four hours and five minutes of its source -->). Leaves unproven the bound
   as one observed age, each part holding only its own figure; the time between a feed's answer and its
   read being shown; how far behind its makers the source itself runs;
   and ageing over a span longer than the harness holds.

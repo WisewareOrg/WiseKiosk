@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: fce90b96633b9f0f80dcb5dbb04980556cf681acc492544f024a12f90830dea8
+  sha: 328906d008f725c6b8f7844b0ff8922b0a3fea9599d416d1329168b01e9502e6
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 954ec44600edaa1ad241a4c26c83ca8deb7b7d5255371dd1f972277f68a3fb3f
+  sha: 7a08585ad5928b52954991fd8110a9baf68a16ca29bb1315db2beea0b5f6da33
   type: file
-reviewed: DtbrCbl5c7uiC8AxCH6hKLRefUBLY9o_VfhOfHzCmI4=
+reviewed: nJEQC29frypuJy9_jrR1v46fL_-7GZIAGYbFKMf8SII=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source whose posts each carry a

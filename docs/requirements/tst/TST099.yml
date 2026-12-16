@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 954ec44600edaa1ad241a4c26c83ca8deb7b7d5255371dd1f972277f68a3fb3f
+  sha: 7a08585ad5928b52954991fd8110a9baf68a16ca29bb1315db2beea0b5f6da33
   type: file
 - keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 954ec44600edaa1ad241a4c26c83ca8deb7b7d5255371dd1f972277f68a3fb3f
+  sha: 7a08585ad5928b52954991fd8110a9baf68a16ca29bb1315db2beea0b5f6da33
   type: file
-reviewed: ZFL-gAWkiBsDIL2u3Bf4rS02v_b9L95Y_1RAQUeBMxQ=
+reviewed: uydBWY7EuWt6dEvG0fCpTuIleMYT7-tG6V3P5mE0jKQ=
 status: accepted
 text: |
   In the page's read, against a stubbed route and without a network: a place whose request is answered
