@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 983ffaf19c41404c80fe1ae813fbe7f4c4132849662cb37f4f6acb171506441b
+  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
   type: file
-reviewed: LFyRQHMqIbhWhrzridogLq96_gdfMLe1rpx8z4zEUZg=
+reviewed: _Fu2OG2mmAxY-it8GTxrxOZeRcXKMkf1Y2_rIOajT7M=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source whose posts each carry a

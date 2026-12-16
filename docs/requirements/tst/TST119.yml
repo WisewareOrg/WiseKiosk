@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: '(''TST119: asks for nothing'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 983ffaf19c41404c80fe1ae813fbe7f4c4132849662cb37f4f6acb171506441b
+  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
   type: file
-reviewed: 36IuqVJ4CoXzlIqeg61GnZ_XgmK74a7IzsbkeHByKGI=
+reviewed: dR9Sz3zReHz6HjB42A7kUMAWUbI33XkKYYugkfy87us=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed, in a column region and in a third-height

@@ -15,21 +15,21 @@ references:
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 983ffaf19c41404c80fe1ae813fbe7f4c4132849662cb37f4f6acb171506441b
+  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
   type: file
 - keyword: '(''TST116: words'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 983ffaf19c41404c80fe1ae813fbe7f4c4132849662cb37f4f6acb171506441b
+  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 983ffaf19c41404c80fe1ae813fbe7f4c4132849662cb37f4f6acb171506441b
+  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
   type: file
 - keyword: '(''TST119: asks for nothing'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 983ffaf19c41404c80fe1ae813fbe7f4c4132849662cb37f4f6acb171506441b
+  sha: 8045f143930ae40c2c0a74ea8a0f6a120434c07cc5eaa37040772787055d01bb
   type: file
-reviewed: MsXfzJ0T_AxypQgB8T2tNveHDLa-TBz_82nHqKCEvQ0=
+reviewed: uh2NXq9IfUXooBdapMw2-JU61Zu_JCpFurnWx05kNsw=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source: a place is answered as
