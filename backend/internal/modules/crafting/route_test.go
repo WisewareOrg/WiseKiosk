@@ -169,7 +169,7 @@ func newWorld(t *testing.T) *world {
 	}
 }
 
-func (w *world) askWithin(ctx context.Context, request any) answered {
+func (w *world) exchange(ctx context.Context, request any) answered {
 	body, err := json.Marshal(request)
 	if err != nil {
 		panic(err)
@@ -198,10 +198,14 @@ func (w *world) askWithin(ctx context.Context, request any) answered {
 }
 
 func (w *world) ask(request boundary.CraftingCardRequest) answered {
-	return w.askWithin(context.Background(), request)
+	return w.exchange(context.Background(), request)
 }
 
-func (w *world) post(body any) answered { return w.askWithin(context.Background(), body) }
+func (w *world) askWithin(ctx context.Context, request boundary.CraftingCardRequest) answered {
+	return w.exchange(ctx, request)
+}
+
+func (w *world) post(body any) answered { return w.exchange(context.Background(), body) }
 
 // stagePhoto sets the photo the image host serves for knitting's first post.
 func (w *world) stagePhoto(photo served) {
@@ -263,10 +267,6 @@ func assertInvalidPlace(t *testing.T, a answered) {
 	}
 }
 
-func knitting(position, window, size int) boundary.CraftingCardRequest {
-	return boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: position, FromNewest: window, Size: size}
-}
-
 func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswered(t *testing.T) {
 	t.Run("the backend's judgement", func(t *testing.T) {
 		for _, c := range crafts {
@@ -291,12 +291,12 @@ func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswere
 	t.Run("at the route", func(t *testing.T) {
 		for _, held := range []bool{false, true} {
 			for name, body := range map[string]any{
-				"size 0":  knitting(1, 1, 0),
+				"size 0":  boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 0},
 				"no size": map[string]any{"craft": "knitting", "position": 1, "fromNewest": 1},
 			} {
 				w := newWorld(t)
 				if held {
-					if a := w.ask(knitting(1, 1, 60)); a.status != http.StatusOK {
+					if a := w.ask(boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 60}); a.status != http.StatusOK {
 						t.Fatalf("filling the place answered %d, want 200", a.status)
 					}
 				}
@@ -313,7 +313,7 @@ func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswere
 	})
 
 	t.Run("size 1 is admitted", func(t *testing.T) {
-		a := newWorld(t).ask(knitting(1, 1, 1))
+		a := newWorld(t).ask(boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 1})
 
 		if a.status != http.StatusOK || a.card == nil {
 			t.Fatalf("answered status %d card %v, want 200 with a card", a.status, a.card)
@@ -364,8 +364,8 @@ func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling(t *
 			w := newWorld(t)
 			w.stagePhoto(row.photo)
 
-			first := w.ask(knitting(1, 1, 60))
-			w.ask(knitting(1, 1, 60))
+			first := w.ask(boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 60})
+			w.ask(boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 60})
 
 			if row.wantCause != "" {
 				if first.cause != row.wantCause {
@@ -406,10 +406,10 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 		feedAsks  int
 		photoAsks int
 	}{
-		{"a smaller size", func(*world) {}, knitting(1, 1, 10), []string{"k1"}, 0, 0},
-		{"a larger size", func(*world) {}, knitting(1, 1, 80), []string{"k1"}, 0, 0},
-		{"another window", func(*world) {}, knitting(1, 6, filled), []string{"k1"}, 0, 0},
-		{"a minute short of 24 h", func(*world) { time.Sleep(24*time.Hour - time.Minute) }, knitting(1, 1, filled), []string{"k1"}, 0, 0},
+		{"a smaller size", func(*world) {}, boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 10}, []string{"k1"}, 0, 0},
+		{"a larger size", func(*world) {}, boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 80}, []string{"k1"}, 0, 0},
+		{"another window", func(*world) {}, boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 6, Size: filled}, []string{"k1"}, 0, 0},
+		{"a minute short of 24 h", func(*world) { time.Sleep(24*time.Hour - time.Minute) }, boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: filled}, []string{"k1"}, 0, 0},
 		{"another place after the feed changed", func(w *world) {
 			var items []feedItem
 			for _, title := range []string{"n1", "n2", "n3", "n4", "n5", "n6"} {
@@ -417,13 +417,13 @@ func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *te
 				w.hosts.photo(title)
 			}
 			w.hosts.answers[crafts[0].feedURL] = served{body: feed(items...)}
-		}, knitting(2, 2, filled), []string{"n1", "n2"}, 1, 1},
-		{"a minute past 24 h", func(*world) { time.Sleep(24*time.Hour + time.Minute) }, knitting(1, 1, filled), []string{"k1"}, 1, 1},
+		}, boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 2, FromNewest: 2, Size: filled}, []string{"n1", "n2"}, 1, 1},
+		{"a minute past 24 h", func(*world) { time.Sleep(24*time.Hour + time.Minute) }, boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: filled}, []string{"k1"}, 1, 1},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				w := newWorld(t)
-				if a := w.ask(knitting(1, 1, filled)); a.card == nil || a.card.title != "k1" {
+				if a := w.ask(boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: filled}); a.card == nil || a.card.title != "k1" {
 					t.Fatalf("filling the place answered %+v, want k1", a)
 				}
 				feedBefore, photoBefore := feedAsks(w), w.total()-feedAsks(w)
@@ -546,9 +546,13 @@ func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst(t *testing.
 				var done sync.WaitGroup
 				ctx1, cancel1 := context.WithCancel(context.Background())
 				defer cancel1()
-				done.Go(func() { first = w.askWithin(ctx1, knitting(1, 1, 30)) })
+				done.Go(func() {
+					first = w.askWithin(ctx1, boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 30})
+				})
 				synctest.Wait()
-				done.Go(func() { second = w.ask(knitting(1, 1, 60)) })
+				done.Go(func() {
+					second = w.ask(boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 60})
+				})
 				synctest.Wait()
 				if firstGivesUp {
 					cancel1()
@@ -556,7 +560,7 @@ func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst(t *testing.
 				}
 				release()
 				done.Wait()
-				third := w.ask(knitting(1, 1, 90))
+				third := w.ask(boundary.CraftingCardRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: 90})
 
 				shorter := func(a answered) int {
 					if a.card == nil {
