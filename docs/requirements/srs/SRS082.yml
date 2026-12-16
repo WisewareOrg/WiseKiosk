@@ -12,7 +12,7 @@ rationale: |
   five-minute read, which leaves no room for a feed's answer to be held as well (the module contract,
   § Cadence and TTL are chosen together).
 ref: ''
-reviewed: 8rQXZ5inXgs4RGs9wgXeK8xSy0Anx644L8t9wU4c1r4=
+reviewed: Anz4GXxbv7dmmFX5g8CbCyRqZxqUJX0IFJjO-9f7j4E=
 status: accepted
 text: |
   Each project the crafting module shows shall have been chosen from an answer its source gave no more
@@ -23,6 +23,6 @@ verification-justification: |
   a rendered page under a driven clock against a staged answer that changes, that the changed answer
   is shown without a reload once the five-minute read interval has passed. Leaves unproven the bound
   as one observed age, each part holding only its own figure; the time between a feed's answer and its
-  read being shown, by which the bound runs late; how far behind its makers the source itself runs;
+  read being shown; how far behind its makers the source itself runs;
   and ageing over a span longer than the harness holds.
 verification-method: test

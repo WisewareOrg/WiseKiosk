@@ -232,8 +232,10 @@ better than a park's failure screen. What differs from a live card:
 - **The header band and divider are kept, empty**, holding the title line's height, so the card is the
   size of a live card on every turn and its divider does not move. A failed feed has no project title,
   and nothing is drawn in the band.
-- **The reason is the card's only text**, in the status's label slot where park shows `Closed`: *Knitting
-  feed unavailable*, *Sewing feed unavailable* or *Quilting feed unavailable*, centred over the body at
+- **The reason is the card's only text**, in the status's label slot where park shows `Closed`, by cause: *Knitting
+  feed unavailable* (or the sewing or quilting one) where the feed failed, *No knitting project to show*
+  where the craft's first place came back with none, and *Knitting not loaded* where it was not
+  answered, centred over the body at
   the `body` step, uppercase and tracked as the shared card sets its status. It names the craft, so a
   viewer can tell which feed it is, and never the source; the ban on a craft name is the header's alone.
 - **No icon.** Park's closed card carries the park's own glyph; crafting has no identity glyph and no
@@ -246,11 +248,11 @@ better than a park's failure screen. What differs from a live card:
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
   so the bar is the card's `footer`, which its status does not hide.
 
-A feed that is read but ends with no usable items is the same card, so even when all three feeds are
-empty the region shows three of them rather than nothing, an empty place having come back as having
-none. Its reason is the same string, *Knitting feed unavailable* and so on, with no second
-wording: a viewer across a room cannot act on the difference between a failed fetch and an empty
-result.
+A feed that is read but ends with no usable items, or whose photo fails or is refused, is the same
+card, so even when all three crafts have none the region shows three of them rather than nothing, an
+empty place having come back as having none. Its reason is the cause's string of the three above,
+read from the craft's first place: a viewer is told whether the feed failed, nothing was left to show,
+or the place was not loaded.
 
 ## What each choice realises
 

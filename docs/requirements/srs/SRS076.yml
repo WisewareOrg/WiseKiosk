@@ -8,12 +8,9 @@ links:
 normative: true
 rationale: |
   A viewer sees a settled set rather than one that reshuffles on every read, and a held project
-  carries its own title and photo, so it needs nothing more from its feed until its hold ends. The
-  hold's floor is
-  SRS085's<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->,
-  and this item is its ceiling.
+  carries its own title and photo, so it needs nothing more from its feed until its hold ends.
 ref: ''
-reviewed: tkgCr_r9o9E5yCpnJLmP_JInjILErUFy97PLcXdAC0A=
+reviewed: kt0FDf4wCkA0NXbFBkH_b8jWkfYqz68EdLhjAZOu448=
 status: accepted
 text: |
   For each craft, the crafting module shall show up to the count of projects its configuration names.

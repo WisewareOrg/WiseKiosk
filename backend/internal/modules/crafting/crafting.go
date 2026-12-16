@@ -170,10 +170,18 @@ func photoConfig() upstream.Config {
 // docs/contracts/module-contract.md § Writing the module's requirements.
 const photoCeiling = 2304 << 10
 
-// cardHold is how long a card is held from the time it is stored
-// (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->,
-// SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
-const cardHold = 24 * time.Hour
+// cardHold is how long a card is held from just before the feed read it was chosen from began
+// (SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->, SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->;
+// the read deadline is reasoned in docs/ARCHITECTURE.md § Frontend). A card last answered before
+// chosenAt+cardHold is replaced by the next read, which begins within 5 minutes of the read that
+// answered it began and ends within the 35 second read deadline, so a shown card is under
+// 24 h - 1 min + 5 min + 35 s old, below 24 h 5 min. 24 h - 1 min after chosenAt is also before
+// 24 h after the photo loaded.
+const cardHold = 24*time.Hour - time.Minute
+
+// photoHold is how long a photo that answered is not asked for again
+// (SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
+const photoHold = 24 * time.Hour
 
 // validatePlace refuses a card request outside its bounds and returns the craft's index. The text
 // says what is accepted and never echoes what was sent.
@@ -188,11 +196,11 @@ func validatePlace(request boundary.CraftingRequest) (int, error) {
 	return at, nil
 }
 
-// candidates is the newest fromNewest of projects, less those whose photo path is in carded.
-func candidates(projects []project, fromNewest int, carded []string) []project {
+// candidates is the newest fromNewest of projects, less those whose photo path is in excluded.
+func candidates(projects []project, fromNewest int, excluded []string) []project {
 	var out []project
 	for _, p := range projects[:min(fromNewest, len(projects))] {
-		if !slices.Contains(carded, p.photo) {
+		if !slices.Contains(excluded, p.photo) {
 			out = append(out, p)
 		}
 	}

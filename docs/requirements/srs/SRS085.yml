@@ -9,13 +9,13 @@ normative: true
 rationale: |
   Every photo request lands on an image host run by somebody else, so the module asks for none a
   viewer will not be shown, and none again within twenty-four hours since a published photo does not
-  change. A photo that fails to fetch or is not admitted is never shown and is asked for again only
+  change. A photo that fails to fetch is never shown and is asked for again only
   when a read draws it; that is bounded by the module's rate bound
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and the
   photos in flight by
   SRS089<!-- The crafting page asks for its photos one at a time -->.
 ref: ''
-reviewed: XpvXtSWFgY1ATmPs5LhUk9J41j1z5HVcM-6Zc978xO8=
+reviewed: fKJLxjDbNMWVR9Zc-qOG2IJrqp54LM-9ROjIou8lJ3M=
 status: accepted
 text: |
   The crafting module shall request a photo only for a post among the newest of its craft's feed that

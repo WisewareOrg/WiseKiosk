@@ -30,6 +30,10 @@ type photo struct {
 	body      []byte
 }
 
+// overPixelBound reports whether a declared width by height exceeds maxPixels. The product is int64
+// by signature, so it cannot wrap on a 32-bit host (ticket criterion 5).
+func overPixelBound(width, height int64) bool { return width*height > maxPixels }
+
 // processPhoto admits body as a JPEG or a PNG that decodes in full within maxPixels. A photo whose
 // shorter side is at most size is returned as fetched; otherwise it is scaled so the shorter side
 // is size, its aspect kept, and encoded in its own type. A photo is never enlarged.
@@ -47,7 +51,7 @@ func processPhoto(body []byte, size int) (photo, error) {
 	if err != nil {
 		return photo{}, fmt.Errorf("the photo's header cannot be read: %w", err)
 	}
-	if int64(config.Width)*int64(config.Height) > maxPixels {
+	if overPixelBound(int64(config.Width), int64(config.Height)) {
 		return photo{}, errPixelBound
 	}
 	img, err := decode(bytes.NewReader(body))

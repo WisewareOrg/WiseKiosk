@@ -3,6 +3,7 @@ package crafting
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"net/http"
@@ -39,16 +40,14 @@ func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) 
 // photoTarget is the address of the photo at path on the image host.
 func photoTarget(path string) string { return "https://" + imageHost + path }
 
-// heldCard is a card kept in its place, with the path of the photo it was made from and the
-// moment it stops being served.
+// heldCard is a card kept in its place, with the moment the feed read it was chosen from began.
 type heldCard struct {
-	card      boundary.CraftingPayload
-	path      string
-	expiresAt time.Time
+	card     boundary.CraftingPayload
+	chosenAt time.Time
 }
 
 // live reports whether the card is still served at now. A zero entry is never live.
-func (h heldCard) live(now time.Time) bool { return now.Before(h.expiresAt) }
+func (h heldCard) live(now time.Time) bool { return now.Before(h.chosenAt.Add(cardHold)) }
 
 // places holds each craft's cards by position and fills an empty place from its feed and a photo.
 // Fills run one at a time, so a post is carded at most once; a held card is answered without
@@ -59,12 +58,14 @@ type places struct {
 	storeMu sync.Mutex
 	held    [][maxCount]heldCard
 
-	fillMu sync.Mutex
-	fills  singleflight.Group
+	// answered is each photo path's last answered request, touched only by fill under fillMu.
+	fillMu   sync.Mutex
+	answered map[string]time.Time
+	fills    singleflight.Group
 }
 
 func newPlaces(feeds, photos *upstream.Supplier) *places {
-	return &places{feeds: feeds, photos: photos, held: make([][maxCount]heldCard, len(crafts))}
+	return &places{feeds: feeds, photos: photos, held: make([][maxCount]heldCard, len(crafts)), answered: map[string]time.Time{}}
 }
 
 // newCardRoute returns the card route over the two suppliers. A nil card is answered 204.
@@ -134,23 +135,13 @@ func (p *places) fill(ctx context.Context, craftIndex int, request boundary.Craf
 		return card, nil
 	}
 
+	chosenAt := time.Now()
 	projects, err := upstream.Get(ctx, p.feeds, crafts[craftIndex].feedURL, parseFeed)
 	if err != nil {
 		return nil, err
 	}
 
-	var carded []string
-	now := time.Now()
-	p.storeMu.Lock()
-	for _, row := range p.held {
-		for _, h := range row {
-			if h.live(now) {
-				carded = append(carded, h.path)
-			}
-		}
-	}
-	p.storeMu.Unlock()
-	options := candidates(projects, request.FromNewest, carded)
+	options := candidates(projects, request.FromNewest, p.recentPhotos(time.Now()))
 	if len(options) == 0 {
 		return nil, nil
 	}
@@ -159,13 +150,43 @@ func (p *places) fill(ctx context.Context, craftIndex int, request boundary.Craf
 	made, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) (photo, error) {
 		return processPhoto(body, request.Size)
 	})
+	if photoAnswered(err) {
+		p.answered[chosen.photo] = time.Now()
+	}
 	if err != nil {
-		return nil, err
+		// SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->:
+		// a project whose photo cannot be fetched or is not admitted is left out.
+		return nil, nil
 	}
 
 	card := boundary.CraftingPayload{Title: chosen.title, MediaType: made.mediaType, Photo: made.body}
 	p.storeMu.Lock()
-	p.held[craftIndex][slot] = heldCard{card: card, path: chosen.photo, expiresAt: time.Now().Add(cardHold)}
+	p.held[craftIndex][slot] = heldCard{card: card, chosenAt: chosenAt}
 	p.storeMu.Unlock()
 	return &card, nil
+}
+
+// recentPhotos returns the photo paths answered within photoHold of now and forgets the rest, which
+// bounds the record. Called under fillMu.
+func (p *places) recentPhotos(now time.Time) []string {
+	var recent []string
+	for path, at := range p.answered {
+		if now.Sub(at) < photoHold {
+			recent = append(recent, path)
+		} else {
+			delete(p.answered, path)
+		}
+	}
+	return recent
+}
+
+// photoAnswered reports whether the image host answered the request: with a body, one the mapping
+// refused, or one over the ceiling (SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
+// A status or transport failure is not an answer.
+func photoAnswered(err error) bool {
+	if err == nil {
+		return true
+	}
+	var failure *upstream.Error
+	return errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize)
 }
