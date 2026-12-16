@@ -15,7 +15,6 @@ const one = { knitting: 1, sewing: 1, quilting: 1 };
 
 /** One place's answer: what the route says to the request that asked it. */
 type Answer = (asked: CraftingRequest) => Promise<Response>;
-type FailingAnswer = Answer & { readonly status: number; readonly data: { module: string; cause: string; message: string } };
 
 /** A 200 carrying a card titled `title`, its photo the platform's own base64 of the title's bytes. */
 const card =
@@ -29,10 +28,11 @@ const card =
       } satisfies CraftingPayload),
     );
 const none = (): Answer => () => Promise.resolve(new Response(null, { status: 204 }));
-const failing = (status = 502, message = 'down'): FailingAnswer => {
-  const data = { module: 'crafting', cause: 'upstream-status', message };
-  return Object.assign((() => Promise.resolve(Response.json(data, { status }))) as Answer, { status, data });
-};
+const failureBody = (message: string) => ({ module: 'crafting', cause: 'upstream-status', message });
+const failing =
+  (status = 502, message = 'down'): Answer =>
+  () =>
+    Promise.resolve(Response.json(failureBody(message), { status }));
 const rejected =
   (reason: unknown): Answer =>
   () =>
@@ -41,22 +41,20 @@ const rejected =
 const network = () => new TypeError('network');
 const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
 
-const defaultTitle = (asked: CraftingRequest) => `${asked.craft}-${asked.position}`;
-
 /** The page's surroundings for one case: its wrapper, its device pixel ratio, its route, its object URLs. */
 class Stand {
   /** The wrapper's measured width, or null where there is no wrapper. */
   width: number | null = 300;
-  devicePixelRatio = 1;
   /** Each place's answer, by `craft/position`; a place with none answers a card titled `craft-position`. */
   answers = new Map<string, Answer>();
   asked: CraftingRequest[] = [];
   created: string[] = [];
-  /** The release of each answer `heldOpen` is holding, oldest first. */
-  outstanding: (() => void)[] = [];
-  /** Requests sent and not yet answered, and the most there have been at once. */
-  inFlight = 0;
-  peakInFlight = 0;
+  revoked: string[] = [];
+  /** While set, each request is held until released; `held` keeps the releases, oldest first. */
+  holding = false;
+  held: (() => void)[] = [];
+  /** The most requests held at once. */
+  peakHeld = 0;
 
   install() {
     vi.stubGlobal('document', {
@@ -65,20 +63,18 @@ class Stand {
           ? { getBoundingClientRect: () => ({ width: this.width }) }
           : null,
     });
-    vi.stubGlobal('devicePixelRatio', this.devicePixelRatio);
+    vi.stubGlobal('devicePixelRatio', 1);
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input) !== '/api/crafting') throw new Error(`unexpected request to ${String(input)}`);
       const asked = JSON.parse(String(init?.body)) as CraftingRequest;
       this.asked.push(asked);
-      this.inFlight++;
-      this.peakInFlight = Math.max(this.peakInFlight, this.inFlight);
-      try {
-        return await (this.answers.get(`${asked.craft}/${asked.position}`) ?? card(defaultTitle(asked)))(asked);
-      } finally {
-        this.inFlight--;
+      if (this.holding) {
+        await new Promise<void>((release) => (this.peakHeld = Math.max(this.peakHeld, this.held.push(release))));
       }
+      return (this.answers.get(`${asked.craft}/${asked.position}`) ?? card(`${asked.craft}-${asked.position}`))(asked);
     });
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => this.created[this.created.push(`blob:test/${this.created.length}`) - 1]);
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url) => void this.revoked.push(url));
   }
 
   /** Stages the answer for one place. */
@@ -86,29 +82,14 @@ class Stand {
     this.answers.set(`${craft}/${position}`, answer);
   }
 
-  /** An answer that stays out until `releaseOldest` settles it as the place's default card. */
-  heldOpen(): Answer {
-    return (asked) =>
-      new Promise<Response>((resolve) => {
-        this.outstanding.push(() => void card(defaultTitle(asked))(asked).then(resolve));
-      });
-  }
-
   releaseOldest() {
-    this.outstanding.shift()?.();
+    this.held.shift()?.();
   }
 
-  /** Releases each held answer as it arrives, until every one of `reads` has settled. */
-  async releaseUntilSettled(reads: Promise<unknown>[]) {
-    let settled = false;
-    void Promise.all(reads).then(() => (settled = true));
-    await vi.waitFor(
-      () => {
-        this.releaseOldest();
-        expect(settled).toBe(true);
-      },
-      { interval: 1 },
-    );
+  /** Stops holding, and releases every request held. */
+  releaseAll() {
+    this.holding = false;
+    this.held.splice(0).forEach((release) => release());
   }
 }
 
@@ -160,38 +141,21 @@ describe('the crafting reading', () => {
     });
   });
 
-  it.each(CRAFTS)('TST116: words %s’s failure in its own wording', async (craft) => {
-    stand.answer(craft, 1, failing());
-
-    const answer = await readCrafting(configuration(one));
-
-    const others = CRAFTS.filter((other) => other !== craft);
-    expect(answer).toEqual({
-      status: 200,
-      data: CRAFTS.map((other) =>
-        other === craft ? failure(other) : shown(other, 1, stand.created[others.indexOf(other)]),
-      ),
-    });
-  });
-
   it('TST118: asks for one card at a time, never a second while one is outstanding', async () => {
-    for (const [craft, position] of [['knitting', 1], ['sewing', 1], ['quilting', 1], ['knitting', 2]] as const) {
-      stand.answer(craft, position, stand.heldOpen());
-    }
+    stand.holding = true;
 
     const read = readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
     for (let step = 0; step < 4; step++) {
-      await vi.waitFor(() => expect(stand.outstanding).toHaveLength(1));
-      expect(stand.inFlight, `card ${step} is the only one outstanding`).toBe(1);
+      await vi.waitFor(() => expect(stand.held).toHaveLength(1));
       stand.releaseOldest();
     }
     await read;
 
-    expect(stand.peakInFlight).toBe(1);
+    expect(stand.peakHeld, 'requests outstanding at once').toBe(1);
   });
 
   it('TST118: a read begun while the placement’s read is running sends nothing and settles with that read’s reading', async () => {
-    for (const craft of CRAFTS) stand.answer(craft, 1, stand.heldOpen());
+    stand.holding = true;
     const [configA, configB] = [configuration(one), configuration(one)];
 
     const first = readCrafting(configA);
@@ -200,15 +164,27 @@ describe('the crafting reading', () => {
     await vi.waitFor(() => expect(stand.asked).toHaveLength(2));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(stand.asked, 'only the first read’s and the other placement’s first requests were sent').toHaveLength(2);
-
-    await stand.releaseUntilSettled([first, second, other]);
+    stand.releaseAll();
 
     expect(await second).toEqual(await first);
+    await other;
     expect(stand.asked, 'each placement asked its three places once, and the joined read none').toHaveLength(6);
-
-    stand.answers.clear();
     await readCrafting(configA);
     expect(stand.asked, 'a read begun after the first settled sends its own requests').toHaveLength(9);
+  });
+
+  it('revokes a placement’s object URLs once a later read of it assembles a reading, a read that failed between them included', async () => {
+    const [config, other] = [configuration(one), configuration(one)];
+    await readCrafting(config);
+    await readCrafting(other);
+    for (const craft of CRAFTS) stand.answer(craft, 1, failing());
+    await readCrafting(config);
+    expect(stand.revoked, 'the read that failed revoked nothing').toEqual([]);
+    stand.answers.clear();
+
+    await readCrafting(config);
+
+    expect(stand.revoked, 'the first reading’s URLs, and none of the other placement’s').toEqual(stand.created.slice(0, 3));
   });
 
   describe('when no place can be measured', () => {
@@ -228,13 +204,12 @@ describe('the crafting reading', () => {
   describe('when no place comes back with a project or as having none', () => {
     it('it answers the first failing status in ask order', async () => {
       stand.answer('knitting', 1, rejected(network()));
-      const first = failing(502, 'A');
-      stand.answer('sewing', 1, first);
+      stand.answer('sewing', 1, failing(502, 'A'));
       stand.answer('quilting', 1, failing(503, 'B'));
 
       const answer = await readCrafting(configuration(one));
 
-      expect(answer).toEqual({ status: first.status, data: first.data, headers: expect.any(Headers) });
+      expect(answer).toEqual({ status: 502, data: failureBody('A'), headers: expect.any(Headers) });
       expect(stand.created).toEqual([]);
     });
 

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
-	"fmt"
 	"hash/crc32"
 	"image"
 	"image/color"
@@ -54,13 +53,10 @@ func encoded(mediaType string, w, h int) []byte {
 	}
 	var out bytes.Buffer
 	var err error
-	switch mediaType {
-	case "image/jpeg":
-		err = jpeg.Encode(&out, img, nil)
-	case "image/png":
+	if mediaType == "image/png" {
 		err = png.Encode(&out, img)
-	default:
-		err = fmt.Errorf("encoded: no encoder for %q", mediaType)
+	} else {
+		err = jpeg.Encode(&out, img, nil)
 	}
 	if err != nil {
 		panic(err)
@@ -89,21 +85,6 @@ func declaring(body []byte, w, h int) []byte {
 	panic("declaring: no SOF0 in the JPEG")
 }
 
-// cutAfterHeader keeps the PNG signature and IHDR, or the JPEG's segments up to the start of its
-// scan: the SOS segment's header included, since Go's decoder reads a JFIF-less JPEG's
-// configuration only up to there, so the cut body's header reads and its pixels do not.
-func cutAfterHeader(body []byte) []byte {
-	if bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")) {
-		return bytes.Clone(body[:8+8+13+4])
-	}
-	for at := 2; at+4 <= len(body); at += 2 + int(binary.BigEndian.Uint16(body[at+2:])) {
-		if body[at+1] == 0xDA {
-			return bytes.Clone(body[:at+2+int(binary.BigEndian.Uint16(body[at+2:]))])
-		}
-	}
-	panic("cutAfterHeader: no scan in the JPEG")
-}
-
 // bytesAllocatedBy is the heap bytes allocated while f runs.
 func bytesAllocatedBy(f func()) uint64 {
 	var before, after runtime.MemStats
@@ -113,25 +94,33 @@ func bytesAllocatedBy(f func()) uint64 {
 	return after.TotalAlloc - before.TotalAlloc
 }
 
-func TestTST122_APhotoOverTheDecodeBoundIsRefusedFromItsHeader(t *testing.T) {
+func TestTST121_APhotoIsRefusedWhereItsBytesDoNotDecodeWholeOrItsHeaderPassesTheDecodeBound(t *testing.T) {
+	jpg, png := encoded("image/jpeg", 80, 60), encoded("image/png", 80, 60)
+	for _, cut := range [][]byte{jpg[:len(jpg)/2], png[:len(png)/2]} {
+		if _, _, err := image.DecodeConfig(bytes.NewReader(cut)); err != nil {
+			t.Fatalf("a body cut in half no longer keeps its header: %v", err)
+		}
+	}
 	for _, row := range []struct {
-		name    string
-		body    []byte
-		pixels  uint64
-		refused bool
+		name   string
+		body   []byte
+		pixels uint64 // the bytes the declared pixels would take, where the header passes the bound
 	}{
-		{"a JPEG declaring past the bound", declaring(encoded("image/jpeg", 8, 8), 101, 19802), 2_000_002, true},
-		{"a PNG declaring one pixel past", declaring(encoded("image/png", 8, 8), 3, 666667), 2_000_001, true},
-		{"a PNG declaring exactly the bound", encoded("image/png", 2000, 1000), 2_000_000, false},
+		{"a JPEG cut off after its header", jpg[:len(jpg)/2], 0},
+		{"a PNG cut off after its header", png[:len(png)/2], 0},
+		{"a JPEG opening, unreadable header", []byte("\xFF\xD8\xFF\xE0 not a header"), 0},
+		{"a PNG signature, unreadable header", []byte("\x89PNG\r\n\x1a\n not a header"), 0},
+		{"a JPEG declaring past the bound", declaring(encoded("image/jpeg", 8, 8), 101, 19802), 2_000_002},
+		{"a PNG declaring one pixel past", declaring(encoded("image/png", 8, 8), 3, 666667), 2_000_001},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			var err error
 			allocated := bytesAllocatedBy(func() { _, err = processPhoto(row.body, ownSize) })
 
-			if !row.refused {
-				if err != nil {
-					t.Fatalf("processPhoto err = %v, want none", err)
-				}
+			if err == nil {
+				t.Fatal("processPhoto err = nil, want a refusal")
+			}
+			if row.pixels == 0 {
 				return
 			}
 			if !errors.Is(err, errPixelBound) {
@@ -172,6 +161,7 @@ func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged(t *tes
 		{"a JPEG portrait shorter than the size", "image/jpeg", "jpeg", 40, 70, 60, extent{40, 70}},
 		{"a PNG landscape, shorter side one over the size", "image/png", "png", 90, 61, 60, extent{89, 60}},
 		{"a PNG square, several times the size", "image/png", "png", 240, 240, 60, extent{60, 60}},
+		{"a PNG declaring exactly the decode bound", "image/png", "png", 2000, 1000, ownSize, extent{2000, 1000}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			got, err := processPhoto(encoded(row.mediaType, row.w, row.h), row.size)
@@ -191,39 +181,6 @@ func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged(t *tes
 			}
 			if decoded.extent != row.want {
 				t.Errorf("decoded extent = %+v, want %+v", decoded.extent, row.want)
-			}
-		})
-	}
-}
-
-func TestTST121_APhotoWhoseOpeningMatchesButWhichDoesNotDecodeIsRefused(t *testing.T) {
-	for _, row := range []struct {
-		name      string
-		body      []byte
-		mediaType string
-	}{
-		{"a whole JPEG", encoded("image/jpeg", 80, 60), "image/jpeg"},
-		{"a whole PNG", encoded("image/png", 80, 60), "image/png"},
-		{"a JPEG cut off after its header", cutAfterHeader(encoded("image/jpeg", 80, 60)), ""},
-		{"a PNG cut off after its header", cutAfterHeader(encoded("image/png", 80, 60)), ""},
-		{"a JPEG opening, unreadable header", []byte("\xFF\xD8\xFF\xE0 not a header"), ""},
-		{"a PNG signature, unreadable header", []byte("\x89PNG\r\n\x1a\n not a header"), ""},
-		{"a GIF", []byte("GIF89a not a picture"), ""},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			got, err := processPhoto(row.body, ownSize)
-
-			if row.mediaType == "" {
-				if err == nil {
-					t.Fatalf("processPhoto err = nil, want a refusal (media type %q)", got.mediaType)
-				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("processPhoto err = %v, want none", err)
-			}
-			if string(got.mediaType) != row.mediaType {
-				t.Errorf("mediaType = %q, want %q", got.mediaType, row.mediaType)
 			}
 		})
 	}

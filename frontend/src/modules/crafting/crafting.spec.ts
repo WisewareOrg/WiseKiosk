@@ -71,18 +71,6 @@ type Staged = string | typeof failed;
 /** A place answered as having no project. */
 const NO_PROJECT: ModuleAnswer = { status: 204, data: undefined };
 
-/** The rotation as the page draws it, and what the page asked to draw it. */
-interface Rotation {
-  /** The placement's options: each craft's count and window, and the interval. */
-  readonly options: Record<string, unknown>;
-  /** The requests the page sent. */
-  readonly bodies: CraftingRequest[];
-  /** Holds the next request until `release` answers it as staged. */
-  heldReply(): { release: () => void };
-  turnShown(): Promise<Turn>;
-  turnsShown(n: number, intervalMs: number): Promise<Turn[]>;
-}
-
 /**
  * Stages the card route. `turns` is the rotation in display order: turn *i* is craft `i % 3`'s place
  * `⌊i/3⌋ + 1`, which is the order the page asks in, so a `failed` turn's craft is its index's.
@@ -92,7 +80,7 @@ async function staging(
   page: Page,
   turns: readonly Staged[],
   { intervalS = 11, failedReply = NO_PROJECT }: { intervalS?: number; failedReply?: ModuleAnswer } = {},
-): Promise<Rotation> {
+) {
   const options = {
     rotation_interval_seconds: intervalS,
     ...Object.fromEntries(
@@ -135,9 +123,16 @@ async function staging(
       });
       return { release };
     },
-    turnShown: () => turnShown(page),
-    turnsShown: (n, intervalMs) => turnsShown(page, n, intervalMs),
   };
+}
+
+/** Holds the host clock, stages the turns, renders the module and awaits its first title. */
+async function rotating(page: Page, turns: readonly Staged[], staged?: Parameters<typeof staging>[2]) {
+  await holdHostClock(page, HOST_TIME);
+  const rotation = await staging(page, turns, staged);
+  await render(page, placed(rotation.options));
+  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
+  return rotation;
 }
 
 function placed(options: Record<string, unknown> = {}, region = 'middle_center'): Fixture {
@@ -197,8 +192,8 @@ async function turnShown(page: Page): Promise<Turn> {
 }
 
 /** The index in a `prefix-N` title: where the rotation stands. */
-async function turnIndex(rotation: Rotation): Promise<number> {
-  return Number((await rotation.turnShown()).title.split('-')[1]);
+async function turnIndex(page: Page): Promise<number> {
+  return Number((await turnShown(page)).title.split('-')[1]);
 }
 
 /**
@@ -217,9 +212,6 @@ async function turnsShown(page: Page, n: number, intervalMs: number): Promise<Tu
   return turns;
 }
 
-/** The selector of a project's title within the module. */
-const FIRST_TITLE = `${MODULE} ${TITLE}`;
-
 test('TST092: draws the titles and photos its own route answered, and asks nothing else of anyone', async ({
   page,
   baseURL,
@@ -228,8 +220,8 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
   const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
   await render(page, placed(rotation.options));
 
-  await expect(page.locator(FIRST_TITLE)).toHaveText('Cabled hat');
-  const first = await rotation.turnShown();
+  await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Cabled hat');
+  const first = await turnShown(page);
   expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
   expect(first.pixel, 'and they are the photo the card carries').toEqual(pixelAt(0));
 
@@ -249,10 +241,8 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
 });
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  const before = await staging(page, ['old-0', 'old-1', 'old-2']);
-  await render(page, placed(before.options));
-  await expect(page.locator(FIRST_TITLE)).toHaveText(/^old-/);
+  await rotating(page, ['old-0', 'old-1', 'old-2']);
+  await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText(/^old-/);
 
   await page.evaluate(() => {
     (window as unknown as { standing?: boolean }).standing = true;
@@ -263,7 +253,7 @@ test('TST107: shows a changed answer within one read interval, without a reload'
   expect(afterTheChange.bodies, 'it had not asked again before its interval was up').toEqual([]);
   await advanceHostClock(page, ALMOST);
 
-  await expect(page.locator(FIRST_TITLE), 'the changed answer is shown').toHaveText(/^new-/);
+  await expect(page.locator(`${MODULE} ${TITLE}`), 'the changed answer is shown').toHaveText(/^new-/);
   expect(afterTheChange.bodies, 'one read asked each place once').toHaveLength(3);
   expect(
     await page.evaluate(() => (window as unknown as { standing?: boolean }).standing),
@@ -278,11 +268,9 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
   page,
 }) => {
   const titles = ['Cabled hat', 'Linen apron', 'Nine patch'];
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, titles, { intervalS: NON_DEFAULT_INTERVAL_S });
-  await render(page, placed(rotation.options));
+  await rotating(page, titles, { intervalS: NON_DEFAULT_INTERVAL_S });
 
-  const turns = await rotation.turnsShown(titles.length, NON_DEFAULT_INTERVAL_S * 1000);
+  const turns = await turnsShown(page, titles.length, NON_DEFAULT_INTERVAL_S * 1000);
 
   titles.forEach((title, index) => {
     const turn = turns[index];
@@ -297,41 +285,35 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
 const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => `${prefix}-${index}`);
 
 test('TST112: a reply landing mid-rotation does not restart it', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  const old = await staging(page, titled('old'));
-  await render(page, placed(old.options));
-  await page.locator(FIRST_TITLE).first().waitFor({ state: 'attached' });
+  await rotating(page, titled('old'));
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
-  const before = await turnIndex(old);
+  const before = await turnIndex(page);
   expect((before + 1) % 5, 'the turn after the reply is not the first, so a restart tells').not.toBe(0);
   await staging(page, titled('new'));
   await advanceHostClock(page, ALMOST);
 
   await expect(
-    page.locator(FIRST_TITLE),
+    page.locator(`${MODULE} ${TITLE}`),
     'the reply landed on the clock’s next turn, not on entry 0',
   ).toHaveText(`new-${(before + 1) % 5}`);
   await advanceHostClock(page, 11_000);
-  await expect(page.locator(FIRST_TITLE), 'and the turn after it is the one after that').toHaveText(
+  await expect(page.locator(`${MODULE} ${TITLE}`), 'and the turn after it is the one after that').toHaveText(
     `new-${(before + 2) % 5}`,
   );
 });
 
 test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, titled('turn'));
-  await render(page, placed(rotation.options));
-  await page.locator(FIRST_TITLE).first().waitFor({ state: 'attached' });
+  const rotation = await rotating(page, titled('turn'));
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   rotation.heldReply();
   await advanceHostClock(page, ALMOST + 1500);
-  const first = await turnIndex(rotation);
+  const first = await turnIndex(page);
   await advanceHostClock(page, 11_000);
-  const second = await turnIndex(rotation);
+  const second = await turnIndex(page);
   await advanceHostClock(page, 11_000);
-  const third = await turnIndex(rotation);
+  const third = await turnIndex(page);
 
   expect([second, third], 'with the reply still outstanding, each interval moves one turn on').toEqual([
     (first + 1) % 5,
@@ -343,12 +325,9 @@ const OVERFLOWING =
   'A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing';
 
 test('TST114: hands an overflowing title to the marquee, which moves it off its start', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, [OVERFLOWING, 'Cabled hat', 'Nine patch'], { intervalS: 120 });
-  await render(page, placed(rotation.options));
-  await page.locator(FIRST_TITLE).first().waitFor({ state: 'attached' });
+  await rotating(page, [OVERFLOWING, 'Cabled hat', 'Nine patch'], { intervalS: 120 });
   await page.clock.runFor(MEASURE_FRAME_MS);
-  const title = page.locator(FIRST_TITLE);
+  const title = page.locator(`${MODULE} ${TITLE}`);
   const column = title.locator('..');
 
   await expect(title, 'the title is registered with the marquee').toHaveAttribute('data-marquee');
@@ -358,12 +337,9 @@ test('TST114: hands an overflowing title to the marquee, which moves it off its 
 });
 
 test('TST114: leaves a title its header already holds where it is', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch'], { intervalS: 120 });
-  await render(page, placed(rotation.options));
-  await page.locator(FIRST_TITLE).first().waitFor({ state: 'attached' });
+  await rotating(page, ['Cabled hat', 'Linen apron', 'Nine patch'], { intervalS: 120 });
   await page.clock.runFor(MEASURE_FRAME_MS);
-  const column = page.locator(FIRST_TITLE).locator('..');
+  const column = page.locator(`${MODULE} ${TITLE}`).locator('..');
   expect(
     await column.evaluate((el) => el.scrollWidth <= el.clientWidth),
     'the title fits its column, so the case is the one that must not move',
@@ -386,11 +362,9 @@ for (const [name, turns] of [
   ['three failures draw three turns', [failed, failed, failed]],
 ] as const satisfies readonly (readonly [string, readonly Staged[]])[]) {
   test(`TST115: ${name}`, async ({ page }) => {
-    await holdHostClock(page, HOST_TIME);
-    const rotation = await staging(page, turns);
-    await render(page, placed(rotation.options));
+    await rotating(page, turns);
 
-    const shown = await rotation.turnsShown(turns.length + 1, 11_000);
+    const shown = await turnsShown(page, turns.length + 1, 11_000);
 
     turns.forEach((turn, index) => {
       if (turn === failed) {
@@ -405,24 +379,16 @@ for (const [name, turns] of [
   });
 }
 
-/** Lays the page out so its crafting placement measures zero wide, as a read finds no place to size for. */
-async function leaveUnmeasurable(page: Page): Promise<void> {
+test('TST115: a read that cannot measure its placement draws each craft\'s failure turn', async ({ page }) => {
   await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
-      const style = document.createElement('style');
-      style.textContent = '[data-crafting]{width:0 !important}';
+      const style = Object.assign(document.createElement('style'), { textContent: '[data-crafting]{width:0 !important}' });
       document.head.append(style);
     });
   });
-}
+  const rotation = await rotating(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
 
-test('TST115: a read that cannot measure its placement draws each craft\'s failure turn', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  await leaveUnmeasurable(page);
-  const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-  await render(page, placed(rotation.options));
-
-  const shown = await rotation.turnsShown(3, 11_000);
+  const shown = await turnsShown(page, 3, 11_000);
 
   CRAFTS.forEach((craft, index) => {
     expect(shown[index].status, `turn ${index} is ${craft}'s failure, in its wording`).toBe(WORDING[craft]);
@@ -445,7 +411,7 @@ test('wires its card to the frame column and its bar to the turn shown, the bar 
   });
 
   const column = (await regionBoxes(page)).get('top_left')!;
-  const shown = await rotation.turnsShown(turns.length, 11_000);
+  const shown = await turnsShown(page, turns.length, 11_000);
   const card = (await page.locator(CARD).boundingBox())!;
 
   expect(card.width, 'the card is one frame column wide').toBeCloseTo(column.right - column.left, 0);
@@ -475,10 +441,8 @@ test('shows that it is reading until its route answers, then why its route faile
 });
 
 test('stands down to nothing while the backend is unreachable, and stops asking it', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
   const turns = ['Cabled hat', 'Linen apron', 'Nine patch'];
-  const whileServing = await staging(page, turns);
-  await render(page, placed(whileServing.options));
+  const whileServing = await rotating(page, turns);
   await expect(page.locator(MODULE)).toBeVisible();
   expect(whileServing.bodies.length, 'it asked while the backend was serving').toBeGreaterThan(0);
 
