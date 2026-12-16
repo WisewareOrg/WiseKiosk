@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 3102e76cb3ebef3b310e4d12c405e06c556796d82d9066b0831138551ecd4bc5
+  sha: d340678e7691562e0698775658ac2b6ba1f9251e817beca2d3dbf04acf0397cc
   type: file
-reviewed: RutiT9-mmmVKwGAI6VjotCPrty_h6J2NyMqMAzfrp5w=
+reviewed: DSFDy-7WEb41Y2TG6foLGMPHkj3NFFFMeLsuBpOpNnY=
 status: accepted
 text: |
   In the page's read, against a stubbed route and without a network: a place whose request is answered

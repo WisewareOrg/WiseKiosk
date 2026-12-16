@@ -11,17 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged
   path: backend/internal/modules/crafting/photo_test.go
-  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  sha: 313225cc993a9f6570f29ed26f71e073f5450adad521720e75de25cf39c0d40b
   type: file
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
   type: file
-- keyword: func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst
-  path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
-  type: file
-reviewed: BKF8r2MTInD9sd3Hx_KPTxGPsEcqlx_B5_HOmEIx1xo=
+reviewed: ky7lZB21UAie_FfJiAiccO2CAsMpCOE75SK7n0ep8zk=
 status: accepted
 text: |
   In the module's shaping, without a network, over decodable JPEG and PNG photos, portrait, landscape
@@ -34,6 +30,8 @@ text: |
   are both answered with one photo sized by the request that started its fill, fetched once.
 verification-justification: |
   Settles the scaling on each side of the size asked and no enlargement, in the shaping, and that the
-  route answers a place with one first-sized photo while it is held. Leaves unproven the cost on the
-  display host, which only the appliance measures, and that a scaled photo looks as published.
+  route answers a place with one first-sized photo while it is held. Leaves unproven two
+  requests at once for one empty place sharing one fill sized by the first, fetched once, including
+  when the first gives up; the cost on the display host, which only the appliance measures; and that a
+  scaled photo looks as published.
 verification-method: test

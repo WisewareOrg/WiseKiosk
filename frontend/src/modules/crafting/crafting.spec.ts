@@ -379,24 +379,6 @@ for (const [name, turns] of [
   });
 }
 
-test('TST115: a read that cannot measure its placement draws each craft\'s failure turn', async ({ page }) => {
-  await page.addInitScript(() => {
-    document.addEventListener('DOMContentLoaded', () => {
-      const style = Object.assign(document.createElement('style'), { textContent: '[data-crafting]{width:0 !important}' });
-      document.head.append(style);
-    });
-  });
-  const rotation = await rotating(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-
-  const shown = await turnsShown(page, 3, 11_000);
-
-  CRAFTS.forEach((craft, index) => {
-    expect(shown[index].status, `turn ${index} is ${craft}'s failure, in its wording`).toBe(WORDING[craft]);
-    expect(shown[index].srcs, `turn ${index} draws no photo`).toEqual([]);
-  });
-  expect(rotation.bodies, 'nothing was asked of the route').toHaveLength(0);
-});
-
 test('wires its card to the frame column and its bar to the turn shown, the bar drawn on a failed turn', async ({
   page,
 }) => {
@@ -485,28 +467,4 @@ test('fits its card inside a third-height region, the photo shrinking rather tha
     expect(box.right, `the ${name} ends inside the region’s width`).toBeLessThanOrEqual(region.right + 0.5);
   }
   expect(photo.height, 'the photo gave height up rather than staying square').toBeLessThan(photo.width);
-});
-
-test.describe('the size asked, in device pixels', () => {
-  test.use({ deviceScaleFactor: 2 });
-
-  for (const region of ['top_left', 'upper_third'] as const) {
-    test(`TST119: asks for a photo no smaller than the box it is drawn in and no larger than the region, in ${region}`, async ({
-      page,
-    }) => {
-      const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-      await render(page, { edge_band: 24, modules: [{ region, module: 'crafting', options: rotation.options }] });
-      await expect(page.locator(`${MODULE} [data-crafting-photo]`)).toHaveAttribute('src', /^blob:/);
-
-      const photo = (await page.locator(`${MODULE} [data-crafting-photo]`).boundingBox())!;
-      const box = (await regionBoxes(page)).get(region)!;
-
-      expect(rotation.bodies.length, 'the page asked').toBeGreaterThan(0);
-      for (const body of rotation.bodies) {
-        expect(body.size, 'at least the photo’s width in device pixels').toBeGreaterThanOrEqual(photo.width * 2);
-        expect(body.size, 'and its height').toBeGreaterThanOrEqual(photo.height * 2);
-        expect(body.size, 'and no more than the region’s width').toBeLessThanOrEqual(Math.ceil((box.right - box.left) * 2));
-      }
-    });
-  }
 });

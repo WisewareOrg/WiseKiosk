@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
   type: file
 - keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
   type: file
 - keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
   type: file
-reviewed: ItSb3T-rm1c_mKR0c8-UdL5NUEm1_cJLrW8gg5kRriU=
+reviewed: nuY4s3hnD0QpCOEw10E3h5D5y3mYQJt7LYysxeI7-34=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, each read asking every

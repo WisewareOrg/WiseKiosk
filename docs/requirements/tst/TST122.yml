@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST121_APhotoIsRefusedWhereItsBytesDoNotDecodeWholeOrItsHeaderPassesTheDecodeBound
   path: backend/internal/modules/crafting/photo_test.go
-  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  sha: 313225cc993a9f6570f29ed26f71e073f5450adad521720e75de25cf39c0d40b
   type: file
 - keyword: func TestTST120_APhotoComesOutWithItsShorterSideTheSizeAskedNeverEnlarged
   path: backend/internal/modules/crafting/photo_test.go
-  sha: e17b54b54822ab553d79b426f20cdf71d3fff766e3c673546368902b7f4b0770
+  sha: 313225cc993a9f6570f29ed26f71e073f5450adad521720e75de25cf39c0d40b
   type: file
 - keyword: func TestTST101_APhotoIsServedOnlyWhereItsBytesAreAJPEGOrPNGWithinTheCeiling
   path: backend/internal/modules/crafting/route_test.go
-  sha: e0d76c6bdff9b12ee07e860928b32d5bb5182e20c0cf1b832ba0dca6f15793e5
+  sha: e3feae683f6fda5743598e8a3be3021b894c35786a26a9831d508484f2d870e5
   type: file
-reviewed: CMgnPPullSfO1KiGxQ1tfqQfzq-r8-OMQrf4qnaNKow=
+reviewed: gBB6VRhtFla3-CokCR6CglZnzeBlPonlc5zE8nUAU2k=
 status: accepted
 text: |
   In the module's shaping, without a network: a JPEG and a PNG declaring more pixels than the module's
@@ -32,7 +32,7 @@ text: |
 verification-justification: |
   Settles that the shaping refuses from its header a photo whose decode would pass the bound and that
   the route refuses a download past the ceiling, each bound admitting a PNG that sits on it. Leaves
-  unproven that either figure fits the display host's memory beside its browser, free choices recorded
+  unproven a JPEG declaring past the bound refused from its header; that either figure fits the display host's memory beside its browser, free choices recorded
   in the module contract; a declaration whose width and height overflow a 32-bit host's integer, the
   suite running on a 64-bit host only; and the scaler's transient below the bound.
 verification-method: test

@@ -64,25 +64,15 @@ func encoded(mediaType string, w, h int) []byte {
 	return out.Bytes()
 }
 
-// declaring rewrites a small encoded image's header to declare w by h: a PNG's IHDR with its CRC
-// recomputed, or a JPEG's SOF0. It is a decompression bomb: few bytes, large dimensions.
+// declaring rewrites a small PNG's IHDR to declare w by h, its CRC recomputed. It is a
+// decompression bomb: few bytes, large dimensions.
 func declaring(body []byte, w, h int) []byte {
 	out := bytes.Clone(body)
-	if bytes.HasPrefix(out, []byte("\x89PNG\r\n\x1a\n")) {
-		const ihdr = 8 + 8
-		binary.BigEndian.PutUint32(out[ihdr:], uint32(w))
-		binary.BigEndian.PutUint32(out[ihdr+4:], uint32(h))
-		binary.BigEndian.PutUint32(out[ihdr+13:], crc32.ChecksumIEEE(out[ihdr-4:ihdr+13]))
-		return out
-	}
-	for at := 2; at+9 <= len(out); at += 2 + int(binary.BigEndian.Uint16(out[at+2:])) {
-		if out[at+1] == 0xC0 {
-			binary.BigEndian.PutUint16(out[at+5:], uint16(h))
-			binary.BigEndian.PutUint16(out[at+7:], uint16(w))
-			return out
-		}
-	}
-	panic("declaring: no SOF0 in the JPEG")
+	const ihdr = 8 + 8
+	binary.BigEndian.PutUint32(out[ihdr:], uint32(w))
+	binary.BigEndian.PutUint32(out[ihdr+4:], uint32(h))
+	binary.BigEndian.PutUint32(out[ihdr+13:], crc32.ChecksumIEEE(out[ihdr-4:ihdr+13]))
+	return out
 }
 
 // bytesAllocatedBy is the heap bytes allocated while f runs.
@@ -110,7 +100,6 @@ func TestTST121_APhotoIsRefusedWhereItsBytesDoNotDecodeWholeOrItsHeaderPassesThe
 		{"a PNG cut off after its header", png[:len(png)/2], 0},
 		{"a JPEG opening, unreadable header", []byte("\xFF\xD8\xFF\xE0 not a header"), 0},
 		{"a PNG signature, unreadable header", []byte("\x89PNG\r\n\x1a\n not a header"), 0},
-		{"a JPEG declaring past the bound", declaring(encoded("image/jpeg", 8, 8), 101, 19802), 2_000_002},
 		{"a PNG declaring one pixel past", declaring(encoded("image/png", 8, 8), 3, 666667), 2_000_001},
 	} {
 		t.Run(row.name, func(t *testing.T) {

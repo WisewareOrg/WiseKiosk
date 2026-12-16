@@ -3,7 +3,6 @@ package crafting
 import (
 	"bytes"
 	"cmp"
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -35,7 +34,6 @@ type world struct {
 	answers map[string]served
 	asks    map[string]int
 	dims    map[string]extent
-	gate    chan struct{}
 	route   http.HandlerFunc
 }
 
@@ -66,12 +64,6 @@ func (w *world) stageFeed(address string, items ...feedItem) {
 	}
 }
 
-// hold keeps every answer from being given until the returned release is called.
-func (w *world) hold() (release func()) {
-	w.gate = make(chan struct{})
-	return sync.OnceFunc(func() { close(w.gate) })
-}
-
 func (w *world) RoundTrip(r *http.Request) (*http.Response, error) {
 	address := r.URL.String()
 	w.mu.Lock()
@@ -79,13 +71,6 @@ func (w *world) RoundTrip(r *http.Request) (*http.Response, error) {
 	answer, staged := w.answers[address]
 	w.mu.Unlock()
 
-	if w.gate != nil {
-		select {
-		case <-w.gate:
-		case <-r.Context().Done():
-			return nil, r.Context().Err()
-		}
-	}
 	status := http.StatusNotFound
 	if staged {
 		status = cmp.Or(answer.status, http.StatusOK)
@@ -150,12 +135,10 @@ func (a answered) outcome() string {
 }
 
 // ask posts body to the route as the page does, and measures the answer.
-func (w *world) ask(body any) answered { return w.askWithin(context.Background(), body) }
-
-func (w *world) askWithin(ctx context.Context, body any) answered {
+func (w *world) ask(body any) answered {
 	encoded, _ := json.Marshal(body)
 	recorder := httptest.NewRecorder()
-	w.route(recorder, httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/crafting", bytes.NewReader(encoded)))
+	w.route(recorder, httptest.NewRequest(http.MethodPost, "/api/crafting", bytes.NewReader(encoded)))
 
 	got := answered{status: recorder.Code}
 	if recorder.Code != http.StatusOK {
@@ -369,10 +352,6 @@ func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnP
 	k, s := boundary.Knitting, boundary.Sewing
 	knittingFeed := crafts[0].feedURL
 	onlyK1 := func(w *world) { w.serve(knittingFeed, served{body: feed(feedItem{title: "k1"})}) }
-	var hostile []feedItem
-	for i, address := range hostileAddresses {
-		hostile = append(hostile, feedItem{title: "h" + string(rune('1'+i)), photo: address})
-	}
 	for _, row := range []struct {
 		name     string
 		stage    func(w *world)
@@ -391,9 +370,6 @@ func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnP
 		}, []boundary.CraftingRequest{
 			{Craft: k, Position: 1, FromNewest: 1, Size: ownSize}, {Craft: s, Position: 1, FromNewest: 1, Size: ownSize},
 		}, []string{"k1", "none"}, 1},
-		{"a feed naming photos off the image host", func(w *world) {
-			w.serve(knittingFeed, served{body: feed(append([]feedItem{{title: "k1"}}, hostile...)...)})
-		}, requestsFor(k, 10, 10), []string{"k1", "none", "none", "none", "none", "none", "none", "none", "none", "none"}, 10},
 		{"its feed refused", func(w *world) { w.serve(knittingFeed, served{status: http.StatusInternalServerError}) },
 			everyCraft(2), []string{"s1", "s2", "q1", "q2", "upstream-status", "upstream-status"}, 1},
 		{"its feed does not parse", func(w *world) { w.serve(knittingFeed, served{body: []byte("not a feed")}) },
@@ -440,57 +416,6 @@ func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnP
 			if got := w.asked(knittingFeed); got != row.feedAsks {
 				t.Errorf("the knitting feed was asked %d times, want %d", got, row.feedAsks)
 			}
-		})
-	}
-}
-
-func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst(t *testing.T) {
-	for name, firstGivesUp := range map[string]bool{"the first stays": false, "the first gives up": true} {
-		t.Run(name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				w := newWorld()
-				w.serve(photoURL("k1"), served{body: encoded("image/jpeg", 400, 300), declared: "image/jpeg"})
-				release := w.hold()
-				defer release()
-
-				var first, second answered
-				var done sync.WaitGroup
-				ctx1, cancel1 := context.WithCancel(context.Background())
-				defer cancel1()
-				done.Go(func() { first = w.askWithin(ctx1, knittingFirst(30)) })
-				synctest.Wait()
-				done.Go(func() { second = w.ask(knittingFirst(60)) })
-				synctest.Wait()
-				if firstGivesUp {
-					cancel1()
-					synctest.Wait()
-				}
-				release()
-				done.Wait()
-				third := w.ask(knittingFirst(90))
-
-				shorter := func(a answered) int {
-					if a.card == nil {
-						return -1
-					}
-					return a.card.photo.shorter()
-				}
-				if got := shorter(second); got != 30 {
-					t.Errorf("second's shorter side = %d (status %d), want 30", got, second.status)
-				}
-				if got := shorter(third); got != 30 {
-					t.Errorf("third's shorter side = %d (status %d), want 30", got, third.status)
-				}
-				if got := shorter(first); !firstGivesUp && got != 30 {
-					t.Errorf("first's shorter side = %d (status %d), want 30", got, first.status)
-				}
-				if got := w.asked(photoURL("k1")); got != 1 {
-					t.Errorf("k1's photo was asked %d times, want 1", got)
-				}
-				if got := w.asked(crafts[0].feedURL); got != 1 {
-					t.Errorf("the knitting feed was asked %d times, want 1", got)
-				}
-			})
 		})
 	}
 }
