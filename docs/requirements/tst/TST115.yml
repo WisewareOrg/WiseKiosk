@@ -13,6 +13,10 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: ab9222dd8173e568c8954743fd33734d6cd03a15471890457e0df2fd500ee046
   type: file
+- keyword: 'test(''TST115: a read that cannot measure'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: ab9222dd8173e568c8954743fd33734d6cd03a15471890457e0df2fd500ee046
+  type: file
 reviewed: PKmTQteAj5jMIUMWpf5SrRdMhpqIwjx5bkfIYxBld3M=
 status: accepted
 text: |

@@ -404,6 +404,32 @@ for (const [name, turns] of [
   });
 }
 
+/** Lays the page out so its crafting placement measures zero wide, as a read finds no place to size for. */
+async function leaveUnmeasurable(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = '[data-crafting]{width:0 !important}';
+      document.head.append(style);
+    });
+  });
+}
+
+test('TST115: a read that cannot measure its placement draws each craft\'s failure turn', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await leaveUnmeasurable(page);
+  const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
+  await render(page, placed(rotation.options));
+
+  const shown = await rotation.turnsShown(3, 11_000);
+
+  CRAFTS.forEach((craft, index) => {
+    expect(shown[index].status, `turn ${index} is ${craft}'s failure, in its wording`).toBe(WORDING[craft]);
+    expect(shown[index].srcs, `turn ${index} draws no photo`).toEqual([]);
+  });
+  expect(rotation.bodies, 'nothing was asked of the route').toHaveLength(0);
+});
+
 test('wires its card to the frame column and its bar to the turn shown, the bar drawn on a failed turn', async ({
   page,
 }) => {
