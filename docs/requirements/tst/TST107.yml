@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 13d5a916fa2a84971202decd62eb3696a55e8d3815c70a857ee5e9b5860d90de
+  sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
   type: file
 - keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: bb819f5a8c04b5557660082626efff0c3e446b33e0e94823daee889815000d44
   type: file
-reviewed: U-9UlVoJSLFGK6gx6FrubgfXkqy4QxYo9v6syiFKXnc=
+reviewed: _PjgN76gUzzwMTsTwlCug0jfRIxSAsdzCbExx-Gc8FA=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, under the module's own

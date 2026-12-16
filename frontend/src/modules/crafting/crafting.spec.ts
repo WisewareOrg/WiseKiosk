@@ -94,10 +94,10 @@ async function staging(
   let held: Promise<void> | undefined;
   const served = await serveModuleData(page, async (_asked, body) => {
     const { craft, position } = body as CraftingRequest;
-    const waiting = held;
-    held = undefined;
-    await waiting;
     const at = (position - 1) * 3 + CRAFTS.indexOf(craft);
+    const waiting = at === turns.length - 1 ? held : undefined;
+    if (waiting) held = undefined;
+    await waiting;
     const title = turns[at];
     return title === failed
       ? failedReply
@@ -106,7 +106,7 @@ async function staging(
   return {
     options,
     bodies: served.bodies as CraftingRequest[],
-    /** Holds the next reply until the returned release is called. */
+    /** Holds the next reply to the last place, the read's last ask, until the returned release is called. */
     heldReply() {
       let release!: () => void;
       held = new Promise<void>((resolve) => {
