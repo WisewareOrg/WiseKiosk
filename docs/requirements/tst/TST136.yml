@@ -1,0 +1,30 @@
+active: false
+derived: false
+header: |
+  Pending: a camping photo is fetched only for the campground drawn, at most once in twenty-four hours while it answers
+level: 158
+links:
+- SRS103: c2AwopF8qj_9NpeDkTGBdk2VLzRCHAOnR40o0gcO9EE=
+normative: true
+rationale: ''
+ref: ''
+reviewed: ZI7FVgSkTBoDpz1TO3sXNgI63UH1TFL4gWNfxo1f6rE=
+status: proposed
+text: |
+  Pending: at the module's route, through its own suppliers against a staged source, under the
+  module's own clock: a place's photos are fetched only for the campground drawn for it, and only
+  among the first fourteen of its photos on the image host in the order its list names them, whatever
+  number the request asks for; a held campground's photos are not fetched again by a later request for
+  its place, at another size and another number of photos included, up to just short of twenty-four
+  hours after they were fetched, nor by requests for that place at once, nor by a request for another
+  place; nor is a photo fetched again by a refill of its place after its hold has ended within
+  twenty-four hours of its fetch; a photo that answers but is not admitted, its place asked for twice,
+  is fetched once; and a photo that is not answered, its place asked for twice, is fetched twice.
+  Lands with #677 camping implementation; activated and given a references entry then.
+verification-justification: |
+  Settles that a photo is fetched only among the first the module admits of the campground drawn, once
+  while its campground is held whatever asks for it, that a photo that answered but is refused is not
+  fetched again within its day, nor by a refill after its hold ends, and that a photo's failure is not
+  held, with the twenty-four-hour floor at its edge. Leaves unproven the bound across a backend
+  restart, the hold and the photo record being in memory.
+verification-method: test

@@ -1,0 +1,26 @@
+active: true
+derived: false
+header: |
+  The camping module sends its source's key only to that source's records host, in a request header
+level: 94
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  A key in a URL would be held as part of every cached address (the module contract, part 5), and one
+  sent to the image host, which needs none, hands a credential to a host the source never named as its
+  recipient.
+ref: ''
+reviewed: R7km4M9QFwFEfOGfJxEy4uS_53DcEdYNwX28bCpIm9Y=
+status: accepted
+text: |
+  The camping module shall send the key its source needs only with requests to that source's records
+  host, and only in a request header. It shall never send the key in a URL, and never with a request
+  to the image host.
+verification-justification: |
+  Settles, at the module's route over two staged hosts with a key delivered through its file, that
+  every request to the records host carries the key in a request header and not in its URL, and that
+  no request to the image host carries it. Leaves unproven requests the staged reads do not cause,
+  and what the records host does with the key; that the key appears in no reply, header or log is
+  SRS008's<!-- No secret value in any backend output -->.
+verification-method: test

@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The camping module's text turn carries the park's description over the campground's
+level: 112
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  The park's description says where a viewer would be and the campground's what they would find there.
+  A park's description can be empty, and nothing stands in for it, a stand-in being text the source
+  never published.
+ref: ''
+reviewed: -jv7GJsSC_9i06zskqc7xAzBWig680pRW6T-PWZ1uSo=
+status: accepted
+text: |
+  On a campground's text turn, the camping module shall show the park's description and then the
+  campground's own. Where the park's is empty, it shall show the campground's alone and nothing in its
+  place.
+verification-justification: |
+  Settles, on a rendered page, the park's description drawn above the campground's own, and with an
+  empty park description the campground's drawn alone with nothing in the park's place. Leaves
+  unproven that the text fits the body in every region, and whether it reads well at the display's
+  distance.
+verification-method: test

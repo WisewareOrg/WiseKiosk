@@ -1,0 +1,23 @@
+active: false
+derived: false
+header: |
+  Pending: the camping module refuses a photo over its download ceiling or its decode bound
+level: 146
+links:
+- SRS014: xvMprbY5yEQ_CFgYhxVQ83Odizu1zM1AuDK_sQ2RZUQ=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 61FgQNS6hOrhwk2VC19nmgQkaBaJxvi4-KIKM7b2IC8=
+status: proposed
+text: |
+  Pending: tests of the module's shaping and at its route. In the shaping, without a network: a JPEG
+  and a PNG declaring more pixels than the module's decode bound are refused from their headers, and a
+  PNG declaring exactly the bound is admitted. At the route, against a staged source: a photo body one
+  byte over the module's photo ceiling is refused and drops out of its campground's set, and a PNG at
+  the ceiling is served. Lands with #677 camping implementation; activated and given a references
+  entry then.
+verification-justification: |
+  Settles that a photo the module cannot afford to download or decode is refused before it is. Leaves
+  unproven what decoding a photo at the bound costs the backend host's memory.
+verification-method: test

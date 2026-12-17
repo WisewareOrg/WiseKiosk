@@ -1,0 +1,23 @@
+active: false
+derived: false
+header: |
+  Pending: the camping failure is drawn as its only turn, worded by its cause
+level: 167
+links:
+- SRS111: gHlxTMhHC2-b_yux5IptNcfbw8eRW7l2Xyyn-eWFdXA=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 6s_wpMYJHz-BCCZwH2oehOt1Q1rgglKNwia7i3siSIU=
+status: proposed
+text: |
+  Pending: on the rendered page, with the module's route stubbed: a read none of whose places comes
+  back with a campground, at least one answered as having none, or a read that asked for none, is
+  drawn as the rotation's only turn, with no campground turn, in a wording saying why. With the read's
+  first place left without a campground by each cause, its request answered with a failure, answered
+  as having none, or not answered, the failure the page shows says which of these it was. Lands with
+  #677 camping implementation; activated and given a references entry then.
+verification-justification: |
+  Settles that the page draws the module's failure as its only turn in a wording naming its cause.
+  Leaves unproven whether a viewer across a room reads the turn as a failure.
+verification-method: test

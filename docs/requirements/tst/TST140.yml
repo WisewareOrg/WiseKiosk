@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: campgrounds rotate one at a time in two turns on the configured interval, and a new reading does not restart the rotation
+level: 162
+links:
+- SRS107: CVPuH7zJPt5bVJyOEIb_9FAgG5IorfTC90vDJU5GkxI=
+normative: true
+rationale: ''
+ref: ''
+reviewed: P9BuBinmzHXV0o1jBL_xvduIwaO_MrqgmLf2Gx9tpsM=
+status: proposed
+text: |
+  Pending: on the rendered page under a driven clock: one campground is shown at a time, in the order
+  handed, as a photo turn then a text turn, each turn headed by its name over its park and state,
+  advancing at a configured interval other than the schema default; a new reading landing mid-rotation
+  does not restart it, the turn after it being the clock's next rather than the first; the rotation
+  keeps advancing at its interval while a reading is outstanding; and no campground's turn shows text,
+  an image or a link other than its name, its park and state, its photos and its descriptions. Lands
+  with #677 camping implementation; activated and given a references entry then.
+verification-justification: |
+  Settles one-at-a-time display in the handed order, each campground's two turns under its header, the
+  configured interval, and the rotation running on its own clock, neither restarted nor held by a
+  reading. Leaves unproven the interval to the second and the payloads and configurations the suite
+  does not supply.
+verification-method: test

@@ -1,0 +1,29 @@
+active: true
+derived: false
+header: |
+  The camping module takes its campgrounds from one external source, and their photos only from its image host, for campgrounds its list names
+level: 93
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  That an upstream-backed module reads exactly one source is the module contract's part 5, and this
+  item says which kind of source the camping module's is, its list, its parks and its image host being
+  calls to one publisher. A photo's address comes from third-party record content, so a photo named
+  off that publisher's own image host would have the backend issue a request its configuration never
+  called for (SYS004<!-- Upstream data reaches the display only through the backend -->).
+ref: ''
+reviewed: HiOF9HBCVUCTDpVQdQBc6kFce7R811rSpoAGREl5WQs=
+status: accepted
+text: |
+  The camping module shall take the campgrounds it shows, and the parks they are in, from one external
+  source, and shall derive them from no other; it shall fetch a photo only from that source's own
+  image host, over https, and only for a campground its source's list names, and shall fetch no other
+  photo.
+verification-justification: |
+  Settles that the page reaches only the module's own route and draws what it answers, and that a
+  photo is fetched only on the source's image host over https and only for a campground the list
+  names, a refused one never fetched. Leaves unproven a second source behind the first, the source
+  being another party's system; requests beyond the traffic the harness observes; and any hostile
+  spelling the checks do not stage.
+verification-method: test

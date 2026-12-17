@@ -1,0 +1,31 @@
+active: false
+derived: false
+header: |
+  Pending: a held campground keeps its place across reads, and a place with none held is filled from the campgrounds no place holds
+level: 147
+links:
+- SRS095: S1VFe20gEP8wXyXQvIWXljV4LUN7uaEt4Dhgv380dUg=
+normative: true
+rationale: ''
+ref: ''
+reviewed: r1ODNK0oso23x6NDiGv9gWHE_OcvXnqu5eEKZjDdMMU=
+status: proposed
+text: |
+  Pending: at the module's route, through its own suppliers against a staged source, each read asking
+  every place in turn: given a held campground, each read answers its place with it; given nothing
+  held, a read fills the places with distinct eligible campgrounds of the list the module holds; a
+  list with fewer eligible campgrounds than places fills as many as it has and answers the rest as
+  having none; a photo that came back but is not admitted, and one over the download ceiling, is left
+  out of its campground's photos, the rest answered; a campground none of whose photos is admitted
+  holds no place, which the next read fills afresh; a campground one of whose photos the image host
+  does not answer holds no place, its place answered with a failure; no place is answered with more
+  photos than its request asks for; and once twenty-four hours less a minute have passed since the
+  list a held campground was drawn from was asked, the next read fills its place afresh, the case
+  staged with the module's own clock. Lands with #677 camping implementation; activated and given a
+  references entry then.
+verification-justification: |
+  Settles that a held campground keeps its place, that an empty place is filled with an eligible
+  campground no other place holds, and which photos and campgrounds are left out. Leaves unproven
+  which campground a place is filled with and that it differs from one fill to the next, the draw
+  being random, and the move as a hold lapses across a running backend.
+verification-method: test

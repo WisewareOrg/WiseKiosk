@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  The camping module asks for a photo only of the campground it fills a place with, at most once in twenty-four hours while it answers
+level: 106
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  Every photo request lands on an image host run by somebody else, so the module asks for none a
+  viewer could not be shown, and none again within twenty-four hours since a published photo does not
+  change. A photo that fails to fetch is asked for again only when a read draws its campground, a rate
+  the module's bucket bounds
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+ref: ''
+reviewed: Egv4ERQP2GbU27T6vsP_NDS0m-yxY1FBHRQ1ahKFqGA=
+status: accepted
+text: |
+  The camping module shall request a photo only of a campground it has drawn to fill a place, and only
+  among the first of that campground's photos on its source's image host, in the order its list names
+  them, up to the most photos per campground it admits. It shall issue no more than one request for
+  any one photo in any twenty-four hours while that photo answers.
+verification-justification: |
+  Settles, at the module's route under the module's own clock, that a photo is fetched only among the
+  first on the image host the module admits of the campground drawn, whatever number the request asks,
+  and not again while its campground is held, for its own place at any size or number of photos, for
+  another place, or for requests at once, nor is a photo that answered but is refused, nor a photo
+  after a refill once its hold has ended within its day
+  (TST136<!-- Pending: a camping photo is fetched only for the campground drawn, at most once in twenty-four hours while it answers -->).
+  Leaves unproven the bound across a backend restart, the hold and the photo record being in memory,
+  and what the image host makes of the rate.
+verification-method: test

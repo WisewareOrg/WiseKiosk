@@ -1,0 +1,36 @@
+active: true
+derived: false
+header: |
+  The camping module asks its source for its list once a day and for a park only to fill a place no held campground fills, one request at a time
+level: 108
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  The source is somebody else's free service and its list is the whole of its campgrounds in one
+  answer of several megabytes (the module contract's free-choice record), so the list is read once for
+  a day of fills, held as long as
+  SRS104<!-- Each campground the camping module shows was chosen from its source no more than twenty-four hours and five minutes before -->
+  lets a campground drawn from it be shown, less a minute for the page's read deadline. One request in
+  flight is stated apart because a trigger alone permits several at once on a slow answer, the
+  framework's bound standing behind both
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+ref: ''
+reviewed: QqIxXB_T8XaonbMHQdXScnRC5OVju_gspX0bByYZcGQ=
+status: accepted
+text: |
+  The camping module shall request its source's list only to fill a place that no held campground
+  fills, and then only while it holds no list or once twenty-four hours less a minute have passed
+  since it asked for the list it holds; it shall request a park's record only to fill a place that no
+  held campground fills; and it shall have no more than one request for the list, or for any one park,
+  in flight at a time.
+verification-justification: |
+  Settles, at the module's route against a staged source under the module's own clock, that a request
+  for a place a held campground fills asks nothing of the source, that fills within the list's hold
+  ask the list once between them and each its own campground's park once, that a fill once the hold
+  has passed asks the list again, and, by the framework's test, that callers asking for one list or
+  one park at once share one request. Leaves unproven what the source makes of a park asked once for
+  each place filled and a place that keeps failing once a read, bounded only by the read interval and
+  SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->'s bucket; and
+  the bound across a backend restart, which drops the list and every held campground.
+verification-method: test

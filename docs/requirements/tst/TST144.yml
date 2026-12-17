@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: an overflowing camping header line is revealed, and a line that fits stays still
+level: 166
+links:
+- SRS110: JJ7l8cUty7irMgNNQGVNSMhuKqTMIHE7TxxCBTTt_ww=
+normative: true
+rationale: ''
+ref: ''
+reviewed: hCga9ENHlhKW881DeXeWlDo7k3x-wnQBdJHdgqVF4Sk=
+status: proposed
+text: |
+  Pending: on the rendered page under a driven clock, with a campground name and a park line that each
+  genuinely overflow the header: the module hands each overflowing line to the marquee, and its column
+  has moved off its start once the opening hold is over; and a line its header already holds does not
+  move. And, by the marquee's own tests, an overflowing column is held at its start, moved to the end
+  of what it does not show, held there and returned; and a column whose text fits is left unmarked and
+  still. Lands with #677 camping implementation; activated and given a references entry then.
+verification-justification: |
+  Settles that the module hands an overflowing line to the marquee and that the line then moves, that
+  a line its header already holds stays still on a camping page, and, by the cited tests, the whole
+  reveal. Leaves unproven the names and viewports the suites do not supply.
+verification-method: test

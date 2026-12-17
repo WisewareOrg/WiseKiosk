@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  The camping module names a campground without its source's administrative tails
+level: 100
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  A trailing parenthetical, a spaced-dash suffix and a milepost are the source's bookkeeping rather
+  than the place's name, and they cost a header line its width. Each tail is named by its kind because
+  the source writes one tail in several forms, a single and a double hyphen among them; what the rule
+  does to the names is the module's UI design spec's (The turn floor).
+ref: ''
+reviewed: kCx_75FlKBdx0XSxQhmQJkWXLXIkHJN9qawOxCSw7OU=
+status: accepted
+text: |
+  The camping module shall show each campground's name as its published name, with surrounding
+  whitespace removed and three administrative tails removed: (1) a spaced dash and everything after
+  it, the dash being the first run of one or more hyphen-minus, en dash or em dash characters with
+  whitespace on both sides, so a hyphen inside a word is not a tail; (2) a comma, then any whitespace,
+  then "Milepost" in any letter case, and everything after it; (3) a final parenthetical that contains
+  no parentheses itself and ends the name, so a parenthetical inside the name is not a tail. Tails
+  shall be removed until none of the three remains, and whitespace a removal leaves at the end of the
+  name shall be removed with it. If removing them would leave nothing, the published name shall be
+  shown.
+verification-justification: |
+  Settles, in the module's shaping over captured names and constructed cases, each tail form removed
+  with what follows it, stacked tails removed until none remains, the lookalikes left whole, and a
+  name the removals would empty shown as published. Leaves unproven whether a trimmed name reads
+  right to a viewer, and a tail of a kind the rule does not name.
+verification-method: test

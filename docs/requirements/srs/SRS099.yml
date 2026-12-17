@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The camping module admits a photo only when its bytes are a JPEG or a PNG image
+level: 102
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  The declared type is the image host's claim about the body while the bytes are what a browser
+  decodes, so a photo is judged on its bytes and admitted only as one of the two types the module's
+  design names.
+ref: ''
+reviewed: NDEWsGnLL9Q49QfzACLPXH8LRuO1-746ejjG9e6zFWE=
+status: accepted
+text: |
+  The camping module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall
+  refuse any other photo, an SVG image included.
+verification-justification: |
+  Settles, at the module's route, that a photo whose bytes are a JPEG or a PNG is served as the type
+  its bytes show, and that any other type, an SVG and a GIF declared as a JPEG included, is refused,
+  and, in the module's shaping, that a body whose opening bytes match but which does not decode is
+  refused. Leaves unproven that an admitted photo decodes on the device a viewer looks at, and damage
+  within a body's image data that the decoder tolerates.
+verification-method: test

@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: an empty camping place is filled with the campground the module's random draw selects, among those it may draw
+level: 168
+links:
+- SRS095: S1VFe20gEP8wXyXQvIWXljV4LUN7uaEt4Dhgv380dUg=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 9AgGjg8os_lVa657zzCP1VP0o8WyBuzNrUuklT5qalQ=
+status: proposed
+text: |
+  Pending: at the module's route, through its own suppliers against a staged list of several eligible
+  campgrounds, with the module's source of randomness driven by the test: an empty place is filled
+  with the campground the driven draw selects; two driven draws that select differently fill a fresh
+  place with different campgrounds; and neither a campground a place holds nor one whose photos
+  answered within the past twenty-four hours, no place holding it, is among those drawn from. Lands
+  with #677 camping implementation; activated and given a references entry then.
+verification-justification: |
+  Settles that the fill follows the module's source of randomness, rather than a fixed rule, over the
+  campgrounds it may draw. Leaves unproven that the source of randomness is fair, which only its
+  spread over many fills would show.
+verification-method: test

@@ -103,19 +103,21 @@ themeparks.wiki — and a new module joins it the same way.
 5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
    list: a field naming the module's own route type, and that route built in the list's one value,
    which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
-   package**, beside the shaping library: the supplier's `Config`, which carries every policy
-   governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
-   burst, outbound timeout, and maximum accepted upstream response size — the shared
-   `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
-   supplier from that `Config` over the transport it is given. Those values live in the `Config` and
-   nowhere else in code. **The two cache TTLs are read out of the module's requirements**, which carry each value
-   with its rationale; the rate limit and the response size ceiling leave the enumeration by the
-   other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
+   package**, beside the shaping library: a supplier `Config` for each kind of request the source
+   needs (one where all its requests want the same policy), each carrying every policy governing
+   that kind's upstream calls (success cache TTL, negative cache TTL, rate limit and burst, outbound
+   timeout, and maximum accepted upstream response size); the shared `upstream.Route` over the
+   module's `Fetch`, which calls `upstream.Get` with the supplier for each answer's kind of request;
+   and the route's constructor, which builds each supplier from its `Config` over the transport it
+   is given. Those values live in the `Config`s and nowhere else in code. **The two cache TTLs are
+   read out of the module's requirements**, which carry each value with its rationale; the rate
+   limit and the response size ceiling leave the enumeration by the other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: the routes arrived at the same
-   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
-   still names its timeout, normally that default, and a module may refine it against its source.
+   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. Each
+   `Config` still names its timeout, normally that default, and a module may refine it against its
+   source.
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
@@ -229,16 +231,16 @@ refused ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
 
 ## Cadence and TTL are chosen together
 
-The route's two cache TTLs (part 5) and the module's poll cadence are picked together, not
-independently. The success cache bounds how far behind its source a served answer can be, and the
-poll cadence bounds how long a fresh entry then waits before the display draws it — the two compose
-into the module's freshness bound rather than each answering the same question alone. The negative
-TTL is picked against a different question and comes out at a different figure: it is how long a
-failure is held, which is how often a source that is down is asked again, and a source is least able
-to bear load exactly when it is failing. **Neither TTL is the other's consequence, so neither is left
-to fall out of the other** — each is read out of a requirement of its own
-([§ Writing the module's requirements](#writing-the-modules-requirements)). All three are constants
-in code, and none is an operator-tunable configuration key.
+Each supplier `Config`'s two cache TTLs (part 5) and the module's poll cadence are picked together,
+not independently. The success cache bounds how far behind its source a served answer can be, and
+the poll cadence bounds how long a fresh entry then waits before the display draws it — the two
+compose into the module's freshness bound rather than each answering the same question alone. The
+negative TTL is picked against a different question and comes out at a different figure: it is how
+long a failure is held, which is how often a source that is down is asked again, and a source is
+least able to bear load exactly when it is failing. **Neither TTL is the other's consequence, so
+neither is left to fall out of the other** — each is read out of a requirement of its own ([§
+Writing the module's requirements](#writing-the-modules-requirements)). All three are constants in
+code, and none is an operator-tunable configuration key.
 
 ## Writing the module's requirements
 
@@ -353,7 +355,19 @@ photo route for its photos as
 SRS089<!-- The crafting page asks for its photos one at a time -->
 obliges, each photo request with a deadline of its own, so a photo that runs out is left out and the
 others are unaffected. A request the page gives up on leaves the backend's call running and its answer
-cached, so the next request for it gets it. A comment at the constant
+cached, so the next request for it gets it.
+Camping keeps `DefaultTimeout` for both its suppliers, and its page asks for one place at a time,
+as
+SRS115<!-- The camping page has one request outstanding at a time -->
+obliges, each request carrying the read's signal and an equal share of the time the read has left, so every place is asked within the deadline. A cold place request's worst case is its
+source's list, where no list is held, then the drawn campground's park and each of its photos asked
+one after another, up to fourteen, every call at `DefaultTimeout`, plus judging the list and
+processing the photos, whose cost on the backend's host is measured on the device rather than in the
+tree, plus any wait behind a fill that an earlier request left running. The list is asked once for a
+day of fills, so only the first cold place of that day carries it, more than one place's share at the
+count ceiling by itself; the rest ask a park and their photos. A place that runs out of its share is
+left out of that read, and the campground the backend goes on to fill is stored, so the next request
+for it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -372,6 +386,13 @@ the photo of each of its projects, `crafts × (1 + largest count)`. Its feeds an
 supplier under these figures, so each bucket holds its share of that reading. A photo the bucket
 refuses fails like any other and is left out of the reading, and the next read fills its place
 afresh.
+Camping's two suppliers take the same rule: its records supplier is asked once for the list and
+once for each place's park in a cold reading, so its burst is 1 + 24 = 25; its photos supplier is
+asked once for each photo of each place, so its burst is 24 × 14 = 336. Each admits 10 a minute, as
+crafting's buckets do, which keeps the records supplier's most in an hour, 25 + 60 × 10 = 625, below
+the 1,000 an hour its source publishes for one key; the image host is asked without a key and
+publishes no allowance. A fill the bucket refuses fails like any other and leaves its place to the
+next read.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
@@ -385,6 +406,16 @@ higher than that because it is a multiplicand in what the route can come to hold
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
 Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which the
 page leaves out as a failed photo, and the next read fills its place afresh.
+Camping's records cap is 8 MiB, about twice the largest answer its shaping is exercised
+against, its source's whole list in one answer (4,438,207 B, 665 campgrounds, as read on
+2026-12-17); a park's record is two orders of magnitude smaller, and with no success held the raw list
+is a transient, lingering at most until the next write, the module holding only the eligible
+campgrounds it judged from it. Its photo ceiling is the 1 MiB that bounds a photo it holds
+(SRS101<!-- The camping module holds no photo whose encoding passes 1 MiB -->), and it bounds a photo's download too, set above the largest photo sampled at the
+width it asks for (440,146 B, the largest of 38 sampled on 2026-12-17, whose median was 160,440 B).
+A decoded photo is bounded besides at 2,000,000 px, above any photo the host resizes to that width
+short of a 772 × 2,590 portrait, and below most originals the host publishes (34 of the same 38, a median
+of 12 Mpx), which are refused from their headers.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing
@@ -406,12 +437,24 @@ capability survives the swap and becomes the test a candidate supplier is held t
 moves slower than the freshness figure, or that will not be asked as often as the rate figure
 allows, is a source this module cannot use.
 
-The route's two cache TTLs and the module's poll cadence are read out of those items rather than
-picked at the keyboard. Its rate limit is not: what the supplier `Config`'s rate figure is, is a free choice with
-the record above, and what a module does not restate is that the rate is bounded at all and not left
-for an operator to tune
+Each supplier `Config`'s two cache TTLs and the module's poll cadence are read out of those items
+rather than picked at the keyboard. Its rate limit is not: what each supplier `Config`'s rate figure
+is, is a free choice with the record above, and what a module does not restate is that the rate is
+bounded at all and not left for an operator to tune
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->) — the
 framework obliges that there be a bound, and the module says what the figure is.
+
+**Camping's design adds two figures of its own beyond the enumeration's list**, none of which
+anything in the specification could be read to produce, so they leave it by the same route and this
+section is their record. It asks its source's list with a limit of 1,000, one and a half times the 665
+campgrounds of the list the records cap is argued from, so one answer carries the whole list; were the source
+to publish more than the limit, the module would draw from what came back, and were the list to
+outgrow the records cap, every empty place would fail until the cap is raised. And it asks for each
+photo resized to 772 px wide, because the host publishes most of its photos larger than the decode
+bound and would otherwise have them refused: 772 px is the narrowest width at which a 4:3 photograph
+covers the largest photo body the card draws, 603.6 × 578.6 px (the module's UI design spec,
+Placement and shape), without being enlarged, so what the module downloads and decodes stays small
+before it scales the photo down to the size the page asks.
 
 Four of [`TESTING.md`](../TESTING.md)'s tiers bear on a module's decomposition, and one of them
 bears on every module's. The Render tier reads the component of part 1, which is what that document
@@ -495,18 +538,19 @@ UI design spec above.
    a captured or hand-written upstream response.
 2. *(every module)* Add the module's section to the configuration schema and check an example
    configuration by loading it in the page.
-3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
-   every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
-   timeout, maximum response size. The two
-   cache TTLs carry the values the module's requirements
-   settled; the outbound timeout starts from the framework default and may be refined; the rate
-   limit and the response size are free choices, and this step is where each one's record is owed
-   ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
-   `Fetch` beside it, judging the generated request and calling `upstream.Get` for each upstream
-   answer it needs, and the `upstream.Route` over it; write the route's schema handler as the one
-   line handing the request to that route; write the route's constructor, which builds the supplier
-   from `Config` over the transport it is given; then add the field naming the route type to the
-   shared registration list, and the route built over the assembly's transport to its value.
+3. *(upstream-backed only)* Write a supplier `Config` for each kind of request the source needs in
+   the module's own package, each carrying every policy of that kind's upstream calls — success TTL,
+   negative TTL, rate limit and burst, outbound timeout, maximum response size. The two cache TTLs
+   carry the values the module's requirements settled; the outbound timeout starts from the
+   framework default and may be refined; the rate limit and the response size are free choices, and
+   this step is where each one's record is owed ([§ Writing the module's
+   requirements](#writing-the-modules-requirements)). Write the module's `Fetch` beside them,
+   judging the generated request and calling `upstream.Get` for each upstream answer it needs, with
+   the supplier for that answer's kind of request, and the `upstream.Route` over it; write the
+   route's schema handler as the one line handing the request to that route; write the route's
+   constructor, which builds each supplier from its `Config` over the transport it is given; then
+   add the field naming the route type to the shared registration list, and the route built over the
+   assembly's transport to its value.
 4. *(upstream-backed only)* Add the module's payload and the request it answers to the boundary
    schema as named components, and tag the path `module-route`; the generated types both sides
    consume are emitted from them. Nothing in the build reads the tag, so it is not a step a red build
@@ -517,7 +561,7 @@ UI design spec above.
    upstream-backed, declare the `reachable` prop and honour the stand-down it signals
    ([§ An unavailable module and an unreachable backend are different states](#an-unavailable-module-and-an-unreachable-backend-are-different-states)).
 6. *(upstream-backed only)* Set the module's poll cadence to what its freshness obligation comes to,
-   and check it against that route's TTL
+   and check it against the success TTLs its route's supplier `Config`s carry
    ([§ Cadence and TTL are chosen together](#cadence-and-ttl-are-chosen-together)).
 7. *(every module)* Confirm the dependency direction still runs modules → framework, and that no
    shared framework source names the new module beyond its registration entry

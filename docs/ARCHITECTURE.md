@@ -54,6 +54,7 @@ graph TB
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
   AllFree@{ shape: rectangle, label: "AllFree" }
+  Nps@{ shape: rectangle, label: "National Park Service" }
   Operator -. "`Supplies the secret
 for each source`" .-> Wisekiosk
   Operator -. "`Places the configuration
@@ -67,9 +68,12 @@ location a request names`" .-> OpenMeteo
 the parks a request names`" .-> ThemeParksWiki
   Wisekiosk -. "`Fetches the craft feeds,
 and the photos they name`" .-> AllFree
+  Wisekiosk -. "`Fetches the campground
+list and park records, and
+the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Wisekiosk,OpenMeteo,ThemeParksWiki,AllFree primary
-  linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Wisekiosk,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
+  linkStyle 0,1,2,3,4,5,6 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/index.mmd -->
@@ -101,6 +105,7 @@ graph TB
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
   AllFree@{ shape: rectangle, label: "AllFree" }
+  Nps@{ shape: rectangle, label: "National Park Service" }
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   Operator -. "`Supplies the secret
 for each source`" .-> Wisekiosk.Backend
@@ -117,12 +122,15 @@ location a request names`" .-> OpenMeteo
 the parks a request names`" .-> ThemeParksWiki
   Wisekiosk.Backend -. "`Fetches the craft feeds,
 and the photos they name`" .-> AllFree
+  Wisekiosk.Backend -. "`Fetches the campground
+list and park records, and
+the photos they name`" .-> Nps
   Wisekiosk.Frontend -. "`Renders the configured
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki,AllFree primary
-  linkStyle 0,1,2,3,4,5,6,7,8 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/containers.mmd -->
@@ -185,9 +193,10 @@ value is written unkeyed, so a field given no route is a compile error. A route 
 and no module has taken up is therefore a compile error rather than a path answered from somewhere
 else. The module's method for its path is one line handing the request to its
 `upstream.Route`; a module may serve more than one path, each with its own method and route, and a
-route's optional `Write` answers a successful `Fetch` in a form that is not JSON; everything that route runs on — the supplier's policies, the supplier built from
-them over the transport the route is given, the request type it decodes, the `Fetch` it calls — is
-in the module's own package.
+route's optional `Write` answers a successful `Fetch` in a form that is not JSON; everything that
+route runs on — each supplier's policies, each supplier built from its policies over the transport
+the route is given, the request type it decodes, the `Fetch` it calls — is in the module's own
+package.
 
 **Every upstream answer runs the same bounds in the same order: cache, flight, budget, call.** A
 module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often as it needs. `Get`
@@ -204,7 +213,9 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held.
+mapping makes of the body is never held. A module that must hold a processed value holds it
+itself: camping holds each place's campground, its photos scaled to the size the page asked, and the
+eligible campgrounds of the list it reads once for a day of fills.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -239,12 +250,13 @@ mapping — so neither half serves a payload without the other. The framework/mo
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
 level is shared framework.
 A module's policies on its upstream calls — both cache TTLs, rate limit and burst, outbound
-timeout, maximum response size — are its supplier's `Config`, written in that module's own package, and live nowhere else in code
-([the module contract](contracts/module-contract.md)); that `Config` is data these components
-read rather than a component of its own. A bound on the module's own work across those calls, such
-as a time budget for a walk over several of them, is the module's own constant and not a `Config`
-field. What a request carries is not among them: the
-module reads it through the type the boundary schema generates and judges it there.
+timeout, maximum response size — are its supplier `Config`s, one for each kind of request its
+source needs, written in that module's own package, and live nowhere else in code
+([the module contract](contracts/module-contract.md)); those `Config`s are data these components
+read rather than a component of their own. A bound on the module's own work across those calls,
+such as a time budget for a walk over several of them, is the module's own constant and not a
+`Config` field. What a request carries is not among them: the module reads it through the type the
+boundary schema generates and judges it there.
 
 **How much of a request the framework reads is the framework's figure, and it is a free choice.** No
 obligation names a request size and nothing upstream constrains one, so the cap leaves the enumeration
@@ -300,12 +312,14 @@ graph TB
     WisekioskBackend.WeatherShaping@{ shape: rectangle, label: "Weather shaping" }
     WisekioskBackend.WaitTimesShaping@{ shape: rectangle, label: "Wait-times shaping" }
     WisekioskBackend.CraftingShaping@{ shape: rectangle, label: "Crafting shaping" }
+    WisekioskBackend.CampingShaping@{ shape: rectangle, label: "Camping shaping" }
     WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
     WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
   AllFree@{ shape: rectangle, label: "AllFree" }
+  Nps@{ shape: rectangle, label: "National Park Service" }
   Operator -. "`Places the configuration
 into the served tree`" .-> WisekioskBackend.StaticServing
   Operator -. "`Supplies the secret
@@ -319,6 +333,7 @@ shared rejection`" .-> WisekioskBackend.RouteHandler
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WeatherShaping
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WaitTimesShaping
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.CraftingShaping
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.CampingShaping
   WisekioskBackend.UpstreamClient -. "`Resolves the secret,
 where one is named`" .-> WisekioskBackend.SecretResolution
   WisekioskBackend.WeatherShaping -. "`Gets the answer for
@@ -327,6 +342,9 @@ an address, mapped`" .-> WisekioskBackend.UpstreamClient
 answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.CraftingShaping -. "`Gets each craft feed and the
 photos it names, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CampingShaping -. "`Gets the list, and the park and
+photos of the campground
+drawn, for each place, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
@@ -334,9 +352,12 @@ location a request names`" .-> OpenMeteo
 the parks a request names`" .-> ThemeParksWiki
   WisekioskBackend.UpstreamClient -. "`Fetches the craft feeds,
 and the photos they name`" .-> AllFree
+  WisekioskBackend.UpstreamClient -. "`Fetches the campground
+list and park records, and
+the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.CampingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/backendComponents.mmd -->
@@ -360,10 +381,10 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   record's outbound-timeout paragraph).
 
 **Every policy but the outbound timeout has no framework default.**
-Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
-that a `Config` did. The `Config` also names its outbound timeout, which starts from
+Each supplier `Config` states its own, and nothing in the framework supplies one or checks
+that a `Config` did. Each `Config` also names its outbound timeout, which starts from
 `DefaultTimeout`; the timeout and the ceiling
-SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on the
+SRS014<!-- No single upstream exchange can stall or exhaust the backend --> obliges rest on each
 `Config` declaring them. Each module declares every one of them, in its own package.
 
 **The supplier's figures multiply, which is the arithmetic a module author is choosing against.** The
@@ -382,6 +403,29 @@ the photo of one of the newest posts of the craft a request names, within the la
 request may name, 50, so the photos it can hold are 3 crafts × 50 per feed version, and at most two
 feed versions are alive within one hold. It excludes each reply,
 built transiently, a photo's reply holding that photo's bytes and the list's none.
+
+The camping module's, however many placements there are, is:
+
+- the path and time of each photo answered within 24 hours, swept on each fill;
+- the eligible campgrounds of one list, held for its day of fills, each its name, park code,
+  description, state and photo addresses: a fraction of the list they are judged from, which the
+  records cap bounds;
+- at most as many held campgrounds as the most places
+  SRS092<!-- The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground --> admits, expired ones included until their place refills, each with its text and every
+  photo it admitted, up to the most photos per campground that item admits, whatever count a request
+  asks for. Each photo is held at no more than the size
+  SRS114<!-- The camping module admits a photo size of 1 to 604 --> admits on its shorter side and no more than the encoding
+  SRS101<!-- The camping module holds no photo whose encoding passes 1 MiB --> bounds, so the photos held at the ceilings come to at most the total that item's
+  rationale gives, and at the size a column draws to far less;
+- at most one lingering raw body per supplier, the list's the larger, under the records cap;
+- held list and park failures, with no body;
+- one list being judged and one decode as transients, since fills run one at a time;
+- one reply per request as a transient: about 1.33 × one campground's photos for the base64, plus the
+  marshal buffer.
+
+The figures each of these rests on are [the module contract](contracts/module-contract.md)'s
+free-choice record and the items cited.
+
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -427,6 +471,7 @@ graph TB
     WisekioskFrontend.Weather@{ shape: rectangle, label: "Weather" }
     WisekioskFrontend.ParkWaitTimes@{ shape: rectangle, label: "Park wait times" }
     WisekioskFrontend.Crafting@{ shape: rectangle, label: "Crafting" }
+    WisekioskFrontend.Camping@{ shape: rectangle, label: "Camping" }
     WisekioskFrontend.Configuration@{ shape: rectangle, label: "Configuration load and validation" }
     WisekioskFrontend.Layout@{ shape: rectangle, label: "Layout assembly" }
     WisekioskFrontend.ModuleHost@{ shape: rectangle, label: "Module host" }
@@ -448,7 +493,7 @@ for each module`" .-> WisekioskBackend
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Crafting,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
+  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Crafting,WisekioskFrontend.Camping,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
   linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
@@ -509,9 +554,10 @@ and a waiting line that never resolves cannot be told from a module that is brok
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
 an answer that never came. Each photo request of the crafting module has a deadline of its own (§ Backend), so
-the photos asked one after another are not held to one between them; what a photo request the page
-gives up on leaves behind is [the module contract](contracts/module-contract.md)'s, in the
-free-choice record's outbound-timeout paragraph.
+the photos asked one after another are not held to one between them; each place request of the
+camping module carries an equal share of the time the read has left. What a request the page gives up
+on leaves behind is [the module contract](contracts/module-contract.md)'s, in the free-choice record's
+outbound-timeout paragraph.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

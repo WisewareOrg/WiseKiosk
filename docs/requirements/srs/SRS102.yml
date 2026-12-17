@@ -1,0 +1,29 @@
+active: true
+derived: false
+header: |
+  The camping page asks for every place within the time it gives one read, and a fill it stops waiting for still answers a later read
+level: 105
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  A read the page has stopped waiting for shows a viewer nothing, and a slow place must not cost the
+  places after it their turn. A cold place can take longer than a read gives it, its list, park and
+  photos asked one after another (the module contract's free-choice record), so the fill it started is
+  kept rather than spent again.
+ref: ''
+reviewed: T6nNRtQQwBwn7VjGJpduwIwNc7QycTk7Fxb1zU3NK5U=
+status: accepted
+text: |
+  Each read of the camping module shall ask for every place within the time the page gives one read,
+  leaving out of that read a place not answered in that time; and a fill the page stops waiting for
+  shall still complete, and its campground shall answer a later read.
+verification-justification: |
+  Settles, in the page's read against a stubbed route with one place's answer held back, that every
+  later place is still asked and the read ends within its time with that place left out, and, at the
+  module's route against a slow staged source, that a fill whose caller gave up completes and answers
+  the next request with nothing asked again
+  (TST135<!-- Pending: a camping fill the page stops waiting for completes and answers a later read, and the read ends within its time -->).
+  Leaves unproven how long a cold place takes to fill on the backend's host, which a run on the device
+  shows outside the tree.
+verification-method: test

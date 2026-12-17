@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: a camping fill the page stops waiting for completes and answers a later read, and the read ends within its time
+level: 157
+links:
+- SRS102: FYHiXxKuQI8POEzr2F-5uIrUx8_Yo-GgR3KOZJZksKA=
+normative: true
+rationale: ''
+ref: ''
+reviewed: l1Vu1QX1Xcoq8KtqnDndJr-HqYzlm96d4oKUpEsZBZM=
+status: proposed
+text: |
+  Pending: at the module's route, against a staged source slow enough that a request's caller gives up
+  before its place is filled: the fill completes, and the next request for that place is answered with
+  its campground with nothing asked of the source. In the page's read, against a stubbed route with
+  one place's answer held back past the read's time: the read ends within the time the page gives one
+  read, that place left out of it and every later place still asked. Lands with #677 camping
+  implementation; activated and given a references entry then.
+verification-justification: |
+  Settles that a fill the page abandons is not lost, and that one slow place costs a read only itself.
+  Leaves unproven how long a cold place takes to fill on the backend's host, which the run on the
+  device shows outside the tree.
+verification-method: test

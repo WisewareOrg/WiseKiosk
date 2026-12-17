@@ -1,0 +1,33 @@
+active: true
+derived: false
+header: |
+  The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground
+level: 95
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  The framework hands each module its own parameter constraint
+  (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and both
+  the page's configuration and the backend judge it because each faces a caller the other does not.
+  Twenty-four places keep their two turns each within the forty-eight segments the rotation bar can
+  draw before they read as dots (the module's UI design spec, Foot), and fourteen is the most photos
+  any eligible campground carried in the source's list as read on 2026-12-17.
+ref: ''
+reviewed: ssw167Rs5jLbql6biU3Iq_25s1dVBH_PzcsSQzWPIgQ=
+status: accepted
+text: |
+  The camping module shall admit, in its configuration, a count of places from 1 to 24 and a number of
+  photos per campground from 1 to 14; and, in the requests it judges, a place from 1 to 24, counted
+  from the first, and a number of photos per campground from 1 to 14. It shall admit no other count,
+  place or number of photos, and a request carrying any other, or missing either, shall be rejected
+  with nothing sent upstream.
+verification-justification: |
+  Settles, in the backend's judgement and the configuration's validation alike, that a count or place
+  and a number of photos are admitted at each bound and refused just past it, and, in the backend,
+  that a request missing either is rejected, with nothing sent upstream. Leaves unproven what the
+  largest reading these bounds permit costs: docs/ARCHITECTURE.md derives what the backend holds for
+  it (Backend), and nothing derives or measures what a Pi Zero-class browser spends decoding and
+  holding it, TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> never seeing
+  a camping reply.
+verification-method: test

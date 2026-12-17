@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: the camping backend admits a photo size of 1 to 604 and rejects one just past either end
+level: 144
+links:
+- SRS114: -l9THa6qfAQEVa28w_nveH2P5A7D8XGmbMSl6MxFUc4=
+normative: true
+rationale: ''
+ref: ''
+reviewed: ORLqj9cH0gXWw5HDvj43gy2h3hGAHggLQO8iutHnWOc=
+status: proposed
+text: |
+  Pending: test at the module's route against a staged source, asserting that a request for an empty
+  place and one for a held place, each with a size of 0, of 605 and with no size, are rejected as
+  invalid parameters with nothing fetched; and that a size of 1 and of 604 is admitted. Lands with
+  #677 camping implementation; activated and given a references entry then.
+verification-justification: |
+  Settles the size's bounds at each end and just past them. Leaves unproven a size the request
+  decoding refuses first.
+verification-method: test

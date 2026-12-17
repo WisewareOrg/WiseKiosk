@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  The camping module keeps a held campground in its place until its hold ends, and fills an empty place at random from the campgrounds no place holds
+level: 98
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  A viewer sees a settled set rather than one that reshuffles on every read, and a held campground
+  carries its own name, park, descriptions and photos, so it needs nothing more from its source until
+  its hold ends. The list has no order a viewer is owed, as a feed's newest posts are, so a place is
+  drawn at random from the whole of it.
+ref: ''
+reviewed: -UcGX40_ZBe4Fnaz3KGmNIiZHlUolrfYHGRg_15W9fA=
+status: accepted
+text: |
+  The camping module shall show up to the count of places its configuration names. A campground whose
+  photos have loaded shall keep its place, whether or not its source's list still names it or answers,
+  until twenty-four hours less a minute have passed since the module asked for the list it was drawn
+  from; and a place no held campground fills shall be filled afresh on each read with a campground
+  drawn at random from the eligible campgrounds of the list it holds that no place holds and none of
+  whose photos has answered within the past twenty-four hours. It shall leave out a campground any of
+  whose photos the image host does not answer, a photo the host answers that it does not admit, one
+  over its download ceiling included, and a campground none of whose photos it admits.
+verification-justification: |
+  Which campgrounds keep their places and for how long, which places are asked for, that the draw
+  follows the module's source of randomness among the campgrounds it may draw, and which photos and
+  campgrounds are left out are decidable from a staged source, a driven clock, a driven draw and a
+  stubbed route, so a machine settles them. Leaves unproven that the module's source of randomness is
+  fair, which only its spread over many fills would show.
+verification-method: test

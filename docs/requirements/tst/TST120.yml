@@ -1,0 +1,22 @@
+active: false
+derived: false
+header: |
+  Pending: the camping module draws only its own route's answers and reaches no other origin
+level: 142
+links:
+- SRS090: 2cvhsJchjjGBWMNlFcG38bxN6y8xEOm5n4PlnCvaZX0=
+normative: true
+rationale: ''
+ref: ''
+reviewed: -FjurAPgSDPkQ8SzkB_ZtJYQjTVQ2cKrOp-ckaE9AXw=
+status: proposed
+text: |
+  Pending: on the rendered page, with the module's route staged: the module draws only what that route
+  answered, its photos included, and the traffic the page causes holds no request that leaves the page
+  except to the module's own route. Lands with #677 camping implementation; activated and given a
+  references entry then.
+verification-justification: |
+  Settles that the page asks only its own route and draws its answers, photos included. Leaves
+  unproven that no second source sits behind the route, which the shaping checks reach rather than
+  this one; and the absence half is evidence over the traffic the harness observes rather than proof.
+verification-method: test

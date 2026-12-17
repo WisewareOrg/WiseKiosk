@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  The camping module shows its campgrounds one at a time, two turns each, advancing on its own clock at the interval its configuration sets
+level: 110
+links:
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+normative: true
+rationale: |
+  Each campground is a turn of its photos and a turn of its descriptions under one header, and the
+  card is a mood board, so it carries the place and nothing a viewer would act on (the module's UI
+  design spec). An interval that suits one deployment does not suit another, so the configuration sets
+  it.
+ref: ''
+reviewed: 6C64APvQ4SN8yg2Ig-67V2nf_M4BYmWXLFgtslW0ZNs=
+status: accepted
+text: |
+  The camping module shall show the campgrounds it is handed one at a time, in the order the reading
+  carries them, each as a photo turn then a text turn, each turn headed by the campground's name over
+  its park and state, advancing at the interval its configuration names, on its own clock: a new
+  reading shall neither restart the rotation nor be waited on by it. No campground's turn shall show
+  any text, image or link but its name, its park and state, its photos and its descriptions.
+verification-justification: |
+  Settles, on a rendered page under a driven clock at a non-default interval, that one campground
+  shows at a time in the order handed, as its two turns under its header and nothing else, advancing
+  on its own clock, neither restarted nor held by a reading. Leaves unproven the interval to the
+  second; a photo decoding on the viewer's device,
+  TST142<!-- Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy -->
+  reading it in the harness's browser; and unsupplied payloads.
+verification-method: test
