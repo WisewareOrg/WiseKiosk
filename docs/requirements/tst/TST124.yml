@@ -4,19 +4,17 @@ header: |
   Pending: the camping page asks for and draws the count and photos its configuration names
 level: 146
 links:
-- SRS093: VEM0litAtewFdC2So_KHBaLAM37kNICwBSuUXJEUQzc=
+- SRS093: hUgEf4aCMTyAejRafFonmw14vYNab7d49iCD0vh3bTM=
 normative: true
-rationale: |
-  The page's half: what it asks for and draws. That the reply is sized by what was asked is TST125<!--
-  Pending: a camping reply carries no more campgrounds or photos than were asked for -->.
+rationale: ''
 ref: ''
-reviewed: Duy917eAePU2i9D1-ALM4ffXCo4Mi7oQMWY81ouLOV4=
+reviewed: aoJautP2_X4IvFA3ki3HkD1csAaYWA0ftVaEa2cl07Q=
 status: proposed
 text: |
-  Pending: render test in frontend/src/modules/camping/camping.spec.ts against a staged route,
-  asserting that at two configured values each of the count and the photo number the page posts the
-  configured count and photo number, and draws every campground and photo the stage answered. Lands
-  with camping phase 3 (#677).
+  Pending: render test against a staged route, at two configured values each of the count and the
+  photo number, neither the default, asserting that the page posts the configured count and photo
+  number and draws every campground and photo the route answered. Lands with #677 camping
+  implementation; activated and given a references entry then.
 verification-justification: |
   Settles that the page asks for what its configuration names and draws what it is answered. Leaves
   unproven that the stage answers as the real route would, which the route half reaches only at the

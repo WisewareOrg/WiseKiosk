@@ -4,24 +4,19 @@ header: |
   Pending: the camping holds and read cadence keep what is shown, photos included, within a day and five minutes of the source
 level: 159
 links:
-- SRS104: VhREB0WFKecPMSqZ52bzb59Pnj6hxJPVIwVBIxaDt24=
+- SRS104: i8sT4gpEuh0B4Bo0q2ZEQr3CAdv23-if1p66SGDgM9Y=
 normative: true
-rationale: |
-  Neither half checks hold plus cadence against the bound: that sum adds two literals the test
-  declares itself and cannot fail, and the backend never holds the cadence.
+rationale: ''
 ref: ''
-reviewed: fMEUPX4oDWdJlH25kyqayMNPaybLbvbjT-HiUveGTp4=
+reviewed: CpQzb3ld1PBIg6oV13x7-HcdTEEnDS6JxrYGn9X8eRc=
 status: proposed
 text: |
-  Pending: two checks, one per side, each reading its parent's figures - 24 h 5 min, the 24 h success
-  hold and the 5 min cadence - as literals declared in the test. Unit test in
-  backend/internal/modules/camping/, reading the route's declared policies: the records' success hold
-  is no longer than 24 h, and the photo hold ends no later than the backend day's end. Render test in
-  frontend/src/modules/camping/camping.spec.ts, under a driven clock, counted at the staged route: the
-  page asks its route again within 5 min of its previous read, and draws a changed answer from that
-  read without a reload; it reads the cadence figure, never the module's own interval constant. Lands
-  with camping phase 3 (#677).
+  Pending: two tests, one per side. Of the route's declared policies: the records' success hold is
+  no longer than 24 h, and the photo hold ends no later than the backend day's end. A render test
+  under a driven clock, counted at a staged route: the page asks its route again within 5 min of its
+  previous read, and draws a changed answer from that read without a reload. Lands with #677 camping
+  implementation; activated and given a references entry then.
 verification-justification: |
-  Settles each side's half against the figures its parent states. Leaves unproven the two halves
-  together, which is the parent's arithmetic, and an ageing beyond the span the harness holds.
+  Settles each side's half against its figure. Leaves unproven the two halves together, which
+  neither side holds, and ageing beyond the span the harness holds.
 verification-method: test

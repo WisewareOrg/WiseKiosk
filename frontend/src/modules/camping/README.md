@@ -259,10 +259,10 @@ SRS092's<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 phot
 
 M is measured over the names as trimmed by the exact rule
 SRS097<!-- The camping module names a campground without its source's administrative tails --> states,
-which shortens 18 of the 326 names and leaves the widest whole, so M is 12.21 s under it. H and M are
-stated and argued in
-SRS094<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->;
-this section is the measurement M rests on.
+which shortens 18 of the 326 names and leaves the widest whole, so M is 12.21 s under it. The floor
+and its two figures are obliged by
+SRS094<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->,
+which cites this section for the measurement M rests on and *Body, photo turn* for H.
 
 ## Type and spacing
 

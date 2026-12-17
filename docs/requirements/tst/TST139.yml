@@ -4,17 +4,17 @@ header: |
   Pending: a failing camping source is asked once within its five-minute failure window per record
 level: 161
 links:
-- SRS106: Ihm9rAOOLVs55ZQrU78Q60H7yRGOVz4r6pAi6EqAgc8=
+- SRS106: CT-4IeZS2-Ct5AbFM5eGwNo0EUko1xxlEM9JpaOQv9o=
 normative: true
 rationale: ''
 ref: ''
-reviewed: nlIvJIWez3IK607x3AFNU3KRNnl_qQER1hi_BBIOBNM=
+reviewed: Abd9cIGIxk0hEGm_YjQZfGRRtGz2msqmFWhlIvRRhkY=
 status: proposed
 text: |
-  Pending: route test in backend/internal/modules/camping/ against a failing records host, asserting
-  that reads within 5 min cause one request each for the count, each position and each park, and that
-  the declared failure hold is no shorter than 5 min, declared in the test. Lands with camping phase 3
-  (#677).
+  Pending: test at the module's route against a failing records host, counted at the host, asserting
+  that reads within 5 min cause one request each for the count, each position and each park, and
+  that the declared failure hold is no shorter than 5 min. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
   Settles the per-record bound while failing over one run. Leaves unproven the bound across a restart,
   and the storm the bucket caps, which this does not count.

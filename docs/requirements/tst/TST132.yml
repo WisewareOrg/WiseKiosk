@@ -4,19 +4,20 @@ header: |
   Pending: the camping payload carries the filled campgrounds in day order, or its one failure, never both
 level: 154
 links:
-- SRS100: tBmXH7b5pvq8MxrNNI8HMzwb8wIxAEs0PjMvWrs4vXM=
+- SRS100: Lf-7s2XdSlsaSecPIey_4Vx1seFHOTFJolaM2bST1DY=
 normative: true
 rationale: ''
 ref: ''
-reviewed: k7EZHxjN0yphEf0DXmobyIRe7jOBCGmBByostNTmBmA=
+reviewed: fAIo2CeJbRMwtd61GBj7Wk4wtYrs_9grIDWJYGDt7WI=
 status: proposed
 text: |
-  Pending: unit test in backend/internal/modules/camping/ on captured records and photos, asserting
-  that each campground carries its name, its park, its state only where it has one, both descriptions,
-  and its photos inside the reply, in day order; and, for each of the module's own causes that leave a
-  read with no campground (nothing eligible drawn; no photo arriving for any drawn campground; the
-  day's first filling carrying none), that the reply carries no campground and one failure reading
-  exactly "No campgrounds right now". No reply carries both. Lands with camping phase 3 (#677).
+  Pending: test of the module's shaping over captured records and photos, asserting that each
+  campground carries its name, its park, its state only where it has one, both descriptions, and its
+  photos inside the reply, in day order; and, for each of the module's own causes that leave a read
+  with no campground (nothing eligible drawn; no photo arriving for any drawn campground; the day's
+  first filling carrying none), that the reply carries no campground and one failure reading exactly
+  "No campgrounds right now". No reply carries both. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
   Settles the payload's content and order, and the failure's exact wording for each of the module's
   own causes. Leaves unproven that a record is true of the place, and whether the sentence reads right

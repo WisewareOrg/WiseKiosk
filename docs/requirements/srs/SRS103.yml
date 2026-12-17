@@ -4,35 +4,17 @@ header: |
   The camping module asks for any one photo at most once a backend day, and for one photo at a time within a read
 level: 106
 links:
-- SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
+- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
 normative: true
 rationale: |
-  Each clause is a hold or a bound read out of its own argument, and the two holds are the image
-  requests' two cache lifetimes: each is until the backend's day ends, and each is read out of its own
-  clause, as module-contract.md's section on choosing cadence and TTL together has each lifetime read
-  out of a requirement of its own.
-  The answered hold is politeness to the image host. A photo does not change once it is published, so
-  asking for it again within the day buys a viewer nothing, and the host is asked without a key, so
-  how often it is asked is the module's courtesy alone. The hold ends with the backend's day rather
-  than a fixed time after the fetch, because the day's photo sets are chosen per day: a hold of
-  twenty-four hours from the fetch would span two days and hold one day's set beside the next's.
-  The failed hold is one try a day, on the owner's ruling. A photo that failed drops out of its set
-  for that day (SRS101<!-- The camping module shows a campground whole or not at all -->), and is not
-  asked for again within it; a photo that did not answer in time counts as failed and is held like any
-  other failure. A status from the image host is about the photo, not about a key, since the host is
-  asked without one, so it is held for the day like any other failure.
-  One photo request in flight at a time within a read is politeness towards a single image host: the
-  photos all come from one host, and a read that asked for a day's worth at once would put its whole
-  load on that host in one moment.
-  Two things are not a request's failure and are not held. The read's filling time running out is no
-  answer from the source: the request carries on to its own end, and its real outcome is held like any
-  other and found by a later read without a second request. And the module's own rate limit refusing a
-  photo sends no request at all, so nothing was asked of the source and the photo is asked on a later
-  read.
-  What is not restated is that the rate is bounded at all and not left for an operator to raise
+  A published photo does not change and the image host is asked without a key, so asking for one
+  again within the day buys a viewer nothing, and the hold ends with the backend's day because the
+  day's photo sets are chosen per day. A photo that failed, a timeout included, is tried once a day,
+  and one photo request at a time spares the one image host a day's load in one moment, the
+  framework's bound standing behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: vEzJ-Ky6Wt9MQw5n0rl1CbUCqkImFed-AfJf8owF1eU=
+reviewed: hB8h3NNdzoD-ba8_orOAF8KW4R0qvJOpTewLWYb5sKM=
 status: accepted
 text: |
   The camping module shall not request a photo that answered again before the backend day ends. It
@@ -42,14 +24,10 @@ text: |
   its outcome shall be what a later read finds. A photo that the module's own rate limit refused was
   never requested, and shall be requested on a later read.
 verification-justification: |
-  Read over the requests the module's route issues against a staged image host, under a driven clock
-  and counted at the host, across reads up to the end of the backend day: a photo that answered is not
-  requested again; a photo that failed, a timeout included, is not requested again; within a read
-  photo requests never overlap; a request the filling time ran out on stays one request, and a later
-  read finds its outcome; and a photo the module's own rate limit refused is requested on a later
-  read.
-  What it cannot settle. Across reads the one-in-flight bound does not hold: a request the filling
-  time cut off, still completing, can overlap one new request, such as another display's read; the
-  check drives a single read at a time. The holds are kept in memory, so a restart asks again within
-  the day. And what the image host makes of the rate is its own policy and not decidable here.
+  Settles, counted at a staged image host under a driven clock across reads up to the day's end,
+  that a photo that answered or failed, a timeout included, is not requested again, that photo
+  requests within a read never overlap, that a request the filling time ran out on stays one request
+  whose outcome a later read finds, and that a photo the rate limit refused is requested on a later
+  read. Leaves unproven the one-at-a-time bound across reads, where a request cut off by the filling
+  time can overlap another display's, and the holds across a backend restart, being kept in memory.
 verification-method: test

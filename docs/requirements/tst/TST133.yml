@@ -4,22 +4,20 @@ header: |
   Pending: a failed draw, park or photo costs only its own campground, and a failed count fails the module
 level: 155
 links:
-- SRS101: 8zW6Rs_8GeaJKLlbNrV8vACHtWEO_N9-JTdG7zxUcWM=
+- SRS101: QhUF8O34gsUvsSakbxOsc42xM1g9oHTAKS4MUvLIZ8M=
 normative: true
-rationale: |
-  The step-past rules and the count read. The key clause has its own subject and staging, in
-  TST134<!-- Pending: a refused, blocked or unresolvable camping key ends the read's filling and
-  counts against no campground -->.
+rationale: ''
 ref: ''
-reviewed: 7YDeKnPhxY7Zl94Atpbr38EV-EjM6eCklOxi6ZcvKto=
+reviewed: Ri3b2Snw5yN0ty_ybJj8I1sTElOn0hdILHMNxbSyqKU=
 status: proposed
 text: |
-  Pending: route test in backend/internal/modules/camping/ against staged hosts, asserting that a draw
-  or park read failing by status, parse or timeout is stepped past to the next position; that a
-  failing photo drops out of its set unreplaced, its campground carried with the photos that arrived,
-  for each photo failure driven - a status, over the size cap, not JPEG or PNG, a redirect, off the
-  image host; that a campground none of whose photos arrived is stepped past; and that a failed count
-  read fails the route. Lands with camping phase 3 (#677).
+  Pending: test at the module's route against staged hosts, asserting that a draw or park read
+  failing by status, parse or timeout is stepped past to the next position; that a failing photo
+  drops out of its set unreplaced, its campground carried with the photos that arrived, for each
+  photo failure driven: a status, over the size cap, not a JPEG or a PNG, a redirect, off the image
+  host; that a campground none of whose photos arrived is stepped past; and that a failed count read
+  fails the route. Lands with #677 camping implementation; activated and given a references entry
+  then.
 verification-justification: |
   Settles each failure kind driven costing only its own position, photo or campground. Leaves unproven
   a failure kind no case stages.

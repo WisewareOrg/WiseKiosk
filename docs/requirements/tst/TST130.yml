@@ -4,17 +4,18 @@ header: |
   Pending: a campground's state comes from its address, else a single-state park, else none
 level: 152
 links:
-- SRS098: rR5yLRXmNCxDHIAvRByC-b3ktHZogK_OnVPhP2ReC4k=
+- SRS098: 66DeRHQxgQiDhH8dRc7WxTcC09ISAm1LkBILOFedeaY=
 normative: true
 rationale: ''
 ref: ''
-reviewed: fZGdSLof_w6hbz0BgfKW3IAMb72CIrVoFRFTCsEMmXk=
+reviewed: MViXmnf9Li9ZVTM4Po0ODVlqW9WxikO-3ShSyWmRGx8=
 status: proposed
 text: |
-  Pending: unit test in backend/internal/modules/camping/ on captured records, asserting that the
-  place is the park's full name; that the state comes from the physical address; that with none there
-  it is the park's state when the park lies in exactly one; that a park in several states gives none,
-  never a joined one; and that a mailing address is never used. Lands with camping phase 3 (#677).
+  Pending: test of the module's shaping over captured records, asserting that the place is the
+  park's full name; that the state comes from the physical address; that with none there it is the
+  park's state when the park lies in exactly one; that a park in several states gives none, never a
+  joined one; and that a mailing address is never used. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
   Settles the order of the state's sources and the cases that yield none. Leaves unproven that the
   source's addresses and its parks' states are right.

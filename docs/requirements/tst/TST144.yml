@@ -4,16 +4,16 @@ header: |
   Pending: an overflowing camping header line is revealed, and a line that fits stays still
 level: 166
 links:
-- SRS110: 2ojQ4GegRuEAiJdlNINr5q90ib90-XNsGulVgCf-Pms=
+- SRS110: b0q90Sy5jcZdZp-YHUqt033rlXAmdiHR4KItUx0eSYo=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 0tXOBVMBSkWhmR1NvCSYTS8ODfCIlcIyckmD4KugUuY=
+reviewed: Fe6amYvW4-MwT0ArUq3nazkJo9pmVzM_8recgtuKgSQ=
 status: proposed
 text: |
-  Pending: render test in frontend/src/modules/camping/camping.spec.ts, asserting that each of the two
-  header lines, when longer than the header holds, moves to bring its hidden part into view, and that
-  a line that fits stays still. Lands with camping phase 3 (#677).
+  Pending: render test, asserting that each of the two header lines, when longer than the header
+  holds, moves to bring its hidden part into view, and that a line that fits stays still. Lands with
+  #677 camping implementation; activated and given a references entry then.
 verification-justification: |
   Settles which lines move. Leaves unproven whether a moving line is readable at the display's
   distance.

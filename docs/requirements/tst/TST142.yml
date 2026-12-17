@@ -4,19 +4,17 @@ header: |
   Pending: a photo carried in the camping reply decodes and displays on the served page under its shipped policy
 level: 164
 links:
-- SRS108: I91lMBaAYulf1N7SGgJyVxXeDUUt5j3PVkZXzFB7xcI=
+- SRS108: 4sCtMSB1zUR54FzXvhdNutY2_d0Osf9SAvusK6cFSLw=
 normative: true
-rationale: |
-  That the page reaches no other origin for a photo is TST120<!-- Pending: the camping module draws
-  only its own route's answer and reaches no other origin -->; this asserts only that a photo the
-  reply carries is drawn under the policy the page ships with. It is placed by tier, not by file.
+rationale: ''
 ref: ''
-reviewed: DYX9mLhfv6GKM7CIZCbjY0zNounSN-7XV9J39pWq_64=
+reviewed: urLoRz5qG74_pRGK8llKgeYQ98leRuGF8aaPj8gofAY=
 status: proposed
 text: |
   Pending: render test against the served page under the policy it ships with, handed a staged reply
-  carrying a photo captured from the image host at the resize width, asserting that the photo drawn is
-  the reply's and that its natural width is greater than zero. Lands with camping phase 3 (#677).
+  carrying a photo captured from the image host at the module's resize width, asserting that the
+  photo drawn is the reply's and that its natural width is greater than zero. Lands with #677
+  camping implementation; activated and given a references entry then.
 verification-justification: |
   Settles that the shipped page admits and decodes a photo carried in the reply. Leaves unproven that
   it decodes on the device a viewer looks at, the check running in the harness's browser.
