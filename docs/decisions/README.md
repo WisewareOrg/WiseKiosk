@@ -1,6 +1,6 @@
 # Architecture decision records
 
-**Rev:** 1
+**Rev:** 2
 
 An ADR captures a decision **with a rejected alternative** — the "why not the other way" is the whole
 point of writing one down. A decision with no real alternative considered is a changelog entry and
@@ -30,7 +30,9 @@ own rejection, not restated here.
 
 **Supersession is expressed through revving.** The replacing ADR lands alongside, and the replaced
 one takes a rev whose *Revisions* line records `superseded by ADR NNNN rev M`, with `Status:`
-flipped. A decision simply gone is `deprecated`.
+flipped. A decision simply gone is `deprecated`. **A decision that replaces part of an earlier one
+is not a rev of it:** the new ADR names the passage it replaces, and that passage is corrected in
+place.
 
 **Numbers are contiguous** —
 [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own rule,
@@ -73,6 +75,9 @@ amended, so a number in git history need not mean what it means here.
 
 ## Revisions
 
+- **rev 2** — 2026-12-16 — a rev records a change to what was decided or why; correcting a mechanism
+  the decision does not rest on is edited in place, and a partial replacement is named by the new ADR
+  and corrected in place rather than revved (#613 root Python tooling project).
 - **rev 1** — 2026-08-05 — ADRs become versioned documents: merged text is revisable, corrections are
   revs, citations pin a rev, numbers are reusable, and supersession is expressed through revving
   (#118 ADR revisions).
