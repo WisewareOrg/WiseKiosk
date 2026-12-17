@@ -4,18 +4,18 @@ header: |
   Pending: campgrounds without trailer or RV use, an image-host photo or a description are left out
 level: 150
 links:
-- SRS096: xGLEdvmhNU5p0up-BnIwQl5Ni_6OJsiuJBO60qWLPcA=
+- SRS096: bcv7qlZ44CFWN5q6HKd4NrHKC2epF4ZcIbkQMOJGWmo=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 0r8yXwz1yJ2ftczD5C_kDMEF85E8qUTZHCvqjR9M__8=
+reviewed: lJ0DWmgXzrxf-2zH9xauO31P4T5LGU8bWahjxWJxxLM=
 status: proposed
 text: |
   Pending: test of the module's shaping over captured records, asserting that a campground allowing
-  neither trailers nor RVs, one with no photo on the image host, and one with an empty description
-  of its own are each left out, and that those allowing trailers only, RVs only, or with their only
-  photo on the image host are kept. Lands with #677 camping implementation; activated and given a
-  references entry then.
+  neither trailers nor RVs, one with no photo on the image host, one with an empty description of its
+  own and one whose description is only whitespace are each left out, and that those allowing trailers
+  only, RVs only, or with their only photo on the image host are kept. Lands with #677 camping
+  implementation; activated and given a references entry then.
 verification-justification: |
   Settles each exclusion and its boundary cases on the records captured. Leaves unproven that the
   source's account of a campground is true of it.

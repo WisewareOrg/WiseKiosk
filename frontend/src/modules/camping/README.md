@@ -42,29 +42,30 @@ These are `Card`'s `footer` and fill-the-height form and `ProgressBar`'s `capaci
 
 ## The rulings this composition rests on
 
-Stated here so the spec reads whole; the dates are the owner's.
+Stated here so the spec reads whole.
 
-- **A mood board, not a planner** (2026-12-10). Travel-trailer and RV campgrounds from across the
+- **A mood board, not a planner**. Travel-trailer and RV campgrounds from across the
   country, for inspiration only. Nowhere on the card is there availability, a booking, a credit, a
   source name, a link or a QR code.
-- **Two turns per campground** (2026-12-10, option B): its photos, then one card carrying the park's
+- **Two turns per campground**: its photos, then one card carrying the park's
   description above the campground's own.
-- **The viewer can tell the campground, the park and the state** (2026-12-10), on both turns, none of
-  them cut off: a two-line header, the campground over the park and state (B2, 2026-12-10).
-- **Campground names lose the National Park Service's administrative tails** (2026-12-10): a trailing
+- **The viewer can tell the campground, the park and the state**, on both turns, none of
+  them cut off: a two-line header, the campground over the park and state.
+- **Campground names lose the National Park Service's administrative tails**: a trailing
   parenthetical such as "(Reservations Required)", a " - …" suffix, and ", Milepost …".
-- **The photo turn cycles the campground's photos** (2026-12-11), a new one about every 7 seconds, up
+- **The photo turn cycles the campground's photos**, a new one about every 7 seconds, up
   to 6 by default, in the order the source's list names them; a campground with fewer shows what it
   has, each held longer.
-- **Each turn lasts 45 s by default** (2026-12-10). The interval is a setting with a floor: the longer
+- **Each turn lasts 45 s by default**. The interval is a setting with a floor: the longer
   of the time the widest header line takes to scroll and the photo count times a comfortable hold, a
-  configuration asking for less refused when applied (2026-12-11).
-- **One card, in the shared card language** (2026-12-10), at the crafting card's footprint (B2).
-- **A failed module, or a read with no campground to show, borrows the closed park card's look**
-  (2026-12-11), carrying the message it is handed.
-- **The text turn sets its paragraphs at the section-header size, mixed case, normal weight**
-  (2026-12-11), the styling contract's `prose` step.
-- **The module is placed in any region** (2026-12-11). Content grows, and content that overflows its
+  configuration asking for less refused when applied, and an
+  omitted interval taken as the longer of 45 s and the floor.
+- **One card, in the shared card language**, at the crafting card's footprint.
+- **A failed module, or a read with no campground to show, borrows the closed park card's look**,
+  carrying the message it is handed.
+- **The text turn sets its paragraphs at the section-header size, mixed case, normal weight**,
+  the styling contract's `prose` step.
+- **The module is placed in any region**. Content grows, and content that overflows its
   region overflows rather than being clipped; a placement that leaves it room is the configuration
   author's.
 
@@ -203,7 +204,7 @@ A cut also keeps the body to one image element on every turn and every step, wha
 **The comfortable hold, H = 6 s** — the shortest time one photograph is held. It is a design figure,
 not a measurement: no geometry measures comfort.
 
-- The owner's "a new one about every 7 seconds" is the **default** pace — 45 s over 6 photos is 7.5 s.
+- The ruled "a new one about every 7 seconds" is the **default** pace — 45 s over 6 photos is 7.5 s.
   H is the **shortest** pace the configuration may reach, so it sits a little under that, and the
   default stays visibly above the floor it sets.
 - **5 s was set aside**: a picture changing every 5 s on a calm wall reads as a slideshow ticking
@@ -241,7 +242,9 @@ campground — separated by `--space-xs`, the current segment lit at `--emission
 `--emission-stroke`, `--divider-stroke-width` thick. It draws a capacity of twice the configured
 count and hides the segments past the reading's own turns, so a reading that carries fewer campgrounds
 than configured shows only theirs, with no placeholder. At the default count of 8 the bar is 16
-segments of 31.3 px each in 582.0 px.
+segments of 31.3 px each in 582.0 px, and at 48 a segment is 6.8 px: a rotation larger than about 48
+turns reads as dots rather than segments, which is what holds the count of places at 24
+(SRS092<!-- The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground -->).
 
 ## The turn floor
 
@@ -301,7 +304,7 @@ colours are its own.
 **The card's outline is a stated exception to the styling contract's grouping rule.** The rule
 reserves an outline for a region that stacks two or more independently-labelled items, and says a
 single module's content "does not earn one on density alone". Camping is one card, one reading, and
-earns its outline on the owner's ruling instead — one card in the display's shared card language — not
+earns its outline on a ruling instead — one card in the display's shared card language — not
 on the rule. Inside the card, the divider between the park's paragraph and the campground's is the
 lighter device the rule prefers.
 
@@ -326,8 +329,8 @@ never a blank region (the styling contract; the
   not answered, as on a cold start while the backend is still filling. When a read is this failure is
   SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure -->'s, and its drawing as the only turn
   SRS111<!-- The camping module draws its failure as its only turn, saying why -->'s. Set as the status, *No campgrounds right now* is one line, 449.4 px of the 582.0 px
-  room. The other two are not measured here: the closed card wraps a long message within the card, so
-no width is obliged of them, and phase 3's render of the closed card measures each as it lands.
+  room. The other two are not measured in this spec; the closed card wraps a long message within the
+card, so no width is obliged of them.
 - **Unavailable** — no place the read asked for came back, with a campground or as having none. The
   same **closed card**, with the first failure's message exactly as the module is handed it. Its
   wording is the framework's, the same for every module, which ticket 674 "Plain-language failure

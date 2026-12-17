@@ -7,11 +7,11 @@ links:
 - SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  The park's description says where a viewer would be and the campground's what they would find
-  there. A park's description can be empty, as one park's was for twelve campgrounds read on
-  2026-12-10, and nothing stands in for it, a stand-in being text the source never published.
+  The park's description says where a viewer would be and the campground's what they would find there.
+  A park's description can be empty, and nothing stands in for it, a stand-in being text the source
+  never published.
 ref: ''
-reviewed: V17w4lK4E12CJblZhKPTC1TUR1wTb_wayqRdB-sGhmo=
+reviewed: -jv7GJsSC_9i06zskqc7xAzBWig680pRW6T-PWZ1uSo=
 status: accepted
 text: |
   On a campground's text turn, the camping module shall show the park's description and then the

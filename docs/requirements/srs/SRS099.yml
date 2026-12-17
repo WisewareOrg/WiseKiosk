@@ -9,10 +9,9 @@ normative: true
 rationale: |
   The declared type is the image host's claim about the body while the bytes are what a browser
   decodes, so a photo is judged on its bytes and admitted only as one of the two types the module's
-  design names. Crafting states the same rule for its own photos; it is written again here rather
-  than promoted, every module standing alone.
+  design names.
 ref: ''
-reviewed: 0iddyp0CAP0nmK0DWvy0HH5gSAzBCCbRzG8A_Wog7ak=
+reviewed: NDEWsGnLL9Q49QfzACLPXH8LRuO1-746ejjG9e6zFWE=
 status: accepted
 text: |
   The camping module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall

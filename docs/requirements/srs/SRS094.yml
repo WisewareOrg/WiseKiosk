@@ -7,22 +7,24 @@ links:
 - SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  A turn must last until the widest header line has been revealed, 12.21 seconds by the measurement
-  in the module's UI design spec (The turn floor), and must hold each photograph for at least six
-  seconds, the comfortable hold that spec argues (Body, photo turn). The interval never crosses the
-  boundary, so the floor is the page's alone and a configuration below it is refused where it is
-  applied (ADR 0007 rev 2).
+  A turn must last until the widest header line has been revealed, 12.21 seconds by the measurement in
+  the module's UI design spec (The turn floor), and must hold each photograph for at least the six
+  seconds that spec argues (Body, photo turn). The floor is the page's alone, the interval never
+  crossing the boundary (ADR 0007 rev 2), and an omitted interval rises to it so that raising the
+  photo count never refuses a configuration that set no interval.
 ref: ''
-reviewed: y_Nw84vmUydPJC7V3VWOseFZuyN6URHFvQrwoBUqvFU=
+reviewed: _2bYEx7HGQot4Oz5aAflicF23Ke6hYIqfFFgD-RVPfQ=
 status: accepted
 text: |
   The camping module shall admit, in its configuration, a turn interval no shorter than the longer of
-  12.21 seconds and six seconds for each photo per campground it names. A configuration asking for
-  less shall be refused when it is applied.
+  12.21 seconds and six seconds for each photo per campground it names, and shall refuse a configured
+  interval below that floor when the configuration is applied. Where no interval is configured, it
+  shall take the longer of 45 seconds and that floor.
 verification-justification: |
   Settles, against the configuration's validation, that for every photo number from 1 to 14 the
-  smallest interval at or above the floor is admitted and the largest below it refused. Leaves
-  unproven whether six seconds reads as calm across a room, and that 12.21 seconds stays the widest
-  reveal, the names having been measured as published on 2026-12-10 and nothing measuring them
-  again.
+  smallest interval at or above the floor is admitted and the largest below it refused, and that an
+  omitted interval is taken as 45 seconds where the floor is shorter and as the floor where it is
+  longer. Leaves unproven whether six seconds reads as calm across a room, and that 12.21 seconds
+  stays the widest reveal, which rests on the names the module's UI design spec measured (The turn
+  floor).
 verification-method: test

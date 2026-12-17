@@ -10,11 +10,11 @@ rationale: |
   The framework hands each module its own parameter constraint
   (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and both
   the page's configuration and the backend judge it because each faces a caller the other does not.
-  Twenty-four places keep their two turns each within the forty-eight items the rotation bar draws as
-  segments (the crafting module's UI design spec, Foot), and fourteen is the most photos any eligible
-  campground carried in the source's list as read on 2026-12-17.
+  Twenty-four places keep their two turns each within the forty-eight segments the rotation bar can
+  draw before they read as dots (the module's UI design spec, Foot), and fourteen is the most photos
+  any eligible campground carried in the source's list as read on 2026-12-17.
 ref: ''
-reviewed: HNP7xV49A_OByNhEigA0zU1IGNrZ-cg3PTGe3x8Tgv4=
+reviewed: ssw167Rs5jLbql6biU3Iq_25s1dVBH_PzcsSQzWPIgQ=
 status: accepted
 text: |
   The camping module shall admit, in its configuration, a count of places from 1 to 24 and a number of

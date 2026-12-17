@@ -7,12 +7,11 @@ links:
 - SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  The Pi Zero-class display host cannot serve every place at once, and a burst of requests queues
-  the backend reachability check behind them, so the display reports a backend that is up as
-  unreachable (SRS026<!-- The display says when the backend is gone -->). Crafting states the same
-  for its own page; it is written again here rather than promoted, every module standing alone.
+  The Pi Zero-class display host cannot serve every place at once, and a burst of requests queues the
+  backend reachability check behind them, so the display reports a backend that is up as unreachable
+  (SRS026<!-- The display says when the backend is gone -->).
 ref: ''
-reviewed: Hn5a2x8H_MgvL-5hx32hHpikRmfhSjtt1_Tt-tmhaxw=
+reviewed: FrCnDhh51w---oQdth1pnJufVMXK8fl4HHO0bfJuKhM=
 status: accepted
 text: |
   Each placement of the camping module shall have at most one request outstanding at any time.

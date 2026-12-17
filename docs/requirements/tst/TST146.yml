@@ -4,7 +4,7 @@ header: |
   Pending: a camping photo whose opening bytes match but which does not decode is refused
 level: 141
 links:
-- SRS099: 0sAbftWx-zB-Hxid4waoieWd8o_G-2tpqqta8OwYisg=
+- SRS099: DQC0R8d77FUQpTDqibJgUTBR2Yb5vJHsaM-fRIVBo0w=
 normative: true
 rationale: ''
 ref: ''

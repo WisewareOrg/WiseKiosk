@@ -9,15 +9,16 @@ normative: true
 rationale: |
   Only the page knows the size it draws a photo at, and a photo larger than that costs the Pi
   Zero-class display host a decode and downscale on every step of the photo turn, the time
-  SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. Camping is placed once and a
-  change of layout restarts the display, so the size a page asks does not change while it runs.
+  SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. The size covers the larger side
+  because the module scales a photo by its shorter side and the card crops it to fill.
 ref: ''
-reviewed: ky8_aKFQ7Gq466M3gUpyimUUci-4I_3jDJS-BrNJJ0Y=
+reviewed: RMpiEATMnWK4ia1uMqiahSe7NVdsTS4FBBRLI5UfXQs=
 status: accepted
 text: |
-  The camping page shall ask for each campground's photos at the size, in device pixels, at which it
-  draws them, or at the largest size the module admits where it draws them larger, and shall ask for
-  none while it cannot tell that size.
+  The camping page shall ask for each campground's photos at a size, in device pixels, no smaller than
+  the larger of the width and the height at which it draws them, or than the largest size the module
+  admits where that is less, and no larger than its placement's width or that largest size; and it
+  shall ask for none while it cannot tell that size.
 verification-justification: |
   Settles, on a rendered page across the regions, viewports, edge band and pixel ratio staged, that
   each request asks a size covering the drawn photo, or the largest the module admits where the drawn

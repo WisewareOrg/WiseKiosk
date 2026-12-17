@@ -11,14 +11,16 @@ rationale: |
   no description of its own would leave one of its turns blank. Which campgrounds qualify follows
   from what the board is for, so no operator tunes it.
 ref: ''
-reviewed: wqo1VGrTCFZwQdONPL_LHaAuVfsSH06dPE7FPgjv1m4=
+reviewed: q6jigLzl0JqWNjX9Vv5hrnWuMcMBnUbOrPSG7A2ZUNU=
 status: accepted
 text: |
   The camping module shall leave out of its candidates any campground that allows neither trailers nor
-  RVs, carries no photo on its source's image host, or has an empty description of its own.
+  RVs, carries no photo on its source's image host, or has a description of its own that is empty or
+  only whitespace.
 verification-justification: |
-  Settles, in the module's shaping over captured records, that a campground allowing neither
-  trailers nor RVs, one with no photo on the image host and one with an empty description are each
-  left out, and that one allowing trailers only, RVs only, or whose only photo is on the image host
-  is kept. Leaves unproven that the source's account of what a campground allows is true of it.
+  Settles, in the module's shaping over captured records, that a campground allowing neither trailers
+  nor RVs, one with no photo on the image host and one with an empty or whitespace-only description
+  are each left out, and that one allowing trailers only, RVs only, or whose only photo is on the
+  image host is kept. Leaves unproven that the source's account of what a campground allows is true of
+  it.
 verification-method: test

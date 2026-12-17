@@ -7,17 +7,16 @@ links:
 - SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  The source is somebody else's free service, its list is the whole of its campgrounds in one answer
-  of over four megabytes, and a held campground needs nothing more from it, so the list is read once
-  for a day of fills, held for as long as
+  The source is somebody else's free service and its list is the whole of its campgrounds in one
+  answer of several megabytes (the module contract's free-choice record), so the list is read once for
+  a day of fills, held as long as
   SRS104<!-- Each campground the camping module shows was chosen from its source no more than twenty-four hours and five minutes before -->
-  lets a campground drawn from it be shown, the minute leaving room for the page's read
-  (docs/ARCHITECTURE.md, Frontend), and a park is asked only for a place to fill. One request in
+  lets a campground drawn from it be shown, less a minute for the page's read deadline. One request in
   flight is stated apart because a trigger alone permits several at once on a slow answer, the
   framework's bound standing behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: ynfWWB3KvMguSMg0vuA1S9WBOuvRN81P_ChNMpLu8YY=
+reviewed: QqIxXB_T8XaonbMHQdXScnRC5OVju_gspX0bByYZcGQ=
 status: accepted
 text: |
   The camping module shall request its source's list only to fill a place that no held campground

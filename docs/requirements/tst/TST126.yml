@@ -4,20 +4,21 @@ header: |
   Pending: the configuration admits a camping turn interval at its floor for every photo number and refuses one below
 level: 148
 links:
-- SRS094: J1Eup3sVjNbqAZPbI6JHnmGohP2482S4UbSlxRtzKbA=
+- SRS094: d7PJqUBCpSNxzoCfZPU5TEKGnXNZKz8TOn7-DjVuF78=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 5XKENaIHIioZCDXIjOvCH6HrDFQX_4un8Bd6tK6sJyw=
+reviewed: obItcs5p1VXux-Iu0aC1KW4jfdYCQpJpW6BCeVtrWlc=
 status: proposed
 text: |
   Pending: test of the configuration's validation, asserting that for each photo number from 1 to 14
-  the smallest interval the key admits that is no shorter than the longer of 12.21 s and 6 s per
-  photo is admitted, and that the next smaller interval the key admits is refused when the
-  configuration is applied. Lands with #677 camping implementation; activated and given a references
+  the smallest interval the key admits that is no shorter than the longer of 12.21 s and 6 s per photo
+  is admitted, and that the next smaller interval the key admits is refused when the configuration is
+  applied; and that with no interval configured the interval taken is 45 s at 7 photos per campground,
+  48 s at 8 and 84 s at 14. Lands with #677 camping implementation; activated and given a references
   entry then.
 verification-justification: |
-  Settles the floor at every photo number the configuration admits. Leaves unproven that the floor is
-  long enough for a viewer: the hold is confirmed on the display, and the reveal was measured over the
-  names published on 2026-12-10.
+  Settles the floor at every photo number the configuration admits, and the omitted interval on each
+  side of the default. Leaves unproven that the floor is long enough for a viewer: the hold is
+  confirmed on the display, and the reveal rests on the names the module's UI design spec measured.
 verification-method: test

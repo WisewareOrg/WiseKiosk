@@ -4,7 +4,7 @@ header: |
   Pending: the configuration refuses a camping count and photo number just past their bounds, as the backend does
 level: 145
 links:
-- SRS092: VJwlUWZvKK4PRp3TD_5dAcIo3zCQ9DbEs3-9QJfyWRo=
+- SRS092: RuuW4ocLnR__1i_lV_iolZcQVCWc9BsOsCAdY8kzpeo=
 normative: true
 rationale: ''
 ref: ''

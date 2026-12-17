@@ -13,7 +13,7 @@ rationale: |
   campground drawn from it, plus the five-minute read (the module contract, § Cadence and TTL are
   chosen together).
 ref: ''
-reviewed: 6A0ZaOpen_bep9v9umaSC6mZ9Sss8xryKXC8wxpc4T0=
+reviewed: h07hqua_K3esQ2e0FeWO1Zx9rS-Fumy_oWUgWsYFp20=
 status: accepted
 text: |
   Each campground the camping module shows, its photos included, shall have been chosen from an answer
@@ -24,8 +24,7 @@ verification-justification: |
   twenty-four hours has passed since the list it was drawn from was asked, the hold counted from
   before the list is asked, a campground drawn late in the list's hold included; and, on a rendered
   page under a driven clock against a staged answer that changes, that the changed answer is shown
-  without a reload once the five-minute read interval has passed, and that a read asks every place
-  within its own deadline, a place that runs past its share of it being left out
+  without a reload once the five-minute read interval has passed
   (TST137<!-- Pending: the camping list and place holds and the read cadence keep a shown campground within twenty-four hours and five minutes of its source -->).
   Leaves unproven the bound as one observed age, each part holding only its own figure; how far behind
   its places the source itself runs; and ageing over a span longer than the harness holds.

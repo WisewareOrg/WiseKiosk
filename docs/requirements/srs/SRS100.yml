@@ -12,20 +12,21 @@ rationale: |
   reaches nowhere else for them. The page asks for each place in turn, so only it sees whether any of
   them came back, and the failure's wording is the module's UI design spec's.
 ref: ''
-reviewed: H4er9be_ng6SkeTlOYvPhTCslwVcxeYO2yDDeJaEgIE=
+reviewed: -qSIoZg6Qgsu83b4FtECmYwz9yEbqzE-z607ikQ4-FE=
 status: accepted
 text: |
   The camping module shall put across the boundary each place's campground as its name, the full name
   of its park, its state where it has one, the park's description, its own description and its photos,
-  or that the place has none, and shall show the campgrounds in the order of their places. A read in
-  which some place comes back as having none and none comes back with a campground, or a read that
-  asked for none, shall be shown as the module's failure, counting as one entry.
+  and nothing else of it, or that the place has none, and shall show the campgrounds in the order of
+  their places. A read in which some place comes back as having none and none comes back with a
+  campground, or a read that asked for none, shall be shown as the module's failure, counting as one
+  entry.
 verification-justification: |
   Settles, at the module's route, that each place crosses as exactly its campground's fields and its
   own photos, or as having none for each way staged; and, in the page's read, that the campgrounds are
-  shown in the order of their places, and that a read none of whose places comes back with a
-  campground, by each way a place fails to, is shown as the module's failure as one entry. Leaves
-  unproven that what is carried is true of the place; whether the failure's wording reads right to a
-  viewer; and how the failure is drawn, which is
-  SRS111<!-- The camping module draws its failure as its only turn, saying why -->'s.
+  shown in the order of their places, and that a read in which some place comes back as having none
+  and none with a campground, the others failing by each way a place can, or a read that asked for
+  none, is shown as the module's failure as one entry. Leaves unproven that what is carried is true of
+  the place; whether the failure's wording reads right to a viewer; and how the failure is drawn,
+  which is SRS111<!-- The camping module draws its failure as its only turn, saying why -->'s.
 verification-method: test

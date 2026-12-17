@@ -10,12 +10,11 @@ rationale: |
   The framework hands each module its own parameter constraint
   (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and a page
   draws a photo at no less than one device pixel. 604 is the largest photo body a camping card draws
-  at the supported viewports, 603.6 px wide in one frame column at the 1920 by 1080 kiosk with no edge
-  band (the module's UI design spec, Placement and shape), and a larger size would only grow what the
-  backend holds for each of up to 336 photos on its host
-  (SYS007<!-- The declared minimum host, and staying within it -->).
+  at the supported viewports (the module's UI design spec, Placement and shape), and a larger size
+  would only grow what the module holds
+  (SRS101<!-- The camping module holds no photo whose encoding passes 1 MiB -->).
 ref: ''
-reviewed: eC8dr6op9zlrKylw01ivHB8pk7nXYvg-VeOKO6_h2yc=
+reviewed: Ovp5MwVn0IxE4mtRVwlK_wYihq5ADvgYCQwcbBlIQYU=
 status: accepted
 text: |
   The camping module shall admit, in the requests it judges, a photo size that is a whole number from

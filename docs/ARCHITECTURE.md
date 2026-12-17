@@ -407,21 +407,25 @@ built transiently, a photo's reply holding that photo's bytes and the list's non
 The camping module's, however many placements there are, is:
 
 - the path and time of each photo answered within 24 hours, swept on each fill;
-- the eligible campgrounds of one list, held for its day of fills: each carries its name, park code,
-  description, state and photo addresses, about 0.35 MB for the 326 eligible as read on 2026-12-17,
-  and at most what the 8 MiB records cap admits;
-- at most 24 held campgrounds, expired ones included until their place refills, each with its text
-  and up to 14 photos. A photo is held at the size the page asked, at most 604 px on its shorter side,
-  and at most the 1 MiB photo ceiling once encoded, a scaled photo over it being refused (both figures
-  are in [the module contract](contracts/module-contract.md)'s free-choice record), so the 336 photos
-  at the ceilings come to at most 336 MiB, the 48 at the defaults to at most 48 MiB, and at the
-  photos sampled, whose 740 px downloads had a median of about 150 KB before scaling down, to some
-  tens of megabytes;
-- at most one lingering raw body per supplier, the list's the larger, under its 8 MiB cap;
+- the eligible campgrounds of one list, held for its day of fills, each its name, park code,
+  description, state and photo addresses: a fraction of the list they are judged from, which the
+  records cap bounds;
+- at most as many held campgrounds as the most places
+  SRS092<!-- The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground --> admits, expired ones included until their place refills, each with its text and every
+  photo it admitted, up to the most photos per campground that item admits, whatever count a request
+  asks for. Each photo is held at no more than the size
+  SRS114<!-- The camping module admits a photo size of 1 to 604 --> admits on its shorter side and no more than the encoding
+  SRS101<!-- The camping module holds no photo whose encoding passes 1 MiB --> bounds, so the photos held at the ceilings come to at most the total that item's
+  rationale gives, and at the size a column draws to far less;
+- at most one lingering raw body per supplier, the list's the larger, under the records cap;
 - held list and park failures, with no body;
 - one list being judged and one decode as transients, since fills run one at a time;
 - one reply per request as a transient: about 1.33 × one campground's photos for the base64, plus the
   marshal buffer.
+
+The figures each of these rests on are [the module contract](contracts/module-contract.md)'s
+free-choice record and the items cited.
+
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -550,9 +554,10 @@ and a waiting line that never resolves cannot be told from a module that is brok
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
 an answer that never came. Each photo request of the crafting module has a deadline of its own (§ Backend), so
-the photos asked one after another are not held to one between them; what a photo request the page
-gives up on leaves behind is [the module contract](contracts/module-contract.md)'s, in the
-free-choice record's outbound-timeout paragraph.
+the photos asked one after another are not held to one between them; each place request of the
+camping module carries an equal share of the time the read has left. What a request the page gives up
+on leaves behind is [the module contract](contracts/module-contract.md)'s, in the free-choice record's
+outbound-timeout paragraph.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

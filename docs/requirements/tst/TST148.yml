@@ -4,23 +4,24 @@ header: |
   Pending: camping photos are served scaled to the size their place was filled at, and the same photos within its hold
 level: 143
 links:
-- SRS113: PZc1HnHTEm47i7jOJ9D1Tg_ensaPt50VoLI3QssUl3I=
+- SRS113: b6chcI_Rtsd7cXYwTeX39TMB-NdGwv0aUUhFXS_ii6Q=
 normative: true
 rationale: ''
 ref: ''
-reviewed: c0xG9vO8xx4zqQP71XFu9e-oG09WsjmskgTovPAaes8=
+reviewed: 77cP5pSa3PYvI9JM4yqtvtnKTzDh1STjzSnYkONeHUA=
 status: proposed
 text: |
   Pending: in the module's shaping, without a network, over decodable JPEG and PNG photos, portrait,
   landscape and square among them: a photo of each type whose shorter side is one pixel longer than
   the size asked, and one several times longer, comes out with its shorter side the size asked and its
   proportions kept, uncropped; and a photo whose shorter side is shorter than the size asked comes out
-  at its own dimensions. And at the module's route, through its own suppliers against a staged source:
-  while a campground is held, a later request for its place at a smaller and at a larger size is
-  answered with the first request's photos, and one asking for fewer photos with the first of them up
-  to that number; and two requests at once for one empty place, at different sizes, are both answered
-  with photos sized by the request that started its fill, each fetched once. Lands with #677 camping
-  implementation; activated and given a references entry then.
+  at its own dimensions. And at the module's route, through its own suppliers against a staged source
+  whose campground carries more photos than the filling request asks for: while the campground is
+  held, a later request for its place at a smaller and at a larger size is answered with the first
+  request's photos, and requests asking for fewer and for more photos with the first of them up to
+  that number, nothing fetched; and two requests at once for one empty place, at different sizes, are
+  both answered with photos sized by the request that started its fill, each fetched once. Lands with
+  #677 camping implementation; activated and given a references entry then.
 verification-justification: |
   Settles the scaling on each side of the size asked and no enlargement, in the shaping, and that the
   route answers a place with one first-sized set of photos while it is held, cut to the number a

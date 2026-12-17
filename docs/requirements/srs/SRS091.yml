@@ -7,12 +7,11 @@ links:
 - SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  A key in a URL would be held as part of every cached address (the module contract, part 5), and
-  one sent to the image host, which needs none, hands a credential to a host the source never named
-  as its recipient. No framework item or clause of the module contract says where an outbound key
-  may travel, so the sentence is written as this module's, every module standing alone.
+  A key in a URL would be held as part of every cached address (the module contract, part 5), and one
+  sent to the image host, which needs none, hands a credential to a host the source never named as its
+  recipient.
 ref: ''
-reviewed: 4U-h3tqfN1OfTY0kbc4eiv2GvSMuDlG0lsWxa-VxVkY=
+reviewed: R7km4M9QFwFEfOGfJxEy4uS_53DcEdYNwX28bCpIm9Y=
 status: accepted
 text: |
   The camping module shall send the key its source needs only with requests to that source's records

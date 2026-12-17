@@ -122,6 +122,7 @@ specification {
   tag SRS098
   tag SRS099
   tag SRS100
+  tag SRS101
   tag SRS103
   tag SRS104
   tag SRS105
@@ -300,6 +301,7 @@ model {
         #SRS098
         #SRS099
         #SRS100
+        #SRS101
         #SRS104
         #SRS113
         #SRS114
@@ -317,7 +319,8 @@ model {
           campgrounds a trailer or RV cannot use or that lack a photo or a
           description. Names each without the source's administrative tails,
           places it by its park and the state it can establish, and admits a
-          photo only when it decodes as a JPEG or a PNG image. Puts across the
+          photo only when it decodes as a JPEG or a PNG image and holds it
+          within its size bound. Puts across the
           boundary a place's campground with its photos, or that the place has
           none. Owns the Configs of the two suppliers it asks through, one for
           the list and parks and one for the photos. Its mappings are pure,
