@@ -13,17 +13,18 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
   type: file
-reviewed: 48zXBpM97F-NdKCrHZK4erjZmvUoJxVEcxvKW6rnBBM=
+reviewed: PlaE-nv-72pl8yawRqmNdC-AtmII2l2eeiFjh8yn0EM=
 status: accepted
 text: |
-  Given a crafting configuration of several places and a route whose every answer is held open, when
-  the page reads crafting, then at no point is more than one request outstanding at the route, and
-  each next request is issued only after the previous answer returns. And given a read of a placement
-  that is still running, when the page reads that placement again, then the second read sends no
+  Given a crafting configuration of several places and a route whose every answer is held open, one
+  of them past its share until the page gives it up, when the page reads crafting, then at no point
+  is more than one request outstanding at the route, and each next request is issued only after the
+  previous one settles, by its answer returning or by the page giving it up. And given a read of a
+  placement that is still running, when the page reads that placement again, then the second read sends no
   request, while a read of a different placement sends its own.
 verification-justification: |
   Settles that the page never has a second request outstanding for a placement while one is, across
-  several places and across a read begun while another of that placement is running, and that another
+  several places, one given up on included, and across a read begun while another of that placement is running, and that another
   placement's read is not held back by it. Leaves unproven the behaviour on the real host, the host's
   own ticks and reachability changes, which the case replaces with direct calls, and a failing
   answer's effect on the queue, which no case here stages.

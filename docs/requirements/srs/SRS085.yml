@@ -15,7 +15,7 @@ rationale: |
   photos in flight by
   SRS089<!-- The crafting page asks for its photos one at a time -->.
 ref: ''
-reviewed: BISgMALO3a2tP-G6P9eWQGI5uPhU0PdJow8cXh5y-J8=
+reviewed: anBqam9dfQa1QimSJAurzUuIqJGg3TEJ7pdGjGacbmU=
 status: accepted
 text: |
   The crafting module shall request a photo only for a post among the newest of its craft's feed that
@@ -25,7 +25,7 @@ verification-justification: |
   Settles, at the module's route under the module's own clock, that a photo is fetched only among the
   newest posts of the craft and window a request names, and not again while its project is held, for
   its own place at any size, for any other place, or for requests at once, nor is a photo that answered but is refused, nor a photo after a refill once
-  its hold has ended within its day (TST110<!-- A photo is fetched only among the newest posts its craft samples from, within its hold -->), the configured window reaching the request being
+  its hold has ended within its day (TST110<!-- A photo is fetched only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->), the configured window reaching the request being
   TST096<!-- Each craft is asked for the count and window its configuration names -->'s. Leaves unproven the bound
   across a backend restart, the hold and the photo record being in memory, and what the image host makes of the rate.
 verification-method: test
