@@ -1,0 +1,23 @@
+[project]
+name = "wisekiosk-tooling"
+version = "0.1.0"
+requires-python = ">=3.13"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pre-commit==4.7.0",
+    "sphinx==9.2.0",
+    "myst-parser==5.2.0",
+    "sphinx-needs==9.4.0",
+    "sphinxcontrib-mermaid==2.1.1",
+    "furo==2025.12.19",
+    "PyYAML==6.0.4",
+    "check-reqs",
+    "doorstop",  # unpinned: its version is the one check-reqs pins
+]
+
+[tool.uv.sources]
+check-reqs = { git = "https://github.com/WisewareOrg/wise-ci", subdirectory = "check-reqs", rev = "3efe7677c936defaf5ba830eeb77c55a7f48771d" }

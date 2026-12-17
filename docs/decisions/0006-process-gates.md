@@ -42,8 +42,7 @@ repo and run where the repo runs.
 ## Decision
 
 Four gates, enforced by a `process` CI job on `pull_request` (to become a required check) and
-mirrored locally by `just check-branch` and the advisory hooks `pre-commit install` wires, once
-`just hooks-install` has put the toolchain in place:
+mirrored locally by `just check-branch` and the advisory hooks `pre-commit install` wires:
 
 1. **Branch shape.** Branches are named `type_number-snake_name` — `type` one of `task`, `bug`,
    `design`, `module`; `number` a GitHub issue number; `snake_name` lowercase snake_case. The full
@@ -80,7 +79,7 @@ mirrored locally by `just check-branch` and the advisory hooks `pre-commit insta
   keyword is the only scriptable writer, and only against the default base; the manual link is
   UI-only and confirmed live to satisfy the gate.
 - **This is a process/scheduling control, explicitly not a traceability channel.** Requirements
-  trace stays diff-derived per [ADR 0005 rev 4](0005-traceability-gating.md); the branch↔issue link
+  trace stays diff-derived per [ADR 0005 rev 5](0005-traceability-gating.md); the branch↔issue link
   schedules work, it never evidences it.
 
 ## Alternatives considered

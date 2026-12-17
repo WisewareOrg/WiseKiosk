@@ -36,9 +36,6 @@ function augmentRegistry(): Plugin {
  * own render test then exercises the registration the display ships with, which a substituted
  * registry could not tell apart from a registration that was never made.
  *
- * `build.assetsInlineLimit: 0` keeps every imported asset a served file rather than an inlined
- * `data:` URI (#266 security response headers).
- *
  * The Istanbul plugin only instruments when `VITE_COVERAGE=true` is set on the dev-server process
  * (`requireEnv: true`), which `playwright.coverage.config.ts` alone sets — `check-render` and
  * `check-render-policy` boot this same config without it, and a production `vite build` never loads
@@ -63,6 +60,6 @@ export default mergeConfig(
         requireEnv: true,
       }),
     ],
-    build: { assetsInlineLimit: 0, sourcemap: true },
+    build: { sourcemap: true },
   }),
 );

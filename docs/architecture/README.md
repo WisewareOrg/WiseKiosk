@@ -6,9 +6,8 @@ embedded in [`explorer.md`](explorer.md) — both are generated from this
 model, never drawn by hand. Why LikeC4 and not D2/Mermaid/Structurizr/PlantUML: see
 [ADR 0003 rev 4](../decisions/0003-architecture-as-code-likec4.md).
 
-This tooling is **dev-only and siloed here** (per [`CI.md`](../CI.md)'s repository-shape gate): its
-`package.json`, lockfile, and `node_modules/` live in this directory; nothing depends on it at app
-build or runtime.
+This tooling is **dev-only and kept here**: its `package.json`, lockfile, and `node_modules/` live
+in this directory; nothing depends on it at app build or runtime.
 
 ## Layout
 
@@ -130,7 +129,7 @@ container is the code a module author writes that runs there, and it is drawn on
 defers an upstream.
 
 **Source `link`s** wire the model to real code: once the package roots
-[ADR 0021 rev 4](../decisions/0021-repository-layout.md) fixes hold source, a `link` property
+[ADR 0021 rev 5](../decisions/0021-repository-layout.md) fixes hold source, a `link` property
 on a container or component points at the source implementing it. This is how the model stops being a
 drawing and starts pointing at the code it describes, and it is checked at review
 ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)'s checklist, architecture links).

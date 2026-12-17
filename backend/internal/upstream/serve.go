@@ -39,6 +39,10 @@ type Route[Req, Resp any] struct {
 	// Fetch answers one request. A failure it returns is read with errors.As
 	// as an *Error; anything else is a module bug.
 	Fetch func(ctx context.Context, request Req) (Resp, error)
+	// Write answers a successful Fetch with the payload it returned. Nil answers 200 with the
+	// payload encoded as JSON; a module whose payload is not JSON sets it, and a failure is
+	// still the framework's.
+	Write func(w http.ResponseWriter, payload Resp)
 }
 
 // ServeHTTP reads at most maxRequestBytes of the request as the module's own type,
@@ -65,6 +69,11 @@ func (rt Route[Req, Resp]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	payload, err := rt.Fetch(r.Context(), request)
 	if err != nil {
 		rt.fail(w, err)
+		return
+	}
+
+	if rt.Write != nil {
+		rt.Write(w, payload)
 		return
 	}
 

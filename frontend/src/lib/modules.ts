@@ -2,6 +2,8 @@ import type { Component } from 'svelte';
 
 import type { ModuleOptions, ParkWaitTimesOptions, WeatherOptions } from '../config/types';
 import Clock from '../modules/clock/Clock.svelte';
+import Crafting from '../modules/crafting/Crafting.svelte';
+import { readCrafting } from '../modules/crafting/crafting';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
 import { postApiParkWaitTimes, postApiWeather } from './boundary/client';
@@ -77,6 +79,15 @@ export const modules: Record<string, ModuleEntry> = {
     // SRS062<!-- The wait a viewer sees is no more than five minutes behind its source -->'s and
     // SRS063<!-- The park-wait-times module asks an answering source at most once every five
     // minutes for a park -->'s figures are met.
+    readIntervalMs: 5 * 60 * 1000,
+  },
+  crafting: {
+    component: Crafting,
+    // The reading is the list and then each listed photo, in modules/crafting/crafting.ts.
+    read: readCrafting,
+    // How often the module is re-read, which is where
+    // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
+    // five minutes behind its source -->'s figure is met.
     readIntervalMs: 5 * 60 * 1000,
   },
 };

@@ -95,7 +95,7 @@ renderable browser-free.
 - **First `package.json` in the repo.** This activates the dormant npm supply-chain gates
   ([`CI.md`](../CI.md)'s dependency-vulnerability scanning). This ADR wires npm dependency tracking
   for `/docs/architecture` (pointed at that directory, so the manifest and its tracking entry sit in
-  the directory of the feature they serve, per `CI.md`'s repository-shape gate); the **`npm audit` CI
+  the directory of the feature they serve); the **`npm audit` CI
   gate is deliberately left unbuilt** as a now-unblocked backlog item, to keep this change tight.
 - **Rendering is fully automated in CI** — because diagrams are codegen, not a browser export,
   `arch-export` runs on every push with no chromium. Image (PNG/SVG) export, which *does* need a

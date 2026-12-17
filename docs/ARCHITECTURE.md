@@ -25,7 +25,7 @@ shape is a repository check, in [`CI.md`](CI.md), rather than a need.
 Those two containers project onto two package roots — `backend/` and `frontend/` — with the one
 boundary schema at `boundary/openapi.yaml` because it belongs to neither, and the release material in
 `deploy/` because it is outside the boundary
-([ADR 0021 rev 4](decisions/0021-repository-layout.md)).
+([ADR 0021 rev 5](decisions/0021-repository-layout.md)).
 
 Every diagram below is **generated from the validated [LikeC4 model](architecture/README.md)**, not
 drawn by hand. Edit `docs/architecture/model/` and run `just arch-export`, which regenerates each
@@ -53,6 +53,7 @@ graph TB
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  AllFree@{ shape: rectangle, label: "AllFree" }
   Operator -. "`Supplies the secret
 for each source`" .-> Wisekiosk
   Operator -. "`Places the configuration
@@ -64,9 +65,11 @@ one failed, and mirrors the rest`" .-> Viewer
 location a request names`" .-> OpenMeteo
   Wisekiosk -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  Wisekiosk -. "`Fetches the craft feeds,
+and the photos they name`" .-> AllFree
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Wisekiosk,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Wisekiosk,OpenMeteo,ThemeParksWiki,AllFree primary
+  linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/index.mmd -->
@@ -97,6 +100,7 @@ graph TB
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  AllFree@{ shape: rectangle, label: "AllFree" }
   Viewer@{ icon: "fa:user", shape: rounded, label: "Viewer" }
   Operator -. "`Supplies the secret
 for each source`" .-> Wisekiosk.Backend
@@ -111,19 +115,21 @@ for each module`" .-> Wisekiosk.Backend
 location a request names`" .-> OpenMeteo
   Wisekiosk.Backend -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  Wisekiosk.Backend -. "`Fetches the craft feeds,
+and the photos they name`" .-> AllFree
   Wisekiosk.Frontend -. "`Renders the configured
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4,5,6,7 stroke:#8D8D8D,stroke-dasharray:8 4
+  class Wisekiosk.Backend,Wisekiosk.Frontend,OpenMeteo,ThemeParksWiki,AllFree primary
+  linkStyle 0,1,2,3,4,5,6,7,8 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/containers.mmd -->
 The Component level (C4 L3) is drawn per container, in the two sections below, and the Deployment level
 in [§ Deployment](#deployment). The Backend container and each of its components carry a `link` to the
 source implementing it; where that source sits is
-[ADR 0021 rev 4](decisions/0021-repository-layout.md).
+[ADR 0021 rev 5](decisions/0021-repository-layout.md).
 
 **Every accepted, active `SYS` or `SRS` item binds somewhere in this model, and where one cannot, the
 model grows to draw what it obliges** — there is no exemption record, and which items are unbound is
@@ -137,7 +143,7 @@ Deployment level, which is the level drawn to carry them.
 
 Its source root is `backend/`, the Go module root, holding the shared framework under `internal/` and
 each upstream-backed module's shaping library under `internal/modules/<name>/`
-([ADR 0021 rev 4](decisions/0021-repository-layout.md)). Language and
+([ADR 0021 rev 5](decisions/0021-repository-layout.md)). Language and
 boundary-contract decision: [ADR 0001 rev 1](decisions/0001-backend-language-go.md); config-blindness:
 [ADR 0007 rev 2](decisions/0007-config-validation-allocation.md). What the backend must do is the
 [requirements tree](requirements/README.md); which obligations bind this container is the
@@ -178,7 +184,8 @@ type, and the composite is what the generated server interface is satisfied by. 
 value is written unkeyed, so a field given no route is a compile error. A route the schema declares
 and no module has taken up is therefore a compile error rather than a path answered from somewhere
 else. The module's method for its path is one line handing the request to its
-`upstream.Route`; everything that route runs on — the supplier's policies, the supplier built from
+`upstream.Route`; a module may serve more than one path, each with its own method and route, and a
+route's optional `Write` answers a successful `Fetch` in a form that is not JSON; everything that route runs on — the supplier's policies, the supplier built from
 them over the transport the route is given, the request type it decodes, the `Fetch` it calls — is
 in the module's own package.
 
@@ -187,7 +194,8 @@ module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often 
 answers from the held response where there is one; where there is not, it joins the call already in
 flight for that URL or starts one, and the flight spends one of the supplier's tokens before it makes
 the outbound call under a deadline and a size ceiling
-(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). A cache hit spends no
+(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->). An answer over the
+ceiling is refused as its body is read, once its status is judged. A cache hit spends no
 token and is never rejected, so the two bounds compose rather than compete
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and each
 supplier's bucket is its own, so one source's traffic never consumes another's budget. Concurrent
@@ -230,10 +238,12 @@ that box's `Fetch`, and the box asks the upstream client for each answer it need
 mapping — so neither half serves a payload without the other. The framework/module seam is drawn
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
 level is shared framework.
-A module's policies — both cache TTLs, rate limit and burst, outbound timeout, maximum response
-size — are its supplier's `Config`, written in that module's own package, and live nowhere else in
-code ([the module contract](contracts/module-contract.md)); that `Config` is data these components
-read rather than a component of its own. What a request carries is not among them: the
+A module's policies on its upstream calls — both cache TTLs, rate limit and burst, outbound
+timeout, maximum response size — are its supplier's `Config`, written in that module's own package, and live nowhere else in code
+([the module contract](contracts/module-contract.md)); that `Config` is data these components
+read rather than a component of its own. A bound on the module's own work across those calls, such
+as a time budget for a walk over several of them, is the module's own constant and not a `Config`
+field. What a request carries is not among them: the
 module reads it through the type the boundary schema generates and judges it there.
 
 **How much of a request the framework reads is the framework's figure, and it is a free choice.** No
@@ -261,8 +271,8 @@ connection for the life of the process. The limit relies on Go's transport relea
 connection slot when a connection dies (idle close, GOAWAY, server close); a Go upgrade that broke
 that would leave the host unreachable until restart, the failure that #402 park wait-time timeouts
 fixed, made permanent. Revisit it if an HTTP/1.1 source is added that fans out several concurrent
-calls per request, if the park source stops negotiating HTTP/2, or if a Go upgrade changes how the
-transport releases a dead connection's slot.
+calls per request, if the park source or the crafting image host stops negotiating HTTP/2, or if a Go
+upgrade changes how the transport releases a dead connection's slot.
 
 **How long a connection may take to send its request headers is the server's figure, and it is a
 free choice.** No obligation names it. It is ten seconds, set where `cmd/` builds the server and
@@ -289,11 +299,13 @@ graph TB
     WisekioskBackend.RouteHandler@{ shape: rectangle, label: "Route handler" }
     WisekioskBackend.WeatherShaping@{ shape: rectangle, label: "Weather shaping" }
     WisekioskBackend.WaitTimesShaping@{ shape: rectangle, label: "Wait-times shaping" }
+    WisekioskBackend.CraftingShaping@{ shape: rectangle, label: "Crafting shaping" }
     WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
     WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  AllFree@{ shape: rectangle, label: "AllFree" }
   Operator -. "`Places the configuration
 into the served tree`" .-> WisekioskBackend.StaticServing
   Operator -. "`Supplies the secret
@@ -306,20 +318,25 @@ for each module`" .-> WisekioskBackend.RouteHandler
 shared rejection`" .-> WisekioskBackend.RouteHandler
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WeatherShaping
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WaitTimesShaping
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.CraftingShaping
   WisekioskBackend.UpstreamClient -. "`Resolves the secret,
 where one is named`" .-> WisekioskBackend.SecretResolution
   WisekioskBackend.WeatherShaping -. "`Gets the answer for
 an address, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.WaitTimesShaping -. "`Gets live and schedule
 answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CraftingShaping -. "`Gets each craft feed and the
+photos it names, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
   WisekioskBackend.UpstreamClient -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  WisekioskBackend.UpstreamClient -. "`Fetches the craft feeds,
+and the photos they name`" .-> AllFree
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/backendComponents.mmd -->
@@ -334,9 +351,13 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
 - **`DefaultTimeout` — the longest one outbound call is given, set for the host rather than for a
   source.** The display's single-core host, under the load of its browser starting, takes several
   seconds over a cold TLS handshake, so a figure chosen against either source's own latency abandons
-  calls the host is merely slow to complete (#402 park wait-time timeouts). Both routes use it, so the
+  calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
-  sequential calls at that timeout, stays below the page's read deadline.
+  sequential calls at that timeout or the budget the module sets on them, stays below the page's
+  read deadline. The crafting list makes its three feed calls at once, so its worst case is one call
+  at the timeout. Its photos are asked one at a time by the page, each request with a deadline of its own, and
+  one that runs out is left out ([the module contract](contracts/module-contract.md), the free-choice
+  record's outbound-timeout paragraph).
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -352,7 +373,15 @@ supplier can hold is what its tokens can write before the oldest entry expires: 
 each. Failures are held too, so the longer TTL governs, and a flight can hold its token for up to
 `Timeout` before it writes. That product is the supplier's worst-case resident bytes, and it is where
 the two undefaulted figures land — a generous `MaxBytes` is multiplied by however many distinct URLs
-the rate admits, not paid once.
+the rate admits, not paid once. For a supplier whose module names few targets the product is a true
+but loose bound: the operative one is the number of distinct targets the module can name within one
+hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's is
+(3 + 2 × 3 × 50) × `MaxBytes`, however many placements there are: its three feed bodies, and the
+photo bodies held as successes for 24 hours, a photo's failure not held. The photo route admits only
+the photo of one of the newest posts of the craft a request names, within the largest window a
+request may name, 50, so the photos it can hold are 3 crafts × 50 per feed version, and at most two
+feed versions are alive within one hold. It excludes each reply,
+built transiently, a photo's reply holding that photo's bytes and the list's none.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.
@@ -362,7 +391,7 @@ SYS007<!-- The declared minimum host, and staying within it --> declares.
 Its source root is `frontend/`, the npm package root, holding the
 framework half under `src/lib/`, each module's component under `src/modules/<name>/`, and the one
 configuration schema — carrying a named section per module, authored nowhere else — under
-`src/config/` ([ADR 0021 rev 4](decisions/0021-repository-layout.md)). Svelte 5 + Vite, a static single-page bundle
+`src/config/` ([ADR 0021 rev 5](decisions/0021-repository-layout.md)). Svelte 5 + Vite, a static single-page bundle
 served as static files ([ADR 0018 rev 1](decisions/0018-frontend-svelte-vite-static-spa.md)); each
 module's poll cadence is that module's own need
 ([the module contract](contracts/module-contract.md)); configuration validation is frontend-owned
@@ -397,6 +426,7 @@ graph TB
     WisekioskFrontend.Clock@{ shape: rectangle, label: "Clock" }
     WisekioskFrontend.Weather@{ shape: rectangle, label: "Weather" }
     WisekioskFrontend.ParkWaitTimes@{ shape: rectangle, label: "Park wait times" }
+    WisekioskFrontend.Crafting@{ shape: rectangle, label: "Crafting" }
     WisekioskFrontend.Configuration@{ shape: rectangle, label: "Configuration load and validation" }
     WisekioskFrontend.Layout@{ shape: rectangle, label: "Layout assembly" }
     WisekioskFrontend.ModuleHost@{ shape: rectangle, label: "Module host" }
@@ -418,7 +448,7 @@ for each module`" .-> WisekioskBackend
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
+  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Crafting,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
   linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
@@ -476,9 +506,12 @@ every module, chosen against the route's success TTL
 instead, and a different question. It is far shorter than any module's cadence. Without it a
 request that never settles leaves a region in its first-paint state for as long as the display runs,
 and a waiting line that never resolves cannot be told from a module that is broken. It
-sits above the slowest route's worst case (the park route's two sequential outbound calls at the
-framework timeout), so a slow source is reported by the backend as that module's failure rather than
-abandoned here as an answer that never came.
+sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
+so a slow source is reported by the backend as that module's failure rather than abandoned here as
+an answer that never came. Each photo request of the crafting module has a deadline of its own (§ Backend), so
+the photos asked one after another are not held to one between them; what a photo request the page
+gives up on leaves behind is [the module contract](contracts/module-contract.md)'s, in the
+free-choice record's outbound-timeout paragraph.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:
@@ -503,7 +536,7 @@ binder that reflects on every request out of this backend
 ([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)).
 
 The one schema is `boundary/openapi.yaml`, and what is generated from it lands inside the package
-that compiles it ([ADR 0021 rev 4](decisions/0021-repository-layout.md)). What generation and
+that compiles it ([ADR 0021 rev 5](decisions/0021-repository-layout.md)). What generation and
 compilation between them assert, and what they leave unproven, is [`CI.md`](CI.md)
 § *Generated boundary contract*.
 

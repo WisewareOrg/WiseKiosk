@@ -1,0 +1,27 @@
+active: true
+derived: false
+header: |
+  The projects the crafting module chooses from are no more than twenty-four hours and five minutes behind its source
+level: 85
+links:
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+normative: true
+rationale: |
+  A craft project does not change once published, so a post reaching the display up to a day late
+  costs a viewer nothing. The figure is the twenty-four-hour feed hold plus the five-minute read, as
+  the module contract's § Cadence and TTL are chosen together composes them.
+ref: ''
+reviewed: 12tmhLE5LZ58TSpGbPW3bp9iLrn1QZlvpchw4mMnhkY=
+status: accepted
+text: |
+  What the crafting module chooses its projects from shall be no more than twenty-four hours and five
+  minutes behind what its source publishes.
+verification-justification: |
+  Settles, from the route's declared policy, that a feed's answer is held for no longer than
+  twenty-four hours, and, on a rendered page under a driven clock against a staged answer that
+  changes, that the changed answer is shown without a reload once the page's five-minute read interval
+  has passed. Leaves unproven the bound as one observed age, each half holding only its own figure and
+  the bound being their sum by the rationale's arithmetic; how far behind its makers the source itself
+  runs, which is another party's; and any ageing that shows only over a span longer than the harness
+  holds.
+verification-method: test

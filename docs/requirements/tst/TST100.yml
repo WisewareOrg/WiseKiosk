@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept
+level: 122
+links:
+- SRS077: 9ru4pi5-pPIBGsJNQMEK_xGn2xainX8eN6TRk--yoXI=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
+    *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+reviewed: Yq61go2ufHPX96I6Xkli_5hOgI71s7toV30CVhr8mvA=
+status: accepted
+text: |
+  In the module's shaping, against hand-written feeds and without a network: posts filed under a
+  category the module names and posts with no photo are dropped from the candidates, the category
+  match case-folded and whole-string, and a post filed under a video tutorials category, the
+  valid-but-similar case, is kept; a post whose title holds ebook, ebooks, e-book, e-books, lookbook or
+  lookbooks as a whole word, in any letter case, under a project's category and with punctuation
+  closing or opening it, is dropped; and a post whose title holds those letters only inside a longer
+  word, a hyphenated one included, or the word book or books alone, is kept.
+verification-justification: |
+  Settles the exclusions and their match rules against the hand-written feeds. Leaves unproven
+  categories the feeds do not hold, and that a kept category holds only projects, the accepted
+  imperfection; and announcements titled without those words, or projects titled with one, which the
+  rule would keep or cut wrongly.
+verification-method: test

@@ -18,7 +18,7 @@ export default defineConfig({
   // Three populations, one tier. The framework's own render tests sit together under `tests/render/`;
   // a shared component's sits in `src/lib/<component>/` beside the component, mounted through a `.mock.svelte` beside the component; a
   // module's sits in that module's directory beside the component it reads
-  // ([ADR 0021 rev 4](../docs/decisions/0021-repository-layout.md)), so the root is the package and
+  // ([ADR 0021 rev 5](../docs/decisions/0021-repository-layout.md)), so the root is the package and
   // the three are named rather than one directory being the definition. `.spec.ts` alone, which is
   // what keeps the unit tier's `.test.ts` files out of this runner's reach.
   testDir: '.',
@@ -42,7 +42,6 @@ export default defineConfig({
   webServer: {
     command: `node_modules/.bin/vite --config vite.config.render.ts --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: !process.env.CI,
     stdout: 'ignore',
     stderr: 'pipe',
   },

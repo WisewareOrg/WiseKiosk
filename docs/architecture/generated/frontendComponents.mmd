@@ -7,6 +7,7 @@ graph TB
     WisekioskFrontend.Clock@{ shape: rectangle, label: "Clock" }
     WisekioskFrontend.Weather@{ shape: rectangle, label: "Weather" }
     WisekioskFrontend.ParkWaitTimes@{ shape: rectangle, label: "Park wait times" }
+    WisekioskFrontend.Crafting@{ shape: rectangle, label: "Crafting" }
     WisekioskFrontend.Configuration@{ shape: rectangle, label: "Configuration load and validation" }
     WisekioskFrontend.Layout@{ shape: rectangle, label: "Layout assembly" }
     WisekioskFrontend.ModuleHost@{ shape: rectangle, label: "Module host" }
@@ -28,5 +29,5 @@ for each module`" .-> WisekioskBackend
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
+  class WisekioskFrontend.PageShell,WisekioskFrontend.Clock,WisekioskFrontend.Weather,WisekioskFrontend.ParkWaitTimes,WisekioskFrontend.Crafting,WisekioskFrontend.Configuration,WisekioskFrontend.Layout,WisekioskFrontend.ModuleHost,WisekioskBackend primary
   linkStyle 0,1,2,3,4,5 stroke:#8D8D8D,stroke-dasharray:8 4

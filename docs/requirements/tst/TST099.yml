@@ -1,0 +1,26 @@
+active: true
+derived: false
+header: |
+  A project whose photo does not come back is left out
+level: 121
+links:
+- SRS076: i7g0Gm03lTDwJ3xqJ7DVlPCcnlV2gCI5mo3J11ci2Jc=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: 'it(''TST099:'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
+  type: file
+reviewed: S9wINgV0svxZkOkv6p_pwKqnM7BgYfvgY2LwQaC8piY=
+status: accepted
+text: |
+  In the page's read, against a stubbed list and photo route and without a network: a project whose
+  photo route answers with a failure, or does not answer, is left out of the reading, while a project
+  whose photo comes back is handed on with it and a failure entry passes unchanged.
+verification-justification: |
+  Settles the leaving out of a project whose photo cannot be had, for each way staged. Leaves unproven
+  a photo that comes back but does not decode in the browser, and a photo failing in a way other than
+  those staged, which the framework's classification covers.
+verification-method: test

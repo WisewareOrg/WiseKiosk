@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 )
 
 // captured is the recorded response every shaping case runs against: one real
@@ -715,31 +716,6 @@ func readTime(t *testing.T, written string) time.Time {
 	return at
 }
 
-// fuzzHangBudget is the per-input wall-clock deadline runWithin enforces.
-const fuzzHangBudget = time.Second
-
-// runWithin fails the test if fn has not returned within budget, naming the
-// target that hung, or if fn returns a non-nil error. fn runs on its own
-// goroutine and reports through its return value: FailNow must be called
-// only from the goroutine running the test.
-func runWithin(t *testing.T, budget time.Duration, name string, fn func() error) {
-	t.Helper()
-
-	done := make(chan error, 1)
-	go func() {
-		done <- fn()
-	}()
-
-	select {
-	case err := <-done:
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-	case <-time.After(budget):
-		t.Fatalf("%s did not return within %s", name, budget)
-	}
-}
-
 // FuzzShape drives Shape with bytes, seeded from the captured response
 // (`check-fuzz`, docs/CI.md § Backend fuzz), and asserts two calls on the
 // same bytes are equal by their marshalled form.
@@ -751,7 +727,7 @@ func FuzzShape(f *testing.F) {
 	f.Add(seed)
 
 	f.Fuzz(func(t *testing.T, body []byte) {
-		runWithin(t, fuzzHangBudget, "FuzzShape", func() error {
+		fuzztest.RunWithin(t, "FuzzShape", func() error {
 			first, firstErr := Shape(body)
 			second, secondErr := Shape(body)
 			if (firstErr == nil) != (secondErr == nil) {
@@ -786,7 +762,7 @@ func FuzzValidate(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, lat, lon float64) {
-		runWithin(t, fuzzHangBudget, "FuzzValidate", func() error {
+		fuzztest.RunWithin(t, "FuzzValidate", func() error {
 			_ = validate(point(lat, lon))
 			return nil
 		})

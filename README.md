@@ -1,8 +1,8 @@
 # WiseKiosk
 
-A config-driven smart-mirror display. A full-screen browser page renders a fixed set of five modules
-— `clock`, `compliments`, `weather` (Open-Meteo), `AviationWeather` (CheckWX METAR/TAF), and
-`DisneyWaitTimes` (themeparks.wiki) — from a handful of public APIs, running unattended on a display
+A config-driven smart-mirror display. A full-screen browser page renders a fixed set of four modules
+— `clock`, `weather` (Open-Meteo), `park_wait_times` (themeparks.wiki), and `crafting` (the allfreeknitting.com, allfreesewing.com and
+favequilts.com feeds) — from a handful of public APIs, running unattended on a display
 behind one-way glass. What that glass returns where the display carries nothing is the point rather
 than a side effect: the page spends what light it spends on what it presents,
 and next to none anywhere else, so the surface it does not fill is mirror (SYS008<!-- The surface carrying no content is a mirror -->). How much that
@@ -12,7 +12,7 @@ the configuration names which one each module goes in
 SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths -->); there
 is nothing to interact with, it renders and it refreshes. Shipped as one container image; each
 deployment is independent, customised through configuration, never through a fork
-(SYS003<!-- A deployment is parameterised from outside the image -->). A sixth module is added by
+(SYS003<!-- A deployment is parameterised from outside the image -->). Another module is added by
 the documented six-part contract in
 [`docs/contracts/module-contract.md`](docs/contracts/module-contract.md).
 
@@ -82,7 +82,7 @@ explain, orient, and cite rather than oblige.
   of fact, and what each one excludes. Read this before adding to any document.
 - [`docs/requirements/`](docs/requirements/README.md) — the specification, and how the tree is gated
   ([ADR 0002 rev 4](docs/decisions/0002-requirements-management-doorstop.md),
-  [ADR 0005 rev 4](docs/decisions/0005-traceability-gating.md)).
+  [ADR 0005 rev 5](docs/decisions/0005-traceability-gating.md)).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — the living description of the system as built
   (a skeleton until code lands).
 - [`docs/TESTING.md`](docs/TESTING.md) — the test architecture, written as a specification before any

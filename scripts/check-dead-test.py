@@ -14,7 +14,8 @@ never discovered a file has nothing to say about it.
   candidate precisely so that the glob gap is visible rather than definitional.
 - **Reach**, from each runner's own discovery: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
   which respect build tags and the host's filename suffixes; `vitest list --filesOnly`; and
-  `playwright test --list`. There is no per-file allowlist to append to
+  `playwright test --list`
+  over every `frontend/playwright*.config.ts`. There is no per-file allowlist to append to
   ([ADR 0010 rev 3](../docs/decisions/0010-runtime-materialised-gate-fixtures.md) rules out a
   hand-maintained per-file list), so a file that stops being reached is closed by wiring it to a
   runner or by deleting it.
@@ -138,15 +139,16 @@ def vitest_reach(failures):
     return {found for entry in entries if (found := relative(entry["file"]))}
 
 
-def playwright_reach(failures):
-    """The files Playwright would run, from its own collection. `--list` collects and reports
-    without running, so no browser and no dev server is started."""
+def playwright_reach(config, failures):
+    """The files one Playwright config would run, from its own collection; `config` is its path
+    relative to the repository root. `--list` collects and reports without running, so no browser
+    and no dev server is started."""
     with tempfile.TemporaryDirectory() as directory:
         report = Path(directory) / "playwright.json"
         stdout = run(
             [
                 str(PLAYWRIGHT), "test",
-                "--config", "frontend/playwright.config.ts",
+                "--config", config,
                 "--list", "--reporter=json",
             ],
             failures,
@@ -155,7 +157,7 @@ def playwright_reach(failures):
         if stdout is None:
             return set()
         if not report.is_file():
-            failures.append(f"{PLAYWRIGHT.name} --list wrote no report — this measured no reach")
+            failures.append(f"{PLAYWRIGHT.name} --list over {config} wrote no report — this measured no reach")
             return set()
         collected = json.loads(report.read_text(encoding="utf-8"))
 
@@ -184,10 +186,16 @@ def main():
     ]
 
     failures = []
+    configs = sorted((ROOT / "frontend").glob("playwright*.config.ts"))
+    if not configs:
+        return fail(problems + ["no Playwright config found — this measured no reach"])
+    playwright = set()
+    for config in configs:
+        playwright |= playwright_reach(config.relative_to(ROOT).as_posix(), failures)
     reach = {
         "go": go_reach(failures),
         "vitest": vitest_reach(failures),
-        "playwright": playwright_reach(failures),
+        "playwright": playwright,
     }
     if failures:
         # The difference below is not computed: subtracting a reach nobody measured reports every

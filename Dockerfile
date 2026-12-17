@@ -1,4 +1,4 @@
-FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS web
+FROM node:26-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS web
 WORKDIR /src
 COPY frontend/ frontend/
 COPY boundary/ boundary/
@@ -7,10 +7,10 @@ RUN cd frontend && node_modules/.bin/orval
 RUN frontend/node_modules/.bin/json2ts --input frontend/src/config/schema.json --output frontend/src/config/types.ts --additionalProperties false
 RUN frontend/node_modules/.bin/vite build frontend
 # vite copies frontend/public/ into dist/, the gitignored local config.json with it; where a
-# deployment's configuration comes from instead is ADR 0021 rev 4's and ADR 0020 rev 6's.
+# deployment's configuration comes from instead is ADR 0021 rev 5's and ADR 0020 rev 6's.
 RUN rm -f frontend/dist/config.json
 
-FROM golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS build
+FROM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build
 WORKDIR /src/backend
 COPY backend/ ./
 COPY boundary/ ../boundary/

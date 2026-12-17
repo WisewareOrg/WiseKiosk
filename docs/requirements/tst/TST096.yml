@@ -1,0 +1,28 @@
+active: true
+derived: false
+header: |
+  Each craft is asked for the count and window its configuration names
+level: 118
+links:
+- SRS076: i7g0Gm03lTDwJ3xqJ7DVlPCcnlV2gCI5mo3J11ci2Jc=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: 'it(''TST096: reads crafting once'
+  path: frontend/src/lib/modules.test.ts
+  sha: 0c700d5aebce19854964bc592be8bdbca42e96ec6e7956ed3a353b2d894a66a8
+  type: file
+reviewed: BS6uYT_zJ1QnlPiO72ALDZcfjxnEjqfJlfbNA-0hcIc=
+status: accepted
+text: |
+  Given a configuration naming, for each craft, a count and recent window that differ from each other
+  craft's and from the schema defaults, apply one read of the module, and observe at the request the
+  page sends that each craft is asked for its own configured count and window, none taking another
+  craft's.
+verification-justification: |
+  Settles that each craft's configured pair reaches the request the page sends; that the backend
+  samples by the pair it is asked for is the shaping's, checked beside it under the same parent. Leaves
+  unproven the chain from configuration through the page and the route to the sample, which no run
+  drives whole.
+verification-method: test

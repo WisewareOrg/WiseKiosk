@@ -29,8 +29,7 @@ just                # the gate roster: every check, beside what it asserts or wh
 just verify         # every check the PR gate runs that has a local form — the wise-ci checks with
                     # a local form are excluded, and pr-title and repo-floor have no local form at
                     # all (docs/CI.md § Gate wiring)
-just hooks-install  # once per clone: the pinned pre-commit toolchain, into scripts/.venv
-scripts/.venv/bin/pre-commit install  # once per clone: advisory hooks at commit, commit message and push
+uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
 
 `mise.toml` and `mise.lock` pin the toolchain `just verify` runs on, and CI installs from the same
@@ -156,6 +155,9 @@ appended for the same reason; inserting one is permitted
     the divergence surfaces as one accepting what the other rejects. That instance is an example:
     nothing enumerates the ADRs allocating a rule to one place, so a list here would be wrong as soon
     as another one does.
+26. **Tooling environment.** Does the change declare a Python dependency anywhere but the root
+    `pyproject.toml`, or run a declared tool, or a script that imports a declared library, other
+    than through the root project?
 
 **Requirements**
 
@@ -173,7 +175,7 @@ appended for the same reason; inserting one is permitted
 25. **Doorstop extensions.** Where the change edits a requirements `.doorstop.yml`, is its
     `extensions:` block still present? That block is what makes an edit to a verifying test
     invalidate the item's review until a human re-checks it
-    ([ADR 0005 rev 4](docs/decisions/0005-traceability-gating.md)). Both `Document.save()` and an
+    ([ADR 0005 rev 5](docs/decisions/0005-traceability-gating.md)). Both `Document.save()` and an
     unrecognised key drop it in silence, so a specification that has lost it still reports clean.
 
 **Checks**
