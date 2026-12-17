@@ -1,20 +1,13 @@
 # 0017 — Authored language follows the artifact's audience: Go and TypeScript ship, Python checks the repository
 
 **Status:** accepted
-**Decided:** 2026-12-05 (the library rule, at #613 root Python tooling project; the audience rule
-taken 2026-08-04 in #60 authored-language set, after
-[ADR 0016 rev 13](0016-maintained-tools-for-standard-artifacts.md)'s decision settled which authored
-checks survive at all)
-**Rev:** 11
+**Decided:** 2026-08-16 (CSS's product-stylesheet disposition added; the audience rule itself taken
+2026-08-04 in #60 authored-language set, taken after
+[ADR 0016 rev 13](0016-maintained-tools-for-standard-artifacts.md) settled which authored checks survive at all)
+**Rev:** 10
 
 ## Revisions
 
-- **rev 11** — 2026-12-05 — the library rule for what checks this repository is restated: a repository
-  script may use any library the root tooling environment declares, in place of the standard library
-  alone with a Doorstop-silo exception. The Decision table's second row, the Doorstop-silo paragraph,
-  the passages that leaned on that paragraph and the index cell move with it. This changes what the
-  table's second row names, so the `Decided` date moves with it; the audience rule, the derivation
-  rule and the authored language set are unchanged (#613 root Python tooling project).
 - **rev 10** — 2026-10-15 — removes the enforcement mechanism and the alternative that adopted it;
   what was chosen is unchanged, so the `Decided` date does not move (#432 delete check-languages).
 - **rev 9** — 2026-09-13 — `scripts/check-languages.py` declares `svg` an asset a build serves rather
@@ -86,7 +79,7 @@ fails on a language that has neither. A set nobody bounded is an obligation nobo
 
 **One of the candidates is already owed and the other is not.** Python is unconditional here for
 reasons that have nothing to do with checks: Doorstop ([ADR 0002 rev 4](0002-requirements-management-doorstop.md))
-and Sphinx ([ADR 0004 rev 2](0004-docs-site-sphinx-needs.md)) both require it, and CI installs it
+and Sphinx ([ADR 0004 rev 2](0004-docs-site-sphinx-needs.md)) both require it, and CI installs it for two jobs
 whatever the check scripts are written in. Nothing obliges Node in the repository-checks layer at
 all — all seven `.mjs` scripts import only `node:fs`, `node:child_process` and `node:path`, and five
 carry a header comment recording that they deliberately scan plain text rather than reach for a
@@ -99,9 +92,8 @@ asymmetry is about which layer owes which interpreter, not about which language 
 
 Symmetrically, a Python check that reads the requirements tree imports `doorstop` or `yaml` and so
 pays no interpreter this repository was not already installing. The Node dependency is habit; the
-Python one is the root tooling environment, which declares both. A Python check that reads something
-else — the decisions directory, say — imports neither and still pays nothing, which is the asymmetry
-rather than an exception to it.
+Python one is the Doorstop silo. A Python check that reads something else — the decisions directory,
+say — imports neither and still pays nothing, which is the asymmetry rather than an exception to it.
 
 ## Decision
 
@@ -111,7 +103,7 @@ authors **programs** in.
 | Artifact | Authored in |
 |---|---|
 | What ships to a user or an operator — the kiosk, and the tools an operator runs | Go, TypeScript, the Svelte component format ([ADR 0018 rev 1](0018-frontend-svelte-vite-static-spa.md)), and CSS for the shared product stylesheet ([the display styling contract](../contracts/display-styling-contract.md)) |
-| What checks this repository | Python, using the standard library and the libraries the root tooling environment declares |
+| What checks this repository | Python, standard library only |
 
 **CSS carries a second, unrelated disposition beside the row above: a Furo theme override that is
 documentation rather than a program**, an asset the Sphinx docs-site build serves and outside this
@@ -155,9 +147,10 @@ itself Python. A rule with no subject is not kept for the one file that predates
 toolchain and the classifier arm exactly as they are, so the exclusion of JavaScript would become a
 rule about file extensions.
 
-**A repository script may use any library the root tooling environment
-([ADR 0030 rev 1](0030-python-tooling-at-the-root.md)) declares.** It is what makes `doorstop` and
-`yaml` available to a check that reads the requirements tree.
+**Scripts that read the requirements tree run in the Doorstop silo venv and may use its libraries.**
+That is [`../CI.md`](../CI.md)'s tooling-siloed-with-the-feature rule reaching this decision, not a
+carve-out from it: the silo is what makes `doorstop` and `yaml` available, and it is why a check that
+reads the tree is a different artifact from one that reads the repository.
 
 **The artifacts that did not conform when this was decided each carry a disposition rather than an
 exemption:** `scripts/check-branch.sh` converts (#109 check-branch conversion); the four index, silo
@@ -190,10 +183,11 @@ tree decided rather than on anyone's intention.
   a single grandfathered `.sh` still buys sh a classifier arm and its fixtures — the language's full
   price with none of the bound. Grandfathering saves the rewrite and forfeits the reason for it.
 - **A carve-out for `scripts/splice-arch-diagrams.mjs`**, which runs only inside `check-arch` and so
-  is siloed with the LikeC4 toolchain it serves. Rejected by the arithmetic in the line above: it
-  saves 79 lines of conversion and gives up the bound, because the language stays in the registry
-  either way. The library rule survives the same test only because it is about *libraries the root
-  environment declares*, not about a second authoring language.
+  is siloed with the LikeC4 toolchain it serves — the same reasoning that admits the Doorstop venv
+  above. Rejected by the arithmetic in the line above: it saves 79 lines of conversion and gives up
+  the bound, because the language stays in the registry either way. The Doorstop exception survives
+  the same test only because it is about *libraries a silo provides*, not about a second authoring
+  language.
 - **Enumerate every permitted format instead of deriving them.** Rejected: an enumeration would need
   revising the first time an adopted tool brings a configuration format, and
   [ADR 0016 rev 13](0016-maintained-tools-for-standard-artifacts.md) adopts four tools that bring TOML and a
