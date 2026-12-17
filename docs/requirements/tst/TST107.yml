@@ -21,23 +21,22 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
   type: file
-reviewed: iXbMgFJnubAcV3Hb8ZKuqkV_bH_63WEq5BvEY7QOk4c=
+reviewed: Z8uocx6H0frFMszDiceMtomEDAciRzbDcI-MiDrIRQY=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source, under the module's own
   clock: two places filled one after the other, the staged feed changing between them, the second is
-  drawn from the feed as changed; a held project is answered for its place just short of
-  twenty-four hours after it was held, and its place filled afresh once they have passed; and, its
-  fill taking time, a held project is no longer answered once twenty-four hours less the page's read
-  deadline have passed since its feed was asked. In the page's read, against a stubbed route, one
-  place's answer running past its share: no request is let run past the read's deadline, and that
-  deadline is no longer than the margin by which the route's hold was checked short of twenty-four
-  hours. And on the rendered page under a driven clock, against a staged answer that changes: once
-  the page's five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
+  drawn from the feed as changed; and a held project is answered for its place just short of
+  twenty-four hours after it was held, and its place filled afresh once they have passed. With a
+  project's fill staged to take minutes, and on the page one place's answer staged to come slowly,
+  the held project stops being answered, counted from when its feed was asked, early enough that a
+  read asking for its place still ends within twenty-four hours of that ask. And on the rendered page
+  under a driven clock, against a staged answer that changes: once the page's five-minute read
+  interval has passed, the changed answer is shown, without the page being reloaded.
 verification-justification: |
   Settles each part of the bound: a fill draws from the feed as it stands, a project is held for no
-  longer than twenty-four hours, and the page shows a changed answer once its five-minute read
-  interval has passed, the hold counted from before the feed is asked, and a read asking every place within
-  the margin by which the hold is checked short of a day. Leaves unproven the bound as one observed age, each part holding only its own
-  figure; and any ageing that appears only over a span longer than the suite runs.
+  longer than twenty-four hours, counted from when its feed is asked and ending early enough that a
+  read asking for it ends within the day, and the page shows a changed answer once its five-minute
+  read interval has passed. Leaves unproven the bound as one observed age, each part holding only its
+  own figure; and any ageing that appears only over a span longer than the suite runs.
 verification-method: test

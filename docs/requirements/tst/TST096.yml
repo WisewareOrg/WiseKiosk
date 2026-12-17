@@ -17,19 +17,19 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
   type: file
-reviewed: gWxBPn7Ay8VmDILVn0IZ4uKnBKWRkHgBvsLYa9av_3k=
+reviewed: A_FbO6DVETHQ5VUu0Y7yZGM5hdJEY7CMNPF7KjJZq_Y=
 status: accepted
 text: |
   Given a configuration naming, for each craft, a count and recent window that differ from each other
   craft's and from the schema defaults, apply one read of the module, and observe at the requests the
   page sends that each craft is asked for each of its places from the first to its configured count
   and for no other, each under its own configured window, none taking another craft's. Given a place
-  whose answer runs past its share of the read's deadline, apply one read, and observe at the requests
-  the page sends that every place after it is still asked.
+  whose answer is staged to come so slowly that the read leaves it unanswered, apply one read, and
+  observe at the requests the page sends that every place after it is still asked for on that read.
 verification-justification: |
-  Settles that each craft's configured pair reaches the requests the page sends, and that a read whose answer runs past its share still asks every
-  later place; that the backend
-  fills by the window it is asked for is the shaping's, checked beside it under the same parent.
+  Settles that each craft's configured pair reaches the requests the page sends, and that a place
+  left unanswered does not stop the read asking every later place; that the backend fills by the
+  window it is asked for is the shaping's, checked beside it under the same parent.
   Leaves unproven the chain from configuration through the page and the route to the fill, which no
   run drives whole.
 verification-method: test

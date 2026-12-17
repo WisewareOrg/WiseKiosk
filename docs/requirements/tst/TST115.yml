@@ -21,15 +21,16 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
   type: file
-reviewed: lVTgxJZGyGLWXxH6Uve-CavzXRtbokO42IFDqtTO52o=
+reviewed: unVpoNhuaJqbMjxfM_utP8rdUY9D_VcJURwDmLe8oqU=
 status: accepted
 text: |
   On the rendered page, with the module's route stubbed: a craft none of whose places comes back with
-  a project is drawn as a turn of its own in its place, in its craft's wording naming its cause, and
-  the other crafts keep their turns; and with no place of any craft coming back with a project, at
-  least one answered as having none, or a read that asked for none, each craft is drawn as its own
-  failure turn. In the page's read, against a stubbed route, a craft's failure is worded for that
-  craft by its cause, each cause in its own wording: its feed failed, no project, or not answered.
+  a project is drawn as a turn of its own in its place, in its craft's wording saying why, and the
+  other crafts keep their turns; and with no place of any craft coming back with a project, at least
+  one answered as having none, or a read that asked for none, each craft is drawn as its own failure
+  turn. With a craft's places left without a project by each cause, its feed answering with a
+  failure, answered as having none, or not answered, the failure the page shows for that craft says
+  which of these it was.
 verification-justification: |
   Settles that the page draws a craft's failure in its place as a turn of its own in a wording naming its cause, without disturbing
   the others. Leaves unproven whether a viewer across a room reads the turn as a failure.
