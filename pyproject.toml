@@ -16,7 +16,7 @@ dev = [
     "furo==2025.12.19",
     "PyYAML==6.0.4",
     "check-reqs",
-    "doorstop",
+    "doorstop",  # unpinned: its version is the one check-reqs pins
 ]
 
 [tool.uv.sources]
