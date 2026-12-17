@@ -1,24 +1,27 @@
 active: false
 derived: false
 header: |
-  Pending: a failed draw, park or photo costs only its own campground, and a failed count fails the module
+  Pending: a camping read none of whose places comes back with a campground is shown as the module's failure
 level: 155
 links:
-- SRS101: X8vAwTpv2qPK-VLZtuCv15v8NhrUlV7UMm2G6GbwsYE=
+- SRS100: hlOfAAA1quF-3fATqeKMEgwEthUCE6W3wVPGRKwLt1M=
 normative: true
 rationale: ''
 ref: ''
-reviewed: lTm1SQinys9sBQdssMH8gWfS3V7fsnQ9vgUmv_TutuM=
+reviewed: jbYixeOJLWaXfT7f8GXFPRYhEs-kyZdCjUsFCVM2Xn4=
 status: proposed
 text: |
-  Pending: test at the module's route against staged hosts, asserting that a draw or park read
-  failing by status, parse or timeout is stepped past to the next position; that a failing photo
-  drops out of its set unreplaced, its campground carried with the photos that arrived, for each
-  photo failure driven: a status, over the size cap, not a JPEG or a PNG, a redirect, off the image
-  host; that a campground none of whose photos arrived is stepped past; and that a failed count read
-  fails the request. Lands with #677 camping implementation; activated and given a references entry
-  then.
+  Pending: at the module's route, through its own suppliers against a staged source: a place is
+  answered as having no campground where the list names no eligible campground and where every
+  eligible one is held in another place; and with a failure where the list is refused, where the drawn
+  campground's park is refused, and where one of its photos is not answered. In the page's read,
+  against a stubbed route, in a read where any place comes back, or a read that asked for none, one
+  place answered as having none while every other fails included: a read none of whose places comes
+  back with a campground, each by a failure, by none or by no answer, is the module's failure as one
+  entry; and a read one of whose places comes back with a campground is shown by its campgrounds
+  alone. Lands with #677 camping implementation; activated and given a references entry then.
 verification-justification: |
-  Settles each failure kind driven costing only its own position, photo or campground. Leaves unproven
-  a failure kind no case stages.
+  Settles each way a place is left without a campground at the route, and that a read left with none
+  is shown as the module's failure while a read with one is not. Leaves unproven a list or park
+  failing in a way the staged source does not produce, which the framework's classification covers.
 verification-method: test

@@ -4,7 +4,7 @@ header: |
   The camping page has one request outstanding at a time
 level: 118
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
   The Pi Zero-class display host cannot serve every place at once, and a burst of requests queues

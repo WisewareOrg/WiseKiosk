@@ -1,30 +1,31 @@
 active: true
 derived: false
 header: |
-  The camping module carries each place's campground across the boundary, and shows a read with none as its one failure
+  The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure
 level: 103
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  A viewer is shown a campground as its name over its park and state with its photos and both
-  descriptions, carried in the answer so the page reaches nowhere else for them. The page asks for
-  each place, so only it sees that a read brought no campground back, and it shows one failure
-  worded alike for every such cause, which a viewer across a room cannot act on and each of which
-  passes; the module's UI design spec proposed the wording and this item owns it.
+  A viewer is shown a campground as its name over its park and state, with its photos and both
+  descriptions, so that is what crosses the boundary, the photos carried in the answer so the page
+  reaches nowhere else for them. The page asks for each place in turn, so only it sees whether any of
+  them came back, and the failure's wording is the module's UI design spec's.
 ref: ''
-reviewed: U37q6AMDbmcNjn1yPyUm_AdC7dDKbPTTEhyHYs15uwA=
+reviewed: H4er9be_ng6SkeTlOYvPhTCslwVcxeYO2yDDeJaEgIE=
 status: accepted
 text: |
-  For each place the page asks for, the camping module shall put across the boundary the campground
-  the day chose for that place, carrying its name, its park, its state where it has one, the park's
-  description, its own description and its photos, or that the place has none. A read in which some
-  place comes back but none with a campground shall be shown as one failure reading "No campgrounds
-  right now", in place of campgrounds and never beside them.
+  The camping module shall put across the boundary each place's campground as its name, the full name
+  of its park, its state where it has one, the park's description, its own description and its photos,
+  or that the place has none, and shall show the campgrounds in the order of their places. A read in
+  which some place comes back as having none and none comes back with a campground, or a read that
+  asked for none, shall be shown as the module's failure, counting as one entry.
 verification-justification: |
-  Settles, at the module's route over captured records and photos, a place answered with exactly its
-  campground's fields and photos or as having none, and, in the page's read against a stubbed route,
-  a read whose places come back with no campground shown as the one failure in exactly the sentence
-  and a read with any campground shown without it. Leaves unproven that what is carried is true of
-  the place, and whether the sentence reads right to a viewer.
+  Settles, at the module's route, that each place crosses as exactly its campground's fields and its
+  own photos, or as having none for each way staged; and, in the page's read, that the campgrounds are
+  shown in the order of their places, and that a read none of whose places comes back with a
+  campground, by each way a place fails to, is shown as the module's failure as one entry. Leaves
+  unproven that what is carried is true of the place; whether the failure's wording reads right to a
+  viewer; and how the failure is drawn, which is
+  SRS111<!-- The camping module draws its failure as its only turn, saying why -->'s.
 verification-method: test

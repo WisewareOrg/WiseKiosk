@@ -4,15 +4,15 @@ header: |
   The camping page asks for each campground's photos at the size it draws them
 level: 115
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
   Only the page knows the size it draws a photo at, and a photo larger than that costs the Pi
   Zero-class display host a decode and downscale on every step of the photo turn, the time
-  SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. Crafting states the same for
-  its own photos; it is written again here rather than promoted, every module standing alone.
+  SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. Camping is placed once and a
+  change of layout restarts the display, so the size a page asks does not change while it runs.
 ref: ''
-reviewed: E7Fitr7IUCejZLYpVeEM0-gJXyZYuZwBLWRRXIkQgLE=
+reviewed: hVV1nIliTWB86VxAMeZWKc5-OdXusbMDLzk1rsgvM3c=
 status: accepted
 text: |
   The camping page shall ask for each campground's photos at the size, in device pixels, at which it

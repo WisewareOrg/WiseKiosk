@@ -1,23 +1,26 @@
 active: true
 derived: false
 header: |
-  The camping module draws its failure as its only turn
+  The camping module draws its failure as its only turn, saying why
 level: 114
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  With no campground to turn to, the failure is the rotation's only turn, and its wording is
-  SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as its one failure -->'s,
-  so the component writes none of its own.
+  A viewer sees that there is no campground to show and why, rather than an empty card. When the
+  module's reading is its failure is
+  SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure -->'s,
+  and with no campground to turn to, the failure is the rotation's only turn.
 ref: ''
-reviewed: rFukSlMfUn9XK4mpu7RhyvlRVz6EDKqPGSvRseyHOQ8=
+reviewed: VF2D40xdzPbMOjAAJz7gl4mzzIJuebF6MF9GV0sL3iY=
 status: accepted
 text: |
-  The camping module shall draw its failure, in the wording its reading carries, as the rotation's
-  only turn, with no campground turn beside it.
+  The camping module shall draw its failure as the rotation's only turn, saying why.
 verification-justification: |
-  Settles, on a rendered page, a reading's failure drawn verbatim as the only turn with no
-  campground turn. Leaves unproven whether a viewer across a room reads the turn as passing rather
-  than broken.
+  Settles, on a rendered page, that the failure is drawn as the only turn with no campground turn, in
+  a wording naming its cause (the source or a photo did not answer, no campground to show, or not
+  answered), and, in the page's read, that the wording differs by cause
+  (TST145<!-- Pending: the camping failure is drawn as its only turn, worded by its cause -->). Leaves
+  unproven whether a viewer across a room reads the turn as a failure, a judgement about a real
+  display rather than a rendered page.
 verification-method: test

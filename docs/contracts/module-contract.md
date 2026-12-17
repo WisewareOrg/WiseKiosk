@@ -355,15 +355,15 @@ photo route for its photos as
 SRS089<!-- The crafting page asks for its photos one at a time -->
 obliges, each photo request with a deadline of its own, so a photo that runs out is left out and the
 others are unaffected. A request the page gives up on leaves the backend's call running and its answer
-cached, so the next request for it gets it. Camping keeps `DefaultTimeout` for both its suppliers,
-its source having answered in 0.5 to 2 s as read on 2026-12-10, and its page asks for one place at a
-time, each request carrying the read's signal and an equal share of the time the read has left, so
-every place is asked within the deadline. A cold place's worst case is its records asked one after
-another, the count and each position walked to the first eligible campground, then its park and each
-of its photos, every call at `DefaultTimeout`, plus scaling the photos on the backend's host, whose
-cost is the bring-up on the kiosk in #611 camping module epic to measure. A place that runs out of
-its share is left out of that read, and the campground the backend goes on to fill is held for the
-next. A comment at the constant
+cached, so the next request for it gets it. Camping keeps `DefaultTimeout` for both its suppliers, and its page asks for one place at a time, as
+SRS115<!-- The camping page has one request outstanding at a time -->
+obliges, each request carrying the read's signal and an equal share of the time the read has left, so
+every place is asked within the deadline. A cold place request's worst case is its source's list, the
+drawn campground's park and each of its photos asked one after another, every call at
+`DefaultTimeout`, plus the processing of the photos, whose cost on the backend's host is the bring-up
+on the kiosk in #611 camping module epic to measure, plus any wait behind a fill that an earlier
+request left running. A place that runs out of its share is left out of that read, and the campground
+the backend goes on to fill is stored, so the next request for it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -381,14 +381,12 @@ crafting's burst is sized to one cold reading's requests at the largest count: e
 the photo of each of its projects, `crafts × (1 + largest count)`. Its feeds and its photos each run their own
 supplier under these figures, so each bucket holds its share of that reading. A photo the bucket
 refuses fails like any other and is left out of the reading, and the next read fills its place
-afresh. Camping's records bucket admits 12 a minute with a burst of 128, which holds a cold day at
-the ceilings, the count, every position its draw ceiling allows and a park for each campground
-carried (1 + 88 + 24 = 113), and keeps its most in an hour, 128 + 60 × 12 = 848, below the 1,000 an
-hour its source publishes for one key. That is what bounds a source failing at every position at
-once, each position's failure being held apart, and a request the bucket refuses ends that place's
-filling. Its photos bucket admits 10 a minute with a burst of 336, the count ceiling times the photo
-ceiling, so a cold day's photos at the ceilings fit it; the image host is asked without a key and
-publishes no allowance.
+afresh. Camping's two suppliers take the same rule: its records supplier, asked for the list and for a park,
+is asked twice for each place, so its burst is 2 × 24 = 48; its photos supplier is asked once for each
+photo of each place, so its burst is 24 × 14 = 336. Each admits 10 a minute, as crafting's buckets do,
+which keeps the records supplier's most in an hour, 48 + 60 × 10 = 648, below the 1,000 an hour its
+source publishes for one key; the image host is asked without a key and publishes no allowance. A
+fill the bucket refuses fails like any other and leaves its place to the next read.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
 anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
@@ -401,12 +399,15 @@ higher than that because it is a multiplicand in what the route can come to hold
 ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
 Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which the
-page leaves out as a failed photo, and the next read fills its place afresh. Camping's records cap is
-128 KiB, more than four times the largest record captured on 2026-12-10 (a park, 29.7 KB), for
-text that grows. Its
-photos cap is 896 KiB, four times the largest photo sampled on 2026-12-10 at the width it asks for,
-rounded up to a 64 KiB step, and below an original the host did not resize (1.92 MB in that sample),
-so such a photo is refused and drops out of its campground's set.
+page leaves out as a failed photo, and the next read fills its place afresh. Camping's records cap is 8 MiB, about twice the
+largest answer its shaping is exercised against, its source's whole list in one answer (4,438,207 B,
+665 campgrounds, as read on 2026-12-17); a park's record is two orders of magnitude smaller, and with
+no success held the list is a transient, lingering at most until the next write. Its photo ceiling is
+1 MiB, a transient download bound set above the largest photo sampled at the width it asks for
+(405,682 B, the largest of 40 sampled on 2026-12-17), and a decoded photo is bounded besides at
+2,000,000 px, above any photo the host resized to that width short of a 740 × 2,702 portrait, and
+below most originals the host publishes (33 of the 37 sampled originals whose headers were read, a
+median of 12 Mpx), which are refused from their headers.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing
@@ -435,18 +436,17 @@ bounded at all and not left for an operator to tune
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->) — the
 framework obliges that there be a bound, and the module says what the figure is.
 
-**Camping's design adds three figures of its own beyond the enumeration's list**, none of
-which anything in the specification could be read to produce, so they leave it by the same route and
-this section is their record. Its draw ceiling, 88 positions a day, is the smallest multiple of 8 at which
-a day at the count ceiling falls short of its count less than once in any display's life: with 326
-of the source's 665 campgrounds eligible as read on 2026-12-10, about one day in 103,000; it bounds
-the records a day asks at the count, each position and a park for each, 1 + 2 × 88 = 177. The count
-it trusts from its source is clamped at 10,000, about fifteen times the 665 reported, a guard against
-a malformed figure rather than a forecast of growth, at which building the day's order is estimated
-to cost the display's host a fraction of a second. And it asks for each photo resized to 740 px wide, the
-width at which a 4:3 photograph fills the photo turn's 582.0 × 557.0 px body (the module's UI design
-spec, Placement and shape) with under half a percent of upscale, so what the module downloads and
-decodes stays small before it scales the photo down to the size the page asks.
+**Camping's design adds two figures of its own beyond the enumeration's list**, none of which
+anything in the specification could be read to produce, so they leave it by the same route and this
+section is their record. It asks its source's list with a limit of 1,000, one and a half times the 665
+campgrounds the source reported on 2026-12-17, so one answer carries the whole list; were the source
+to publish more than the limit, the module would draw from what came back, and were the list to
+outgrow the records cap, every empty place would fail until the cap is raised. And it asks for each
+photo resized to 740 px wide, because the host publishes most of its photos larger than the decode
+bound and would otherwise have them refused: 740 px is the width at which a 4:3 photograph fills the
+photo turn's 582.0 × 557.0 px body (the module's UI design spec, Placement and shape) with under half
+a percent of upscale, so what the module downloads and decodes stays small before it scales the photo
+down to the size the page asks.
 
 Four of [`TESTING.md`](../TESTING.md)'s tiers bear on a module's decomposition, and one of them
 bears on every module's. The Render tier reads the component of part 1, which is what that document

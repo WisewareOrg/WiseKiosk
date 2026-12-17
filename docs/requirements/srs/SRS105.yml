@@ -1,29 +1,32 @@
 active: true
 derived: false
 header: |
-  The camping module asks its source only to fill a place no held campground fills, one request at a time for any one record
+  The camping module asks its source for its list and a park only to fill a place no held campground fills, one request at a time
 level: 108
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  The source is somebody else's free service, asked for years by a display never turned off, and a
-  held campground needs nothing more from it, so records are asked only for a place to fill, and
-  then as they stand, which
-  SRS104<!-- What the camping module shows is no more than twenty-four hours and five minutes behind its source -->
+  The source is somebody else's free service and a held campground needs nothing more from it, so the
+  list and a park are asked only for a place to fill, and then as they stand, which
+  SRS104<!-- Each campground the camping module shows was chosen from its source no more than twenty-four hours and five minutes before -->
   leaves no room to hold. One request in flight is stated apart because a trigger alone permits
   several at once on a slow answer, the framework's bound standing behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: AP8XGfIFzXekVZTLXZRZ8m2mohxdaa9DKtp5WN6UYT0=
+reviewed: BKIuxSiE9uynxVHCdhq3MVXM5Uq4xXhLQfEzwszqey0=
 status: accepted
 text: |
-  The camping module shall request its source's records only to fill a place that no held campground
-  fills, and shall have no more than one request for any one record in flight at a time.
+  The camping module shall request its source's list, and a park's record, only to fill a place that
+  no held campground fills, and shall have no more than one request for the list, or for any one park,
+  in flight at a time.
 verification-justification: |
-  Settles, counted at a staged answering records host, that a request for a place a held campground
-  fills asks nothing of the source while one for an empty place asks for what its fill needs, and
-  that simultaneous requests keep one in flight for any one record. Leaves unproven what the source
-  makes of records asked once for each place filled, bounded only by the read interval and the
-  module's rate bucket, and the bound across a backend restart, which drops every held campground.
+  Settles, at the module's route against a staged source, that a request for a place a held campground
+  fills asks nothing of the source while one for an empty place asks the list and its campground's
+  park once each, and, by the framework's test, that callers asking for one list or one park at once
+  share one request. Leaves unproven what the source makes of its list asked once for each place
+  filled, a cold read asking it once a place and a place that keeps failing once a read, bounded only
+  by the read interval and
+  SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->'s bucket; and
+  the bound across a backend restart, which drops every held campground.
 verification-method: test

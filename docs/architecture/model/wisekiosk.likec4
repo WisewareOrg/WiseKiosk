@@ -115,7 +115,6 @@ specification {
   tag SRS090
   tag SRS091
   tag SRS092
-  tag SRS093
   tag SRS094
   tag SRS095
   tag SRS096
@@ -123,8 +122,6 @@ specification {
   tag SRS098
   tag SRS099
   tag SRS100
-  tag SRS101
-  tag SRS102
   tag SRS103
   tag SRS104
   tag SRS105
@@ -303,27 +300,27 @@ model {
         #SRS098
         #SRS099
         #SRS100
-        #SRS101
+        #SRS104
         #SRS113
         #SRS114
         description '''
           The camping module's half of this container. Judges the place, the
-          photos per campground and the size the request carries for one place
-          of the day, decoded through the type generated from the boundary
-          schema, against the constraint this module declares. Holds each
-          place's campground, its photos scaled to the size the page first
-          asked, until its hold ends, and fills an empty place by asking the
-          upstream client, with its own mappings, for the list's count, for one
-          campground at each position the backend's day draws, for the drawn
-          campground's park and for its photos. Leaves out campgrounds a
-          trailer or RV cannot use or that lack a photo or a description,
-          names each without the source's administrative tails, places it by
-          its park and the state it can establish, and admits a photo only
-          when it decodes as a JPEG or a PNG image. Puts across the boundary a
-          place's campground whole with its photos, or that the place has
+          photos per campground and the size the request carries for one
+          place, decoded through the type generated from the boundary schema,
+          against the constraint this module declares, and asks the upstream
+          client for its source's list, the drawn campground's park and its
+          photos with its own mappings, its suppliers holding no success. Holds
+          each place's campground, its photos scaled to the size the page first
+          asked, until its hold ends, and fills an empty place with a
+          campground drawn at random from those no place holds, leaving out
+          campgrounds a trailer or RV cannot use or that lack a photo or a
+          description. Names each without the source's administrative tails,
+          places it by its park and the state it can establish, and admits a
+          photo only when it decodes as a JPEG or a PNG image. Puts across the
+          boundary a place's campground with its photos, or that the place has
           none. Owns the Configs of the two suppliers it asks through, one for
-          the records and one for the photos. Its mappings are pure, reading
-          nothing and calling nothing.
+          the list and parks and one for the photos. Its mappings are pure,
+          reading nothing and calling nothing.
         '''
       }
 
@@ -514,10 +511,9 @@ model {
       camping = component 'Camping' {
         #SYS013
         #SRS092
-        #SRS093
         #SRS094
+        #SRS095
         #SRS100
-        #SRS102
         #SRS104
         #SRS107
         #SRS108
@@ -527,22 +523,21 @@ model {
         #SRS112
         #SRS115
         description '''
-          Renders a day's choice of trailer and RV campgrounds into the region
-          the configuration gives it, one campground at a time, each as a
-          photo turn that steps through the campground's photos and a text
-          turn carrying the park's description over the campground's, both
-          headed by the campground's name over its park and state, and
-          advancing on its own clock at the interval its configuration sets,
-          which it refuses below the floor its header and photos need. A
-          header line it cannot hold at once is moved to bring the rest of it
-          into view. Asks for each place of the day in turn, up to the count
-          and with the photos per campground its configuration names, at the
-          size it draws the photos, within the time the page gives one read,
-          and draws a read that brings no campground back as its one failure,
-          the only turn. It draws what it is given: the reading is its
-          host's, on the cadence that keeps what a viewer reads from falling
-          far behind the source, and a backend that is gone stands this
-          module down.
+          Renders a sample of trailer and RV campgrounds into the region the
+          configuration gives it, one campground at a time, each as a photo
+          turn that steps through the campground's photos and a text turn
+          carrying the park's description over the campground's, both headed
+          by the campground's name over its park and state, and advancing on
+          its own clock at the interval its configuration sets, which it
+          refuses below the floor its header and photos need. A header line it
+          cannot hold at once is moved to bring the rest of it into view. Asks
+          for each place in turn, up to the count and with the photos per
+          campground its configuration names, at the size it draws the photos,
+          and draws a read none of whose places came back with a campground as
+          the module's failure, worded by its cause, the only turn. It draws
+          what it is given: the reading is its host's, on the cadence that
+          keeps what a viewer reads from falling far behind the source, and a
+          backend that is gone stands this module down.
         '''
       }
     }
@@ -563,7 +558,7 @@ model {
     waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
     craftingShaping -> upstreamClient 'Gets each craft feed and the photos it names, mapped'
     routeHandler -> campingShaping 'Calls Fetch'
-    campingShaping -> upstreamClient 'Gets the count, and the campground, its park and its photos for each place, mapped'
+    campingShaping -> upstreamClient 'Gets the list, and the park and photos of the campground drawn, for each place, mapped'
     apiRouting -> routeHandler 'Writes through the shared rejection'
     upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 
@@ -645,7 +640,7 @@ model {
     '''
   }
 
-  upstreamClient -> nps 'Fetches the campground and park records, and the photos they name' {
+  upstreamClient -> nps 'Fetches the campground list and park records, and the photos they name' {
     #SRS090
     #SRS091
     #SRS103

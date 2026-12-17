@@ -1,25 +1,30 @@
 active: false
 derived: false
 header: |
-  Pending: the camping place hold and read cadence keep a shown campground, photos included, within a day and five minutes of its source
+  Pending: the camping hold, the list asked afresh and the read cadence keep a shown campground within twenty-four hours and five minutes of its source
 level: 159
 links:
-- SRS104: 9dcj-2UvaAJjQ21TKKstLM-ronQPN0Kan13Tv73CpJI=
+- SRS104: 1hVkLf6pbQZ2jw5QubDUfkUiKqiXsYNGTfue8P-zNvg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: ikT_wmX8jMm3N_0CC1tnn3BC3Uu3GwwRc7YO_BVUphI=
+reviewed: -y2hp4jaxTqiJA_qVKsDuEucVvNFyTGHpW_Sz_zYos0=
 status: proposed
 text: |
-  Pending: tests at the module's route and on the rendered page. At the route, under the module's
-  own clock against a staged source: two places filled one after the other, the staged records
-  changing between them, the second is drawn from the records as changed; and a held campground is
-  no longer answered for its place once twenty-four hours less the page's 35 s read deadline have
-  passed since its records were asked. On the rendered page under a driven clock, counted at a
-  staged route: the page asks again within 5 min of its previous read and draws a changed answer
-  from that read without a reload. Lands with #677 camping implementation; activated and given a
-  references entry then.
+  Pending: at the module's route, through its own suppliers against a staged source, under the
+  module's own clock: two places filled one after the other, the staged list changing between them,
+  the second is drawn from the list as changed; and a held campground is answered for its place just
+  short of twenty-four hours after it was held, and its place filled afresh once they have passed.
+  With a campground's fill staged to take minutes, and on the page one place's answer staged to come
+  slowly, the held campground stops being answered, counted from when its list was asked, early enough
+  that a read asking for its place still ends within twenty-four hours of that ask. And on the
+  rendered page under a driven clock, against a staged answer that changes: once the page's
+  five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
+  Lands with #677 camping implementation; activated and given a references entry then.
 verification-justification: |
-  Settles each part of the bound against its figure. Leaves unproven the parts together, which no
-  one check holds, and ageing beyond the span the harness holds.
+  Settles each part of the bound: a fill draws from the list as it stands, a campground is held for no
+  longer than twenty-four hours, counted from when its list is asked and ending early enough that a
+  read asking for it ends within the day, and the page shows a changed answer once its five-minute
+  read interval has passed. Leaves unproven the bound as one observed age, each part holding only its
+  own figure; and any ageing that appears only over a span longer than the suite runs.
 verification-method: test

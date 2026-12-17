@@ -1,26 +1,23 @@
 active: false
 derived: false
 header: |
-  Pending: the day's campgrounds are fixed for a date, kept per place for the day, chosen afresh the next, and sampled within the draw ceiling
+  Pending: a camping place that does not come back with a campground is left out
 level: 149
 links:
-- SRS095: IyRjsNMdXSkLaqa70SOAlcdO8pUPWu_ol1Hw2vqoOVI=
+- SRS095: -FTtv-O7zJ14EwpMdOom7DvcLoMDeXoaZLPptl_fTDg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 0KYh-HEYXZZwyGV5CeCkrgsjr2n05oizvQY8aFuErIU=
+reviewed: 0V59OtI9suDW1GFmjd3lWz_d799ajkzLg_e3uTQKFCo=
 status: proposed
 text: |
-  Pending: tests of the module's shaping and at its route. In the shaping, without a network: the
-  position order is fixed for a date and differs between the dates driven; no position drawn lies
-  beyond the reported count; a reported count above the module's clamp is drawn within the clamp. At
-  the route, under the module's own clock: a filled place is answered with the same campground until
-  the backend day ends, with nothing asked of the source, and is filled afresh on the next day; no
-  day examines more positions than the module's draw ceiling, counted at the host; and no request
-  reads more of the list than one position or its count. Lands with #677 camping implementation;
-  activated and given a references entry then.
+  Pending: in the page's read, against a stubbed route and without a network: a place whose request is
+  answered with a failure, answered as having no campground, or not answered is left out of the
+  reading, while a place answered with a campground is handed on as its name, park, state,
+  descriptions and photos. Lands with #677 camping implementation; activated and given a references
+  entry then.
 verification-justification: |
-  Settles the choice's stability, its renewal and its bounds over the dates and requests the check
-  drives. Leaves unproven the choice across a backend restart, and the backend's clock, which is the
-  host's.
+  Settles the leaving out of a place that does not come back with a campground, for each way staged.
+  Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing in
+  a way other than those staged, which the framework's classification covers.
 verification-method: test

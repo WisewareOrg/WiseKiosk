@@ -1,23 +1,28 @@
 active: false
 derived: false
 header: |
-  Pending: the camping page asks for and draws the count and photos its configuration names
+  Pending: each camping place is asked for, from the first to the configured count, with the configured number of photos
 level: 146
 links:
-- SRS093: RugwFJv1qp4-dkokvwZr97cUdfNrCyNetmdCJ6L7v90=
+- SRS095: -FTtv-O7zJ14EwpMdOom7DvcLoMDeXoaZLPptl_fTDg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: CszCdEi1UF8zQxf-gWSWPt682UQXFF5CmyLzTja4BXk=
+reviewed: a7bvQ75KhoCuZf991jpNEm8iP5Qf0QdNMfleYz6ta-M=
 status: proposed
 text: |
-  Pending: render test against a staged route, at two configured values each of the count and the
-  photo number, neither the default, asserting that the page asks for each place from the first up
-  to the configured count, each with the configured photo number, and draws every campground and
-  photo the route answered. Lands with #677 camping implementation; activated and given a references
-  entry then.
+  Pending: given a configuration naming a count and a number of photos per campground that differ from
+  each other and from the schema defaults, apply one read of the module, and observe at the requests
+  the page sends that each place from the first to the configured count is asked for, and no other,
+  each with the configured number of photos. Given a place whose answer is staged to come so slowly
+  that the read leaves it unanswered, apply one read, and observe at the requests the page sends that
+  every place after it is still asked for on that read. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
-  Settles that the page asks for what its configuration names and draws what it is answered. Leaves
-  unproven that the stage answers as the real route would, which the route half reaches only at the
-  request.
+  Settles that the configured count and number of photos reach the requests the page sends, and that a
+  place left unanswered does not stop the read asking every later place; that the backend answers a
+  place with no more photos than asked is
+  TST125<!-- Pending: a held campground keeps its place across reads, and a place with none held is filled from the campgrounds no place holds -->'s.
+  Leaves unproven the chain from configuration through the page and the route to the fill, which no
+  run drives whole.
 verification-method: test

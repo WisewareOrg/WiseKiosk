@@ -4,18 +4,21 @@ header: |
   Pending: a camping photo whose opening bytes match but which does not decode is refused
 level: 141
 links:
-- SRS099: WjCrZHSkp4WwuiyK7NMBNOYv4-OfTwNDwD_9MW7BNUM=
+- SRS099: 0sAbftWx-zB-Hxid4waoieWd8o_G-2tpqqta8OwYisg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: EB1tD16Aa-wiyUaM8UZusC8yMo62AAqaD-gFSuEClGw=
+reviewed: bt-65FSgUmKSgvZ-PJynitBfdTct1iH6gJInrwkIgn0=
 status: proposed
 text: |
-  Pending: test of the module's shaping, without a network, asserting that a body whose opening
-  bytes are a JPEG's or a PNG's but which does not decode is refused, and that a whole JPEG and a
-  whole PNG are admitted. Lands with #677 camping implementation; activated and given a references
-  entry then.
+  Pending: in the module's shaping, without a network: a photo opening with a JPEG's bytes and one
+  opening with a PNG's signature, each cut off after its header, are refused; a whole JPEG and a whole
+  PNG are admitted. Lands with #677 camping implementation; activated and given a references entry
+  then.
 verification-justification: |
-  Settles that a photo is admitted only when it decodes. Leaves unproven a body that decodes but
-  draws wrongly on the device.
+  Settles that admission rests on the bytes decoding whole as the type they open as, for a body cut
+  off after its header; that a refusal reaches the route's answer is
+  TST131<!-- Pending: camping photos in JPEG and PNG are served by their bytes, and every other type is refused -->'s.
+  Leaves unproven damage within a body's image data, which the decoder may tolerate, and that an
+  admitted photo decodes on the viewer's device.
 verification-method: test

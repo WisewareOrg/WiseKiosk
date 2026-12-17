@@ -1,25 +1,26 @@
 active: false
 derived: false
 header: |
-  Pending: a camping place carries its campground or none, and a read with no campground shows the one failure
+  Pending: each camping place crosses as its campground's fields and its own photos, and the page shows them in place order
 level: 154
 links:
-- SRS100: QmJGSUPLtRjDbrkVKcjysj27dOc2GUsBCtZIKPNxy5A=
+- SRS100: hlOfAAA1quF-3fATqeKMEgwEthUCE6W3wVPGRKwLt1M=
 normative: true
 rationale: ''
 ref: ''
-reviewed: OKBJ4_CBGxVbhnhmUuSy8MgfttWGz05DJl6Jqe6m6gM=
+reviewed: pILhRXR80cKnVNaCX49YCEbf4LY92Q2Qdaom6HyfJSg=
 status: proposed
 text: |
-  Pending: tests at the module's route and of the page's read. At the route, over captured records
-  and photos: a place is answered with its campground's name, its park, its state only where it has
-  one, both descriptions and its photos, or as having none. In the page's read, against a stubbed
-  route: a read whose places all come back as having none, and one with some having none and the
-  rest not answered, are each shown as one failure reading exactly "No campgrounds right now" and no
-  campground; and a read with any campground shows the campgrounds and no failure. Lands with #677
-  camping implementation; activated and given a references entry then.
+  Pending: at the module's route, through its own suppliers against a staged source whose campgrounds
+  each carry distinct photos: each place is answered with exactly a campground's trimmed name, its
+  park's full name, its state only where it has one, the park's description, its own description and
+  that campground's own photos. In the page's read, against a stubbed route, over several places one
+  of which comes back as having none: the reading carries the campgrounds in the order of their
+  places, the place with none left out. Lands with #677 camping implementation; activated and given a
+  references entry then.
 verification-justification: |
-  Settles a place's content and the failure's exact wording when a read brings no campground back.
-  Leaves unproven that a record is true of the place, and whether the sentence reads right to a
-  viewer.
+  Settles what crosses the boundary for a place and the order the page shows it in. Leaves unproven a
+  list shape the staged source does not hold, and that what is carried is true of the place; when a
+  read is the module's failure is
+  TST133<!-- Pending: a camping read none of whose places comes back with a campground is shown as the module's failure -->'s.
 verification-method: test

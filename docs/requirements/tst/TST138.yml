@@ -1,22 +1,23 @@
 active: false
 derived: false
 header: |
-  Pending: an answering camping source is asked only to fill an empty place, one request in flight per record
+  Pending: the camping list and a park are asked only for a place no held campground fills, with one request in flight
 level: 160
 links:
-- SRS105: SrKje4lqmnsI3iObNmKPmx9YqJn5zdp7_5F4iiMk14I=
+- SRS105: Xw0YRF6NjxopN-6tsAGvoRun8Inuk5an3VilKiKFLOY=
 normative: true
 rationale: ''
 ref: ''
-reviewed: N9n_kxrOlgzRChEB_RHupx7DBwFc5sI46c6pvOKa_kU=
+reviewed: wSj0Mp2GHUGCMY5MDHEMYJEGAi1TpItcI3tSS70r0r4=
 status: proposed
 text: |
-  Pending: test at the module's route against an answering records host, counted at the host,
-  asserting that a request for a place a held campground fills asks nothing of the source, that a
-  request for an empty place asks for its records, and that simultaneous requests keep at most one
-  in flight for any one record. Lands with #677 camping implementation; activated and given a
-  references entry then.
+  Pending: at the module's route, through its own suppliers against a staged source: a request for a
+  place a held campground fills asks nothing of the list or of any park, and a request for an empty
+  place asks the list once and its drawn campground's park once. And, by the framework's test, callers
+  missing on one list or one park at once share one request. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
-  Settles when the source is asked and the one-in-flight bound over one run. Leaves unproven the
-  bound across a restart, and whether the source accepts the rate.
+  Settles the one trigger for a list or park request and its absence for a held place, and, by the
+  cited test, one request in flight. Leaves unproven what the source makes of the rate, and the bound
+  across a backend restart, which drops every held campground.
 verification-method: test

@@ -1,21 +1,23 @@
 active: false
 derived: false
 header: |
-  Pending: camping photos are admitted as JPEG or PNG by their bytes, and every other type is refused
+  Pending: camping photos in JPEG and PNG are served by their bytes, and every other type is refused
 level: 153
 links:
-- SRS099: WjCrZHSkp4WwuiyK7NMBNOYv4-OfTwNDwD_9MW7BNUM=
+- SRS099: 0sAbftWx-zB-Hxid4waoieWd8o_G-2tpqqta8OwYisg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: pyKpw612womGYh1balYsP5v0Afs45b7QTdzfEFSFTFY=
+reviewed: Fr_q6NOwpAqhgBcWqOtJlv3cTQhlaTfcJgXaVhKMpFI=
 status: proposed
 text: |
-  Pending: test of the module's shaping over photo bodies, asserting that JPEG and PNG bytes are
-  admitted whatever type the answer declares, and that SVG, GIF, WebP and HTML bytes are refused,
-  including when declared as JPEG or PNG. Lands with #677 camping implementation; activated and
-  given a references entry then.
+  Pending: at the module's route, through its own suppliers against a staged source: a photo whose
+  bytes are a JPEG or a PNG is served with the type its bytes give, whatever type its answer declares;
+  and a photo of any other image type, an SVG, a WebP and a GIF declared as a JPEG included, an empty
+  body and a body shorter than an image's opening bytes are refused. Lands with #677 camping
+  implementation; activated and given a references entry then.
 verification-justification: |
-  Settles that the type is judged on the bytes. Leaves unproven that a body opening as a JPEG or a PNG
-  is a whole, well-formed image, and that it decodes on the device.
+  Settles the admitted set, and the type served by the bytes rather than the declaration. Leaves
+  unproven that an admitted photo decodes on the device, and that a body whose opening bytes match is
+  well formed beyond them.
 verification-method: test

@@ -1,28 +1,33 @@
 active: true
 derived: false
 header: |
-  The camping module asks for any one photo at most once a backend day whatever its outcome, and for one photo at a time
+  The camping module asks for a photo only of the campground it fills a place with, at most once in twenty-four hours while it answers
 level: 106
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  A published photo does not change and the image host is asked without a key, so asking for one
-  again within the day buys a viewer nothing and one the module refused would be refused again; the
-  record ends with the backend's day because the day's photo sets are chosen per day. One photo
-  request at a time spares the one image host a day's load in one moment, the framework's bound
-  standing behind both
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+  Every photo request lands on an image host run by somebody else, so the module asks for none a
+  viewer will not be shown, and none again within twenty-four hours since a published photo does not
+  change. A photo that fails to fetch is asked for again only when a read draws its campground; that
+  is bounded by the module's rate bound
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and the
+  requests in flight by SRS115<!-- The camping page has one request outstanding at a time -->.
 ref: ''
-reviewed: nT9aM-Ytx80Ruq1_fV3X_l69wVKVN7QKP5pu2DFaK2E=
+reviewed: 8-mrCzCEQpRWHuWsTP_ngKLYORZfUjfbyzRg8fMkOPM=
 status: accepted
 text: |
-  The camping module shall not request a photo again before the backend day ends once it has
-  answered, failed or been refused; a photo that does not answer in time shall count as failed. It
-  shall have no more than one photo request in flight at a time.
+  The camping module shall request a photo only of a campground it has drawn to fill a place, and only
+  among the first of that campground's photos its source's list names, up to the number the request
+  asks for. It shall issue no more than one request for any one photo in any twenty-four hours while
+  that photo answers.
 verification-justification: |
-  Settles, counted at a staged image host under the module's own clock across requests up to the
-  day's end, that a photo that answered, failed, timed out or was refused is not requested again,
-  its place asked for again included, and that photo requests never overlap. Leaves unproven the
-  record across a backend restart, being kept in memory, and what the image host makes of the rate.
+  Settles, at the module's route under the module's own clock, that a photo is fetched only among the
+  first the request asks for of the campground drawn, and not again while its campground is held, for
+  its own place at any size or number of photos, for another place, or for requests at once, nor is a
+  photo that answered but is refused, nor a photo after a refill once its hold has ended within its
+  day
+  (TST136<!-- Pending: a camping photo is fetched only for the campground drawn, at most once in twenty-four hours while it answers -->).
+  Leaves unproven the bound across a backend restart, the hold and the photo record being in memory,
+  and what the image host makes of the rate.
 verification-method: test

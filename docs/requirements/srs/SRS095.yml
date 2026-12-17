@@ -1,34 +1,29 @@
 active: true
 derived: false
 header: |
-  The camping module chooses the day's campgrounds afresh each day by sampling its source, and keeps each place's for the day
+  The camping module keeps a held campground in its place until its hold ends, and fills an empty place at random from the campgrounds no place holds
 level: 98
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  A viewer is owed a choice that holds for a day and changes with it, and the day is the backend's
-  so that every display reading one backend sees the same choice; a held campground carries its own
-  records and photos, so it needs nothing more from its source until its hold ends. Loading a whole
-  list to show a handful of campgrounds buys a viewer nothing, so the module samples it, and the
-  clamp on the count it trusts and the draw ceiling on its walk are free choices whose record is the
-  module contract's (Writing the module's requirements).
+  A viewer sees a settled set rather than one that reshuffles on every read, and a held campground
+  carries its own name, park, descriptions and photos, so it needs nothing more from its source until
+  its hold ends. The source's list has no order a viewer is owed, as a feed's newest posts are, so an
+  empty place is drawn from the whole of it.
 ref: ''
-reviewed: zHZoHxQN0sYdF61xAKrZ2E9KWZHnwlsvyF6TWVNn96I=
+reviewed: 6bjx7IgwIRkwfFmggkYQtQ4Q7o9mAw3E942oEKYptbo=
 status: accepted
 text: |
-  The camping module shall choose the backend day's campgrounds from positions in its source's list,
-  taken in an order fixed by that day. It shall draw only within the count its source reports, up to
-  a ceiling of its own. It shall examine no more positions in a day than the draw ceiling it allows
-  itself, and shall never read the whole list. Once it has filled a place, it shall answer that
-  place with the same campground until the backend day ends, and for no longer than twenty-four
-  hours after it asked for that campground's records; it shall choose afresh when the day changes.
+  The camping module shall show up to the count of places its configuration names. A campground whose
+  photos have loaded shall keep its place for no longer than twenty-four hours after its photos
+  loaded, whether or not its source's list still names it or answers; and a place no held campground
+  fills shall be filled afresh on each read with a campground drawn at random from those its source's
+  list names that no place holds. It shall leave out a campground any of whose photos it cannot fetch,
+  a photo it does not admit, and a campground none of whose photos it admits.
 verification-justification: |
-  Settles, in the module's shaping, that the position order is fixed for a date and differs between
-  dates and that no position drawn lies beyond the reported count or the module's clamp; and, at the
-  module's route under the module's own clock, that a filled place is answered with the same
-  campground through the day with nothing asked of the source and afresh on the next, that no day
-  examines more positions than the draw ceiling, and that no request reads more of the list than one
-  position or its count. Leaves unproven the choice across a backend restart, which drops every held
-  campground, and that the backend's day turns when a viewer's does, its clock being the host's.
+  Which campgrounds keep their places, how long they keep them, which places are asked for, and which
+  photos and campgrounds are left out are decidable from a staged source, a driven clock and a stubbed
+  route, so a machine settles them. Leaves unproven which campground a place is filled with, the draw
+  being random.
 verification-method: test

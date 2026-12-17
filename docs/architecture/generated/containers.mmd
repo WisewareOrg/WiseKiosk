@@ -27,8 +27,9 @@ location a request names`" .-> OpenMeteo
 the parks a request names`" .-> ThemeParksWiki
   Wisekiosk.Backend -. "`Fetches the craft feeds,
 and the photos they name`" .-> AllFree
-  Wisekiosk.Backend -. "`Fetches the campground and park
-records, and the photos they name`" .-> Nps
+  Wisekiosk.Backend -. "`Fetches the campground
+list and park records, and
+the photos they name`" .-> Nps
   Wisekiosk.Frontend -. "`Renders the configured
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer

@@ -1,34 +1,28 @@
 active: true
 derived: false
 header: |
-  The camping module shows the day's campgrounds one at a time, two turns each, advancing on its own clock
+  The camping module shows its campgrounds one at a time, two turns each, advancing on its own clock at the interval its configuration sets
 level: 110
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
-  The module is one card changing in place, each campground a turn of its photos and a turn of its
-  descriptions headed on both by the campground, its park and its state, at an interval the
-  configuration sets because one that suits one deployment does not suit another. The rotation keeps
-  its own clock so that a new reading neither replays the day's first campgrounds nor stalls the
-  card, and no turn carries anything but the place, the display being a mood board rather than a
-  planner.
+  Each campground is a turn of its photos and a turn of its descriptions under one header, as the
+  module's UI design spec composes the card. An interval that suits one deployment does not suit
+  another, so the configuration sets it.
 ref: ''
-reviewed: KtZ4Qaq79Sb5O3NQCBAIsNom3Nr8VQ1iNcCg9Nl-zCg=
+reviewed: vCPJ7f1hzCFJ7xO4ZGWYBKKNmtT4iwTpNdQT2oRMhNw=
 status: accepted
 text: |
-  The camping module shall show the day's campgrounds one at a time, in the order of their places,
-  each as a photo turn then a text turn, each turn headed by the campground's name over its park and
-  state. It shall advance at the interval its configuration names, on its own clock: a new reading
-  shall neither restart the rotation nor be waited on. Its first reading shall start at the first
-  turn, and so shall the first reading after the backend comes back from an outage. A reading that
-  follows the module's own failure shall not restart the rotation. No turn shall carry availability,
-  a booking, a credit, a source name, a link or a QR code.
+  The camping module shall show the campgrounds it is handed one at a time, in the order the reading
+  carries them, each as a photo turn then a text turn, each turn headed by the campground's name over
+  its park and state, advancing at the interval its configuration names, on its own clock: a new
+  reading shall neither restart the rotation nor be waited on by it.
 verification-justification: |
-  Settles, on a rendered page under a driven clock, each campground's two turns in place order under
-  its header, the advance at two configured intervals, a new reading neither restarting nor stalling
-  it, the restart at the first reading and after an outage but not after the module's own failure,
-  and no turn carrying availability, a booking, a credit, a source name, a link or a QR code. Leaves
-  unproven whether a viewer across a room reads the card as a mood board, and the rotation over a
-  span longer than the harness holds.
+  Settles, on a rendered page under a driven clock at a non-default interval, that one campground
+  shows at a time in the order handed, as its two turns under its header, advancing on its own clock,
+  neither restarted nor held by a reading. Leaves unproven the interval to the second; a photo
+  decoding on the viewer's device,
+  TST142<!-- Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy -->
+  reading it in the harness's browser; and unsupplied payloads.
 verification-method: test

@@ -1,21 +1,26 @@
 active: false
 derived: false
 header: |
-  Pending: a failing camping source is asked once within its five-minute failure window per record
+  Pending: a failing camping list or park is asked once within its five-minute failure window
 level: 161
 links:
-- SRS106: jO1cE-6T0euxzvz2DYBU9Hj7HqomoVC1u_2VwwpHC-Q=
+- SRS106: h2XfS9WOrzxc-2gXLGQ124EuQwTyxpI1qjxnhXi3eUc=
 normative: true
 rationale: ''
 ref: ''
-reviewed: GQzmO3fRhM6SZ7E--goI0wDuRYLqEebsijnRPTtJZWk=
+reviewed: NYxs4Rx63O2l05J_waL2mCv2i6Ax2I8cY9er5WOS8oY=
 status: proposed
 text: |
-  Pending: test at the module's route against a failing records host, counted at the host, asserting
-  that requests within 5 min cause one request each for the count, each position and each park, and
-  that the declared failure hold is no shorter than 5 min. Lands with #677 camping implementation;
-  activated and given a references entry then.
+  Pending: on the policy the module's route declares for its list and parks: its hold for a failure is
+  no shorter than five minutes. At the module's route, through its own supplier against a staged
+  source: a refused list is asked once over two requests for empty places; and, with every eligible
+  campground of the list in one park whose record is refused, that park is asked once over two
+  requests for empty places. And, by the framework's test, a failure asked for again within its hold
+  is served without a request and is fetched again once the hold is over. Lands with #677 camping
+  implementation; activated and given a references entry then.
 verification-justification: |
-  Settles the per-record bound while failing over one run. Leaves unproven the bound across a restart,
-  and the storm the bucket caps, which this does not count.
+  Settles the figure the module declares, that the route reaches a failing list and a failing park
+  through a supplier that holds its failure, and, by the cited test, the mechanism that turns the
+  figure into one request per failure window. Leaves unproven what the source makes of being retried,
+  and the bound across a backend restart.
 verification-method: test

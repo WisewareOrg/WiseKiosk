@@ -68,8 +68,9 @@ location a request names`" .-> OpenMeteo
 the parks a request names`" .-> ThemeParksWiki
   Wisekiosk -. "`Fetches the craft feeds,
 and the photos they name`" .-> AllFree
-  Wisekiosk -. "`Fetches the campground and park
-records, and the photos they name`" .-> Nps
+  Wisekiosk -. "`Fetches the campground
+list and park records, and
+the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
   class Wisekiosk,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
   linkStyle 0,1,2,3,4,5,6 stroke:#8D8D8D,stroke-dasharray:8 4
@@ -121,8 +122,9 @@ location a request names`" .-> OpenMeteo
 the parks a request names`" .-> ThemeParksWiki
   Wisekiosk.Backend -. "`Fetches the craft feeds,
 and the photos they name`" .-> AllFree
-  Wisekiosk.Backend -. "`Fetches the campground and park
-records, and the photos they name`" .-> Nps
+  Wisekiosk.Backend -. "`Fetches the campground
+list and park records, and
+the photos they name`" .-> Nps
   Wisekiosk.Frontend -. "`Renders the configured
 modules, legibly says when
 one failed, and mirrors the rest`" .-> Viewer
@@ -339,9 +341,9 @@ an address, mapped`" .-> WisekioskBackend.UpstreamClient
 answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.CraftingShaping -. "`Gets each craft feed and the
 photos it names, mapped`" .-> WisekioskBackend.UpstreamClient
-  WisekioskBackend.CampingShaping -. "`Gets the count, and the
-campground, its park and its
-photos for each place, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CampingShaping -. "`Gets the list, and the park and
+photos of the campground
+drawn, for each place, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
@@ -349,8 +351,9 @@ location a request names`" .-> OpenMeteo
 the parks a request names`" .-> ThemeParksWiki
   WisekioskBackend.UpstreamClient -. "`Fetches the craft feeds,
 and the photos they name`" .-> AllFree
-  WisekioskBackend.UpstreamClient -. "`Fetches the campground and park
-records, and the photos they name`" .-> Nps
+  WisekioskBackend.UpstreamClient -. "`Fetches the campground
+list and park records, and
+the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
   class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.CampingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
   linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18 stroke:#8D8D8D,stroke-dasharray:8 4
@@ -399,6 +402,21 @@ the photo of one of the newest posts of the craft a request names, within the la
 request may name, 50, so the photos it can hold are 3 crafts × 50 per feed version, and at most two
 feed versions are alive within one hold. It excludes each reply,
 built transiently, a photo's reply holding that photo's bytes and the list's none.
+
+The camping module's, however many placements there are, is:
+
+- the path and time of each photo answered within 24 hours, swept on each fill;
+- at most 24 held campgrounds, expired ones included until their place refills, each with its text
+  and up to 14 photos: a scaled photo is under 2,000,000 px, so about 8 MB at most once encoded, and a
+  photo kept as fetched is at most the photo ceiling (both figures are in
+  [the module contract](contracts/module-contract.md)'s free-choice record), so the 336 photos at the
+  ceilings come to about 2.7 GB in the worst case, and to a few hundred kilobytes a photo at the size
+  a column draws;
+- at most one lingering raw body per supplier, the list's the larger, under its 8 MiB cap;
+- held list and park failures, with no body;
+- one list being judged and one decode as transients, since fills run one at a time;
+- one reply per request as a transient: about 1.33 × one campground's photos for the base64, plus the
+  marshal buffer.
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
 SYS007<!-- The declared minimum host, and staying within it --> declares.

@@ -1,21 +1,27 @@
 active: false
 derived: false
 header: |
-  Pending: a camping photo address off its source's image host, or not over https, is refused
+  Pending: a camping photo is fetched only from the source's image host over https, and only for a campground its list names
 level: 141
 links:
-- SRS090: YHMPBcTKNuVLSQIDfOE7jgGkWEbuWxluu6cbnZ-bKag=
+- SRS090: 2cvhsJchjjGBWMNlFcG38bxN6y8xEOm5n4PlnCvaZX0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: sp57r_2SXTzvRINF4IzPejm2dd8PsMPlT0SBz0I3MNU=
+reviewed: 2dy-4tCuNANn9k9JoQo3vbs4dBz83DJDOZjlcNM0RIQ=
 status: proposed
 text: |
-  Pending: test of the module's shaping judging photo addresses without a network, asserting that an
-  address on the source's image host over https is admitted, its host named in any letter case, and
-  that an address over http, and an address on any other host, a lookalike name included, are
-  refused. Lands with #677 camping implementation; activated and given a references entry then.
+  Pending: in the module's shaping, without a network: a photo address is refused for each of an http
+  scheme; a loopback or internal address; a user-information trick, the image host written before an
+  at-sign and another host after it; a suffix trick, the image host followed by another domain; a
+  different port; and an unrelated host, by name and as a public IP literal. The valid variant, the
+  image host spelled in a different case, is admitted. And at the module's route, through its own
+  suppliers against a staged source whose list names, for an eligible campground, a photo on the image
+  host beside a photo at each of those refused addresses: requests for every place fetch only the
+  image-host photo, and nothing else is asked of any address. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
-  Settles that a photo address is admitted by its scheme and host alone. Leaves unproven that a
-  refused address is never contacted, the check judging an address rather than watching the wire.
+  Settles that the shaping admits a photo address only where it names the source's image host over
+  https, across the hostile spellings listed, and that the route fetches only a photo its list names
+  at an admitted address. Leaves unproven any hostile spelling the checks do not hold.
 verification-method: test

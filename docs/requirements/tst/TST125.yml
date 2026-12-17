@@ -1,21 +1,29 @@
 active: false
 derived: false
 header: |
-  Pending: a camping place is answered with no more photos than were asked for
+  Pending: a held campground keeps its place across reads, and a place with none held is filled from the campgrounds no place holds
 level: 147
 links:
-- SRS093: RugwFJv1qp4-dkokvwZr97cUdfNrCyNetmdCJ6L7v90=
+- SRS095: -FTtv-O7zJ14EwpMdOom7DvcLoMDeXoaZLPptl_fTDg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: n4Oj8H4eA75a9IcqsH6HuoU5omcKB6dQc2IpOx3i-IA=
+reviewed: E3pfotPBRdq1vZpo0rysMOH17ymKfY-jjlYPtO1yCOA=
 status: proposed
 text: |
-  Pending: test at the module's route against a staged source whose campgrounds carry more photos
-  than asked for, at two posted values of the photo number, asserting that no campground is answered
-  with more photos than the posted number. Lands with #677 camping implementation; activated and
-  given a references entry then.
+  Pending: at the module's route, through its own suppliers against a staged source, each read asking
+  every place in turn: given a held campground, each read answers its place with it; given nothing
+  held, a read fills the places with distinct eligible campgrounds; a list with fewer eligible
+  campgrounds than places fills as many as it has and answers the rest as having none; a photo that
+  came back but is not admitted is left out of its campground's photos, the rest answered, and a
+  campground none of whose photos is admitted holds no place, which the next read fills afresh; no
+  place is answered with more photos than its request asks for; and once twenty-four hours have passed
+  since a held campground's photos loaded, the next read fills its place afresh, the case staged with
+  the module's own clock. Lands with #677 camping implementation; activated and given a references
+  entry then.
 verification-justification: |
-  Settles that a place's answer is sized by the request. Leaves unproven a campground with fewer
-  photos than asked, which shows what it has.
+  Settles that a held campground keeps its place, that an empty place is filled with an eligible
+  campground no other place holds, and which photos and campgrounds are left out. Leaves unproven
+  which campground a place is filled with and that it differs from one fill to the next, the draw
+  being random, and the move as a hold lapses across a running backend.
 verification-method: test

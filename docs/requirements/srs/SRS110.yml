@@ -4,7 +4,7 @@ header: |
   The camping module brings the hidden part of a header line into view
 level: 113
 links:
-- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
   A viewer is owed the campground, the park and the state with none of them cut off, so a line wider
@@ -12,13 +12,17 @@ rationale: |
   (SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->). How
   the line moves is the shared marquee's, and the time it takes is what the turn's floor is held to.
 ref: ''
-reviewed: WLMfhhOKWFqRWaV6kpozcO62mu13M2DEeVwyvssjFy8=
+reviewed: kSRkAEs_GdZIorWV5yCLhcEd3cWJH846YeqiQLyjnws=
 status: accepted
 text: |
   The camping module shall bring into view the part of either header line that the header cannot hold
   at once, by moving that line. A line the header already holds shall not move.
 verification-justification: |
-  Settles, on a rendered page, each header line longer than the header moving to bring its hidden
-  part into view and a line that fits staying still. Leaves unproven whether a moving line is
-  readable at the display's distance.
+  Settles, on a rendered page under a driven clock with a name and a park line that overflow the
+  header, that the module hands each such line to the shared marquee and the line moves off its start,
+  and, by the marquee's own tests, that an overflowing column is held at its start, moved to the end
+  of what it does not show, held and returned, while a column whose text fits is left unmarked and
+  still. Leaves unproven a line fitting the camping header staying still on a camping page, read from
+  the marquee's own fixture instead; how fast a line moves or how long it waits, which no check reads
+  against a figure; and the names and viewports the suites do not supply.
 verification-method: test
