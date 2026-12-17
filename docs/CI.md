@@ -38,9 +38,8 @@ Not everything CI does is a gate. These produce material a person acts on.
   milestone or type label; the ticket gates are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-003 through PROC-005) — they read only the issue a branch names, so the dashboard issue is
-  exempt by construction and no branch may be cut from it. That the root `renovate.json` resolves the
-  pinned preset is § *Repository shape*'s. The project's own image is excluded from Renovate: the
-  committed recipe names the movable `latest` tag by design
+  exempt by construction and no branch may be cut from it. The project's own image is excluded from
+  Renovate: the committed recipe names the movable `latest` tag by design
   ([`DEPLOYMENT.md`](DEPLOYMENT.md) § *Bring-up*), and pinning it
   would loop through `publish.yml` — a merged pin publishes a new digest, which opens the next pin.
 - **Code-scanning results.** Every static-analysis finding is reported to the repository's
@@ -946,15 +945,6 @@ changed, which the citation resolver above decides without anyone declaring anyt
   what the image carries is decided by the tier over the built image instead
   (§ *Image tests*). That the image holds no secret is the tree's, under
   SRS025<!-- No secret material in the published image --> (#54).
-- No `justfile` recipe carries a shebang. A recipe is a list of commands; shell control flow is a
-  script, and a script is siloed under `scripts/` where a case can be recorded against it, like every
-  other kind of tooling. Detected from `just`'s own dump rather than from the file's text, so the
-  shape is whatever `just` resolves it to.
-- The root `renovate.json` parses as JSON and its `extends` list names the `github>WisewareOrg/wise-renovate`
-  preset, pinned to a tag — the one dependency-update configuration the repository carries directly,
-  the policy itself living in the preset the runner repository publishes. The gate stops at that: it
-  does not verify that a manifest exists wherever a dependency lives, because Renovate discovers
-  manifests on its own, with no per-directory configuration entry for a gate to check against.
 
 ## Action pins and workflow privilege
 

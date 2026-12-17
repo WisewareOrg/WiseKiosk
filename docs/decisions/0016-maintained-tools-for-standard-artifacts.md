@@ -162,7 +162,7 @@ resolution delegated, its two other obligations retired. Sorting by recipe would
 a census taken that way was wrong three times in the drafting of this record.
 
 The obligations that stay authored are everything in `check-citations`, `check-adr-index`,
-`check-docs-index`, `check-repo-shape` and `check-verify-ci-parity`; `check-branch` and the five
+`check-docs-index` and `check-verify-ci-parity`; `check-branch` and the five
 shared stages in `check-reqs`, both authored in wise-ci rather than here; and, in
 `check-arch`, both the marker checking in
 `splice-arch-diagrams.mjs` and the generated-artifact staleness comparison. `git` and `doorstop` are the

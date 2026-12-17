@@ -9,8 +9,7 @@ That one key and no other. Every other value in the recipe is a sample default a
 expected to weigh and change, so gating one would assert a recommendation as an obligation —
 docs/CI.md § Deployment and bring-up, which is also why this is not a recipe linter.
 
-No dependencies: Python stdlib only, plain text scanning (no YAML parser), matching
-scripts/check-repo-shape.py's idiom.
+No dependencies: Python stdlib only, plain text scanning (no YAML parser).
 
 What this has been run against, in both directions: cases/check-restart-policy-py.md
 """
