@@ -15,8 +15,8 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// Source names the cache namespace and rate bucket (the boundary path's final segment).
-const Source = "park_wait_times"
+// Module names this module in a failure body (the boundary path's final segment).
+const Module = "park_wait_times"
 
 // Config is the route's policy. SuccessTTL and NegativeTTL read the same figure
 // (SRS062<!-- The wait a viewer sees is no more than five minutes behind its source -->,
@@ -180,8 +180,7 @@ var defaultBlacklistIDs = []string{
 }
 
 // normalizeName folds a name — a ride's, or a config-named park's — to its
-// comparison key (ADR 0008 rev 7; #309 build spec decision 3, the same
-// convention reused for the pretty-name map).
+// comparison key, the same convention the pretty-name map reuses.
 func normalizeName(name string) string {
 	name = strings.ToLower(strings.TrimSpace(name))
 	quoteFold := strings.NewReplacer(

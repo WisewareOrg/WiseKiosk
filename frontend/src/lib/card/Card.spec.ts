@@ -17,7 +17,7 @@ function cardWith(header: boolean): Fixture {
   return { modules: [{ region: 'middle_center', module: 'lib-card', options: { header } }] };
 }
 
-function statusCard(options: { icon?: boolean; override?: boolean } = {}): Fixture {
+function statusCard(options: { icon?: boolean; override?: boolean; footer?: boolean } = {}): Fixture {
   return { modules: [{ region: 'middle_center', module: 'lib-card', options: { status: true, ...options } }] };
 }
 
@@ -64,7 +64,8 @@ test('draws the frame and the header band at the values the shared card is ruled
   });
 
   const gaps = await card.evaluate((el) => {
-    const boxes = [...el.children].map((child) => child.getBoundingClientRect());
+    const stacked = [el.querySelector('[data-card-header]')!, ...el.querySelectorAll('.frame > .body > *')];
+    const boxes = stacked.map((child) => child.getBoundingClientRect());
     return boxes.slice(1).map((box, index) => box.top - boxes[index].bottom);
   });
 
@@ -100,7 +101,7 @@ test('draws no header band without a header, the body starting at the frame inse
   await expect(page.locator(CARD)).toHaveCount(1);
   await expect(page.locator(HEADER), 'no band is drawn').toHaveCount(0);
   await expect(page.locator(LINE), 'the body is still drawn').toHaveCount(3);
-  await expect(page.locator(STATUS), 'no status is drawn without one').toHaveCount(0);
+  await expect(page.locator(STATUS), 'no status is visible without one').not.toBeVisible();
   await expect(page.locator(LINE).first(), 'and the lines are visible').toBeVisible();
 
   const inset = await page.locator(CARD).evaluate((el) => {
@@ -116,7 +117,7 @@ test('draws no header band without a header, the body starting at the frame inse
 test('draws its icon and status as one group centred on the card', async ({ page }) => {
   await render(page, statusCard({ icon: true }));
 
-  const status = page.locator(STATUS);
+  const status = page.locator(`${HOST_STATUS} ${STATUS}`);
   await expect(status.locator(ICON), 'the icon is drawn inside the status').toBeVisible();
   await expect(status.locator(LABEL), 'and so is the label').toHaveText('Shut for the night');
 
@@ -148,7 +149,7 @@ test('hides its body while keeping the room it takes', async ({ page }) => {
     lines.map((line) => getComputedStyle(line).visibility),
   );
   expect(visibilities, 'every body line is hidden').toEqual(['hidden', 'hidden', 'hidden']);
-  await expect(page.locator(STATUS).locator(LABEL), 'the label is not').toBeVisible();
+  await expect(page.locator(`${HOST_STATUS} ${STATUS}`).locator(LABEL), 'the label is not').toBeVisible();
 });
 
 for (const [name, override] of [
@@ -167,3 +168,25 @@ for (const [name, override] of [
     ).toBeLessThan(1);
   });
 }
+
+test('draws the same elements with a status as without, its footer still shown', async ({ page }) => {
+  await render(page, statusCard({ footer: true }));
+
+  const structureOf = (selector: string) =>
+    page.locator(`${selector} [data-card]`).evaluate((card) => {
+      const shape = (el: Element): unknown => ({
+        tag: el.tagName,
+        data: el.getAttributeNames().filter((name) => name.startsWith('data-')),
+        children: [...el.children].map(shape),
+      });
+      return shape(card);
+    });
+
+  expect(await structureOf(HOST_STATUS), 'the status card has the reference card’s element structure').toEqual(
+    await structureOf(HOST_REFERENCE),
+  );
+  await expect(
+    page.locator(`${HOST_STATUS} [data-host-footer]`),
+    'the footer is visible under the status',
+  ).toBeVisible();
+});

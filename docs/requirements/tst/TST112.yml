@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  Projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
+level: 134
+links:
+- SRS086: _H5DNVM1L2rKL3kWMT86EAZkqcYXVkI6eO7vvLpjors=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: 'test(''TST112: shows one project'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  type: file
+- keyword: 'test(''TST112: a reply landing'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  type: file
+- keyword: 'test(''TST112: a reply outstanding'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  type: file
+reviewed: XRvHWsAE-OHVeIpabDhKSumdo-7tdD9Xm3TAipCUiFc=
+status: accepted
+text: |
+  On the rendered page under a driven clock: one project is shown at a time, in the order handed, its
+  title over its photo, advancing at a configured interval other than the schema default; a new
+  reply landing mid-rotation does not restart it, the turn after it being the clock's next rather than
+  the first entry; and the rotation keeps advancing at its interval while a reply is outstanding.
+verification-justification: |
+  Settles one-at-a-time display in the handed order, the configured interval, and the rotation running on its own clock, neither
+  restarted nor held by a reply. Leaves unproven the interval to the second and the payloads and configurations the suite does not supply.
+verification-method: test

@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary
+level: 82
+links:
+- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+normative: true
+rationale: |
+  A viewer is shown a project as its title over its photograph, so that is what crosses the boundary,
+  the photo served by the backend so the page reaches nowhere else for it. A craft whose feed is empty or
+  refused is the backend's to carry because only it reads the feeds, and a craft whose photos all failed
+  to load is the page's to draw, because only the page fetches them; and the failure's one wording and the order of
+  crafts within a round are the module's UI design spec's.
+ref: ''
+reviewed: h8kAaXEmLqBNj7KYVjyl70_3poP8JxLJldaXCQr0D2Q=
+status: accepted
+text: |
+  The crafting module shall put across the boundary each craft's chosen projects, each as its title and
+  its photo, the crafts interleaved by position. A craft whose feed failed, or left no project, shall be
+  carried as that feed's failure in its place, with why, counting as one entry; and a craft none of
+  whose projects' photos comes back shall be shown as that same failure in its place.
+verification-justification: |
+  Settles, at the module's route, that each project crosses as exactly its title and its own photo,
+  served by the backend, interleaved by position across unequal counts, and that a craft left without a
+  project crosses as its feed's failure; and, in the page's read, that a craft none of whose photos
+  comes back is shown as that failure in its first entry's place, worded as the route words it. Leaves
+  unproven that a title or photo is true of the project;
+  whether the failure's wording reads right to a viewer; feeds beyond the hand-written ones; and how a
+  failure is drawn, which is
+  SRS088's<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place -->.
+verification-method: test

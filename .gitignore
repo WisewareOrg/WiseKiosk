@@ -35,7 +35,7 @@ docs/site/node_modules/
 # Swagger UI assets, copied by copy_explorer_assets.py each build
 docs/site/vendor/
 
-# Generated boundary and config types, built on demand (ADR 0008 rev 7, ADR 0022 rev 3).
+# Generated boundary and config types, built on demand (ADR 0008 rev 8, ADR 0022 rev 3).
 backend/internal/boundary/boundary.gen.go
 frontend/src/lib/boundary/client.ts
 frontend/src/config/types.ts

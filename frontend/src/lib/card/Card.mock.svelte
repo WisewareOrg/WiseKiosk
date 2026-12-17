@@ -2,7 +2,7 @@
   Mocks the shared card for `src/lib/card/Card.spec.ts`: three body lines, and a header band of two
   items where the placement's `header` option is true. With the `status` option it renders a status
   card beside a reference card holding the same three lines as live content, so the two heights can
-  be read against each other; the `icon` option gives the status card an icon, and the `override`
+  be read against each other; the `footer` option gives both cards a footer; the `icon` option gives the status card an icon, and the `override`
   option sets a different gap on both cards, the way a consumer would. The mock's own text alignment
   is left, so what is centred is centred by the component.
 -->
@@ -11,7 +11,7 @@
   import type { CommonProps } from '../modules';
 
   let { config }: CommonProps = $props();
-  const options = $derived(config as { header?: boolean; status?: boolean; icon?: boolean; override?: boolean });
+  const options = $derived(config as { header?: boolean; status?: boolean; icon?: boolean; override?: boolean; footer?: boolean });
 </script>
 
 {#snippet header()}
@@ -29,13 +29,21 @@
   <svg viewBox="0 0 10 10" data-host-icon><rect width="10" height="10" fill="currentColor" /></svg>
 {/snippet}
 
+{#snippet footer()}
+  <p class="line" data-host-footer>Footer</p>
+{/snippet}
+
 {#if options.status === true}
   <div class="pair" class:override={options.override === true}>
     <div data-host-reference>
-      <Card>{@render lines()}</Card>
+      <Card footer={options.footer === true ? footer : undefined}>{@render lines()}</Card>
     </div>
     <div data-host-status>
-      <Card status="Shut for the night" icon={options.icon === true ? icon : undefined}>{@render lines()}</Card>
+      <Card
+        status="Shut for the night"
+        icon={options.icon === true ? icon : undefined}
+        footer={options.footer === true ? footer : undefined}
+      >{@render lines()}</Card>
     </div>
   </div>
 {:else}

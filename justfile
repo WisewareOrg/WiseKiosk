@@ -97,7 +97,7 @@ arch-dev:
 [group('setup')]
 [doc('First-time setup: install the browser the render tier drives')]
 render-install:
-    frontend/node_modules/.bin/playwright install --with-deps chromium
+    frontend/node_modules/.bin/playwright install chromium
 
 [group('setup')]
 [doc('First-time setup: install the pinned boundary code generators into the package roots they belong to')]
@@ -135,14 +135,9 @@ check-go: _boundary-go-gen
     go -C backend test -race ./internal/...
 
 [group('checks')]
-[doc('Every module fuzz target (weather: FuzzShape, FuzzDecodeRequest, FuzzValidate; park_wait_times: FuzzShapeRides, FuzzDecodeRequest, FuzzResolvePark) runs fuzzed for 10s, asserting no panic or hang on crafted bytes; needs `just boundary-install`')]
+[doc('Every backend fuzz target runs fuzzed for 10s, asserting no panic or hang on crafted input; needs `just boundary-install`')]
 check-fuzz: _boundary-go-gen
-    go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzShape$' -fuzztime 10s
-    go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzDecodeRequest$' -fuzztime 10s
-    go -C backend test ./internal/modules/weather/ -run '^$' -fuzz '^FuzzValidate$' -fuzztime 10s
-    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzShapeRides$' -fuzztime 10s
-    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzDecodeRequest$' -fuzztime 10s
-    go -C backend test ./internal/modules/park_wait_times/ -run '^$' -fuzz '^FuzzResolvePark$' -fuzztime 10s
+    python3 scripts/check-fuzz.py
 
 [group('checks')]
 [doc("The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list, non-zero exit on any finding")]

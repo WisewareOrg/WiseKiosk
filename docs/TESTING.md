@@ -16,13 +16,13 @@ Each tier states what it **guarantees** and when it runs.
 | **Unit** | Shaping libraries transform known upstream responses into correct payloads. Pure, fast, no network | [module contract](contracts/module-contract.md), part 4 | Every commit, in CI |
 | **Boundary** | The frontend and backend agree on every value that crosses: parameter names *and types*, success payloads, the structured upstream-failure body, the client-error rejection body, and every status code the frontend discriminates on | SYS005<!-- Single-definition internal contract --> / SRS015<!-- One schema, all boundary value classes --> | Every commit, in CI |
 | **Integration** | Routes serve; the TTL cache honours its TTL; parameter validation rejects bad input; config validation fails loudly on bad config | SRS009<!-- Every source reachable through the backend, statelessly --> / SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable --> / SRS012<!-- Request parameters validated against known-good per-source constraints --> / SRS002<!-- A module-scoped configuration error is reported at that module --> | Every commit, in CI |
-| **Render** | Each module renders from its props; the page assembles with a known-good config; and the assembled page is read for the values a viewer depends on: which region each module landed in, emission, type scale, region geometry, the configured edge band, reflow, and overflow; and a backend that stops answering under the served page is reported once for the page rather than by each module that would report for itself, beside a layout the report displaces rather than covers | [module contract](contracts/module-contract.md), part 1 / SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> / SRS030<!-- Only content is rendered above the emission ceiling --> / SRS032<!-- Readable text is carried at full emission --> / SRS033<!-- Text holds a minimum size against the display, at every resolution --> / SRS034<!-- The laid-out regions keep clear of the display edge --> / SRS035<!-- The masked edge band is the deployment's to declare --> / SRS026<!-- The display says when the backend is gone --> | Every commit, in CI |
+| **Render** | Each module renders from its props; the page assembles with a known-good config; and the assembled page is read for the values a viewer depends on: which region each module landed in, emission, type scale, region geometry, the configured edge band, reflow, and overflow; and a backend that stops answering under the served page is reported once for the page rather than by each module that would report for itself, beside a layout the report displaces rather than covers | [module contract](contracts/module-contract.md), part 1 / SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> / SRS030<!-- Only content is rendered above the emission ceiling --> / SRS032<!-- Readable text is carried at full emission --> / SRS033<!-- Text holds a minimum size against the display, at every resolution --> / SRS034<!-- The laid-out regions keep clear of the display edge --> / SRS035<!-- The masked edge band is the deployment's to declare --> / SRS026<!-- The display says when the backend is gone --> / SRS021<!-- Frontend runs on a Pi Zero-class browser host --> | Every commit, in CI |
 | **Secret canary** | A value planted as a source's secret reaches no backend output: not a success body, not an error body, not a response header, not a log line — swept across every route and across the failure path, not only the paths that succeed | SRS008<!-- No secret value in any backend output --> / [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) | Every commit, in CI |
 | **Bounded footprint** | A backend driven under sustained mixed load — cached, uncached, rejected and failing requests together — ends where it started on memory, open descriptors and goroutines, so nothing it holds grows across a continuous run | SRS022<!-- A bounded running footprint --> | Every commit, in CI |
 | **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
 | **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
 | **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path |
-| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to the parsers the module contract names for fuzzing: a shaping library's response parser, and a route's request decode and validation, within a fixed ten-second search budget | this document | Every commit, in CI |
+| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to every backend fuzz target (the module contract requires them over the response parsers of a module's shaping library and a module's own request validation), within a fixed ten-second search budget | this document | Every commit, in CI |
 
 The canary tier's guarantee rests on planting: a sweep that never proves the value *reached* the
 backend passes on a backend that never held one, so each canary case asserts the upstream saw the
@@ -43,22 +43,28 @@ sampling, which reads open descriptors from `/proc` and live heap from the Go ru
 statistics, and is confined to Linux by its filename; the predicates it judges with are not.
 
 - **Package mechanics** — beside the package, `backend/internal/<package>/*_test.go`. What one
-  package's own logic does, decided without a server: the cache against its clock, the rate limiter
-  against its bucket, the secret type against its own formatting paths.
-- **Route and integration behaviour** — `backend/internal/router/`. Anything answered in terms of a
-  request and a response: status, cause, which module a failure names, what reached upstream and what
-  did not. This is the altitude the pipeline's bounds compose at, so a test about cache *and* limit
-  *and* the outbound call sits here rather than with any one of them.
+  package's own logic does, decided without a server: the cache against its clock, the secret
+  type against its own formatting paths.
+- **Route and integration behaviour** — anything answered in terms of a request and a response:
+  status, cause, which module a failure names, what reached upstream and what did not. A module's route
+  tests sit beside its `route.go`, in `backend/internal/modules/<module>/`. `backend/internal/upstream/`
+  holds the supplier's own composition: it is the altitude `Get` and the supplier's bounds compose at,
+  so a test about cache *and* limit *and* the outbound call sits there rather than with any one of them.
+
+  A module's route tests can build the module's upstream hosts once, as a named standard world that
+  each case overrides one URL at a time; crafting's `newStage` is the instance.
 - **Process level and soak** — `backend/cmd/`. Anything needing the assembled binary's own wiring —
   the mounted path spaces, liveness — and anything measuring the process as a whole
   over time, which is where the footprint tier lives because a footprint is a property of a process
   and not of a package.
 
-The canary tier is deliberately in two of those three places at once, `internal/router/` and `cmd/`,
-because the surfaces it sweeps are different: one is what a route returns, the other is what the
-assembled process emits. Their shared vocabulary — the planted value itself — is one exported
+The canary tier is deliberately in two of those three places at once, `internal/upstream/` and
+`cmd/`, because the surfaces it sweeps are different: one is what a route returns, the other is what
+the assembled process emits. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the two tiers cannot drift into sweeping for different
-things while reading as one mechanism.
+things while reading as one mechanism. The same holds for any test plumbing more than one package's
+tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test` and
+tested beside itself, as `canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline.
 
 ### Where a frontend test goes
 
@@ -93,10 +99,10 @@ code left out of the schema is exactly the value that crosses unproven.
 tier designer's decision and this document is where tier strategy lives. What the tier must prove is
 unchanged: **an upstream API still returns what the shaping library expects.**
 
-- **Recorded fixtures, replayed in CI, on every commit.** Each upstream's response is captured and
-  the shaping library asserted against it. No credential anywhere, and it gates every change like
-  every other tier. Its limit is inherent: a fixture is a snapshot, so it detects drift only when
-  someone re-records.
+- **Recorded or hand-written fixtures, replayed in CI, on every commit.** Each upstream's response is
+  captured or written by hand, and the shaping library asserted against it. No credential anywhere,
+  and it gates every change like every other tier. Its limit is inherent: a fixture is a snapshot,
+  so it detects drift only when someone re-records or rewrites it.
 - **A scheduled live run, off the pull-request gate.** Credentialed, against the real APIs. This is
   what catches the drift fixtures cannot — and because it is off the merge path, an upstream having
   a bad afternoon fails a nightly rather than somebody's change.
@@ -107,7 +113,7 @@ scheduled run decides whether the fixtures still describe reality.
 **Rejected: an encrypted CI secret scoped to one workflow, running live on every pull request.** It
 costs quota against a rate limit nobody watches, and it inherits upstream availability on the merge
 path, which trains an author to ignore red. Few upstream sources need a credential at all — which
-ones is the [module roster](../README.md)'s and each module's registration entry — so this would have
+ones is the [module roster](../README.md)'s and each module's supplier `Config` — so this would have
 been a general solution to a narrow case. Confining the credentialed job to the schedule, off the merge
 path, is the narrower answer to the nested module
 [ADR 0010 rev 3](decisions/0010-runtime-materialised-gate-fixtures.md) found leaky.
@@ -117,7 +123,7 @@ still returns what we expect" — that obligation is on somebody else's API. The
 what the product does when an upstream returns what the shaping library did not expect, is already
 **SRS001<!-- A failed module shows why, and only that module -->**, whose
 `TST001`<!-- Pending: upstream-failure error payload test --> names malformed payload as a failure
-class, so a tree item here would restate it. What is left is machinery — recording a fixture is a
+class, so a tree item here would restate it. What is left is machinery — making a fixture is a
 procedure an author follows, a scheduled credentialed job is a repository-facing check — so both sit
 in [`CI.md § Upstream contract checks`](CI.md#upstream-contract-checks)
 ([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)), and the fuzz tier's own budget and
@@ -132,7 +138,7 @@ The backend is Go and the frontend is TypeScript, so they share no types
 ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The tier is therefore not a pair of
 hand-maintained type declarations checked for agreement by a test — it is **one schema, with both
 sides generated from it at build, when missing, and never committed**
-([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
+([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
 to prove the generation is real and that what is compiled is what was generated:
 
 - Generation from the one schema by the codegen mechanism, under each side's own toolchain, with
@@ -155,7 +161,7 @@ to prove the generation is real and that what is compiled is what was generated:
   possibly-stale copy could stand in for it instead.
 - That the frontend adds no second, runtime validator over proxied payloads, so agreement rests on
   generation and compilation rather than a bundled re-check —
-  [ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
+  [ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
   and its premise. No requirement states this: it was deleted as a prohibition against a case that
   does not exist.
 
@@ -189,10 +195,17 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   module agrees with itself and passes at any value.
 - **Every module supplies a render test for its component, and — where it registers against an
   external source — unit tests for its shaping library.** A module with no registration entry is a
-  local module and is not expected to have one. A module missing either is an incomplete module, not
-  a passing one. What they must cover is stated here; that the files exist and sit where the runner
-  reaches them is gated by [`CI.md § Module and framework
-  structure`](CI.md#module-and-framework-structure).
+  local module and is not expected to have one. The render test drives the module's routine updates,
+  including the data that moves what the module draws
+  (SRS021<!-- Frontend runs on a Pi Zero-class browser host --> /
+  TST117<!-- A routine update neither adds nor removes an element -->). When
+  TST117<!-- A routine update neither adds nor removes an element --> fails on a count that
+  legitimately changed, the module is what changes: draw the same elements and vary
+  what they show, or make the change a state change the gate's failure message names; a case neither
+  route fits is a change to SRS021<!-- Frontend runs on a Pi Zero-class browser host -->, not to the
+  test. A module missing either is an incomplete module, not a passing one. What they must cover is
+  stated here; that the files exist and sit where the runner reaches them is gated by [`CI.md §
+  Module and framework structure`](CI.md#module-and-framework-structure).
 - **The configuration schema rejects a realistic malformed input, in a test** →
   SRS002<!-- A module-scoped configuration error is reported at that module -->. The operator is not
   the author, so validation failing correctly and legibly is a product feature and is tested as one.
@@ -203,19 +216,21 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   is inert across the whole tier. check-reqs's `check_suspect_links` stage restores that one signal
   ([`requirements/README.md § Running the gate`](requirements/README.md#running-the-gate)): a parent
   rewritten under a pending check fails a gate in the commit that rewrites it. What it cannot decide
-  is the question activation exists to ask, and that stays a human read — does this check still
+  is the question activation exists to ask, and only reading answers it — does this check still
   assert a clause its parent still states?
 
   **Two things are read, not one.** The clause: name the sentence in the parent that this check
   asserts, and if none can be named, the check belongs under a different parent or asserts something
-  nobody required. And the item's own text: a stub's text was written before the code and describes
-  the test somebody planned, so at activation it is read against the test that exists and rewritten
-  where the two differ. An item activated with its stub wording intact describes a test nobody wrote,
-  and it reads in the trace exactly like verification — which is worse than an absent item, because
-  an absent item is visible to the gate and this is not.
+  nobody required. And the item's own text: a test case, never the test procedure
+  ([`requirements/README.md` § Item attributes](requirements/README.md#item-attributes)). At
+  activation the test that exists is read against that obligation. Where the test does not prove it,
+  the test is fixed; the item's text changes only by a specification change, never to match a test.
+  An item activated over a test that does not prove what it says reads in the trace exactly like
+  verification — which is worse than an absent item, because an absent item is visible to the gate
+  and this is not.
 - **A test's declaration is its trace, and the item owns that trace.** The `TST` item that a test
   discharges names *it* — one `references` entry per verifying site, keyed on the line that declares
-  the test ([ADR 0005 rev 4](decisions/0005-traceability-gating.md)). **The citation is the trace and
+  the test ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)). **The citation is the trace and
   nothing reads a test's name**, so reading a test's obligation means reading the item that cites it.
 
   **A module's cited tests carry the citing item's id in the name they declare as well** —
@@ -240,7 +255,7 @@ construction, so a high number buys confidence it has not earned. Gate on the st
 above; read coverage to find what they missed.
 
 **`just check-coverage` gates a chosen coverage bar over first-party product source**
-(gate 3, [ADR 0005 rev 4](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
+(gate 3, [ADR 0005 rev 5](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
 it proves source is exercised, not that a `TST` item claims it. Each language's own config holds the
 number — `backend/.testcoverage.yml`, `frontend/coverage-thresholds.json` — never this record. One
 tool for the backend, an authored script over two tools for the frontend:
@@ -290,7 +305,7 @@ is a defect in the suite's architecture, not a neutral choice.
 
 The test architecture is reviewed **whenever a module is added** and **whenever the boundary
 transport** (the OpenAPI schema / codegen mechanism,
-[ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
+[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
 scheduled deliberately: removing or reshaping a test feels like a regression even when the test
 proves nothing, so without a scheduled review the suite silently becomes permanent architecture
 nobody revisits. Code gets that review by default; tests must be given it explicitly.

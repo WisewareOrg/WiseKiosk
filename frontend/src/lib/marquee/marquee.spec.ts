@@ -1,4 +1,11 @@
-import { expect, holdHostClock, render, test, type Fixture } from '../../../tests/render/harness';
+import {
+  expect,
+  holdHostClock,
+  render,
+  test,
+  unmountApp,
+  type Fixture,
+} from '../../../tests/render/harness';
 import { HOLD_HOME_S } from './marquee-clock';
 
 /** The marquee action's DOM contract, which needs layout. The cycle's timing is the clock's own and
@@ -59,7 +66,7 @@ test('unregisters its column on destroy, leaving no animation frame running', as
     };
   });
 
-  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
+  await unmountApp(page);
   await expect(page.locator(COLUMN), 'the host is gone').toHaveCount(0);
   await page.clock.runFor(2000);
 

@@ -4,7 +4,7 @@ header: |
   Pending: page fetches same-origin only, statically and at runtime
 level: 1.42
 links:
-- SRS010: KGtL9gFL2HzMbaRIjE-Xe7S61qbMTvJORHyJAImm6J8=
+- SRS010: _7qGDjvTFMnsxF0_2QPkQGZUVGvnEQJjIr4RHv2XLg0=
 normative: true
 rationale: ''
 ref: ''

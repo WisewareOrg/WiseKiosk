@@ -4,15 +4,15 @@ header: |
   A park's own upstream failure does not withhold the parks that answered
 level: 107
 links:
-- SRS067: 32McDmA67tMJCF1GTk_Wl2ZOXDFwjBb193mQ8trC0Tk=
+- SRS067: 46KeIeTGBTXTP3dzyiBYNamvjw1E0F8nD3ylCl62-yc=
 normative: true
 ref: ''
 references:
 - keyword: func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: ac3cf30d871e890b7806fe362acea8f616d3b7523c65208da454b6518da71c18
+  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
   type: file
-reviewed: hR6jpb-eZIqPWyrjNp7aOb_Xr9Mzu5wDxbCdy_V45nY=
+reviewed: E8iUKWKAExCFp96Ssn7cYg-zeIUsmfQEb_X57JnudF8=
 status: accepted
 text: |
   Unit test that serves a request naming two configured parks with one park's own upstream calls

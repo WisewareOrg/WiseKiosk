@@ -10,7 +10,7 @@ an edit here and a change to the check, not a specification change.
 
 **Most of what follows is not built yet.** The gates are described in the tense they will run in;
 where a gate is unbuilt its ticket is named. That is how this project records scoped work
-([ADR 0005 rev 4](decisions/0005-traceability-gating.md)).
+([ADR 0005 rev 5](decisions/0005-traceability-gating.md)).
 
 ## What CI provides
 
@@ -89,14 +89,17 @@ that reports without failing degrades to noise within a release.
 
 - Go: `golangci-lint`'s default linter set (errcheck, govet, ineffassign, staticcheck, unused), the
   production invocation, non-zero exit asserted; plus `depguard`, confining every non-test backend
-  file — generated code included — to the standard library and this module's own packages, the
-  structural enforcement of
-  [ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)'s zero-runtime-dependency
-  constraint ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The configuration disables
+  file — generated code included — to the standard library, `golang.org/x` and this module's own
+  packages. Its allow-list holds what passed
+  [ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)'s bounded-resource rule, so
+  a package outside it fails until it is judged against that rule. The configuration disables
   golangci-lint's generated-file skip outright and re-excludes a generated file from the five
   linters named above by path, so depguard alone still inspects one. Recorded in
   [`../scripts/cases/check-lint-go.md`](../scripts/cases/check-lint-go.md).
-- Frontend: `eslint` (flat config, recommended sets), non-zero exit asserted; `svelte-check`
+- Frontend: `eslint` (flat config, recommended sets; every spec file takes `test` from the render
+  harness rather than `@playwright/test`, which
+  TST117<!-- A routine update neither adds nor removes an element --> rests on), non-zero exit
+  asserted; `svelte-check`
   (`--tsgo`), non-zero exit asserted; and the whole-project TypeScript typecheck (`tsc --noEmit`,
   TS 7), non-zero exit asserted. Recorded in
   [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md) and
@@ -129,14 +132,11 @@ error is reported against it rather than buried under the test files' copy of th
   that decides it.
 
 - **The `-race` step makes the concurrency tests assert synchronisation rather than a count.**
-  `internal/ratelimit`'s mutex-guarded buckets and `internal/upstream`'s single flight are the
-  concurrency-bearing packages, and the tests over them create real contention rather than describing
-  it — 200 goroutines released at once onto one token bucket. A regression narrowing `Allow`'s
-  critical section so the bucket map stays guarded but the token arithmetic does not still returns the
-  right grant count: fifty consecutive executions of the seeded test pass without `-race`, where the
-  detector fails it on the first, reporting the unsynchronised read and write by source line. Counting
-  the outcome cannot separate a synchronised bucket from a lucky one; the detector reads the accesses
-  themselves. It is the recipe's one step needing a C toolchain — `-race` refuses to build under
+  `internal/upstream`'s shared flight, rate limit and cache are the concurrency-bearing code, and the
+  tests over them create real contention rather than describing it — 200 goroutines released at once
+  onto one supplier through `Get`. Counting the outcome cannot separate a synchronised supplier from a
+  lucky one; the detector reads the accesses themselves. It is the recipe's one step needing a C
+  toolchain — `-race` refuses to build under
   `CGO_ENABLED=0`, exiting 2 with `-race requires cgo` — which `ubuntu-latest` carries and a local run
   wants on `PATH`.
 
@@ -158,9 +158,8 @@ than from what a runner happened to execute, and this gate is no substitute for 
 **The race detector is a detector, not a proof.** It reports the unsynchronised accesses a run
 actually performs, so an unsynchronised path no test drives is invisible to it and a clean `-race` run
 is not a claim that the package is free of races. The step's value is borrowed entirely from the tests
-underneath it: run the seeded regression above under `-race` with every test but the concurrent one
-selected and it exits 0, the race present and undriven. It also says nothing about `cmd`, which the
-step excludes.
+underneath it: an unsynchronised access that only the concurrent test drives goes unreported when
+that test is not selected. It also says nothing about `cmd`, which the step excludes.
 
 What those tests must *prove* is [`TESTING.md`](TESTING.md)'s and the obligations they answer are the
 tree's; what is decided here is only that the tree builds, that `vet` is clean over it, that the tier
@@ -169,11 +168,13 @@ without a detected race.
 
 ## Backend fuzz
 
-Three targets — `FuzzShape`, `FuzzDecodeRequest`, `FuzzValidate` — each run under `go test -fuzz` for
-a fixed ten seconds, one invocation per target, in `check-fuzz`. Every target asserts no panic and no
-hang within the budget; `FuzzShape` additionally asserts its result is deterministic across two calls
-on the same bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the targets
-named, the rejected alternatives and the reopen premise are recorded on
+Every backend fuzz target runs under `go test -fuzz` for a fixed ten seconds, one invocation per
+target, in `check-fuzz`, whose roster is every `Fuzz*` function `go test -list` finds. The module
+contract requires targets over the response parsers of a module's shaping library and a module's own
+request validation. Every target asserts no panic and no hang
+within the budget; a target over a shaping parser may additionally assert its result is
+deterministic across two calls on the same bytes. What they must guarantee is
+[`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives and the reopen premise are recorded on
 [#267 backend fuzz tier](https://github.com/WisewareOrg/WiseKiosk/issues/267).
 
 **No panic is the engine's to catch; no hang is the target's own.** Go's fuzzing engine reports a
@@ -183,9 +184,10 @@ panic the moment it happens, which a ten-second search catches reliably. Its own
 but that detection did not resolve inside this tier's ten-second search in testing — the search's own
 graceful end-of-run reliably arrived first, silently dropping the hung input rather than reporting it
 (`scripts/cases/check-fuzz.md` records the runs this was measured against). So each target wraps its
-own call in a one-second per-input wall-clock deadline (`runWithin`,
-`backend/internal/modules/weather/weather_test.go`) that fails the test and names the target that
-hung, rather than leaning on a mechanism that arrives too late to help at this budget.
+own call in a one-second per-input wall-clock deadline (`fuzztest.RunWithin`, in the shared
+`backend/internal/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
+names the target that hung, rather than leaning on a mechanism that arrives too late to help at this
+budget.
 
 - **The seed corpus is `f.Add` calls in the test file**, shared with the table tests that carry the
   same bounds rather than duplicated. Go's own default location, `testdata/fuzz/<FuzzFuncName>/`,
@@ -196,16 +198,15 @@ hung, rather than leaning on a mechanism that arrives too late to help at this b
 - **A crasher found on the merge path fails the run**, and the corpus entry Go's minimizer writes
   under `testdata/fuzz/` is what the fixing change commits — the regression is closed by that entry
   passing under `check-go` from then on, the same way a fixed bug elsewhere gains a test.
-- **A crasher found the first time a target's fuzzing actually runs is reported, not blocked on.**
-  Per the reporting-first rule, that target's `check-fuzz` line lands non-blocking (a `-` prefix, a
-  comment naming the follow-on ticket) until the finding is fixed, rather than failing every
-  subsequent change for a defect this tier alone is able to see.
+- **A crasher found the first time a target's fuzzing runs fails `check-fuzz` and blocks the merge**,
+  like any other: the roster is derived from the targets themselves, so no target's run can be marked
+  non-blocking.
 
 Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 
 ## Unit-test coverage
 
-`check-coverage` is gate 3 ([ADR 0005 rev 4](decisions/0005-traceability-gating.md)): a coverage bar
+`check-coverage` is gate 3 ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)): a coverage bar
 over first-party product source, tree-blind — it proves source is exercised, not that a `TST` item
 claims it. `go-test-coverage` for the backend, configured
 ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)); an authored script
@@ -307,7 +308,7 @@ why it is not a `just verify` dependency either (§ *Gate wiring*).
 
 The one OpenAPI schema is hand-authored and both sides' wire contract — Go's **routes, server and
 types**, TypeScript's **client and types** — is generated from it
-([ADR 0008 rev 7](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
+([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
 generated file is absent, and never committed. A fresh checkout never carries either
 generated file, so every build regenerates both before anything downstream reads them: there is no
 committed copy for a schema edit, a hand-edit, or a generator version bump to drift from.
@@ -630,8 +631,8 @@ release whose signature or attestation failed to verify.
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
   from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
-  backend's served headers (#266 security response headers): it runs the example-configuration and
-  emission specs and fails on a console warning of a rejected policy directive or an unrecognised
+  backend's served headers (#266 security response headers): it runs the example-configuration, emission and
+  crafting policy specs and fails on a console warning of a rejected policy directive or an unrecognised
   Permissions-Policy feature.
 - **An image swap preserves the deployment.** `just check-image-swap`, run by the `image-swap` job in
   [`../.github/workflows/publish.yml`](../.github/workflows/publish.yml): the release under test
@@ -652,7 +653,7 @@ landed with #139 example-configuration check, against the page it renders; the
 documented-procedure check landed with #138 bring-up check, against a release rather
 than the tracked tree; the image-swap check landed with #140 image-swap check, against two
 releases — which is how this project records scoped work
-([ADR 0005 rev 4](decisions/0005-traceability-gating.md)); what each asserts
+([ADR 0005 rev 5](decisions/0005-traceability-gating.md)); what each asserts
 was decided by #71 release artifact set, which shipped no code.
 
 ## The exception register
@@ -1009,9 +1010,10 @@ violate any of them, so they are checks here rather than obligations there.
   import graph or the frontend module graph. Runs on every commit rather than only on a module-adding
   change: a diff-scoped form cannot reliably classify which changes are module-adds, and passes
   vacuously on the rest while shared code accretes module knowledge (#12).
-- **Route registration has one call site.** A module is registered in exactly one file, which declares
-  the registry as a package-level struct type carrying one embedded field per upstream-backed module
-  and appearing in no append, index assignment, or map insertion — a registry is exactly a list
+- **Route registration has one call site.** A module is registered in exactly one file, `cmd/main.go`,
+  which declares the `schemaRoutes` composite as a package-level struct type carrying the
+  infrastructure routes' type and one embedded field per upstream-backed module, and appearing in no
+  append, index assignment, or map insertion — a registry is exactly a list
   something writes to at run time, so its absence is structural rather than a denylist of
   registry-shaped names. A schema route no field serves is a compile error where that value meets the
   generated server interface, so the discovery case is closed by the type checker rather than by
@@ -1077,9 +1079,10 @@ Two jobs, deliberately unequal. What they must prove, and why the pair is compos
 alone, is [`TESTING.md § Where the Contract tier runs`](TESTING.md#where-the-contract-tier-runs-and-how-it-reaches-upstream);
 what runs where, and what each is allowed to let through, is here.
 
-- **Recorded upstream fixtures are replayed on every commit, and block a merge.** Each shaping library
-  is asserted against a captured response. No credential is present in this job, and no network call
-  is made. What it cannot catch is an upstream that changed after the fixture was recorded — a
+- **Recorded or hand-written upstream fixtures are replayed on every commit, and block a merge.** Each
+  shaping library is asserted against a captured or hand-written response. No credential is present
+  in this job, and no network call is made. What it cannot catch is an upstream that changed after
+  the fixture was recorded or written — a
   fixture is a snapshot, and it stays green against a reality that has moved.
 - **A scheduled job runs the same shaping libraries against the live upstreams, off the pull-request
   path.** It is the only thing that detects the drift above. It fails a scheduled run, never
@@ -1087,7 +1090,7 @@ what runs where, and what each is allowed to let through, is here.
   a third party is having a bad afternoon is a gate authors learn to ignore.
 - **That scheduled job holds every upstream credential the module roster needs, and it is the only
   job that does.** Which upstreams those are is [`../README.md`](../README.md)'s roster and each
-  module's registration entry; a count here would be falsified by adding a module, by someone with no
+  module's supplier `Config`; a count here would be falsified by adding a module, by someone with no
   reason to open this document. The credentials are scoped to that workflow and reach no other job,
   and no fixture, log or failure output carries a value —
   [`../SECURITY.md`](../SECURITY.md) rests on that, and
@@ -1150,7 +1153,8 @@ already decided, which is what makes it a check and not a want.
   and `*.spec.tsx` — repository-wide and deliberately broader than any runner's own configuration,
   so a glob gap is a difference rather than a definition. The reach is the union of what each runner
   answers when asked what it would discover: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  `vitest list --filesOnly`, and `playwright test --list`. Asking the runners is what makes the
+  `vitest list --filesOnly`, and `playwright test --list` over every
+  `frontend/playwright*.config.ts`. Asking the runners is what makes the
   answer faithful — a build tag, a host filename suffix and a config-level exclude are already
   applied in what they say, where a check restating their globs would decide none of them.
   A source-level `t.Skip` is outside this: the file still compiles and is still discovered, so it is
@@ -1196,7 +1200,7 @@ specification rather than of the repository, so they are stated where the specif
 
 **A passing `check-reqs` run also prints the proposed-item backlog** — the count of `proposed` items
 and their identifiers, per tier, against the population each tier holds.
-[ADR 0005 rev 4](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
+[ADR 0005 rev 5](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
 report, never a blocking failure, so this line reports and exits zero whatever the tree holds — like
 `just rev-reach` below, it is not a gate, and what the tree holds never moves the run's exit status.
 Two shapes it asserts against its own output: a tier with nothing proposed prints its zero rather
@@ -1234,8 +1238,9 @@ need not carry its template's headings — templates churn, and gating them buys
 ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
-malformed ticket left in the backlog stays malformed and stays absent from its milestone's progress.
-A scheduled read-only sweep over every open issue would close that; it was rejected as more machinery
+malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work, and the milestone is
+checked when a pull request from the ticket's branch is opened.
+A scheduled read-only sweep over every open issue would close the malformed case; it was rejected as more machinery
 than a backlog small enough to read by eye has earned, and it is the named remedy if the drift
 recurs.
 

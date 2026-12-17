@@ -4,28 +4,34 @@ header: |
   same-origin CSP header test
 level: 1.55
 links:
-- SRS010: KGtL9gFL2HzMbaRIjE-Xe7S61qbMTvJORHyJAImm6J8=
+- SRS010: _7qGDjvTFMnsxF0_2QPkQGZUVGvnEQJjIr4RHv2XLg0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestCSPConnectDefaultAndBaseAreExactlySelf
   path: backend/internal/headers/headers_test.go
-  sha: b5175952124cbe1d39a6829236194f6990a132e2e4b39d6aad723e142a2e3415
+  sha: 7826897cc485ee4e6d1e046ceee5e6397e4b1489420a60eb6a53c1d61378b404
+  type: file
+- keyword: func TestCSPImagesComeFromTheSiteOrAnObjectURLOnly
+  path: backend/internal/headers/headers_test.go
+  sha: 7826897cc485ee4e6d1e046ceee5e6397e4b1489420a60eb6a53c1d61378b404
   type: file
 - keyword: test('renders the shipped example configuration with no validation report'
   path: frontend/tests/render/example-configuration.spec.ts
   sha: 52b50e74a42c5cae56e62545522f70d5b182b713fbfb6a139a85cf37b3c6e451
   type: file
-reviewed: JjYTJdO1ZVYgN_Y4YTa7Q3J6iOR5RkR_03nQ44kzo9c=
+reviewed: cpDVTN4zC3mm8hG7JZEZcxYNR3lGrgGiDMCZF0VQrmw=
 status: proposed
 text: |
   Integration test requesting the backend's frontend-serving route and asserting the response
   carries a Content-Security-Policy whose connect-src is exactly 'self', whose default-src is
-  'self', and whose base-uri is exactly 'self', and asserting the page still renders under the
-  served policy. Fails if the header is absent, if connect-src, default-src or base-uri admits any
-  host, wildcard, scheme-source, or 'unsafe-' form, or if the served policy breaks rendering.
+  'self', whose base-uri is exactly 'self', and whose img-src is exactly 'self' and blob:, and
+  asserting the page still renders under the served policy. Fails if the header is absent, if
+  connect-src, default-src or base-uri admits any host, wildcard, scheme-source, or 'unsafe-' form,
+  if img-src admits anything but 'self' and blob:, or if the served policy breaks rendering.
 verification-justification: |
-  Settles that the served policy restricts connect-src and default-src to 'self' and that the page
-  renders under it. Leaves unproven whether the browser in the field enforces the policy as served.
+  Settles that the served policy restricts connect-src and default-src to 'self', img-src to 'self'
+  and blob:, and that the page renders under it. Leaves unproven whether the browser in the field
+  enforces the policy as served.
 verification-method: test

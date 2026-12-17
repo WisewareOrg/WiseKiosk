@@ -55,8 +55,8 @@ So `reviewed: null` is **not a stable "unreviewed" state**. It survives exactly 
 run, and the run that clears it is the one that was supposed to be checking for it. This is the most
 likely explanation for bookkeeping drift that five review rounds found and none could source.
 
-check-reqs's `check_unreviewed` stage runs **first** and fails, so Doorstop never reaches the
-tree while anything is unstamped. Two rules follow:
+check-reqs's `check_unreviewed` stage runs **before any Doorstop stage** and fails, so Doorstop
+never reaches the tree while anything is unstamped. Two rules follow:
 
 - **Never clear that failure by re-running the gate.** It is `doorstop review <uid>`, deliberately,
   after reading the item against its parent.
@@ -119,13 +119,17 @@ consequences:
   `--error-all` reports it as `unreviewed changes`, which is why a pass that re-parents active items
   re-stamps them as it goes.
 
-Clearing suspect links and re-stamping is a **human read**, never scripted
-(`docs/requirements/README.md`). Inactive items are skipped by Doorstop entirely, so a stamp on a
-pending item carries no authority — edits to its *content* are nearly free, and expensive after
-activation. Its *links* are not free: re-point one and check-reqs's `check_suspect_links` stage fires. **Neither
-`doorstop review` nor `doorstop clear` can reach an inactive item at all**: `Tree.find_item` is
-active-only and both answer `no item with UID`. Stamping a pending item means a loop over
-`document._iter()`.
+Clear suspect links and restamp only after reading each item against its parent, never with a blind
+script (`docs/requirements/README.md`): whoever's change moved the stamp, agent or human, does it in
+that change, without stopping to ask.
+
+Inactive items are skipped by Doorstop entirely, so a stamp on a pending item carries no authority —
+edits to its *content* cost no gate, and are expensive after activation, though the text is already
+the obligation its test is held to
+([`docs/TESTING.md` § Standing obligations](../../../docs/TESTING.md#standing-obligations)). Its *links* are not free: re-point one and check-reqs's
+`check_suspect_links` stage fires. **Neither `doorstop review` nor `doorstop clear` can reach an
+inactive item at all**: `Tree.find_item` is active-only and both answer `no item with UID`. Stamping
+a pending item means a loop over `document._iter()`.
 
 ## Where content goes when it leaves the tree
 

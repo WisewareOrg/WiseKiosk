@@ -19,9 +19,9 @@ references:
 - keyword: 'test(''TST063: shows seconds when its configuration asks and omits them
     when it does not'', async ({'
   path: frontend/src/modules/clock/clock.spec.ts
-  sha: 54117c34b8a35eec74c44b6537ae96ba0f37bd88edf518b9cb846eddd29b2363
+  sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
   type: file
-reviewed: bPYG93fSztfXr6irT--Kf0gndqQiA-5DzHEKGZxqHcs=
+reviewed: Q2_o4GGcEODfXSuKQd-clqU4XMTdBX_rc6T6Rd6apiA=
 status: proposed
 text: |
   Render test loading the page under each of the two seconds selections against a held host clock,

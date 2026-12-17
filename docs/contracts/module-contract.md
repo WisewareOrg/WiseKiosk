@@ -8,10 +8,9 @@ page is the contract: what a module is made of, and what an author does to add o
 A module is added by editing the repository: writing the module's files, and — where it is
 upstream-backed — adding one registration entry. There is no mechanism to register with at runtime.
 
-The concrete locations — which directory holds a module's files, and where the registration list
-lives — are fixed by the repository layout
-([ADR 0021 rev 5](../decisions/0021-repository-layout.md)). This page names the parts, not their
-paths.
+The concrete location — which directory holds a module's files — is fixed by the repository
+layout ([ADR 0021 rev 5](../decisions/0021-repository-layout.md)). This page names the parts, not
+their paths.
 
 ## Two module shapes
 
@@ -64,7 +63,7 @@ element the architecture model draws, and the route, cache and rate-bucket key t
 upstream in code. Those are facts about what runs rather than obligations on it.
 
 The roster in [`README.md`](../../README.md) already carries the convention — a capability name with
-its current supplier beside it, `AviationWeather` for CheckWX and `DisneyWaitTimes` for
+its current supplier beside it, `weather` for Open-Meteo and `park_wait_times` for
 themeparks.wiki — and a new module joins it the same way.
 
 ## The six parts
@@ -78,7 +77,7 @@ themeparks.wiki — and a new module joins it the same way.
    rather than one declared by hand, **and so does whatever it renders a failure from**: the bodies a
    failing route answers with are declared in that same schema and generated on both sides, so a
    module reading a failure reads the generated type rather than a shape restated in the frontend
-   ([ADR 0008 rev 7](../decisions/0008-boundary-contract-openapi-codegen.md);
+   ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md);
    SRS016<!-- Both sides consume the generated types -->). A payload's field names, a request's field
    names and a failure body's field names are all values crossing the boundary, and none of the three
    is declared twice.
@@ -89,7 +88,7 @@ themeparks.wiki — and a new module joins it the same way.
    frontend/backend boundary.
 3. **Tests** *(every module).* A render test for the component, and — for an upstream-backed module —
    unit tests for the shaping library, and fuzz targets for the shaping library's parser and for the
-   route's request decode and validation, each run by `check-fuzz` and each wrapping its own call in
+   module's own request validation, each run by `check-fuzz` and each wrapping its own call in
    a per-input wall-clock deadline that fails the test and names the target if a hang reaches it
    ([`CI.md § Backend fuzz`](../CI.md#backend-fuzz)). What they must cover is
    [`TESTING.md`](../TESTING.md)'s, not this document's; that the tests exist and sit where the
@@ -99,40 +98,49 @@ themeparks.wiki — and a new module joins it the same way.
    ([§ Writing the module's requirements](#writing-the-modules-requirements)).
 4. **A shaping library** *(upstream-backed only).* Builds the module's upstream request URL, and
    parses and reshapes the upstream response into the frontend payload. Pure functions, no I/O,
-   exercisable in isolation against a captured upstream response without network access — which is
-   what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
-5. **A route registration** *(upstream-backed only).* Exactly one entry in the static, compile-time
-   list: one field naming the module's own route type, which is what binds the schema's path for this
-   source to the library above. The entry is written **in the module's own package**, beside the
-   shaping library it is assembled from, and carries every policy governing the route — success cache
-   TTL, negative cache TTL, rate limit, outbound timeout, and maximum accepted upstream response
-   size. Those values live in the entry and nowhere else in code. **The two cache TTLs are read out
-   of the module's requirements**, which carry each value with its rationale; the rate limit and the
-   response size ceiling leave the enumeration by the other route, as the module's own free choices
-   with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
+   exercisable in isolation against a captured or hand-written upstream response without network
+   access — which is what the Unit tier in [`TESTING.md`](../TESTING.md) rests on.
+5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
+   list: a field naming the module's own route type, and that route built in the list's one value,
+   which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
+   package**, beside the shaping library: the supplier's `Config`, which carries every policy
+   governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
+   burst, outbound timeout, and maximum accepted upstream response size — the shared
+   `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
+   supplier from that `Config` over the transport it is given. Those values live in the `Config` and
+   nowhere else in code. **The two cache TTLs are read out of the module's requirements**, which carry each value
+   with its rationale; the rate limit and the response size ceiling leave the enumeration by the
+   other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
-   holding centrally. The outbound timeout is that second case: both routes arrived at the same
-   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The entry
+   holding centrally. The outbound timeout is that second case: the routes arrived at the same
+   figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
    still names its timeout, normally that default, and a module may refine it against its source.
 
    The module provides, in that same package, **the route's schema handler**: the method the
-   generated server interface declares for this path, whose body reads the request and hands it to
-   the route built from the entry. Reading the request is the module's because what a request carries
-   is the module's — the constraint its location must satisfy, and the key its answer is cached and
-   rate-budgeted under, are both named in the module's requirements and neither is a framework
-   universal. **A field the schema fragment marks `required` obliges nothing on the Go side**: the
+   generated server interface declares for this path, whose one-line body hands the request to the
+   module's `upstream.Route`. A module may serve more than one path, each with its own handler and
+   route, and a route's optional `Write` answers a successful `Fetch` with a payload that is not JSON
+   (a failure is still the framework's). The route decodes the body into the module's generated request type and
+   calls the module's `Fetch`, which judges the request and calls `upstream.Get` with the upstream URL
+   as often as the module needs. Judging the request is the module's because what a request carries
+   is the module's — the constraint its location must satisfy, and the location its answer is about,
+   are both named in the module's requirements and neither is a framework universal; the URL the
+   module writes from that location is the key its answer is cached under. **A field the schema
+   fragment marks `required` obliges nothing on the Go side**: the
    generator emits a plain scalar, which has no spelling for absence, so a body that omits the field
    decodes to that type's zero and reaches the module's own judgement as a value the caller never
-   sent. Establishing that a request named a value is the handler's, before the value is judged.
-   **The registration entry of this part is that one route-type field**, and it is the whole of what
-   the module costs the shared tree.
+   sent. Establishing that a request named a value is the module's, before the value is judged; the
+   route's `New` pre-sets the request a body is decoded into for exactly that.
+   **The registration entry of this part is that route-type field and the route's construction in
+   the list's one value**, and it is the whole of what the module costs the shared tree.
 6. **A boundary-schema fragment** *(upstream-backed only).* Declares what this module puts across the
    boundary **and what it reads back across it**, as named components in the one boundary schema —
    sections of that schema rather than files of their own, and nothing recomposes them
-   ([ADR 0008 rev 7](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
+   ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
    module's payload; the other is the request it answers, which the route carries as a JSON body
-   rather than as request parameters. These are what make the module's generated payload and request
+   rather than as request parameters; a module serving a second path declares a second pair for it, and a
+   payload that is not JSON is declared as the path's own response. These are what make the module's generated payload and request
    types exist, on both sides.
 
    The path carries the `module-route` tag, which is what marks it a module data route rather than an
@@ -200,16 +208,16 @@ SRS070<!-- The display comes back on its own when the backend does -->).
 
 Modules depend on the shared framework; the framework does not depend on a module. **The whole of
 the exception is one file per side, and it is the registration those files hold.** On the backend it
-is the route registration list of part 5, whose one field per module names that module's route type
-and which therefore imports that module's package; on the frontend it is the roster that binds each
-module's component, and its reading where it has one, to the name a configuration places into a
-region. No other shared source names a specific module, and no other shared package imports a
-module's package.
+is the process's assembly file, which holds the route registration list of part 5: one field per
+module names that module's route type, and the file therefore imports that module's package; on the
+frontend it is the roster that binds each module's component, and its reading where it has one, to
+the name a configuration places into a region. No other shared source names a specific module, and no
+other shared package imports a module's package.
 
 That the registration crosses at all is what a compile-time registration costs: a list of modules
 that the compiler checks is a list that names them. The alternative — a module registering itself as
 the process starts — was weighed and rejected where a rejected alternative belongs
-([ADR 0008 rev 7](../decisions/0008-boundary-contract-openapi-codegen.md)). The crossing is bounded
+([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). The crossing is bounded
 to those two files, which is the property worth having, rather than removed.
 
 That is the property that keeps a module removable: deleting its files and its registration entry
@@ -314,14 +322,14 @@ constraint that is, that item's own rationale hands to the module, and it is sta
 `SRS`.
 
 An upstream-backed module's timing is stated in its requirements, and each figure is carried together
-with the rationale that produced it — the figure in the item, argued in the item, rather than a
-constant somewhere with a comment beside it. **Before any of them is written, the author enumerates
+with its basis — the figure in the item's text, its basis in one clause of the item's rationale,
+rather than a constant somewhere with a comment beside it. **Before any of them is written, the author enumerates
 every observable figure the module will ship**: both cache TTLs, the poll cadence, the upstream rate
 bound, the rate its rate bucket admits and the burst that bucket holds, how far ahead anything it
 forecasts reaches, how long it waits for its source to answer before abandoning the ask, how much of
 that source's answer it reads before refusing the rest, how long the page gives one read before
 abandoning it, and how much of a request body its route reads before refusing the rest. Each one
-leaves that list in one of two ways — into a requirement that argues it, or into a written record
+leaves that list in one of two ways — into a requirement that states it, or into a written record
 that it is a free choice and why nothing constrains it. **A figure that leaves the list by neither
 route is an invented figure**, and it is invented whether or not it is a good number: what makes it
 invention is that nothing in the specification could have been read differently to produce a
@@ -337,8 +345,15 @@ would be arguing a figure it does not set.
 **Four figures on that list are the module's own and still leave it by the free-choice route**, and
 this section is their record. One of them, how long it waits for its source to answer, starts from
 the framework's `upstream.DefaultTimeout` and is the module's to refine. A module that does keeps
-its route's worst case, its sequential outbound calls at that timeout, below the deadline the page
-holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). A comment at the constant
+its route's worst case, its sequential outbound calls at that timeout or the budget the module
+sets on them, below the deadline the page
+holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting's list fetches
+its three feeds at once, each call at `DefaultTimeout`, and fetches no photo; the page then asks the
+photo route for its photos as
+SRS089<!-- The crafting page asks for its photos one at a time -->
+obliges, each photo request with a deadline of its own, so a photo that runs out is left out and the
+others are unaffected. A request the page gives up on leaves the backend's call running and its answer
+cached, so the next request for it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -351,18 +366,25 @@ a bound the way the requirements state one — its rate is per minute and it is 
 request is about — so nothing in the specification could have been read to produce a figure for
 either. The enumeration's upstream rate bound is met by the success cache holding an answer, not
 here. Both are set loose enough not to refuse the legitimate polling the cache already answers, and
-both are there to catch a runaway rather than to be the bound. Neither value is derived.
+both are there to catch a runaway rather than to be the bound. Neither value is derived, except that
+crafting's burst is sized to one cold reading's requests at the largest count: each craft's feed, and
+the photo of each of its projects, `crafts × (1 + largest count)`. Its feeds and its photos each run their own
+supplier under these figures, so each bucket holds its share of that reading. A photo the bucket
+refuses fails like any other and is left out of the reading, and the next read fills its place
+afresh.
 
 **The outbound timeout and the ceiling on an upstream answer** are obliged to exist and not to be
-anything in particular
-(SRS014<!-- No single upstream exchange can stall or exhaust the backend -->): any finite pair of
-figures discharges that item, so the figures themselves are chosen rather than read out of it. The
-timeout is set so a source that has gone quiet is abandoned and reported rather than waited on past
-the point the display has stopped listening, and the framework's default is the figure a module
-takes unless its source gives it reason to refine it. The ceiling is set several times the captured
-response the shaping is exercised against, so an answer that runs away is refused rather than read,
-and no larger than that because it is a multiplicand in what the route can come to hold
-([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend).
+anything in particular (SRS014<!-- No single upstream exchange can stall or exhaust the backend -->):
+any finite pair of figures discharges that item, so the figures themselves are chosen rather than read
+out of it. The timeout is set so a source that has gone quiet is abandoned and reported rather than
+waited on past the point the display has stopped listening, and the framework's default is the figure a
+module takes unless its source gives it reason to refine it. The ceiling sits well above the largest
+answer the shaping is exercised against, so an answer that runs away is refused rather than read, and no
+higher than that because it is a multiplicand in what the route can come to hold
+([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Where a module's answers vary by orders of
+magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
+Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which the
+page leaves out as a failed photo, and the next read fills its place afresh.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing
@@ -385,7 +407,7 @@ moves slower than the freshness figure, or that will not be asked as often as th
 allows, is a source this module cannot use.
 
 The route's two cache TTLs and the module's poll cadence are read out of those items rather than
-picked at the keyboard. Its rate limit is not: what the entry's rate figure is, is a free choice with
+picked at the keyboard. Its rate limit is not: what the supplier `Config`'s rate figure is, is a free choice with
 the record above, and what a module does not restate is that the rate is bounded at all and not left
 for an operator to tune
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->) — the
@@ -470,17 +492,21 @@ written against the type its boundary-schema fragment generates. The component r
 UI design spec above.
 
 1. *(upstream-backed only)* Write the shaping library as pure functions, with its unit tests against
-   a captured upstream response.
+   a captured or hand-written upstream response.
 2. *(every module)* Add the module's section to the configuration schema and check an example
    configuration by loading it in the page.
-3. *(upstream-backed only)* Write the registration entry in the module's own package, carrying all
-   five of that route's policies — success TTL, negative TTL, rate limit, outbound timeout, maximum
-   response size. The two cache TTLs carry the values the module's requirements settled; the
-   outbound timeout starts from the framework default and may be refined; the rate limit and the
-   response size are free choices, and this step is where each one's record is owed ([§ Writing the
-   module's requirements](#writing-the-modules-requirements)). Write the route's schema handler
-   beside it, reading the request through the generated request type and handing it to the route the
-   entry builds; then add the one field naming that route type to the shared registration list.
+3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
+   every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
+   timeout, maximum response size. The two
+   cache TTLs carry the values the module's requirements
+   settled; the outbound timeout starts from the framework default and may be refined; the rate
+   limit and the response size are free choices, and this step is where each one's record is owed
+   ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
+   `Fetch` beside it, judging the generated request and calling `upstream.Get` for each upstream
+   answer it needs, and the `upstream.Route` over it; write the route's schema handler as the one
+   line handing the request to that route; write the route's constructor, which builds the supplier
+   from `Config` over the transport it is given; then add the field naming the route type to the
+   shared registration list, and the route built over the assembly's transport to its value.
 4. *(upstream-backed only)* Add the module's payload and the request it answers to the boundary
    schema as named components, and tag the path `module-route`; the generated types both sides
    consume are emitted from them. Nothing in the build reads the tag, so it is not a step a red build

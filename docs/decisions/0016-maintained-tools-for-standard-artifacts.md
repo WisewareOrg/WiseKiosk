@@ -78,7 +78,7 @@ This repository is guarded by the `check-*` recipes [`just verify`](../../justfi
 that exist only in CI: the pull-request-title check and the `secret-scan` job. There were fourteen
 when this was decided; the roster is `just --list`, and no count written here is compared against it. Nearly
 every obligation they assert was authored here, and that was never a decision. The gate records argue
-at length about *which hand-rolled form* a check should take — [ADR 0005 rev 4](0005-traceability-gating.md) on
+at length about *which hand-rolled form* a check should take — [ADR 0005 rev 5](0005-traceability-gating.md) on
 where evidence lives, [ADR 0006 rev 7](0006-process-gates.md) on what the gate reads,
 [ADR 0014 rev 4](0014-documentation-index-claims-documents.md) on whether a list may be hand-maintained — and
 never about whether to author one at all.
@@ -120,7 +120,7 @@ is a net-new gate, adopted where no authored check ever existed for it to replac
 | `lychee` | `check-links.mjs`, `upstream-hosts.txt` | 123 |
 | `commitlint` at both the commit-message and pull-request-title stages | `check-commit-msg.sh`, `conventional-commit.regex` | 40 |
 | `pre-commit` as the local hook layer | `.githooks/`, `check-eol.sh` | 33 |
-| `golangci-lint` at the default linter set, plus `depguard` confining non-test backend code, generated code included, to the standard library and this module's own packages ([ADR 0001 rev 1](0001-backend-language-go.md), [ADR 0008 rev 7](0008-boundary-contract-openapi-codegen.md)) | — | [`../CI.md`](../CI.md) § *Lint and type checks*'s "Unbuilt; owned by #67" line (Go half) |
+| `golangci-lint` at the default linter set, plus `depguard` confining non-test backend code, generated code included, to the standard library and this module's own packages ([ADR 0001 rev 1](0001-backend-language-go.md), [ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)) | — | [`../CI.md`](../CI.md) § *Lint and type checks*'s "Unbuilt; owned by #67" line (Go half) |
 | `eslint` (flat config, recommended sets), with `svelte-check` (`--tsgo`) alongside | — | the same line's frontend half |
 | `CodeQL`'s default code-scanning suite, over Go, Svelte/TypeScript, Python and Actions | — | [`../CI.md`](../CI.md) § *First-party source scanning*'s "Unbuilt; owned by #67" line |
 | `govulncheck`, pinned by a `tool` directive in `backend/go.mod` | — | [`../CI.md`](../CI.md) § *Dependency vulnerabilities*'s "Unbuilt; owned by #67" line (Go half) |

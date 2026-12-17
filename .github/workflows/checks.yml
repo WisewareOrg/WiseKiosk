@@ -40,15 +40,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: WisewareOrg/wise-ci/check-eol@524cece5f888d7b894442cf5ccbdf59f921db4d5
+      - uses: WisewareOrg/wise-ci/check-eol@3efe7677c936defaf5ba830eeb77c55a7f48771d
 
-      - uses: WisewareOrg/wise-ci/check-adrs@524cece5f888d7b894442cf5ccbdf59f921db4d5
+      - uses: WisewareOrg/wise-ci/check-adrs@3efe7677c936defaf5ba830eeb77c55a7f48771d
 
-      - uses: WisewareOrg/wise-ci/check-docs-index@524cece5f888d7b894442cf5ccbdf59f921db4d5
+      - uses: WisewareOrg/wise-ci/check-docs-index@3efe7677c936defaf5ba830eeb77c55a7f48771d
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -100,9 +100,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -125,9 +125,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -158,9 +158,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install LikeC4 into the silo (docs/architecture/), locked
@@ -191,9 +191,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
@@ -226,9 +226,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
@@ -267,9 +267,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the Go module's dependencies into the silo (backend/), locked
@@ -278,7 +278,7 @@ jobs:
       - name: The backend Go tree builds, passes vet, its tests pass, and internal/ is race-free
         run: just check-go
 
-      - name: FuzzShape, FuzzDecodeRequest and FuzzValidate each run fuzzed for 10s
+      - name: Every backend fuzz target runs fuzzed for 10s, asserting no panic or hang
         run: just check-fuzz
 
       - name: The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list
@@ -292,7 +292,7 @@ jobs:
 
   coverage:
     name: coverage
-    # The unit-test coverage bar (ADR 0005 rev 4, gate 3): go-test-coverage over the backend, and
+    # The unit-test coverage bar (ADR 0005 rev 5, gate 3): go-test-coverage over the backend, and
     # one merged Istanbul gate over every frontend `.ts` and `.svelte` file — the unit tier
     # (`@vitest/coverage-istanbul`) and the render tier (`vite-plugin-istanbul` +
     # `coverage-teardown.ts`) each write their own coverage-final.json, and
@@ -310,9 +310,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the Go module's dependencies into the silo (backend/), locked
@@ -353,9 +353,9 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: The image runs non-root, serves only a mounted configuration, carries no deployment content or secret material, keeps two instances independent, and reports its health in both directions
@@ -387,9 +387,9 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: The image builds for this leg's platform and comes up serving on it
@@ -411,9 +411,9 @@ jobs:
 
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: 2026.12.1
+          version: 2026.12.6
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked

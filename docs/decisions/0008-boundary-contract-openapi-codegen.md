@@ -1,18 +1,28 @@
 # 0008 — Boundary contract: one OpenAPI schema, both sides' types and routes generated from it
 
 **Status:** accepted
-**Decided:** 2026-12-03 (rev 7's Go client removal, taken on #620 healthcheck with wget), on top of
-2026-09-15 (rev 6's generated-code-is-never-committed principle taken on #339
-generated-code-not-committed; rev 4's input shape and seam location, both taken at the first module
-data route on #220 weather module; the types-to-wire-contract pivot taken 2026-08-23 in the #188
-boundary codegen session, and the surrounding model 2026-07-23 at the boundary-contract requirements
-round #37, with the codegen-mechanism trade carried by #7 boundary-contract codegen). This ADR
-records the mechanism **decision**; the **build** is #7 boundary-contract codegen, and rev 3's
-migration is #188 boundary codegen.
-**Rev:** 7
+**Decided:** 2026-12-04 (rev 8's bounded-resource rule and the registration list in `cmd/main.go`,
+taken on #346 backend one web-API path), on top of 2026-12-03 (rev 7's Go client removal, taken on
+#620 healthcheck with wget) and 2026-09-15 (rev 6's generated-code-is-never-committed principle
+taken on #339 generated-code-not-committed; rev 4's input shape and seam location, both taken at the
+first module data route on #220 weather module; the types-to-wire-contract pivot taken 2026-08-23 in
+the #188 boundary codegen session, and the surrounding model 2026-07-23 at the boundary-contract
+requirements round #37, with the codegen-mechanism trade carried by #7 boundary-contract codegen).
+This ADR records the mechanism **decision**; the **build** is #7 boundary-contract codegen, and rev
+3's migration is #188 boundary codegen.
+**Rev:** 8
 
 ## Revisions
 
+- **rev 8** — 2026-12-04 — replaces the zero-runtime-dependency constraint with a bounded-resource
+  rule for the Pi Zero W: per-request allocation is minimised, nothing reflects at runtime on the
+  request path except to build a cached mapping, `golang.org/x` counts as the standard library, and a
+  package is judged on the rule rather than on a list. Where nothing better exists, an exception is
+  recorded; four are. `encoding/json` v1 passes, and `singleflight` and `x/time/rate` are adopted on
+  the trade study recorded here. The registration list becomes the module fields of the
+  `schemaRoutes` composite in `cmd/main.go`, and a module's method hands its request to a shared
+  route in one line. This changes what is decided, so the `Decided` date moves with it
+  (#346 backend one web-API path).
 - **rev 7** — 2026-12-03 — Go generates `models` and `std-http-server`, not `client`. The only caller
   of the generated client was the `-health-check` flag, which
   [ADR 0020 rev 6](0020-release-artifact-set-and-operator-tooling.md) removes in favour of the base
@@ -76,6 +86,12 @@ patched by a bespoke script written to compare the two hand-authored strings, a 
 the property the drift gate already exists to hold. That is the shape of a mechanism decided one
 notch too narrow, so rev 3 widens it to the whole wire contract rather than adding the script.
 
+**What rev 8 reopens.** The zero-runtime-dependency constraint was a proxy for the real limit, the
+resources of the Pi Zero W the backend is to run on natively. Held as a list of what may be imported,
+it kept the backend hand-writing an in-flight join and a rate limiter that the Go project maintains
+in `golang.org/x`, and it judged neither by what it costs on that host. Rev 8 states the limit itself
+and judges every package against it.
+
 ## Decision
 
 - **One hand-authored OpenAPI schema is the single definition**, owned by neither package (it sits at
@@ -130,24 +146,24 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   directions" assertion is too, for the same reason one clause over: that list holds one entry per
   upstream-backed module, so `/healthz` is a path item that has no entry in it and is never going to
   acquire one. Read unscoped, the clause is false the moment an infrastructure route exists, and the
-  reading that repairs it — adding registry plumbing for a liveness route — would invent a module
+  reading that repairs it — adding registration plumbing for a liveness route — would invent a module
   where there is none.
 - **A module data route's generated method is the module's own, provided from the module's own
-  package.** Writing it in the registry, beside the entry it reaches, would put a module's
+  package.** Writing it in the shared registration list would put a module's
   name and a module's import inside shared framework code — which [the module
   contract](../contracts/module-contract.md)'s dependency direction and its build step 7 both
-  forbid, and which no reading of part 5's *entry* licenses. What the module owns lives where the
-  module is: the module's package holds its registration entry, the route built
-  from it, and a zero-value type carrying the method the generated `ServerInterface` declares for
-  its path. The shared registration list is then a struct with **one embedded field per module** and
-  nothing else — no import beyond the module's own package, no method body, no policy, no name
-  appearing twice.
+  forbid, and which no reading of part 5 licenses. What the module owns lives where the
+  module is: the module's package holds its supplier's `Config`, the shared route built over its
+  `Fetch`, and a zero-value type carrying the method the generated `ServerInterface` declares for
+  its path, whose body hands the request to that route in one line. The registration list is the
+  module fields of the `schemaRoutes` composite in `cmd/main.go`, which embeds the infrastructure
+  routes' type beside them: **one embedded field per module** and nothing else — no import beyond the
+  module's own package, no method body, no policy, no name appearing twice.
 
-  The compile-time tie is unchanged in kind and stronger in placement: the composite of the
-  infrastructure routes' handler and that list is asserted against the generated interface at the
-  assembly point, so a route the schema declares and no module has taken up is a missing method on a
-  named type rather than a path answered from somewhere else. Nothing registers at runtime and
-  nothing registers itself.
+  The compile-time tie is unchanged in kind: the composite is asserted against the generated
+  interface where it is declared, so a route the schema declares and no module has taken up is a
+  missing method on a named type rather than a path answered from somewhere else. Nothing registers
+  at runtime, nothing registers itself, and nothing checks the registration as the process starts.
 
   **The composite is hand-written, and it cannot be otherwise.** Generating it into the generated
   package would make that package import a module's package, and a module imports it for the
@@ -155,22 +171,22 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   overrides built-in templates only, so it cannot emit a second file or a second package at all.
   Rejected — a generator of our own to synthesise the composite: against a population of about five
   routes one line per module is the cheaper of the two. Rejected — keeping the method in the
-  registry, which is what the contract refuses.
+  shared list, which is what the contract refuses.
 - **A module data route carries its inputs as a JSON request body, declared as a named component
-  in the schema.** The driver is
-  [ADR 0001 rev 1](0001-backend-language-go.md)'s near-zero dependency stance, which this decision
-  treats as **load-bearing rather than a preference**: the backend is to run natively on
-  Pi-Zero-class hardware — a separately scoped concern this record does not design for — and what
-  that asks of the boundary is only that nothing here adds a runtime dependency, under any option.
+  in the schema.** The driver is the bounded-resource rule below, which this decision treats as
+  **load-bearing rather than a preference**.
 
-  What decides the dependency is not configuration but **how a parameter is declared**. In the
+  What decides the binding is not configuration but **how a parameter is declared**. In the
   pinned generator a parameter carrying a `schema:` is *styled*, and styled binds through
   `github.com/oapi-codegen/runtime` on the server **and independently again in the client**, which
-  the Go side does not generate. No `output-options` flag
-  changes that. A request body does not go through that path at all: the non-strict handler is
-  handed the request untouched, the body type is generated from the schema on both sides, and the
-  decoding is `encoding/json`. Measured on the whole contract: zero imports of that module, zero
-  references to it, the emitted package compiling against an unchanged `go.mod`.
+  the Go side does not generate. That module binds a styled parameter by reflecting over its
+  destination on every request, building no mapping it keeps, which is the reflection the rule
+  forbids on the request path. No
+  `output-options` flag changes that. A request body does not go through that path at all: the
+  non-strict handler is handed the request untouched, the body type is generated from the schema on
+  both sides, and the decoding is `encoding/json`. Measured on the whole contract: zero imports of
+  that module, zero references to it, the emitted package compiling against a `go.mod` that names
+  nothing for it.
 
   Three properties follow. There is
   **one validator** of a request's inputs — the module's — where a generated binding would refuse
@@ -189,9 +205,58 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   The verb is a consequence rather than a choice: a body is what carries generated field names, and
   `GET` is not the method to carry one under. What is given up is the idiom of a read being a `GET`,
   which costs this system nothing it has — nothing between the display and the backend caches, and
-  the response cache is in the process. What is gained beyond the above is a cache key over
-  **decoded values** rather than over a query string, so two spellings of one location stop being
-  two cache entries and two rate budgets.
+  the response cache is in the process. What is gained beyond the above is a request the module
+  reads as **decoded values** rather than as a query string, so the module writes the upstream URL,
+  which is the cache key, one way and two spellings of one location are one cache entry.
+- **The backend holds a bounded-resource rule for the Pi Zero W it is to run on natively** — ARMv6,
+  one core, memory shared with the display's browser. It is what a package is judged on:
+
+  - per-request allocation is kept to the least the request needs;
+  - nothing reflects at runtime on the request path, except to build a mapping that is cached and
+    reused, so the reflection is paid once per type rather than once per request;
+  - `golang.org/x` counts as the standard library;
+  - a package is judged on this rule rather than on a list of what may be imported, and the depguard
+    allow-list ([`../CI.md`](../CI.md) § *Lint and type checks*) holds the result.
+
+  Compliance is pragmatic. Where nothing better exists, the exception is recorded here rather than
+  worked around in code. Four are recorded:
+
+  | Exception | Why it is accepted | Reopen if |
+  |---|---|---|
+  | The internal reflection of `errors.Is` and `errors.As`, which classify a transport failure and read a module's failure | standard library; a bare type assertion in their place goes silently wrong once an error is wrapped | — |
+  | Reflection and allocation internal to `net/http`, server and transport | standard library, and nothing replaces it | — |
+  | The secret file is read whole on each keyed call | the file is the operator's, and no source uses a secret | the first source with a secret |
+  | Inbound connections: the server's 10 s `ReadHeaderTimeout` bounds slow headers only, so a slow body, an idle keep-alive connection and the number of connections are unbounded | a LAN with one display | the backend is reachable beyond the LAN |
+
+  `encoding/json` v1 is not an exception. It walks each value through reflection as it encodes or
+  decodes, but the per-type mapping it walks is built once and cached, which the rule allows.
+
+  **The trade study.** Each option was measured on the repository's real payloads as of
+  `origin/main` `3cbf584e` under ARMv6 emulation, built statically for that target. The backend
+  makes about 1.8 JSON operations a minute, so no difference in speed or allocation between the options matters at that rate;
+  simplicity and the fewest dependencies decided each row.
+
+  | Concern | Choice | Why |
+  |---|---|---|
+  | JSON | keep `encoding/json` v1 | it passes the rule; each alternative below costs more than it saves |
+  | Joining an in-flight call | adopt `golang.org/x/sync/singleflight` | about 30 owned lines become 12, and it adds no module |
+  | Rate limit | adopt `golang.org/x/time/rate` | about 25 owned lines and their tests become 3, for one added module |
+  | Response cache | own: a plain map | bounded by construction, since only a call that spent a token stores and each store sweeps first; `ttlcache` and `golang-lru` each add a module and settings and gain nothing |
+
+  The JSON options, per operation on ARMv6 (time, bytes allocated, allocations):
+
+  | Operation | `encoding/json` v1 | `encoding/json/v2` | `easyjson` |
+  |---|---|---|---|
+  | Decode a weather request | 116 µs, 420 B, 7 | 19 µs, 23 B, 1 | 16 µs, 80 B, 2 |
+  | Decode an Open-Meteo forecast | 1.02 ms, 2,253 B, 152 | 0.60 ms, 2,197 B, 151 | 0.30 ms, 2,240 B, 152 |
+  | Encode a weather payload | 440 µs, 2,081 B, 1 | 225 µs, 2,082 B, 1 | 163 µs, 2,643 B, 7 |
+
+  `encoding/json/v2` is rejected on the wire: it decodes a `null` coordinate as zero, where v1
+  leaves the pre-set value the weather module refuses, and it encodes a nil slice as `[]` rather
+  than `null`. `easyjson` is rejected on cost: it allocates more on the payload encode, which the
+  backend makes for every answer, and it adds a code generator, 3,193 generated lines and two
+  modules. Hand-written decoders are rejected as code to own and test against a standard decoder
+  that already passes the rule.
 - **The schema defines every value class that crosses the boundary**
   (SRS015<!-- One schema, all boundary value classes -->): the names and types of everything a
   request carries, success payloads, the structured body for the upstream failure
@@ -280,9 +345,9 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
 - **Frontend runtime validation (schema→zod/ajv)** — rejected: bundle weight and per-render cost on
   a Pi-Zero browser against a version-skew case foreclosed by single-image co-deploy.
 - **A module data route keeping `GET` and its query parameters, accepting
-  `github.com/oapi-codegen/runtime`** — rejected on the zero-dependency constraint, which this
-  revision treats as hard. It is the shape with the least to explain and it costs three modules in
-  `go.mod`, a dependency-vulnerability surface, and the property ADR 0001 rev 1 bought deliberately.
+  `github.com/oapi-codegen/runtime`** — rejected on the bounded-resource rule: that module reflects
+  over each parameter's destination on every request. It is the shape with the least to explain, and
+  it also costs three modules in `go.mod` and a dependency-vulnerability surface.
 - **Declaring the query parameters in the schema's `content:` form**, which the generator binds with
   the standard library — rejected, and rejected on measurement rather than taste: `orval` refuses
   the document outright (*"Query parameter \"lat\" has no schema or content definition"*), so the
@@ -331,20 +396,19 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   answered above; what it correctly predicted is that `health.Route` stops satisfying the widened
   interface the moment a module data route exists. The generated interface is one and its two kinds
   of path are owned by different packages, so neither owner can implement the whole of it: the
-  process's `main` composes the infrastructure routes' handler and the module registration list into
+  process's `main` composes the infrastructure routes' handler and each module's route type into
   the one value the generated router takes, and each module data route's method arrives on that value
   from the module's own package. A package's own tests reach the generated router the same way, by
   standing in for the routes that are not theirs — which is what keeps another package's path out of
   their assertions.
-- **The backend's runtime dependency set stays empty, and the input shape is what keeps it that way.**
-  `backend/go.mod` and `backend/go.sum` carry nothing the emitted code imports. A module data route
-  declaring request parameters would add `github.com/oapi-codegen/runtime` plus
-  `github.com/apapsch/go-jsonmerge/v2` and `github.com/google/uuid` beneath it, against
-  [ADR 0001 rev 1](0001-backend-language-go.md)'s near-zero third-party dependencies and into the
-  dependency-vulnerability gate ([`../CI.md`](../CI.md)). **Reopen if the zero-dependency constraint
-  is ever lifted** — the whole of this shape is argued from it, and a `GET` with query parameters is
-  what it would revert to. **Reopen too if `oapi-codegen` comes to bind a simple query parameter with
-  the standard library alone**, which removes the reason without removing the constraint.
+- **The backend's runtime dependencies are what passes the bounded-resource rule, and the input shape
+  keeps the generated code inside it.** The emitted code imports nothing outside the standard library.
+  A module data route declaring request parameters would add `github.com/oapi-codegen/runtime` plus
+  `github.com/apapsch/go-jsonmerge/v2` and `github.com/google/uuid` beneath it, reflecting on the
+  request path and entering the dependency-vulnerability gate ([`../CI.md`](../CI.md)). **Reopen if
+  `oapi-codegen` comes to bind a simple query parameter without reflecting per request**, which
+  removes the reason this shape exists, and a `GET` with query parameters is what it would revert
+  to.
 - **The generated Go surface is larger than the types were.** `std-http-server` emits a parameter-error
   set and a middleware hook whether or not any route has parameters. Accepted: it is one file, it
   compiles, and it adds no dependency.
@@ -377,13 +441,13 @@ notch too narrow, so rev 3 widens it to the whole wire contract rather than addi
   meanwhile.
 - **ARCHITECTURE.md's "boundary contract" section** (its "open question 2") is answered by this ADR;
   the fuller prose is written when the mechanism is built, under #7 boundary-contract codegen.
-- **The framework's request seam moves into the module, and that is the price of the generated
-  type being read.** `router.Entry` loses `Validate` and `BuildURL`, which took `url.Values`: the
-  generated request type is one type per operation and no shared struct field can name it, so
-  keeping them would mean rebuilding `url.Values` from the generated struct — spelling the field
-  names by hand again, which is the defect being fixed. The module's handler decodes, checks and
-  names the cache key; the entry keeps the policies and the shaping. **A generated type nothing
-  reads is not single-definition, it is emission.**
+- **The framework's request seam is the module's `Fetch`, and that is the price of the generated
+  type being read.** The generated request type is one type per operation and no shared field can
+  name it, so a shared validator or URL builder would mean rebuilding query values from the
+  generated struct — spelling the field names by hand again, which is the defect being fixed. The
+  shared route decodes the body into the module's generated type; the module's `Fetch` checks it and
+  builds the upstream URL, which is the cache key; the supplier's `Config` holds the policies.
+  **A generated type nothing reads is not single-definition, it is emission.**
 - **A module data route is a `POST` for a read, and the `Allow` header of the `/api/` seam says so.**
   The generated pattern is method-scoped, so what an unlisted method gets is that seam's answer.
   Nothing between the display and this backend caches, so the idiom is the whole of what is spent.

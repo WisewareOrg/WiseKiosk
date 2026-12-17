@@ -1,12 +1,28 @@
 <script lang="ts">
-  const { count, current }: { count: number; current: number } = $props();
+  /**
+   * `capacity` is the number of segments the bar always draws; segments beyond `count` are hidden, so
+   * a reply that changes the count changes no element
+   * (TST117<!-- A routine update neither adds nor removes an element -->).
+   */
+  const {
+    count,
+    current,
+    capacity,
+  }: { count: number; current: number; capacity?: number } = $props();
 
-  const segments = $derived(Array.from({ length: count }, (_unused, index) => index));
+  const segments = $derived(
+    Array.from({ length: Math.max(count, capacity ?? count) }, (_unused, index) => index),
+  );
 </script>
 
 <div class="progress" data-progress>
   {#each segments as index (index)}
-    <span class="segment" class:filled={index === current} data-progress-segment></span>
+    <span
+      class="segment"
+      class:filled={index === current}
+      class:unused={index >= count}
+      data-progress-segment
+    ></span>
   {/each}
 </div>
 
@@ -20,6 +36,10 @@
     flex: 1;
     height: var(--divider-stroke-width);
     background: var(--emission-stroke);
+  }
+
+  .segment.unused {
+    display: none;
   }
 
   .segment.filled {

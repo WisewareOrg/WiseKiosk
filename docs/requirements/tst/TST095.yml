@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  The configuration refuses a craft's count and window just past their bounds, as the backend does
+level: 117
+links:
+- SRS074: 16DPNNZgxiUXB6wGOgsW4P9kKK8lcuiW6hkWA96xqyU=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: '])(''TST095: admits a feed asking'
+  path: frontend/src/config/validate.test.ts
+  sha: 1bae1e30a251dd5eec70e94f4e26c0446f5e74e7570d79254e03af63c6cc4731
+  type: file
+- keyword: '])(''TST095: refuses a feed asking'
+  path: frontend/src/config/validate.test.ts
+  sha: 1bae1e30a251dd5eec70e94f4e26c0446f5e74e7570d79254e03af63c6cc4731
+  type: file
+reviewed: qgZnaI_4i5mIFSYnbhn6zBkwJeAfZq5luvXT3NZnd84=
+status: accepted
+text: |
+  In the configuration's validation: a craft's count of 1 and 16, a window of 1 and 50, and a window
+  equal to the count are admitted; and a count of 0 or 17, a window of 0 or 51, and a window below the
+  count are refused.
+verification-justification: |
+  Settles that a configuration outside the bounds is refused where it is applied, at the same figures
+  the backend judges. Leaves unproven what the largest reading the permitted bounds allow costs the
+  device, the residual SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count --> carries.
+verification-method: test

@@ -1,6 +1,6 @@
 # oapi-codegen's own configuration. The server side of the wire contract — types and the route table
 # — so no route is hand-authored on this side and generation reaches routes rather than types alone
-# (ADR 0008 rev 7). `std-http-server` binds against the standard library's own ServeMux and pulls no
+# (ADR 0008 rev 8). `std-http-server` binds against the standard library's own ServeMux and pulls no
 # router (ADR 0001 rev 1), and no route binds a parameter, so the emitted Go imports nothing outside
 # the standard library at all. Paths are resolved against the working directory, which is
 # `backend/internal/boundary/` (the `go:generate` directive in its `doc.go`).

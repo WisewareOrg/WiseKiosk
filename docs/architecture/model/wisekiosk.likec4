@@ -28,6 +28,7 @@ specification {
   tag SYS009
   tag SYS010
   tag SYS011
+  tag SYS012
   tag SRS001
   tag SRS002
   tag SRS003
@@ -95,6 +96,21 @@ specification {
   tag SRS070
   tag SRS071
   tag SRS072
+  tag SRS073
+  tag SRS074
+  tag SRS076
+  tag SRS077
+  tag SRS078
+  tag SRS079
+  tag SRS081
+  tag SRS082
+  tag SRS083
+  tag SRS084
+  tag SRS085
+  tag SRS086
+  tag SRS087
+  tag SRS088
+  tag SRS089
 }
 
 model {
@@ -141,55 +157,49 @@ model {
         '''
       }
 
-      routeHandler = component 'Route handler' {
-        #SRS009
-        link ../../../backend/internal/router
+      apiRouting = component 'API routing' {
+        #SRS013
+        link ../../../backend/internal/upstream
         description '''
-          Serves one route per upstream source. Owns the order the other
-          parts run in, and calls the module's shaping functions to build the
-          upstream request and to parse what comes back — the point where
-          this container's framework half reaches its module half.
+          Answers the /api/ paths no schema route takes with 404 unknown-source or
+          405 method-not-allowed.
         '''
       }
 
-      requestRejection = component 'Request rejection' {
+      routeHandler = component 'Route handler' {
+        #SRS001
+        #SRS009
         #SRS012
         #SRS013
-        link ../../../backend/internal/router
+        link ../../../backend/internal/upstream
         description '''
-          Holds the rejection a request that does not conform is answered
-          with: a status distinct to its cause, and a body the frontend can
-          render, one shape for every route so no module composes its own. The
-          judging is each module's, made against the constraint that module
-          declares and before any upstream call is made, so the backend issues
-          only the upstream requests its configuration calls for. It reads
-          nothing about who is asking.
-        '''
-      }
-
-      responseCache = component 'Response cache' {
-        #SRS011
-        link ../../../backend/internal/cache
-        description '''
-          Holds a route's last success and last failure, each for the interval
-          that route's entry sets, so a display refresh no faster than the
-          interval reaches no upstream.
+          Serves one route per module: decodes the request under the size cap,
+          calls the module's Fetch, and writes the payload or the failure from
+          the one outcome table — the point where this container's framework
+          half reaches its module half.
         '''
       }
 
       upstreamClient = component 'Upstream client' {
-        #SRS001
-        #SRS006
         #SRS011
         #SRS014
         link ../../../backend/internal/upstream
-        link ../../../backend/internal/ratelimit
-        link ../../../backend/internal/secret
+        link ../../../backend/internal/cache
         description '''
-          Makes the outbound request a route calls for, under that route's
-          timeout, response-size ceiling and request-rate bound, and
-          resolves the source's secret as it goes. Reports a failure by its
-          cause, and a secret by its name.
+          Answers a module's request for an upstream address: from the cache,
+          else by joining the call in flight for it, under the supplier's
+          request-rate bound, timeout and response-size ceiling, then maps the
+          body with the module's mapping. Reports a failure by its cause.
+        '''
+      }
+
+      secretResolution = component 'Secret resolution' {
+        #SRS006
+        link ../../../backend/internal/secret
+        technology 'secret.Resolve'
+        description '''
+          Resolves a named secret from <NAME>_FILE on each call, in a type that
+          cannot be printed, and names an unresolvable secret by its name.
         '''
       }
 
@@ -198,16 +208,16 @@ model {
         #SRS044
         link ../../../backend/internal/modules/weather
         description '''
-          The weather module's half of this container. Serves the route the
-          boundary schema declares for it: reads the location out of the
-          request through the type generated from that schema, judges it
-          against the constraint this module declares, builds the request for
-          the weather source, and reshapes what comes back into the payload
-          the module puts across the boundary — the present weather, whether
-          it is day or night, and what is expected over the coming hours and
-          days. Carries the policies its route runs under and hands the
-          request to the framework pipeline that applies them. Its shaping is
-          pure, reading nothing and calling nothing.
+          The weather module's half of this container. Judges the location
+          the request carries, decoded through the type generated from the
+          boundary schema, against the constraint this module declares, builds
+          the weather source's address from it, and asks the upstream client
+          for that address's answer with its own mapping, which reshapes what
+          comes back into the payload the module puts across the boundary — the
+          present weather, whether it is day or night, and what is expected
+          over the coming hours and days. Owns the Config of the supplier it
+          asks through. Its mapping is pure, reading nothing and calling
+          nothing.
         '''
       }
 
@@ -218,18 +228,46 @@ model {
         #SRS068
         link ../../../backend/internal/modules/park_wait_times
         description '''
-          The park-wait-times module's half of this container. Serves the route
-          the boundary schema declares for it: reads the park out of the request
-          through the type generated from that schema, judges it against the
-          constraint this module declares, builds the request for the wait-times
-          source, and reshapes what comes back into the payload the module puts
-          across the boundary — each park's name and operating hours, and for
-          every ride its name with its current wait or its not-operating state.
-          Carries the policies its route runs under and hands the request to the
-          framework pipeline that applies them. Its shaping is pure, reading
-          nothing and calling nothing.
+          The park-wait-times module's half of this container. Judges the
+          parks the request names, decoded through the type generated from the
+          boundary schema, against the constraint this module declares, builds
+          the wait-times source's addresses from them, and asks the upstream
+          client for the live and schedule answers of each park with its own
+          mappings, which reshape what comes back into the payload the module
+          puts across the boundary — each park's name and operating hours, and
+          for every ride its name with its current wait or its not-operating
+          state. Owns the Config of the supplier it asks through. Its mappings
+          are pure, reading nothing and calling nothing.
         '''
       }
+
+      craftingShaping = component 'Crafting shaping' {
+        #SRS074
+        #SRS076
+        #SRS077
+        #SRS078
+        #SRS079
+        #SRS081
+        link ../../../backend/internal/modules/crafting
+        description '''
+          The crafting module's half of this container. Judges the count and
+          recent window the request carries for each craft, decoded through
+          the type generated from the boundary schema, against the constraint
+          this module declares, and asks the upstream client for each craft's
+          feed and for the photos it names with its own mappings. Chooses each
+          craft's projects from the newest in its window, keeping those whose
+          photo is held and filling the other places afresh on each read,
+          leaving out posts with no photo, filed under a category that holds no
+          project, or titled as an eBook or lookbook. Puts across the boundary,
+          interleaved by position, each craft's chosen projects as their titles
+          and photos, or that craft's failure in its place, and serves a photo
+          only from the source's image host, only for one of the newest posts its
+          feeds name and only when its bytes are a JPEG or a PNG image. Owns the Config of the
+          suppliers it asks through, the photos' holding no failure. Its mappings are pure, reading nothing and
+          calling nothing.
+        '''
+      }
+
     }
 
     frontend = container 'Frontend' {
@@ -387,6 +425,32 @@ model {
           stands this module down.
         '''
       }
+
+      crafting = component 'Crafting' {
+        #SYS012
+        #SRS074
+        #SRS076
+        #SRS082
+        #SRS086
+        #SRS087
+        #SRS088
+        #SRS089
+        description '''
+          Renders a sample of recent craft projects into the region the
+          configuration gives it, one project at a time, each as its title
+          over its photo, advancing on its own clock at
+          the interval its configuration sets rather than restarting when a
+          new reply lands. A title its header cannot hold at once is moved to
+          bring the rest of it into view. A craft whose feed failed is drawn
+          as the entry it is handed, a turn of its own in that craft's place,
+          rather than the module deciding for itself that a craft is empty.
+          Reports on each craft at the count and from the recent window
+          its configuration names for it. It draws what it is given and fetches nothing:
+          the reading is its host's, on the cadence that keeps what a viewer
+          reads from falling far behind the source, and a backend that is gone
+          stands this module down.
+        '''
+      }
     }
 
     // Deliberately server->client, terminating on a container (../../ARCHITECTURE.md § Frontend).
@@ -398,9 +462,14 @@ model {
     pageShell -> layout 'Hands over the configured modules and whether the backend is serving'
     layout -> moduleHost 'Mounts one host per configured placement'
 
-    routeHandler -> responseCache 'Asks for a held answer, and stores what it gets'
-    routeHandler -> upstreamClient 'Asks for a fresh response when nothing is held'
-    weatherShaping -> requestRejection 'Answers a request it will not carry with the shared rejection'
+    routeHandler -> weatherShaping 'Calls Fetch'
+    routeHandler -> waitTimesShaping 'Calls Fetch'
+    routeHandler -> craftingShaping 'Calls Fetch'
+    weatherShaping -> upstreamClient 'Gets the answer for an address, mapped'
+    waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
+    craftingShaping -> upstreamClient 'Gets each craft feed and the photos it names, mapped'
+    apiRouting -> routeHandler 'Writes through the shared rejection'
+    upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 
     configuration -> staticServing 'Fetches the configuration, served back unparsed' {
       #SRS003
@@ -449,7 +518,26 @@ model {
     technology 'HTTPS'
   }
 
-  operator -> upstreamClient 'Supplies the secret for each source' {
+  allFree = system 'AllFree' {
+    description '''
+      The craft-feed service the crafting module reads: a family of pattern
+      sites sharing one publisher, one feed format and one image host. Run by
+      somebody else and outside the boundary. Which service this is, is an
+      edit to this repository: no requirement names it, and the module's
+      obligations are written against a craft-project source rather than
+      against this one.
+    '''
+  }
+
+  upstreamClient -> allFree 'Fetches the craft feeds, and the photos they name' {
+    #SRS073
+    #SRS083
+    #SRS084
+    #SRS085
+    technology 'HTTPS'
+  }
+
+  operator -> secretResolution 'Supplies the secret for each source' {
     #SYS003
   }
 

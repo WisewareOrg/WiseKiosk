@@ -4,21 +4,21 @@ header: |
   A park's rides answer intact when only its schedule call fails
 level: 106
 links:
-- SRS067: 32McDmA67tMJCF1GTk_Wl2ZOXDFwjBb193mQ8trC0Tk=
+- SRS067: 46KeIeTGBTXTP3dzyiBYNamvjw1E0F8nD3ylCl62-yc=
 normative: true
 ref: ''
 references:
 - keyword: func TestAParkWithNoOperatingScheduleEntryStillAnswersWithItsRides(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: ac3cf30d871e890b7806fe362acea8f616d3b7523c65208da454b6518da71c18
+  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
   type: file
 - keyword: func TestFetchParkAnswersWithNilHoursWhenTheScheduleAnswersButCannotBeShaped(t
     *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: ac3cf30d871e890b7806fe362acea8f616d3b7523c65208da454b6518da71c18
+  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
   type: file
-reviewed: xAMHfRXgSNbQWvFMcqZM5ITpsRUqZGsqoYqBESICdXI=
+reviewed: GhNO84R2zNEoxpeNSm-MchBLah2eVzt9CRJ9LoVPwD0=
 status: accepted
 text: |
   Unit test of fetchPark's own assembly of a park's payload against a schedule call staged to fail two

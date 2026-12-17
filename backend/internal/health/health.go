@@ -1,6 +1,6 @@
 // Package health answers process liveness over HTTP. The route it serves is
 // registered by the generated boundary package, so the path is the schema's
-// rather than one written here (ADR 0008 rev 7).
+// rather than one written here (ADR 0008 rev 8).
 package health
 
 import "net/http"

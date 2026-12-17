@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  The feed hold and read cadence keep the choice within twenty-four hours and five minutes of the source
+level: 129
+links:
+- SRS082: 2E6h9wvY17lX5JKieloflrROEkroMHHIam-tmJBaPuc=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+- keyword: 'test(''TST107:'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  type: file
+reviewed: 3aLYzV74VxGi0fSufj2Y6VoQrPhJIaf_-_mYKa_jbCw=
+status: accepted
+text: |
+  On the route's declared policy: the feed's success hold is no longer than twenty-four hours. And on
+  the rendered page under a driven clock, against a staged answer that changes: once the page's
+  five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
+verification-justification: |
+  Settles the stated bound from the figure side and the viewer side: the feed's hold is no longer than
+  twenty-four hours, and the page shows a changed answer once its five-minute read interval has passed.
+  Leaves unproven the bound as one observed age, each half holding only its own figure and the bound
+  being their sum by the parent's arithmetic; and any ageing that appears only over a span longer than
+  the suite runs.
+verification-method: test

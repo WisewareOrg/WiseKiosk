@@ -175,6 +175,31 @@ test.describe('the assembled page', () => {
       expect(box!.right, `${region} right edge`).toBeCloseTo(frame!.x + frame!.width, 0);
     }
   });
+
+  test('exposes one column\u2019s width as a value the frame computes, equal to a column region\u2019s', async ({
+    page,
+  }) => {
+    const laidOut = await regionBoxes(page);
+    const column = laidOut.get('top_left');
+    expect(column, 'top_left').toBeDefined();
+
+    // The width is read off the region itself, set for the read and put back, so no element is added
+    // to the watched tree (TST117<!-- A routine update neither adds nor removes an element -->).
+    const exposed = await page.locator('[data-region="top_left"]').evaluate((region) => {
+      const element = region as HTMLElement;
+      const before = element.style.width;
+      element.style.width = 'var(--frame-column-width)';
+      const width = element.getBoundingClientRect().width;
+      element.style.width = before;
+      return {
+        declared: getComputedStyle(region).getPropertyValue('--frame-column-width').trim(),
+        width,
+      };
+    });
+
+    expect(exposed.declared, 'the region inherits --frame-column-width from the frame').not.toBe('');
+    expect(exposed.width, 'the value measures one column').toBeCloseTo(column!.right - column!.left, 0);
+  });
 });
 
 test('names the module it does not recognise, in the region that named it, rather than rendering nothing', async ({

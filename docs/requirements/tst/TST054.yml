@@ -19,9 +19,9 @@ references:
 - keyword: 'test(''TST054: shows the date when its configuration asks and omits it
     when it does not'', async ({'
   path: frontend/src/modules/clock/clock.spec.ts
-  sha: 54117c34b8a35eec74c44b6537ae96ba0f37bd88edf518b9cb846eddd29b2363
+  sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
   type: file
-reviewed: AENc_WKpx0lE1-GhzjV_8vkDOikt19WSIIQqiTIhDIs=
+reviewed: DnHAyto_Z_cLYw-BYuUEPfMlCIox-eXgAAjRoDWHw7Q=
 status: proposed
 text: |
   Render test loading the page under each of the two date selections against a held host clock,

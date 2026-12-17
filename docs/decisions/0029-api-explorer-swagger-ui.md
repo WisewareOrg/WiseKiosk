@@ -15,9 +15,9 @@
 
 ## Context
 
-`boundary/openapi.yaml` ([ADR 0008 rev 7](0008-boundary-contract-openapi-codegen.md)) is the whole
+`boundary/openapi.yaml` ([ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)) is the whole
 wire contract, but it had no browsable or interactive rendering — a developer read the YAML by hand.
-ADR 0008 rev 7 withdrew the docsite-renderer decision and delegated it to #195, deferred until real
+ADR 0008 rev 8 leaves the docsite renderer to #195 API explorer, deferred until real
 content existed; `boundary/openapi.yaml` now carries `/healthz` and `/api/weather`, so that deferral
 has lapsed.
 

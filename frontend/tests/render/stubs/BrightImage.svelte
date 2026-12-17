@@ -7,8 +7,8 @@
   fixture rests on.
 -->
 <div class="stub" data-stub="bright-image">
-  <!-- Same-origin, so the file loads under the served `img-src 'self'` (#266 security response headers); a `data:` URI does not. -->
-  <img alt="A white field" src={new URL('./bright-image.gif', import.meta.url).href} />
+  <!-- `?no-inline` keeps the file a served one: the shipped `img-src` admits no `data:` URI. -->
+  <img alt="A white field" src={new URL('./bright-image.gif?no-inline', import.meta.url).href} />
 </div>
 
 <style>

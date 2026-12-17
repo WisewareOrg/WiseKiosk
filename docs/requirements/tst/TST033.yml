@@ -9,10 +9,10 @@ normative: true
 rationale: |
   Retired (#339): the mechanism it would have tested - a CI check clearing and regenerating both
   sides, then diffing the result against a committed copy - does not exist. Neither generated
-  boundary file is committed (ADR 0008 rev 7), so there is no committed copy for a seeded mismatch
+  boundary file is committed (ADR 0008 rev 8), so there is no committed copy for a seeded mismatch
   to diff against.
 ref: ''
-reviewed: uWIHWm2YyV6gLuJRAbh58tarLs8MM4kvOJWMFF42KGI=
+reviewed: rsMEdNWGnVh575XueXZV38uD-naWRVxQhZfMshydmkg=
 status: proposed
 text: |
   Retired, unwritten, with the mechanism it verified. It would have injected a deliberate mismatch

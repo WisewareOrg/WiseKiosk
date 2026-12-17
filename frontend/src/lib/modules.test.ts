@@ -5,9 +5,20 @@ import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
 import { modules } from './modules';
 
-/** A fetcher answering with `response`, ignoring what it is asked. */
-function answering(response: Response): typeof fetch {
-  return () => Promise.resolve(response);
+/** Every JSON body `read` posts, in order, with the fetch stubbed to answer `{}`. */
+async function postedBodies(read: () => Promise<unknown>): Promise<unknown[]> {
+  const bodies: unknown[] = [];
+  vi.stubGlobal('fetch', (_input: RequestInfo | URL, init?: RequestInit) => {
+    bodies.push(init?.body ? JSON.parse(String(init.body)) : undefined);
+    return Promise.resolve(new Response('{}', { status: 200 }));
+  });
+  await read().catch(() => undefined);
+  return bodies;
+}
+
+/** The last JSON body `read` posts. */
+async function postedBody(read: () => Promise<unknown>): Promise<unknown> {
+  return (await postedBodies(read)).at(-1);
 }
 
 afterEach(() => {
@@ -26,13 +37,7 @@ describe('the module registry', () => {
   });
 
   it('reads weather by the point its placement names, and nothing else of it', async () => {
-    let body: unknown;
-    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
-      body = init?.body ? JSON.parse(String(init.body)) : undefined;
-      return answering(new Response('{}', { status: 200 }))(input, init);
-    });
-
-    await modules.weather.read!({ location: { lat: 42.36, lon: -71.06 } });
+    const body = await postedBody(() => modules.weather.read!({ location: { lat: 42.36, lon: -71.06 } }));
 
     expect(body).toEqual({ lat: 42.36, lon: -71.06 });
   });
@@ -50,24 +55,37 @@ describe('the module registry', () => {
   // `blacklistToggle`) reading as correct while an operator's `use_default_blacklist: false` and
   // their own blacklist entries were dropped without an error anywhere.
   it('reads park-wait-times by the parks, blacklist toggle and blacklist its placement names, correctly renamed and not swapped', async () => {
-    let body: unknown;
-    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
-      body = init?.body ? JSON.parse(String(init.body)) : undefined;
-      return answering(new Response('{}', { status: 200 }))(input, init);
-    });
-
-    await modules.park_wait_times.read!({
+    const body = await postedBody(() => modules.park_wait_times.read!({
       parks: ['Magic Kingdom', 'Epcot'],
       columns: 2,
       rows: 1,
       use_default_blacklist: false,
       blacklist: ['Cinderella Castle'],
-    });
+    }));
 
     expect(body).toEqual({
       parks: ['Magic Kingdom', 'Epcot'],
       useDefaultBlacklist: false,
       blacklist: ['Cinderella Castle'],
     });
+  });
+
+  // Each craft's count and window are renamed from the config's own spelling, and three crafts hold
+  // the same two numeric fields: a swap between them compiles clean, so each takes a distinct value.
+  it('TST096: reads crafting once, by each craft’s count and window, renamed and not swapped', async () => {
+    const bodies = await postedBodies(() => modules.crafting.read!({
+      rotation_interval_seconds: 11,
+      knitting: { count: 1, from_newest: 2 },
+      sewing: { count: 3, from_newest: 4 },
+      quilting: { count: 5, from_newest: 6 },
+    }));
+
+    expect(bodies).toEqual([
+      {
+        knitting: { count: 1, fromNewest: 2 },
+        sewing: { count: 3, fromNewest: 4 },
+        quilting: { count: 5, fromNewest: 6 },
+      },
+    ]);
   });
 });
