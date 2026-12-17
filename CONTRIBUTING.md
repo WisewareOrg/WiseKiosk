@@ -157,7 +157,7 @@ appended for the same reason; inserting one is permitted
     as another one does.
 26. **Tooling environment.** Does the change declare a Python dependency anywhere but the root
     `pyproject.toml`, or run a declared tool, or a script that imports a declared library, other
-    than through the root project ([ADR 0030 rev 1](docs/decisions/0030-python-tooling-at-the-root.md))?
+    than through the root project?
 
 **Requirements**
 
