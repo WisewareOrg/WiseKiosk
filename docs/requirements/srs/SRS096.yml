@@ -1,52 +1,31 @@
 active: true
 derived: false
 header: |
-  The camping module names a campground without its source's administrative tails
-level: 83
+  The camping module leaves out campgrounds that take neither trailers nor RVs, or lack a photo or a description
+level: 82
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  The owner ruled on 2026-12-10 that a campground's name loses its source's administrative tails: a
-  trailing parenthetical such as a reservation note, a suffix after a spaced dash, and a milepost.
-  They are the source's bookkeeping rather than the place's name, and they cost a header line its
-  width.
-  The rule names each tail by its kind rather than by one spelling, because the source's editors are
-  not consistent about form: in the records read on 2026-12-10, two sibling campgrounds in one park
-  are written with a single hyphen and with a double one, and in different letter case. So the dash is
-  any run of hyphen-minus, en dash or em dash with whitespace on both sides, and the milepost is
-  matched in any case; a hyphen inside a word, as in a compound place name, is part of the name.
-  Tails are removed until none remains, so the name shown never ends in a tail whatever order the
-  tails were stacked in; a single pass in a fixed order would leave a name ending in one. A
-  parenthetical that itself contains parentheses is shown whole, as published, rather than parsed. And
-  a name the removals would empty is shown as published, because a campground with no name shown is
-  worse than one shown with its tail.
-  The trimming is the backend's; the page shows the name it is handed and trims nothing. What the rule
-  does to the names read on 2026-12-10, and so to the turn's floor, is the module's UI design spec's
-  (The turn floor).
+  The board is for a viewer who travels with a trailer or an RV, so a campground that allows neither
+  has no place on it; one that allows either is kept.
+  A campground with no photo on its source's image host has nothing to draw on its photo turn, and one
+  with an empty description of its own has nothing to draw on its text turn. Each is left out rather
+  than shown with a blank turn. The empty description is true of none of the campgrounds read on
+  2026-12-10; it is stated so that a text turn is never blank, whatever the source later publishes.
+  Which campgrounds qualify is fixed in the module, not offered to an operator: it follows from what
+  the board is for. A campground left out is not a failure; what the walk does next is the choice's.
 ref: ''
-reviewed: vRLV9RgGwPbQV4eSSrlMk00Zcs0ckA5OzZZwu4toMNU=
+reviewed: z0Me-lSwhmbAMxJla_wm2GjWFODkKf0Mf5raOkTUTtw=
 status: accepted
 text: |
-  The camping module shall show each campground's name as its published name, with surrounding
-  whitespace removed and three administrative tails removed: (1) a spaced dash and everything after
-  it, the dash being the first run of one or more hyphen-minus, en dash or em dash characters with
-  whitespace on both sides, so a hyphen inside a word is not a tail; (2) a comma followed by
-  "Milepost", in any letter case, and everything after it; (3) a final parenthetical that contains no
-  parentheses itself and ends the name, so a parenthetical inside the name is not a tail. Tails shall
-  be removed until none of the three remains. If removing them would leave nothing, the published name
-  shall be shown.
+  The camping module shall leave out of its candidates any campground that allows neither trailers nor
+  RVs, carries no photo on its source's image host, or has an empty description of its own.
 verification-justification: |
-  Read from the module's shaping over captured names and constructed cases, without a network:
-  surrounding whitespace is removed; each dash form - a hyphen-minus, an en dash, an em dash, a run of
-  two hyphen-minus and a mixed run of a hyphen-minus then an en dash - with whitespace on both sides
-  is removed with everything after it, and with two spaced dashes everything from the first; a comma
-  followed by "Milepost" in lower, upper and mixed case is removed with everything after it; a final
-  parenthetical with no parentheses inside is removed; stacked tails are removed until none remains.
-  Left whole: a hyphen inside a word, a dash without whitespace on both sides, a parenthetical inside
-  the name, and a final parenthetical that itself contains parentheses. A name the removals would
-  empty is shown as published.
-  What it cannot settle is whether a trimmed name reads right to a viewer, which stays a human
-  judgement, nor a tail of a kind the rule does not name, which the source may publish later and which
-  is shown as published.
+  Read from the module's shaping over captured records, without a network: a campground allowing
+  neither trailers nor RVs, one with no photo on the image host and one with an empty description of
+  its own are each left out, and one allowing trailers only, one allowing RVs only and one whose only
+  photo is on the image host are kept.
+  What it cannot settle is that the source's account of what a campground allows is true of the
+  campground, the source being another party's system.
 verification-method: test

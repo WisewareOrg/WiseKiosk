@@ -1,55 +1,51 @@
 active: true
 derived: false
 header: |
-  The camping module asks for any one photo at most once a backend day, and for one photo at a time within a read
-level: 89
+  The camping module answers each read within the page's time for one read, however slowly its source answers
+level: 88
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  Each clause is a hold or a bound read out of its own argument, and the two holds are the image
-  requests' two cache lifetimes: each is until the backend's day ends, and each is read out of its own
-  clause, as module-contract.md's section on choosing cadence and TTL together has each lifetime read
-  out of a requirement of its own.
-  The answered hold is politeness to the image host. A photo does not change once it is published, so
-  asking for it again within the day buys a viewer nothing, and the host is asked without a key, so
-  how often it is asked is the module's courtesy alone. The hold ends with the backend's day rather
-  than a fixed time after the fetch, because the day's photo sets are chosen per day: a hold of
-  twenty-four hours from the fetch would span two days and hold one day's set beside the next's.
-  The failed hold is one try a day, on the owner's ruling. A photo that failed drops out of its set
-  for that day (SRS100<!-- The camping module shows a campground whole or not at all -->), and is not
-  asked for again within it; a photo that did not answer in time counts as failed and is held like any
-  other failure. A status from the image host is about the photo, not about a key, since the host is
-  asked without one, so it is held for the day like any other failure.
-  One photo request in flight at a time within a read is politeness towards a single image host: the
-  photos all come from one host, and a read that asked for a day's worth at once would put its whole
-  load on that host in one moment.
-  Two things are not a request's failure and are not held. The read's filling time running out is no
-  answer from the source: the request carries on to its own end, and its real outcome is held like any
-  other and found by a later read without a second request. And the module's own rate limit refusing a
-  photo sends no request at all, so nothing was asked of the source and the photo is asked on a later
-  read.
-  What is not restated is that the rate is bounded at all and not left for an operator to raise
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+  A read the page has stopped waiting for shows a viewer nothing, however much it would have carried.
+  The camping module's read is the list's count, then one campground at a time with its park and its
+  photos, so left to run until its work was done it could outlast the page's patience, and the module
+  would report as unavailable while holding most of what it needed.
+  How long the page gives one read is the framework's figure rather than the module's: the module
+  confirms it fits inside it rather than arguing it, and keeps its route's worst case below that
+  deadline (module-contract.md, Writing the module's requirements). The camping module fits by giving
+  itself a time for filling a read, measured from the read's start, and stopping there, holding back
+  the rest of the deadline for encoding the reply and its transfer to the page. What the filling time
+  and that reserve are, are free choices recorded in ARCHITECTURE.md (Backend, the camping module's
+  free choices), because nothing in the specification could have been read to produce different ones.
+  The first photo that does not answer in time ends that read's filling, because a photo that times
+  out has spent the whole of the time the route waits for its source, and a second such wait would
+  leave the read no time to answer in.
+  A campground whose photos are not all tried when filling ends is held back rather than carried with
+  the photos it has so far, so a campground once carried is final for the day: carrying it early and
+  growing its set on later reads would change an entry a viewer has already been shown. Later reads
+  complete it, and the rest of the day's campgrounds.
 ref: ''
-reviewed: vEzJ-Ky6Wt9MQw5n0rl1CbUCqkImFed-AfJf8owF1eU=
+reviewed: QYMF-oa94C_4zhjhkUlFBeDJPnyx5UJyBRVLUtWR3Q0=
 status: accepted
 text: |
-  The camping module shall not request a photo that answered again before the backend day ends. It
-  shall not request a photo that failed again before the backend day ends; a photo that does not
-  answer in time shall count as failed. It shall have no more than one photo request in flight at a
-  time within a read. A request that the filling time ran out on shall remain that one request, and
-  its outcome shall be what a later read finds. A photo that the module's own rate limit refused was
-  never requested, and shall be requested on a later read.
+  The camping module shall answer each read within the time the page gives one read, however slowly
+  its source answers. It shall start no fetch, of a record or a photo, once its filling time is spent,
+  and the first photo that fails to answer in time shall end that read's filling. A campground with
+  photos still untried shall be held back from that read, and later reads shall fill the rest of the
+  day's campgrounds.
 verification-justification: |
-  Read over the requests the module's route issues against a staged image host, under a driven clock
-  and counted at the host, across reads up to the end of the backend day: a photo that answered is not
-  requested again; a photo that failed, a timeout included, is not requested again; within a read
-  photo requests never overlap; a request the filling time ran out on stays one request, and a later
-  read finds its outcome; and a photo the module's own rate limit refused is requested on a later
-  read.
-  What it cannot settle. Across reads the one-in-flight bound does not hold: a request the filling
-  time cut off, still completing, can overlap one new request, such as another display's read; the
-  check drives a single read at a time. The holds are kept in memory, so a restart asks again within
-  the day. And what the image host makes of the rate is its own policy and not decidable here.
+  Read at the module's route under a driven clock against a slow staged records host and a slow staged
+  image host: no fetch, of a record or a photo, starts once the filling time is spent, the first photo
+  not answering in time ends that read's filling, and a campground with untried photos is held back
+  from that read and carried by a later one. Read again against a source that never answers in time:
+  the route answers within the page's 35 s read deadline less the reserve recorded for encoding and
+  transfer, both declared in the check.
+  What it cannot settle. The reserve is arithmetic rather than a measured transfer: how long the
+  backend's host takes to encode a reply, how long the reply takes to reach a Pi Zero-class device and
+  how long its browser takes to parse it are unmeasured by the tree. That on-device timing is shown at
+  the recorded bring-up on the kiosk of #611 camping module epic, at the defaults and at the ceilings,
+  outside the tree; it does not cover a photo's decode during the rotation. And the page's half of the
+  deadline is not pinned: the 35 s is a literal stated in the check, so the page's own constant moving
+  is unseen by it.
 verification-method: test

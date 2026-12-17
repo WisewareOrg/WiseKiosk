@@ -1,26 +1,24 @@
 active: false
 derived: false
 header: |
-  Pending: a failed draw, park or photo costs only its own campground, and a failed count fails the module
-level: 129
+  Pending: the camping payload carries the filled campgrounds in day order, or its one failure, never both
+level: 128
 links:
-- SRS100: 8zW6Rs_8GeaJKLlbNrV8vACHtWEO_N9-JTdG7zxUcWM=
+- SRS100: tBmXH7b5pvq8MxrNNI8HMzwb8wIxAEs0PjMvWrs4vXM=
 normative: true
-rationale: |
-  The step-past rules and the count read. The key clause has its own subject and staging, in
-  TST133<!-- Pending: a refused, blocked or unresolvable camping key ends the read's filling and
-  counts against no campground -->.
+rationale: ''
 ref: ''
-reviewed: 7YDeKnPhxY7Zl94Atpbr38EV-EjM6eCklOxi6ZcvKto=
+reviewed: k7EZHxjN0yphEf0DXmobyIRe7jOBCGmBByostNTmBmA=
 status: proposed
 text: |
-  Pending: route test in backend/internal/modules/camping/ against staged hosts, asserting that a draw
-  or park read failing by status, parse or timeout is stepped past to the next position; that a
-  failing photo drops out of its set unreplaced, its campground carried with the photos that arrived,
-  for each photo failure driven - a status, over the size cap, not JPEG or PNG, a redirect, off the
-  image host; that a campground none of whose photos arrived is stepped past; and that a failed count
-  read fails the route. Lands with camping phase 3 (#677).
+  Pending: unit test in backend/internal/modules/camping/ on captured records and photos, asserting
+  that each campground carries its name, its park, its state only where it has one, both descriptions,
+  and its photos inside the reply, in day order; and, for each of the module's own causes that leave a
+  read with no campground (nothing eligible drawn; no photo arriving for any drawn campground; the
+  day's first filling carrying none), that the reply carries no campground and one failure reading
+  exactly "No campgrounds right now". No reply carries both. Lands with camping phase 3 (#677).
 verification-justification: |
-  Settles each failure kind driven costing only its own position, photo or campground. Leaves unproven
-  a failure kind no case stages.
+  Settles the payload's content and order, and the failure's exact wording for each of the module's
+  own causes. Leaves unproven that a record is true of the place, and whether the sentence reads right
+  to a viewer.
 verification-method: test

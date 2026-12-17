@@ -1,24 +1,21 @@
 active: false
 derived: false
 header: |
-  Pending: the camping module draws only its own route's answer and reaches no other origin
-level: 116
+  Pending: a camping photo address off its source's image host, or not over https, is refused
+level: 115
 links:
-- SRS089: ihoB4woO5-fyyAm7V6QWdEQizNIbpapX6oVc3GntIM4=
+- SRS090: ihoB4woO5-fyyAm7V6QWdEQizNIbpapX6oVc3GntIM4=
 normative: true
-rationale: |
-  The page's half of the one-source item; the address half, proven by refusal, is TST118<!-- Pending:
-  a camping photo address off its source's image host, or not over https, is refused -->.
+rationale: ''
 ref: ''
-reviewed: Wi7ox8V7nTIeZFqNrDirWaHZxGX09f0oSuH3Su3RJt4=
+reviewed: BqkR8TirY4TISXrLaNOFQ6O3TzCNUsl0ttMORnx-An4=
 status: proposed
 text: |
-  Pending: render test in frontend/src/modules/camping/camping.spec.ts against a staged route,
-  asserting that the page draws only what that route answered, photos included, and that the page's
-  observed traffic for the module goes to its own route and nowhere else. Lands with camping phase 3
-  (#677).
+  Pending: unit test in backend/internal/modules/camping/ judging photo addresses without a network,
+  asserting that an address on the source's image host over https is admitted, including one naming
+  the host in other letter case, and that an address over http, and an address on any other host, a
+  lookalike name included, are refused. Lands with camping phase 3 (#677).
 verification-justification: |
-  Settles that the page takes what it draws, photos included, from its own route alone. Leaves
-  unproven any traffic the harness does not observe: the absence half is evidence over the requests
-  seen, not proof.
+  Settles that a photo address is admitted by its scheme and host alone. Leaves unproven that a
+  refused address is never contacted, the check judging an address rather than watching the wire.
 verification-method: test

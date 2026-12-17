@@ -1,27 +1,24 @@
 active: false
 derived: false
 header: |
-  Pending: the camping holds and read cadence keep what is shown, photos included, within a day and five minutes of the source
-level: 133
+  Pending: a camping photo is asked at most once a backend day whatever its outcome, and never two at once within a read
+level: 132
 links:
-- SRS103: VhREB0WFKecPMSqZ52bzb59Pnj6hxJPVIwVBIxaDt24=
+- SRS103: o5YGqQgK5UHLArS6Is0fDfh6WnrowjVmz6C5Wo85p5Y=
 normative: true
-rationale: |
-  Neither half checks hold plus cadence against the bound: that sum adds two literals the test
-  declares itself and cannot fail, and the backend never holds the cadence.
+rationale: ''
 ref: ''
-reviewed: fMEUPX4oDWdJlH25kyqayMNPaybLbvbjT-HiUveGTp4=
+reviewed: T_TH1XxUPTsxSIVevsxf9LacGC2o1I7TIXJtuO1Ms_M=
 status: proposed
 text: |
-  Pending: two checks, one per side, each reading its parent's figures - 24 h 5 min, the 24 h success
-  hold and the 5 min cadence - as literals declared in the test. Unit test in
-  backend/internal/modules/camping/, reading the route's declared policies: the records' success hold
-  is no longer than 24 h, and the photo hold ends no later than the backend day's end. Render test in
-  frontend/src/modules/camping/camping.spec.ts, under a driven clock, counted at the staged route: the
-  page asks its route again within 5 min of its previous read, and draws a changed answer from that
-  read without a reload; it reads the cadence figure, never the module's own interval constant. Lands
-  with camping phase 3 (#677).
+  Pending: route test in backend/internal/modules/camping/, under a driven clock, counted at the
+  staged image host across reads up to the end of the backend day, asserting that an answered photo is
+  not requested again; that a failed photo, a timeout included, is not requested again; that within a
+  read photo requests never overlap; that a request the filling time ran out on stays one request, and
+  a later read finds its outcome; and that a photo the module's own rate limit refused is requested on
+  a later read. Lands with camping phase 3 (#677).
 verification-justification: |
-  Settles each side's half against the figures its parent states. Leaves unproven the two halves
-  together, which is the parent's arithmetic, and an ageing beyond the span the harness holds.
+  Settles each hold and the one-at-a-time bound within a read. Leaves unproven the bound across reads,
+  where a request the filling time cut off can overlap another display's, and the holds across a
+  restart.
 verification-method: test

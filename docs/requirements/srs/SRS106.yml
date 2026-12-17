@@ -1,58 +1,45 @@
 active: true
 derived: false
 header: |
-  The camping module shows the day's campgrounds one at a time, two turns each, advancing on its own clock
-level: 93
+  The camping module asks a failing source no more often than once every five minutes for any one record
+level: 92
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  The module is one card that changes what it shows in place, and the owner ruled on 2026-12-10 that
-  each campground takes two turns: its photos, then its descriptions. So a viewer is shown the day's
-  campgrounds one at a time, each as a photo turn then a text turn, in the order the reply carries
-  them.
-  Each turn is headed by the campground's name over its park and state, because a viewer is owed the
-  campground, the park and the state on both turns (the owner's ruling of 2026-12-10); where no state
-  is established, the park stands alone. The header sits in this item rather than one of its own
-  because it is how the turn order is observed: which campground a turn is of is read from its header,
-  so a separate item would be discharged by the same assertion.
-  Which turn is shown changes on an interval its configuration sets rather than a cadence fixed in the
-  module, because an interval that suits one deployment does not suit another. The key's name and
-  default are the configuration schema's; its floor is a different item's; and that the key produces
-  an observable difference is SRS024's<!-- Every offered configuration key is exercised at a
-  non-default value --> and is not restated.
-  The rotation runs on the module's own clock, as the park-wait-times module's tour runs on one tick
-  rather than on its data. A new reply swaps what is shown and leaves the clock alone: restarting on
-  every reply would show the first campground again each time a read landed, and waiting on a reply
-  would stall the card on a slow read.
-  The first reading starts at the first turn, so the card opens on a campground's photo and never
-  part-way through on a description. The first reading after an outage does the same, because the page
-  returns a module to not having read when the backend goes away, and the rotation goes back with it.
-  A reading after the module's own failure does not restart: a source that flapped between failing and
-  answering would otherwise replay the day's first campgrounds all day.
-  The board is a mood board, not a planner (the owner's ruling of 2026-12-10), so no turn carries
-  availability, a booking, a credit, the source's name, a link or a QR code. That is the bound
-  SYS013<!-- A viewer can see a day's choice of trailer and RV campgrounds without looking elsewhere
-  --> sets on what a viewer sees, and no other item carries it.
+  The failure path states its own bound, argued from recovery rather than left to fall out of the
+  answering one (module-contract.md, Writing the module's requirements). The page reads every five
+  minutes, so a failure held for less than that buys no earlier display, because the next read asks
+  again anyway; and a failure held for longer delays the display noticing that a record has recovered,
+  and delays an operator's fix to the key taking effect, since a new key file takes effect on the next
+  resolution that misses the cache (ADR 0024 rev 1). A source is least able to bear load while it is
+  failing, which is why the bound is no shorter than the read.
+  Two consequences are particular to this module. A draw or park read that recovers takes its place in
+  the day's order on a later read, and the campground that stepped in for it drops out, so the failure
+  hold trades how soon a recovery is shown against how often the day's line-up changes in the middle
+  of a day; the owner accepted that change. And the held failure is the rate a refused or blocked key
+  is asked again at: since filling ends at the first such answer (SRS101<!-- The camping module shows
+  a campground whole or not at all -->), a key the source refuses costs about one request per five
+  minutes.
+  The bound is per record, and a source failing at every position at once could be asked for every
+  position the day allows within one window. That storm is caught by the module's rate limit rather
+  than by this item: the records' bucket admits at most its burst plus sixty times its rate in an
+  hour, held below the source's published hourly allowance per key in ARCHITECTURE.md (Backend, the
+  camping module's free choices), and a request it refuses ends the read's filling. The allowance is
+  the suitability check the figure is held against, not the argument for it.
+  What is not restated is that the rate is bounded at all and not left for an operator to raise
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: HfCoJ4vLSVNoyzi7ujXVF4Uf5twalFYIu7hQurKoE1A=
+reviewed: UdWJG7UPASBM_jKXxr6Aj_LEWlfFrqxklBmqQgRgqho=
 status: accepted
 text: |
-  The camping module shall show the day's campgrounds one at a time, in the order the reply carries
-  them, each as a photo turn then a text turn, each turn headed by the campground's name over its park
-  and state. It shall advance at the interval its configuration names, on its own clock: a new reply
-  shall neither restart the rotation nor be waited on. Its first reading shall start at the first
-  turn, and so shall the first reading after the backend comes back from an outage. A reading that
-  follows the module's own failure shall not restart the rotation. No turn shall carry availability, a
-  booking, a credit, a source name, a link or a QR code.
+  The camping module shall issue no more than one request to its source for its list's count, for any
+  one position or for any one park in any five minutes while that source is failing to answer.
 verification-justification: |
-  Read from a rendered page under a driven clock: one campground at a time in the order carried, each
-  as a photo turn then a text turn, each headed by the name over the park and state; the turn advances
-  at the configured interval, at two values; a reply landing mid-rotation does not restart it, and it
-  keeps advancing while a reply is outstanding; the first reading starts at the first turn, and so
-  does the first reading after the backend returns from an outage; a reading after the module's own
-  failure does not restart it; and no turn carries availability, a booking, a credit, a source name, a
-  link or a QR code.
-  What it cannot settle is whether a viewer across a room reads the card as a mood board, which stays
-  a human judgement, nor the rotation over a span longer than the harness holds the page open.
+  Read over the requests the module's route issues against a staged records host that fails, counted
+  at the host: reads within five minutes cause one request each for the count, each position and each
+  park. The declared failure hold is read against five minutes stated in the check.
+  What it cannot settle is that the rate is one a failing source tolerates, which is its own policy.
+  The bound holds over one run of the backend, the hold being kept in memory. And the storm figure the
+  rationale rests on is the bucket's arithmetic, not something this check counts.
 verification-method: test

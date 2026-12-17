@@ -1,52 +1,43 @@
 active: true
 derived: false
 header: |
-  The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground
-level: 78
+  The camping module sends its source's key only to that source's records host, in a request header
+level: 77
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  The framework obliges the validating and the rejecting, and hands the constraint itself to the
-  module (SRS012<!-- Request parameters validated against known-good per-source constraints -->); this
-  is that hand-off taken up, the one overlap with the framework a module's decomposition legitimately
-  carries.
-  Twenty-four a day is the figure at which the rotation bar still reads as segments. Each campground
-  takes two turns and the bar draws one segment per turn, so twenty-four campgrounds is forty-eight
-  segments, and past about forty-eight the bar reads as dots rather than segments (the crafting
-  module's UI design spec, Foot). Twenty-four is a ceiling the bar allows, not a target; the count is
-  also a lever on the reply's weight, and the owner set it at the bar's limit.
-  Fourteen photos is the most any eligible campground carried in the source as read on 2026-12-10. A
-  ceiling above it would show no campground another photo while raising the heaviest reply the bounds
-  permit in proportion, so the owner set the ceiling there.
-  A request missing either field is rejected rather than read as a value, because a field the request
-  omits reaches the module's judgement as a value the caller never sent (module-contract.md, part 5);
-  establishing that the request named both is the module's before either is judged.
-  The same figures are judged in two places, for two different callers. The page's own validator
-  refuses a configuration outside them where it is applied (ADR 0007 rev 2), and the backend refuses a
-  request outside them that the page never made, under the framework's obligation above, so a bound
-  held by one side alone would hold against only one of the two. Each side's check reads the figures
-  stated here; neither reads the other side's.
-  The keys' and fields' names and their defaults belong to the module's section of the configuration
-  schema and to the boundary schema, not here.
+  The camping module's source needs a key, and where the key goes on the way out is a different
+  question from whether it leaks back out of the backend. SRS008<!-- No secret value in any backend
+  output --> obliges that no secret value appears in what the backend answers or logs; it says nothing
+  about the requests the backend sends, so a key placed where a third party sees it, or sent to a host
+  that never asked for it, meets that item and still spends the key.
+  A request header, never a URL, because the address the module asks is the key its answer is cached
+  under (module-contract.md, part 5): a key in it would be held and compared as part of every cached
+  address, where a header is sent with the request and held nowhere.
+  Only to the records host, because the image host needs no key. The photos are served to anyone who
+  asks, so a key sent there buys nothing and hands a credential to a host the records publisher never
+  named as its recipient.
+  The second stage of the module boundary finds no framework item and no clause of the module contract
+  that says where an outbound key may travel, so the sentence is written as this module's
+  (module-contract.md, Writing the module's requirements), under the owner's ruling that every module
+  exists in isolation. A second keyed module needing the same sentence is the point that contract
+  names for promoting it to a framework item.
+  Neither the key's name nor the hosts are named: what is obliged is the route a key takes, and a
+  requirement naming the party would make replacing it a specification change.
 ref: ''
-reviewed: 8EFaKC5_iyRlVohah0HXa35mJzm_DVhBXVBQmVlwVVo=
+reviewed: zwWd8hM6zVUrqCx7F-BmZltc6YlPJcRpgd0R0qcDZL4=
 status: accepted
 text: |
-  The camping module shall admit, in its configuration and in the requests it judges, a daily count
-  from 1 to 24 and a number of photos per campground from 1 to 14, and no other values. A request
-  carrying any other value, or missing either field, shall be rejected with nothing sent upstream.
+  The camping module shall send the key its source needs only with requests to that source's records
+  host, and only in a request header. It shall never send the key in a URL, and never with a request
+  to the image host.
 verification-justification: |
-  Read against the backend's judgement of a request without a network, at each bound and just past it:
-  a count of 1 and 24 and photos of 1 and 14 are admitted, and a count of 0 or 25, photos of 0 or 15,
-  a negative of each and a request omitting either field are rejected with nothing sent upstream. Read
-  again against the configuration's validation at each bound and just past it. Each check declares
-  this item's figures itself and reads no file or constant of the other side.
-  What it cannot settle is what the largest reply these bounds permit costs the browser that holds it.
-  The cap-worst reply, every photo at the module's size ceiling, is these bounds' unproven residual;
-  its figures at the defaults and at these ceilings are in the reply-weight table of ARCHITECTURE.md
-  (Backend, the camping module's free choices). It cannot be reached on the source's data as read on
-  2026-12-10, and what decoding and holding it would cost a Pi Zero-class browser is unproven. Nothing
-  in the tree measures it - TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds
-  --> never sees a camping reply.
+  Read at the module's route over two staged hosts, with a key planted through its file delivery: each
+  request to the records host carries the key in a request header and not in its URL, and no request
+  to the image host carries it, in a header or in its URL.
+  What it cannot settle is a request the staged reads do not cause: the assertion is over the requests
+  the check drives, not a proof over every request the module could make. Nor does it settle what the
+  records host does with the key once it holds it, which is that party's. That the key appears in no
+  reply, header or log is the canary's, under the framework's secret item, not this item's.
 verification-method: test

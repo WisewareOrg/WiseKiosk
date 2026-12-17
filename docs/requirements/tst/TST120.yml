@@ -1,25 +1,24 @@
 active: false
 derived: false
 header: |
-  Pending: the camping key goes only to its source's records host, and only in a request header
-level: 117
+  Pending: the camping module draws only its own route's answer and reaches no other origin
+level: 116
 links:
-- SRS090: dnMpT26yJYbdzVz5OoPTrs4FmMRPFMaCxFUiPxo9TLw=
+- SRS090: ihoB4woO5-fyyAm7V6QWdEQizNIbpapX6oVc3GntIM4=
 normative: true
 rationale: |
-  Not the canary: that the key appears in no reply, header or log is SRS008's<!-- No secret value in
-  any backend output -->, verified by TST022<!-- Canary-secret leak test -->. This asserts only where
-  the module's outbound requests carry the key. It may share the canary's staging; it is a separate
-  obligation.
+  The page's half of the one-source item; the address half, proven by refusal, is TST119<!-- Pending:
+  a camping photo address off its source's image host, or not over https, is refused -->.
 ref: ''
-reviewed: PMXEdX8FI6dTBNbaL2knyeRnuT9ZLRU3APo2lUdMlvM=
+reviewed: Wi7ox8V7nTIeZFqNrDirWaHZxGX09f0oSuH3Su3RJt4=
 status: proposed
 text: |
-  Pending: route test in backend/internal/modules/camping/ over two staged hosts, with the key planted
-  through its file delivery, asserting that each request to the records host carries the key in a
-  request header and not in its URL, and that no request to the image host carries it, in a header or
-  in its URL. Lands with camping phase 3 (#677).
+  Pending: render test in frontend/src/modules/camping/camping.spec.ts against a staged route,
+  asserting that the page draws only what that route answered, photos included, and that the page's
+  observed traffic for the module goes to its own route and nowhere else. Lands with camping phase 3
+  (#677).
 verification-justification: |
-  Settles where the key travels on the requests the staged reads cause. Leaves unproven a request the
-  staged reads do not cause, and what the records host does with the key it is sent.
+  Settles that the page takes what it draws, photos included, from its own route alone. Leaves
+  unproven any traffic the harness does not observe: the absence half is evidence over the requests
+  seen, not proof.
 verification-method: test

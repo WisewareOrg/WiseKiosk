@@ -1,43 +1,46 @@
 active: true
 derived: false
 header: |
-  The camping module sends its source's key only to that source's records host, in a request header
-level: 77
+  The camping module takes its campgrounds from one external source, and their photos only from that source's image host
+level: 76
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  The camping module's source needs a key, and where the key goes on the way out is a different
-  question from whether it leaks back out of the backend. SRS008<!-- No secret value in any backend
-  output --> obliges that no secret value appears in what the backend answers or logs; it says nothing
-  about the requests the backend sends, so a key placed where a third party sees it, or sent to a host
-  that never asked for it, meets that item and still spends the key.
-  A request header, never a URL, because the address the module asks is the key its answer is cached
-  under (module-contract.md, part 5): a key in it would be held and compared as part of every cached
-  address, where a header is sent with the request and held nowhere.
-  Only to the records host, because the image host needs no key. The photos are served to anyone who
-  asks, so a key sent there buys nothing and hands a credential to a host the records publisher never
-  named as its recipient.
-  The second stage of the module boundary finds no framework item and no clause of the module contract
-  that says where an outbound key may travel, so the sentence is written as this module's
-  (module-contract.md, Writing the module's requirements), under the owner's ruling that every module
-  exists in isolation. A second keyed module needing the same sentence is the point that contract
-  names for promoting it to a framework item.
-  Neither the key's name nor the hosts are named: what is obliged is the route a key takes, and a
-  requirement naming the party would make replacing it a specification change.
+  The camping module is upstream-backed, and what kind of thing it reads is the module's to say. One
+  source here is one publisher: the records the campgrounds and their parks are read from, and the
+  host their photos are served from, are both calls to that one publisher, so the photos and the parks
+  are not further sources beside the campgrounds but the rest of the same one. Abstracted, the item
+  reads that an upstream-backed module takes what it shows from exactly one source, and that sentence
+  is module-contract.md's rather than the tree's - under Writing the module's requirements, which
+  places it in part 5's exactly one entry in the static, compile-time list - so nothing here is
+  promoted and nothing is escalated. What this item adds to that structure is which kind of source the
+  camping module's one is.
+  The photo half is narrower than the records half because of where a photo's address comes from. The
+  records are fetched at addresses the module fixes; a photo is fetched at an address a record names,
+  and record content is third-party. A record naming a host other than its publisher's image host
+  would otherwise steer the backend into fetching from wherever it pointed, which is the backend
+  issuing a request its configuration never called for (SYS004<!-- Upstream data reaches the display
+  only through the backend -->). So a photo is fetched only from that source's own image host, and
+  only over https, and a photo named anywhere else is not fetched at all.
+  No supplier or host is named. The obligation is on the kind of source, on there being one of it, and
+  on the photos coming from its own image host; a requirement naming the party or its host would make
+  replacing that party a specification change.
 ref: ''
-reviewed: zwWd8hM6zVUrqCx7F-BmZltc6YlPJcRpgd0R0qcDZL4=
+reviewed: x_Rd92ST7SatWwKEFU82j0YzNxD2SeSBZwb-mVRLgMw=
 status: accepted
 text: |
-  The camping module shall send the key its source needs only with requests to that source's records
-  host, and only in a request header. It shall never send the key in a URL, and never with a request
-  to the image host.
+  The camping module shall take the campgrounds it shows, and the parks they are in, from one external
+  source, and shall derive them from no other. It shall fetch their photos only from that source's own
+  image host, over https, and shall fetch no photo named anywhere else.
 verification-justification: |
-  Read at the module's route over two staged hosts, with a key planted through its file delivery: each
-  request to the records host carries the key in a request header and not in its URL, and no request
-  to the image host carries it, in a header or in its URL.
-  What it cannot settle is a request the staged reads do not cause: the assertion is over the requests
-  the check drives, not a proof over every request the module could make. Nor does it settle what the
-  records host does with the key once it holds it, which is that party's. That the key appears in no
-  reply, header or log is the canary's, under the framework's secret item, not this item's.
+  Read from the module's shaping judging photo addresses without a network: an address on the source's
+  image host over https is admitted, its host spelled in any letter case, and an address over http, or
+  on any other host, a lookalike name included, is refused. Read again from a rendered page against a
+  staged route: the page draws only what that route answered, photos included, and its observed
+  traffic for the module goes to that route and nowhere else.
+  What it cannot settle is that no second source sits behind the first, the source being another
+  party's system; and the absence half of the page check is evidence over the traffic the harness
+  observes rather than proof. The host half is settled by judging an address, not by watching the
+  wire: that a refused address is never contacted at all is not asserted here.
 verification-method: test

@@ -1,21 +1,20 @@
 active: false
 derived: false
 header: |
-  Pending: a handed camping failure is drawn exactly as handed as the only turn
-level: 141
+  Pending: an overflowing camping header line is revealed, and a line that fits stays still
+level: 140
 links:
-- SRS110: IrZ8elt9MZdyCwvqXQrztSvVy1mSMYMle1gMo4jvJJs=
+- SRS110: 2ojQ4GegRuEAiJdlNINr5q90ib90-XNsGulVgCf-Pms=
 normative: true
 rationale: ''
 ref: ''
-reviewed: QN2M-b2tYLngH_AKUYi8I_fnSSM_19nvrqyk3eKb_-Q=
+reviewed: 0tXOBVMBSkWhmR1NvCSYTS8ODfCIlcIyckmD4KugUuY=
 status: proposed
 text: |
-  Pending: render test in frontend/src/modules/camping/camping.spec.ts, asserting that a reply
-  carrying a failure has that failure's text drawn verbatim as the rotation's only turn, and that a
-  reply carrying neither campgrounds nor a failure draws no text of the module's own. Lands with
-  camping phase 3 (#677).
+  Pending: render test in frontend/src/modules/camping/camping.spec.ts, asserting that each of the two
+  header lines, when longer than the header holds, moves to bring its hidden part into view, and that
+  a line that fits stays still. Lands with camping phase 3 (#677).
 verification-justification: |
-  Settles that the failure is drawn as handed and that the module writes none of its own. Leaves
-  unproven how a viewer reads the turn.
+  Settles which lines move. Leaves unproven whether a moving line is readable at the display's
+  distance.
 verification-method: test

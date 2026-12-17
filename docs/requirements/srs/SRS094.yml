@@ -1,48 +1,43 @@
 active: true
 derived: false
 header: |
-  The camping module chooses the day's campgrounds afresh each day, by sampling its source rather than reading it whole
-level: 81
+  The camping module admits a turn interval no shorter than its header reveal and its photo holds
+level: 80
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  The rule is set at the level a viewer can tell: for one day the choice is the same whenever the
-  display reads, and a new day brings a new one. The day is the backend's, and the page sends no date,
-  so every display reading the same backend sees the same day's choice. Which permutation orders the
-  positions is the module's code, not this item's.
-  The module samples rather than reads the list whole, on the owner's ruling that there is no reason
-  to load a whole database to show a handful of campgrounds. It asks for the list's count, then for
-  one campground at a time at positions taken in the day's order, until the day's count is filled.
-  Two ceilings bound that walk, and both are the module's own. The count the source reports is
-  clamped, because the day's order is built over every position up to it and the figure is the
-  source's; positions past the clamp are never drawn, which costs partial service rather than failure
-  if the list grows past it. And the positions examined in a day are capped by a draw ceiling, so a
-  day on which many positions turn out ineligible ends short rather than walking on: the owner ruled
-  that an unlucky day returns fewer. Both figures are free choices recorded in ARCHITECTURE.md
-  (Backend, the camping module's free choices) rather than argued here.
-  The choice holds while what it was chosen from is held, and that qualifier keeps the sentence true:
-  the records it chose from are held for a fixed time from their fetch rather than until the day
-  changes, so the rest of a day's choice can move within the day, as SRS103<!-- What the camping
-  module shows is no more than twenty-four hours and five minutes behind its source --> argues and the
-  owner accepted.
+  A turn has to hold long enough for two things the owner ruled a viewer is owed, and the floor is the
+  longer of the two (the owner's ruling of 2026-12-11). Each figure is stated here and argued here, as
+  the one definition of it.
+  12.21 seconds is the header reveal: the time the widest header line takes to scroll to its end with
+  both its holds, by the shared marquee's constants - two seconds held at home, two held at the end,
+  and 30 pixels a second over the 246.3 pixels the widest trimmed name overflows the header by, 2 + 2
+  + 246.3 / 30. A turn shorter than that would change before a viewer could read the name it is headed
+  by. The widest name is the longest of the campgrounds read on 2026-12-10, under the trimming rule
+  this module states for names; the rule leaves that name whole, so the figure stands under it.
+  Six seconds is the comfortable hold: the shortest time one photograph is held. It is a design
+  figure, not a measurement, set in the module's UI design spec: a picture changing every five seconds
+  on a calm wall reads as a slideshow ticking over, and seven seconds or more is the default pace
+  rather than a minimum. It is set against the display in situ, and tuning it there is a change to
+  this item, since this item is where it is defined.
+  The floor is the configuration's and the page's alone: the turn interval never crosses the boundary,
+  and the backend never judges it. A configuration asking for a shorter turn is refused where the page
+  applies it (ADR 0007 rev 2), rather than shown with photos cut short.
+  The key's name and its default belong to the module's section of the configuration schema, not here.
 ref: ''
-reviewed: l_0FB6pFuFjk28eba5tJ1T3rlZjyfqLIemYc1b3dxZY=
+reviewed: Uq3YMfkEDnR1pgejPKRnfzxJP8KsUwpUjFCmcUnSpOU=
 status: accepted
 text: |
-  The camping module shall choose the backend day's campgrounds from positions in its source's list,
-  taken in an order fixed by that day. It shall draw only within the count its source reports, up to a
-  ceiling of its own. It shall examine no more positions in a day than the draw ceiling it allows
-  itself, and shall never read the whole list. It shall make the same choice for every read of that
-  day while what it chose from is held, and shall choose afresh when the day changes.
+  The camping module shall admit, in its configuration, a turn interval no shorter than the longer of
+  12.21 seconds and six seconds for each photo per campground it names. A configuration asking for
+  less shall be refused when it is applied.
 verification-justification: |
-  Read from the module's shaping without a network: the position order is fixed for a date and differs
-  between the dates driven, no position drawn lies beyond the reported count, and a reported count
-  above the module's clamp is drawn within it. Read again at the module's route under a driven clock:
-  reads within a day while what was chosen from is held make the same choice, a new day chooses
-  afresh, no read examines more positions than the declared draw ceiling, counted at the host, and no
-  request reads more of the list than one position or its count.
-  What it cannot settle is the choice across a mid-day lapse or a backend restart, which is the stated
-  residual above rather than something a check holds; nor that the day changes when a viewer would say
-  it does, the backend's clock being the host's and outside what the tree can be failed against.
+  Read against the configuration's validation, with 12.21 seconds and six seconds declared in the
+  check as this item's figures: for every photo number from 1 to 14, the smallest interval at or above
+  the floor is admitted and the largest below it is refused.
+  What it cannot settle is whether six seconds reads as calm across a room, which is confirmed on the
+  display rather than by a check, nor that 12.21 seconds stays the widest reveal: it was measured over
+  the names published on 2026-12-10 and the marquee's constants, and a wider name published later, or
+  a constant changed, is not re-measured by anything.
 verification-method: test

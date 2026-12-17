@@ -1,24 +1,23 @@
 active: false
 derived: false
 header: |
-  Pending: the camping page asks for and draws the count and photos its configuration names
-level: 120
+  Pending: the configuration refuses a camping count and photo number just past their bounds
+level: 119
 links:
-- SRS092: VEM0litAtewFdC2So_KHBaLAM37kNICwBSuUXJEUQzc=
+- SRS092: vEoh196aTmLkPlI--Q1vcQ4hU_4Q1kIrT9E0XdKnCR4=
 normative: true
 rationale: |
-  The page's half: what it asks for and draws. That the reply is sized by what was asked is TST124<!--
-  Pending: a camping reply carries no more campgrounds or photos than were asked for -->.
+  The configuration's half of the bound. The backend's half is TST122<!-- Pending: the camping backend
+  admits a count and a photo number at their bounds and rejects them just past -->.
 ref: ''
-reviewed: Duy917eAePU2i9D1-ALM4ffXCo4Mi7oQMWY81ouLOV4=
+reviewed: mu2KHDs-UVhxlVQfzyW7btg7EbluaMJOLdRtaeCwqrs=
 status: proposed
 text: |
-  Pending: render test in frontend/src/modules/camping/camping.spec.ts against a staged route,
-  asserting that at two configured values each of the count and the photo number the page posts the
-  configured count and photo number, and draws every campground and photo the stage answered. Lands
-  with camping phase 3 (#677).
+  Pending: unit test in frontend/src/config/validate.test.ts, reading the figures its parent states,
+  declared in the test, asserting that a count of 1 and 24 and photos of 1 and 14 are admitted, and
+  that a count of 0 or 25 and photos of 0 or 15 are refused when the configuration is applied. It
+  reads no backend file or constant. Lands with camping phase 3 (#677).
 verification-justification: |
-  Settles that the page asks for what its configuration names and draws what it is answered. Leaves
-  unproven that the stage answers as the real route would, which the route half reaches only at the
-  request.
+  Settles the configuration's bound at each end and just past it. Leaves unproven the backend's half,
+  which its own check reads.
 verification-method: test

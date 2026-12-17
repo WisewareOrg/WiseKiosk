@@ -96,7 +96,6 @@ specification {
   tag SRS070
   tag SRS071
   tag SRS072
-  tag SRS089
   tag SRS090
   tag SRS091
   tag SRS092
@@ -118,6 +117,7 @@ specification {
   tag SRS108
   tag SRS109
   tag SRS110
+  tag SRS111
 }
 
 model {
@@ -249,8 +249,7 @@ model {
       }
 
       campingShaping = component 'Camping shaping' {
-        #SRS091
-        #SRS094
+        #SRS092
         #SRS095
         #SRS096
         #SRS097
@@ -258,6 +257,7 @@ model {
         #SRS099
         #SRS100
         #SRS101
+        #SRS102
         description '''
           The camping module's half of this container. Judges the daily count
           and the photos per campground the request carries, decoded through
@@ -439,15 +439,15 @@ model {
 
       camping = component 'Camping' {
         #SYS013
-        #SRS091
         #SRS092
         #SRS093
-        #SRS103
-        #SRS106
+        #SRS094
+        #SRS104
         #SRS107
         #SRS108
         #SRS109
         #SRS110
+        #SRS111
         description '''
           Renders a day's choice of trailer and RV campgrounds into the region
           the configuration gives it, one campground at a time, each as a
@@ -546,11 +546,11 @@ model {
   }
 
   upstreamClient -> nps 'Fetches the campground and park records, and the photos they name' {
-    #SRS089
     #SRS090
-    #SRS102
-    #SRS104
+    #SRS091
+    #SRS103
     #SRS105
+    #SRS106
     technology 'HTTPS'
   }
 

@@ -1,30 +1,27 @@
 active: true
 derived: false
 header: |
-  The camping module draws the reply's failure as it is handed, as its only turn
-level: 97
+  The camping module brings the hidden part of a header line into view
+level: 96
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  The reply carries a failure in place of campgrounds when a read filled nothing (SRS099<!-- The
-  camping module puts the campgrounds a read filled, or its one failure, across the boundary -->), and
-  only the backend's walk knows that. A component that worked out for itself that there is nothing to
-  show - from an empty list, say - would draw a state it was never handed, in words it chose. So what
-  is obliged is that the module draws the failure it was handed, word for word, and writes no text of
-  its own in its place.
-  The failure is the rotation's only turn, because there are no campgrounds to turn to. How the turn
-  looks is the module's UI design spec's.
+  The owner ruled on 2026-12-10 that a viewer can tell the campground, the park and the state, none of
+  them cut off. A header line wider than the card is not cut short with an ellipsis; it is moved to
+  bring its hidden part into view, as the park-wait-times module brings an overflowing name into view.
+  A line that fits is left still.
+  How the line moves - its holds and its pace - is the shared marquee's, and the time it takes is what
+  the turn's floor is held against, in a different item.
 ref: ''
-reviewed: mcs_VBy4sxL08ses5QQijPyNj2dg0CqkYC0IBJ2oqRM=
+reviewed: CDIRIhMfQg8lcBE02iJmD7HJs0NtP9IcVqnRlczou4U=
 status: accepted
 text: |
-  The camping module shall draw a failure the reply carries, exactly as handed, as the rotation's only
-  turn. It shall never decide for itself that there is nothing to show.
+  The camping module shall bring into view the part of either header line that the header cannot hold
+  at once, by moving that line. A line the header already holds shall not move.
 verification-justification: |
-  Read from a rendered page: a reply carrying a failure has that failure's text drawn verbatim as the
-  rotation's only turn, and a reply carrying neither campgrounds nor a failure draws no text of the
-  module's own.
-  What it cannot settle is whether a viewer across a room reads the turn as passing rather than
-  broken, which stays a human judgement.
+  Read from a rendered page: each of the two header lines, when longer than the header holds, moves to
+  bring its hidden part into view, and a line that fits stays still.
+  What it cannot settle is whether a moving line is readable at the display's distance, which is
+  confirmed on the display.
 verification-method: test

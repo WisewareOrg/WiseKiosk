@@ -1,21 +1,21 @@
 active: false
 derived: false
 header: |
-  Pending: a failing camping source is asked once within its five-minute failure window per record
-level: 135
+  Pending: an answering camping source is asked once a day per record, with one request in flight
+level: 134
 links:
-- SRS105: Ihm9rAOOLVs55ZQrU78Q60H7yRGOVz4r6pAi6EqAgc8=
+- SRS105: Y_AnR1FpxF88fOZWeEkhYw1qnOE6NMzCiz-fsdqBWu4=
 normative: true
 rationale: ''
 ref: ''
-reviewed: nlIvJIWez3IK607x3AFNU3KRNnl_qQER1hi_BBIOBNM=
+reviewed: 7BhqLAYVaQ7VoH6LgzOK_uXx205W6-tupUrPQycohdQ=
 status: proposed
 text: |
-  Pending: route test in backend/internal/modules/camping/ against a failing records host, asserting
-  that reads within 5 min cause one request each for the count, each position and each park, and that
-  the declared failure hold is no shorter than 5 min, declared in the test. Lands with camping phase 3
-  (#677).
+  Pending: route test in backend/internal/modules/camping/ against an answering records host, counted,
+  asserting that reads within 24 h cause one request each for the count, each position and each park;
+  that simultaneous reads keep at most one in flight for each; and that the declared success hold is
+  no shorter than 24 h, declared in the test. Lands with camping phase 3 (#677).
 verification-justification: |
-  Settles the per-record bound while failing over one run. Leaves unproven the bound across a restart,
-  and the storm the bucket caps, which this does not count.
+  Settles the per-record bound and the one-in-flight bound over one run. Leaves unproven the bound
+  across a restart, and whether the source accepts the rate.
 verification-method: test

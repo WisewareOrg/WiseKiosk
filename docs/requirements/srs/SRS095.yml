@@ -1,31 +1,48 @@
 active: true
 derived: false
 header: |
-  The camping module leaves out campgrounds that take neither trailers nor RVs, or lack a photo or a description
-level: 82
+  The camping module chooses the day's campgrounds afresh each day, by sampling its source rather than reading it whole
+level: 81
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
 rationale: |
-  The board is for a viewer who travels with a trailer or an RV, so a campground that allows neither
-  has no place on it; one that allows either is kept.
-  A campground with no photo on its source's image host has nothing to draw on its photo turn, and one
-  with an empty description of its own has nothing to draw on its text turn. Each is left out rather
-  than shown with a blank turn. The empty description is true of none of the campgrounds read on
-  2026-12-10; it is stated so that a text turn is never blank, whatever the source later publishes.
-  Which campgrounds qualify is fixed in the module, not offered to an operator: it follows from what
-  the board is for. A campground left out is not a failure; what the walk does next is the choice's.
+  The rule is set at the level a viewer can tell: for one day the choice is the same whenever the
+  display reads, and a new day brings a new one. The day is the backend's, and the page sends no date,
+  so every display reading the same backend sees the same day's choice. Which permutation orders the
+  positions is the module's code, not this item's.
+  The module samples rather than reads the list whole, on the owner's ruling that there is no reason
+  to load a whole database to show a handful of campgrounds. It asks for the list's count, then for
+  one campground at a time at positions taken in the day's order, until the day's count is filled.
+  Two ceilings bound that walk, and both are the module's own. The count the source reports is
+  clamped, because the day's order is built over every position up to it and the figure is the
+  source's; positions past the clamp are never drawn, which costs partial service rather than failure
+  if the list grows past it. And the positions examined in a day are capped by a draw ceiling, so a
+  day on which many positions turn out ineligible ends short rather than walking on: the owner ruled
+  that an unlucky day returns fewer. Both figures are free choices recorded in ARCHITECTURE.md
+  (Backend, the camping module's free choices) rather than argued here.
+  The choice holds while what it was chosen from is held, and that qualifier keeps the sentence true:
+  the records it chose from are held for a fixed time from their fetch rather than until the day
+  changes, so the rest of a day's choice can move within the day, as SRS104<!-- What the camping
+  module shows is no more than twenty-four hours and five minutes behind its source --> argues and the
+  owner accepted.
 ref: ''
-reviewed: z0Me-lSwhmbAMxJla_wm2GjWFODkKf0Mf5raOkTUTtw=
+reviewed: l_0FB6pFuFjk28eba5tJ1T3rlZjyfqLIemYc1b3dxZY=
 status: accepted
 text: |
-  The camping module shall leave out of its candidates any campground that allows neither trailers nor
-  RVs, carries no photo on its source's image host, or has an empty description of its own.
+  The camping module shall choose the backend day's campgrounds from positions in its source's list,
+  taken in an order fixed by that day. It shall draw only within the count its source reports, up to a
+  ceiling of its own. It shall examine no more positions in a day than the draw ceiling it allows
+  itself, and shall never read the whole list. It shall make the same choice for every read of that
+  day while what it chose from is held, and shall choose afresh when the day changes.
 verification-justification: |
-  Read from the module's shaping over captured records, without a network: a campground allowing
-  neither trailers nor RVs, one with no photo on the image host and one with an empty description of
-  its own are each left out, and one allowing trailers only, one allowing RVs only and one whose only
-  photo is on the image host are kept.
-  What it cannot settle is that the source's account of what a campground allows is true of the
-  campground, the source being another party's system.
+  Read from the module's shaping without a network: the position order is fixed for a date and differs
+  between the dates driven, no position drawn lies beyond the reported count, and a reported count
+  above the module's clamp is drawn within it. Read again at the module's route under a driven clock:
+  reads within a day while what was chosen from is held make the same choice, a new day chooses
+  afresh, no read examines more positions than the declared draw ceiling, counted at the host, and no
+  request reads more of the list than one position or its count.
+  What it cannot settle is the choice across a mid-day lapse or a backend restart, which is the stated
+  residual above rather than something a check holds; nor that the day changes when a viewer would say
+  it does, the backend's clock being the host's and outside what the tree can be failed against.
 verification-method: test

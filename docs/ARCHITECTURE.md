@@ -380,15 +380,15 @@ module contract's enumeration by the free-choice route
 is their record. Each lives as a constant in the module's own package, whose comment cites this
 section. The figures its requirements state and argue are not restated here: the count and photo
 ceilings are
-SRS091's<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground -->,
+SRS092's<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground -->,
 the turn floor is
-SRS093's<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->,
+SRS094's<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->,
 the record and photo holds are
-SRS102's<!-- The camping module asks for any one photo at most once a backend day, and for one photo at a time within a read -->
-and SRS104's<!-- The camping module asks an answering source at most once in twenty-four hours for any one record -->
-and SRS105's<!-- The camping module asks a failing source no more often than once every five minutes for any one record -->,
+SRS103's<!-- The camping module asks for any one photo at most once a backend day, and for one photo at a time within a read -->
+and SRS105's<!-- The camping module asks an answering source at most once in twenty-four hours for any one record -->
+and SRS106's<!-- The camping module asks a failing source no more often than once every five minutes for any one record -->,
 and the page's five-minute read cadence is
-SRS103's<!-- What the camping module shows is no more than twenty-four hours and five minutes behind its source -->.
+SRS104's<!-- What the camping module shows is no more than twenty-four hours and five minutes behind its source -->.
 The module has two supplier `Config`s for its one source: the records (the list's count, a
 campground at a position, a park), asked with the key, and the photos, asked without it. The data
 behind every measured input is the source as read on 2026-12-10: 665 campgrounds, 326 of them
@@ -399,7 +399,7 @@ figures, #677 camping implementation.
 draw is eligible with probability p = 326 / 665 ≈ 0.49, so a day falls short of its count c when
 fewer than c of its D draws are eligible: P(short) = P(X < c) for X ~ Binomial(D, p).
 
-| D | P(short) at c = the count ceiling (SRS091<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground -->) = 24 | about one short day in | P(short) at c = 8, the default |
+| D | P(short) at c = the count ceiling (SRS092<!-- The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground -->) = 24 | about one short day in | P(short) at c = 8, the default |
 |---|---|---|---|
 | 80 | 1.8 × 10⁻⁴ | 5,571 (about 15 years) | 1 × 10⁻¹⁴ |
 | **88** | **9.7 × 10⁻⁶** | **103,000 (about 280 years)** | 9 × 10⁻¹⁷ |
@@ -429,7 +429,7 @@ average and 215.4 KB at most; those sizes feed the caps and the reply weights be
 
 **The fill budget, 20 s, and the reserve, 15 s.** The read-time item gives the module a time for
 filling a read and holds back the rest of the page's 35 s read deadline as a reserve
-(SRS101<!-- The camping module answers each read within the page's time for one read, however slowly its source answers -->).
+(SRS102<!-- The camping module answers each read within the page's time for one read, however slowly its source answers -->).
 Two inequalities bound them: the budget is no shorter than the outbound timeout, 20 ≥ 15, so one
 slow answer cannot exhaust it; and budget plus reserve is no longer than the deadline, 20 + 15 ≤ 35.
 The reserve covers the backend's encode of the reply, its transfer to the device and the browser's
