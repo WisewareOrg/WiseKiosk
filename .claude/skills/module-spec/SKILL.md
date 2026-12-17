@@ -53,8 +53,8 @@ requirements](../../../docs/contracts/module-contract.md)) and is not restated h
 goes stale against the governing one with nothing comparing them. This is the place in the sequence
 where that enumeration is discharged.
 
-**Each figure leaves the list by one of exactly two routes.** Into a requirement that argues it — and
-then the figure is in the item, argued in the item, and the code reads it from there. Or into the
+**Each figure leaves the list by one of exactly two routes.** Into a requirement that states it — the
+figure in the item's text, its basis in one clause of its rationale — and the code reads it from there. Or into the
 module's own written record that nothing constrains it, saying which choice it is and why the
 specification could not have decided it. A figure that leaves by neither route is invented, and it is
 invented whether or not it is a good number: what makes it invention is that nothing in the
@@ -173,14 +173,14 @@ nobody made at worst — and it ships looking exactly like a decision somebody d
 ## Closing
 
 `just check-reqs`, `just check-citations`, `just check-arch-trace`, `just check-arch`. Those four are
-what this work can fail, and all four run from `docs/requirements/.venv` and
+what this work can fail, and all four run through `uv run --locked` and
 `docs/architecture/node_modules`, which the module-spec path already needs.
 
 Then `just verify` — with one caveat, because **it halts at the first failing recipe**, so a stop
 early in the list means every gate after it did not run and the change was not measured:
 
-- **`check-site` needs `docs/site/.venv`**, which nothing on this path installs. Create it with
-  `just site-install` once, or expect the stop.
+- **`check-site` needs `docs/site/node_modules`**, which nothing on this path installs. Create it
+  with `just site-install` once, or expect the stop.
 
 This failure says nothing about the module spec. When `verify` stops on it, run the rest by
 name rather than reading the stop as a verdict — the recipe list is in the `verify` line of the

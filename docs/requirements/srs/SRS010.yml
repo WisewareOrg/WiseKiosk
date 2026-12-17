@@ -21,8 +21,12 @@ rationale: |
 
   base-uri added under #266 security response headers: a <base> injection is a mechanism the earlier
   ruling did not consider; the frame and referrer rulings stand.
+
+  `img-src` admits `blob:` beside `'self'`. A `blob:` image is bytes the page already fetched from the
+  backend, so drawing one issues no request and reaches no origin; `connect-src` and `base-uri` are
+  unchanged.
 ref: ''
-reviewed: 6ITZQACFvDDQ41iOvZrelz5XmJfLhtij_JB0kNcazRY=
+reviewed: K9UH5DM6tG4vLqjKOl8cjYFOSC7v6vAfijqM-ka2Pgw=
 status: accepted
 text: |
   The display page shall be unable to reach any network origin other than the backend's. The display

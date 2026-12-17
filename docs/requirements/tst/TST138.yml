@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: an answering camping source is asked once a day per record, with one request in flight
-level: 134
+level: 160
 links:
 - SRS105: Y_AnR1FpxF88fOZWeEkhYw1qnOE6NMzCiz-fsdqBWu4=
 normative: true

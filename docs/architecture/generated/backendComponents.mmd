@@ -10,12 +10,14 @@ graph TB
     WisekioskBackend.RouteHandler@{ shape: rectangle, label: "Route handler" }
     WisekioskBackend.WeatherShaping@{ shape: rectangle, label: "Weather shaping" }
     WisekioskBackend.WaitTimesShaping@{ shape: rectangle, label: "Wait-times shaping" }
+    WisekioskBackend.CraftingShaping@{ shape: rectangle, label: "Crafting shaping" }
     WisekioskBackend.CampingShaping@{ shape: rectangle, label: "Camping shaping" }
     WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
     WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
   ThemeParksWiki@{ shape: rectangle, label: "themeparks.wiki" }
+  AllFree@{ shape: rectangle, label: "AllFree" }
   Nps@{ shape: rectangle, label: "National Park Service" }
   Operator -. "`Places the configuration
 into the served tree`" .-> WisekioskBackend.StaticServing
@@ -29,6 +31,7 @@ for each module`" .-> WisekioskBackend.RouteHandler
 shared rejection`" .-> WisekioskBackend.RouteHandler
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WeatherShaping
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.WaitTimesShaping
+  WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.CraftingShaping
   WisekioskBackend.RouteHandler -. "`Calls Fetch`" .-> WisekioskBackend.CampingShaping
   WisekioskBackend.UpstreamClient -. "`Resolves the secret,
 where one is named`" .-> WisekioskBackend.SecretResolution
@@ -36,6 +39,8 @@ where one is named`" .-> WisekioskBackend.SecretResolution
 an address, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.WaitTimesShaping -. "`Gets live and schedule
 answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CraftingShaping -. "`Gets each craft feed and the
+photos it names, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.CampingShaping -. "`Gets the count, each drawn
 campground, its park and
 its photos, mapped`" .-> WisekioskBackend.UpstreamClient
@@ -44,8 +49,10 @@ its photos, mapped`" .-> WisekioskBackend.UpstreamClient
 location a request names`" .-> OpenMeteo
   WisekioskBackend.UpstreamClient -. "`Fetches the wait times for
 the parks a request names`" .-> ThemeParksWiki
+  WisekioskBackend.UpstreamClient -. "`Fetches the craft feeds,
+and the photos they name`" .-> AllFree
   WisekioskBackend.UpstreamClient -. "`Fetches the campground and park
 records, and the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CampingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,Nps primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.CampingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18 stroke:#8D8D8D,stroke-dasharray:8 4

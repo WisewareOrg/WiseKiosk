@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: camping photos are admitted as JPEG or PNG by their bytes, and every other type is refused
-level: 127
+level: 153
 links:
 - SRS099: Wm0BeXX0ntIo6puntjRKJ6FblVNWYZVkKmuNtskOw0Q=
 normative: true

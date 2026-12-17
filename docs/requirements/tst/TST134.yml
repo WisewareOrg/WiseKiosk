@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: a refused, blocked or unresolvable camping key ends the read's filling and counts against no campground
-level: 130
+level: 156
 links:
 - SRS101: 8zW6Rs_8GeaJKLlbNrV8vACHtWEO_N9-JTdG7zxUcWM=
 normative: true

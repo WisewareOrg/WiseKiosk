@@ -1,0 +1,27 @@
+active: true
+derived: false
+header: |
+  JPEG and PNG photos are served by their bytes, and every other type is refused
+level: 123
+links:
+- SRS078: BS4iczmHwt-51R5ybMPW3L0duUqMJGh_KBuw25m_BEo=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST101_APhotoIsTypedByItsBytesAndOnlyJPEGAndPNGAreAdmitted(t *testing.T)
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  type: file
+reviewed: p8VQw9TfOS2p0NyXA4qAkaaod2sin6SoxaaHcnRhsUA=
+status: accepted
+text: |
+  At the module's photo route, through its own supplier against a staged source: a photo whose bytes
+  are a JPEG or a PNG is served with the type its bytes give, whatever type its answer declares; and a
+  photo of any other image type, an SVG and a GIF declared as a JPEG included, an empty body and a body
+  shorter than an image's opening bytes are refused.
+verification-justification: |
+  Settles the admitted set, and the type served by the bytes rather than the declaration. Leaves
+  unproven that an admitted photo decodes on the device, and that a body whose opening bytes match is
+  well formed beyond them.
+verification-method: test

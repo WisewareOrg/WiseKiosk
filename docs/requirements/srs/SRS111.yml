@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module draws the reply's failure as it is handed, as its only turn
-level: 97
+level: 114
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

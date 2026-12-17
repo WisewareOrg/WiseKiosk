@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: campgrounds without trailer or RV use, an image-host photo or a description are left out
-level: 124
+level: 150
 links:
 - SRS096: 1AMVNQot2STEKtkzkoLvURizc6xzz0_hD7lLO6DlG1Y=
 normative: true

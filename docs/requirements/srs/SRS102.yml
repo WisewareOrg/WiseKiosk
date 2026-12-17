@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module answers each read within the page's time for one read, however slowly its source answers
-level: 88
+level: 105
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

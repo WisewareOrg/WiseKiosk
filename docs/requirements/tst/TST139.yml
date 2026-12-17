@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: a failing camping source is asked once within its five-minute failure window per record
-level: 135
+level: 161
 links:
 - SRS106: Ihm9rAOOLVs55ZQrU78Q60H7yRGOVz4r6pAi6EqAgc8=
 normative: true

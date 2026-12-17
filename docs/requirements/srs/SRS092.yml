@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module admits a daily count of 1 to 24 and 1 to 14 photos per campground
-level: 78
+level: 95
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

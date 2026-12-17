@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: campgrounds rotate one at a time in two turns on the configured interval, and a reply does not restart it
-level: 136
+level: 162
 links:
 - SRS107: GhJrw-aK1O9cN1WKGCnQ1JGdNUmUg6Rh0znv62ZXvlA=
 normative: true

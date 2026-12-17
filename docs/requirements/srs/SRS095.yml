@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module chooses the day's campgrounds afresh each day, by sampling its source rather than reading it whole
-level: 81
+level: 98
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module takes its campgrounds from one external source, and their photos only from that source's image host
-level: 76
+level: 93
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

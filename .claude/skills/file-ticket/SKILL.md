@@ -2,7 +2,7 @@
 name: file-ticket
 description: >-
   File a WiseKiosk issue that conforms to the gates, from a session where the GitHub template picker
-  does not exist. Carries the template-to-label-to-branch-type mapping, the required milestone, how
+  does not exist. Carries the template-to-label-to-branch-type mapping, the milestone a branch needs, how
   ordering and epic membership are recorded, and the API traps that make each of those silently
   fail. Invoke before `gh issue create` — filing a ticket by hand produces one that cannot be
   branched on.
@@ -11,10 +11,10 @@ description: >-
 # File a ticket
 
 `gh issue create --title … --body …` **bypasses the template picker entirely.** All four files in
-[`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label, no
-headings, no milestone. That is the root cause this skill exists for, and it is not hypothetical —
-ten of sixteen open tickets were unbranchable on 2026-07-24, and the identical defect recurred four
-days later.
+[`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label and no
+headings, which is the root cause this skill exists for, and it is not hypothetical — ten of
+sixteen open tickets were unbranchable on 2026-07-24, and the identical defect recurred four days
+later. No milestone arrives either, which leaves the ticket unscheduled rather than malformed.
 
 **This skill is advisory.** Nothing forces its use, and a session that does not invoke it is not
 stopped by it. The half with teeth is `process-gates.yml`'s `check-branch` job, which refuses the
@@ -30,7 +30,8 @@ whose branch is being cut:
 - **open** — it cannot be closed when the branch is worked;
 - **exactly one type label** from `task`, `bug`, `design` — a second makes the branch type
   ambiguous. Non-type labels (`documentation`) are free;
-- **a milestone**;
+- **a milestone, checked when a pull request from the ticket's branch is opened** — a ticket with none is
+  unscheduled work, not a malformed one, and may be filed without it;
 - **a parent iff the work targets an integration branch** — see *Epic membership* below.
 
 ## Type, template and branch are one choice

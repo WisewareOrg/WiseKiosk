@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module sends its source's key only to that source's records host, in a request header
-level: 77
+level: 94
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

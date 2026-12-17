@@ -331,14 +331,14 @@ describe('the configuration validator', () => {
     expect(zeroRows.faults).toContainEqual({ where: '/modules/0/options/rows', what: 'must be >= 1' });
   });
 
-  it('rejects a park-wait-times rotation interval below the eight-second floor', () => {
+  // Each floor is spelled here on purpose, not read from schema.json, so a floor that drifts fails.
+  it.each([
+    { module: 'park_wait_times', options: { parks: ['Epcot'], columns: 1, rows: 1 }, floor: 8 },
+    { module: 'crafting', options: {}, floor: 11 },
+  ])('rejects a $module rotation interval one second below its $floor-second floor', ({ module, options, floor }) => {
     const result = validateConfiguration({
       modules: [
-        {
-          region: 'middle_center',
-          module: 'park_wait_times',
-          options: { parks: ['Epcot'], columns: 1, rows: 1, rotation_interval_seconds: 1 },
-        },
+        { region: 'middle_center', module, options: { ...options, rotation_interval_seconds: floor - 1 } },
       ],
     });
 
@@ -348,7 +348,7 @@ describe('the configuration validator', () => {
     }
     expect(result.faults).toContainEqual({
       where: '/modules/0/options/rotation_interval_seconds',
-      what: 'must be >= 8',
+      what: `must be >= ${floor}`,
     });
   });
 
@@ -360,5 +360,80 @@ describe('the configuration validator', () => {
       return;
     }
     expect(result.faults).not.toHaveLength(0);
+  });
+});
+
+// The crafting module's section. The bounds are SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s literals, stated again here rather than
+// derived from the backend's (TST095<!-- The configuration refuses a craft's count and window just past their bounds, as the backend does -->: each side holds the same literals).
+describe('the crafting section of the configuration validator', () => {
+  const crafting = (options?: unknown) => ({
+    modules: [{ region: 'middle_center', module: 'crafting', ...(options === undefined ? {} : { options }) }],
+  });
+  // Spelled here on purpose, not read from schema.json: a schema default that drifts fails the defaults test.
+  const FEED_DEFAULTS = { count: 4, from_newest: 30 };
+
+  // The expected pair is the whole feed as the validator leaves it, so a row also fails on a
+  // schema that admits the value but never fills the omitted half.
+  it.each([
+    { given: { count: 1 }, filled: { count: 1, from_newest: 30 } },
+    { given: { count: 16 }, filled: { count: 16, from_newest: 30 } },
+    { given: { from_newest: 1, count: 1 }, filled: { count: 1, from_newest: 1 } },
+    { given: { count: 16, from_newest: 50 }, filled: { count: 16, from_newest: 50 } },
+    { given: { count: 5, from_newest: 5 }, filled: { count: 5, from_newest: 5 } },
+    { given: { from_newest: 4 }, filled: { count: 4, from_newest: 4 } },
+  ])('TST095: admits a feed asking $given and leaves it as $filled', ({ given, filled }) => {
+    const result = validateConfiguration(crafting({ knitting: given }));
+
+    expect(result.valid).toBe(true);
+    if (!result.valid) {
+      return;
+    }
+    expect(result.configuration.modules[0].options).toMatchObject({ knitting: filled });
+  });
+
+  it.each([
+    { given: { count: 0 }, where: 'count', what: 'must be >= 1' },
+    { given: { count: 17 }, where: 'count', what: 'must be <= 16' },
+    { given: { count: 1, from_newest: 0 }, where: 'from_newest', what: 'must be >= 1' },
+    { given: { count: 4, from_newest: 51 }, where: 'from_newest', what: 'must be <= 50' },
+    { given: { count: 5, from_newest: 4 }, where: 'from_newest', what: 'must be >= 5' },
+    // A window given alone is judged against the count the schema defaults to, which is the order
+    // the allOf has to be written in.
+    { given: { from_newest: 3 }, where: 'from_newest', what: 'must be >= 4' },
+  ])('TST095: refuses a feed asking $given', ({ given, where, what }) => {
+    const result = validateConfiguration(crafting({ sewing: given }));
+
+    expect(result.valid).toBe(false);
+    if (result.valid) {
+      return;
+    }
+    expect(result.faults).toContainEqual({ where: `/modules/0/options/sewing/${where}`, what });
+  });
+
+  it('refuses a key the feed does not offer, naming it', () => {
+    const result = validateConfiguration(crafting({ quilting: { per_week: 2 } }));
+
+    expect(result.valid).toBe(false);
+    if (result.valid) {
+      return;
+    }
+    expect(result.faults).toContainEqual(
+      expect.objectContaining({ where: '/modules/0/options/quilting', what: expect.stringContaining('per_week') }),
+    );
+  });
+
+  it('takes every default from the schema when the placement omits its options', () => {
+    const result = validateConfiguration(crafting());
+
+    expect(result.valid).toBe(true);
+    if (!result.valid) {
+      return;
+    }
+    expect(result.configuration.modules[0].options).toEqual({
+      rotation_interval_seconds: 11,
+      knitting: FEED_DEFAULTS,
+      sewing: FEED_DEFAULTS,
+      quilting: FEED_DEFAULTS,
+    });
   });
 });

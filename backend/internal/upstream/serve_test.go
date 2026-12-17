@@ -145,6 +145,32 @@ func TestAnOmittedFieldTakesTheValueNewGaveAndNilNewIsTheZeroValue(t *testing.T)
 	}
 }
 
+// A route with a Write answers a success with what Write writes, and a failure Fetch returns is
+// still the framework's own body; a route with no Write answers JSON as before.
+func TestARouteWithAWriteAnswersASuccessThroughItAndAFailureAsTheFrameworks(t *testing.T) {
+	route := Route[stationRequest, string]{
+		Module: "readings",
+		Fetch: func(_ context.Context, request stationRequest) (string, error) {
+			if request.Station == "" {
+				return "", Invalid("a station is required")
+			}
+			return request.Station, nil
+		},
+		Write: func(w http.ResponseWriter, payload string) {
+			w.Header().Set("Content-Type", "text/plain")
+			_, _ = w.Write([]byte("wrote " + payload))
+		},
+	}
+
+	served := ask(asRoute(route), http.MethodPost, "/", `{"station":"one"}`)
+	if served.Code != http.StatusOK || served.Header().Get("Content-Type") != "text/plain" || served.Body.String() != "wrote one" {
+		t.Errorf("a success: status = %d type = %q body = %q, want 200 text/plain %q", served.Code, served.Header().Get("Content-Type"), served.Body, "wrote one")
+	}
+
+	refused := ask(asRoute(route), http.MethodPost, "/", `{}`)
+	wantRejection(t, refused, http.StatusBadRequest, "invalid-parameters")
+}
+
 // drawn counts what a reader was asked for.
 type drawn struct {
 	total int

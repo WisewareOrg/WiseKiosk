@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: the camping module draws only its own route's answer and reaches no other origin
-level: 116
+level: 142
 links:
 - SRS090: ihoB4woO5-fyyAm7V6QWdEQizNIbpapX6oVc3GntIM4=
 normative: true

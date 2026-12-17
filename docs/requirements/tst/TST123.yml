@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: the configuration refuses a camping count and photo number just past their bounds
-level: 119
+level: 145
 links:
 - SRS092: vEoh196aTmLkPlI--Q1vcQ4hU_4Q1kIrT9E0XdKnCR4=
 normative: true

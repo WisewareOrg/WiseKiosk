@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: a camping photo is asked at most once a backend day whatever its outcome, and never two at once within a read
-level: 132
+level: 158
 links:
 - SRS103: o5YGqQgK5UHLArS6Is0fDfh6WnrowjVmz6C5Wo85p5Y=
 normative: true

@@ -14,17 +14,16 @@ Conventions are [`docs/requirements/README.md`](../../../docs/requirements/READM
 authoritative where this file and it disagree. This skill is the sequence and the checklist; that
 document is the reasoning.
 
-Run every command from the silo's venv: `docs/requirements/.venv/bin/doorstop`.
+Run every command through `uv run --locked doorstop`.
 
 ## The sequence
 
 ```sh
-D=docs/requirements/.venv/bin/doorstop
-$D add SRS                 # creates the next SRS0NN.yml at the next level
+uv run --locked doorstop add SRS                 # creates the next SRS0NN.yml at the next level
 # …author the file…
-$D link SRS0NN SYS0MM      # child first, parent second
-$D review SRS0NN           # stamps the item body
-$D clear SRS0NN            # stamps the parent link
+uv run --locked doorstop link SRS0NN SYS0MM      # child first, parent second
+uv run --locked doorstop review SRS0NN           # stamps the item body
+uv run --locked doorstop clear SRS0NN            # stamps the parent link
 ```
 
 **A new item needs two stamps and `review` writes only one.** After `link` the link reads
@@ -34,7 +33,7 @@ that null, so add-link-review with no `clear` reds the gate on every item it pro
 
 Their order is immaterial: neither command reads what the other writes, and the two sequences produce
 byte-identical files. Re-blessing a child after its parent moved uses the same two commands for a
-different act — a human re-reading the child against the parent it has.
+different act — re-reading the child against the parent it has, done in the change that moved it.
 
 **Editing an item after stamping unreviews it** — `rationale`, `verification-method`,
 `verification-justification` and the parent UIDs are all inside the fingerprint. Re-run `review`.
@@ -69,18 +68,20 @@ a deliberate stub, which stays `proposed` — see [pending-stub](../pending-stub
   ([ADR 0009 rev 3](../../../docs/decisions/0009-verification-justification-attribute.md)); at `test`
   it says what the check leaves unproven, below `test` what blocks a mechanical check. The single most
   commonly missed attribute, because it is the one an item copied from older content will not have.
-- **`rationale` is required at the `SYS` tier**, optional below.
+- **`rationale` is one or two sentences, required on every `SYS` and `SRS` item and empty on a `TST`**
+  ([`docs/requirements/README.md` § Standards this tree follows](../../../docs/requirements/README.md#standards-this-tree-follows)).
 - **`header`**: non-empty, drawn only from `A-Z a-z 0-9` space and `` , . ' ( ) & : ; - ``, and not a
   prefix of any other item's header. The charset is an allowlist, so a `/` or a `|` is rejected — write
   *twelve-hour*, not `12/24-hour`.
 - **`text` names no other item.** The obligation reads on its own; an identifier inside it defeats that
   and survives a renumber pointing at whatever now holds the number. Cite freely in `rationale` and
   `verification-justification` instead.
-- **A `TST` item's text describes the check that exists, not the one that was planned.** A stub's
-  wording is a plan; the activating change re-reads it against the test that landed and rewrites it
-  where they differ, and names the parent clause the test asserts —
-  [pending-stub](../pending-stub/SKILL.md) § Activation, later carries the three questions. An item
-  whose text describes a test nobody wrote passes every gate in this repository.
+- **A `TST` item's text is a test case, never the test procedure**
+  ([`docs/requirements/README.md` § Item attributes](../../../docs/requirements/README.md#item-attributes)
+  holds the rule). The activating change reads the test that landed against that obligation and names the
+  parent clause the test asserts — [pending-stub](../pending-stub/SKILL.md) § Activation, later
+  carries the three questions. An item whose test does not prove what its text says passes every
+  gate in this repository.
 - **A citation carries the header verbatim in a comment, closed up**:
   `SRS026<!-- The display says when the backend is gone -->`. Every occurrence, not just the first —
   a second bare mention in the same paragraph fails the gate. Reword to avoid the repeat rather than

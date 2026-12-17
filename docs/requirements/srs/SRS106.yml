@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module asks a failing source no more often than once every five minutes for any one record
-level: 92
+level: 109
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

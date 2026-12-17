@@ -10,7 +10,7 @@ an edit here and a change to the check, not a specification change.
 
 **Most of what follows is not built yet.** The gates are described in the tense they will run in;
 where a gate is unbuilt its ticket is named. That is how this project records scoped work
-([ADR 0005 rev 4](decisions/0005-traceability-gating.md)).
+([ADR 0005 rev 5](decisions/0005-traceability-gating.md)).
 
 ## What CI provides
 
@@ -38,9 +38,8 @@ Not everything CI does is a gate. These produce material a person acts on.
   milestone or type label; the ticket gates are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-003 through PROC-005) — they read only the issue a branch names, so the dashboard issue is
-  exempt by construction and no branch may be cut from it. That the root `renovate.json` resolves the
-  pinned preset is § *Repository shape*'s. The project's own image is excluded from Renovate: the
-  committed recipe names the movable `latest` tag by design
+  exempt by construction and no branch may be cut from it. The project's own image is excluded from
+  Renovate: the committed recipe names the movable `latest` tag by design
   ([`DEPLOYMENT.md`](DEPLOYMENT.md) § *Bring-up*), and pinning it
   would loop through `publish.yml` — a merged pin publishes a new digest, which opens the next pin.
 - **Code-scanning results.** Every static-analysis finding is reported to the repository's
@@ -168,12 +167,13 @@ without a detected race.
 
 ## Backend fuzz
 
-Every module's fuzz targets — over its shaping library's parsers and its own request validation —
-run under `go test -fuzz` for a fixed ten seconds, one invocation per target, in `check-fuzz`, whose
-recipe is the roster. Every target asserts no panic and no hang within the budget; a target over a
-shaping parser may additionally assert its result is deterministic across two calls on the same
-bytes. What they must guarantee is [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives
-and the reopen premise are recorded on
+Every backend fuzz target runs under `go test -fuzz` for a fixed ten seconds, one invocation per
+target, in `check-fuzz`, whose roster is every `Fuzz*` function `go test -list` finds. The module
+contract requires targets over the response parsers of a module's shaping library and a module's own
+request validation. Every target asserts no panic and no hang
+within the budget; a target over a shaping parser may additionally assert its result is
+deterministic across two calls on the same bytes. What they must guarantee is
+[`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives and the reopen premise are recorded on
 [#267 backend fuzz tier](https://github.com/WisewareOrg/WiseKiosk/issues/267).
 
 **No panic is the engine's to catch; no hang is the target's own.** Go's fuzzing engine reports a
@@ -183,8 +183,10 @@ panic the moment it happens, which a ten-second search catches reliably. Its own
 but that detection did not resolve inside this tier's ten-second search in testing — the search's own
 graceful end-of-run reliably arrived first, silently dropping the hung input rather than reporting it
 (`scripts/cases/check-fuzz.md` records the runs this was measured against). So each target wraps its
-own call in a one-second per-input wall-clock deadline (`runWithin`, in each module's own test file)
-that fails the test and names the target that hung, rather than leaning on a mechanism that arrives too late to help at this budget.
+own call in a one-second per-input wall-clock deadline (`fuzztest.RunWithin`, in the shared
+`backend/internal/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
+names the target that hung, rather than leaning on a mechanism that arrives too late to help at this
+budget.
 
 - **The seed corpus is `f.Add` calls in the test file**, shared with the table tests that carry the
   same bounds rather than duplicated. Go's own default location, `testdata/fuzz/<FuzzFuncName>/`,
@@ -195,16 +197,15 @@ that fails the test and names the target that hung, rather than leaning on a mec
 - **A crasher found on the merge path fails the run**, and the corpus entry Go's minimizer writes
   under `testdata/fuzz/` is what the fixing change commits — the regression is closed by that entry
   passing under `check-go` from then on, the same way a fixed bug elsewhere gains a test.
-- **A crasher found the first time a target's fuzzing actually runs is reported, not blocked on.**
-  Per the reporting-first rule, that target's `check-fuzz` line lands non-blocking (a `-` prefix, a
-  comment naming the follow-on ticket) until the finding is fixed, rather than failing every
-  subsequent change for a defect this tier alone is able to see.
+- **A crasher found the first time a target's fuzzing runs fails `check-fuzz` and blocks the merge**,
+  like any other: the roster is derived from the targets themselves, so no target's run can be marked
+  non-blocking.
 
 Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 
 ## Unit-test coverage
 
-`check-coverage` is gate 3 ([ADR 0005 rev 4](decisions/0005-traceability-gating.md)): a coverage bar
+`check-coverage` is gate 3 ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)): a coverage bar
 over first-party product source, tree-blind — it proves source is exercised, not that a `TST` item
 claims it. `go-test-coverage` for the backend, configured
 ([ADR 0016 rev 13](decisions/0016-maintained-tools-for-standard-artifacts.md)); an authored script
@@ -347,11 +348,11 @@ home and cited from the comment.
   outside the population it scans, and nothing widens it.
 
 Whether a comment is narrative rather than mechanism, and whether added comment volume earns its
-place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned (owner,
-2026-08-16). The defect class it targeted is carried by the `review-diff.py` pre-commit hook, which
+place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned
+(2026-08-16). The defect class it targeted is carried by the `review-diff.py` pre-commit hook, which
 surfaces [`CONTRIBUTING.md`](../CONTRIBUTING.md)'s *Comments* checklist questions before a commit, and by
-independent review — across the five-PR ADR 0016 rev 13 adoption wave this produced zero
-comment-discipline findings. Reopens if a narrative block or comment bloat reaches `main` past both.
+independent review, which produced zero comment-discipline findings across the five-PR adoption wave
+ADR 0016 rev 13 records. Reopens if a narrative block or comment bloat reaches `main` past both.
 
 ## Dependency vulnerabilities
 
@@ -629,8 +630,8 @@ release whose signature or attestation failed to verify.
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
   from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
-  backend's served headers (#266 security response headers): it runs the example-configuration and
-  emission specs and fails on a console warning of a rejected policy directive or an unrecognised
+  backend's served headers (#266 security response headers): it runs the example-configuration, emission and
+  crafting policy specs and fails on a console warning of a rejected policy directive or an unrecognised
   Permissions-Policy feature.
 - **An image swap preserves the deployment.** `just check-image-swap`, run by the `image-swap` job in
   [`../.github/workflows/publish.yml`](../.github/workflows/publish.yml): the release under test
@@ -651,7 +652,7 @@ landed with #139 example-configuration check, against the page it renders; the
 documented-procedure check landed with #138 bring-up check, against a release rather
 than the tracked tree; the image-swap check landed with #140 image-swap check, against two
 releases — which is how this project records scoped work
-([ADR 0005 rev 4](decisions/0005-traceability-gating.md)); what each asserts
+([ADR 0005 rev 5](decisions/0005-traceability-gating.md)); what each asserts
 was decided by #71 release artifact set, which shipped no code.
 
 ## The exception register
@@ -889,11 +890,11 @@ changed, which the citation resolver above decides without anyone declaring anyt
   success** — pre-commit's own behaviour, which ADR 0016 rev 13's empty-population ruling permits;
   [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
-  behaviour, not restated here. pre-commit itself is pinned in `scripts/requirements-dev.txt`
-  — installed into `scripts/.venv` by `just hooks-install` and by CI's install step, and covered by
-  Renovate's `pip` manager; each hook repository is pinned by commit SHA in the config, which no
-  Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit autoupdate`, run by
-  hand, is its updater.
+  behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
+  — installed by `uv sync` and `uv run`, and covered by Renovate's `pep621` manager for the pin and
+  its lock maintenance for `uv.lock`; each hook repository is pinned by commit SHA in the config,
+  which no Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit
+  autoupdate`, run by hand, is its updater.
 - **The pull-request title is a Conventional Commit** —
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-009), not restated here — and so is each local commit message, a separate obligation
@@ -937,24 +938,13 @@ changed, which the citation resolver above decides without anyone declaring anyt
   [ADR 0013 rev 5](decisions/0013-work-tracking-invariants.md)'s, not restated here.
 - The Docker build context excludes `.git` and `node_modules`, which the committed `.dockerignore`
   does, along with `.github/`, `.claude/`, `docs/`, the frontend's build and test output, and the
-  `scripts/` virtualenv. That is the whole of what it excludes rather than everything a build of the
-  two source silos reads nothing from: `deploy/`, `boundary/`, the rest of `scripts/`, the justfile
-  and the root's Markdown are unread and in the context. Neither `.git` nor `node_modules` is secret
+  root `.venv`. That is the whole of what it excludes rather than everything a build of the
+  two source silos reads nothing from: `deploy/`, `boundary/`, `scripts/`, the justfile, the root
+  `pyproject.toml` and `uv.lock`, and the root's Markdown are unread and in the context. Neither `.git` nor `node_modules` is secret
   material; both are build hygiene, and a smaller context is a faster and more predictable build. No gate reads that file — this line rather than a check is what records the exclusions, and
   what the image carries is decided by the tier over the built image instead
   (§ *Image tests*). That the image holds no secret is the tree's, under
   SRS025<!-- No secret material in the published image --> (#54).
-- No `justfile` recipe carries a shebang. A recipe is a list of commands; shell control flow is a
-  script, and a script is siloed under `scripts/` where a case can be recorded against it, like every
-  other kind of tooling. Detected from `just`'s own dump rather than from the file's text, so the
-  shape is whatever `just` resolves it to.
-- A depth-1 listing of the repository root holds no `package.json`, `go.mod`, `pyproject.toml`,
-  `requirements*.txt` or `.venv/` — tooling is siloed with the feature it serves. The root
-  `renovate.json` parses as JSON and its `extends` list names the `github>WisewareOrg/wise-renovate`
-  preset, pinned to a tag — the one dependency-update configuration the repository carries directly,
-  the policy itself living in the preset the runner repository publishes. The gate stops at that: it
-  does not verify that a manifest exists wherever a dependency lives, because Renovate discovers
-  manifests on its own, with no per-directory configuration entry for a gate to check against.
 
 ## Action pins and workflow privilege
 
@@ -1079,9 +1069,10 @@ Two jobs, deliberately unequal. What they must prove, and why the pair is compos
 alone, is [`TESTING.md § Where the Contract tier runs`](TESTING.md#where-the-contract-tier-runs-and-how-it-reaches-upstream);
 what runs where, and what each is allowed to let through, is here.
 
-- **Recorded upstream fixtures are replayed on every commit, and block a merge.** Each shaping library
-  is asserted against a captured response. No credential is present in this job, and no network call
-  is made. What it cannot catch is an upstream that changed after the fixture was recorded — a
+- **Recorded or hand-written upstream fixtures are replayed on every commit, and block a merge.** Each
+  shaping library is asserted against a captured or hand-written response. No credential is present
+  in this job, and no network call is made. What it cannot catch is an upstream that changed after
+  the fixture was recorded or written — a
   fixture is a snapshot, and it stays green against a reality that has moved.
 - **A scheduled job runs the same shaping libraries against the live upstreams, off the pull-request
   path.** It is the only thing that detects the drift above. It fails a scheduled run, never
@@ -1152,7 +1143,8 @@ already decided, which is what makes it a check and not a want.
   and `*.spec.tsx` — repository-wide and deliberately broader than any runner's own configuration,
   so a glob gap is a difference rather than a definition. The reach is the union of what each runner
   answers when asked what it would discover: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  `vitest list --filesOnly`, and `playwright test --list`. Asking the runners is what makes the
+  `vitest list --filesOnly`, and `playwright test --list` over every
+  `frontend/playwright*.config.ts`. Asking the runners is what makes the
   answer faithful — a build tag, a host filename suffix and a config-level exclude are already
   applied in what they say, where a check restating their globs would decide none of them.
   A source-level `t.Skip` is outside this: the file still compiles and is still discovered, so it is
@@ -1198,7 +1190,7 @@ specification rather than of the repository, so they are stated where the specif
 
 **A passing `check-reqs` run also prints the proposed-item backlog** — the count of `proposed` items
 and their identifiers, per tier, against the population each tier holds.
-[ADR 0005 rev 4](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
+[ADR 0005 rev 5](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
 report, never a blocking failure, so this line reports and exits zero whatever the tree holds — like
 `just rev-reach` below, it is not a gate, and what the tree holds never moves the run's exit status.
 Two shapes it asserts against its own output: a tier with nothing proposed prints its zero rather
@@ -1236,8 +1228,9 @@ need not carry its template's headings — templates churn, and gating them buys
 ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
-malformed ticket left in the backlog stays malformed and stays absent from its milestone's progress.
-A scheduled read-only sweep over every open issue would close that; it was rejected as more machinery
+malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work, and the milestone is
+checked when a pull request from the ticket's branch is opened.
+A scheduled read-only sweep over every open issue would close the malformed case; it was rejected as more machinery
 than a backlog small enough to read by eye has earned, and it is the named remedy if the drift
 recurs.
 

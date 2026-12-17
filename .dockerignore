@@ -9,4 +9,4 @@ docs
 frontend/dist
 frontend/test-results
 frontend/playwright-report
-scripts/.venv
+.venv

@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module shows the day's campgrounds one at a time, two turns each, advancing on its own clock
-level: 93
+level: 110
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

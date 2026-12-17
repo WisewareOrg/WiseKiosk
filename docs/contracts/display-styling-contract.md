@@ -177,6 +177,11 @@ right-edge region reading right, one in a left-edge region reading left — the 
 frame and exposed as a value a module consumes, never recomputed per module. A module is not required
 to use either.
 
+`--frame-column-width` is the same kind of value: one frame column's width, computed once by the frame
+(`FRAME_COLUMN_WIDTH` in `frontend/src/lib/regions.ts`, which holds its formula) and inherited by every
+region. A module that sizes itself to a column
+reads it and never recomputes it.
+
 ## Typeface
 
 Inter, bundled and self-hosted from the backend's own origin — the display page reaches no other
@@ -221,7 +226,7 @@ this map is drawn from sit above the emission ceiling besides (**Calibrated boun
 
 Shared design tokens — the scales above — live as `:root` custom properties in
 `frontend/src/app.css` (frontend source sits under `frontend/src/`,
-[ADR 0021 rev 4](../decisions/0021-repository-layout.md)); this contract states their values, not
+[ADR 0021 rev 5](../decisions/0021-repository-layout.md)); this contract states their values, not
 the file. Two role-named stroke-width tokens live beside them — a dim grouping divider and a
 full-white content curve stroke — deliberately provisional pixel figures an author confirms in
 place rather than a calibrated bound this contract fixes, so their values stay in `app.css` alone.

@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module admits a photo only when its bytes are a JPEG or a PNG image
-level: 85
+level: 102
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

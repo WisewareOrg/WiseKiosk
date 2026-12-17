@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module's text turn carries the park's description over the campground's
-level: 95
+level: 112
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true

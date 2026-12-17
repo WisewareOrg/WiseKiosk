@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: the configuration admits a camping turn interval at its floor for every photo number and refuses one below
-level: 122
+level: 148
 links:
 - SRS094: CkNYbMSeCbVIerxZQrHVuyBok4yo5I6lqmQiEDvPqaM=
 normative: true

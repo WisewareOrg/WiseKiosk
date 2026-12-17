@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: the camping read's filling stops on time against a slow source and fits the page's read deadline
-level: 131
+level: 157
 links:
 - SRS102: 27nmmhClCpoF8fjRhUtjF6hFRF0Znux2Uu-7WNngeic=
 normative: true

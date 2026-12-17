@@ -2,7 +2,7 @@ active: false
 derived: false
 header: |
   Pending: the camping payload carries the filled campgrounds in day order, or its one failure, never both
-level: 128
+level: 154
 links:
 - SRS100: tBmXH7b5pvq8MxrNNI8HMzwb8wIxAEs0PjMvWrs4vXM=
 normative: true

@@ -2,7 +2,7 @@ active: true
 derived: false
 header: |
   The camping module shows each of a campground's photos in turn, for an equal share of its photo turn
-level: 94
+level: 111
 links:
 - SYS013: 5YrSYqv3BAk4MlcOzk8kVeeSYO8GGUL3xBJxAxpgM6c=
 normative: true
