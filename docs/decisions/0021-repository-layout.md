@@ -12,9 +12,9 @@ phase 2 Container closed and the decomposition this projects landed as
 - **rev 5** — 2026-12-05 — drops the tooling-silo rule as a premise. The Python tooling lives in one
   root project and the root-manifest assertion is gone, so nothing forces the package roots off the
   repository root, and the passages that argued from the rule are restated on the grounds that stand
-  independently: the repository is not any one package's project, and a Dockerfile is
-  not a dependency manifest. The route registration is located in the process's assembly file, where
-  #635 one web-API path moved it. The layout itself is unchanged, so the `Decided` date does not move
+  independently: the repository is not any one package's project, and a Dockerfile is not a
+  dependency manifest. The route registration is located in the process's assembly file, where #635
+  one web-API path moved it. The layout itself is unchanged, so the `Decided` date does not move
   (#613 root Python tooling project).
 - **rev 4** — 2026-09-15 — drops the "committed" clause and the "committed because the gate is a
   `git diff`" causal sentence: [ADR 0008 rev 6](0008-boundary-contract-openapi-codegen.md) generates
@@ -110,10 +110,10 @@ file beside the component. A local module has the second only. The directory nam
 name and is identical in both trees, which is what lets a check pair the halves without a mapping
 table to maintain.
 
-**The single route registration is framework code and sits outside `modules/`**, in
-the process's assembly file, `backend/cmd/main.go`. The reason is the populations above: every child of `modules/` is a module,
-so a check that walks it is reading a directory listing rather than a listing minus the entries it
-knows to skip — and a listing minus known exceptions is the shape that goes quietly wrong when
+**The single route registration is framework code and sits outside `modules/`**, in the process's
+assembly file, `backend/cmd/main.go`. The reason is the populations above: every child of `modules/`
+is a module, so a check that walks it is reading a directory listing rather than a listing minus the
+entries it knows to skip — and a listing minus known exceptions is the shape that goes quietly wrong when
 somebody adds a second exception.
 
 **Generated boundary types land inside the package that compiles them**, each in one package

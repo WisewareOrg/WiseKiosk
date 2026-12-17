@@ -6,9 +6,8 @@ embedded in [`explorer.md`](explorer.md) — both are generated from this
 model, never drawn by hand. Why LikeC4 and not D2/Mermaid/Structurizr/PlantUML: see
 [ADR 0003 rev 4](../decisions/0003-architecture-as-code-likec4.md).
 
-This tooling is **dev-only and kept here**: its
-`package.json`, lockfile, and `node_modules/` live in this directory; nothing depends on it at app
-build or runtime.
+This tooling is **dev-only and kept here**: its `package.json`, lockfile, and `node_modules/` live
+in this directory; nothing depends on it at app build or runtime.
 
 ## Layout
 
