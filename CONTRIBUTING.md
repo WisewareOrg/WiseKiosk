@@ -156,8 +156,8 @@ appended for the same reason; inserting one is permitted
     nothing enumerates the ADRs allocating a rule to one place, so a list here would be wrong as soon
     as another one does.
 26. **Tooling environment.** Does the change declare a Python dependency anywhere but the root
-    `pyproject.toml`, or run a declared tool, or a script that imports one, other than through the
-    root project ([ADR 0030 rev 1](docs/decisions/0030-python-tooling-at-the-root.md))?
+    `pyproject.toml`, or run a declared tool, or a script that imports a declared library, other
+    than through the root project ([ADR 0030 rev 1](docs/decisions/0030-python-tooling-at-the-root.md))?
 
 **Requirements**
 
