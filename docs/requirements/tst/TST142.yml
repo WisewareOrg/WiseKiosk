@@ -1,21 +1,21 @@
 active: false
 derived: false
 header: |
-  Pending: a photo carried in the camping reply decodes and displays on the served page under its shipped policy
+  Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy
 level: 164
 links:
-- SRS108: 4sCtMSB1zUR54FzXvhdNutY2_d0Osf9SAvusK6cFSLw=
+- SRS108: tNWFTqo3MZc2_emmFQfaN1487QvilU7asaJUZdWYWZ0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: urLoRz5qG74_pRGK8llKgeYQ98leRuGF8aaPj8gofAY=
+reviewed: cTjD6Rip_nfH1OmijQcHwvzGKlzWFFj0Jr_AVaK6S-Q=
 status: proposed
 text: |
-  Pending: render test against the served page under the policy it ships with, handed a staged reply
-  carrying a photo captured from the image host at the module's resize width, asserting that the
-  photo drawn is the reply's and that its natural width is greater than zero. Lands with #677
-  camping implementation; activated and given a references entry then.
+  Pending: render test against the served page under the policy it ships with, handed a staged
+  answer carrying a photo captured from the image host and scaled as the module serves it, asserting
+  that the photo drawn is the answer's and that its natural width is greater than zero. Lands with
+  #677 camping implementation; activated and given a references entry then.
 verification-justification: |
-  Settles that the shipped page admits and decodes a photo carried in the reply. Leaves unproven that
-  it decodes on the device a viewer looks at, the check running in the harness's browser.
+  Settles that the shipped page admits and decodes a photo carried in the answer. Leaves unproven
+  that it decodes on the device a viewer looks at, the check running in the harness's browser.
 verification-method: test

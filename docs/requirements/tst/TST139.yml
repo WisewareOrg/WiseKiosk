@@ -4,15 +4,15 @@ header: |
   Pending: a failing camping source is asked once within its five-minute failure window per record
 level: 161
 links:
-- SRS106: CT-4IeZS2-Ct5AbFM5eGwNo0EUko1xxlEM9JpaOQv9o=
+- SRS106: jO1cE-6T0euxzvz2DYBU9Hj7HqomoVC1u_2VwwpHC-Q=
 normative: true
 rationale: ''
 ref: ''
-reviewed: Abd9cIGIxk0hEGm_YjQZfGRRtGz2msqmFWhlIvRRhkY=
+reviewed: GQzmO3fRhM6SZ7E--goI0wDuRYLqEebsijnRPTtJZWk=
 status: proposed
 text: |
   Pending: test at the module's route against a failing records host, counted at the host, asserting
-  that reads within 5 min cause one request each for the count, each position and each park, and
+  that requests within 5 min cause one request each for the count, each position and each park, and
   that the declared failure hold is no shorter than 5 min. Lands with #677 camping implementation;
   activated and given a references entry then.
 verification-justification: |

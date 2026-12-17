@@ -1,0 +1,24 @@
+active: true
+derived: false
+header: |
+  The camping page has one request outstanding at a time
+level: 118
+links:
+- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+normative: true
+rationale: |
+  The Pi Zero-class display host cannot serve every place at once, and a burst of requests queues
+  the backend reachability check behind them, so the display reports a backend that is up as
+  unreachable (SRS026<!-- The display says when the backend is gone -->). Crafting states the same
+  for its own page; it is written again here rather than promoted, every module standing alone.
+ref: ''
+reviewed: Hn5a2x8H_MgvL-5hx32hHpikRmfhSjtt1_Tt-tmhaxw=
+status: accepted
+text: |
+  Each placement of the camping module shall have at most one request outstanding at any time.
+verification-justification: |
+  Settles, by driving the page's reading with answers held open, that no second request is
+  outstanding for a placement while one is, within one read and across a read begun while another is
+  still running. Leaves unproven the behaviour on the real Pi Zero-class host, and that the
+  reachability check is not delayed in a real browser's connection pool.
+verification-method: test

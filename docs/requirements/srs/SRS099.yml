@@ -12,14 +12,14 @@ rationale: |
   design names. Crafting states the same rule for its own photos; it is written again here rather
   than promoted, every module standing alone.
 ref: ''
-reviewed: Z-5lfGGySBqJKf7hVjE3YJnhCh_hvSzdph56VHQw1Kk=
+reviewed: k9xrSHiTF8imJUVVkIyvXYSJwtc46RcTs3X5uUZdpA4=
 status: accepted
 text: |
   The camping module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall
   refuse any other photo, an SVG image included.
 verification-justification: |
-  Settles, in the module's shaping over photo bodies, that JPEG and PNG bytes are admitted whatever
-  type is declared and SVG, GIF, WebP and HTML bytes refused, declared as JPEG or PNG included.
-  Leaves unproven that an admitted photo decodes on the device a viewer looks at, and that a body
-  opening as a JPEG or a PNG is whole and well formed.
+  Settles, in the module's shaping over photo bodies, that JPEG and PNG bytes that decode are
+  admitted whatever type is declared, and that SVG, GIF, WebP and HTML bytes, declared as JPEG or
+  PNG included, and a body whose opening bytes match but which does not decode, are refused. Leaves
+  unproven that an admitted photo looks on the device a viewer looks at as it was published.
 verification-method: test

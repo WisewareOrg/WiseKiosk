@@ -4,11 +4,11 @@ header: |
   Pending: the camping backend admits a count and a photo number at their bounds and rejects them just past
 level: 144
 links:
-- SRS092: gb5Jb7egIbMOOUSntAobJVmXrfzmKEoFkfwxob4y8_Y=
+- SRS092: IDm8ICHUFB0OWEhZ96tZU3vDWFTPTXI_cO9eIMKCo0Y=
 normative: true
 rationale: ''
 ref: ''
-reviewed: a_ipRJB5qX16F6DiFTQE-x9Ch5jaW_gzcLwLT5xyayo=
+reviewed: rZsooWsqfdxeeNzd6NZe8w9uymrgxRGU7bC9Kx-D8GA=
 status: proposed
 text: |
   Pending: test of the backend's judgement of a request, asserting that a count of 1 and 24 and
@@ -16,6 +16,7 @@ text: |
   each, and a request omitting either field are rejected, with nothing sent upstream. Lands with
   #677 camping implementation; activated and given a references entry then.
 verification-justification: |
-  Settles the backend's judgement at each bound and just past it. Leaves unproven the configuration's
-  half, which its own check reads, and what the largest reply the bounds permit costs the browser.
+  Settles the backend's judgement at each bound and just past it. Leaves unproven the
+  configuration's half, which its own check reads, and what the largest answer the bounds permit
+  costs the browser.
 verification-method: test

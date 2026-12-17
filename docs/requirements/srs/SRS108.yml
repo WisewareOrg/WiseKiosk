@@ -8,19 +8,19 @@ links:
 normative: true
 rationale: |
   A campground's photo turn shows its photos rather than one, a campground with fewer holding each
-  longer, so each is shown once for an equal share of the turn in the order the reply carries. How
-  short a share can be is held by the turn's floor.
+  longer, so each is shown once for an equal share of the turn in the order it is handed. How short
+  a share can be is held by the turn's floor.
 ref: ''
-reviewed: CydxzwEfKfbVIsQpr59CzXtKjfmDrRDVgDpuJaMGh2I=
+reviewed: KOwSlMGdu30tBtXB2d9hD1yMYsfrNUmREsWGgLc4ZCE=
 status: accepted
 text: |
-  On a campground's photo turn, the camping module shall show each photo the reply carries for it
-  once, in the order carried, each for the interval divided by their number. A single photo shall hold
-  the whole turn.
+  On a campground's photo turn, the camping module shall show each photo it is handed for that
+  campground once, in the order handed, each for the interval divided by their number. A single
+  photo shall hold the whole turn.
 verification-justification: |
   Settles, on a rendered page under a driven clock, each photo shown once in order for its equal
   share at several photo numbers and a single photo holding the whole turn, and, on the served page
-  under its shipped policy, that a photo carried in the reply at the module's resize width is drawn
-  and decodes. Leaves unproven that a photo decodes on the device a viewer looks at, and whether the
-  pace reads as calm across a room.
+  under its shipped policy, that a photo carried in the module's answer is drawn and decodes. Leaves
+  unproven what a photo costs to decode on the device a viewer looks at, and whether the pace reads
+  as calm across a room.
 verification-method: test

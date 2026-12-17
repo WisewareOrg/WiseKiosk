@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: a camping photo whose opening bytes match but which does not decode is refused
+level: 141
+links:
+- SRS099: WjCrZHSkp4WwuiyK7NMBNOYv4-OfTwNDwD_9MW7BNUM=
+normative: true
+rationale: ''
+ref: ''
+reviewed: EB1tD16Aa-wiyUaM8UZusC8yMo62AAqaD-gFSuEClGw=
+status: proposed
+text: |
+  Pending: test of the module's shaping, without a network, asserting that a body whose opening
+  bytes are a JPEG's or a PNG's but which does not decode is refused, and that a whole JPEG and a
+  whole PNG are admitted. Lands with #677 camping implementation; activated and given a references
+  entry then.
+verification-justification: |
+  Settles that a photo is admitted only when it decodes. Leaves unproven a body that decodes but
+  draws wrongly on the device.
+verification-method: test

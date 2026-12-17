@@ -211,7 +211,8 @@ makes several clients missing cache together at start-up cost one upstream reque
 each; the call belongs to the supplier rather than to any caller, so a caller that goes away neither
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
-mapping makes of the body is never held.
+mapping makes of the body is never held. A module that must hold a processed value holds it
+itself: camping holds each place's campground, its photos scaled to the size the page asked.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -338,9 +339,9 @@ an address, mapped`" .-> WisekioskBackend.UpstreamClient
 answers, per park, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.CraftingShaping -. "`Gets each craft feed and the
 photos it names, mapped`" .-> WisekioskBackend.UpstreamClient
-  WisekioskBackend.CampingShaping -. "`Gets the count, each drawn
-campground, its park and
-its photos, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CampingShaping -. "`Gets the count, and the
+campground, its park and its
+photos for each place, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo

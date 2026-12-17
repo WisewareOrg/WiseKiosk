@@ -9,19 +9,21 @@ normative: true
 rationale: |
   A campground's record is reference text about a place whose facts change over weeks, so a
   description up to a day old costs a viewer glancing at a mood board nothing. The figure is a
-  twenty-four-hour hold on each record plus the five-minute read, as the module contract's Cadence
-  and TTL are chosen together composes them, and a photo, held until the backend's day ends, falls
-  within it.
+  place's hold, counted from before its records are asked and set a minute short of a day so that
+  the page's time for one read fits inside it, plus the five-minute read, which leaves no room for a
+  record's answer to be held as well (the module contract, Cadence and TTL are chosen together).
 ref: ''
-reviewed: O6wYwKEba8y5cb5c7yE9buYwf9KZmgjwYY_8ufvyow0=
+reviewed: m37fByGSPkJ_e4BY7nhR9o1qq-es2rZlzmgTIk9_nNM=
 status: accepted
 text: |
-  What the camping module chooses its campgrounds from, and what it shows of them, photos included,
-  shall be no more than twenty-four hours and five minutes behind what its source publishes.
+  Each campground the camping module shows, photos included, shall have been chosen from answers its
+  source gave no more than twenty-four hours and five minutes before.
 verification-justification: |
-  Settles, from the route's declared policies, that a record is held no longer than twenty-four
-  hours and a photo no later than the backend day's end, and, on a rendered page under a driven
-  clock, that the page reads again within five minutes and draws a changed answer without a reload.
-  Leaves unproven the bound as one observed age, each half holding only its own figure; how far the
-  source runs behind the place; and ageing over a span longer than the harness holds.
+  Settles, at the module's route under the module's own clock, that each fill draws its campground's
+  records as the source then answers them and that a held campground is no longer answered once
+  twenty-four hours less the page's read deadline have passed since its records were asked, and, on
+  a rendered page under a driven clock, that a changed answer is shown without a reload once the
+  five-minute read interval has passed. Leaves unproven the bound as one observed age, each part
+  holding only its own figure; how far the source runs behind the place; and ageing over a span
+  longer than the harness holds.
 verification-method: test

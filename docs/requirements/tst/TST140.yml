@@ -1,20 +1,20 @@
 active: false
 derived: false
 header: |
-  Pending: campgrounds rotate one at a time in two turns on the configured interval, and a reply does not restart it
+  Pending: campgrounds rotate one at a time in two turns on the configured interval, and a new reading does not restart it
 level: 162
 links:
-- SRS107: WTip_wp9skijr1aAfrC3Bfvf1vNASw9QwCUeZ3SstoA=
+- SRS107: 5JijCDU9R95l0kfAfF9sfdhxoZa8Q248kyXo1itv7uA=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 0tL7ULm7oWwqOMf7X0MRBbWX2kzOObl5t24ipM2rQqI=
+reviewed: xS3Hjn3w9WtuJIQkUYnFUYkndYAc63Z5vMC_ZVF06qE=
 status: proposed
 text: |
-  Pending: render test under a driven clock, asserting one campground at a time, in the order
-  carried, each as a photo turn then a text turn, each turn headed by the name over park and state;
-  that it advances at the configured interval, at two values, neither the default; that a reply
-  landing mid-rotation does not restart it, and the rotation keeps advancing while a reply is
+  Pending: render test under a driven clock, asserting one campground at a time, in place order,
+  each as a photo turn then a text turn, each turn headed by the name over park and state; that it
+  advances at the configured interval, at two values, neither the default; that a new reading
+  landing mid-rotation does not restart it, and the rotation keeps advancing while a read is
   outstanding; that the first reading starts at the first turn, and so does the first reading after
   the backend returns from an outage; that a reading after the module's own failure does not restart
   it; and that no turn carries availability, a booking, a credit, a source name, a link or a QR

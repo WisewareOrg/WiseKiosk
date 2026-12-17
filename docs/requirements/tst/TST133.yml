@@ -4,11 +4,11 @@ header: |
   Pending: a failed draw, park or photo costs only its own campground, and a failed count fails the module
 level: 155
 links:
-- SRS101: QhUF8O34gsUvsSakbxOsc42xM1g9oHTAKS4MUvLIZ8M=
+- SRS101: X8vAwTpv2qPK-VLZtuCv15v8NhrUlV7UMm2G6GbwsYE=
 normative: true
 rationale: ''
 ref: ''
-reviewed: Ri3b2Snw5yN0ty_ybJj8I1sTElOn0hdILHMNxbSyqKU=
+reviewed: lTm1SQinys9sBQdssMH8gWfS3V7fsnQ9vgUmv_TutuM=
 status: proposed
 text: |
   Pending: test at the module's route against staged hosts, asserting that a draw or park read
@@ -16,7 +16,7 @@ text: |
   drops out of its set unreplaced, its campground carried with the photos that arrived, for each
   photo failure driven: a status, over the size cap, not a JPEG or a PNG, a redirect, off the image
   host; that a campground none of whose photos arrived is stepped past; and that a failed count read
-  fails the route. Lands with #677 camping implementation; activated and given a references entry
+  fails the request. Lands with #677 camping implementation; activated and given a references entry
   then.
 verification-justification: |
   Settles each failure kind driven costing only its own position, photo or campground. Leaves unproven

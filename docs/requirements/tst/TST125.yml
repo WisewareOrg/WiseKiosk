@@ -1,21 +1,21 @@
 active: false
 derived: false
 header: |
-  Pending: a camping reply carries no more campgrounds or photos than were asked for
+  Pending: a camping place is answered with no more photos than were asked for
 level: 147
 links:
-- SRS093: hUgEf4aCMTyAejRafFonmw14vYNab7d49iCD0vh3bTM=
+- SRS093: RugwFJv1qp4-dkokvwZr97cUdfNrCyNetmdCJ6L7v90=
 normative: true
 rationale: ''
 ref: ''
-reviewed: wHHP94ocBf2iFNoqsfiqNn460ArvGO8LuAketdJbpDE=
+reviewed: n4Oj8H4eA75a9IcqsH6HuoU5omcKB6dQc2IpOx3i-IA=
 status: proposed
 text: |
-  Pending: test at the module's route against a staged source holding more eligible campgrounds than
-  asked for, at two posted values each of the count and the photo number, asserting that the reply
-  carries the posted count and that no campground carries more photos than the posted number. Lands
-  with #677 camping implementation; activated and given a references entry then.
+  Pending: test at the module's route against a staged source whose campgrounds carry more photos
+  than asked for, at two posted values of the photo number, asserting that no campground is answered
+  with more photos than the posted number. Lands with #677 camping implementation; activated and
+  given a references entry then.
 verification-justification: |
-  Settles that the reply is sized by the request. Leaves unproven a day the source cannot fill, where
-  the reply carries fewer, which other items state.
+  Settles that a place's answer is sized by the request. Leaves unproven a campground with fewer
+  photos than asked, which shows what it has.
 verification-method: test

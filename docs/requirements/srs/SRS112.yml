@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The camping page asks for each campground's photos at the size it draws them
+level: 115
+links:
+- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+normative: true
+rationale: |
+  Only the page knows the size it draws a photo at, and a photo larger than that costs the Pi
+  Zero-class display host a decode and downscale on every step of the photo turn, the time
+  SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. Crafting states the same for
+  its own photos; it is written again here rather than promoted, every module standing alone.
+ref: ''
+reviewed: E7Fitr7IUCejZLYpVeEM0-gJXyZYuZwBLWRRXIkQgLE=
+status: accepted
+text: |
+  The camping page shall ask for each campground's photos at the size, in device pixels, at which it
+  draws them, and shall ask for none while it cannot tell that size.
+verification-justification: |
+  Settles, on a rendered page across the regions, viewports, edge band and pixel ratio staged, that
+  each request asks a size covering the drawn photo and no wider than its placement, and that a page
+  it cannot measure asks for nothing. Leaves unproven a layout the suite does not render, and what a
+  photo costs to draw on the viewer's device, which only the appliance measures.
+verification-method: test

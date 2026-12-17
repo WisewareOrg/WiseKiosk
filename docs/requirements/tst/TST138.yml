@@ -1,22 +1,22 @@
 active: false
 derived: false
 header: |
-  Pending: an answering camping source is asked once a day per record, with one request in flight
+  Pending: an answering camping source is asked only to fill an empty place, one request in flight per record
 level: 160
 links:
-- SRS105: OIlLbz1nd7upgOIxHfDCEzEOUEDuP2X9ZZiCdcbHJZM=
+- SRS105: SrKje4lqmnsI3iObNmKPmx9YqJn5zdp7_5F4iiMk14I=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 6GF8872iWCJCrrAZqtSI3g6KsfdoJr0jXZoppRTTkqU=
+reviewed: N9n_kxrOlgzRChEB_RHupx7DBwFc5sI46c6pvOKa_kU=
 status: proposed
 text: |
   Pending: test at the module's route against an answering records host, counted at the host,
-  asserting that reads within 24 h cause one request each for the count, each position and each
-  park; that simultaneous reads keep at most one in flight for each; and that the declared success
-  hold is no shorter than 24 h. Lands with #677 camping implementation; activated and given a
+  asserting that a request for a place a held campground fills asks nothing of the source, that a
+  request for an empty place asks for its records, and that simultaneous requests keep at most one
+  in flight for any one record. Lands with #677 camping implementation; activated and given a
   references entry then.
 verification-justification: |
-  Settles the per-record bound and the one-in-flight bound over one run. Leaves unproven the bound
-  across a restart, and whether the source accepts the rate.
+  Settles when the source is asked and the one-in-flight bound over one run. Leaves unproven the
+  bound across a restart, and whether the source accepts the rate.
 verification-method: test

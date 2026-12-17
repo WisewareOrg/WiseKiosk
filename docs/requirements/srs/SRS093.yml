@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The camping module asks for and shows the count and photos its configuration names
+  The camping page asks for and shows the count and photos its configuration names
 level: 96
 links:
 - SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
@@ -11,16 +11,15 @@ rationale: |
   choice, and a campground with fewer photos than that shows what it has, none repeated, invented or
   borrowed to make up the number.
 ref: ''
-reviewed: tEH37qDi2J-kaVYixfyOgU9KwyXmIWmqGcLKMLrpKWo=
+reviewed: _tsppN4StjOSvygnYL_hLCag5ZrCi5p5RcuGNS5UbKs=
 status: accepted
 text: |
-  The camping module shall ask for, and show, the day's campgrounds in the count, and each
-  campground's photos up to the number, that its configuration names.
+  The camping page shall ask for as many of the day's places as the count its configuration names,
+  and for each campground's photos up to the number it names, and shall show what it is answered.
 verification-justification: |
   Settles, on a rendered page against a staged route at two values of each, that the page asks for
-  the configured count and photo number and draws every campground and photo it is answered, and, at
-  the module's route against a source holding enough eligible campgrounds, that the reply carries
-  the count asked and no campground more photos than asked. Leaves unproven that the staged route
-  answers as the real one would, the two halves meeting only at the request, and a day the source
-  cannot fill.
+  each place up to the configured count with the configured photo number and draws every campground
+  and photo it is answered, and, at the module's route, that no campground carries more photos than
+  asked. Leaves unproven that the staged route answers as the real one would, the two halves meeting
+  only at the request, and a day the source cannot fill.
 verification-method: test

@@ -10,24 +10,25 @@ rationale: |
   The module is one card changing in place, each campground a turn of its photos and a turn of its
   descriptions headed on both by the campground, its park and its state, at an interval the
   configuration sets because one that suits one deployment does not suit another. The rotation keeps
-  its own clock so that a reply neither replays the day's first campgrounds nor stalls the card, and
-  no turn carries anything but the place, the display being a mood board rather than a planner.
+  its own clock so that a new reading neither replays the day's first campgrounds nor stalls the
+  card, and no turn carries anything but the place, the display being a mood board rather than a
+  planner.
 ref: ''
-reviewed: Oo3jhElZKGw6NT71yzrLxp_7sjcSefqvCiffViOZy2g=
+reviewed: KtZ4Qaq79Sb5O3NQCBAIsNom3Nr8VQ1iNcCg9Nl-zCg=
 status: accepted
 text: |
-  The camping module shall show the day's campgrounds one at a time, in the order the reply carries
-  them, each as a photo turn then a text turn, each turn headed by the campground's name over its park
-  and state. It shall advance at the interval its configuration names, on its own clock: a new reply
+  The camping module shall show the day's campgrounds one at a time, in the order of their places,
+  each as a photo turn then a text turn, each turn headed by the campground's name over its park and
+  state. It shall advance at the interval its configuration names, on its own clock: a new reading
   shall neither restart the rotation nor be waited on. Its first reading shall start at the first
   turn, and so shall the first reading after the backend comes back from an outage. A reading that
-  follows the module's own failure shall not restart the rotation. No turn shall carry availability, a
-  booking, a credit, a source name, a link or a QR code.
+  follows the module's own failure shall not restart the rotation. No turn shall carry availability,
+  a booking, a credit, a source name, a link or a QR code.
 verification-justification: |
-  Settles, on a rendered page under a driven clock, each campground's two turns in order under its
-  header, the advance at two configured intervals, a reply landing mid-rotation neither restarting
-  nor stalling it, the restart at the first reading and after an outage but not after the module's
-  own failure, and no turn carrying availability, a booking, a credit, a source name, a link or a QR
-  code. Leaves unproven whether a viewer across a room reads the card as a mood board, and the
-  rotation over a span longer than the harness holds.
+  Settles, on a rendered page under a driven clock, each campground's two turns in place order under
+  its header, the advance at two configured intervals, a new reading neither restarting nor stalling
+  it, the restart at the first reading and after an outage but not after the module's own failure,
+  and no turn carrying availability, a booking, a credit, a source name, a link or a QR code. Leaves
+  unproven whether a viewer across a room reads the card as a mood board, and the rotation over a
+  span longer than the harness holds.
 verification-method: test

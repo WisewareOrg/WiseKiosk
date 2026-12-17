@@ -1,33 +1,28 @@
 active: true
 derived: false
 header: |
-  The camping module asks for any one photo at most once a backend day, and for one photo at a time within a read
+  The camping module asks for any one photo at most once a backend day whatever its outcome, and for one photo at a time
 level: 106
 links:
 - SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
 normative: true
 rationale: |
   A published photo does not change and the image host is asked without a key, so asking for one
-  again within the day buys a viewer nothing, and the hold ends with the backend's day because the
-  day's photo sets are chosen per day. A photo that failed, a timeout included, is tried once a day,
-  and one photo request at a time spares the one image host a day's load in one moment, the
-  framework's bound standing behind both
+  again within the day buys a viewer nothing and one the module refused would be refused again; the
+  record ends with the backend's day because the day's photo sets are chosen per day. One photo
+  request at a time spares the one image host a day's load in one moment, the framework's bound
+  standing behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: hB8h3NNdzoD-ba8_orOAF8KW4R0qvJOpTewLWYb5sKM=
+reviewed: nT9aM-Ytx80Ruq1_fV3X_l69wVKVN7QKP5pu2DFaK2E=
 status: accepted
 text: |
-  The camping module shall not request a photo that answered again before the backend day ends. It
-  shall not request a photo that failed again before the backend day ends; a photo that does not
-  answer in time shall count as failed. It shall have no more than one photo request in flight at a
-  time within a read. A request that the filling time ran out on shall remain that one request, and
-  its outcome shall be what a later read finds. A photo that the module's own rate limit refused was
-  never requested, and shall be requested on a later read.
+  The camping module shall not request a photo again before the backend day ends once it has
+  answered, failed or been refused; a photo that does not answer in time shall count as failed. It
+  shall have no more than one photo request in flight at a time.
 verification-justification: |
-  Settles, counted at a staged image host under a driven clock across reads up to the day's end,
-  that a photo that answered or failed, a timeout included, is not requested again, that photo
-  requests within a read never overlap, that a request the filling time ran out on stays one request
-  whose outcome a later read finds, and that a photo the rate limit refused is requested on a later
-  read. Leaves unproven the one-at-a-time bound across reads, where a request cut off by the filling
-  time can overlap another display's, and the holds across a backend restart, being kept in memory.
+  Settles, counted at a staged image host under the module's own clock across requests up to the
+  day's end, that a photo that answered, failed, timed out or was refused is not requested again,
+  its place asked for again included, and that photo requests never overlap. Leaves unproven the
+  record across a backend restart, being kept in memory, and what the image host makes of the rate.
 verification-method: test

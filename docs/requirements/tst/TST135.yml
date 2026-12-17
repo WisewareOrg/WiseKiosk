@@ -1,25 +1,25 @@
 active: false
 derived: false
 header: |
-  Pending: the camping read's filling stops on time against a slow source and fits the page's read deadline
+  Pending: the camping page asks every place within the read's deadline, and a place it gave up on is answered to a later read
 level: 157
 links:
-- SRS102: 5Nsg2rq8ce9tSuhFWkEVJY49vyr1eQCI1W6mvJrjf4g=
+- SRS102: Rd7QrYZWgvIKi33KUf4giGAFWC1SMPpWcIbsk2_VU1U=
 normative: true
 rationale: ''
 ref: ''
-reviewed: BKc3t1ZEg9SDix8jnVIlFCkXqF7_8hTTSWo0aJUFet0=
+reviewed: cTnfp8Xvl6NFDDwWbswoAjVffO9extOZjy1PRU9Dwis=
 status: proposed
 text: |
-  Pending: test at the module's route under a driven clock against a slow records host and a slow
-  image host, asserting that no fetch, of a record or a photo, starts once the filling time is
-  spent; that the first photo not answering in time ends that read's filling; and that a campground
-  with untried photos is held back and carried by a later read. Against a source that never answers
-  in time, it asserts that the route answers within the page's 35 s read deadline less the reserve
-  the module holds back for its reply. Lands with #677 camping implementation; activated and given a
-  references entry then.
+  Pending: tests of the page's read and at the module's route. In the page's read, against a stubbed
+  route with one place's answer held back past the read's time: every later place is still asked,
+  the read ends within the page's 35 s read deadline, and the held-back place is left out of the
+  reading. At the route, against a slow staged source: a request the caller abandons leaves its
+  place filled, and the next request for that place is answered with its campground with nothing
+  asked of the source. Lands with #677 camping implementation; activated and given a references
+  entry then.
 verification-justification: |
-  Settles that filling stops on time and that the route's worst case sits under the deadline less
-  the reserve. Leaves unproven that the reserve covers the encode, the transfer and the parse on the
-  device, which the bring-up on the kiosk in #611 camping module epic shows outside the tree.
+  Settles that one slow place costs the read only itself, and that a fill the page gave up on is not
+  lost. Leaves unproven a cold fill's time on the backend's host, which the bring-up on the kiosk in
+  #611 camping module epic shows outside the tree.
 verification-method: test

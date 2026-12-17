@@ -1,0 +1,28 @@
+active: true
+derived: false
+header: |
+  The camping module admits a photo size of 1 or more, with no upper bound
+level: 117
+links:
+- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+normative: true
+rationale: |
+  The framework hands each module its own parameter constraint
+  (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and a
+  page draws a photo at no less than one device pixel. A larger size costs nothing, a photo never
+  being enlarged
+  (SRS113<!-- The camping module serves each photo scaled down to the size its place was filled at, and those same photos while it holds the campground -->),
+  so none is set.
+ref: ''
+reviewed: xeqwR9_dr9urwF4rQm_ycXT_5FgcdRtck_kPQ7Ld16A=
+status: accepted
+text: |
+  The camping module shall admit, in the requests it judges, a photo size that is a whole number of
+  at least 1, setting it no upper bound, and shall reject a request carrying any other size, or
+  none, with nothing sent upstream.
+verification-justification: |
+  Settles, at the module's route, that a size of 1 is admitted and one below it or absent rejected
+  with nothing fetched, a request for a held place included, and that a size far above any photo is
+  admitted. Leaves unproven a size beyond the integer the request is decoded into, and one that is
+  not a whole number, which the decoding refuses rather than the module.
+verification-method: test

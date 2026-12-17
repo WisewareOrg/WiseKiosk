@@ -134,6 +134,10 @@ specification {
   tag SRS109
   tag SRS110
   tag SRS111
+  tag SRS112
+  tag SRS113
+  tag SRS114
+  tag SRS115
 }
 
 model {
@@ -300,25 +304,26 @@ model {
         #SRS099
         #SRS100
         #SRS101
-        #SRS102
+        #SRS113
+        #SRS114
         description '''
-          The camping module's half of this container. Judges the daily count
-          and the photos per campground the request carries, decoded through
-          the type generated from the boundary schema, against the constraint
-          this module declares, and asks the upstream client for the list's
-          count, for one campground at each position the backend's day draws,
-          for each drawn campground's park, and for its photos, with its own
-          mappings. Leaves out campgrounds a trailer or RV cannot use or that
-          lack a photo or a description, names each without the source's
-          administrative tails, places it by its park and the state it can
-          establish, and admits a photo only when its bytes are a JPEG or a
-          PNG image. Puts across the boundary the campgrounds a read filled,
-          each whole with its photos carried inside the reply, or the one
-          failure that says there are none, and answers within the time the
-          page gives one read however slowly the source answers. Owns the
-          Configs of the two suppliers it asks through, one for the records
-          and one for the photos. Its mappings are pure, reading nothing and
-          calling nothing.
+          The camping module's half of this container. Judges the place, the
+          photos per campground and the size the request carries for one place
+          of the day, decoded through the type generated from the boundary
+          schema, against the constraint this module declares. Holds each
+          place's campground, its photos scaled to the size the page first
+          asked, until its hold ends, and fills an empty place by asking the
+          upstream client, with its own mappings, for the list's count, for one
+          campground at each position the backend's day draws, for the drawn
+          campground's park and for its photos. Leaves out campgrounds a
+          trailer or RV cannot use or that lack a photo or a description,
+          names each without the source's administrative tails, places it by
+          its park and the state it can establish, and admits a photo only
+          when it decodes as a JPEG or a PNG image. Puts across the boundary a
+          place's campground whole with its photos, or that the place has
+          none. Owns the Configs of the two suppliers it asks through, one for
+          the records and one for the photos. Its mappings are pure, reading
+          nothing and calling nothing.
         '''
       }
 
@@ -511,28 +516,33 @@ model {
         #SRS092
         #SRS093
         #SRS094
+        #SRS100
+        #SRS102
         #SRS104
         #SRS107
         #SRS108
         #SRS109
         #SRS110
         #SRS111
+        #SRS112
+        #SRS115
         description '''
           Renders a day's choice of trailer and RV campgrounds into the region
           the configuration gives it, one campground at a time, each as a
-          photo turn that steps through the photos carried in the reply and a
-          text turn carrying the park's description over the campground's,
-          both headed by the campground's name over its park and state, and
+          photo turn that steps through the campground's photos and a text
+          turn carrying the park's description over the campground's, both
+          headed by the campground's name over its park and state, and
           advancing on its own clock at the interval its configuration sets,
           which it refuses below the floor its header and photos need. A
           header line it cannot hold at once is moved to bring the rest of it
-          into view. A failure the reply carries is drawn as handed, as the
-          only turn, rather than the module deciding for itself that there is
-          nothing to show. Asks for the daily count and the photos per
-          campground its configuration names. It draws what it is given and
-          fetches nothing: the reading is its host's, on the cadence that
-          keeps what a viewer reads from falling far behind the source, and a
-          backend that is gone stands this module down.
+          into view. Asks for each place of the day in turn, up to the count
+          and with the photos per campground its configuration names, at the
+          size it draws the photos, within the time the page gives one read,
+          and draws a read that brings no campground back as its one failure,
+          the only turn. It draws what it is given: the reading is its
+          host's, on the cadence that keeps what a viewer reads from falling
+          far behind the source, and a backend that is gone stands this
+          module down.
         '''
       }
     }
@@ -553,7 +563,7 @@ model {
     waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
     craftingShaping -> upstreamClient 'Gets each craft feed and the photos it names, mapped'
     routeHandler -> campingShaping 'Calls Fetch'
-    campingShaping -> upstreamClient 'Gets the count, each drawn campground, its park and its photos, mapped'
+    campingShaping -> upstreamClient 'Gets the count, and the campground, its park and its photos for each place, mapped'
     apiRouting -> routeHandler 'Writes through the shared rejection'
     upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 

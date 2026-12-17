@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  The camping module serves each photo scaled down to the size its place was filled at, and those same photos while it holds the campground
+level: 116
+links:
+- SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
+normative: true
+rationale: |
+  A photo larger than it is drawn makes the Pi Zero-class display host decode and downscale it on
+  every step of the photo turn, the time
+  SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds, so the module scales it once
+  and holds the result with its campground. Crafting states the same for its own photos; it is
+  written again here rather than promoted, every module standing alone.
+ref: ''
+reviewed: dYO84xS3n-Ta8EXQSDAzMa0mxzyN7SvRL6mkEo6FjQI=
+status: accepted
+text: |
+  The camping module shall serve each photo with its proportions kept and nothing cropped, scaled
+  down until its shorter side is the size the request that filled its place asked and never
+  enlarged; while it holds the campground, it shall answer every request for that place with those
+  same photos.
+verification-justification: |
+  Settles, in the module's shaping against decodable JPEG and PNG photos of each orientation, the
+  dimensions on each side of the size asked, a photo already within it kept at its own dimensions,
+  and, at the route, later or concurrent requests at another size answered with the first-sized
+  photos, each fetched once. Leaves unproven what the served photos cost to draw on the display
+  host, which only the appliance measures, and that a scaled photo looks as published, a colour
+  profile or orientation tag being dropped from it.
+verification-method: test

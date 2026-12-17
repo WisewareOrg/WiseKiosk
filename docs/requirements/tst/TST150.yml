@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: the camping page has at most one request outstanding per placement
+level: 145
+links:
+- SRS115: aD38tu1xHh25Xr8vGXTVPbOZlDLe-iEQoVtlvHDv1h4=
+normative: true
+rationale: ''
+ref: ''
+reviewed: pYgKLQ2FGz7xQBRYVG8QxMEAx1ic61g-D2IDBi2nnAA=
+status: proposed
+text: |
+  Pending: test of the page's read, given a camping configuration of several places and a route
+  whose every answer is held open, one place never answered, asserting that at no point is more than
+  one request outstanding at the route, the requests for the places after the unanswered one
+  included, and that each next request is issued only once the one before it is no longer
+  outstanding; and, given a read of a placement still running, that reading that placement again
+  sends no request while a read of a different placement sends its own. Lands with #677 camping
+  implementation; activated and given a references entry then.
+verification-justification: |
+  Settles the one-at-a-time bound within and across reads. Leaves unproven the behaviour on the real
+  host and its connection pool.
+verification-method: test

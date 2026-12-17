@@ -356,11 +356,14 @@ SRS089<!-- The crafting page asks for its photos one at a time -->
 obliges, each photo request with a deadline of its own, so a photo that runs out is left out and the
 others are unaffected. A request the page gives up on leaves the backend's call running and its answer
 cached, so the next request for it gets it. Camping keeps `DefaultTimeout` for both its suppliers,
-its source having answered in 0.5 to 2 s when measured, and asks its records and photos one after
-another, so it sets a budget on its filling instead: 20 s, no shorter than the timeout so that one
-slow answer cannot spend it, leaving 15 s of the page's 35 s for encoding the reply, carrying it to
-the device and parsing it there. That 15 s is arithmetic, and the bring-up on the kiosk in #611
-camping module epic is what shows it holds. A comment at the constant
+its source having answered in 0.5 to 2 s as read on 2026-12-10, and its page asks for one place at a
+time, each request carrying the read's signal and an equal share of the time the read has left, so
+every place is asked within the deadline. A cold place's worst case is its records asked one after
+another, the count and each position walked to the first eligible campground, then its park and each
+of its photos, every call at `DefaultTimeout`, plus scaling the photos on the backend's host, whose
+cost is the bring-up on the kiosk in #611 camping module epic to measure. A place that runs out of
+its share is left out of that read, and the campground the backend goes on to fill is held for the
+next. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.
@@ -382,7 +385,7 @@ afresh. Camping's records bucket admits 12 a minute with a burst of 128, which h
 the ceilings, the count, every position its draw ceiling allows and a park for each campground
 carried (1 + 88 + 24 = 113), and keeps its most in an hour, 128 + 60 × 12 = 848, below the 1,000 an
 hour its source publishes for one key. That is what bounds a source failing at every position at
-once, each position's failure being held apart, and a request the bucket refuses ends that read's
+once, each position's failure being held apart, and a request the bucket refuses ends that place's
 filling. Its photos bucket admits 10 a minute with a burst of 336, the count ceiling times the photo
 ceiling, so a cold day's photos at the ceilings fit it; the image host is asked without a key and
 publishes no allowance.
@@ -399,10 +402,11 @@ higher than that because it is a multiplicand in what the route can come to hold
 magnitude, as photos do, the ceiling instead trades refused answers against what the route holds.
 Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's largest photos, which the
 page leaves out as a failed photo, and the next read fills its place afresh. Camping's records cap is
-128 KiB, more than four times the largest record captured (a park, 29.7 KB) for text that grows. Its
-photos cap is 896 KiB, four times the largest photo sampled at the width it asks for, rounded up to a
-64 KiB step, and below an original the host did not resize (1.92 MB as sampled), so such a photo is
-refused and drops out of its campground's set.
+128 KiB, more than four times the largest record captured on 2026-12-10 (a park, 29.7 KB), for
+text that grows. Its
+photos cap is 896 KiB, four times the largest photo sampled on 2026-12-10 at the width it asks for,
+rounded up to a 64 KiB step, and below an original the host did not resize (1.92 MB in that sample),
+so such a photo is refused and drops out of its campground's set.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing
@@ -436,12 +440,13 @@ which anything in the specification could be read to produce, so they leave it b
 this section is their record. Its draw ceiling, 88 positions a day, is the smallest multiple of 8 at which
 a day at the count ceiling falls short of its count less than once in any display's life: with 326
 of the source's 665 campgrounds eligible as read on 2026-12-10, about one day in 103,000; it bounds
-the records asked in one hold at the count, each position and a park for each, 1 + 2 × 88 = 177. The count
+the records a day asks at the count, each position and a park for each, 1 + 2 × 88 = 177. The count
 it trusts from its source is clamped at 10,000, about fifteen times the 665 reported, a guard against
-a malformed figure rather than a forecast of growth, at which building the day's order still costs
-the display's host a fraction of a second. And it asks for each photo resized to 740 px wide, the
+a malformed figure rather than a forecast of growth, at which building the day's order is estimated
+to cost the display's host a fraction of a second. And it asks for each photo resized to 740 px wide, the
 width at which a 4:3 photograph fills the photo turn's 582.0 × 557.0 px body (the module's UI design
-spec, Placement and shape) with under half a percent of upscale.
+spec, Placement and shape) with under half a percent of upscale, so what the module downloads and
+decodes stays small before it scales the photo down to the size the page asks.
 
 Four of [`TESTING.md`](../TESTING.md)'s tiers bear on a module's decomposition, and one of them
 bears on every module's. The Render tier reads the component of part 1, which is what that document

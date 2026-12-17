@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: camping photos are served scaled to the size their place was filled at, and the same photos within its hold
+level: 143
+links:
+- SRS113: 77ypYHL_AOkRqGoD0cjWIoHWaG3nfux58Gbi6pioPy4=
+normative: true
+rationale: ''
+ref: ''
+reviewed: HwMUa5bh6-1IFwDqyZor8FnJFnpfefp_MwL56QULNmg=
+status: proposed
+text: |
+  Pending: tests of the module's shaping and at its route. In the shaping, without a network, over
+  decodable JPEG and PNG photos, portrait, landscape and square among them: a photo whose shorter
+  side is one pixel longer than the size asked, and one several times longer, comes out with its
+  shorter side the size asked and its proportions kept, uncropped; and a photo whose shorter side is
+  shorter than the size asked comes out at its own dimensions. At the route, against a staged
+  source: while a campground is held, a later request for its place at a smaller and at a larger
+  size is answered with the first request's photos; and two requests at once for one empty place, at
+  different sizes, are both answered with photos sized by the request that started its fill, each
+  fetched once. Lands with #677 camping implementation; activated and given a references entry then.
+verification-justification: |
+  Settles the scaling and that a held campground's photos do not change with the size asked. Leaves
+  unproven what the photos cost to draw on the display host.
+verification-method: test

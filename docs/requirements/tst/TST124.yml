@@ -4,17 +4,18 @@ header: |
   Pending: the camping page asks for and draws the count and photos its configuration names
 level: 146
 links:
-- SRS093: hUgEf4aCMTyAejRafFonmw14vYNab7d49iCD0vh3bTM=
+- SRS093: RugwFJv1qp4-dkokvwZr97cUdfNrCyNetmdCJ6L7v90=
 normative: true
 rationale: ''
 ref: ''
-reviewed: aoJautP2_X4IvFA3ki3HkD1csAaYWA0ftVaEa2cl07Q=
+reviewed: CszCdEi1UF8zQxf-gWSWPt682UQXFF5CmyLzTja4BXk=
 status: proposed
 text: |
   Pending: render test against a staged route, at two configured values each of the count and the
-  photo number, neither the default, asserting that the page posts the configured count and photo
-  number and draws every campground and photo the route answered. Lands with #677 camping
-  implementation; activated and given a references entry then.
+  photo number, neither the default, asserting that the page asks for each place from the first up
+  to the configured count, each with the configured photo number, and draws every campground and
+  photo the route answered. Lands with #677 camping implementation; activated and given a references
+  entry then.
 verification-justification: |
   Settles that the page asks for what its configuration names and draws what it is answered. Leaves
   unproven that the stage answers as the real route would, which the route half reaches only at the

@@ -14,14 +14,15 @@ rationale: |
   and the framework's bound stands behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: szA2a7whyhG98HleXmTRPpcUqtT-6t8iSusZ3mfYa8w=
+reviewed: kyWFgEmkCTM6U19LdovXDlYSrcYVy8k5kyZBbAcQ_c4=
 status: accepted
 text: |
   The camping module shall issue no more than one request to its source for its list's count, for any
   one position or for any one park in any five minutes while that source is failing to answer.
 verification-justification: |
   Settles, counted at a staged failing records host, one request in five minutes for the count, each
-  position and each park, and the declared failure hold no shorter than five minutes. Leaves
-  unproven what a failing source makes of the rate, the bound across a backend restart, and a
-  failure at every position at once, which the bucket bounds rather than anything this check counts.
+  position and each park, however often the page asks, and the declared failure hold no shorter than
+  five minutes. Leaves unproven what a failing source makes of the rate, the bound across a backend
+  restart, and a failure at every position at once, which the bucket bounds rather than anything
+  this check counts.
 verification-method: test

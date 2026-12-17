@@ -1,25 +1,25 @@
 active: false
 derived: false
 header: |
-  Pending: the camping payload carries the filled campgrounds in day order, or its one failure, never both
+  Pending: a camping place carries its campground or none, and a read with no campground shows the one failure
 level: 154
 links:
-- SRS100: Lf-7s2XdSlsaSecPIey_4Vx1seFHOTFJolaM2bST1DY=
+- SRS100: QmJGSUPLtRjDbrkVKcjysj27dOc2GUsBCtZIKPNxy5A=
 normative: true
 rationale: ''
 ref: ''
-reviewed: fAIo2CeJbRMwtd61GBj7Wk4wtYrs_9grIDWJYGDt7WI=
+reviewed: OKBJ4_CBGxVbhnhmUuSy8MgfttWGz05DJl6Jqe6m6gM=
 status: proposed
 text: |
-  Pending: test of the module's shaping over captured records and photos, asserting that each
-  campground carries its name, its park, its state only where it has one, both descriptions, and its
-  photos inside the reply, in day order; and, for each of the module's own causes that leave a read
-  with no campground (nothing eligible drawn; no photo arriving for any drawn campground; the day's
-  first filling carrying none), that the reply carries no campground and one failure reading exactly
-  "No campgrounds right now". No reply carries both. Lands with #677 camping implementation;
-  activated and given a references entry then.
+  Pending: tests at the module's route and of the page's read. At the route, over captured records
+  and photos: a place is answered with its campground's name, its park, its state only where it has
+  one, both descriptions and its photos, or as having none. In the page's read, against a stubbed
+  route: a read whose places all come back as having none, and one with some having none and the
+  rest not answered, are each shown as one failure reading exactly "No campgrounds right now" and no
+  campground; and a read with any campground shows the campgrounds and no failure. Lands with #677
+  camping implementation; activated and given a references entry then.
 verification-justification: |
-  Settles the payload's content and order, and the failure's exact wording for each of the module's
-  own causes. Leaves unproven that a record is true of the place, and whether the sentence reads right
-  to a viewer.
+  Settles a place's content and the failure's exact wording when a read brings no campground back.
+  Leaves unproven that a record is true of the place, and whether the sentence reads right to a
+  viewer.
 verification-method: test

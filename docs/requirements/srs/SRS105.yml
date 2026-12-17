@@ -1,29 +1,29 @@
 active: true
 derived: false
 header: |
-  The camping module asks an answering source at most once in twenty-four hours for any one record
+  The camping module asks its source only to fill a place no held campground fills, one request at a time for any one record
 level: 108
 links:
 - SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
 normative: true
 rationale: |
-  The source is somebody else's free service, asked for years by a display never turned off, and
-  asking for a record more often than it is held cannot make what is shown fresher than
+  The source is somebody else's free service, asked for years by a display never turned off, and a
+  held campground needs nothing more from it, so records are asked only for a place to fill, and
+  then as they stand, which
   SRS104<!-- What the camping module shows is no more than twenty-four hours and five minutes behind its source -->
-  obliges. One request in flight is stated apart because a count per interval permits several at
-  once, multiplying the rate on a slow answer, and the framework's bound stands behind both
+  leaves no room to hold. One request in flight is stated apart because a trigger alone permits
+  several at once on a slow answer, the framework's bound standing behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: HuF8inwNZ5byi8YGMmcGJFXZWL9k3CAFq5gMr-ySgO4=
+reviewed: AP8XGfIFzXekVZTLXZRZ8m2mohxdaa9DKtp5WN6UYT0=
 status: accepted
 text: |
-  The camping module shall issue no more than one request to its source for its list's count, for any
-  one position or for any one park in any twenty-four hours while that source is answering, and shall
-  have no more than one request for that record in flight at a time.
+  The camping module shall request its source's records only to fill a place that no held campground
+  fills, and shall have no more than one request for any one record in flight at a time.
 verification-justification: |
-  Settles, counted at a staged answering records host, one request in twenty-four hours for the
-  count, each position and each park, simultaneous reads keeping one in flight for each, and the
-  declared success hold no shorter than twenty-four hours. Leaves unproven that the source accepts
-  the rate, which is its own policy, and the bound across a backend restart, the hold being kept in
-  memory.
+  Settles, counted at a staged answering records host, that a request for a place a held campground
+  fills asks nothing of the source while one for an empty place asks for what its fill needs, and
+  that simultaneous requests keep one in flight for any one record. Leaves unproven what the source
+  makes of records asked once for each place filled, bounded only by the read interval and the
+  module's rate bucket, and the bound across a backend restart, which drops every held campground.
 verification-method: test

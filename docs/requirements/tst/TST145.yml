@@ -1,21 +1,20 @@
 active: false
 derived: false
 header: |
-  Pending: a handed camping failure is drawn exactly as handed as the only turn
+  Pending: the camping failure is drawn exactly as its reading carries it, as the only turn
 level: 167
 links:
-- SRS111: 2jicj1q8XFg2Dt2amIemk9ysbIN-Qr7CLjXmQbKhBF4=
+- SRS111: iphrUxVGVWIK4s50xosni4JTAShs1OXbMlokdXErj1U=
 normative: true
 rationale: ''
 ref: ''
-reviewed: PxvMBaSrFdZKbVcvbjMXCpEC2CqMrjTWrzG0bbG3NjY=
+reviewed: 7yTHHV13vjQ3Uh_f8WeP66oMndIyri5dh61E8fvrA7U=
 status: proposed
 text: |
-  Pending: render test, asserting that a reply carrying a failure has that failure's text drawn
-  verbatim as the rotation's only turn, and that a reply carrying neither campgrounds nor a failure
-  draws no text of the module's own. Lands with #677 camping implementation; activated and given a
-  references entry then.
+  Pending: render test, asserting that a reading carrying the failure has its text drawn verbatim as
+  the rotation's only turn, with no campground turn. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
-  Settles that the failure is drawn as handed and that the module writes none of its own. Leaves
-  unproven how a viewer reads the turn.
+  Settles that the failure is drawn as carried and alone. Leaves unproven how a viewer reads the
+  turn.
 verification-method: test

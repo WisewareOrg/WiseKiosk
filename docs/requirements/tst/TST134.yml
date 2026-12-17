@@ -1,22 +1,22 @@
 active: false
 derived: false
 header: |
-  Pending: a refused, blocked or unresolvable camping key ends the read's filling and counts against no campground
+  Pending: a refused, blocked or unresolvable camping key ends the place's filling and counts against no campground
 level: 156
 links:
-- SRS101: QhUF8O34gsUvsSakbxOsc42xM1g9oHTAKS4MUvLIZ8M=
+- SRS101: X8vAwTpv2qPK-VLZtuCv15v8NhrUlV7UMm2G6GbwsYE=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 14Z4Tw6CKIKTSK1P6UalRKH0NHj7hc6V5DRWqf62unU=
+reviewed: NXscqj5J4yjDrBLfOXDX4jHJ7WjRufxYTrKJfYQmt9s=
 status: proposed
 text: |
   Pending: test at the module's route, with the records host refusing the key (401, 403), blocking
   it for its rate (429), or the key unresolvable, asserting that filling ends at the first such
-  answer and no further position or park is asked in that read; that the position it stopped at is
-  asked again on a later read once the key is accepted, so it was not stepped past; and that a read
-  so ended that carries no campground fails the route with the key's cause. Lands with #677 camping
-  implementation; activated and given a references entry then.
+  answer and no further position or park is asked for that place; that the position it stopped at is
+  asked again by a later request once the key is accepted, so it was not stepped past; and that the
+  request fails with the key's cause. Lands with #677 camping implementation; activated and given a
+  references entry then.
 verification-justification: |
   Settles that a key-level answer ends filling and steps nothing past. Leaves unproven the wording the
   route's failure carries, which is the framework's.

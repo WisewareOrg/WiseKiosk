@@ -1,29 +1,30 @@
 active: true
 derived: false
 header: |
-  The camping module puts the campgrounds a read filled, or its one failure, across the boundary
+  The camping module carries each place's campground across the boundary, and shows a read with none as its one failure
 level: 103
 links:
 - SYS013: EZnAlBzRl-9oijogmAJBuqwA39THI4IGeowghzD-aow=
 normative: true
 rationale: |
   A viewer is shown a campground as its name over its park and state with its photos and both
-  descriptions, carried inside the reply so the page reaches nowhere else for them. Only the
-  backend's walk knows that a read filled nothing, so it carries one failure worded alike for every
-  such cause, which a viewer across a room cannot act on and each of which passes; the module's UI
-  design spec proposed the wording and this item owns it.
+  descriptions, carried in the answer so the page reaches nowhere else for them. The page asks for
+  each place, so only it sees that a read brought no campground back, and it shows one failure
+  worded alike for every such cause, which a viewer across a room cannot act on and each of which
+  passes; the module's UI design spec proposed the wording and this item owns it.
 ref: ''
-reviewed: xfNaB6OgellJJpppILBu9lu64rqgk6CobZy_O5LL7-I=
+reviewed: U37q6AMDbmcNjn1yPyUm_AdC7dDKbPTTEhyHYs15uwA=
 status: accepted
 text: |
-  The camping module shall put across the boundary the campgrounds the read filled, in day order, each
-  carrying its name, its park, its state where it has one, the park's description, its own
-  description, and its photos inside the reply. A read that leaves no campground for a cause of the
-  module's own shall carry, in their place, one failure reading "No campgrounds right now", and never
-  both.
+  For each place the page asks for, the camping module shall put across the boundary the campground
+  the day chose for that place, carrying its name, its park, its state where it has one, the park's
+  description, its own description and its photos, or that the place has none. A read in which some
+  place comes back but none with a campground shall be shown as one failure reading "No campgrounds
+  right now", in place of campgrounds and never beside them.
 verification-justification: |
-  Settles, in the module's shaping over captured records and photos, each campground's fields and
-  photos inside the reply in day order, and, for each of the module's own causes of an empty read,
-  no campground and one failure reading exactly the sentence, never both. Leaves unproven that what
-  is carried is true of the place, and whether the sentence reads right to a viewer.
+  Settles, at the module's route over captured records and photos, a place answered with exactly its
+  campground's fields and photos or as having none, and, in the page's read against a stubbed route,
+  a read whose places come back with no campground shown as the one failure in exactly the sentence
+  and a read with any campground shown without it. Leaves unproven that what is carried is true of
+  the place, and whether the sentence reads right to a viewer.
 verification-method: test
