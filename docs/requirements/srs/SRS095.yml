@@ -4,7 +4,7 @@ header: |
   The camping module keeps a held campground in its place until its hold ends, and fills an empty place at random from the campgrounds no place holds
 level: 98
 links:
-- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
 normative: true
 rationale: |
   A viewer sees a settled set rather than one that reshuffles on every read, and a held campground

@@ -4,7 +4,7 @@ header: |
   The camping page asks for every place within the time it gives one read, and a fill it stops waiting for still answers a later read
 level: 105
 links:
-- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
 normative: true
 rationale: |
   A read the page has stopped waiting for shows a viewer nothing, and a slow place must not cost the

@@ -4,7 +4,7 @@ header: |
   The camping module takes its campgrounds from one external source, and their photos only from its image host, for campgrounds its list names
 level: 93
 links:
-- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
 normative: true
 rationale: |
   That an upstream-backed module reads exactly one source is the module contract's part 5, and this

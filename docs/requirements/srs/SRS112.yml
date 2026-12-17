@@ -4,7 +4,7 @@ header: |
   The camping page asks for each campground's photos at the size it draws them
 level: 115
 links:
-- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
 normative: true
 rationale: |
   Only the page knows the size it draws a photo at, and a photo larger than that costs the Pi

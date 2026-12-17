@@ -4,7 +4,7 @@ header: |
   The camping module's text turn carries the park's description over the campground's
 level: 112
 links:
-- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
 normative: true
 rationale: |
   The park's description says where a viewer would be and the campground's what they would find there.

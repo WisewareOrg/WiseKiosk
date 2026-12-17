@@ -4,7 +4,7 @@ header: |
   The camping module serves each photo scaled down to the size its place was filled at, and those same photos while it holds the campground
 level: 116
 links:
-- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
 normative: true
 rationale: |
   A photo larger than it is drawn makes the Pi Zero-class display host decode and downscale it on

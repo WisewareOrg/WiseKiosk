@@ -4,7 +4,7 @@ header: |
   The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground
 level: 95
 links:
-- SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
+- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
 normative: true
 rationale: |
   The framework hands each module its own parameter constraint
