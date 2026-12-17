@@ -4,7 +4,7 @@ header: |
   Pending: an empty camping place is filled with the campground the module's random draw selects, among those it may draw
 level: 168
 links:
-- SRS095: NDwHeXXJ_GKywkl_DQqr_Xd7XC1wGO3lIMV_JY0DPKI=
+- SRS095: S1VFe20gEP8wXyXQvIWXljV4LUN7uaEt4Dhgv380dUg=
 normative: true
 rationale: ''
 ref: ''

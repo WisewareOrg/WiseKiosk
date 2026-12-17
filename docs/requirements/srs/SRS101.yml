@@ -4,7 +4,7 @@ header: |
   The camping module holds no photo whose encoding passes 1 MiB
 level: 104
 links:
-- SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
+- SYS007: 2mmKegZ8-Ic1RIn82ECUrOc6mBq_wP7EtVfRz_IKnfQ=
 normative: true
 rationale: |
   WiseKiosk runs on the hosts it declares, an armv6l backend among them

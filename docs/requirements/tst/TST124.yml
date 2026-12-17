@@ -4,25 +4,24 @@ header: |
   Pending: each camping place is asked for, from the first to the configured count, with the configured number of photos
 level: 146
 links:
-- SRS095: NDwHeXXJ_GKywkl_DQqr_Xd7XC1wGO3lIMV_JY0DPKI=
+- SRS095: S1VFe20gEP8wXyXQvIWXljV4LUN7uaEt4Dhgv380dUg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: a7bvQ75KhoCuZf991jpNEm8iP5Qf0QdNMfleYz6ta-M=
+reviewed: 6Oifp2gArM4QIG1vLJLaP3OGf9nJa_4kU6rJ2jqpHBA=
 status: proposed
 text: |
   Pending: given a configuration naming a count and a number of photos per campground that differ from
   each other and from the schema defaults, apply one read of the module, and observe at the requests
   the page sends that each place from the first to the configured count is asked for, and no other,
-  each with the configured number of photos. Given a place whose answer is staged to come so slowly
-  that the read leaves it unanswered, apply one read, and observe at the requests the page sends that
-  every place after it is still asked for on that read. Lands with #677 camping implementation;
-  activated and given a references entry then.
+  each with the configured number of photos. Lands with #677 camping implementation; activated and
+  given a references entry then.
 verification-justification: |
-  Settles that the configured count and number of photos reach the requests the page sends, and that a
-  place left unanswered does not stop the read asking every later place; that the backend answers a
-  place with no more photos than asked is
-  TST125<!-- Pending: a held campground keeps its place across reads, and a place with none held is filled from the campgrounds no place holds -->'s.
+  Settles that the configured count and number of photos reach the requests the page sends; that the
+  backend answers a place with no more photos than asked is
+  TST125<!-- Pending: a held campground keeps its place across reads, and a place with none held is filled from the campgrounds no place holds -->'s,
+  and that a slow place does not stop the read is
+  TST135<!-- Pending: a camping fill the page stops waiting for completes and answers a later read, and the read ends within its time -->'s.
   Leaves unproven the chain from configuration through the page and the route to the fill, which no
   run drives whole.
 verification-method: test

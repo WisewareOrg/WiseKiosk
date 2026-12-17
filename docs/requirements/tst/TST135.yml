@@ -4,11 +4,11 @@ header: |
   Pending: a camping fill the page stops waiting for completes and answers a later read, and the read ends within its time
 level: 157
 links:
-- SRS095: NDwHeXXJ_GKywkl_DQqr_Xd7XC1wGO3lIMV_JY0DPKI=
+- SRS102: FYHiXxKuQI8POEzr2F-5uIrUx8_Yo-GgR3KOZJZksKA=
 normative: true
 rationale: ''
 ref: ''
-reviewed: vfToLtvclsSEYBsy1NkVKraxtovwViZEOksGGm9RpF0=
+reviewed: l1Vu1QX1Xcoq8KtqnDndJr-HqYzlm96d4oKUpEsZBZM=
 status: proposed
 text: |
   Pending: at the module's route, against a staged source slow enough that a request's caller gives up

@@ -12,14 +12,14 @@ rationale: |
   design spec). An interval that suits one deployment does not suit another, so the configuration sets
   it.
 ref: ''
-reviewed: xH9iogikh69djSU9FDfHUTaJTXIoejupzkkRSyMR1Y8=
+reviewed: 6C64APvQ4SN8yg2Ig-67V2nf_M4BYmWXLFgtslW0ZNs=
 status: accepted
 text: |
   The camping module shall show the campgrounds it is handed one at a time, in the order the reading
   carries them, each as a photo turn then a text turn, each turn headed by the campground's name over
   its park and state, advancing at the interval its configuration names, on its own clock: a new
-  reading shall neither restart the rotation nor be waited on by it. No turn shall show any text,
-  image or link but the campground's name, its park and state, its photos and its descriptions.
+  reading shall neither restart the rotation nor be waited on by it. No campground's turn shall show
+  any text, image or link but its name, its park and state, its photos and its descriptions.
 verification-justification: |
   Settles, on a rendered page under a driven clock at a non-default interval, that one campground
   shows at a time in the order handed, as its two turns under its header and nothing else, advancing

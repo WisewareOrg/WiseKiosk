@@ -11,9 +11,10 @@ rationale: |
   every step of the photo turn, the time SRS021<!-- Frontend runs on a Pi Zero-class browser host -->
   bounds, so the module scales it once and holds the result. It holds every photo it admitted for the
   place, so a changed photo count shows on the next page load, and one size, the filling request's, as
-  the crafting module's design does.
+  the crafting module's design does, so a second placement or a layout changed while the backend runs
+  is served that size until the hold ends and the page scales it.
 ref: ''
-reviewed: Zh-aum9q0e0FdAqd7uqpOmi-sqddiwBpFxFKGKjbsO8=
+reviewed: E_hVCMnUkMdo7eTRGZc4LtLfeAB86TXLt-cYzVIavTo=
 status: accepted
 text: |
   The camping module shall serve each photo with its proportions kept and nothing cropped, scaled down
@@ -27,8 +28,6 @@ verification-justification: |
   and, at the route, later or concurrent requests at another size answered with the first-sized
   photos, each fetched once, and later requests for fewer or more photos answered with the first of
   them up to that number, nothing fetched. Leaves unproven what the served photos cost to draw on the
-  display host, which only the appliance's own suite measures; that a scaled photo looks as published,
-  a colour profile or orientation tag the source carries being dropped from it; and a second
-  placement, or a layout changed without a backend restart, being answered at the size its place was
-  first filled at until the hold ends, the page then scaling the photo itself.
+  display host, which only the appliance's own suite measures, and that a scaled photo looks as
+  published, a colour profile or orientation tag the source carries being dropped from it.
 verification-method: test

@@ -123,6 +123,7 @@ specification {
   tag SRS099
   tag SRS100
   tag SRS101
+  tag SRS102
   tag SRS103
   tag SRS104
   tag SRS105
@@ -302,6 +303,7 @@ model {
         #SRS099
         #SRS100
         #SRS101
+        #SRS102
         #SRS104
         #SRS113
         #SRS114
@@ -518,6 +520,7 @@ model {
         #SRS094
         #SRS095
         #SRS100
+        #SRS102
         #SRS104
         #SRS107
         #SRS108
