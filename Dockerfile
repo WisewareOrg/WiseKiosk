@@ -7,7 +7,7 @@ RUN cd frontend && node_modules/.bin/orval
 RUN frontend/node_modules/.bin/json2ts --input frontend/src/config/schema.json --output frontend/src/config/types.ts --additionalProperties false
 RUN frontend/node_modules/.bin/vite build frontend
 # vite copies frontend/public/ into dist/, the gitignored local config.json with it; where a
-# deployment's configuration comes from instead is ADR 0021 rev 4's and ADR 0020 rev 6's.
+# deployment's configuration comes from instead is ADR 0021 rev 5's and ADR 0020 rev 6's.
 RUN rm -f frontend/dist/config.json
 
 FROM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build

@@ -14,17 +14,16 @@ Conventions are [`docs/requirements/README.md`](../../../docs/requirements/READM
 authoritative where this file and it disagree. This skill is the sequence and the checklist; that
 document is the reasoning.
 
-Run every command from the silo's venv: `docs/requirements/.venv/bin/doorstop`.
+Run every command through `uv run --locked doorstop`.
 
 ## The sequence
 
 ```sh
-D=docs/requirements/.venv/bin/doorstop
-$D add SRS                 # creates the next SRS0NN.yml at the next level
+uv run --locked doorstop add SRS                 # creates the next SRS0NN.yml at the next level
 # …author the file…
-$D link SRS0NN SYS0MM      # child first, parent second
-$D review SRS0NN           # stamps the item body
-$D clear SRS0NN            # stamps the parent link
+uv run --locked doorstop link SRS0NN SYS0MM      # child first, parent second
+uv run --locked doorstop review SRS0NN           # stamps the item body
+uv run --locked doorstop clear SRS0NN            # stamps the parent link
 ```
 
 **A new item needs two stamps and `review` writes only one.** After `link` the link reads

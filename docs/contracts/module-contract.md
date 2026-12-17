@@ -9,7 +9,7 @@ A module is added by editing the repository: writing the module's files, and —
 upstream-backed — adding one registration entry. There is no mechanism to register with at runtime.
 
 The concrete location — which directory holds a module's files — is fixed by the repository
-layout ([ADR 0021 rev 4](../decisions/0021-repository-layout.md)). This page names the parts, not
+layout ([ADR 0021 rev 5](../decisions/0021-repository-layout.md)). This page names the parts, not
 their paths.
 
 ## Two module shapes

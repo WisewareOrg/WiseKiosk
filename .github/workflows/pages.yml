@@ -39,10 +39,8 @@ jobs:
       - name: Validate the architecture model and build its browser-free artifacts and interactive webcomponent bundle
         run: just arch-export
 
-      - name: Install the docs-site toolchain into a local venv (siloed under docs/site/)
-        run: |
-          python -m venv docs/site/.venv
-          docs/site/.venv/bin/pip install -r docs/site/requirements-dev.txt
+      - name: Install the Python tooling environment, locked
+        run: uv sync --locked
 
       - name: Install swagger-ui-dist into the silo (docs/site/), locked
         run: npm --prefix docs/site ci

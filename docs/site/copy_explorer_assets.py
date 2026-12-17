@@ -16,7 +16,7 @@ copying it is conditional on its presence rather than an error, and the
 architecture explorer page simply renders without its interactive view in that
 build.
 
-Usage: docs/site/.venv/bin/python docs/site/copy_explorer_assets.py
+Usage: uv run --locked python docs/site/copy_explorer_assets.py
 Output is generated and gitignored.
 """
 

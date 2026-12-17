@@ -38,9 +38,8 @@ Not everything CI does is a gate. These produce material a person acts on.
   milestone or type label; the ticket gates are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-003 through PROC-005) — they read only the issue a branch names, so the dashboard issue is
-  exempt by construction and no branch may be cut from it. That the root `renovate.json` resolves the
-  pinned preset is § *Repository shape*'s. The project's own image is excluded from Renovate: the
-  committed recipe names the movable `latest` tag by design
+  exempt by construction and no branch may be cut from it. The project's own image is excluded from
+  Renovate: the committed recipe names the movable `latest` tag by design
   ([`DEPLOYMENT.md`](DEPLOYMENT.md) § *Bring-up*), and pinning it
   would loop through `publish.yml` — a merged pin publishes a new digest, which opens the next pin.
 - **Code-scanning results.** Every static-analysis finding is reported to the repository's
@@ -349,11 +348,11 @@ home and cited from the comment.
   outside the population it scans, and nothing widens it.
 
 Whether a comment is narrative rather than mechanism, and whether added comment volume earns its
-place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned (owner,
-2026-08-16). The defect class it targeted is carried by the `review-diff.py` pre-commit hook, which
+place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned
+(2026-08-16). The defect class it targeted is carried by the `review-diff.py` pre-commit hook, which
 surfaces [`CONTRIBUTING.md`](../CONTRIBUTING.md)'s *Comments* checklist questions before a commit, and by
-independent review — across the five-PR ADR 0016 rev 13 adoption wave this produced zero
-comment-discipline findings. Reopens if a narrative block or comment bloat reaches `main` past both.
+independent review, which produced zero comment-discipline findings across the five-PR adoption wave
+ADR 0016 rev 13 records. Reopens if a narrative block or comment bloat reaches `main` past both.
 
 ## Dependency vulnerabilities
 
@@ -891,11 +890,11 @@ changed, which the citation resolver above decides without anyone declaring anyt
   success** — pre-commit's own behaviour, which ADR 0016 rev 13's empty-population ruling permits;
   [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
-  behaviour, not restated here. pre-commit itself is pinned in `scripts/requirements-dev.txt`
-  — installed into `scripts/.venv` by `just hooks-install` and by CI's install step, and covered by
-  Renovate's `pip` manager; each hook repository is pinned by commit SHA in the config, which no
-  Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit autoupdate`, run by
-  hand, is its updater.
+  behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
+  — installed by `uv sync` and `uv run`, and covered by Renovate's `pep621` manager for the pin and
+  its lock maintenance for `uv.lock`; each hook repository is pinned by commit SHA in the config,
+  which no Renovate manager covers — its `pre-commit` manager stays off — so `pre-commit
+  autoupdate`, run by hand, is its updater.
 - **The pull-request title is a Conventional Commit** —
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-009), not restated here — and so is each local commit message, a separate obligation
@@ -939,24 +938,13 @@ changed, which the citation resolver above decides without anyone declaring anyt
   [ADR 0013 rev 5](decisions/0013-work-tracking-invariants.md)'s, not restated here.
 - The Docker build context excludes `.git` and `node_modules`, which the committed `.dockerignore`
   does, along with `.github/`, `.claude/`, `docs/`, the frontend's build and test output, and the
-  `scripts/` virtualenv. That is the whole of what it excludes rather than everything a build of the
-  two source silos reads nothing from: `deploy/`, `boundary/`, the rest of `scripts/`, the justfile
-  and the root's Markdown are unread and in the context. Neither `.git` nor `node_modules` is secret
+  root `.venv`. That is the whole of what it excludes rather than everything a build of the
+  two source silos reads nothing from: `deploy/`, `boundary/`, `scripts/`, the justfile, the root
+  `pyproject.toml` and `uv.lock`, and the root's Markdown are unread and in the context. Neither `.git` nor `node_modules` is secret
   material; both are build hygiene, and a smaller context is a faster and more predictable build. No gate reads that file — this line rather than a check is what records the exclusions, and
   what the image carries is decided by the tier over the built image instead
   (§ *Image tests*). That the image holds no secret is the tree's, under
   SRS025<!-- No secret material in the published image --> (#54).
-- No `justfile` recipe carries a shebang. A recipe is a list of commands; shell control flow is a
-  script, and a script is siloed under `scripts/` where a case can be recorded against it, like every
-  other kind of tooling. Detected from `just`'s own dump rather than from the file's text, so the
-  shape is whatever `just` resolves it to.
-- A depth-1 listing of the repository root holds no `package.json`, `go.mod`, `pyproject.toml`,
-  `requirements*.txt` or `.venv/` — tooling is siloed with the feature it serves. The root
-  `renovate.json` parses as JSON and its `extends` list names the `github>WisewareOrg/wise-renovate`
-  preset, pinned to a tag — the one dependency-update configuration the repository carries directly,
-  the policy itself living in the preset the runner repository publishes. The gate stops at that: it
-  does not verify that a manifest exists wherever a dependency lives, because Renovate discovers
-  manifests on its own, with no per-directory configuration entry for a gate to check against.
 
 ## Action pins and workflow privilege
 

@@ -42,8 +42,7 @@ repo and run where the repo runs.
 ## Decision
 
 Four gates, enforced by a `process` CI job on `pull_request` (to become a required check) and
-mirrored locally by `just check-branch` and the advisory hooks `pre-commit install` wires, once
-`just hooks-install` has put the toolchain in place:
+mirrored locally by `just check-branch` and the advisory hooks `pre-commit install` wires:
 
 1. **Branch shape.** Branches are named `type_number-snake_name` — `type` one of `task`, `bug`,
    `design`, `module`; `number` a GitHub issue number; `snake_name` lowercase snake_case. The full
