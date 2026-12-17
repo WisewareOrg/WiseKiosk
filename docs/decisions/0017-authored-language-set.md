@@ -1,11 +1,10 @@
 # 0017 — Authored language follows the artifact's audience: Go and TypeScript ship, Python checks the repository
 
 **Status:** accepted
-**Decided:** 2026-12-05 (the library rule for what checks this repository widened to the libraries
-the root tooling environment declares, by the owner ruling of 2026-12-02 at #613 root Python tooling
-project; CSS's product-stylesheet disposition added 2026-08-16; the audience rule itself taken
-2026-08-04 in #60 authored-language set, taken after
-the decision [ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md) records settled which authored checks survive at all)
+**Decided:** 2026-12-05 (the library rule, at #613 root Python tooling project; the audience rule
+taken 2026-08-04 in #60 authored-language set, after
+[ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md)'s decision settled which authored
+checks survive at all)
 **Rev:** 11
 
 ## Revisions
@@ -87,7 +86,7 @@ fails on a language that has neither. A set nobody bounded is an obligation nobo
 
 **One of the candidates is already owed and the other is not.** Python is unconditional here for
 reasons that have nothing to do with checks: Doorstop ([ADR 0002 rev 5](0002-requirements-management-doorstop.md))
-and Sphinx ([ADR 0004 rev 3](0004-docs-site-sphinx-needs.md)) both require it, and CI installs it for two jobs
+and Sphinx ([ADR 0004 rev 3](0004-docs-site-sphinx-needs.md)) both require it, and CI installs it
 whatever the check scripts are written in. Nothing obliges Node in the repository-checks layer at
 all — all seven `.mjs` scripts import only `node:fs`, `node:child_process` and `node:path`, and five
 carry a header comment recording that they deliberately scan plain text rather than reach for a
@@ -156,9 +155,9 @@ itself Python. A rule with no subject is not kept for the one file that predates
 toolchain and the classifier arm exactly as they are, so the exclusion of JavaScript would become a
 rule about file extensions.
 
-**A repository script may use any library the root tooling environment declares.** The environment is
-one uv-locked project at the repository root, and it is what makes `doorstop` and `yaml` available to
-a check that reads the requirements tree.
+**A repository script may use any library the root tooling environment
+([ADR 0030 rev 1](0030-python-tooling-at-the-root.md)) declares.** It is what makes `doorstop` and
+`yaml` available to a check that reads the requirements tree.
 
 **The artifacts that did not conform when this was decided each carry a disposition rather than an
 exemption:** `scripts/check-branch.sh` converts (#109 check-branch conversion); the four index, silo

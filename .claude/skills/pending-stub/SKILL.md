@@ -48,7 +48,9 @@ So author it **active**, stamp it, and flip it inactive as a text edit:
 
 ```sh
 # file authored with `active: true`
-uv run --locked doorstop link TST0NN SRS0MM && uv run --locked doorstop review TST0NN && uv run --locked doorstop clear TST0NN
+uv run --locked doorstop link TST0NN SRS0MM
+uv run --locked doorstop review TST0NN
+uv run --locked doorstop clear TST0NN
 # then flip line 1 to `active: false` as plain text
 ```
 

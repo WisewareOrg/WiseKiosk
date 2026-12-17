@@ -34,7 +34,7 @@ Constraints the discussion under issue #21 made hard:
 - **No frontmatter, anywhere, ever.** The repo's Markdown and YAML are read first-class by AI
   tooling and humans; sources stay byte-identical GFM. Anything a site needs beyond the sources
   lives in its own files elsewhere in the repo — never embedded metadata.
-- **Pinned toolchain**: exact-pinned in the root `pyproject.toml`, run through `uv run --locked`.
+- **Pinned toolchain**: every version exact-pinned.
 - The site is a *generated view*: the repo stays self-contained and loses nothing if Pages
   disappears; no document may reference the published site.
 
@@ -55,12 +55,12 @@ the single documentation toolchain.
   (generated, gitignored — never hand-authored); only Doorstop's HTML render is retired.
 - **Prose sources are rendered unchanged.** MyST parses the existing GFM files as they are — no
   frontmatter (MyST requires none), no conversion, no in-source directives. The one structural
-  concession Sphinx demands, the root `toctree`, is confined to the site silo's shim files; it
+  concession Sphinx demands, the root `toctree`, is confined to `docs/site/`'s shim files; it
   never touches a canonical document.
 - **Pinned.** The Python half of the toolchain is exact-pinned in the root `pyproject.toml`'s `dev`
-  group and locked in `uv.lock`; its dependency updates are tracked by Renovate's `pep621` manager. Theme
-  selection (e.g.
-  `sphinx-immaterial`) is an implementation choice inside the silo, not part of this decision.
+  group and locked in `uv.lock`; its dependency updates are tracked by Renovate's `pep621` manager.
+  Theme selection (e.g. `sphinx-immaterial`) is an implementation choice inside `docs/site/`, not
+  part of this decision.
 - **Built identically local and CI.** A `just` recipe builds the site with warnings-as-errors;
   CI runs the same recipe. Pages deployment is a **separate workflow** from `checks.yml`, holding
   `pages: write` + `id-token: write` via OIDC — elevated *permissions*, still **no stored

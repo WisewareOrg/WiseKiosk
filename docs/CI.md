@@ -352,8 +352,8 @@ Whether a comment is narrative rather than mechanism, and whether added comment 
 place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned (owner,
 2026-08-16). The defect class it targeted is carried by the `review-diff.py` pre-commit hook, which
 surfaces [`CONTRIBUTING.md`](../CONTRIBUTING.md)'s *Comments* checklist questions before a commit, and by
-independent review — across the five-PR adoption wave that ADR 0016 rev 14 records this produced zero
-comment-discipline findings. Reopens if a narrative block or comment bloat reaches `main` past both.
+independent review, which produced zero comment-discipline findings across the five-PR adoption wave
+ADR 0016 rev 14 records. Reopens if a narrative block or comment bloat reaches `main` past both.
 
 ## Dependency vulnerabilities
 

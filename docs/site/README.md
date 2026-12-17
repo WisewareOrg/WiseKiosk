@@ -66,8 +66,8 @@ ADR needs no nav edit.
 ## The Doorstop -> sphinx-needs transform
 
 [`doorstop_to_needs.py`](doorstop_to_needs.py) reads the YAML items under
-[`../requirements/{sys,srs,tst}/`](../requirements/README.md) with plain PyYAML — it does not import
-Doorstop, so none of that tool's dependency weight enters this silo. For each item it writes one page
+[`../requirements/{sys,srs,tst}/`](../requirements/README.md) with plain PyYAML, so it depends on
+the item format rather than on Doorstop's API. For each item it writes one page
 under `generated/requirements/items/` holding a single `{sys}`/`{srs}`/`{tst}` sphinx-needs directive: id and
 title and text carried across verbatim, parent links from Doorstop's `links`, status from `active`.
 That item page is the definition every `id` link in the site resolves to, so a link's target always

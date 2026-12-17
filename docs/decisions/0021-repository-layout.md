@@ -47,8 +47,10 @@ than a matter of tidiness,
 and what it unblocks is a set of paths other work resolves.
 
 **The package roots are not the repository root.** A repository whose specification and architecture
-precede its code is not a Go project with documentation inside it. Manifests live in their
-package-root directories, which Renovate discovers there without any per-directory configuration.
+precede its code is not any one package's project. Each package's manifest lives in its package-root
+directory, which Renovate discovers there without any per-directory configuration; the root holds
+only the repository's own tooling manifest ([ADR 0030 rev 1](0030-python-tooling-at-the-root.md)),
+which no container builds from.
 What is left to decide is what the roots are called, what sits in neither, and where a module's files
 go.
 
