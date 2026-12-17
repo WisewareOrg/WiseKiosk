@@ -12,14 +12,16 @@ rationale: |
   SRS021<!-- Frontend runs on a Pi Zero-class browser host --> bounds. Camping is placed once and a
   change of layout restarts the display, so the size a page asks does not change while it runs.
 ref: ''
-reviewed: hVV1nIliTWB86VxAMeZWKc5-OdXusbMDLzk1rsgvM3c=
+reviewed: ky8_aKFQ7Gq466M3gUpyimUUci-4I_3jDJS-BrNJJ0Y=
 status: accepted
 text: |
   The camping page shall ask for each campground's photos at the size, in device pixels, at which it
-  draws them, and shall ask for none while it cannot tell that size.
+  draws them, or at the largest size the module admits where it draws them larger, and shall ask for
+  none while it cannot tell that size.
 verification-justification: |
   Settles, on a rendered page across the regions, viewports, edge band and pixel ratio staged, that
-  each request asks a size covering the drawn photo and no wider than its placement, and that a page
-  it cannot measure asks for nothing. Leaves unproven a layout the suite does not render, and what a
-  photo costs to draw on the viewer's device, which only the appliance measures.
+  each request asks a size covering the drawn photo, or the largest the module admits where the drawn
+  photo is larger, and no wider than its placement, and that a page it cannot measure asks for
+  nothing. Leaves unproven a layout the suite does not render, and what a photo costs to draw on the
+  viewer's device, which only the appliance measures.
 verification-method: test

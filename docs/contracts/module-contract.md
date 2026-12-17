@@ -358,11 +358,13 @@ others are unaffected. A request the page gives up on leaves the backend's call 
 cached, so the next request for it gets it. Camping keeps `DefaultTimeout` for both its suppliers, and its page asks for one place at a time, as
 SRS115<!-- The camping page has one request outstanding at a time -->
 obliges, each request carrying the read's signal and an equal share of the time the read has left, so
-every place is asked within the deadline. A cold place request's worst case is its source's list, the
-drawn campground's park and each of its photos asked one after another, every call at
-`DefaultTimeout`, plus the processing of the photos, whose cost on the backend's host is the bring-up
+every place is asked within the deadline. A cold place request's worst case is its source's list,
+where no list is held, then the drawn campground's park and each of its photos asked one after
+another, every call at `DefaultTimeout`, plus judging the list and processing the photos, whose cost on the backend's host is the bring-up
 on the kiosk in #611 camping module epic to measure, plus any wait behind a fill that an earlier
-request left running. A place that runs out of its share is left out of that read, and the campground
+request left running. The list is asked once for a day of fills, so only the first cold place of
+that day carries it, over four megabytes and more than one place's share at the count ceiling by
+itself; the rest ask a park and their photos. A place that runs out of its share is left out of that read, and the campground
 the backend goes on to fill is stored, so the next request for it gets it. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
@@ -382,9 +384,10 @@ the photo of each of its projects, `crafts × (1 + largest count)`. Its feeds an
 supplier under these figures, so each bucket holds its share of that reading. A photo the bucket
 refuses fails like any other and is left out of the reading, and the next read fills its place
 afresh. Camping's two suppliers take the same rule: its records supplier, asked for the list and for a park,
-is asked twice for each place, so its burst is 2 × 24 = 48; its photos supplier is asked once for each
-photo of each place, so its burst is 24 × 14 = 336. Each admits 10 a minute, as crafting's buckets do,
-which keeps the records supplier's most in an hour, 48 + 60 × 10 = 648, below the 1,000 an hour its
+is asked once for the list and once for each place's park in a cold reading, so its burst is
+1 + 24 = 25; its photos supplier is asked once for each photo of each place, so its burst is
+24 × 14 = 336. Each admits 10 a minute, as crafting's buckets do, which keeps the records supplier's
+most in an hour, 25 + 60 × 10 = 625, below the 1,000 an hour its
 source publishes for one key; the image host is asked without a key and publishes no allowance. A
 fill the bucket refuses fails like any other and leaves its place to the next read.
 
@@ -402,9 +405,12 @@ Crafting's trade is the instance: at 1 MiB the cap refuses the publisher's large
 page leaves out as a failed photo, and the next read fills its place afresh. Camping's records cap is 8 MiB, about twice the
 largest answer its shaping is exercised against, its source's whole list in one answer (4,438,207 B,
 665 campgrounds, as read on 2026-12-17); a park's record is two orders of magnitude smaller, and with
-no success held the list is a transient, lingering at most until the next write. Its photo ceiling is
-1 MiB, a transient download bound set above the largest photo sampled at the width it asks for
-(405,682 B, the largest of 40 sampled on 2026-12-17), and a decoded photo is bounded besides at
+no success held the raw list is a transient, lingering at most until the next write, the module
+holding only the eligible campgrounds it judged from it. Its photo ceiling is 1 MiB, set above the
+largest photo sampled at the width it asks for (405,682 B, the largest of 37 sampled on 2026-12-17,
+whose median was 149,628 B); it bounds a photo's download and, because a campground carries up to 14
+photos where a crafting card carries one, also each photo the module holds, a photo whose scaled
+encoding passes it being refused as a photo it does not admit. A decoded photo is bounded besides at
 2,000,000 px, above any photo the host resized to that width short of a 740 × 2,702 portrait, and
 below most originals the host publishes (33 of the 37 sampled originals whose headers were read, a
 median of 12 Mpx), which are refused from their headers.

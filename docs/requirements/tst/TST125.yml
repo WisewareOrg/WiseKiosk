@@ -4,23 +4,23 @@ header: |
   Pending: a held campground keeps its place across reads, and a place with none held is filled from the campgrounds no place holds
 level: 147
 links:
-- SRS095: -FTtv-O7zJ14EwpMdOom7DvcLoMDeXoaZLPptl_fTDg=
+- SRS095: AdniZ9GxHXMh1gVP2rwfhk1dHS4eG5htXqndzW2fqok=
 normative: true
 rationale: ''
 ref: ''
-reviewed: E3pfotPBRdq1vZpo0rysMOH17ymKfY-jjlYPtO1yCOA=
+reviewed: eOpbYTvMn3E3cSOTQhG0D1Rh8lq2zB-mU7vR6Nh6YcE=
 status: proposed
 text: |
   Pending: at the module's route, through its own suppliers against a staged source, each read asking
   every place in turn: given a held campground, each read answers its place with it; given nothing
-  held, a read fills the places with distinct eligible campgrounds; a list with fewer eligible
-  campgrounds than places fills as many as it has and answers the rest as having none; a photo that
-  came back but is not admitted is left out of its campground's photos, the rest answered, and a
-  campground none of whose photos is admitted holds no place, which the next read fills afresh; no
-  place is answered with more photos than its request asks for; and once twenty-four hours have passed
-  since a held campground's photos loaded, the next read fills its place afresh, the case staged with
-  the module's own clock. Lands with #677 camping implementation; activated and given a references
-  entry then.
+  held, a read fills the places with distinct eligible campgrounds of the list the module holds; a
+  list with fewer eligible campgrounds than places fills as many as it has and answers the rest as
+  having none; a photo that came back but is not admitted is left out of its campground's photos, the
+  rest answered, and a campground none of whose photos is admitted holds no place, which the next read
+  fills afresh; no place is answered with more photos than its request asks for; and once twenty-four
+  hours have passed since a held campground's photos loaded, the next read fills its place afresh, the
+  case staged with the module's own clock. Lands with #677 camping implementation; activated and given
+  a references entry then.
 verification-justification: |
   Settles that a held campground keeps its place, that an empty place is filled with an eligible
   campground no other place holds, and which photos and campgrounds are left out. Leaves unproven

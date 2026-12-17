@@ -310,7 +310,8 @@ model {
           against the constraint this module declares, and asks the upstream
           client for its source's list, the drawn campground's park and its
           photos with its own mappings, its suppliers holding no success. Holds
-          each place's campground, its photos scaled to the size the page first
+          the eligible campgrounds of the list for a day of fills, and each
+          place's campground, its photos scaled to the size the page first
           asked, until its hold ends, and fills an empty place with a
           campground drawn at random from those no place holds, leaving out
           campgrounds a trailer or RV cannot use or that lack a photo or a

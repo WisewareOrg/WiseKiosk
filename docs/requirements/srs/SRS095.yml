@@ -12,15 +12,15 @@ rationale: |
   its hold ends. The source's list has no order a viewer is owed, as a feed's newest posts are, so an
   empty place is drawn from the whole of it.
 ref: ''
-reviewed: 6bjx7IgwIRkwfFmggkYQtQ4Q7o9mAw3E942oEKYptbo=
+reviewed: VzvWeUrfTJ_XezJOTwgBq2xZ4N02GXaMjBVMyPfJOR8=
 status: accepted
 text: |
   The camping module shall show up to the count of places its configuration names. A campground whose
   photos have loaded shall keep its place for no longer than twenty-four hours after its photos
   loaded, whether or not its source's list still names it or answers; and a place no held campground
-  fills shall be filled afresh on each read with a campground drawn at random from those its source's
-  list names that no place holds. It shall leave out a campground any of whose photos it cannot fetch,
-  a photo it does not admit, and a campground none of whose photos it admits.
+  fills shall be filled afresh on each read with a campground drawn at random from the eligible
+  campgrounds of the list it holds that no place holds. It shall leave out a campground any of whose
+  photos it cannot fetch, a photo it does not admit, and a campground none of whose photos it admits.
 verification-justification: |
   Which campgrounds keep their places, how long they keep them, which places are asked for, and which
   photos and campgrounds are left out are decidable from a staged source, a driven clock and a stubbed

@@ -1,30 +1,32 @@
 active: false
 derived: false
 header: |
-  Pending: the camping hold, the list asked afresh and the read cadence keep a shown campground within twenty-four hours and five minutes of its source
+  Pending: the camping list and place holds and the read cadence keep a shown campground within twenty-four hours and five minutes of its source
 level: 159
 links:
-- SRS104: 1hVkLf6pbQZ2jw5QubDUfkUiKqiXsYNGTfue8P-zNvg=
+- SRS104: RqXyubH4d9gFFNj8jLaW07W4tmQJhitMVgmbRDnVJuw=
 normative: true
 rationale: ''
 ref: ''
-reviewed: -y2hp4jaxTqiJA_qVKsDuEucVvNFyTGHpW_Sz_zYos0=
+reviewed: GAZeAi1sRVMIsjPpnxedra16uN-oBZgEptj7Rk_-gSs=
 status: proposed
 text: |
   Pending: at the module's route, through its own suppliers against a staged source, under the
-  module's own clock: two places filled one after the other, the staged list changing between them,
-  the second is drawn from the list as changed; and a held campground is answered for its place just
-  short of twenty-four hours after it was held, and its place filled afresh once they have passed.
-  With a campground's fill staged to take minutes, and on the page one place's answer staged to come
-  slowly, the held campground stops being answered, counted from when its list was asked, early enough
-  that a read asking for its place still ends within twenty-four hours of that ask. And on the
+  module's own clock: a fill once the list's hold has passed is drawn from the staged list as changed
+  since the last read; a held campground is answered for its place just short of twenty-four hours
+  after the list it was drawn from was asked, and its place filled afresh once they have passed; and a
+  campground drawn from a list late in that list's hold stops being answered when the list's hold
+  ends. With a campground's fill staged to take minutes, and on the page one place's answer staged to
+  come slowly, the held campground stops being answered, counted from when its list was asked, early
+  enough that a read asking for its place still ends within twenty-four hours of that ask. And on the
   rendered page under a driven clock, against a staged answer that changes: once the page's
   five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
   Lands with #677 camping implementation; activated and given a references entry then.
 verification-justification: |
-  Settles each part of the bound: a fill draws from the list as it stands, a campground is held for no
-  longer than twenty-four hours, counted from when its list is asked and ending early enough that a
-  read asking for it ends within the day, and the page shows a changed answer once its five-minute
-  read interval has passed. Leaves unproven the bound as one observed age, each part holding only its
-  own figure; and any ageing that appears only over a span longer than the suite runs.
+  Settles each part of the bound: a list read afresh is drawn from as it stands, a campground is held
+  for no longer than twenty-four hours counted from when its list was asked, late draws included, and
+  ending early enough that a read asking for it ends within the day, and the page shows a changed
+  answer once its five-minute read interval has passed. Leaves unproven the bound as one observed age,
+  each part holding only its own figure; and any ageing that appears only over a span longer than the
+  suite runs.
 verification-method: test

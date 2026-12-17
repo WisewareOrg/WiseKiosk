@@ -1,23 +1,25 @@
 active: false
 derived: false
 header: |
-  Pending: the camping list and a park are asked only for a place no held campground fills, with one request in flight
+  Pending: the camping list is asked once a day and a park only for a place no held campground fills, with one request in flight
 level: 160
 links:
-- SRS105: Xw0YRF6NjxopN-6tsAGvoRun8Inuk5an3VilKiKFLOY=
+- SRS105: ko9XBpSt7oK4ixqKpCztyyhuB68lrGbnIQh8Z4rMB44=
 normative: true
 rationale: ''
 ref: ''
-reviewed: wSj0Mp2GHUGCMY5MDHEMYJEGAi1TpItcI3tSS70r0r4=
+reviewed: nhq1lbnLVCBmVHu1l-18hQ1j_qG0wRYRQQfhTh7iRrM=
 status: proposed
 text: |
-  Pending: at the module's route, through its own suppliers against a staged source: a request for a
-  place a held campground fills asks nothing of the list or of any park, and a request for an empty
-  place asks the list once and its drawn campground's park once. And, by the framework's test, callers
-  missing on one list or one park at once share one request. Lands with #677 camping implementation;
-  activated and given a references entry then.
+  Pending: at the module's route, through its own suppliers against a staged source, under the
+  module's own clock: a request for a place a held campground fills asks nothing of the list or of any
+  park; requests for several empty places, the first with no list held, ask the list once between them
+  and each its drawn campground's park once; a request for an empty place just short of twenty-four
+  hours less a minute after the list was asked asks nothing of the list, and one once that has passed
+  asks it again. And, by the framework's test, callers missing on one list or one park at once share
+  one request. Lands with #677 camping implementation; activated and given a references entry then.
 verification-justification: |
-  Settles the one trigger for a list or park request and its absence for a held place, and, by the
-  cited test, one request in flight. Leaves unproven what the source makes of the rate, and the bound
-  across a backend restart, which drops every held campground.
+  Settles when the list and a park are asked, the list's hold at its edge, and their absence for a
+  held place, and, by the cited test, one request in flight. Leaves unproven what the source makes of
+  the rate, and the bound across a backend restart, which drops the list and every held campground.
 verification-method: test

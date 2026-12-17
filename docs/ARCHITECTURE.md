@@ -214,7 +214,8 @@ each; the call belongs to the supplier rather than to any caller, so a caller th
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
 mapping makes of the body is never held. A module that must hold a processed value holds it
-itself: camping holds each place's campground, its photos scaled to the size the page asked.
+itself: camping holds each place's campground, its photos scaled to the size the page asked, and the
+eligible campgrounds of the list it reads once for a day of fills.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -406,12 +407,16 @@ built transiently, a photo's reply holding that photo's bytes and the list's non
 The camping module's, however many placements there are, is:
 
 - the path and time of each photo answered within 24 hours, swept on each fill;
+- the eligible campgrounds of one list, held for its day of fills: each carries its name, park code,
+  description, state and photo addresses, about 0.35 MB for the 326 eligible as read on 2026-12-17,
+  and at most what the 8 MiB records cap admits;
 - at most 24 held campgrounds, expired ones included until their place refills, each with its text
-  and up to 14 photos: a scaled photo is under 2,000,000 px, so about 8 MB at most once encoded, and a
-  photo kept as fetched is at most the photo ceiling (both figures are in
-  [the module contract](contracts/module-contract.md)'s free-choice record), so the 336 photos at the
-  ceilings come to about 2.7 GB in the worst case, and to a few hundred kilobytes a photo at the size
-  a column draws;
+  and up to 14 photos. A photo is held at the size the page asked, at most 604 px on its shorter side,
+  and at most the 1 MiB photo ceiling once encoded, a scaled photo over it being refused (both figures
+  are in [the module contract](contracts/module-contract.md)'s free-choice record), so the 336 photos
+  at the ceilings come to at most 336 MiB, the 48 at the defaults to at most 48 MiB, and at the
+  photos sampled, whose 740 px downloads had a median of about 150 KB before scaling down, to some
+  tens of megabytes;
 - at most one lingering raw body per supplier, the list's the larger, under its 8 MiB cap;
 - held list and park failures, with no body;
 - one list being judged and one decode as transients, since fills run one at a time;

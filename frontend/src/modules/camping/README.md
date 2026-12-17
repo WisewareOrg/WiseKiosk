@@ -104,6 +104,12 @@ filter.
 **The card is one frame column wide** — 618.4 px outer, 582.0 px inside the shared card's padding and
 border — **in every region**. A column region is exactly that wide, so the card fills it. A full-width
 region does not stretch the card: it stays a column wide and sits at the region's anchor.
+A column is a third of the viewport's width less the edge band on each side, and the card's padding
+and border are the same at any band, so the widest card is at the kiosk viewport with no edge band:
+a 640.0 px column, 603.6 px inside, and a column body of 603.6 × 578.6. That is the largest photo
+body the card draws at the supported viewports, the two desktop viewports giving narrower columns;
+it is derived from the frame's column width rather than rendered, and the photo size the module
+admits is set from it (SRS114<!-- The camping module admits a photo size of 1 to 604 -->).
 
 **The card keeps a one-line-header card's footprint.** The header's second line takes its height from
 the body rather than adding to the card: in a column the body is as tall as the card's inner width,
@@ -320,7 +326,8 @@ never a blank region (the styling contract; the
   not answered, as on a cold start while the backend is still filling. When a read is this failure is
   SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure -->'s, and its drawing as the only turn
   SRS111<!-- The camping module draws its failure as its only turn, saying why -->'s. Set as the status, *No campgrounds right now* is one line, 449.4 px of the 582.0 px
-  room; the other two wordings are not measured.
+  room. The other two are not measured here: the closed card wraps a long message within the card, so
+no width is obliged of them, and phase 3's render of the closed card measures each as it lands.
 - **Unavailable** — no place the read asked for came back, with a campground or as having none. The
   same **closed card**, with the first failure's message exactly as the module is handed it. Its
   wording is the framework's, the same for every module, which ticket 674 "Plain-language failure

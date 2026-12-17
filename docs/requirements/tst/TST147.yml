@@ -4,21 +4,21 @@ header: |
   Pending: each camping request asks a photo size that covers the drawn photo and stays within its placement
 level: 142
 links:
-- SRS112: AqTfIA-kNCR_p4kTcY79bHBqd8s6dSBVd8DUvj0jWqk=
+- SRS112: _Xn5tU9oNySduteCvkJBi6VXLXtkA6YoN3Iefo51Mrk=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 3L5ocDcDUyKVPOoEcbA7daxIBl0SKqckwPxMvE6ff7U=
+reviewed: sKAHHxiEf8c6FtCgXvP4egmKwGBaTtaSMKfdLmxZbNg=
 status: proposed
 text: |
   Pending: render test with the module's route stubbed, in a column region and in a third-height
   region, at each viewport the render suite runs, at an edge band other than its default and at a
   device pixel ratio above one, asserting that each request asks a size no smaller than the drawn
-  photo's width and its height and no larger than its placement's width, in device pixels; and, in
-  the page's read with no placement laid out to measure and with one measured at zero width, that no
-  request is made. Lands with #677 camping implementation; activated and given a references entry
-  then.
+  photo's width and its height, or 604 where either is larger, and no larger than its placement's
+  width nor 604, in device pixels; and, in the page's read with no placement laid out to measure and
+  with one measured at zero width, that no request is made. Lands with #677 camping implementation;
+  activated and given a references entry then.
 verification-justification: |
-  Settles the size asked across the layouts staged. Leaves unproven a layout the suite does not
-  render.
+  Settles the size asked across the layouts staged, the pixel ratio above one reaching the module's
+  largest size. Leaves unproven a layout the suite does not render.
 verification-method: test

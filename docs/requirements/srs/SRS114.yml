@@ -1,28 +1,29 @@
 active: true
 derived: false
 header: |
-  The camping module admits a photo size of 1 or more, with no upper bound
+  The camping module admits a photo size of 1 to 604
 level: 117
 links:
 - SYS013: BQThEnadHSAO7IyttzriWfRM49PK8CiRX7uifgMsOBg=
 normative: true
 rationale: |
   The framework hands each module its own parameter constraint
-  (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and a
-  page draws a photo at no less than one device pixel. A larger size costs nothing, a photo never
-  being enlarged
-  (SRS113<!-- The camping module serves each photo scaled down to the size its place was filled at, and those same photos while it holds the campground -->),
-  so none is set.
+  (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and a page
+  draws a photo at no less than one device pixel. 604 is the largest photo body a camping card draws
+  at the supported viewports, 603.6 px wide in one frame column at the 1920 by 1080 kiosk with no edge
+  band (the module's UI design spec, Placement and shape), and a larger size would only grow what the
+  backend holds for each of up to 336 photos on its host
+  (SYS007<!-- The declared minimum host, and staying within it -->).
 ref: ''
-reviewed: xeqwR9_dr9urwF4rQm_ycXT_5FgcdRtck_kPQ7Ld16A=
+reviewed: eC8dr6op9zlrKylw01ivHB8pk7nXYvg-VeOKO6_h2yc=
 status: accepted
 text: |
-  The camping module shall admit, in the requests it judges, a photo size that is a whole number of
-  at least 1, setting it no upper bound, and shall reject a request carrying any other size, or
-  none, with nothing sent upstream.
+  The camping module shall admit, in the requests it judges, a photo size that is a whole number from
+  1 to 604, and shall reject a request carrying any other size, or none, with nothing sent upstream.
 verification-justification: |
-  Settles, at the module's route, that a size of 1 is admitted and one below it or absent rejected
-  with nothing fetched, a request for a held place included, and that a size far above any photo is
-  admitted. Leaves unproven a size beyond the integer the request is decoded into, and one that is
-  not a whole number, which the decoding refuses rather than the module.
+  Settles, at the module's route, that a size of 1 and of 604 is admitted and one of 0, of 605 or
+  absent rejected with nothing fetched, a request for a held place included. Leaves unproven a size
+  beyond the integer the request is decoded into, and one that is not a whole number, which the
+  decoding refuses rather than the module; and that 604 stays the largest body drawn when the frame or
+  the card's spacing changes, which nothing re-derives.
 verification-method: test
