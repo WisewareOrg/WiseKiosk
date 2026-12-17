@@ -2,14 +2,10 @@
 
 **Status:** accepted
 **Decided:** 2026-07-22 (issue #21)
-**Rev:** 3
+**Rev:** 2
 
 ## Revisions
 
-- **rev 3** — 2026-12-05 — the Python half of the toolchain is pinned in the root `pyproject.toml`
-  and run through `uv run --locked`, in place of a `docs/site/` requirements file and local venv, and
-  the passages that called it a silo are restated; what was chosen is unchanged, so the Decided date
-  does not move (#613 root Python tooling project).
 - **rev 2** — 2026-09-04 — replaces two stale references to a `pip` Dependabot ecosystem with
   timeless statements of the `pip` update-tracking entry; what was chosen is unchanged, so the
   Decided date does not move (#223 renovate cutover).
@@ -49,7 +45,7 @@ the single documentation toolchain.
   This machinery is mature, maintained, and purpose-built for exactly the SYS→SRS→TST shape; on
   every alternative it would be bespoke code owned here forever.
 - **Doorstop stays canonical.** This does **not** supersede
-  [ADR 0002 rev 5](0002-requirements-management-doorstop.md): the YAML items under
+  [ADR 0002 rev 4](0002-requirements-management-doorstop.md): the YAML items under
   `docs/requirements/` remain the requirements source and `doorstop --error-all` remains the gate.
   A **thin, presentation-free transform** generates need objects from the YAML at build time
   (generated, gitignored — never hand-authored); only Doorstop's HTML render is retired.
@@ -57,10 +53,8 @@ the single documentation toolchain.
   frontmatter (MyST requires none), no conversion, no in-source directives. The one structural
   concession Sphinx demands, the root `toctree`, is confined to `docs/site/`'s shim files; it
   never touches a canonical document.
-- **Pinned.** The Python half of the toolchain is exact-pinned in the root `pyproject.toml`'s `dev`
-  group and locked in `uv.lock`; its dependency updates are tracked by Renovate's `pep621` manager.
-  Theme selection (e.g. `sphinx-immaterial`) is an implementation choice inside `docs/site/`, not
-  part of this decision.
+- **Pinned.** The Python half of the toolchain is exact-pinned. Theme selection (e.g.
+  `sphinx-immaterial`) is an implementation choice inside `docs/site/`, not part of this decision.
 - **Built identically local and CI.** A `just` recipe builds the site with warnings-as-errors;
   CI runs the same recipe. Pages deployment is a **separate workflow** from `checks.yml`, holding
   `pages: write` + `id-token: write` via OIDC — elevated *permissions*, still **no stored
@@ -110,8 +104,7 @@ unchanged, pinned Python toolchain, single toolchain) is still met.
   hand-authored `needtable`/`needflow`/matrix directives — are legitimate silo content, distinct
   from both the transform output and the toctree shims; hand-authoring them does not violate this
   boundary.
-- **More pinned Python dependencies.** The site's packages join the root project's `dev` group and
-  its lockfile.
+- **More pinned Python dependencies** to keep current.
 - **First workflow with elevated permissions.** `checks.yml` stays read-only; the Pages workflow
   alone holds `write` scopes, kept separate so the verification pipeline's blast radius does not
   grow.

@@ -13,9 +13,8 @@ phase 2 Container closed and the decomposition this projects landed as
   root project and the root-manifest assertion is gone, so nothing forces the package roots off the
   repository root, and the passages that argued from the rule are restated on the grounds that stand
   independently: the repository is not any one package's project, and a Dockerfile is not a
-  dependency manifest. The route registration is located in the process's assembly file, where #635
-  one web-API path moved it. The layout itself is unchanged, so the `Decided` date does not move
-  (#613 root Python tooling project).
+  dependency manifest. The layout itself is unchanged, so the `Decided` date does not move (#613 root
+  Python tooling project).
 - **rev 4** — 2026-09-15 — drops the "committed" clause and the "committed because the gate is a
   `git diff`" causal sentence: [ADR 0008 rev 6](0008-boundary-contract-openapi-codegen.md) generates
   the boundary types at build rather than committing them. The layout claim itself — which package

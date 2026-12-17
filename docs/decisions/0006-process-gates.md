@@ -3,16 +3,12 @@
 **Status:** deprecated; ticket-metadata obligations extended and the parent-ticket definition added by
 [ADR 0013 rev 5](0013-work-tracking-invariants.md), whose read-only stance this ADR's rejected
 write-scoped-token alternative supplies; gate path corrected by
-[ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md)
+[ADR 0016 rev 13](0016-maintained-tools-for-standard-artifacts.md)
 **Decided:** 2026-07-22 (process-gates design discussion, ticket #27)
-**Rev:** 7
+**Rev:** 6
 
 ## Revisions
 
-- **rev 7** — 2026-12-05 — the local mirror's install step: the `hooks-install` recipe is gone, and
-  `uv run --locked pre-commit install` provisions the toolchain on use and wires the hooks; no gate
-  changes, and what was chosen is unchanged, so the Decided date does not move (#613 root Python
-  tooling project).
 - **rev 6** — 2026-10-01 — drops "strict" from the required-checks consequence: `main` merges through
   a merge queue, not strict up-to-date protection, and how the merge path is protected is
   [`../CI.md`](../CI.md) § *Gate wiring*'s to state, not this record's; what was chosen is
@@ -46,8 +42,7 @@ repo and run where the repo runs.
 ## Decision
 
 Four gates, enforced by a `process` CI job on `pull_request` (to become a required check) and
-mirrored locally by `just check-branch` and the advisory hooks `uv run --locked pre-commit install`
-wires:
+mirrored locally by `just check-branch` and the advisory hooks `pre-commit install` wires:
 
 1. **Branch shape.** Branches are named `type_number-snake_name` — `type` one of `task`, `bug`,
    `design`, `module`; `number` a GitHub issue number; `snake_name` lowercase snake_case. The full
@@ -107,7 +102,7 @@ wires:
   mutate, and CI stays read-only.
 - **A gate path with no toolchain** — *plain sh + curl + jq — no toolchain*, the property this record
   was decided under. Rejected under
-  [ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md): the Conventional-Commit
+  [ADR 0016 rev 13](0016-maintained-tools-for-standard-artifacts.md): the Conventional-Commit
   convention is a public one rather than a rule of this repository's own, so it is delegated to a
   maintained tool and the local hook layer follows it there. What the property bought was a
   contributor needing nothing installed to run the gates; what it cost was an authored parser for a

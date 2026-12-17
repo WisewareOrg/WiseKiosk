@@ -2,14 +2,10 @@
 
 **Status:** deprecated
 **Decided:** 2026-07-21 (requirements-system spike, issue #14)
-**Rev:** 5
+**Rev:** 4
 
 ## Revisions
 
-- **rev 5** — 2026-12-05 — Doorstop is a dependency of the root `pyproject.toml`, its version pinned by
-  wise-ci's check-reqs manifest and locked in `uv.lock`, in place of a requirements file under
-  `docs/requirements/` that no longer exists; what was chosen is unchanged, so the Decided date does
-  not move (#613 root Python tooling project).
 - **rev 4** — 2026-09-04 — replaces the stale claim that a `pip` Dependabot ecosystem entry is what
   tracks the venv's dependencies with a timeless statement of the update-tracking entry itself; what
   was chosen is unchanged, so the Decided date does not move (#223 renovate cutover).
@@ -42,9 +38,8 @@ three-document V-model tree: `SYS` (needs) → `SRS` (shall statements) → `TST
 whose `references` point at the real verifying files). Validation is wired into the same gate
 developers and CI already run: a strict `just check-reqs` (`doorstop --error-all`) that fails on any
 suspect, unreviewed, orphaned, or unresolved-reference item, mirrored exactly by the `requirements`
-job in [`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml). Doorstop is a
-dependency of the root `pyproject.toml`, its version pinned by wise-ci's check-reqs manifest and
-locked in `uv.lock`; it is dev tooling only, no application Python ships.
+job in [`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml). Doorstop is dev
+tooling only; no application Python ships.
 
 ## Alternatives considered
 
@@ -71,8 +66,8 @@ locked in `uv.lock`; it is dev tooling only, no application Python ships.
   to a file only proves the link is real — that the check *passes* is proven by `just verify` and the
   test suite. This division is deliberate and is the mental model to hold: Doorstop = the graph is
   complete and current; the runner = the checks in the graph actually pass.
-- **Python enters the dev toolchain.** A dependency and its update tracking join the root project. This is
-  contained to dev tooling; the shipped artifact (a Go static binary) is untouched.
+- **Python enters the dev toolchain.** This is contained to dev tooling; the shipped artifact (a Go
+  static binary) is untouched.
 - **Doorstop cannot reference files under dot-directories.** Its reference finder skips any path with
   a dot-prefixed component, so a `type: file` reference to `.github/workflows/checks.yml` (or anything
   under `.github/`, `.venv/`, etc.) does not resolve. Where a requirement is verified by CI wiring

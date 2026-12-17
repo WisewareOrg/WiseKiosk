@@ -7,12 +7,13 @@ point of writing one down. A decision with no real alternative considered is a c
 belongs in a commit message, not here. New ADR: copy [`TEMPLATE.md`](TEMPLATE.md), take the lowest
 free number, and add it to the table.
 
-**An ADR is versioned, not frozen.** Merged text is revisable, and a correction is a new rev rather
-than a block appended to the old text. Where the rev lives on the ADR, and how its *Revisions*
+**An ADR is versioned, not frozen.** A rev records a change to what was decided or why, and is a new
+rev rather than a block appended to the old text. Correcting a mechanism the decision does not rest
+on — a path, a file or recipe name, an install step — changes no decision and is edited in place
+without a rev. Where the rev lives on the ADR, and how its *Revisions*
 section records one line per rev, are
 [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own, not
-restated here. Prior text is in git. Nothing bounds when a rev is permitted — that is a judgement
-call.
+restated here. Prior text is in git. Beyond that, when a rev is warranted is a judgement call.
 
 **A rev that changes what was chosen moves the `Decided` date with it**, because that date is when
 the choice was taken, not when the work merged. A rev that changes only how the decision is stated
@@ -28,8 +29,8 @@ a live number** — [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise
 own rejection, not restated here.
 
 **Supersession is expressed through revving.** The replacing ADR lands alongside, and the replaced
-one takes a rev whose *Revisions* line records `superseded by ADR NNNN rev M` — wholly, with
-`Status:` flipped, or in the named part. A decision simply gone is `deprecated`.
+one takes a rev whose *Revisions* line records `superseded by ADR NNNN rev M`, with `Status:`
+flipped. A decision simply gone is `deprecated`.
 
 **Numbers are contiguous** —
 [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own rule,
@@ -40,11 +41,11 @@ amended, so a number in git history need not mean what it means here.
 | # | Rev | Decided | Decision |
 |---|---|---|---|
 | [0001](0001-backend-language-go.md) | 1 | 2026-07-21 | Backend in Go; the frontend/backend boundary contract is generated from one schema |
-| [0002](0002-requirements-management-doorstop.md) | 5 | 2026-07-21 | Requirements tracked and V&V-gated with Doorstop (SYS→SRS→TST tree) |
+| [0002](0002-requirements-management-doorstop.md) | 4 | 2026-07-21 | Requirements tracked and V&V-gated with Doorstop (SYS→SRS→TST tree) |
 | [0003](0003-architecture-as-code-likec4.md) | 4 | 2026-07-22 | Architecture modeled as code with LikeC4; browser-free Mermaid codegen, staleness-gated, plus an interactive rendering embedded in the docs site |
-| [0004](0004-docs-site-sphinx-needs.md) | 3 | 2026-07-22 | Documentation site built with Sphinx + MyST + sphinx-needs; traceability rendered by sphinx-needs, deployed to GitHub Pages |
+| [0004](0004-docs-site-sphinx-needs.md) | 2 | 2026-07-22 | Documentation site built with Sphinx + MyST + sphinx-needs; traceability rendered by sphinx-needs, deployed to GitHub Pages |
 | [0005](0005-traceability-gating.md) | 5 | 2026-09-07 | All work traces to the requirements tree via in-repo gates; forward evidence and drift are Doorstop's own `references` + `keyword` and its sha hook, no gate over tests no item claims, derived verification status, tree as backlog; gate 3 is a tree-blind unit-test coverage bar, folded into `verify`, ratcheting to 100% |
-| [0006](0006-process-gates.md) | 7 | 2026-07-22 | Process gates: branches named type_number-snake_name, typed by ticket template and linked to an open issue; Conventional-Commit PR titles |
+| [0006](0006-process-gates.md) | 6 | 2026-07-22 | Process gates: branches named type_number-snake_name, typed by ticket template and linked to an open issue; Conventional-Commit PR titles |
 | [0007](0007-config-validation-allocation.md) | 2 | 2026-08-07 | Config validation is frontend-owned: the schema's rules are enforced by exactly one implementation, which runs in the page; the backend is config-blind |
 | [0008](0008-boundary-contract-openapi-codegen.md) | 8 | 2026-12-04 | Boundary contract: one OpenAPI schema (3.0.3 now, 3.1 later), the whole wire contract — routes, server and types in Go, with the client in TypeScript — generated from it on both sides at build, when missing, never committed, and compiled |
 | [0009](0009-verification-justification-attribute.md) | 3 | 2026-07-24 | Every item stores a `verification-justification` naming what its verification settles and what it does not; fingerprint-fenced |
@@ -54,7 +55,7 @@ amended, so a number in git history need not mean what it means here.
 | [0013](0013-work-tracking-invariants.md) | 5 | 2026-08-02 | Ticket metadata is gated at merge, read-only: a milestone and exactly one type label; a sub-issue means a shared merge target, not topical grouping |
 | [0014](0014-documentation-index-claims-documents.md) | 4 | 2026-08-02 | A tracked document is claimed by a row in the documentation index, machinery under a top-level dot-directory aside; both sides of that are derived from `git ls-files`, never from a hand-maintained inventory or an exclusions list |
 | [0015](0015-container-toolchain-and-image-annotations.md) | 4 | 2026-08-02 | Image built with Docker Buildx; nine OCI keys carried as config labels and manifest annotations, none hardcoded in the Dockerfile, `.revision` bound to the published commit |
-| [0016](0016-maintained-tools-for-standard-artifacts.md) | 14 | 2026-08-03 | A check is authored where the obligation it asserts is this repository's own rule, and delegated to a maintained tool where it is a public convention; zizmor, actionlint, lychee, commitlint and pre-commit replace four authored checks, and three obligations are retired |
+| [0016](0016-maintained-tools-for-standard-artifacts.md) | 13 | 2026-08-03 | A check is authored where the obligation it asserts is this repository's own rule, and delegated to a maintained tool where it is a public convention; zizmor, actionlint, lychee, commitlint and pre-commit replace four authored checks, and three obligations are retired |
 | [0017](0017-authored-language-set.md) | 11 | 2026-12-05 | Authored language follows the artifact's audience: Go, TypeScript and CSS for what ships, Python (the standard library and the root tooling environment's libraries) for what checks the repository; sh and JavaScript author nothing, and a toolchain's own configuration format is invoking rather than authoring |
 | [0018](0018-frontend-svelte-vite-static-spa.md) | 1 | 2026-08-04 | Frontend is Svelte 5 + Vite, emitted as a static single-page bundle and served as files by the Go backend; no server-side rendering, no router, no meta-framework |
 | [0019](0019-boundary-at-what-deploys-and-tag-tier.md) | 7 | 2026-08-04 | The architecture boundary is what deploys; an element earns a place where the system exchanges something with it, a component by its interface, and the Deployment level draws hosts, processes and the files beside them; every accepted requirement binds, tagged at the tier its level answers to |

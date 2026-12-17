@@ -50,7 +50,7 @@ configured, this repo's hook layer on demand via `just check-hooks`, and the bin
 ## Tickets, branches, and titles
 
 Open an issue from a template first: the branch name is derived from it. Enforced by
-`process-gates.yml`'s `check-branch` job ([ADR 0006 rev 7](docs/decisions/0006-process-gates.md)),
+`process-gates.yml`'s `check-branch` job ([ADR 0006 rev 6](docs/decisions/0006-process-gates.md)),
 wise-ci's action at a pinned commit, with `just check-branch` the same script run locally once a
 PR exists. Nothing checks branch shape before that: there is no local pre-push mirror. **Nothing
 checks the name at `git switch -c`**, which is where it is chosen and where it goes wrong, and the
