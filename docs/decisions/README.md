@@ -1,19 +1,18 @@
 # Architecture decision records
 
-**Rev:** 2
+**Rev:** 1
 
 An ADR captures a decision **with a rejected alternative** — the "why not the other way" is the whole
 point of writing one down. A decision with no real alternative considered is a changelog entry and
 belongs in a commit message, not here. New ADR: copy [`TEMPLATE.md`](TEMPLATE.md), take the lowest
 free number, and add it to the table.
 
-**An ADR is versioned, not frozen.** A rev records a change to what was decided or why, and is a new
-rev rather than a block appended to the old text. Correcting a mechanism the decision does not rest
-on — a path, a file or recipe name, an install step — changes no decision and is edited in place
-without a rev. Where the rev lives on the ADR, and how its *Revisions*
+**An ADR is versioned, not frozen.** Merged text is revisable, and a correction is a new rev rather
+than a block appended to the old text. Where the rev lives on the ADR, and how its *Revisions*
 section records one line per rev, are
 [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own, not
-restated here. Prior text is in git. Beyond that, when a rev is warranted is a judgement call.
+restated here. Prior text is in git. Nothing bounds when a rev is permitted — that is a judgement
+call.
 
 **A rev that changes what was chosen moves the `Decided` date with it**, because that date is when
 the choice was taken, not when the work merged. A rev that changes only how the decision is stated
@@ -29,10 +28,8 @@ a live number** — [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise
 own rejection, not restated here.
 
 **Supersession is expressed through revving.** The replacing ADR lands alongside, and the replaced
-one takes a rev whose *Revisions* line records `superseded by ADR NNNN rev M`, with `Status:`
-flipped. A decision simply gone is `deprecated`. **A decision that replaces part of an earlier one
-is not a rev of it:** the new ADR names the passage it replaces, and that passage is corrected in
-place.
+one takes a rev whose *Revisions* line records `superseded by ADR NNNN rev M` — wholly, with
+`Status:` flipped, or in the named part. A decision simply gone is `deprecated`.
 
 **Numbers are contiguous** —
 [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own rule,
@@ -75,9 +72,6 @@ amended, so a number in git history need not mean what it means here.
 
 ## Revisions
 
-- **rev 2** — 2026-12-16 — a rev records a change to what was decided or why; correcting a mechanism
-  the decision does not rest on is edited in place, and a partial replacement is named by the new ADR
-  and corrected in place rather than revved (#613 root Python tooling project).
 - **rev 1** — 2026-08-05 — ADRs become versioned documents: merged text is revisable, corrections are
   revs, citations pin a rev, numbers are reusable, and supersession is expressed through revving
   (#118 ADR revisions).

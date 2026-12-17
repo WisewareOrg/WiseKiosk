@@ -112,8 +112,8 @@ table to maintain.
 **The single route registration is framework code and sits outside `modules/`**, in the process's
 assembly file, `backend/cmd/main.go`. The reason is the populations above: every child of `modules/`
 is a module, so a check that walks it is reading a directory listing rather than a listing minus the
-entries it knows to skip — and a listing minus known exceptions is the shape that goes quietly wrong
-when somebody adds a second exception.
+entries it knows to skip — and a listing minus known exceptions is the shape that goes quietly wrong when
+somebody adds a second exception.
 
 **Generated boundary types land inside the package that compiles them**, each in one package
 of its own named for the boundary — `backend/internal/boundary/` and `frontend/src/lib/boundary/` — so
@@ -139,9 +139,10 @@ roster's contents, which is [`../../README.md`](../../README.md)'s.
 **One `modules/<name>/` root holding both halves of a module.** The strongest rival, and it makes the
 module contract's *"added and removed as a unit"* literal rather than a property two checks maintain:
 one directory to add, one to delete, both halves visible together. Rejected on what it costs to reach.
-Go source has to be inside a Go module, so this needs either a root `go.mod` or a second module plus
-a workspace, and a Vite build reaching outside its own root. Then the population argument runs the
-other way: a local module has no backend half, so its directory would hold frontend files only while the shared name promises
+Go source has to be inside a Go module, so this needs either a root `go.mod` or a second
+module plus a workspace, and a Vite build reaching outside its own root. Then the population
+argument runs the other way: a local module
+has no backend half, so its directory would hold frontend files only while the shared name promises
 both. What actually keeps a module removable is the dependency direction the
 contract states and the bijection checks that enforce it, neither of which is adjacency on disk.
 
@@ -212,8 +213,8 @@ the second one to be invented would have to argue against the first rather than 
   count its reasons — a claim about another record's argument goes stale when that record is revised,
   and a pinned citation is green either way, the pin being current while what it is attached to is
   not.
-- **None of this is gated.** It is a convention that becomes checkable as the module and framework
-  structure checks [`../CI.md`](../CI.md) describes are built against these paths. Until then review is the control,
+- **None of this is gated.** It is a convention that becomes checkable as the module and framework structure checks
+  [`../CI.md`](../CI.md) describes are built against these paths. Until then review is the control,
   which is the ordinary division here rather than a weakness of this record.
 
 **Premise that would reopen this:** a third container, or a module shape whose parts do not split

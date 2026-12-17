@@ -689,7 +689,8 @@ direction still needs one, and
 **ADR 0003 rev 4 is corrected in part and superseded in part.** Its reservation of tags as the
 architecture → requirements mechanism stands; the assumption that the tier is always `SRS` falls. Its
 ruling that the Component level would not be built is reversed rather than re-grounded, and is therefore
-superseded by this record — recorded by revving that document. The ground it gave was that building the level
+superseded by this record — recorded by revving that document, which is what
+[`README.md`](README.md) requires of a supersession. The ground it gave was that building the level
 early is an abstraction with a single implementation and no second consumer, citing
 [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)'s generality question. That question asks whether an
 *interface or extension point* has a second consumer, because an abstraction built for one caller

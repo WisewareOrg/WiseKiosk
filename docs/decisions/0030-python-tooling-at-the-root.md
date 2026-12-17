@@ -60,11 +60,6 @@ manifest is deleted, and nothing replaces it. A new manifest below the root show
 
 ## Consequences
 
-- **It replaces the passages that placed the tooling in per-directory environments**: where
-  [ADR 0002 rev 4](0002-requirements-management-doorstop.md) pins Doorstop,
-  [ADR 0004 rev 2](0004-docs-site-sphinx-needs.md)'s siloed site toolchain, and the install step
-  [ADR 0006 rev 6](0006-process-gates.md) gave the local hooks, each corrected in place. The layout
-  argued from the silo rule, so [ADR 0021 rev 5](0021-repository-layout.md) drops it as a premise.
 - **A Python tool is added or removed in one place**, one line in the root `pyproject.toml`, and
   `uv.lock` records the resolution for every job.
 - **A script that imports a declared library is run through `uv run --locked`.** Under bare
