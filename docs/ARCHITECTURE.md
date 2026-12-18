@@ -205,7 +205,7 @@ each; the call belongs to the supplier rather than to any caller, so a caller th
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
 mapping makes of the body is never held. A module that must hold a processed value holds it
-itself: crafting holds each place's card, its title and its photo shaped to the box the page asked.
+itself, as [the module contract](contracts/module-contract.md) describes.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -514,8 +514,7 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. Crafting's read is not bounded by this deadline: it asks its places one at a time, each request
-having the deadline to itself. That exception, and what a card request the page gives up on
+an answer that never came. How crafting's read relates to this deadline, and what a card request the page gives up on
 leaves behind, are [the module contract](contracts/module-contract.md)'s, in the free-choice record's
 outbound-timeout paragraph.
 

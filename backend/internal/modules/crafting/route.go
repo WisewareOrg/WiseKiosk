@@ -70,7 +70,9 @@ type photoKey struct {
 type places struct {
 	feeds, photos *upstream.Supplier
 
-	// lock serialises serve and guards held and answered.
+	// lock serialises serve and guards held and answered. It is a one-slot channel, not a
+	// sync.Mutex: testing/synctest counts a goroutine blocked on a channel as durably blocked,
+	// and not one blocked on a mutex, so a test cannot wait for a second request to queue on one.
 	lock chan struct{}
 	held [][maxCount]heldCard
 	// answered is the moment each photo, at each box, last answered.

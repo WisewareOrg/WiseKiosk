@@ -490,7 +490,7 @@ components:
       type: string
       enum:
         - image/jpeg
-      description: A photo's media type, typed by its bytes; the single generated set both sides read.
+      description: A photo's media type, as the module encodes it; the single generated set both sides read.
     CraftingRequest:
       type: object
       description: >-

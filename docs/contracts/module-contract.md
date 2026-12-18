@@ -420,8 +420,8 @@ looks. The source types it admits are a JPEG and a PNG, the decoders the backend
 filed under a category that holds no project, or titled as an eBook or lookbook, is its own, because
 the source publishes no field that says which posts show a project. The feeds' success hold is 0,
 because the card is held in the route and a read asks a feed only to fill a place that has none. The
-route serves one request at a time, so one feed request and one photo request are in flight at
-once. A request names a craft, a position of 1 to 16 and a window of 1 to 50 no smaller than the
+route serves one request at a time, holding its lock across the feed request and then the photo
+request, so at most one outbound request, feed or photo, is in flight. A request names a craft, a position of 1 to 16 and a window of 1 to 50 no smaller than the
 position (SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->),
 and a box whose width and height are each at least 1, with no upper bound: the photo is never
 enlarged, so the box does not bound what the route allocates.

@@ -80,8 +80,8 @@ export function readCrafting(config: ModuleOptions): Promise<CraftingReading> {
           const answer = latest.get(place);
           if (typeof answer === 'object') return [answer];
           const craftPlaces = asks.map((ask, at) => (ask.craft === craft ? at : -1)).filter((at) => at >= 0);
-          const failed = craftPlaces.every((at) => latest.has(at) && typeof latest.get(at) === 'string');
-          return position === 1 && failed ? [{ available: false, place, craft, message: WORDING[craft][answer as Cause] }] : [];
+          const noCard = craftPlaces.every((at) => latest.has(at) && typeof latest.get(at) === 'string');
+          return position === 1 && noCard ? [{ available: false, place, craft, message: WORDING[craft][answer as Cause] }] : [];
         });
       },
     };
@@ -94,7 +94,7 @@ export function readCrafting(config: ModuleOptions): Promise<CraftingReading> {
   const { asks, latest, reading } = placement;
   const { promise, resolve, reject } = Promise.withResolvers<CraftingReading>();
   placement.running = promise;
-  const running = placement;
+  const thisPlacement = placement;
   void (async () => {
     await document.fonts.ready;
     const box = document.querySelector('[data-crafting-photo]')!.getBoundingClientRect();
@@ -137,7 +137,7 @@ export function readCrafting(config: ModuleOptions): Promise<CraftingReading> {
   })()
     .catch(reject)
     .finally(() => {
-      running.running = undefined;
+      thisPlacement.running = undefined;
     });
   return promise;
 }

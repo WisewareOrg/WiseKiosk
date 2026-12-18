@@ -16,7 +16,7 @@ import (
 
 // The figures photo processing runs under: the most pixels a photo may declare (a free choice
 // recorded in docs/contracts/module-contract.md § Writing the module's requirements), and the
-// quality a scaled JPEG is encoded at.
+// quality a scaled JPEG is encoded at (a free choice, recorded in the same section).
 const (
 	maxPixels   = 2_000_000
 	jpegQuality = 85
