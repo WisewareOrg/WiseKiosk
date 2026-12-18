@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  Each craft is asked for the count and window its configuration names
+  Every place of each craft with no project is asked for on each read, under the count and window its configuration names
 level: 118
 links:
 - SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
@@ -13,23 +13,20 @@ references:
   path: frontend/src/lib/modules.test.ts
   sha: 49e58c7a3431073e008e5091679eb8ac70f70ae46ebad33f43aef5cb250d5e6c
   type: file
-- keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
+- keyword: 'it(''TST096: asks every other place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
+  sha: 5118d2ef7e9c6ec2185767ba6f1de977f16f359def843544e547ab42a11665b5
   type: file
-reviewed: MInko5oBKOWoP1x-ZYR4WkFkzPGRk8ZZIIkdEwpXXOc=
+reviewed: uridY2jPkDkWcmQY7BWgk7sa6iLsLsF-Od3Es6kOdXI=
 status: accepted
 text: |
-  Given a configuration naming, for each craft, a count and recent window that differ from each other
-  craft's and from the schema defaults, apply one read of the module, and observe at the requests the
-  page sends that each craft is asked for each of its places from the first to its configured count
-  and for no other, each under its own configured window, none taking another craft's. Given a place
-  whose answer is staged to come so slowly that the read leaves it unanswered, apply one read, and
-  observe at the requests the page sends that every place after it is still asked for on that read.
+  Given a configuration naming for each craft a count and recent window that differ from each other
+  craft's and from the schema defaults, apply one read, and observe at the stubbed route that each
+  craft is asked for no more places than its count, each under its own craft's window, and that every
+  place with no project is asked for. Given a place whose answer never comes, apply one read, and
+  observe every other place with no project still asked for on that read.
 verification-justification: |
-  Settles that each craft's configured pair reaches the requests the page sends, and that a place
-  left unanswered does not stop the read asking every later place; that the backend fills by the
-  window it is asked for is the shaping's, checked beside it under the same parent.
-  Leaves unproven the chain from configuration through the page and the route to the fill, which no
-  run drives whole.
+  Settles that the configured count and window reach the requests, and that every place without a
+  project is asked on each read whatever another place's answer does. Leaves unproven the whole chain
+  from a request to the fill, which the route's checks hold.
 verification-method: test

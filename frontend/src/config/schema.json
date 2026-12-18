@@ -213,7 +213,7 @@
       "properties": {
         "rotation_interval_seconds": {
           "title": "Rotation interval seconds",
-          "description": "Seconds each project is shown before the rotation advances to the next (SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets -->). Floored at eleven seconds; the crafting module README gives the derivation of the floor (SRS087<!-- The crafting module brings the hidden part of a project's title into view -->).",
+          "description": "Seconds each project is shown before the rotation advances to the next (SRS086<!-- The crafting module shows its projects one at a time, advancing at the interval its configuration sets whether or not a read arrives -->). Floored at eleven seconds; the crafting module README gives the derivation of the floor (SRS087<!-- The crafting module brings the hidden part of a project's title into view -->).",
           "type": "number",
           "minimum": 11,
           "default": 11

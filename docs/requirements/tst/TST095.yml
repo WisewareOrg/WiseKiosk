@@ -4,7 +4,7 @@ header: |
   The configuration admits a craft's count and window at their bounds and refuses them just past
 level: 117
 links:
-- SRS074: pgCVqI8Uxgabsn9I43rFWujlR8Ti_Mx4A-jTNwiz5Yo=
+- SRS074: PxgeylMsTJZ-3zrim-PWNCcfdZjLhyDkYVya2Hzy56A=
 normative: true
 rationale: ''
 ref: ''
@@ -17,7 +17,7 @@ references:
   path: frontend/src/config/validate.test.ts
   sha: 2a3c9a48ace4c7cf7c19a0f90364044849be0064dbd478a190579d29693fa926
   type: file
-reviewed: 6bZ3ejMtPJQaia00UQPxuYMR6hFohUpSzEbVyGy_BrM=
+reviewed: 9Lt3wwxUfPOUzAfwm1FpQWAZkuurKzTqRNXWhlGJL8Q=
 status: accepted
 text: |
   Given a configuration naming one craft's count and recent window, apply the configuration's
@@ -26,5 +26,5 @@ text: |
   first set admitted and the second refused.
 verification-justification: |
   Settles each bound at and just past it where a configuration is applied. Leaves unproven what the
-  largest reading these bounds permit costs the hosts, which TST118<!-- Photo requests are issued one at a time --> reads.
+  largest reading these bounds permit costs the hosts, which TST118<!-- The display's requests to the backend stay answered while crafting's reads are out, and the photos the page holds do not grow across reads --> reads.
 verification-method: test

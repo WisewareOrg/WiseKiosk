@@ -311,7 +311,7 @@ between modules, but neither reaches inside one module's reply. Park-wait-times 
 parts of its response
 (SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->),
 and crafting for its crafts and places
-(SRS081<!-- The crafting module confines a craft's feed failure to that craft -->). Promotion to a
+(SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). Promotion to a
 framework item was declined at crafting, the second module needing it, and a third module needing it
 reopens that decision.
 
@@ -369,10 +369,10 @@ its route's worst case, its sequential outbound calls at that timeout or the bud
 sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
 keeps the default and the page asks for one card per place, one at a time, a free choice that meets
-SRS089<!-- The crafting page asks for its photos one at a time -->,
+SRS089<!-- The crafting module's reads neither hold up the display nor grow the module's memory, however many places they fill -->,
 a read begun during a pass joining it. Each request has the deadline to itself and carries no read
 signal
-(SRS081<!-- The crafting module confines a craft's feed failure to that craft -->). That is a stated exception to the
+(SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). That is a stated exception to the
 deadline the page gives one read, which does not bound crafting's: the reading changes as places
 answer, and a read settles once there is something to draw. A cold card request's worst case is two
 sequential calls at `DefaultTimeout`, a feed and then a photo, plus the processing of the photo, whose

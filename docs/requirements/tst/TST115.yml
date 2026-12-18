@@ -1,37 +1,36 @@
 active: true
 derived: false
 header: |
-  A craft's failure is drawn as its own turn, and the other crafts keep theirs
+  A craft with nothing to show is drawn as one turn of its own, worded by its cause
 level: 137
 links:
-- SRS088: s6qyYWKTGt9SlL3rHjxBYHytf71IGAth_7CZ7pxpIUY=
+- SRS088: jZegsruvdL0Zc0-uOfaGHnASzQhCA4SyQjOBusuROPk=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
+  sha: 4cada4ac34ff9578ddeb1ff4e14962d42ee2cfe4128912e5187c7365a80cd731
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
+  sha: 5118d2ef7e9c6ec2185767ba6f1de977f16f359def843544e547ab42a11665b5
   type: file
-- keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
+- keyword: 'it(''TST096: asks every other place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
+  sha: 5118d2ef7e9c6ec2185767ba6f1de977f16f359def843544e547ab42a11665b5
   type: file
-reviewed: EpbRwPzZ0JvV7-9QBnE_17vdy367RSjALgJ6bE-4ld0=
+reviewed: Yb7gzHD_ejZawqp_Sud7fKIzQL9KDt4EcSTtw_8OQS4=
 status: accepted
 text: |
-  On the rendered page, with the module's route stubbed: a craft none of whose places comes back with
-  a project is drawn as a turn of its own in its place, in its craft's wording saying why, and the
-  other crafts keep their turns; and with no place of any craft coming back with a project, at least
-  one answered as having none, or a read that asked for none, each craft is drawn as its own failure
-  turn. With a craft's places left without a project by each cause, its feed answering with a
-  failure, answered as having none, or not answered, the failure the page shows for that craft says
-  which of these it was.
+  Given a rendered page with the module's route stubbed, apply a read in which one craft's places all
+  come back without a project, and observe that craft drawn as one turn of its own in its place; and
+  apply a read in which no craft's place comes back with a project, one answered as having none, and
+  observe each craft drawn as its own failure turn. Given, in the page's read against a stubbed route,
+  a craft's places left without a project by its feed answering with a failure, by answering as having
+  none, or by not being answered, apply a read, and observe its failure worded by that cause.
 verification-justification: |
-  Settles that the page draws a craft's failure in its place as a turn of its own in a wording naming its cause, without disturbing
-  the others. Leaves unproven whether a viewer across a room reads the turn as a failure.
+  Settles the failure turn on the page and its wording by each cause in the page's read. Leaves
+  unproven whether a viewer across a room reads it as a failure.
 verification-method: test

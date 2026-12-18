@@ -1,34 +1,40 @@
 active: true
 derived: false
 header: |
-  Projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
+  Projects rotate one at a time at the configured interval, and a read neither restarts nor holds the rotation
 level: 134
 links:
-- SRS086: UMmBm3FBuPQ0ahUl48n_t2NuDs1NiV6DrR-Z7JjOpIs=
+- SRS086: tGa8wbaF9W0-RhPfCDFF3DrOO4H5BiNolr6LpSBYnQg=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST112: shows one project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
+  sha: 4cada4ac34ff9578ddeb1ff4e14962d42ee2cfe4128912e5187c7365a80cd731
   type: file
 - keyword: 'test(''TST112: a reply landing'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
+  sha: 4cada4ac34ff9578ddeb1ff4e14962d42ee2cfe4128912e5187c7365a80cd731
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
+  sha: 4cada4ac34ff9578ddeb1ff4e14962d42ee2cfe4128912e5187c7365a80cd731
   type: file
-reviewed: _2ylm5LLmx0C9hac0ym9egBYfZd_Qmjzhg7ZD1rdl0I=
+- keyword: 'test(''TST112: a place answering before'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 4cada4ac34ff9578ddeb1ff4e14962d42ee2cfe4128912e5187c7365a80cd731
+  type: file
+reviewed: 3ivJK2lneSdRslnXY7YBaHn-EMVXHU3V6fdxKE48pSU=
 status: accepted
 text: |
-  On the rendered page under a driven clock: one project is shown at a time, in the order handed, its
-  title over its photo, advancing at a configured interval other than the schema default; a new
-  reply landing mid-rotation does not restart it, the turn after it being the clock's next rather than
-  the first entry; and the rotation keeps advancing at its interval while a reply is outstanding.
+  Given a rendered page under a driven clock at a configured interval other than the schema default,
+  apply turns, a read landing mid-turn, and a read left outstanding, and observe one project shown at
+  a time in the order handed, the rotation advancing at each interval, the turn after a landed read
+  being the next in order rather than the first, and the turns advancing while a read is outstanding.
 verification-justification: |
-  Settles one-at-a-time display in the handed order, the configured interval, and the rotation running on its own clock, neither
-  restarted nor held by a reply. Leaves unproven the interval to the second and the payloads and configurations the suite does not supply.
+  Settles, on a rendered page under a driven clock at a non-default interval, that one project shows
+  at a time in the order handed, the rotation advancing at each interval, and that a read landing
+  mid-turn or left outstanding neither restarts the rotation nor holds it. Leaves unproven the
+  interval to the second, and payloads and configurations the suite does not supply.
 verification-method: test

@@ -26,7 +26,7 @@ type craft struct {
 }
 
 // crafts are the crafts the module carries; the order they are shown in is the page's
-// (SRS079<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->).
+// (SRS079<!-- The crafting module shows the crafts interleaved by position -->).
 var crafts = []craft{
 	{boundary.Knitting, "https://www.allfreeknitting.com/rss-feed"},
 	{boundary.Sewing, "https://www.allfreesewing.com/rss-feed"},

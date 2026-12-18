@@ -241,7 +241,7 @@ better than a park's failure screen. What differs from a live card:
   craft icon, and park draws its closed look without one where a park has no glyph.
 - **One turn, one segment.** The card takes the feed's place in the rotation, one turn and one bar
   segment, in the feed's place. How the crafts' turns interleave is
-  SRS079<!-- The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure -->'s;
+  SRS079<!-- The crafting module shows the crafts interleaved by position -->'s;
   within a round the order is knitting, sewing, quilting.
 - **The rotation bar stays drawn** and steps onto the failed card's segment, as it does on every
   turn. The shared `Card` hides every child under its `status` — a bar placed in its body disappears —
@@ -257,11 +257,11 @@ column cites the framework item.
 
 | Composition choice | Realises |
 |---|---|
-| one card, cycling through its projects in place | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
+| one card, cycling through its projects in place | SRS086<!-- The crafting module shows its projects one at a time, advancing at the interval its configuration sets whether or not a read arrives --> |
 | a title too wide for the card scrolls to reveal itself, once per turn | SRS087<!-- The crafting module brings the hidden part of a project's title into view --> |
-| the photograph in full colour filling the body, cropped to fill | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
-| a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets --> |
-| a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place --> / SRS081<!-- The crafting module confines a craft's feed failure to that craft --> |
+| the photograph in full colour filling the body, cropped to fill | SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
+| a rotation bar of one segment per item, the current one lit | SRS086<!-- The crafting module shows its projects one at a time, advancing at the interval its configuration sets whether or not a read arrives --> |
+| a failed feed shows one closed-look card with a plain-language reason, in place of its turns | SRS088<!-- The crafting module shows a craft as its failure, in one turn saying why, exactly when none of its places comes back with a project --> / SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places --> |
 | the card is one column wide, filling a column region and centred in a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given and the photograph fills the rest | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | the loading line, the unavailable message and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |

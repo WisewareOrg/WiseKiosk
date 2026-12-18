@@ -11,18 +11,19 @@ ref: ''
 references:
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
+  sha: 5118d2ef7e9c6ec2185767ba6f1de977f16f359def843544e547ab42a11665b5
   type: file
-- keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
+- keyword: 'it(''TST096: asks every other place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
+  sha: 5118d2ef7e9c6ec2185767ba6f1de977f16f359def843544e547ab42a11665b5
   type: file
-reviewed: mSt2ncqAC7018d1RsDYKzZfU5_4wBhUS85wCPYuDzMo=
+reviewed: fk3mVk5I-9JR7iuwhUAp1ysnZlPD4aFEJO9u5m3pRNU=
 status: accepted
 text: |
-  In the page's read, against a stubbed route and without a network: a place whose request is answered
-  with a failure, answered as having no project, or not answered is left out of the reading, while a
-  place answered with a project is handed on as its title and photo.
+  Given, in the page's read against a stubbed route and without a network, places answered with a
+  failure, as having no project, or not at all, beside a place answered with a project, apply one
+  read, and observe that only the place answered with a project is handed on, as its title and its
+  photo.
 verification-justification: |
   Settles the leaving out of a place that does not come back with a project, for each way staged.
   Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing in

@@ -1,31 +1,24 @@
 active: true
 derived: false
 header: |
-  The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure
+  The crafting module shows the crafts interleaved by position
 level: 82
 links:
 - SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  A viewer is shown a project as its title over its photograph, so that is what crosses the boundary,
-  the photo served by the backend so the page reaches nowhere else for it. The page asks for each
-  place in turn, so only it sees whether any of a craft's places came back, and the failure's
-  wording and the order of crafts within a round are the module's UI design spec's.
+  Interleaving by position gives each craft a turn in every round its count reaches, so no craft's
+  projects run together. The order of the crafts within a round is the module's UI design spec's.
 ref: ''
-reviewed: KPWhJvfR6LcTM2vP8Oh_LX9JK8WaAyZ42Bzll9glAdg=
+reviewed: r7cMGoZw2DDdwQ66PE842YiUqNwpyJJLEWA15ZJrhF4=
 status: accepted
 text: |
-  The crafting module shall put across the boundary each place's project as its title and its photo,
-  or that the place has none, and shall show the crafts interleaved by position. In a read in which
-  any place comes back, with a project or as having none, or a read that asked for none, a craft none
-  of whose places comes back with a project shall be shown as that craft's failure in its first place,
-  counting as one entry.
+  The crafting module shall show the crafts interleaved by position: each craft's first entry, then
+  each craft's second, and so on while any craft has one.
 verification-justification: |
-  Settles, at the module's route, that each place crosses as exactly a post's title and its own photo,
-  or as having none for each way staged; and, in the page's read, that the crafts are shown
-  interleaved by position across unequal counts and a craft none of whose places comes back, by each
-  way a place fails to, is shown as that craft's failure in its first place. Leaves unproven that a
-  title or photo is true of the project; whether the failure's wording reads right to a viewer; feeds
-  beyond the hand-written ones; and how a failure is drawn, which is
-  SRS088's<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place -->.
+  Settles, in the page's read over crafts of different counts, one shown as its failure, that the
+  reading takes each craft's entries in order of position, the failure counting as that craft's
+  first, and that a craft with no further entry drops out of later rounds. Leaves unproven the order
+  on the rendered page, which shows its reading in the order handed
+  (SRS086<!-- The crafting module shows its projects one at a time, advancing at the interval its configuration sets whether or not a read arrives -->).
 verification-method: test

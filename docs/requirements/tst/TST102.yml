@@ -1,33 +1,26 @@
 active: true
 derived: false
 header: |
-  Each place crosses as a post's title and its own photo, and the page shows the crafts interleaved by position
+  The page shows the crafts interleaved by position, a craft's failure counting as its first
 level: 124
 links:
-- SRS079: K1OzuDYVr_FjzSQdY5oJ2W26oeM3Pu3G80Q9PIOkZyQ=
+- SRS079: w0g9SFyOqNFm4w-oB1UruoQJePNByx6TTIv8M-AyuG4=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
-  path: backend/internal/modules/crafting/route_test.go
-  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
-  type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
+  sha: 5118d2ef7e9c6ec2185767ba6f1de977f16f359def843544e547ab42a11665b5
   type: file
-reviewed: lbksCRSuRsWwprNR95RlZ7CdaN_vKOI7r6zgKpl5ef0=
+reviewed: -T_jLbDfBh0UPMetkz8wDf3WlxDgTiICcM6tGzJnZyo=
 status: accepted
 text: |
-  At the module's route, through its own suppliers against a staged source whose posts each carry a
-  distinct photo: each place is answered with exactly a post's title and that post's own photo. In the
-  page's read, against a stubbed route, over crafts of different counts one of which comes back with
-  no project: the reading carries the crafts interleaved by position, that craft's failure counting as
-  one entry in its first place, and a craft that has run out dropping out of later rounds.
+  Given, in the page's read against a stubbed route, crafts of different counts, one of which comes
+  back with no project, apply one read, and observe that the reading takes each craft's first entry,
+  then each craft's second, and so on, that craft's failure counting as its first, and a craft with no
+  further entry dropping out of later rounds.
 verification-justification: |
-  Settles what crosses the boundary for a place and the order the page shows it in. Leaves unproven a
-  feed shape the hand-written feeds do not hold, and that a title or photo is true of the project;
-  when a craft is its failure is
-  TST116's<!-- A craft none of whose places comes back with a project is shown as that craft's failure -->.
+  Settles the interleaving the page hands its rotation. Leaves unproven the order of crafts within a
+  round, which is the UI design spec's.
 verification-method: test

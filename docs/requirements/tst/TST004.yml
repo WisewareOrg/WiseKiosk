@@ -18,13 +18,13 @@ ref: ''
 references:
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
-  sha: c898482663ae8f5451f1f56f359888cecb4efc6be26eb252a221153aae181e50
+  sha: 65bf5ced001e5127b703d31eb46ea9ba180cdc8854e9b9be388a2127d3af6998
   type: file
 - keyword: func TestFootprintPredicatesJudgeSyntheticSeries
   path: backend/cmd/footprint_test.go
   sha: 0db8386cf987d92c87a2173d16008e22906af3769005f293d189f1576f177d59
   type: file
-reviewed: EmOAithku0E7AMbVO6jmP4Un2nHGZBFyVdgHDcdrxTY=
+reviewed: yzLQUBWGUIXh3tfC6_zFGkbfs5e0C7Oy_7BA67px54o=
 status: proposed
 text: |
   Bounded-growth observation over a continuous run under sustained load, two minutes long and
