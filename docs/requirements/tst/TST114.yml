@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: 'test(''TST114:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 4cada4ac34ff9578ddeb1ff4e14962d42ee2cfe4128912e5187c7365a80cd731
+  sha: 4e9ec72fdc78bbfff8268246373524f428750e9504a10c2e57afcfa9e53ba396
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
@@ -21,7 +21,7 @@ references:
   path: frontend/src/lib/marquee/marquee.spec.ts
   sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
   type: file
-reviewed: 3-OyExnEd1iBIwB3i1RhXhsS_FjTTv8bjGYBtO6eLUM=
+reviewed: 3IE-84lgaTlICsjtM_d6A5GMQ9FTmkDGGfrDH3zPTAs=
 status: accepted
 text: |
   Given a rendered page under a driven clock with a project title wider than the card, apply a turn,
