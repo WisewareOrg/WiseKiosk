@@ -304,16 +304,16 @@ the module-is-a-need decision itself once three near-identical decompositions re
 was missed; this moves one obligation without reopening anything. Which of the two is an owner's call
 rather than the author's, and the author's job is to surface that the sentence has no home yet.
 
-**Confinement inside one module's reply is stated per module, and its promotion was declined once.**
+**Confinement inside one module's reply is stated per module.**
 SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a
 failure requires, and SRS001<!-- A failed module shows why, and only that module --> reads that
 between modules, but neither reaches inside one module's reply. Park-wait-times states it for the
 parts of its response
 (SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->),
 and crafting for its crafts and places
-(SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). Promotion to a
-framework item was declined at crafting, the second module needing it, and a third module needing it
-reopens that decision.
+(SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). Why it is not a
+framework item, and what reopens that, is
+[ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)'s.
 
 **There is a third outcome, and it is neither drop nor escalate: the sentence is already settled by
 this document.** The tree is not the only place an obligation on every module can live — this

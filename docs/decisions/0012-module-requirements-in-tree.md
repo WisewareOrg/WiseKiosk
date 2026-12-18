@@ -13,8 +13,8 @@ the tree rebuild #69).
   cadence, what it shows, and the limits on what it may cost the hosts it runs on; a host-cost item
   links `SYS007`<!-- The declared minimum host, and staying within it -->; the pattern its request parameters must match and its payload shape leave module
   requirements for framework `SRS012`<!-- Request parameters validated against known-good per-source constraints -->, the boundary schema and the module contract; crafting conforms
-  in this change, the other modules on their own ticket (#709 Crafting's photo swap stalls the Pi
-  Zero W panel).
+  in this change, the other modules on their own ticket; confinement inside one module's reply stays
+  per module, recorded here (#709 Crafting's photo swap stalls the Pi Zero W panel).
 - **rev 2** — 2026-08-13 — the Context opened on a count of the need tier that the tree contradicted,
   and on which the framework-shaped observation rested. Replaced by the observation itself, which is
   what the decision argues from; nothing else changes (#145 prose pass).
@@ -170,6 +170,14 @@ want.
 crafting does work heavy enough to state such a limit, and a framework item with one subject is a
 module item in the wrong place. The promotion rule lifts it when a second module needs it.
 
+**Promote confinement of a failure inside one module's reply to a framework item under
+`SYS001`<!-- Failure is legible and proportionate -->** (rev 3), once park-wait-times
+(`SRS067`<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->)
+and crafting
+(`SRS081`<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->)
+both needed it. Rejected: each module defines its own unit of acceptable failure, a part of the park
+response or a crafting place, so the sentence is stated where that unit is.
+
 **Host-cost items under the module need alone** (rev 3). Rejected: the module need holds no clause
 they discharge, so the link would be a trace the gate cannot see is false.
 
@@ -250,4 +258,5 @@ module one, and the repair is to lift it rather than to re-tier. Revisit rev 3's
 module's request pattern turns out to be something a deployer or viewer needs, not a choice of the
 interface; the repair then is a want-level item stating that need, not the pattern. Revisit rev 3's
 host-cost placement when a second module needs the same host-cost sentence (it becomes a framework
-item under `SYS007`<!-- The declared minimum host, and staying within it -->), or if a module need comes to state a host its module runs on.
+item under `SYS007`<!-- The declared minimum host, and staying within it -->), or if a module need comes to state a host its module runs on. Revisit rev 3's confinement placement
+when a third module needs the confinement sentence.
