@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
-import type { CraftingCraft, CraftingPayload, CraftingRequest } from '../../lib/boundary/client';
+import type { CraftingCraft, CraftingPayload, CraftingRequest, UpstreamFailure } from '../../lib/boundary/client';
 import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import type { ModuleEntry } from '../../lib/modules';
 import { readCrafting } from './crafting';
@@ -25,7 +25,7 @@ const card = (title: string, afterMs = 0, photo = title): Answer => ({
   reply: () => Response.json({ title, mediaType: 'image/jpeg', photo: Buffer.from(photo).toString('base64') } satisfies CraftingPayload),
 });
 const none: Answer = { reply: () => new Response(null, { status: 204 }) };
-const failureBody = (message: string) => ({ module: 'crafting', cause: 'upstream-status', message });
+const failureBody = (message: string) => ({ module: 'crafting', cause: 'upstream-status', message }) satisfies UpstreamFailure;
 const failing = (status = 502, message = 'down'): Answer => ({ reply: () => Response.json(failureBody(message), { status }) });
 const rejected = (reason: () => unknown): Answer => ({
   reply: () => {
@@ -176,10 +176,10 @@ describe('the crafting reading', () => {
 
   it('a read begun while the placement’s pass is running sends nothing and settles with that pass’s reading', async () => {
     const config = configuration(one);
+
     const [first, joined] = [readCrafting(config), readCrafting(config)];
     await vi.runAllTimersAsync();
     const askedByTheTwo = stand.asked.length;
-
     await stand.pass(config);
 
     expect(await joined, 'the joined read settles with the running pass’s reading').toBe(await first);

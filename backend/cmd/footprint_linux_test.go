@@ -210,8 +210,8 @@ func preflight(t *testing.T, server http.Handler) {
 }
 
 // drive issues the request mix in rotation until stop closes, counting what it
-// issued. A varying station is a fresh cache key, so those requests reach the
-// supplier's miss path rather than its cache.
+// issued. A varying request's suffix is its rotation's number: a fresh cache key, so a varying
+// station reaches the supplier's miss path, and crafting's reads go through its places in turn.
 func drive(server http.Handler, worker int, stop <-chan struct{}, issued *atomic.Int64) {
 	for n := worker; ; n++ {
 		select {
@@ -220,7 +220,7 @@ func drive(server http.Handler, worker int, stop <-chan struct{}, issued *atomic
 		default:
 		}
 
-		issue(server, n%len(requests), strconv.Itoa(n))
+		issue(server, n%len(requests), strconv.Itoa(n/len(requests)))
 		issued.Add(1)
 		time.Sleep(requestPause)
 	}

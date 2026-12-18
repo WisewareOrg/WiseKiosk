@@ -262,7 +262,7 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 		stage, change func(w *world) // before the first request, and after it; nil for none
 		requests      []boundary.CraftingRequest
 		want          []string // the outcomes, in any order
-		feeds, photos int      // knitting's feed asked, and every photo asked
+		feeds, photos int      // knitting's feed asked, and every request that is not a feed
 	}{
 		{"TST098, TST093, TST108: a window as long as the places", nil, nil, requestsFor(k, 4, 4), []string{"k1", "k2", "k3", "k4"}, 4, 4},
 		{"TST098: a window longer than the feed", nil, nil, requestsFor(k, 6, 12), []string{"k1", "k2", "k3", "k4", "k5", "k6"}, 6, 6},
@@ -335,8 +335,9 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 				if got := w.asked(knittingFeed); got != row.feeds {
 					t.Errorf("the knitting feed was asked %d times, want %d", got, row.feeds)
 				}
-				if got := w.asked(photoHost); got != row.photos {
-					t.Errorf("photos were asked %d times, want %d", got, row.photos)
+				notFeeds := w.asked("") - w.asked(crafts[0].feedURL) - w.asked(crafts[1].feedURL) - w.asked(crafts[2].feedURL)
+				if notFeeds != row.photos {
+					t.Errorf("the hosts were asked %d times for anything but a feed, want %d photos", notFeeds, row.photos)
 				}
 			})
 		})
@@ -373,8 +374,8 @@ func TestTST110_RequestsAtOnceForOnePlaceFetchItsPhotoOnceThoughTheFirstGivesUp(
 	})
 }
 
-// TST154's two figures, each set on the fixture photograph at both boxes; the measured values are
-// on PR #713, and the case's arrange shows each able to fail.
+// TST154's two figures, each set on the fixture photograph at both boxes, the case's arrange showing
+// each able to fail.
 const (
 	// byteCeiling is the most bytes per device pixel an answer may take: above Go's JPEG of the
 	// photograph at quality 92 and every answer of a green run, and below every source at quality 100.
@@ -387,10 +388,10 @@ const (
 
 func TestTST154_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling(t *testing.T) {
 	fixture, err := os.ReadFile("testdata/photograph.jpg")
-	if err != nil {
-		t.Fatal(err)
+	photograph, format := decoded(fixture)
+	if err != nil || format != "jpeg" {
+		t.Fatalf("the fixture photograph reads as %q (%v), want a JPEG", format, err)
 	}
-	photograph, _ := decoded(fixture)
 	// The bench's box, and the README's tallest third (582.0 × 254.8 CSS px) as the page asks it at
 	// device ratio 2. Each source class is named for the bench photo it stands for, where one did.
 	a, b := image.Pt(726, 490), image.Pt(1164, 509)
@@ -487,8 +488,8 @@ func bytesPerPixel(body []byte, extent image.Point) float64 {
 	return float64(len(body)) / float64(extent.X*extent.Y)
 }
 
-// ssim is the mean structural similarity of a and b's luma (Wang et al. 2004), over 8 × 8 windows
-// at a stride of 4 with the paper's constants: the windowing of ffmpeg's ssim filter.
+// ssim is the mean structural similarity of a and b's luma (Wang et al. 2004), or 0 where no window
+// fits, over 8 × 8 windows at a stride of 4 with the paper's constants: ffmpeg's ssim windowing.
 func ssim(a, b image.Image) float64 {
 	luma := [2]*image.Gray{image.NewGray(image.Rectangle{Max: a.Bounds().Size()}), image.NewGray(image.Rectangle{Max: a.Bounds().Size()})}
 	draw.Draw(luma[0], luma[0].Rect, a, a.Bounds().Min, draw.Src)
@@ -511,5 +512,5 @@ func ssim(a, b image.Image) float64 {
 			windows++
 		}
 	}
-	return sum / float64(windows)
+	return sum / float64(max(windows, 1))
 }

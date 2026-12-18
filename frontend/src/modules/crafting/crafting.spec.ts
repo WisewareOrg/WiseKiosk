@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 
 import type { Page } from '@playwright/test';
 
-import type { CraftingCraft, CraftingPayload, CraftingRequest } from '../../lib/boundary/client';
+import type { CraftingCraft, CraftingPayload, CraftingRequest, UpstreamFailure } from '../../lib/boundary/client';
 import { LIVENESS_INTERVAL_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
@@ -61,7 +61,7 @@ type Staged = string | ModuleAnswer;
 /** A place answered as having no project. */
 const NO_PROJECT: ModuleAnswer = { status: 204, data: undefined };
 /** A place answered with its feed's failure. */
-const FAILED_FEED: ModuleAnswer = { status: 502, data: { module: 'crafting', cause: 'upstream-status', message: 'down' } };
+const FAILED_FEED: ModuleAnswer = { status: 502, data: { module: 'crafting', cause: 'upstream-status', message: 'down' } satisfies UpstreamFailure };
 
 /**
  * Stages the card route. `turns` is the rotation in display order: turn *i* is craft `i % 3`'s place
@@ -333,11 +333,12 @@ test('TST114: hands an overflowing title to the marquee, which moves it off its 
 /** The wordings, by why a craft's first place has no project, are literals on purpose: deriving them from the module's own constants would pass on any wording. */
 const WORDING = {
   none: { knitting: 'No knitting project to show', sewing: 'No sewing project to show', quilting: 'No quilting project to show' },
+  failed: { knitting: 'Knitting feed unavailable', sewing: 'Sewing feed unavailable', quilting: 'Quilting feed unavailable' },
 } as const;
 
 for (const [name, turns] of [
-  ['a failure between two projects is its own turn, in its place, its reason verbatim', ['Cabled hat', NO_PROJECT, 'Nine patch']],
-  ['three failures draw three turns', [NO_PROJECT, NO_PROJECT, NO_PROJECT]],
+  ['a failure between two projects is its own turn, in its place', ['Cabled hat', NO_PROJECT, 'Nine patch']],
+  ['one craft with none and two failed feeds draw three turns', [NO_PROJECT, FAILED_FEED, FAILED_FEED]],
 ] as const satisfies readonly (readonly [string, readonly Staged[]])[]) {
   test(`TST115: ${name}`, async ({ page }) => {
     const rotation = await rotating(page, turns);
@@ -347,7 +348,7 @@ for (const [name, turns] of [
     expect(rotation.bodies, 'the page asked each place').toHaveLength(turns.length);
     turns.forEach((turn, index) => {
       if (typeof turn !== 'string') {
-        expect(shown[index].status, `turn ${index} is its craft's failure, saying why`).toBe(WORDING.none[CRAFTS[index % 3]]);
+        expect(shown[index].status, `turn ${index} is its craft's failure, saying why`).toBe(WORDING[turn === NO_PROJECT ? 'none' : 'failed'][CRAFTS[index % 3]]);
       } else {
         expect(shown[index].title, `turn ${index} is the card handed`).toBe(turn);
         expect(shown[index].status, `turn ${index} shows no failure`).toBe('');
@@ -385,7 +386,7 @@ test('wires its card to the frame column and its bar to the turn shown, the bar 
 
 test('shows that it is reading until its route answers, then why its route failed', async ({ page }) => {
   const REASON = 'The projects source did not answer.';
-  const failing: ModuleAnswer = { status: 503, data: { module: 'crafting', cause: 'upstream_unavailable', message: REASON } };
+  const failing: ModuleAnswer = { status: 503, data: { module: 'crafting', cause: 'upstream_unavailable', message: REASON } satisfies UpstreamFailure };
   const rotation = await staging(page, [failing, failing, failing]);
   const release = rotation.heldReply();
   await render(page, placed(rotation.options));
@@ -514,8 +515,6 @@ test('TST118: answers the display’s liveness asks in time while crafting’s a
   await expect.poll(() => held.length, 'crafting’s asks reach the backend and are held open').toBeGreaterThan(0);
   const answeredBefore = livenessAnswered;
 
-  const answeredWhileHeld = expect.poll(() => livenessAnswered - answeredBefore, { timeout: 3 * LIVENESS_INTERVAL_MS });
-
-  await answeredWhileHeld.toBeGreaterThanOrEqual(2);
+  await expect.poll(() => livenessAnswered - answeredBefore, { message: 'liveness asks answered within three intervals while crafting’s are held', timeout: 3 * LIVENESS_INTERVAL_MS }).toBeGreaterThanOrEqual(2);
   await expect(page.locator(UNREACHABLE), 'the display judged the backend there throughout').toHaveCount(0);
 });
