@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"image"
 	"image/jpeg"
+	// The decoders registered here are the source types admitted, recorded in
+	// docs/contracts/module-contract.md § Writing the module's requirements.
 	_ "image/png"
 	"math/bits"
 
@@ -27,7 +29,7 @@ var errPixelBound = errors.New("the photo declares more pixels than the module d
 // by signature, so it cannot wrap on a 32-bit host.
 func overPixelBound(width, height int64) bool { return width*height > maxPixels }
 
-// processPhoto admits body as a JPEG or a PNG that decodes in full within maxPixels, cuts the
+// processPhoto admits body as an image the registered decoders read, a JPEG or a PNG, that decodes in full within maxPixels, cuts the
 // largest centred part with the box's proportions, scales it down to the box, and returns it as a
 // JPEG. A photo is never enlarged: a cut smaller than the box is served at its own size. Both sides
 // of the box must be at least 1, which validatePlace has already checked.
@@ -35,12 +37,6 @@ func overPixelBound(width, height int64) bool { return width*height > maxPixels 
 // The scaled image holds colour premultiplied by alpha, which is the photo composited over black, and
 // a JPEG keeps no alpha, so a transparent area is served black.
 func processPhoto(body []byte, boxWidth, boxHeight int) ([]byte, error) {
-	// The admitted types are named here, whatever else registers with image. The type set is
-	// recorded in docs/contracts/module-contract.md § Writing the module's requirements.
-	if !bytes.HasPrefix(body, []byte("\xFF\xD8\xFF")) && !bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")) {
-		return nil, errors.New("the photo is neither a JPEG nor a PNG")
-	}
-
 	config, _, err := image.DecodeConfig(bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("the photo's header cannot be read: %w", err)
