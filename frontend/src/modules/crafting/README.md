@@ -106,7 +106,8 @@ anchor, as every full-width region is anchored.
   width. Below what the card's chrome needs (83.6 px: border, padding, header band, two gaps and the bar)
   the frame decides: content larger than its band overflows the frame rather than being clipped.
 - **A region shared with other modules** — the card takes the height the other modules leave, and the
-  photograph fills what the header and bar leave of it, as in a third.
+  photograph fills what the header and bar leave of it, as in a third. A region shared with a module
+  whose height follows its data refills the photographs when that height changes.
 
 The photograph is **cropped to fill**, never letterboxed or squeezed: `object-fit: cover`, anchored at
 the centre. A square, a 3:4 portrait and a 3:2 landscape product shot, all of which the feeds carry
@@ -214,10 +215,13 @@ never a blank region (the styling contract; the
 - **Loading** — a plain line (*Reading projects…*) at the `body` step, left-aligned whatever the
   region's anchor, as the card title is. A module asked for but
   unanswered is neither a reading nor a failure.
+  The region holds the card's footprint, unseen, so the photograph's box is known before a
+  reading exists; the line sits at the footprint's top.
 - **Unavailable** — the failure's own plain-language message at the `body` step, left-aligned whatever
   the region's anchor, in the module's own place, affecting no other module. This is the whole module having no reading:
   no place the read asked for came back, with a project or as having none, and the message is the
   first failure's reason. A single feed failing is the failed-feed card, not this.
+  The line sits at the top of the card's footprint, as in loading.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable
   backend are different states*). This is not the module's own state to draw.
@@ -232,9 +236,9 @@ better than a park's failure screen. What differs from a live card:
   size of a live card on every turn and its divider does not move. A failed feed has no project title,
   and nothing is drawn in the band.
 - **The reason is the card's only text**, in the status's label slot where park shows `Closed`, by cause: *Knitting
-  feed unavailable* (or the sewing or quilting one) where the feed, or the photo drawn for the craft's first place, did not answer, *No knitting project to show*
-  where the craft's first place came back with none, and *Knitting not loaded* where it was not
-  answered, centred over the body at
+  feed unavailable* (or the sewing or quilting one) where the feed, or the photo drawn for the craft's first place, did not answer or answered with a photo the module does not
+  admit, *No knitting project to show* where the craft's first place came back with none, and
+  *Knitting not loaded* where its place has no answer the page could draw, centred over the body at
   the `body` step, uppercase and tracked as the shared card sets its status. It names the craft, so a
   viewer can tell which feed it is, and never the source; the ban on a craft name is the header's alone.
 - **No icon.** Park's closed card carries the park's own glyph; crafting has no identity glyph and no
@@ -275,6 +279,10 @@ Confirmed against a photograph of the deployed display, not a monitor (the desig
 - a **bright product photograph** on the glass: how large a patch of light a body that fills a column
   throws on the mirror, and whether the shop's chosen region keeps it in proportion — the size is the
   placement's, the check is that it is livable;
+- the **photograph's encoding**: the photograph is served lossily, at the size it is drawn,
+  and the check is that it shows no visible loss on the glass (banding in a sky or a fabric,
+  blocking or ringing at a stitch edge, a colour shift), judged against a photograph of the
+  panel and not a monitor;
 - the **rotation bar** and the **card outline** are thin marks, and the study is explicit that thin
   strokes are the first thing a bright reflection dissolves; the bar is the one to check, since it is
   one pixel thick and its lit segment is the only sign of progress;
