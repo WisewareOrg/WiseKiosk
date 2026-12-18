@@ -11,21 +11,21 @@ ref: ''
 references:
 - keyword: 'test(''TST112: shows one project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 36159f7dce06e04d667e1572332764bd20c2b18b3cbdfd250f53cb48c6e01ec8
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
 - keyword: 'test(''TST112: a reply landing'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 36159f7dce06e04d667e1572332764bd20c2b18b3cbdfd250f53cb48c6e01ec8
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 36159f7dce06e04d667e1572332764bd20c2b18b3cbdfd250f53cb48c6e01ec8
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
 - keyword: 'test(''TST112: a place answering before'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 36159f7dce06e04d667e1572332764bd20c2b18b3cbdfd250f53cb48c6e01ec8
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
-reviewed: 7BNVPBu5fBrHwUO4_NXjPA9PUiWn7ugXrW83kNMgIRk=
+reviewed: 7I7njuuT3a250NbIotiPVkUJH5TR82e4SMwFyLxmRrk=
 status: accepted
 text: |
   Given a rendered page under a driven clock at a configured interval other than the schema default,

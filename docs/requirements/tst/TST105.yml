@@ -19,7 +19,7 @@ references:
   type: file
 - keyword: 'test(''TST105: shows each project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 36159f7dce06e04d667e1572332764bd20c2b18b3cbdfd250f53cb48c6e01ec8
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -29,7 +29,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: PeGEvchmzJwjtgOzbLbcopOMSYGFvEEOJnvYOAkl3wk=
+reviewed: 4xqw2KjsQ1b-AtMsmxGDTqZynhUQm2E3d1-jq0oHB_A=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's

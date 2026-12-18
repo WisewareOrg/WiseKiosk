@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 36159f7dce06e04d667e1572332764bd20c2b18b3cbdfd250f53cb48c6e01ec8
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
@@ -21,7 +21,7 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
-reviewed: nrOZWJNmd8OQMZxMBwGqfKYlHNkTGGbdMxvg7uuFsvs=
+reviewed: 06sZg4RlfeOOjAceC9IG06d-Dev5i82aQg9rQMUfZe0=
 status: accepted
 text: |
   Given a rendered page with the module's route stubbed, apply a read in which one craft's places all
