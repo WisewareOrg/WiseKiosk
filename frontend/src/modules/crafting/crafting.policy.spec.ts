@@ -10,7 +10,7 @@ test('TST113: displays a photo the card answer carried under the shipped policy'
     status: 200,
     data: {
       title: 'Cabled hat',
-      mediaType: 'image/png',
+      mediaType: 'image/jpeg',
       photo: PHOTO,
     } satisfies CraftingPayload,
   }));

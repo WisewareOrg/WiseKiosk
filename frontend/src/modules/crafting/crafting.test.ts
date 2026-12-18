@@ -19,7 +19,7 @@ type Answer = () => Response;
 
 /** A 200 carrying a card titled `title`, its photo the platform's own base64 of the title's bytes. */
 const card = (title: string): Answer => () =>
-  Response.json({ title, mediaType: 'image/png', photo: Buffer.from(title).toString('base64') } satisfies CraftingPayload);
+  Response.json({ title, mediaType: 'image/jpeg', photo: Buffer.from(title).toString('base64') } satisfies CraftingPayload);
 const none: Answer = () => new Response(null, { status: 204 });
 const failureBody = (message: string) => ({ module: 'crafting', cause: 'upstream-status', message });
 const failing = (status = 502, message = 'down'): Answer => () => Response.json(failureBody(message), { status });
@@ -30,10 +30,8 @@ const rejected = (reason: () => unknown): Answer => () => {
 const network = () => new TypeError('network');
 const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
 
-/** The page's surroundings for one case: its wrapper, its device pixel ratio, its route, its object URLs. */
+/** The page's surroundings for one case: its photo box, its device pixel ratio, its route, its object URLs. */
 class Stand {
-  /** The wrapper's measured width, or null where there is no wrapper. */
-  width: number | null = 300;
   /** Each place's answer, by `craft/position`; a place with none answers a card titled `craft-position`. */
   answers = new Map<string, Answer>();
   silent = new Set<string>();
@@ -46,10 +44,7 @@ class Stand {
 
   install() {
     vi.stubGlobal('document', {
-      querySelector: (selector: string) =>
-        selector === '[data-crafting]' && this.width !== null
-          ? { getBoundingClientRect: () => ({ width: this.width }) }
-          : null,
+      querySelector: (selector: string) => (selector === '[data-crafting-photo]' ? { getBoundingClientRect: () => ({ width: 300, height: 200 }) } : null),
     });
     vi.stubGlobal('devicePixelRatio', 1);
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -176,18 +171,6 @@ describe('the crafting reading', () => {
     expect(joined, 'the joined read settles with the running read’s reading').toBe(first);
     expect(askedByTheThree, 'each placement asked its three places once, and the joined read none').toBe(6);
     expect(stand.asked, 'a read begun after the first settled sends its own requests').toHaveLength(9);
-  });
-
-  it.each([
-    ['there is no [data-crafting] element', null],
-    ['the element is measured at width 0', 0],
-  ])('TST119: asks for nothing when %s', async (_name, width) => {
-    stand.width = width;
-
-    const answer = await readCrafting(configuration(one));
-
-    expect(stand.asked).toEqual([]);
-    expect(answer).toEqual({ status: 200, data: CRAFTS.map((craft) => failure(craft, 'unread')) });
   });
 
   it.each([

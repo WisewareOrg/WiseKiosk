@@ -27,7 +27,7 @@ const LOADING = '[data-module-loading]';
 const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 const UNREACHABLE = '[data-backend-unreachable]';
 
-/** The page's read cadence for this module, as a literal (SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->). */
+/** The page's read cadence for this module, as a literal (docs/contracts/module-contract.md § Cadence and TTL are chosen together). */
 const READ_INTERVAL_MS = 5 * 60 * 1000;
 const ALMOST = 10_000;
 const HOST_TIME = new Date('2026-08-31T14:00:00Z');
@@ -71,6 +71,8 @@ type Staged = string | typeof failed;
 
 /** A place answered as having no project. */
 const NO_PROJECT: ModuleAnswer = { status: 204, data: undefined };
+/** A place answered with its feed's failure. */
+const FAILED_FEED: ModuleAnswer = { status: 502, data: { module: 'crafting', cause: 'upstream-status', message: 'down' } };
 
 /**
  * Stages the card route. `turns` is the rotation in display order: turn *i* is craft `i % 3`'s place
@@ -101,7 +103,7 @@ async function staging(
     const title = turns[at];
     return title === failed
       ? failedReply
-      : { status: 200, data: { title, mediaType: 'image/png', photo: pngAt(at).toString('base64') } satisfies CraftingPayload };
+      : { status: 200, data: { title, mediaType: 'image/jpeg', photo: pngAt(at).toString('base64') } satisfies CraftingPayload };
   });
   return {
     options,
@@ -452,25 +454,25 @@ test('fits its card inside a third-height region, the photo shrinking rather tha
   expect(photo.height, 'the photo gave height up rather than staying square').toBeLessThan(photo.width);
 });
 
-test.describe('the size asked, in device pixels', () => {
+test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
   for (const region of ['top_left', 'upper_third'] as const) {
-    test(`TST119: asks for a photo no smaller than the box it is drawn in and no larger than the region, in ${region}`, async ({
-      page,
-    }) => {
-      const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
+    test(`TST154: asks for the box it draws each photo in, in device pixels, in ${region}, on a project's turn and a failed feed's`, async ({ page }) => {
+      await holdHostClock(page, HOST_TIME);
+      const rotation = await staging(page, ['Cabled hat', failed, 'Nine patch'], { intervalS: 200, failedReply: FAILED_FEED });
       await render(page, { edge_band: 24, modules: [{ region, module: 'crafting', options: rotation.options }] });
       await expect(page.locator(`${MODULE} [data-crafting-photo]`)).toHaveAttribute('src', /^blob:/);
-
       const photo = (await page.locator(`${MODULE} [data-crafting-photo]`).boundingBox())!;
-      const box = (await regionBoxes(page)).get(region)!;
+      await advanceHostClock(page, 250_000);
+      await expect(page.locator(`${MODULE} [data-card-status-label]`), 'sewing’s failed feed is the turn shown').toBeVisible();
 
-      expect(rotation.bodies.length, 'the page asked').toBeGreaterThan(0);
+      await advanceHostClock(page, READ_INTERVAL_MS - 250_000);
+      await expect.poll(() => rotation.bodies.length, 'a second read, begun on the failed feed’s turn, asked').toBe(6);
+
       for (const body of rotation.bodies) {
-        expect(body.size, 'at least the photo’s width in device pixels').toBeGreaterThanOrEqual(photo.width * 2);
-        expect(body.size, 'and its height').toBeGreaterThanOrEqual(photo.height * 2);
-        expect(body.size, 'and no more than the region’s width').toBeLessThanOrEqual(Math.ceil((box.right - box.left) * 2));
+        expect(Math.abs(body.width - photo.width * 2), `width ${body.width} against the drawn ${photo.width * 2}`).toBeLessThan(1);
+        expect(Math.abs(body.height - photo.height * 2), `height ${body.height} against the drawn ${photo.height * 2}`).toBeLessThan(1);
       }
     });
   }

@@ -127,7 +127,7 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		weatherBody = `{"lat":0,"lon":0}`
 		parkBody    = `{"parks":["Magic Kingdom"]}`
 		// craftingBody asks for knitting's first card from a window of one.
-		craftingBody = `{"craft":"knitting","position":1,"fromNewest":1,"size":1}`
+		craftingBody = `{"craft":"knitting","position":1,"fromNewest":1,"width":1,"height":1}`
 	)
 	cases := []struct {
 		name   string

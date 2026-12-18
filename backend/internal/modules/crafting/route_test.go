@@ -6,15 +6,21 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"image"
 	"io"
 	"maps"
+	"math"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"golang.org/x/image/draw"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
@@ -22,20 +28,21 @@ import (
 
 // served is one staged answer. A zero status means 200.
 type served struct {
-	body     []byte
-	declared string
-	status   int
+	body   []byte
+	status int
 }
 
 // world is the fixture: every host the module may call, as one transport, and the module's route
 // built over it as the assembly builds it. Each craft's feed is six plain posts titled by the
-// craft's initial, and each post's photo is a JPEG whose dimensions no other staged photo has.
+// craft's initial, and each post's photo is a square JPEG of a side no other staged photo has.
 type world struct {
 	mu      sync.Mutex
 	answers map[string]served
 	asks    map[string]int
-	latency time.Duration
-	route   http.HandlerFunc
+	// held, where set, holds the first photo request until it is closed, after telling the case
+	// the request has begun.
+	held  chan struct{}
+	route http.HandlerFunc
 }
 
 func newWorld() *world {
@@ -54,12 +61,13 @@ func (w *world) serve(address string, answer served) {
 	w.answers[address] = answer
 }
 
-// stageFeed serves items as the feed at address, and each post's photo as a JPEG of its own
-// dimensions, its shorter side at least 30.
+// stageFeed serves items as the feed at address, and each post's photo as a square JPEG whose
+// side, at least 30, no other staged photo has.
 func (w *world) stageFeed(address string, items ...feedItem) {
 	w.serve(address, served{body: feed(items...)})
 	for _, item := range items {
-		w.serve(photoURL(item.title), served{body: encoded("image/jpeg", 65+len(w.answers), 49+len(w.answers)), declared: "image/jpeg"})
+		side := 30 + len(w.answers)
+		w.serve(photoURL(item.title), served{body: encode(ramp(side, side, 255), 75)})
 	}
 }
 
@@ -67,39 +75,32 @@ func (w *world) RoundTrip(r *http.Request) (*http.Response, error) {
 	address := r.URL.String()
 	w.mu.Lock()
 	w.asks[address]++
+	first := w.asks[address] == 1
 	answer, staged := w.answers[address]
 	w.mu.Unlock()
 
-	time.Sleep(w.latency)
+	if w.held != nil && first && strings.HasPrefix(address, photoHost) {
+		w.held <- struct{}{}
+		<-w.held
+	}
 	status := http.StatusNotFound
 	if staged {
 		status = cmp.Or(answer.status, http.StatusOK)
 	}
-	header := http.Header{"Content-Type": {answer.declared}}
-	return &http.Response{StatusCode: status, Header: header, Body: io.NopCloser(bytes.NewReader(answer.body))}, nil
+	return &http.Response{StatusCode: status, Body: io.NopCloser(bytes.NewReader(answer.body))}, nil
 }
 
-// tally is the requests the hosts have had so far, feeds and photos apart.
-type tally struct{ feeds, photos int }
-
-func (w *world) tally() tally {
+// asked is how many requests the hosts have had for addresses beginning with prefix.
+func (w *world) asked(prefix string) int {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	var got tally
-	for address, n := range w.asks {
-		if slices.ContainsFunc(crafts, func(c craft) bool { return c.feedURL == address }) {
-			got.feeds += n
-		} else {
-			got.photos += n
+	n := 0
+	for address, count := range w.asks {
+		if strings.HasPrefix(address, prefix) {
+			n += count
 		}
 	}
-	return got
-}
-
-func (w *world) asked(address string) int {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	return w.asks[address]
+	return n
 }
 
 // staged is the body the host gives for address.
@@ -109,35 +110,13 @@ func (w *world) staged(address string) []byte {
 	return w.answers[address].body
 }
 
-// answered is what one exchange with the route measured: its status, a failure's cause, and a
-// 200's card, read strictly so a field beyond the card's leaves it nil.
+// answered is what one exchange with the route measured: its status; its outcome, the card's title
+// for a 200, "none" for a 204, "unreadable" for a 200 that is not exactly a card, or the failure's
+// cause; and a 200's card, read strictly so a field beyond the card's leaves it nil.
 type answered struct {
-	status int
-	cause  string
-	card   *boundary.CraftingPayload
-}
-
-// outcome is the title for a 200, "none" for a 204, "unreadable" for a 200 that is not exactly a
-// card, or the failure's cause.
-func (a answered) outcome() string {
-	switch {
-	case a.status == http.StatusNoContent:
-		return "none"
-	case a.card != nil:
-		return a.card.Title
-	case a.status == http.StatusOK:
-		return "unreadable"
-	}
-	return a.cause
-}
-
-// shorter is the decoded length of the card photo's shorter side, or -1 where there is no card.
-func (a answered) shorter() int {
-	if a.card == nil {
-		return -1
-	}
-	_, size := decoded(a.card.Photo)
-	return min(size.width, size.height)
+	status  int
+	outcome string
+	card    *boundary.CraftingPayload
 }
 
 // ask posts body to the route as the page does, and measures the answer.
@@ -148,32 +127,43 @@ func (w *world) askWithin(ctx context.Context, body any) answered {
 	recorder := httptest.NewRecorder()
 	w.route(recorder, httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/crafting", bytes.NewReader(encoded)))
 
-	got := answered{status: recorder.Code}
-	if recorder.Code != http.StatusOK {
-		var failure struct{ Cause string }
-		_ = json.Unmarshal(recorder.Body.Bytes(), &failure)
-		got.cause = failure.Cause
-		return got
-	}
+	got := answered{status: recorder.Code, outcome: "none"}
 	var card boundary.CraftingPayload
 	decoder := json.NewDecoder(recorder.Body)
 	decoder.DisallowUnknownFields()
-	if decoder.Decode(&card) == nil {
-		got.card = &card
+	switch {
+	case recorder.Code == http.StatusOK && decoder.Decode(&card) == nil:
+		got.card, got.outcome = &card, card.Title
+	case recorder.Code == http.StatusOK:
+		got.outcome = "unreadable"
+	case recorder.Code != http.StatusNoContent:
+		var failure struct{ Cause string }
+		_ = json.Unmarshal(recorder.Body.Bytes(), &failure)
+		got.outcome = failure.Cause
 	}
 	return got
 }
 
-// knittingFirst is the request for knitting's first place from a window of one, at size.
-func knittingFirst(size int) boundary.CraftingRequest {
-	return boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 1, Size: size}
+// ownBox is the side of a square box larger than every staged photo, so a card asked at it comes
+// out at its own photo's extent.
+const ownBox = 1 << 30
+
+var (
+	own          = image.Pt(ownBox, ownBox)
+	knittingFeed = crafts[0].feedURL
+	photoHost    = "https://" + imageHost + "/"
+)
+
+// place is the request for a craft's place from a window, at box.
+func place(craft boundary.CraftingCraft, position, window int, box image.Point) boundary.CraftingRequest {
+	return boundary.CraftingRequest{Craft: craft, Position: position, FromNewest: window, Width: box.X, Height: box.Y}
 }
 
-// requestsFor is the requests for positions 1..n of a craft at window, each at ownSize.
+// requestsFor is the requests for positions 1..n of a craft from a window, each at ownBox.
 func requestsFor(craft boundary.CraftingCraft, n, window int) []boundary.CraftingRequest {
 	requests := make([]boundary.CraftingRequest, n)
 	for i := range requests {
-		requests[i] = boundary.CraftingRequest{Craft: craft, Position: i + 1, FromNewest: window, Size: ownSize}
+		requests[i] = place(craft, i+1, window, own)
 	}
 	return requests
 }
@@ -184,237 +174,342 @@ func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswere
 		body     map[string]any
 		admitted bool
 	}{
-		{"place 1, window 1, size 1", map[string]any{"position": 1, "fromNewest": 1, "size": 1}, true},
-		{"place 16, window 16", map[string]any{"position": 16, "fromNewest": 16, "size": 60}, true},
-		{"place 1, window 50", map[string]any{"position": 1, "fromNewest": 50, "size": 60}, true},
-		{"place 0", map[string]any{"position": 0, "fromNewest": 5, "size": 60}, false},
-		{"place 17", map[string]any{"position": 17, "fromNewest": 30, "size": 60}, false},
-		{"window 0", map[string]any{"position": 1, "fromNewest": 0, "size": 60}, false},
-		{"window 51", map[string]any{"position": 4, "fromNewest": 51, "size": 60}, false},
-		{"window below place", map[string]any{"position": 5, "fromNewest": 4, "size": 60}, false},
-		{"size 0", map[string]any{"position": 1, "fromNewest": 1, "size": 0}, false},
-		{"no size", map[string]any{"position": 1, "fromNewest": 1}, false},
+		{"place 1, window 1, box 1 × 1", map[string]any{"position": 1, "fromNewest": 1, "width": 1, "height": 1}, true},
+		{"place 16, window 16", map[string]any{"position": 16, "fromNewest": 16, "width": 60, "height": 60}, true},
+		{"place 1, window 50", map[string]any{"position": 1, "fromNewest": 50, "width": 60, "height": 60}, true},
+		{"a box far above any the page asks", map[string]any{"position": 1, "fromNewest": 1, "width": math.MaxInt32, "height": math.MaxInt32}, true},
+		{"place 0", map[string]any{"position": 0, "fromNewest": 5, "width": 60, "height": 60}, false},
+		{"place 17", map[string]any{"position": 17, "fromNewest": 30, "width": 60, "height": 60}, false},
+		{"window 0", map[string]any{"position": 1, "fromNewest": 0, "width": 60, "height": 60}, false},
+		{"window 51", map[string]any{"position": 4, "fromNewest": 51, "width": 60, "height": 60}, false},
+		{"window below place", map[string]any{"position": 5, "fromNewest": 4, "width": 60, "height": 60}, false},
+		{"width 0", map[string]any{"position": 1, "fromNewest": 1, "width": 0, "height": 60}, false},
+		{"height 0", map[string]any{"position": 1, "fromNewest": 1, "width": 60, "height": 0}, false},
+		{"no width", map[string]any{"position": 1, "fromNewest": 1, "height": 60}, false},
+		{"no height", map[string]any{"position": 1, "fromNewest": 1, "width": 60}, false},
 	}
 	for _, c := range crafts {
-		for _, held := range []bool{false, true} {
+		for _, kept := range []bool{false, true} {
 			for _, row := range rows {
-				t.Run(fmt.Sprintf("%s %s, place held %t", c.key, row.name, held), func(t *testing.T) {
+				t.Run(fmt.Sprintf("%s %s, place kept %t", c.key, row.name, kept), func(t *testing.T) {
 					w := newWorld()
-					if held && w.ask(boundary.CraftingRequest{Craft: c.key, Position: 1, FromNewest: 1, Size: 60}).card == nil {
+					if kept && w.ask(place(c.key, 1, 1, image.Pt(60, 60))).card == nil {
 						t.Fatal("filling place 1 answered no card")
 					}
 					body := maps.Clone(row.body)
 					body["craft"] = c.key
-					before := w.tally()
+					before := w.asked("")
 
 					a := w.ask(body)
 
 					if admitted := a.status != http.StatusBadRequest; admitted != row.admitted {
-						t.Fatalf("answered status %d cause %q, want admitted %t", a.status, a.cause, row.admitted)
+						t.Fatalf("answered status %d, %q, want admitted %t", a.status, a.outcome, row.admitted)
 					}
 					if row.admitted {
 						return
 					}
-					if a.cause != "invalid-parameters" {
-						t.Errorf("cause = %q, want invalid-parameters", a.cause)
+					if a.outcome != "invalid-parameters" {
+						t.Errorf("cause = %q, want invalid-parameters", a.outcome)
 					}
-					if after := w.tally(); after != before {
-						t.Errorf("asks went from %+v to %+v over the post, want none", before, after)
+					if after := w.asked(""); after != before {
+						t.Errorf("the hosts were asked %d times over the post, want none", after-before)
 					}
 				})
 			}
 		}
 	}
-	if a := newWorld().ask(boundary.CraftingRequest{Craft: "crochet", Position: 1, FromNewest: 1, Size: 1}); a.status != http.StatusBadRequest {
+	if a := newWorld().ask(place("crochet", 1, 1, image.Pt(1, 1))); a.status != http.StatusBadRequest {
 		t.Errorf("a craft the module does not carry answered %d, want 400", a.status)
 	}
 }
 
-// FuzzValidatePlace drives validatePlace with a craft, a position, a window and a size
+// FuzzValidatePlace drives validatePlace with a craft, a position, a window and a box
 // (`check-fuzz`, docs/CI.md § Backend fuzz) and asserts it returns without panicking or hanging.
 func FuzzValidatePlace(f *testing.F) {
-	f.Add("knitting", 1, 1, 1)
-	f.Add("crochet", 0, -1, 0)
+	f.Add("knitting", 1, 1, 1, 1)
+	f.Add("crochet", 0, -1, 0, 0)
 
-	f.Fuzz(func(t *testing.T, craft string, position, fromNewest, size int) {
+	f.Fuzz(func(t *testing.T, craft string, position, fromNewest, width, height int) {
 		fuzztest.RunWithin(t, "FuzzValidatePlace", func() error {
-			_, _ = validatePlace(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Position: position, FromNewest: fromNewest, Size: size})
+			_, _ = validatePlace(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Position: position, FromNewest: fromNewest, Width: width, Height: height})
 			return nil
 		})
 	})
 }
 
-func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed(t *testing.T) {
-	const filled = 20
-	for _, row := range []struct {
-		name      string
-		fillTakes time.Duration // how long each answer to the fill takes
-		change    func(w *world)
-		request   boundary.CraftingRequest
-		titles    []string
-		asks      tally
-	}{
-		{"a smaller size", 0, func(*world) {}, knittingFirst(10), []string{"k1"}, tally{}},
-		{"a larger size", 0, func(*world) {}, knittingFirst(80), []string{"k1"}, tally{}},
-		{"another window", 0, func(*world) {}, boundary.CraftingRequest{Craft: boundary.Knitting, Position: 1, FromNewest: 6, Size: filled}, []string{"k1"}, tally{}},
-		{"two minutes short of 24 h", 0, func(*world) { time.Sleep(24*time.Hour - 2*time.Minute) }, knittingFirst(filled), []string{"k1"}, tally{}},
-		{"another place after the feed changed", 0, func(w *world) { w.stageFeed(crafts[0].feedURL, plainItems("n", 6)...) },
-			boundary.CraftingRequest{Craft: boundary.Knitting, Position: 2, FromNewest: 2, Size: filled}, []string{"n1", "n2"}, tally{1, 1}},
-		// The hold runs from the choice, before the fill's ten minutes, and ends at least the read's 35 s deadline short of
-		// 24 h; the photo, answered within those 24 h, is not drawn again.
-		{"thirty-five seconds short of 24 h from its choice", 5 * time.Minute, func(*world) { time.Sleep(24*time.Hour - 35*time.Second - 10*time.Minute) },
-			knittingFirst(filled), []string{"none"}, tally{1, 0}},
-		{"a minute past 24 h", 0, func(*world) { time.Sleep(24*time.Hour + time.Minute) }, knittingFirst(filled), []string{"k1"}, tally{1, 1}},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				w := newWorld()
-				w.latency = row.fillTakes
-				fill := w.ask(knittingFirst(filled))
-				if fill.outcome() != "k1" {
-					t.Fatalf("filling the place answered %q, want k1", fill.outcome())
-				}
-				before := w.tally()
-				row.change(w)
-
-				a := w.ask(row.request)
-
-				if !slices.Contains(row.titles, a.outcome()) {
-					t.Errorf("answered %q, want one of %v", a.outcome(), row.titles)
-				}
-				if a.outcome() == "k1" && !bytes.Equal(a.card.Photo, fill.card.Photo) {
-					t.Error("k1 is answered with a photo other than the one its fill served")
-				}
-				after := w.tally()
-				if got := after.feeds - before.feeds; got != row.asks.feeds {
-					t.Errorf("feed asks since the fill = %d, want %d", got, row.asks.feeds)
-				}
-				if got := after.photos - before.photos; got != row.asks.photos {
-					t.Errorf("photo asks since the fill = %d, want %d", got, row.asks.photos)
-				}
-			})
-		})
-	}
-}
-
-// TestTST102 asks a staged source for a sequence of places, each request at ownSize, and judges
-// what came back: each card is its post's own photo, as fetched, decoding as the type it declares.
-func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto(t *testing.T) {
+// TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection runs each row in a
+// fresh world under the module's own clock: the row's staging, then its requests in order, with its
+// change made after the first. Each row's name opens with the items it performs.
+func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection(t *testing.T) {
 	k, s := boundary.Knitting, boundary.Sewing
-	knittingFeed := crafts[0].feedURL
-	onlyK1 := func(w *world) { w.serve(knittingFeed, served{body: feed(feedItem{title: "k1"})}) }
-	k1Answers := func(photo served) func(*world) { return func(w *world) { w.serve(photoURL("k1"), photo) } }
-	png := encoded("image/png", 80, 60)
+	k1 := place(k, 1, 1, own)
+	feedAnswers := func(answer served) func(*world) { return func(w *world) { w.serve(knittingFeed, answer) } }
+	photoAnswers := func(answer served) func(*world) { return func(w *world) { w.serve(photoURL("k1"), answer) } }
+	waits := func(d time.Duration) func(*world) { return func(*world) { time.Sleep(d) } }
+	onlyK1 := feedAnswers(served{body: feed(feedItem{title: "k1"})})
+	png := encode(ramp(80, 80, 255), lossless)
 	paddedTo := func(n int) []byte { return append(bytes.Clone(png), make([]byte, n-len(png))...) }
 	var hostile []feedItem
 	for i, address := range hostileAddresses {
-		hostile = append(hostile, feedItem{title: "h" + string(rune('1'+i)), photo: address})
+		hostile = append(hostile, feedItem{title: fmt.Sprintf("h%d", i+1), photo: address})
 	}
-	twice := append(requestsFor(k, 1, 1), requestsFor(k, 1, 1)...)
 	var everyCraft []boundary.CraftingRequest
 	for _, c := range crafts {
 		everyCraft = append(everyCraft, requestsFor(c.key, 2, 2)...)
 	}
 	for _, row := range []struct {
-		name     string
-		stage    func(w *world)
-		asks     []boundary.CraftingRequest
-		want     []string
-		feedAsks int
-		photos   int
+		name          string
+		stage, change func(w *world) // before the first request, and after it; nil for none
+		requests      []boundary.CraftingRequest
+		want          []string // the outcomes, in any order
+		feeds, photos int      // knitting's feed asked, and every photo asked
 	}{
-		{"a window as long as the places", func(*world) {}, requestsFor(k, 4, 4), []string{"k1", "k2", "k3", "k4"}, 4, 4},
-		{"a window longer than the feed", func(*world) {}, requestsFor(k, 6, 12), []string{"k1", "k2", "k3", "k4", "k5", "k6"}, 6, 6},
-		{"a feed of one post", onlyK1, requestsFor(k, 2, 2), []string{"k1", "none"}, 2, 1},
-		{"another craft's feed names the same post", func(w *world) {
+		{"TST098, TST093, TST108: a window as long as the places", nil, nil, requestsFor(k, 4, 4), []string{"k1", "k2", "k3", "k4"}, 4, 4},
+		{"TST098: a window longer than the feed", nil, nil, requestsFor(k, 6, 12), []string{"k1", "k2", "k3", "k4", "k5", "k6"}, 6, 6},
+		{"TST098, TST116: a feed of one post", onlyK1, nil, requestsFor(k, 2, 2), []string{"k1", "none"}, 2, 1},
+		{"TST110, TST116: another craft's feed names the same post", func(w *world) {
 			onlyK1(w)
 			w.serve(crafts[1].feedURL, served{body: feed(feedItem{title: "k1"})})
-		}, append(requestsFor(k, 1, 1), requestsFor(s, 1, 1)...), []string{"k1", "none"}, 1, 1},
-		{"a feed naming photos off the image host", func(w *world) {
-			w.serve(knittingFeed, served{body: feed(append([]feedItem{{title: "k1"}}, hostile...)...)})
-		}, requestsFor(k, 10, 10), []string{"k1", "none", "none", "none", "none", "none", "none", "none", "none", "none"}, 10, 1},
-		{"its feed refused", func(w *world) { w.serve(knittingFeed, served{status: http.StatusInternalServerError}) },
+		}, nil, []boundary.CraftingRequest{k1, place(s, 1, 1, own)}, []string{"k1", "none"}, 1, 1},
+		{"TST093: a feed naming photos off the image host", feedAnswers(served{body: feed(append([]feedItem{{title: "k1"}}, hostile...)...)}), nil,
+			requestsFor(k, 10, 10), append([]string{"k1"}, slices.Repeat([]string{"none"}, 9)...), 10, 1},
+		{"TST105, TST116: its feed refused", feedAnswers(served{status: http.StatusInternalServerError}), nil,
 			everyCraft, []string{"s1", "s2", "q1", "q2", "upstream-status", "upstream-status"}, 1, 4},
-		{"its feed does not parse", func(w *world) { w.serve(knittingFeed, served{body: []byte("not a feed")}) },
+		{"TST105: its feed does not parse", feedAnswers(served{body: []byte("not a feed")}), nil,
 			everyCraft, []string{"s1", "s2", "q1", "q2", "malformed-payload", "malformed-payload"}, 2, 4},
-		{"its feed read empty", func(w *world) { w.serve(knittingFeed, served{body: feed()}) },
-			everyCraft, []string{"s1", "s2", "q1", "q2", "none", "none"}, 2, 4},
-		{"a PNG declared as a JPEG", k1Answers(served{body: png, declared: "image/jpeg"}), twice, []string{"k1", "k1"}, 1, 1},
-		{"a PNG at the download ceiling", k1Answers(served{body: paddedTo(2_359_296), declared: "image/png"}), twice, []string{"k1", "k1"}, 1, 1},
-		{"a PNG one byte over the download ceiling", k1Answers(served{body: paddedTo(2_359_297), declared: "image/png"}), twice, []string{"none", "none"}, 2, 1},
-		{"an SVG", k1Answers(served{body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>"), declared: "image/svg+xml"}), twice, []string{"none", "none"}, 2, 1},
-		{"a GIF declared as a JPEG", k1Answers(served{body: []byte("GIF89a not a picture"), declared: "image/jpeg"}), twice, []string{"none", "none"}, 2, 1},
-		{"an empty photo", k1Answers(served{declared: "image/jpeg"}), twice, []string{"none", "none"}, 2, 1},
-		{"a photo shorter than a JPEG's opening", k1Answers(served{body: []byte("\xFF\xD8"), declared: "image/jpeg"}), twice, []string{"none", "none"}, 2, 1},
-		{"a photo refused by its status", k1Answers(served{body: png, status: http.StatusInternalServerError}), twice, []string{"upstream-status", "upstream-status"}, 2, 2},
+		{"TST105, TST116: its feed read empty", feedAnswers(served{body: feed()}), nil, everyCraft, []string{"s1", "s2", "q1", "q2", "none", "none"}, 2, 4},
+		{"TST122: a PNG at the download ceiling", photoAnswers(served{body: paddedTo(2_359_296)}), nil, []boundary.CraftingRequest{k1, k1}, []string{"k1", "k1"}, 1, 1},
+		{"TST122, TST110: a PNG one byte over the download ceiling", photoAnswers(served{body: paddedTo(2_359_297)}), nil,
+			[]boundary.CraftingRequest{k1, k1}, []string{"oversize", "none"}, 2, 1},
+		{"TST098, TST110: a photo that answers but will not decode", photoAnswers(served{body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")}), nil,
+			[]boundary.CraftingRequest{k1, k1}, []string{"malformed-payload", "none"}, 2, 1},
+		{"pin: a photo refused by its status is fetched again", photoAnswers(served{status: http.StatusInternalServerError}), nil,
+			[]boundary.CraftingRequest{k1, k1}, []string{"upstream-status", "upstream-status"}, 2, 2},
+		{"TST108: the same request asks nothing more", nil, nil, []boundary.CraftingRequest{k1, k1}, []string{"k1", "k1"}, 1, 1},
+		{"TST107, TST108, TST110: 1 s short of its reselection", nil, waits(24*time.Hour - time.Second), []boundary.CraftingRequest{k1, k1}, []string{"k1", "k1"}, 1, 1},
+		{"TST107: at its reselection, chosen afresh", nil, waits(24 * time.Hour), []boundary.CraftingRequest{k1, k1}, []string{"k1", "k1"}, 2, 2},
+		{"TST123, TST110: under another window", nil, nil, []boundary.CraftingRequest{k1, place(k, 1, 6, own)}, []string{"k1", "k1"}, 1, 1},
+		{"TST123: its post has left the window", nil, feedAnswers(served{body: feed(append([]feedItem{{title: "n1"}}, plainItems("k", 5)...)...)}),
+			[]boundary.CraftingRequest{k1, k1}, []string{"k1", "k1"}, 1, 1},
+		{"TST123: its feed has changed", nil, func(w *world) { w.stageFeed(knittingFeed, plainItems("n", 6)...) }, []boundary.CraftingRequest{k1, k1}, []string{"k1", "k1"}, 1, 1},
+		{"TST123: its feed has begun to fail", nil, feedAnswers(served{status: http.StatusInternalServerError}), []boundary.CraftingRequest{k1, k1}, []string{"k1", "k1"}, 1, 1},
+		{"TST123: every place at another box, its window equal to its count", nil, nil,
+			append(requestsFor(k, 2, 2), place(k, 1, 2, image.Pt(10, 20)), place(k, 2, 2, image.Pt(10, 20))), []string{"k1", "k2", "k1", "k2"}, 4, 4},
+		{"TST108: a read of a kept place and one with none asks once, and a read of both kept 1 s short of the reselection asks nothing", nil, waits(24*time.Hour - time.Second),
+			[]boundary.CraftingRequest{k1, place(k, 1, 2, own), place(k, 2, 2, own), place(k, 1, 2, own), place(k, 2, 2, own)}, []string{"k1", "k1", "k2", "k1", "k2"}, 2, 2},
+		{"TST109: a refused feed asked again 1 s short of five minutes later", feedAnswers(served{status: http.StatusInternalServerError}), waits(5*time.Minute - time.Second),
+			[]boundary.CraftingRequest{k1, k1}, []string{"upstream-status", "upstream-status"}, 1, 0},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			w := newWorld()
-			row.stage(w)
-
-			var answers []answered
-			for _, request := range row.asks {
-				answers = append(answers, w.ask(request))
-			}
-
-			var got []string
-			for _, a := range answers {
-				got = append(got, a.outcome())
-				if a.card == nil {
-					continue
-				}
-				if !bytes.Equal(a.card.Photo, w.staged(photoURL(a.card.Title))) {
-					t.Errorf("%s is answered with a photo other than its own, as fetched", a.card.Title)
-				}
-				if format, _ := decoded(a.card.Photo); "image/"+format != string(a.card.MediaType) {
-					t.Errorf("%s declares %q, though its photo decodes as %q", a.card.Title, a.card.MediaType, format)
-				}
-			}
-
-			if want := slices.Sorted(slices.Values(row.want)); !slices.Equal(slices.Sorted(slices.Values(got)), want) {
-				t.Errorf("outcomes = %v, want %v in any order", got, want)
-			}
-			if got := w.asked(knittingFeed); got != row.feedAsks {
-				t.Errorf("the knitting feed was asked %d times, want %d", got, row.feedAsks)
-			}
-			if got := w.tally().photos; got != row.photos {
-				t.Errorf("photos were asked %d times, want %d", got, row.photos)
-			}
-		})
-	}
-}
-
-func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst(t *testing.T) {
-	for name, firstGivesUp := range map[string]bool{"the first stays": false, "the first gives up": true} {
-		t.Run(name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				w := newWorld()
-				w.serve(photoURL("k1"), served{body: encoded("image/jpeg", 400, 300), declared: "image/jpeg"})
-				w.latency = time.Second
-				ctx, giveUp := context.WithCancel(context.Background())
-				defer giveUp()
+				if row.stage != nil {
+					row.stage(w)
+				}
 
-				var first, second answered
-				var done sync.WaitGroup
-				done.Go(func() { first = w.askWithin(ctx, knittingFirst(30)) })
-				synctest.Wait()
-				done.Go(func() { second = w.ask(knittingFirst(60)) })
-				synctest.Wait()
-				if firstGivesUp {
-					giveUp()
+				var answers []answered
+				for i, request := range row.requests {
+					if i == 1 && row.change != nil {
+						row.change(w)
+					}
+					answers = append(answers, w.ask(request))
 				}
-				done.Wait()
 
-				if got := second.shorter(); got != 30 {
-					t.Errorf("second's shorter side = %d (status %d), want 30", got, second.status)
+				var got []string
+				for i, a := range answers {
+					got = append(got, a.outcome)
+					if a.card == nil {
+						continue
+					}
+					photo, format := decoded(a.card.Photo)
+					if format != "jpeg" {
+						t.Errorf("%s's photo decodes as %q, want a JPEG", a.card.Title, format)
+					}
+					if want, _ := decoded(w.staged(photoURL(a.card.Title))); row.requests[i].Width == ownBox && photo.Bounds() != want.Bounds() {
+						t.Errorf("%s is answered with a photo of %v, want its own post's, %v", a.card.Title, photo.Bounds(), want.Bounds())
+					}
 				}
-				if got := first.shorter(); !firstGivesUp && got != 30 {
-					t.Errorf("first's shorter side = %d (status %d), want 30", got, first.status)
+				if !slices.Equal(slices.Sorted(slices.Values(got)), slices.Sorted(slices.Values(row.want))) {
+					t.Errorf("outcomes = %v, want %v in any order", got, row.want)
 				}
-				if got := w.tally(); got != (tally{feeds: 1, photos: 1}) {
-					t.Errorf("asks = %+v, want the feed and k1's photo once each", got)
+				if got := w.asked(knittingFeed); got != row.feeds {
+					t.Errorf("the knitting feed was asked %d times, want %d", got, row.feeds)
+				}
+				if got := w.asked(photoHost); got != row.photos {
+					t.Errorf("photos were asked %d times, want %d", got, row.photos)
 				}
 			})
 		})
 	}
+}
+
+func TestTST110_RequestsAtOnceForOnePlaceFetchItsPhotoOnceThoughTheFirstGivesUp(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWorld()
+		w.held = make(chan struct{})
+		k1 := place(boundary.Knitting, 1, 1, own)
+		ctx, giveUp := context.WithCancel(context.Background())
+		var second answered
+		var both sync.WaitGroup
+		both.Go(func() { w.askWithin(ctx, k1) })
+		<-w.held
+		both.Go(func() { second = w.ask(k1) })
+		synctest.Wait()
+
+		giveUp()
+		synctest.Wait()
+		close(w.held)
+		both.Wait()
+
+		if second.outcome != "k1" {
+			t.Errorf("the second request answered %q, want k1", second.outcome)
+		}
+		if got := w.asked(knittingFeed); got != 1 {
+			t.Errorf("the knitting feed was asked %d times, want once: the fill given up on was not finished", got)
+		}
+		if got := w.asked(photoHost); got != 1 {
+			t.Errorf("k1's photo was fetched %d times, want once", got)
+		}
+	})
+}
+
+// TST154's two figures, each set on the fixture photograph at both boxes; the measured values are
+// on PR #713, and the case's arrange shows each able to fail.
+const (
+	// byteCeiling is the most bytes per device pixel an answer may take: above Go's JPEG of the
+	// photograph at quality 92, and below its lossless encoding.
+	byteCeiling = 0.6
+	// perceptualBound is the least mean SSIM an answer may score against its lossless reference:
+	// above the photograph at quality 30 and halved then enlarged, and below the lowest score a
+	// green run of the module measures.
+	perceptualBound = 0.93
+)
+
+func TestTST154_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling(t *testing.T) {
+	fixture, err := os.ReadFile("testdata/photograph.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	photograph, _ := decoded(fixture)
+	// The bench's box, and the README's tallest third (582.0 × 254.8 CSS px) as the page asks it at
+	// device ratio 2. Each source class is named for the bench photo it stands for, where one did.
+	a, b := image.Pt(726, 490), image.Pt(1164, 509)
+	for _, box := range []struct {
+		at, other image.Point
+		sources   map[string]image.Point
+	}{
+		{a, b, map[string]image.Point{"larger on both sides (sewing)": {1000, 667}, "larger on one side only (quilting)": {726, 968},
+			"one pixel larger on one side": {727, 490}, "exactly its size (knitting)": a, "one pixel smaller on one side": {725, 490}}},
+		{b, a, map[string]image.Point{"larger on both sides": {1400, 700}, "larger on one side only": {1164, 800},
+			"one pixel larger on one side": {1165, 509}, "exactly its size": b, "one pixel smaller on one side": {1163, 509}}},
+	} {
+		exact := cover(photograph, box.at)
+		if got := bytesPerPixel(encode(exact, 92), box.at); got > byteCeiling {
+			t.Fatalf("at %v the photograph at quality 92 takes %.3f B/px, over the ceiling %v", box.at, got, byteCeiling)
+		}
+		for name, defect := range map[string]image.Image{"at quality 30": reencoded(exact, 30), "halved then enlarged": cover(cover(exact, box.at.Div(2)), box.at)} {
+			if got := ssim(defect, exact); got >= perceptualBound {
+				t.Fatalf("at %v the photograph %s scores %.3f, not under the bound %v", box.at, name, got, perceptualBound)
+			}
+		}
+		for class, size := range box.sources {
+			source := cover(photograph, size)
+			for encoding, body := range map[string][]byte{"lossless": encode(source, lossless), "a JPEG over the ceiling": encode(source, 100)} {
+				t.Run(fmt.Sprintf("%v, %s, %s", box.at, class, encoding), func(t *testing.T) {
+					if got := bytesPerPixel(body, size); encoding != "lossless" && got <= byteCeiling {
+						t.Fatalf("the source at quality 100 takes %.3f B/px, not over the ceiling %v", got, byteCeiling)
+					}
+					w := newWorld()
+					w.serve(knittingFeed, served{body: feed(feedItem{title: "k1"})})
+					w.serve(photoURL("k1"), served{body: body})
+
+					answers := []answered{w.ask(place(boundary.Knitting, 1, 1, box.at)), w.ask(place(boundary.Knitting, 1, 1, box.other))}
+
+					for i, asked := range []image.Point{box.at, box.other} {
+						if answers[i].card == nil {
+							t.Fatalf("at %v answered %q, want a card", asked, answers[i].outcome)
+						}
+						photo, format := decoded(answers[i].card.Photo)
+						if format != "jpeg" {
+							t.Fatalf("at %v the photo decodes as %q, want a JPEG", asked, format)
+						}
+						got, want := photo.Bounds().Size(), largestWithin(size, asked)
+						if got != want {
+							t.Errorf("at %v the photo is %v, want exactly %v", asked, got, want)
+						}
+						if bpp := bytesPerPixel(answers[i].card.Photo, got); bpp > byteCeiling {
+							t.Errorf("at %v the photo takes %.3f B/px, over the ceiling %v", asked, bpp, byteCeiling)
+						}
+						if similarity := ssim(photo, cover(source, got)); similarity < perceptualBound {
+							t.Errorf("at %v the photo scores %.3f against its lossless reference, under the bound %v", asked, similarity, perceptualBound)
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+// largestWithin is box where source covers it, or else the largest rectangle of box's proportions
+// inside source, in integers, its cut side rounded down and at least 1: the extent TST154 allows.
+func largestWithin(source, box image.Point) image.Point {
+	if source.X >= box.X && source.Y >= box.Y {
+		return box
+	}
+	if source.X*box.Y <= source.Y*box.X {
+		return image.Pt(source.X, max(source.X*box.Y/box.X, 1))
+	}
+	return image.Pt(max(source.Y*box.X/box.Y, 1), source.Y)
+}
+
+// cover is img cut about its centre to size's proportions and scaled to size, held without loss:
+// the UI design spec's crop, done independently of the module's.
+func cover(img image.Image, size image.Point) image.Image {
+	from := img.Bounds().Size()
+	cut := image.Pt(from.X, from.X*size.Y/size.X)
+	if from.X*size.Y > from.Y*size.X {
+		cut = image.Pt(from.Y*size.X/size.Y, from.Y)
+	}
+	at := img.Bounds().Min.Add(from.Sub(cut).Div(2))
+	out := image.NewRGBA(image.Rectangle{Max: size})
+	draw.CatmullRom.Scale(out, out.Rect, img, image.Rectangle{Min: at, Max: at.Add(cut)}, draw.Src, nil)
+	return out
+}
+
+// reencoded is img as Go's JPEG at quality, decoded again.
+func reencoded(img image.Image, quality int) image.Image {
+	again, _ := decoded(encode(img, quality))
+	return again
+}
+
+// bytesPerPixel is body's length over the pixels of extent.
+func bytesPerPixel(body []byte, extent image.Point) float64 {
+	return float64(len(body)) / float64(extent.X*extent.Y)
+}
+
+// ssim is the mean structural similarity of a and b's luma (Wang et al. 2004), over 8 × 8 windows
+// at a stride of 4 with the paper's constants: the windowing of ffmpeg's ssim filter.
+func ssim(a, b image.Image) float64 {
+	luma := [2]*image.Gray{image.NewGray(image.Rectangle{Max: a.Bounds().Size()}), image.NewGray(image.Rectangle{Max: a.Bounds().Size()})}
+	draw.Draw(luma[0], luma[0].Rect, a, a.Bounds().Min, draw.Src)
+	draw.Draw(luma[1], luma[1].Rect, b, b.Bounds().Min, draw.Src)
+	const c1, c2 = 6.5025, 58.5225 // (0.01 × 255)² and (0.03 × 255)²
+	var sum float64
+	var windows int
+	for y := 0; y+8 <= luma[0].Rect.Dy(); y += 4 {
+		for x := 0; x+8 <= luma[0].Rect.Dx(); x += 4 {
+			var ma, mb, va, vb, cov float64
+			for j := y; j < y+8; j++ {
+				for i := x; i < x+8; i++ {
+					p, q := float64(luma[0].GrayAt(i, j).Y), float64(luma[1].GrayAt(i, j).Y)
+					ma, mb, va, vb, cov = ma+p, mb+q, va+p*p, vb+q*q, cov+p*q
+				}
+			}
+			ma, mb = ma/64, mb/64
+			va, vb, cov = va/64-ma*ma, vb/64-mb*mb, cov/64-ma*mb
+			sum += (2*ma*mb + c1) * (2*cov + c2) / ((ma*ma + mb*mb + c1) * (va + vb + c2))
+			windows++
+		}
+	}
+	return sum / float64(windows)
 }

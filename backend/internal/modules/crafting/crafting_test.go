@@ -103,6 +103,19 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		t.Errorf("the candidates = %q (%v), want %q", titlesOf(candidates), err, want)
 	}
 
+	// The categories PR #662 (the crafting module's requirements) captured from the live feeds as
+	// holding no project, and Sew a Quilt, the sewing feed's cross-posted quilts (PR #682, the
+	// crafting module's backend and frontend). Literals, so a name the code misses fails here.
+	for _, category := range []string{
+		"Knitting Tutorials", "Tips for Knitting", "Knitting Companies", "Knitting for Charity", "Knitting Collections",
+		"Sewing Tips and Tricks", "Basics and Tutorials", "Reference Information", "Sewing Charity List", "Sewing Company Profiles", "Sewing Designers",
+		"Beginner Basics", "Techniques & Videos", "Quilt Companies", "Organizing", "Quilt for Charity", "Monthly Quilting Favorites", "Sew a Quilt",
+	} {
+		if got, _ := parseFeed(feed(feedItem{title: "a post", categories: []string{category}})); len(got) != 0 {
+			t.Errorf("a post filed under %q is a candidate, want it left out", category)
+		}
+	}
+
 	rows := []struct {
 		title      string
 		categories []string
@@ -115,7 +128,7 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		{"Spring lookbook", nil, false},
 		{"Autumn lookbooks", nil, false},
 		{"Free Knitting EBOOK", nil, false},
-		{"Sewing ebook", []string{"Free Patterns"}, false},
+		{"New eBook: 15 Quilted Bags to Sew", []string{"Bags and Purses"}, false},
 		{"Quilt Patterns (eBook)", nil, false},
 		{"The eBook's Best Hats", nil, false},
 		{"Free e-Book: Cosy Socks", nil, false},

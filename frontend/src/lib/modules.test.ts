@@ -74,7 +74,8 @@ describe('the module registry', () => {
   // numeric fields: a swap between them compiles clean, so each takes a distinct value.
   it('TST096: asks for each craft’s places by its own count and window, and for no other', async () => {
     vi.stubGlobal('document', {
-      querySelector: () => ({ getBoundingClientRect: () => ({ width: 300 }) }),
+      fonts: { ready: Promise.resolve() },
+      querySelector: () => ({ getBoundingClientRect: () => ({ width: 300.5, height: 200.5 }) }),
     });
     vi.stubGlobal('devicePixelRatio', 1);
 
@@ -86,15 +87,15 @@ describe('the module registry', () => {
     }));
 
     expect(bodies).toEqual([
-      { craft: 'knitting', position: 1, fromNewest: 2, size: 300 },
-      { craft: 'sewing', position: 1, fromNewest: 4, size: 300 },
-      { craft: 'quilting', position: 1, fromNewest: 6, size: 300 },
-      { craft: 'sewing', position: 2, fromNewest: 4, size: 300 },
-      { craft: 'quilting', position: 2, fromNewest: 6, size: 300 },
-      { craft: 'sewing', position: 3, fromNewest: 4, size: 300 },
-      { craft: 'quilting', position: 3, fromNewest: 6, size: 300 },
-      { craft: 'quilting', position: 4, fromNewest: 6, size: 300 },
-      { craft: 'quilting', position: 5, fromNewest: 6, size: 300 },
+      { craft: 'knitting', position: 1, fromNewest: 2, width: 300, height: 200 },
+      { craft: 'sewing', position: 1, fromNewest: 4, width: 300, height: 200 },
+      { craft: 'quilting', position: 1, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'sewing', position: 2, fromNewest: 4, width: 300, height: 200 },
+      { craft: 'quilting', position: 2, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'sewing', position: 3, fromNewest: 4, width: 300, height: 200 },
+      { craft: 'quilting', position: 3, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'quilting', position: 4, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'quilting', position: 5, fromNewest: 6, width: 300, height: 200 },
     ]);
   });
 });
