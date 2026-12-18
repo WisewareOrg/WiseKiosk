@@ -15,11 +15,11 @@ references:
   type: file
 - keyword: 'it(''TST105: hands on every place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 5118d2ef7e9c6ec2185767ba6f1de977f16f359def843544e547ab42a11665b5
+  sha: a7e9065d4b91851b569aab6f009282428d8788fcc33d904f670162ff62124709
   type: file
 - keyword: 'test(''TST105: shows each project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 4e9ec72fdc78bbfff8268246373524f428750e9504a10c2e57afcfa9e53ba396
+  sha: b9990b90358840a8094792dd13725d48110242b92728969e0c708e0bd6233e6f
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -29,7 +29,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: kDX5d5dgyVKHthCCH9HJY00R5Rhuk54XlH3z0UuvrNQ=
+reviewed: rUiuF84i5RKUbmUJZkyIGz8Sxdx1HYOs92F3IkFg6y8=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's

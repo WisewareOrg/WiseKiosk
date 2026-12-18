@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: 'test(`TST154: asks for the box it draws each photo in'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 4e9ec72fdc78bbfff8268246373524f428750e9504a10c2e57afcfa9e53ba396
+  sha: b9990b90358840a8094792dd13725d48110242b92728969e0c708e0bd6233e6f
   type: file
-reviewed: VS9vKasbkyHhgsjVHx6ZIwOiMhIPGmgT697fG8qF1ZA=
+reviewed: Q4F30C9yGs-Snzl5FWW7kB3S_lxeUUzjpduQTlCKs64=
 status: accepted
 text: |
   Given, at the module's route against a staged source, boxes of two shapes in whole device pixels,
