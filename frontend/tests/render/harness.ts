@@ -183,8 +183,8 @@ export interface Fixture {
 /** What a fixture puts on screen: the frame, or the report of why there is none. */
 export type Rendered = 'frame' | 'configuration-error';
 
-/** How the backend answers the page's liveness ask: serving, or gone. */
-export type Liveness = 'ok' | 'abort';
+/** How the backend answers the page's liveness ask: serving, gone, or on the network a case routes it to itself. */
+export type Liveness = 'ok' | 'abort' | 'network';
 
 /**
  * Answers the page's liveness ask from inside the page. Serialised into it, so it reaches nothing
@@ -295,7 +295,7 @@ export async function render(
       ? route.fulfill({ status: configResponse.status, body: configResponse.body })
       : route.fulfill({ contentType: 'application/json', body: JSON.stringify(fixture) }),
   );
-  await serveLiveness(page, healthz);
+  if (healthz !== 'network') await serveLiveness(page, healthz);
   await page.goto('/');
   const settled =
     expected === 'frame' ? page.locator('[data-frame]') : page.locator('[data-configuration-error]');

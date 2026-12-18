@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModuleOptions } from '../../config/types';
 import type { CraftingCraft, CraftingPayload, CraftingRequest } from '../../lib/boundary/client';
 import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
+import type { ModuleEntry } from '../../lib/modules';
 import { readCrafting } from './crafting';
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
@@ -13,28 +14,39 @@ const configuration = (counts: Record<CraftingCraft, number>) =>
     CRAFTS.map((craft) => [craft, { count: counts[craft], from_newest: counts[craft] + 4 }]),
   ) as unknown as ModuleOptions;
 const one = { knitting: 1, sewing: 1, quilting: 1 };
+const largest = { knitting: 16, sewing: 16, quilting: 16 };
 
-/** One place's answer: what the route says to the request that asked it, or what makes it reject. */
-type Answer = () => Response;
+/** One place's answer, given `afterMs` into its request on the fake clock; with no reply, it is held until its deadline cuts it. */
+type Answer = { reply?: () => Response; afterMs?: number };
 
-/** A 200 carrying a card titled `title`, its photo the platform's own base64 of the title's bytes. */
-const card = (title: string): Answer => () =>
-  Response.json({ title, mediaType: 'image/jpeg', photo: Buffer.from(title).toString('base64') } satisfies CraftingPayload);
-const none: Answer = () => new Response(null, { status: 204 });
+/** A 200 carrying a card titled `title`, its photo the platform's own base64 of `photo`'s bytes. */
+const card = (title: string, afterMs = 0, photo = title): Answer => ({
+  afterMs,
+  reply: () => Response.json({ title, mediaType: 'image/jpeg', photo: Buffer.from(photo).toString('base64') } satisfies CraftingPayload),
+});
+const none: Answer = { reply: () => new Response(null, { status: 204 }) };
 const failureBody = (message: string) => ({ module: 'crafting', cause: 'upstream-status', message });
-const failing = (status = 502, message = 'down'): Answer => () => Response.json(failureBody(message), { status });
-const rejected = (reason: () => unknown): Answer => () => {
-  throw reason();
-};
+const failing = (status = 502, message = 'down'): Answer => ({ reply: () => Response.json(failureBody(message), { status }) });
+const rejected = (reason: () => unknown): Answer => ({
+  reply: () => {
+    throw reason();
+  },
+});
+const never: Answer = {};
+/** A 200 whose photo is not base64, so the page cannot decode it (ruling 13: an unanswered place). */
+const undecodable: Answer = { reply: () => Response.json({ title: 't', mediaType: 'image/jpeg', photo: '!' }) };
 
 const network = () => new TypeError('network');
 const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
 
-/** The page's surroundings for one case: its photo box, its device pixel ratio, its route, its object URLs. */
+/** The page's surroundings for one case: a fake clock, its photo box, its route, its object URLs. */
 class Stand {
-  /** Each place's answer, by `craft/position`; a place with none answers a card titled `craft-position`. */
+  /** Each place's answer, by `craft/position`; a place with none answers a card titled `craft-position` after `afterMs`, its photo new on each pass. */
   answers = new Map<string, Answer>();
-  silent = new Set<string>();
+  afterMs = 0;
+  passes = 0;
+  /** The document's font loading. */
+  fonts = { ready: Promise.resolve() as Promise<unknown> };
   asked: CraftingRequest[] = [];
   /** The requests the route holds unanswered, and the most it held at once. */
   outstanding = 0;
@@ -43,25 +55,28 @@ class Stand {
   revoked: string[] = [];
 
   install() {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal('document', {
-      fonts: { ready: Promise.resolve() },
+      fonts: this.fonts,
       querySelector: (selector: string) => (selector === '[data-crafting-photo]' ? { getBoundingClientRect: () => ({ width: 300, height: 200 }) } : null),
     });
     vi.stubGlobal('devicePixelRatio', 1);
-    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
-      if (String(input) !== '/api/crafting') throw new Error(`unexpected request to ${String(input)}`);
-      init?.signal?.throwIfAborted();
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const deadline = new AbortController();
+      setTimeout(() => deadline.abort(timedOut()), ms);
+      return deadline.signal;
+    });
+    vi.stubGlobal('fetch', async (_input: RequestInfo | URL, init?: RequestInit) => {
       const asked = JSON.parse(String(init?.body)) as CraftingRequest;
       this.asked.push(asked);
       this.peakOutstanding = Math.max(this.peakOutstanding, ++this.outstanding);
-      // Every answer is held open across a macrotask, so a request issued before it returned overlaps it; a silent place is held until the request is aborted, as a real fetch is.
+      const name = `${asked.craft}-${asked.position}`;
+      const answer = this.answers.get(`${asked.craft}/${asked.position}`) ?? card(name, this.afterMs, `${name}/${this.passes}`);
       await new Promise((resolve, reject) => {
-        if (!this.silent.has(`${asked.craft}/${asked.position}`)) setTimeout(resolve, 0);
+        if (answer.reply) setTimeout(resolve, answer.afterMs ?? 0);
         init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
       }).finally(() => this.outstanding--);
-      const response = (this.answers.get(`${asked.craft}/${asked.position}`) ?? card(`${asked.craft}-${asked.position}`))();
-      init?.signal?.throwIfAborted();
-      return response;
+      return answer.reply!();
     });
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => this.created[this.created.push(`blob:test/${this.created.length}`) - 1]);
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation((url) => void this.revoked.push(url));
@@ -70,6 +85,22 @@ class Stand {
   /** Stages the answer for one place. */
   answer(craft: CraftingCraft, position: number, answer: Answer) {
     this.answers.set(`${craft}/${position}`, answer);
+  }
+
+  /** Runs one whole read of `config` as the host calls it, under a host signal its deadline aborts, and returns what it settled with or threw. */
+  async pass(config: ModuleOptions): Promise<unknown> {
+    this.passes++;
+    const host = new AbortController();
+    setTimeout(() => host.abort(), REQUEST_TIMEOUT_MS);
+    const read: NonNullable<ModuleEntry['read']> = readCrafting;
+    const settled = read(config, { signal: host.signal }).catch((error: unknown) => error);
+    await vi.runAllTimersAsync();
+    return settled;
+  }
+
+  /** The object URLs made and not yet revoked. */
+  live() {
+    return this.created.length - this.revoked.length;
   }
 }
 
@@ -81,6 +112,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -91,30 +123,24 @@ const WORDING = {
   sewing: { failed: 'Sewing feed unavailable', none: 'No sewing project to show', unread: 'Sewing not loaded' },
   quilting: { failed: 'Quilting feed unavailable', none: 'No quilting project to show', unread: 'Quilting not loaded' },
 } as const;
-const failure = (craft: CraftingCraft, why: keyof (typeof WORDING)[CraftingCraft]) => ({ available: false, craft, message: WORDING[craft][why] });
-const shown = (craft: CraftingCraft, position: number, url: string) => ({ available: true, craft, title: `${craft}-${position}`, photo: url });
+/** Each entry carries its place, its index in the ask order. */
+const failure = (place: number, craft: CraftingCraft, why: keyof (typeof WORDING)[CraftingCraft]) => ({ available: false, place, craft, message: WORDING[craft][why] });
+const shown = (place: number, craft: CraftingCraft, position: number, url: string) => ({ available: true, place, craft, title: `${craft}-${position}`, photo: url });
+const reading = (...entries: unknown[]) => ({ status: 200, data: { entries } });
 
 describe('the crafting reading', () => {
   it('TST116: shows a craft none of whose places comes back as its failure in its first place, and the crafts interleaved by position', async () => {
     stand.answer('knitting', 1, rejected(network));
-    stand.answer('sewing', 1, none);
-    stand.answer('sewing', 2, failing());
-    stand.answer('sewing', 3, rejected(timedOut));
+    stand.answer('sewing', 1, undecodable);
+    stand.answer('sewing', 2, none);
+    stand.answer('sewing', 3, failing());
     stand.answer('quilting', 2, failing());
     stand.answer('quilting', 3, none);
 
-    const answer = await readCrafting(configuration({ knitting: 4, sewing: 3, quilting: 3 }));
+    const answer = await stand.pass(configuration({ knitting: 4, sewing: 3, quilting: 3 }));
 
-    expect(answer).toEqual({
-      status: 200,
-      data: [
-        failure('sewing', 'none'),
-        shown('quilting', 1, stand.created[0]),
-        shown('knitting', 2, stand.created[1]),
-        shown('knitting', 3, stand.created[2]),
-        shown('knitting', 4, stand.created[3]),
-      ],
-    });
+    const [q1, k2, k3, k4] = stand.created;
+    expect(answer).toEqual(reading(failure(1, 'sewing', 'unread'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2), shown(6, 'knitting', 3, k3), shown(9, 'knitting', 4, k4)));
   });
 
   it('TST116: a read in which one place answers as having none and every other fails shows each craft as its failure', async () => {
@@ -122,83 +148,118 @@ describe('the crafting reading', () => {
     stand.answer('sewing', 1, failing(502, 'A'));
     stand.answer('quilting', 1, failing(502, 'B'));
 
-    const answer = await readCrafting(configuration(one));
+    const answer = await stand.pass(configuration(one));
 
-    expect(answer).toEqual({ status: 200, data: [failure('knitting', 'none'), failure('sewing', 'failed'), failure('quilting', 'failed')] });
+    expect(answer).toEqual(reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'failed')));
   });
 
-  it('TST099: a place the read’s deadline leaves unanswered is left out, and every later place is still asked', async () => {
-    let now = 0;
-    vi.spyOn(performance, 'now').mockImplementation(() => now);
-    const timeouts: { at: number; ms: number; cut: AbortController }[] = [];
-    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
-      const cut = new AbortController();
-      timeouts.push({ at: now, ms, cut });
-      return cut.signal;
-    });
-    stand.answer('sewing', 1, () => {
-      now += REQUEST_TIMEOUT_MS / 2;
-      if (REQUEST_TIMEOUT_MS / 2 > (timeouts.at(-1)?.ms ?? Infinity)) timeouts.at(-1)?.cut.abort();
-      return card('sewing-1')();
-    });
+  it('TST105: hands on every place of a cold read at the largest count, each answered just inside the time the framework gives one read', async () => {
+    stand.afterMs = REQUEST_TIMEOUT_MS - 1;
 
-    const answer = await readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
+    const answer = await stand.pass(configuration(largest));
 
-    expect(REQUEST_TIMEOUT_MS, 'the read deadline is within the 35 s TST156’s anchor row leaves').toBeLessThanOrEqual(35_000);
+    const everyPlace = stand.created.map((url, at) => shown(at, CRAFTS[at % 3], Math.floor(at / 3) + 1, url));
+    expect(everyPlace, 'a project for each of the 48 places').toHaveLength(48);
+    expect(answer).toEqual(reading(...everyPlace));
+  });
+
+  it('TST096: asks every other place on the read, one at a time, whatever one place’s answer does, leaving out the place that never answers', async () => {
+    stand.answer('sewing', 1, never);
+
+    const answer = await stand.pass(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
+
     expect(stand.asked, 'every place was asked').toHaveLength(4);
-    expect(Math.max(...timeouts.map(({ at, ms }) => at + ms)), 'no share ends past the read’s deadline').toBeLessThanOrEqual(REQUEST_TIMEOUT_MS);
+    expect(stand.peakOutstanding, 'requests outstanding at once, the one its deadline cut included').toBe(1);
     const [k1, q1, k2] = stand.created;
-    expect(answer).toEqual({ status: 200, data: [shown('knitting', 1, k1), failure('sewing', 'unread'), shown('quilting', 1, q1), shown('knitting', 2, k2)] });
+    expect(answer).toEqual(reading(shown(0, 'knitting', 1, k1), failure(1, 'sewing', 'unread'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2)));
   });
 
-  it('TST118: asks for one card at a time, never a second while one is outstanding, one given up on included', async () => {
-    const timeout = AbortSignal.timeout.bind(AbortSignal);
-    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => timeout(20));
-    stand.silent.add('sewing/1');
+  it('a read begun while the placement’s pass is running sends nothing and settles with that pass’s reading', async () => {
+    const config = configuration(one);
+    const [first, joined] = [readCrafting(config), readCrafting(config)];
+    await vi.runAllTimersAsync();
+    const askedByTheTwo = stand.asked.length;
 
-    await readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
+    await stand.pass(config);
 
-    expect(stand.asked, 'every place was asked').toHaveLength(4);
-    expect(stand.peakOutstanding, 'requests outstanding at once').toBe(1);
+    expect(await joined, 'the joined read settles with the running pass’s reading').toBe(await first);
+    expect(askedByTheTwo, 'the placement asked its three places once, and the joined read none').toBe(3);
+    expect(stand.asked, 'a read begun after the pass ended sends its own requests').toHaveLength(6);
   });
 
-  it('TST118: a read begun while the placement’s read is running sends nothing and settles with that read’s reading', async () => {
-    const [configA, configB] = [configuration(one), configuration(one)];
+  it('shows a craft’s failure only once every place of the craft has answered', async () => {
+    stand.answer('sewing', 1, failing());
+    stand.answer('sewing', 2, never);
+    const read = readCrafting(configuration({ knitting: 1, sewing: 2, quilting: 1 }));
+    const entries = async () => ((await read) as ReturnType<typeof reading>).data.entries;
 
-    const [first, joined] = await Promise.all([readCrafting(configA), readCrafting(configA), readCrafting(configB)]);
-    const askedByTheThree = stand.asked.length;
-    await readCrafting(configA);
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+    const whileItsSecondIsAsked = await entries();
+    await vi.runAllTimersAsync();
 
-    expect(joined, 'the joined read settles with the running read’s reading').toBe(first);
-    expect(askedByTheThree, 'each placement asked its three places once, and the joined read none').toBe(6);
-    expect(stand.asked, 'a read begun after the first settled sends its own requests').toHaveLength(9);
+    const [k1, q1] = stand.created;
+    expect(whileItsSecondIsAsked, 'no sewing turn while its second place is asked').toEqual([shown(0, 'knitting', 1, k1), shown(2, 'quilting', 1, q1)]);
+    expect(await entries(), 'sewing’s failure once its second place went unanswered').toEqual([shown(0, 'knitting', 1, k1), failure(1, 'sewing', 'failed'), shown(2, 'quilting', 1, q1)]);
+  });
+
+  it('stays loading until a place that came back leaves something to draw', async () => {
+    stand.answer('knitting', 1, none);
+    stand.answer('sewing', 1, { ...failing(), afterMs: 1000 });
+    let settled = false;
+    const read = readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
+    void read.then(() => (settled = true));
+
+    await vi.advanceTimersByTimeAsync(999);
+    const settledWithNothingToDraw = settled;
+    await vi.runAllTimersAsync();
+
+    const [q1, k2] = stand.created;
+    expect(settledWithNothingToDraw, 'settled with knitting 1 back as having none and knitting 2 still to ask').toBe(false);
+    expect(await read, 'settled once sewing’s failure could be drawn').toEqual(reading(failure(1, 'sewing', 'failed'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2)));
+  });
+
+  it('rejects a read whose pass throws, and a later read is not joined to it', async () => {
+    stand.fonts.ready = Promise.reject(new Error('the fonts failed'));
+    const config = configuration(one);
+
+    const answer = await stand.pass(config);
+    stand.fonts.ready = Promise.resolve();
+    await stand.pass(config);
+
+    expect(answer, 'the read whose pass threw').toEqual(expect.any(Error));
+    expect(stand.asked, 'the later read, not joined to the thrown pass, asks its three places').toHaveLength(3);
   });
 
   it.each([
-    ['answers the first failing status in ask order', [rejected(network), failing(502, 'A'), failing(503, 'B')], { status: 502, data: failureBody('A'), headers: expect.any(Headers) }],
-    ['rejects when none came back', [rejected(timedOut), rejected(network), rejected(network)], expect.any(Error)],
-    ['rejects when every answer is a 200 whose photo does not decode', CRAFTS.map(() => (): Response => Response.json({ title: 't', mediaType: 'image/png', photo: '!' })), expect.any(Error)],
+    ['resolves with the first failing answer in ask order, unchanged', [rejected(network), failing(502, 'A'), failing(503, 'B')], { status: 502, data: failureBody('A'), headers: expect.any(Headers) }],
+    ['rejects when every answer threw', [rejected(timedOut), rejected(network), rejected(network)], expect.any(Error)],
   ])('when no place comes back with a project or as having none, it %s', async (_name, answers, expected) => {
     CRAFTS.forEach((craft, at) => stand.answer(craft, 1, answers[at]));
 
-    const answer = await readCrafting(configuration(one)).catch((error: unknown) => error);
+    const answer = await stand.pass(configuration(one));
 
     expect(answer).toEqual(expected);
     expect(stand.created, 'no object URL was made').toEqual([]);
   });
 
-  it('revokes a placement’s object URLs once a later read of it assembles a reading, a read that failed between them included', async () => {
-    const [config, other] = [configuration(one), configuration(one)];
-    await readCrafting(config);
-    await readCrafting(other);
+  it('revokes a place’s object URL once its next answer replaces it, a failure included', async () => {
+    const config = configuration(one);
+    await stand.pass(config);
     for (const craft of CRAFTS) stand.answer(craft, 1, failing());
-    await readCrafting(config);
-    const revokedByTheFailedRead = [...stand.revoked];
-    stand.answers.clear();
 
-    await readCrafting(config);
+    await stand.pass(config);
 
-    expect(revokedByTheFailedRead, 'the read that failed revoked nothing').toEqual([]);
-    expect(stand.revoked, 'the first reading’s URLs, and none of the other placement’s').toEqual(stand.created.slice(0, 3));
+    expect(stand.revoked, 'the first pass’s URLs, each replaced by a failure').toEqual(stand.created.slice(0, 3));
+  });
+
+  it('TST118: holds no more photos after many reads at the largest count than after the first', async () => {
+    const config = configuration(largest);
+    await stand.pass(config);
+    const afterTheFirst = stand.live();
+    expect(afterTheFirst, 'the first read holds a photo for each place').toBe(48);
+
+    for (let read = 2; read <= 5; read++) await stand.pass(config);
+
+    expect(stand.live(), 'photos held after the fifth read, each read bringing every place a new one').toBeLessThanOrEqual(afterTheFirst);
   });
 });

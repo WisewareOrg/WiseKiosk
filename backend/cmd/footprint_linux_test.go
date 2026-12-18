@@ -5,12 +5,18 @@
 package main
 
 import (
+	"bytes"
 	"flag"
+	"fmt"
+	"image"
+	"image/jpeg"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -69,6 +75,32 @@ var requests = []struct {
 	{method: http.MethodPost, target: "/api/keyed", body: station("varied-"), want: http.StatusOK, vary: true},
 	{method: http.MethodPost, target: "/api/unknown", body: station("one"), want: http.StatusNotFound},
 	{method: http.MethodPost, target: "/api/keyed", want: http.StatusBadRequest},
+	{method: http.MethodPost, target: "/api/crafting", body: craftingPlace, want: http.StatusOK, vary: true},
+}
+
+// craftingPlace names the place of crafting's largest count that suffix numbers, every one at a box.
+func craftingPlace(suffix string) string {
+	n, _ := strconv.Atoi(suffix)
+	return fmt.Sprintf(`{"craft":%q,"position":%d,"fromNewest":16,"width":300,"height":200}`, []string{"knitting", "sewing", "quilting"}[n/16%3], n%16+1)
+}
+
+// craftingHosts answers crafting's feeds with sixteen posts and its photos with a small JPEG.
+func craftingHosts(next http.RoundTripper) roundTripFunc {
+	var photo bytes.Buffer
+	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
+	return func(r *http.Request) (*http.Response, error) {
+		body := photo.Bytes()
+		if strings.HasSuffix(r.URL.Path, "/rss-feed") {
+			var items strings.Builder
+			for n := range 16 {
+				fmt.Fprintf(&items, `<item><title>%d</title><enclosure url="https://irepo.primecp.com/%s/%d.jpg"/></item>`, n, r.URL.Host, n)
+			}
+			body = []byte("<rss><channel>" + items.String() + "</channel></rss>")
+		} else if r.URL.Host != "irepo.primecp.com" {
+			return next.RoundTrip(r)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(body))}, nil
+	}
 }
 
 // station is the body naming one station, followed by the suffix a varying
@@ -102,7 +134,7 @@ func TestRunningFootprintStaysBounded(t *testing.T) {
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()
 	t.Cleanup(transport.CloseIdleConnections)
-	server := newServer(transport, staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
+	server := newServer(craftingHosts(transport), staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
 	// Before preflight, not after: preflight's two upstream calls leave pooled
 	// sockets behind, and a baseline holding them counts them into itself
@@ -160,13 +192,19 @@ func TestRunningFootprintStaysBounded(t *testing.T) {
 
 // preflight issues one of every request in the mix and asserts the status it
 // declares, so a mix that stopped reaching the paths it names fails here rather
-// than passing the whole run against a server answering nothing.
+// than passing the whole run against a server answering nothing. It then fills
+// each of crafting's 48 places, so the run reads the largest count kept.
 func preflight(t *testing.T, server http.Handler) {
 	t.Helper()
 
 	for n, spec := range requests {
 		if recorder := issue(server, n, "preflight"); recorder.Code != spec.want {
 			t.Fatalf("%s %s: status = %d, want %d (%s)", spec.method, spec.target, recorder.Code, spec.want, recorder.Body)
+		}
+	}
+	for place := range 48 {
+		if recorder := sendJSON(server, http.MethodPost, "/api/crafting", craftingPlace(strconv.Itoa(place))); recorder.Code != http.StatusOK {
+			t.Fatalf("crafting's place %d: status = %d, want 200 (%s)", place, recorder.Code, recorder.Body)
 		}
 	}
 }
