@@ -1,17 +1,17 @@
 active: true
 derived: false
 header: |
-  An overflowing project title is revealed, and a title that fits stays still
+  A project title wider than the card is brought into view
 level: 136
 links:
-- SRS087: 7WxA6ZkXUzE6tERZlhA-DP-TpUlTCfhZMQv7oHZ6IK4=
+- SRS087: KKsWsYUMJIUdBItGe4Q-6QgdkDcg7eQSEGmcY0WfO-o=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST114:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
+  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
@@ -21,17 +21,16 @@ references:
   path: frontend/src/lib/marquee/marquee.spec.ts
   sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
   type: file
-reviewed: 9mDMNRhGqQ7xwXdCwoesqRhBKYo9uflbi2cbY5r_3iw=
+reviewed: 3PN36_vhAhmTvt-SdM2E61Czw6ag6wDPENidX8f1d_k=
 status: accepted
 text: |
-  On the rendered page under a driven clock, with a project title that genuinely overflows the header:
-  the module hands the overflowing title to the marquee, and its column has moved off its start once
-  the opening hold is over; and a title its header already holds does not move. And, by the marquee's own tests, an overflowing column is held at its
-  start, moved to the end of what it does not show, held there and returned; and a column whose text
-  fits is left unmarked and still.
+  Given a rendered page under a driven clock with a project title wider than the card, apply a turn,
+  and observe the title moved off its start once the opening hold is over; and, in the shared title
+  reveal's own tests, observe an overflowing title carried to the end of what it hides and returned.
 verification-justification: |
-  Settles that the module hands an overflowing title to the marquee and that the title then moves, that
-  a title its header already holds stays still on a crafting page, and, by the cited tests, the whole
-  reveal. Leaves unproven that a long title is read in full, which is not obliged; and the titles and
-  viewports the suites do not supply.
+  Settles, on a rendered page under a driven clock with a title wider than the card, that the title
+  moves off its start once the opening hold is over, and, by the shared reveal's own tests, that it is
+  carried to the end of what it hides and returned. Leaves unproven how far a turn of a given interval
+  carries a long title, which no check reads against a figure, and titles and viewports the suites do
+  not supply.
 verification-method: test

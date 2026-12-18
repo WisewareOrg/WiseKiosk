@@ -100,10 +100,8 @@ specification {
   tag SRS074
   tag SRS076
   tag SRS077
-  tag SRS078
   tag SRS079
   tag SRS081
-  tag SRS082
   tag SRS083
   tag SRS084
   tag SRS085
@@ -111,9 +109,7 @@ specification {
   tag SRS087
   tag SRS088
   tag SRS089
-  tag SRS090
-  tag SRS091
-  tag SRS092
+  tag SRS116
 }
 
 model {
@@ -248,12 +244,9 @@ model {
         #SRS074
         #SRS076
         #SRS077
-        #SRS078
         #SRS079
         #SRS081
-        #SRS082
-        #SRS091
-        #SRS092
+        #SRS116
         link ../../../backend/internal/modules/crafting
         description '''
           The crafting module's half of this container. Judges the place, recent
@@ -439,12 +432,11 @@ model {
         #SRS074
         #SRS076
         #SRS079
-        #SRS082
         #SRS086
         #SRS087
         #SRS088
         #SRS089
-        #SRS090
+        #SRS116
         description '''
           Renders a sample of recent craft projects into the region the
           configuration gives it, one project at a time, each as its title

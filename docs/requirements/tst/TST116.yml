@@ -9,27 +9,23 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
+  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
-  type: file
-- keyword: '(''TST119: asks for nothing'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
+  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
   type: file
 - keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
+  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
   type: file
-reviewed: WjobVZ0Q1Yr6-HNdsg6Xlg0pzZRxgIMydtHtxwkfEWY=
+reviewed: 3ErLFVVRsm4Bo0m7RGPeyq4rewqb-Rq_RDjM7UhtKiM=
 status: accepted
 text: |
   At the module's route, through its own suppliers against a staged source: a place is answered as

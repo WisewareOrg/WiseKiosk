@@ -4,7 +4,7 @@ header: |
   The crafting module carries each place's project across the boundary, and shows a craft with none as that craft's failure
 level: 82
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
   A viewer is shown a project as its title over its photograph, so that is what crosses the boundary,

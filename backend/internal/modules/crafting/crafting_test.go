@@ -71,7 +71,7 @@ func titlesOf(projects []project) []string {
 	return titles
 }
 
-// TST093<!-- A photo off the source's image host, not over https, or named by no post in the feeds is refused -->
+// TST093<!-- A photo is fetched only for a post in its craft's window, at an https address on the source's image host -->
 func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
 	for _, address := range append(slices.Clone(hostileAddresses), "") {
 		if path, admitted := photoPath(address); admitted {
@@ -83,7 +83,7 @@ func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
 	}
 }
 
-// TST100<!-- Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept -->
+// TST100<!-- A post its source files as other than a made project, or with no photo, is left out -->
 func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t *testing.T) {
 	items := []feedItem{
 		{title: "plain", categories: []string{"Free Patterns"}},

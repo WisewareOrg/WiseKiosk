@@ -1,29 +1,27 @@
 active: true
 derived: false
 header: |
-  The crafting module asks its source for a craft's feed only to fill a place no held project fills, one request at a time
+  The crafting module asks a craft's feed no more than once in a read for each of its places with none
 level: 86
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  The source is somebody else's free service and a held project needs nothing more from its feed, so
-  the feed is asked only for a place to fill, and then as it stands, which
-  SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->
-  leaves no room to hold. One request in flight is stated apart because a trigger alone permits
-  several at once on a slow answer, the framework's bound standing behind both
+  The source is somebody else's free service and each request also costs the host the backend runs
+  on, so a feed is asked no more often than a place needs a project, which is never while every place
+  keeps one. How often a place has none is
+  SRS076's<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->,
+  a read's cadence the module contract's, and the framework's rate bound stands behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: lJ3K7g6Vp9Fr9nfg7k656EqAdQN6GYIDVRpYkxNP5yc=
+reviewed: lJ7E4F39d3-UofA8hTUPb3gVD0wmmjfGkTUkm_wFhXM=
 status: accepted
 text: |
-  The crafting module shall request a craft's feed only to fill a place of that craft that no held
-  project fills, and shall have no more than one request for that feed in flight at a time.
+  The crafting module shall request a craft's feed no more than once in a read for each place of that
+  craft that has none.
 verification-justification: |
-  Settles, at the module's route against a staged source, that a request for a place a held project
-  fills asks nothing of the feed while one for an empty place asks it once, and, by the framework's
-  test, that callers asking for one feed at once share one request. Leaves unproven what the source
-  makes of a feed asked once for each place filled, a cold read asking it once a place and a place
-  that keeps failing once a read, bounded only by the read interval and SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->'s bucket; and the bound
-  across a backend restart, which drops every held project.
+  Settles, at the module's route under its own clock against a staged source, that a read asks a
+  craft's feed no more often than it has places with none, and not at all when every place keeps a
+  project, up to just short of the reselection. Leaves unproven a path no staged request reaches,
+  and what the source makes of a feed asked once a read for a place that stays empty.
 verification-method: test

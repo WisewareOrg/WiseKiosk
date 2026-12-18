@@ -33,7 +33,7 @@ var crafts = []craft{
 	{boundary.Quilting, "https://www.favequilts.com/rss-feed"},
 }
 
-// imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->).
+// imageHost is the one host a photo is taken from (SRS073<!-- The crafting module fetches a photo only for a post in its craft's window, at an https address on its source's image host -->).
 const imageHost = "irepo.primecp.com"
 
 // project is one post of a feed that can be shown: its title and its photo's path on the image host.
@@ -41,8 +41,7 @@ type project struct{ title, photo string }
 
 // excludedCategories are the categories that hold no project, across all feeds, and
 // excludedTitleWords the words that mark a title as holding none
-// (SRS077<!-- The crafting module leaves out posts with no photo, filed under a category that holds
-// no project, or titled as an eBook or lookbook -->).
+// (SRS077<!-- The crafting module leaves out every post its source files as other than a made project, and every post with no photo -->).
 var (
 	excludedCategories = []string{
 		"Knitting Tutorials", "Tips for Knitting", "Knitting Companies", "Knitting for Charity", "Knitting Collections",
@@ -128,7 +127,7 @@ const (
 //
 // SuccessTTL is 0: the module holds each place's card itself (photoHold), so a feed is asked only to
 // fill a place no held card fills
-// (SRS083<!-- The crafting module asks its source for a craft's feed only to fill a place no held project fills, one request at a time -->).
+// (SRS083<!-- The crafting module asks a craft's feed no more than once in a read for each of its places with none -->).
 // NegativeTTL is a failing feed's own bound
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->).
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
@@ -159,7 +158,7 @@ func photoConfig() upstream.Config {
 const photoCeiling = 2304 << 10
 
 // photoHold is how long a held card is served and how long a photo that answered is not asked for
-// again for its box, both from the moment the photo answered (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->, SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
+// again for its box, both from the moment the photo answered (SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->, SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->).
 const photoHold = 24 * time.Hour
 
 // validatePlace refuses a card request outside its bounds and returns the craft's index. The text

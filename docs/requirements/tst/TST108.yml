@@ -1,34 +1,27 @@
 active: true
 derived: false
 header: |
-  A craft's feed is asked only for a place no held project fills, with one request in flight
+  A read asks a craft's feed no more often than it has places with none
 level: 130
 links:
-- SRS083: SOBg-_evGehGXK8xZWhZPE1313BGpPOtmrPM4llJTMI=
+- SRS083: -mg7ACil82MGA-OoOc2FRIcGewjDrjj8QQHpSyGFDgI=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
-- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
-  path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
-  type: file
-- keyword: func TestConcurrentIdenticalMissesShareOneUpstreamCall
-  path: backend/internal/upstream/get_test.go
-  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
-  type: file
-reviewed: lVS8bWT7bisZOIO8ZSWQj4OY26ykAYNP8mm_WfXKPwE=
+reviewed: 0szrsHH_gCPY9o9PfqJY0YESmIHAbvaVJBjv4OKVXUw=
 status: accepted
 text: |
-  At the module's route, through its own suppliers against a staged source: a request for a place a
-  held project fills asks nothing of its craft's feed, and a request for an empty place asks it once.
-  And, by the framework's test, callers missing on one feed at once share one request.
+  Given, at the module's route under the module's own clock against a staged source that counts the
+  feed's requests, a craft with some places keeping a project and others with none, apply a read's
+  requests for every place of that craft, and then a read in which every place keeps a project, each
+  up to just short of the kept projects' reselection, and observe the feed asked no more times in the
+  first read than the places with none, and not at all in the second.
 verification-justification: |
-  Settles the one trigger for a feed request and its absence for a held place, and, by the cited test,
-  one request in flight. Leaves unproven what the source makes of the rate, and the bound across a
-  backend restart, which drops every held project.
+  Settles the count at its edge, the places with none, and that a read of kept places asks the feed
+  nothing. Leaves unproven a path no staged request reaches.
 verification-method: test

@@ -1,23 +1,24 @@
-active: true
+active: false
 derived: false
 header: |
   The crafting module admits a photo only when its bytes are a JPEG or a PNG image
 level: 81
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  The type a source declares is not reliable, its feeds having labelled WebP photos as another type,
-  so a photo is judged on its bytes and admitted only as one of the two types the module's design names.
+  Retired (#709 Crafting's photo swap stalls the Pi Zero W panel): which image types the module reads
+  from its source is its decoder's, recorded in the module contract's crafting record, so a design
+  admitting a third type would leave nobody's need unmet. The need it served, that no project is shown
+  with a photo that will not display, is
+  SRS076's<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->.
 ref: ''
-reviewed: -B_ZE_nOgAtZD4tngs0RPr6uaxDRLq7H-f7ML710b6I=
+reviewed: p1y4VEJUkYzdzfs6g7SNYfCoQ-ao7feP9Zdu4WZg2lM=
 status: accepted
 text: |
-  The crafting module shall admit a photo only when its bytes are a JPEG or a PNG image, and shall
+  The crafting module was to admit a photo only when its bytes are a JPEG or a PNG image, and to
   refuse any other photo, an SVG image included.
 verification-justification: |
-  Settles, at the photo route, that a photo whose bytes are a JPEG or a PNG is served as the type its
-  bytes show, and that any other type, an SVG and a GIF declared as a JPEG included, is refused. Leaves
-  unproven that an admitted photo decodes on the device a viewer looks at, and that a body whose opening
-  bytes match is a whole, well-formed image.
+  Was settled at the photo route, by a photo's bytes rather than its declared type. Nothing is settled
+  or left unproven by a retired item.
 verification-method: test

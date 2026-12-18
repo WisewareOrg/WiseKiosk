@@ -4,33 +4,33 @@ header: |
   A failing feed is asked once within its five-minute failure window
 level: 131
 links:
-- SRS084: KWBmqliqmziS4jE9FYJsX_HCXsAXpDA1rV4aNXnu2A4=
+- SRS084: BTeDGOX5u4C5sva0xoa9SYjcERCAr7Qc58LyNbqr-fs=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
 - keyword: func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 27189a6e8be9bf241ebfd65fa91787739e8c0a84febc2668d31360f493fbd880
+  sha: 1caaa81d0aaa6dc0dcad5b36a50caaa1a866e2dc7c2c946fb82f7f399de8307d
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: qTMUTVuHUHmtrbxWC3seR1cv-cZyiaTYmdIST1MfZq8=
+reviewed: LyGRf3oOo00qK9iIJ41GCz8GW-oqMarK5HuBe-loRgY=
 status: accepted
 text: |
-  On the policy the module's route declares: its hold for a failure is no shorter than five minutes.
-  At the module's route, through its own supplier against a staged source: a refused feed is asked
-  once over two requests for empty places of its craft. And, by the framework's test, a failure asked
-  for again within its hold is served without a request and is fetched again once the hold is over.
+  Given the policy the module's route declares, observe its hold for a failure no shorter than five
+  minutes. Given, at the module's route under the module's own clock, a craft's feed refused, apply a
+  request for an empty place of that craft and another just short of five minutes later, and observe
+  the feed asked once. And, in the framework's tests, observe a failure asked for again within its
+  hold answered without a request.
 verification-justification: |
-  Settles the figure the module declares, that the route reaches a failing feed through a supplier
-  that holds its failure, and, by the cited test, the mechanism that turns the figure into one request
-  per failure window. Leaves unproven what the source makes of being retried, and the bound across a
-  backend restart.
+  Settles the declared figure and one request per failing feed short of its five minutes, the only
+  side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound across
+  a backend restart.
 verification-method: test

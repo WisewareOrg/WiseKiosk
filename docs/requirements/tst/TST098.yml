@@ -1,34 +1,30 @@
 active: true
 derived: false
 header: |
-  A held photo keeps its place across reads, and a place with no held photo is drawn from the window
+  A place with no project is filled with a different post of its craft's window, with that post's own title and photo
 level: 120
 links:
-- SRS076: K8BGgD8jKuc7MltQ42uutNmQpkv0WnFjPQMPCuGgH2M=
+- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
-- keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
-  path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
-  type: file
-reviewed: pFDqc15UZ2-Cj_Z6xzEM0roWSBBKTD6qRaZxW_KJYxE=
+reviewed: RQ_62iIyJIztORAx_179TE07-laz8TuddCWuUl9_Rxo=
 status: accepted
 text: |
-  At the module's route, through its own suppliers against a staged source, each read asking every
-  place of a craft in turn: given a held project, each read answers its place with it; a photo that
-  came back but is not admitted holds no place, which the next read fills afresh; given nothing held,
-  a read fills the craft's places with distinct projects from the window's newest; a feed with fewer
-  projects than the window asked is drawn from whole without failing; and once twenty-four hours have
-  passed since a held project's photo loaded, the next read fills its place afresh, the case staged
-  with the module's own clock.
+  Given, at the module's route against a staged source whose posts each carry a distinct title and
+  photo, a craft with no project kept, apply a request for each of its places, and observe each
+  answered with a different one of the newest posts the request's window names, with that post's own
+  title and photo, and a feed holding fewer projects than the window drawn from whole without
+  failing. Given a place whose drawn photo answers but will not decode, apply that request and the
+  next, and observe the first answered with a failure by its cause and the place chosen for afresh on
+  the second.
 verification-justification: |
-  Settles that a held photo keeps its place and that a place with no held photo is filled from the
-  window's newest. Leaves unproven which project a place is filled with and that it differs from one
-  read to the next, the draw being random, and the move as a hold lapses across a running backend.
+  Settles that an empty place is filled from its window's newest with a different post and that
+  post's own title and photo, and that a photo that will not decode leaves its place to be chosen
+  afresh. Leaves unproven which post a place is filled with, the draw being random.
 verification-method: test

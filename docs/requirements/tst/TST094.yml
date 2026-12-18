@@ -4,33 +4,31 @@ header: |
   The backend admits a request's place and window at their bounds and rejects them just past
 level: 116
 links:
-- SRS074: tH8gaDbEJfAMaDW4_5xTRPVnhDMdMYhEqmu8F-gb-Yk=
+- SRS012: rghjHC3hHYhUHJUHPVFj-Wd1Wt6ChlJziwfrD-KveBI=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswered
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
   path: backend/internal/upstream/serve_test.go
   sha: a3270d13f3267f55b305a2f7aae4cc774307e02f51994a882b7f1a08f892891f
   type: file
-reviewed: 3IZg4ga4ouVhftzpkLRzRIt46AaTcVlNiW73evIemBM=
+reviewed: 2oebIAcvPh3Gs7_V6ggkti9g1u4vFKn4dcUBD9wstjM=
 status: accepted
 text: |
-  In the backend's judgement of a request, for each of the three crafts: a place of 1 and 16, a window
-  of 1 and 50, and a window equal to the place are admitted; and a place of 0 or 17, a window of 0 or
-  51, and a window below the place are rejected. At the module's route, a request outside the bounds
-  is rejected as invalid parameters before anything is asked of its source, a request for a place the
-  module holds a project for included; and, by the framework's rejection test, a rejected request
-  sends nothing upstream.
+  Given crafting's route against a staged source, apply for each craft requests whose parameters sit
+  at each bound the module's declared constraint sets, just past each, with one absent, in a
+  combination the constraint refuses, and, where it sets no upper bound, far above any value the page
+  could ask, a place the module already keeps a project for included, and observe at the route and
+  the source that each request inside the constraint is admitted and each outside it is rejected as
+  invalid parameters with nothing asked of the source.
 verification-justification: |
-  Settles the bounds the backend admits for a request the page may never have made, at each end and
-  just past it in every craft, and that the route judges a request before it asks its source for
-  anything or answers from a held project. Leaves unproven what the largest reading these bounds
-  permit costs the browser that holds it, the residual
-  SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->
-  carries.
+  Settles, for crafting's source, that the route judges each request against the constraint the module
+  declares before it asks its source for anything or answers from a kept project. Leaves unproven that
+  the declared constraint matches what the configuration admits, which the module contract's crafting
+  record states.
 verification-method: test

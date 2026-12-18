@@ -4,7 +4,7 @@ header: |
   The crafting module draws a craft's failure as a turn of its own, in that craft's place
 level: 91
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
   A viewer sees where a craft's projects would have been and why there is none, without losing the

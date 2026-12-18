@@ -33,7 +33,7 @@ const ALMOST = 10_000;
 const HOST_TIME = new Date('2026-08-31T14:00:00Z');
 const MEASURE_FRAME_MS = 100;
 
-/** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->). */
+/** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module fetches a photo only for a post in its craft's window, at an https address on its source's image host -->). */
 const IMAGE_HOST = 'irepo.primecp.com';
 
 function chunk(type: string, data: Buffer): Buffer {

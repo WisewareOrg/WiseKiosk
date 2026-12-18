@@ -4,12 +4,12 @@ header: |
   The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets
 level: 89
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it.
 ref: ''
-reviewed: Vy-xwJpX20R_eLkGlj6PfW9zF-u01iDXz2cLqO5wcOY=
+reviewed: Till1okoDApmhracF6oXAkJlKvXzz18wQmKN69jv5DM=
 status: accepted
 text: |
   The crafting module shall show the projects it is handed one at a time, each as its title over its
@@ -20,6 +20,6 @@ verification-justification: |
   at a time in the order handed, its title over its photo, advancing on its own
   clock, neither restarted nor held by a reply. Leaves unproven the interval to the second; a photo
   decoding on the viewer's device,
-  TST113<!-- A photo the card answer carries decodes and displays on the served page under its shipped policy -->
+  TST113<!-- A project's photo decodes and displays on the served page under its shipped policy -->
   reading it in the harness's browser; and unsupplied payloads.
 verification-method: test

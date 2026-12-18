@@ -4,20 +4,20 @@ header: |
   Each craft is asked for the count and window its configuration names
 level: 118
 links:
-- SRS076: K8BGgD8jKuc7MltQ42uutNmQpkv0WnFjPQMPCuGgH2M=
+- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'it(''TST096: asks for each craft'
   path: frontend/src/lib/modules.test.ts
-  sha: 400b1959ab4753f591e06ad0e0867cf226381513318713f899875cd78327fa84
+  sha: 49e58c7a3431073e008e5091679eb8ac70f70ae46ebad33f43aef5cb250d5e6c
   type: file
 - keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
+  sha: 663858c592c52c923fdfe2c89b55f4222b62c150e2eea1027d644e2b3f43448b
   type: file
-reviewed: A_FbO6DVETHQ5VUu0Y7yZGM5hdJEY7CMNPF7KjJZq_Y=
+reviewed: MInko5oBKOWoP1x-ZYR4WkFkzPGRk8ZZIIkdEwpXXOc=
 status: accepted
 text: |
   Given a configuration naming, for each craft, a count and recent window that differ from each other

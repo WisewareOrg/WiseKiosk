@@ -1,41 +1,32 @@
 active: true
 derived: false
 header: |
-  A photo is fetched only among the newest posts its craft samples from, at most once in twenty-four hours while it answers
+  A photo that answers is fetched at most once in twenty-four hours for one box, whatever asks for it
 level: 132
 links:
-- SRS085: 8MFQ4OQE2n9O8b9z-q1tiUaguhSP-KQBPQ4UueNVZqM=
+- SRS085: EIc3DjCYTeCIY9po48C0wgWJSQ5svwo_P97CvIZfStw=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_EachPlaceIsAnsweredWithAPostOfItsOwnCraftsWindowAndThatPostsOwnPhoto
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
-- keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
+- keyword: func TestTST110_RequestsAtOnceForOnePlaceFetchItsPhotoOnceThoughTheFirstGivesUp
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
-- keyword: func TestTST120_RequestsAtOnceForOnePlaceShareOneFillSizedByTheFirst
-  path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
-  type: file
-reviewed: 0eV1IWg1OaZd4FHAHsM5XctufMDfh2ByRZnHAI-YIV0=
+reviewed: BTXp_rR1ssb18WenuIVpFlkgUsSrKn-z4El8QjNx9Hc=
 status: accepted
 text: |
-  At the module's route, through its own suppliers against a staged source, under the module's own
-  clock: a place's photo is fetched only for a post among the newest the request's window names of its
-  own craft's feed; a held project's photo is not fetched again by a later request for its place, at
-  another size and another window included, up to just short of twenty-four hours after it was
-  fetched, nor by requests for that place at once, nor by a request for another place, of its craft or
-  of another craft whose feed names the same post; nor is a photo fetched again by a refill of its
-  place after its hold has ended within twenty-four hours of its fetch; a photo that answers but is
-  not admitted, its place asked for twice, is fetched once; and a photo that fails, its place asked
-  for twice, is fetched twice.
+  Given, at the module's route under the module's own clock against a staged source, a photo fetched
+  for a place at a box, apply, up to just short of twenty-four hours after the fetch and at that box,
+  a later request for its place under another window, requests for that place at once, and a request
+  for a place of another craft whose feed names the same post, and observe the photo
+  not fetched again; and, given a photo that answers but will not decode, its place asked for twice,
+  observe it fetched once.
 verification-justification: |
-  Settles that a photo is fetched only among the newest posts of the craft and window asked for, once
-  while its project is held whatever asks for it, that a photo that answered but is refused is not fetched again within its day, nor by a refill after
-  its hold ends, and that a photo's failure is not held, with the twenty-four-hour floor at its edge.
-  Leaves unproven the bound across a backend restart, the hold and the photo record being in memory.
+  Settles the once-a-day ceiling for one box whatever asks, a refused photo included, at the edge of
+  its day. Leaves unproven the bound across a backend restart, the photo record being in memory.
 verification-method: test

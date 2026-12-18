@@ -119,9 +119,9 @@ themeparks.wiki — and a new module joins it the same way.
    module that must hold a processed value, not the source's answer, holds it in its own route; that
    hold's figure is a constant beside the `Config`, read out of a requirement as a TTL is
    (crafting's one hold, `photoHold`, is twenty-four hours from the moment a photo answered: the card's
-   hold, kept for the box it was made for, is SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->'s,
+   hold, kept for the box it was made for, is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
    and the photo record's, kept per photo and box, is
-   SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->'s).
+   SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s).
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
@@ -251,7 +251,7 @@ in code, and none is an operator-tunable configuration key.
 
 A module's requirements are written before it is built: one `SYS` for the user-facing want,
 decomposed by `SRS` items carrying what is specific to this module
-([ADR 0012 rev 2](../decisions/0012-module-requirements-in-tree.md)). The build steps work against
+([ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)). The build steps work against
 what they produce. Earlier still is the UI design spec ([§ How a module is
 tracked](#how-a-module-is-tracked)): a requirement can only formalize a want already made concrete on
 the display, so what a module shows is decided in the design spec before it is obliged in the tree.
@@ -273,9 +273,10 @@ a want.
 
 The decomposition beneath it carries what is true of this module and of nothing else — what it
 renders in the region it is given and how it behaves there, and what it accepts as configuration;
-and, where the module is upstream-backed, the source it fetches, the pattern its parameters must
-match, the payload it puts across the boundary, its timing. It stops where the framework universals
-begin ([ADR 0012 rev 2](../decisions/0012-module-requirements-in-tree.md) names them): a module
+where the module is upstream-backed, the source it fetches and its timing; and the limits on what it
+may cost the hosts it runs on, its host-cost items linking
+SYS007<!-- The declared minimum host, and staying within it -->. It stops where the framework
+universals begin ([ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md) names them): a module
 restating one has written it twice. The boundary is categorical rather than a roster of items to
 check a draft against: the test on a draft `SRS` is whether rewording it to name a different module
 would leave a sentence the framework already says.
@@ -298,10 +299,21 @@ with nothing recording that it went. So it is not the author's to drop: either i
 item in the same change, or it is written as this module's, and a second module needing the same
 sentence promotes it to a framework item rather than leaving a duplicate nobody notices. That
 promotion is a different thing from
-[ADR 0012 rev 2](../decisions/0012-module-requirements-in-tree.md)'s reopen premise, which revisits
+[ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)'s reopen premise, which revisits
 the module-is-a-need decision itself once three near-identical decompositions reveal a universal that
 was missed; this moves one obligation without reopening anything. Which of the two is an owner's call
 rather than the author's, and the author's job is to surface that the sentence has no home yet.
+
+**Confinement inside one module's reply is stated per module, and its promotion was declined once.**
+SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a
+failure requires, and SRS001<!-- A failed module shows why, and only that module --> reads that
+between modules, but neither reaches inside one module's reply. Park-wait-times states it for the
+parts of its response
+(SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->),
+and crafting for its crafts and places
+(SRS081<!-- The crafting module confines a craft's feed failure to that craft -->). Promotion to a
+framework item was declined at crafting, the second module needing it, and a third module needing it
+reopens that decision.
 
 **There is a third outcome, and it is neither drop nor escalate: the sentence is already settled by
 this document.** The tree is not the only place an obligation on every module can live — this
@@ -322,11 +334,12 @@ one module's behaviour sits among items obliging all of them and cannot be told 
 position. Beneath a module need, position already says which module the item is about, and naming it
 is what the item is for.
 
-One overlap with the framework is legitimate, and it is an upstream-backed module's parameter
-constraint. The framework obliges the validating and the rejecting
-(SRS012<!-- Request parameters validated against known-good per-source constraints -->); which
-constraint that is, that item's own rationale hands to the module, and it is stated as a module
-`SRS`.
+An upstream-backed module's parameter constraint is not a module requirement. The pattern its
+request's parameters must match is declared in the module's boundary-schema fragment and applied by
+its route, and the framework obliges applying it
+(SRS012<!-- Request parameters validated against known-good per-source constraints -->), so the
+module's check of it is a `TST` under that item. Its reason goes in the module's record in this
+contract.
 
 An upstream-backed module's timing is stated in its requirements, and each figure is carried together
 with its basis — the figure in the item's text, its basis in one clause of the item's rationale,
@@ -399,8 +412,7 @@ besides at 2,000,000 px.
 cut about its centre to the box's proportions, scaled down and never up, and encoded as a JPEG at
 quality 85, with a transparent area left black. The quality is a free choice, since nothing in the
 specification could have been read to give another; the on-device check judges how the photograph
-looks. The source types it admits are a JPEG or a PNG by their opening bytes, which keeps the admitted
-set closed whatever else registers with Go's `image` package. The heuristic that leaves out posts
+looks. The source types it admits are a JPEG and a PNG, the decoders the backend registers. The heuristic that leaves out posts
 filed under a category that holds no project, or titled as an eBook or lookbook, is its own, because
 the source publishes no field that says which posts show a project. The feeds' success hold is 0,
 because the card is held in the route and a read asks a feed only to fill a place that has none. The
@@ -442,8 +454,10 @@ bears on every module's. The Render tier reads the component of part 1, which is
 states the tier by, so the items saying what this module renders in the region it is given are
 written precisely enough for that tier to assert them. The other three are an upstream-backed
 module's. The Unit tier reads the shaping library of part 4 — the upstream URL it builds and the
-payload it reshapes a response into, pure and without network — so the items stating this module's
-parameters and its payload are written precisely enough for that tier to assert them. The Integration
+payload it reshapes a response into, pure and without network — against the boundary schema and the
+module's record in this contract, and the items it reads are the ones stating what the module shows,
+from what upstream and at what cost to its host, written precisely enough for that tier to assert
+them. The Integration
 tier reads the route registration of part 5 — what leaves for the upstream and how often — so the
 item stating how often this module may ask its source is written precisely enough for that tier to
 assert it. The Contract tier is

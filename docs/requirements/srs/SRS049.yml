@@ -4,7 +4,7 @@ header: |
   The weather module asks a failing source no more often than once every five minutes
 level: 52
 links:
-- SYS010: dgflQFtHGeswH-PgjWmcBkfuJujSp-a-Z5JtN4H0Low=
+- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
 normative: true
 rationale: |
   A source that is failing is asked on a different argument from a source that is answering, and the

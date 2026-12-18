@@ -1,25 +1,33 @@
 active: true
 derived: false
 header: |
-  The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window
+  The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours
 level: 79
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  A viewer sees a settled set rather than one that reshuffles on every read, and a held project
-  carries its own title and photo, so it needs nothing more from its feed until its hold ends.
+  A viewer sees a settled sample of each craft's newest rather than one that reshuffles on every
+  read, a new box starting a fresh one, and a published project does not change, so a day in its
+  place costs a viewer nothing. How soon the display then shows a reselected project is the
+  module's poll cadence, composed with the reselection (the module contract, § Cadence and TTL are
+  chosen together).
 ref: ''
-reviewed: kt0FDf4wCkA0NXbFBkH_b8jWkfYqz68EdLhjAZOu448=
+reviewed: gN-ZUMCUJHXIkGVEK0AtvfMtyqE1nPgNoxf4SEDVY_8=
 status: accepted
 text: |
-  For each craft, the crafting module shall show up to the count of projects its configuration names.
-  A project whose photo has loaded shall keep its place for no longer than twenty-four hours after its
-  photo loaded, whether or not its craft's feed still names it or answers; and a place no held project
-  fills shall be filled afresh on each read from the recent window of that feed's newest projects its
-  configuration names. It shall leave out a project whose photo it cannot fetch or does not admit.
+  For each craft, the crafting module shall show up to the count of different projects its
+  configuration names, each with its own title and photo, chosen afresh, on each read for a place
+  that has none, from the newest in the recent window its configuration names, and kept in its
+  place, whatever its feed later names or answers, until its box changes or its reselection,
+  scheduled at twenty-four hours after its photo loaded.
 verification-justification: |
-  Which projects keep their places, how long they keep them, and which are left out for a photo that
-  fails are decidable from a staged source, a driven clock and a stubbed route, so a machine
-  settles them.
+  Settles, at the route under a driven clock and in the page, from which posts a place is filled
+  and that no two places show one project, that each place without a project is asked on every
+  read and shown only with its own title and photo, and that a kept project holds its place
+  whatever its feed does until its box changes or its reselection at twenty-four hours. Leaves
+  unproven the reselection across a real day on a running backend, which post fills a place, the
+  draw being random, and that a photo displays on the viewer's device,
+  TST113<!-- A project's photo decodes and displays on the served page under its shipped policy -->
+  reading it in the harness's browser.
 verification-method: test

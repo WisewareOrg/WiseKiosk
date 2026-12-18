@@ -1,26 +1,26 @@
 active: true
 derived: false
 header: |
-  The crafting module draws only its own routes' answers and reaches no other origin
+  The crafting page sends no request to any origin but the backend's, its photos included
 level: 114
 links:
-- SRS073: 2acjLfORsXzzN7a9S-qEHdGekvNaJ_gK0LdTpB8Cim0=
+- SRS010: _7qGDjvTFMnsxF0_2QPkQGZUVGvnEQJjIr4RHv2XLg0=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST092:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
+  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
   type: file
-reviewed: c_RrZZChIQRg2pXPDTn9JHm5EjamPjrLJM9TPjqwEow=
+reviewed: tsFIguLphPhTGN_cGJ7MZ-YjzK7YJ-PGHCTLTTrlxLw=
 status: accepted
 text: |
-  On the rendered page, with the module's routes staged: the module draws only what those routes
-  answered, its photos included, and the traffic the page causes holds no request that leaves the page
-  except to the module's own routes.
+  Given a rendered page placing the crafting module with its routes staged, apply the module's reads
+  and turns, and observe in the traffic the page causes that no request leaves for any origin but the
+  backend's, its photos included.
 verification-justification: |
-  Settles that the page asks only its own routes and draws their answers, photos included. Leaves
-  unproven that no second source sits behind the routes, which the shaping checks reach rather than
-  this one; and the absence half is evidence over the traffic the harness observes rather than proof.
+  Settles, for the crafting module, that the page fetches nothing but from the backend, its photos
+  included. Leaves unproven that the page is unable to reach another origin, the check observing
+  traffic rather than what the page could do, which the served policy's check bears on.
 verification-method: test

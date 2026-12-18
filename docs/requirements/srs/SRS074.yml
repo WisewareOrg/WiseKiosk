@@ -4,30 +4,23 @@ header: |
   The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count
 level: 77
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  The framework hands each module its own parameter constraint
-  (SRS012<!-- Request parameters validated against known-good per-source constraints -->), and both
-  the page's configuration and the backend judge it because each faces a caller the other does not.
   Sixteen a craft keeps the three crafts' rotation within the forty-eight items the rotation bar draws
   as segments (the module's UI design spec, Foot), a failure entry counting inside them, and fifty is
   a free choice bounding how far back a sample may reach.
 ref: ''
-reviewed: p-l_TctQHh3D8UP7mj4Gezcyvmuld9mqza7BGikl4cA=
+reviewed: x_DDKPOenBBqWirDv1-srkz2-DA0FLYUqUywhKboUy8=
 status: accepted
 text: |
-  The crafting module shall admit, in its configuration, for each craft a count from 1 to 16 and a
-  recent window from 1 to 50 that is no smaller than the count; and, in the requests it judges, a
-  place from 1 to 16, counted from a craft's first, and a recent window from 1 to 50 that is no
-  smaller than the place. It shall admit no other count, place or window, and a request carrying any
-  other shall be rejected with nothing sent upstream.
+  The crafting module shall admit in its configuration, for each craft, a count of projects to show,
+  from 1 to 16, and a recent window, from 1 to 50 and no smaller than the count, of that craft's
+  newest projects to choose them from, and no other values.
 verification-justification: |
-  Settles, in the backend's judgement and the configuration's validation alike, that a count or place
-  and a window are admitted at each bound and refused just past it or with the window below the count
-  or place, a rejected request sending nothing upstream. Leaves unproven what the largest reading
-  these bounds permit costs: docs/ARCHITECTURE.md derives what the backend holds for it (Backend), and
-  nothing derives or measures what a Pi Zero-class browser spends decoding and holding it,
-  TST018<!-- Pending: emulated Pi Zero-class host, and performance bounds --> never seeing a crafting
-  reply.
+  Settles, in the configuration's validation, that a count and a window are admitted at each bound
+  and refused just past it or with the window below the count. Leaves unproven what the largest
+  reading these bounds permit costs the hosts, which
+  SRS089<!-- The crafting page asks for its photos one at a time -->
+  bounds.
 verification-method: test

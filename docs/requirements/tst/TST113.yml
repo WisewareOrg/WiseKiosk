@@ -1,25 +1,25 @@
 active: true
 derived: false
 header: |
-  A photo the card answer carries decodes and displays on the served page under its shipped policy
+  A project's photo decodes and displays on the served page under its shipped policy
 level: 135
 links:
-- SRS086: C62PrpgD8VJ-OiKp790N0xems6fO05w-0N9kg0VxB-Q=
+- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST113:'
   path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: d1ba066a280f8fec0ab345144401f8302fab561d1ded8fabc587809f225880cd
+  sha: f8718b7f63932baab6445a7061e3fb597313c445cf2ad7fde22e6a9441423ece
   type: file
-reviewed: APTwJkUAqfjzl7s9gTDjAxTdXMuAkh8fPbvmwvnZPxc=
+reviewed: ntOeeAq7eTm9YHg3Jnc8V9Qq54kFLDmZyp_Y2OAEp9E=
 status: accepted
 text: |
-  On the served page under the policy it ships with, with the module's route stubbed: a project's
-  photo, carried by the stubbed card answer, decodes and displays, its natural width greater than zero.
+  Given the served page under the policy it ships with, its route stubbed to answer a place with a
+  project, apply one read, and observe that project's photo decoded and displayed, its natural width
+  above zero.
 verification-justification: |
-  Settles that the shipped page admits and decodes a photo the card answer carries. Leaves unproven
-  that it decodes on the device a viewer looks at, the check running in the harness's browser, and the
-  backend's own bytes, the route being stubbed.
+  Settles that the shipped page admits and decodes a project's photo. Leaves unproven that it decodes
+  on the device a viewer looks at, and the backend's own bytes, the route being stubbed.
 verification-method: test

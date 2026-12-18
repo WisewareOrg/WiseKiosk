@@ -1,0 +1,38 @@
+active: true
+derived: false
+header: |
+  The crafting module refuses a photo over its download ceiling or its decode bound
+level: 144
+links:
+- SRS014: xvMprbY5yEQ_CFgYhxVQ83Odizu1zM1AuDK_sQ2RZUQ=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: f28038e3621e9e2e1a30b74bb6b0e7e821a4eb178bc481217873fa3476e39b26
+  type: file
+- keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
+  path: backend/internal/modules/crafting/photo_test.go
+  sha: f28038e3621e9e2e1a30b74bb6b0e7e821a4eb178bc481217873fa3476e39b26
+  type: file
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/crafting/route_test.go
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
+  type: file
+reviewed: NeBVIHGceJHyRhTet0_sselz5wrWBwGDQEpaZ-xvMCk=
+status: accepted
+text: |
+  Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the
+  module's decode bound and a PNG declaring exactly the bound, apply decoding, and observe the first
+  two refused from their headers, allocating less than their pixels would occupy, and the third
+  admitted. Given, at the module's route against a staged source, a photo body one byte over the
+  module's download ceiling and a PNG at it, apply a request for each, and observe the first refused
+  and the second admitted.
+verification-justification: |
+  Settles that the shaping refuses from its header a photo whose decode would pass the bound and that
+  the route refuses a download past the ceiling, each bound admitting a PNG that sits on it. Leaves
+  unproven that either figure fits the display host's memory beside its browser, free choices recorded
+  in the module contract; and the scaler's transient below the bound.
+verification-method: test

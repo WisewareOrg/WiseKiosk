@@ -1,0 +1,39 @@
+active: true
+derived: false
+header: |
+  Each photo the route answers is its box's size, or as large as its source allows, within the perceptual bound and the byte ceiling
+level: 147
+links:
+- SRS116: FqHR3sOngQK0cj8SWcYweg573ctKvT05mqpAmAYJVc0=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestTST154_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
+  path: backend/internal/modules/crafting/route_test.go
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
+  type: file
+- keyword: 'test(`TST154: asks for the box it draws each photo in'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
+  type: file
+reviewed: ywgkfxc1tjagcN-ZPXW9ucFv3CX18i_Yf1HBBhOjU_s=
+status: accepted
+text: |
+  Given, at the module's route against a staged source, boxes of two shapes in whole device pixels,
+  and for each box photos larger than it on both sides, larger on one side only, one
+  pixel larger on one side, exactly its size and one pixel smaller on one side, each published as a
+  lossless image with a photograph's detail and as a JPEG at its box's size whose bytes per device
+  pixel exceed the check's ceiling, apply a request for a place at each box and then for that place at
+  the other box, and observe each answer an encoded image whose sides equal the box's, or, where the source is smaller, are as large as the source allows
+  and no larger, within the check's perceptual bound of the same image encoded without loss, and no
+  larger in bytes than the check's ceiling for its dimensions. Given a rendered page at a device pixel
+  ratio above one, the module placed in turn in regions whose photo boxes differ in shape, one of them
+  a fraction of a pixel on a side, apply a read, and observe each request ask for the box the page
+  draws that place's photo in, in device pixels, rounded to a whole pixel.
+verification-justification: |
+  Settles, for each proportion and encoding staged, boxes of two shapes and a change of box, that
+  every answer is its box's size or as large as its source allows, within the perceptual bound and
+  the byte ceiling, and that the page asks for the box it draws in. Leaves unproven the cost on the
+  device, and that the check's figures mark where a viewer stops seeing a difference.
+verification-method: test

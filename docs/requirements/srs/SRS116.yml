@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  The crafting module brings each photo to the browser driving the display at the size of its box, with no visible loss and no more bytes than that needs
+level: 96
+links:
+- SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
+normative: true
+rationale: |
+  On a Pi Zero-class host the display decodes a photo each time it is shown, so pixels outside its
+  box and bytes a viewer cannot tell apart spend the turn's time and the host's memory on nothing
+  seen, while a photo smaller than its box is enlarged by the browser and loses what was published
+  (#709 Crafting's photo swap stalls the Pi Zero W panel;
+  SYS007<!-- The declared minimum host, and staying within it -->). How a photo is brought to that
+  size, and the encoding that meets its bytes, are the design's, recorded in the module contract's
+  crafting record.
+ref: ''
+reviewed: 9zGs6P8rKMkFllUqvX-SNCyIo9dtbCRSAHYw26KXegw=
+status: accepted
+text: |
+  The crafting module shall bring each photo to the browser driving the display as an encoded image
+  the size of the box it is drawn in, in the display's device pixels, or as large as its source
+  allows where the source is smaller, with no loss a viewer could see at that size and in no more
+  bytes than that needs.
+verification-justification: |
+  Settles, at the module's route against staged sources of each proportion and encoding and boxes of
+  two shapes, that each photo answered is its box's size on each side in device pixels, or as large
+  as its source allows, within the check's perceptual bound of the same image encoded without loss
+  and within its bytes-per-pixel ceiling, and, on a rendered page at a device pixel ratio above one,
+  that the box the page asks for is the one it draws the photo in. Leaves unproven the time and
+  memory this saves on the device, which only the device reads, and that the check's two figures are
+  where a viewer stops seeing a difference, judged when they are set.
+verification-method: test

@@ -4,24 +4,24 @@ header: |
   Projects rotate one at a time on the configured interval, and a new reply does not restart the rotation
 level: 134
 links:
-- SRS086: C62PrpgD8VJ-OiKp790N0xems6fO05w-0N9kg0VxB-Q=
+- SRS086: UMmBm3FBuPQ0ahUl48n_t2NuDs1NiV6DrR-Z7JjOpIs=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(''TST112: shows one project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
+  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
   type: file
 - keyword: 'test(''TST112: a reply landing'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
+  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
+  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
   type: file
-reviewed: 4hqaOgIVZ2vtDMb37fF7bFNKByksmyGGsfPxXHFFonM=
+reviewed: _2ylm5LLmx0C9hac0ym9egBYfZd_Qmjzhg7ZD1rdl0I=
 status: accepted
 text: |
   On the rendered page under a driven clock: one project is shown at a time, in the order handed, its

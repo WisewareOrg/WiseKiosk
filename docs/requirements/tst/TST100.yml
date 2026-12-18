@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  Posts with no photo, in a named category or titled as an eBook or lookbook are dropped, and lookalikes are kept
+  A post its source files as other than a made project, or with no photo, is left out
 level: 122
 links:
-- SRS077: 9ru4pi5-pPIBGsJNQMEK_xGn2xainX8eN6TRk--yoXI=
+- SRS077: 22Ydu8ZbEkBElYvWRnD5vT9hjoO1Qs8vurfPW0oV9d0=
 normative: true
 rationale: ''
 ref: ''
@@ -12,21 +12,16 @@ references:
 - keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 27189a6e8be9bf241ebfd65fa91787739e8c0a84febc2668d31360f493fbd880
+  sha: 1caaa81d0aaa6dc0dcad5b36a50caaa1a866e2dc7c2c946fb82f7f399de8307d
   type: file
-reviewed: XYP06ZpsCt2GjpbyPza2Jh5qfgQeNS2ETDytCr5z8DA=
+reviewed: J8ypDRsW_-PPz0HQJeQLvwiCPfqEBxKBfdTHgOzxRlY=
 status: accepted
 text: |
-  In the module's shaping, against hand-written feeds and without a network: posts filed under a
-  category the module names and posts with no photo are dropped from the candidates, the category
-  match case-folded and whole-string, and a post filed under a video tutorials category, the
-  valid-but-similar case, is kept; a post whose title holds ebook, ebooks, e-book, e-books, lookbook or
-  lookbooks as a whole word, in any letter case, under a project's category and with punctuation
-  closing or opening it, is dropped; and a post whose title holds those letters only inside a longer
-  word, a hyphenated one included, or the word book or books alone, is kept.
+  Given hand-written feeds holding a post filed under each category the source uses for something
+  other than a made project, and a post with no photo, apply the module's shaping without a network,
+  and observe each left out of the candidates.
 verification-justification: |
-  Settles the exclusions and their match rules against the hand-written feeds. Leaves unproven
-  categories the feeds do not hold, and that a kept category holds only projects, the accepted
-  imperfection; and announcements titled without those words, or projects titled with one, which the
-  rule would keep or cut wrongly.
+  Settles the candidate set for every non-project category the feeds hold and for a post with no
+  photo. Leaves unproven categories the feeds do not hold, and a post filed as a project that is not
+  one.
 verification-method: test

@@ -86,7 +86,7 @@ export const modules: Record<string, ModuleEntry> = {
     // The reading is each of its cards in turn, in modules/crafting/crafting.ts.
     read: readCrafting,
     // How often the module is re-read; the backend holds each card for
-    // SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->'s
+    // SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s
     // hold, and docs/contracts/module-contract.md § Cadence and TTL are chosen together records the
     // choice.
     readIntervalMs: 5 * 60 * 1000,

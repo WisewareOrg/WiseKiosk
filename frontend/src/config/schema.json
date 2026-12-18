@@ -250,7 +250,7 @@
           "properties": {
             "count": {
               "title": "Count",
-              "description": "How many projects this craft shows (SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->, SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->).",
+              "description": "How many projects this craft shows (SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->, SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->).",
               "type": "integer",
               "minimum": 1,
               "maximum": 16,

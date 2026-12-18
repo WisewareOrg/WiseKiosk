@@ -1,35 +1,24 @@
-active: true
+active: false
 derived: false
 header: |
   Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before
 level: 85
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  A craft project does not change once published, so a post reaching the display up to a day late
-  costs a viewer nothing. The figure is the twenty-four-hour hold on a project shown plus the
-  five-minute read, which leaves no room for a feed's answer to be held as well (the module contract,
-  § Cadence and TTL are chosen together).
+  Retired (#709 Crafting's photo swap stalls the Pi Zero W panel) when its age figure gave way to one
+  reselection at twenty-four hours, which
+  SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->
+  states; what remained, a recent choice drawn from the feed as it stands, was unfalsifiable or the
+  design's.
 ref: ''
-reviewed: 2jtjHImodRyRabXFJM7KdYVYtUMS7i_L0aAcEGIgSgs=
+reviewed: QF_byVc-R5LUuMMsCmJxKELvs_fRKi0lNktpNcRDOlQ=
 status: accepted
 text: |
-  Each project the crafting module shows shall have been chosen from an answer its source gave no more
-  than twenty-four hours and five minutes before.
+  Each project the crafting module showed was to have been chosen from an answer its source gave no
+  more than twenty-four hours and five minutes before.
 verification-justification: |
-  Settles, at the module's route under the module's own clock, that each fill draws from the feed
-  as it stands and that a held project is no longer answered once a read's deadline short of
-  twenty-four hours has passed since its feed was asked, the hold counted from before the feed is
-  asked
-  (TST107<!-- The project hold, the feed asked afresh and the read cadence keep a shown project within twenty-four hours and five minutes of its source -->),
-  and, on a rendered page under a driven clock against a staged answer that changes, that the
-  changed answer is shown without a reload once the five-minute read interval has passed, and that
-  a read asks every place within its own deadline, a place that runs past its share of it being
-  left out, and that deadline is within the margin by which the route's hold is checked short of a
-  day, which bounds its length
-  (TST099<!-- A place that does not come back with a project is left out -->,
-  TST107<!-- The project hold, the feed asked afresh and the read cadence keep a shown project within twenty-four hours and five minutes of its source -->).
-  Leaves unproven the bound as one observed age, each part holding only its own figure; how far
-  behind its makers the source itself runs; and ageing over a span longer than the harness holds.
+  Was settled at the module's route under its own clock and on a rendered page under a driven clock.
+  Nothing is settled or left unproven by a retired item.
 verification-method: test

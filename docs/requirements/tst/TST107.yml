@@ -1,42 +1,32 @@
 active: true
 derived: false
 header: |
-  The project hold, the feed asked afresh and the read cadence keep a shown project within twenty-four hours and five minutes of its source
+  A kept project is scheduled for reselection at twenty-four hours after its photo loaded, and the next read shows its place's new project
 level: 129
 links:
-- SRS082: e_FPsuOt4MzANnSE5dEUjziO_BH4Og2QArTa7v3W6Pc=
+- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST123_AHeldProjectIsAnsweredForItsPlaceWithNothingAskedOfItsFeed
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: b9970518a535ae2ed17207e464e29a88b59ec4bfb56194db3216cb926282776b
+  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 743b7c62834ecc135618912c0f91c0394029bd88a487e7e0deac66f7b02682c8
+  sha: b5c89d277f334c6d4dfeba0290b343d195ec30fb4b09fdffbb16dd02e0ee8ea8
   type: file
-- keyword: 'it(''TST099: a place the read’s deadline leaves unanswered'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 4b72703abc6b5a7925443f305d2574643d1c47626868ae64cf250cea08a35945
-  type: file
-reviewed: Z8uocx6H0frFMszDiceMtomEDAciRzbDcI-MiDrIRQY=
+reviewed: Kq_XQfj0JXQSEb_XEnbYy9YravRsjJBlQwcv0_DDgNE=
 status: accepted
 text: |
-  At the module's route, through its own suppliers against a staged source, under the module's own
-  clock: two places filled one after the other, the staged feed changing between them, the second is
-  drawn from the feed as changed; and a held project is answered for its place just short of
-  twenty-four hours after it was held, and its place filled afresh once they have passed. With a
-  project's fill staged to take minutes, and on the page one place's answer staged to come slowly,
-  the held project stops being answered, counted from when its feed was asked, early enough that a
-  read asking for its place still ends within twenty-four hours of that ask. And on the rendered page
-  under a driven clock, against a staged answer that changes: once the page's five-minute read
-  interval has passed, the changed answer is shown, without the page being reloaded.
+  Given, at the module's route under the module's own clock, a project kept in its place, apply a
+  request for that place just short of twenty-four hours after its photo loaded and another once they
+  have passed, and observe the kept project answered for the first and the place chosen for afresh
+  from the window's newest for the second. Given, on the rendered page, a staged answer for a place
+  that changes between reads, apply the next read, and observe the changed answer shown without a
+  reload.
 verification-justification: |
-  Settles each part of the bound: a fill draws from the feed as it stands, a project is held for no
-  longer than twenty-four hours, counted from when its feed is asked and ending early enough that a
-  read asking for it ends within the day, and the page shows a changed answer once its five-minute
-  read interval has passed. Leaves unproven the bound as one observed age, each part holding only its
-  own figure; and any ageing that appears only over a span longer than the suite runs.
+  Settles the reselection on each side of its twenty-four hours, and that a read's new answer for a
+  place reaches the screen without a reload. Leaves unproven the reselection across a real day.
 verification-method: test

@@ -116,7 +116,7 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 		return processPhoto(body, request.Width, request.Height)
 	})
 	at := time.Now()
-	// SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->:
+	// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->:
 	// the image host answered for this box with a body, a refused body, or one over the ceiling.
 	var failure *upstream.Error
 	if err == nil || errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize) {
