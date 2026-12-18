@@ -52,6 +52,12 @@ func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) 
 	cr.card.ServeHTTP(w, r)
 }
 
+// servedPhoto is a processed photo's bytes with the media type they give.
+type servedPhoto struct {
+	mediaType boundary.CraftingMediaType
+	body      []byte
+}
+
 // photoTarget is the address of the photo at path on the image host.
 func photoTarget(path string) string { return "https://" + imageHost + path }
 
@@ -142,8 +148,13 @@ func (p *places) fill(ctx context.Context, craftIndex int, request boundary.Craf
 	}
 	chosen := options[rand.IntN(len(options))]
 
-	made, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) (photo, error) {
-		return processPhoto(body, request.Width, request.Height)
+	made, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) (servedPhoto, error) {
+		served, err := processPhoto(body, request.Width, request.Height)
+		if err != nil {
+			return servedPhoto{}, err
+		}
+		mediaType, err := photoType(served)
+		return servedPhoto{mediaType: mediaType, body: served}, err
 	})
 	if !photoAnswered(err) {
 		// SRS088<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place -->:

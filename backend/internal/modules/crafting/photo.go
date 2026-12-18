@@ -24,12 +24,6 @@ const (
 // errPixelBound is the refusal of a photo whose header declares more than maxPixels.
 var errPixelBound = errors.New("the photo declares more pixels than the module decodes")
 
-// photo is a photo's bytes with the media type they give.
-type photo struct {
-	mediaType boundary.CraftingMediaType
-	body      []byte
-}
-
 // overPixelBound reports whether a declared width by height exceeds maxPixels. The product is int64
 // by signature, so it cannot wrap on a 32-bit host.
 func overPixelBound(width, height int64) bool { return width*height > maxPixels }
@@ -37,11 +31,11 @@ func overPixelBound(width, height int64) bool { return width*height > maxPixels 
 // processPhoto admits body as a JPEG or a PNG that decodes in full within maxPixels. A photo whose
 // shorter side is at most size is returned as fetched; otherwise it is scaled so the shorter side
 // is size, its aspect kept, and encoded in its own type. A photo is never enlarged.
-func processPhoto(body []byte, boxWidth, boxHeight int) (photo, error) {
+func processPhoto(body []byte, boxWidth, boxHeight int) ([]byte, error) {
 	size := min(boxWidth, boxHeight)
 	mediaType, err := photoType(body)
 	if err != nil {
-		return photo{}, err
+		return nil, err
 	}
 	decodeConfig, decode := jpeg.DecodeConfig, jpeg.Decode
 	if mediaType == boundary.Imagepng {
@@ -50,21 +44,21 @@ func processPhoto(body []byte, boxWidth, boxHeight int) (photo, error) {
 
 	config, err := decodeConfig(bytes.NewReader(body))
 	if err != nil {
-		return photo{}, fmt.Errorf("the photo's header cannot be read: %w", err)
+		return nil, fmt.Errorf("the photo's header cannot be read: %w", err)
 	}
 	if overPixelBound(int64(config.Width), int64(config.Height)) {
-		return photo{}, errPixelBound
+		return nil, errPixelBound
 	}
 	img, err := decode(bytes.NewReader(body))
 	if err != nil {
-		return photo{}, fmt.Errorf("the photo cannot be decoded: %w", err)
+		return nil, fmt.Errorf("the photo cannot be decoded: %w", err)
 	}
 
 	bounds := img.Bounds()
 	width, height := bounds.Dx(), bounds.Dy()
 	short, long := min(width, height), max(width, height)
 	if short <= size {
-		return photo{mediaType: mediaType, body: body}, nil
+		return body, nil
 	}
 
 	// short > size here, so long*size < long*short <= maxPixels and the product fits a 32-bit int.
@@ -83,7 +77,7 @@ func processPhoto(body []byte, boxWidth, boxHeight int) (photo, error) {
 		err = jpeg.Encode(&encoded, out, &jpeg.Options{Quality: jpegQuality})
 	}
 	if err != nil {
-		return photo{}, fmt.Errorf("the scaled photo cannot be encoded: %w", err)
+		return nil, fmt.Errorf("the scaled photo cannot be encoded: %w", err)
 	}
-	return photo{mediaType: mediaType, body: encoded.Bytes()}, nil
+	return encoded.Bytes(), nil
 }
