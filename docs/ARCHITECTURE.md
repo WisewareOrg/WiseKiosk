@@ -355,10 +355,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline. Crafting keeps `DefaultTimeout`; a cold card request makes two sequential calls at it, as the
-  park route's request does, and can run past the read's deadline
-  ([the module contract](contracts/module-contract.md), the free-choice record's outbound-timeout
-  paragraph, states the worst case).
+  read deadline. Crafting keeps `DefaultTimeout`; its cold card request's worst case, which can run past the read's
+  deadline, is stated in [the module contract](contracts/module-contract.md), the free-choice
+  record's outbound-timeout paragraph.
 
 **Every policy but the outbound timeout has no framework default.**
 Each module's supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -378,9 +377,9 @@ the rate admits, not paid once. For a supplier whose module names few targets th
 but loose bound: the operative one is the number of distinct targets the module can name within one
 hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's, however many placements there are, is:
 
-- the path, box and time of each photo answered within 24 hours, swept on each fill;
+- the path, box and time of each photo answered within the photo hold, swept on each fill;
 - at most 48 cards, expired ones included until their place refills, each a JPEG no larger than its box
-  or the pixel cap, which is under 2,000,000 px drawn as RGBA while it is shaped (the figures are in
+  or the pixel cap, which is the most RGBA a photo is drawn as while it is shaped (the figures are in
   [the module contract](contracts/module-contract.md)'s free-choice record);
 - at most one lingering raw body per supplier, since an entry held for no time stays until the next
   write sweeps it;
