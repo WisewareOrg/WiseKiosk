@@ -73,7 +73,7 @@ func bytesAllocatedBy(f func()) uint64 {
 	return after.TotalAlloc - before.TotalAlloc
 }
 
-func TestTST122_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound(t *testing.T) {
+func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound(t *testing.T) {
 	jpg, png := encode(ramp(160, 120, 255), 75), encode(ramp(160, 120, 255), lossless)
 	for _, cut := range [][]byte{jpg[:len(jpg)/2], png[:len(png)/2]} {
 		if _, _, err := image.DecodeConfig(bytes.NewReader(cut)); err != nil {
@@ -118,7 +118,7 @@ func TestTST122_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound(t *testing.T) {
 	}
 }
 
-func TestTST122_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound(t *testing.T) {
+func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound(t *testing.T) {
 	if !overPixelBound(int64(65535), int64(65535)) {
 		t.Error("overPixelBound(65535, 65535) = false, want true: the largest JPEG declaration is over the bound")
 	}

@@ -144,7 +144,7 @@ describe('the crafting reading', () => {
 
     const answer = await readCrafting(configuration({ knitting: 2, sewing: 1, quilting: 1 }));
 
-    expect(REQUEST_TIMEOUT_MS, 'the read deadline is within the 35 s TST123’s anchor row leaves').toBeLessThanOrEqual(35_000);
+    expect(REQUEST_TIMEOUT_MS, 'the read deadline is within the 35 s TST156’s anchor row leaves').toBeLessThanOrEqual(35_000);
     expect(stand.asked, 'every place was asked').toHaveLength(4);
     expect(Math.max(...timeouts.map(({ at, ms }) => at + ms)), 'no share ends past the read’s deadline').toBeLessThanOrEqual(REQUEST_TIMEOUT_MS);
     const [k1, q1, k2] = stand.created;
