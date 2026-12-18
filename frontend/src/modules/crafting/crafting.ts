@@ -96,10 +96,8 @@ export function readCrafting(config: ModuleOptions): Promise<CraftingReading> {
   placement.running = promise;
   const running = placement;
   void (async () => {
-    const photo = document.querySelector('[data-crafting-photo]')!;
-    photo.getBoundingClientRect(); // lays the module's text out, so a font it needs is loading before the wait
     await document.fonts.ready;
-    const box = photo.getBoundingClientRect();
+    const box = document.querySelector('[data-crafting-photo]')!.getBoundingClientRect();
     const width = Math.floor(box.width * devicePixelRatio);
     const height = Math.floor(box.height * devicePixelRatio);
 
