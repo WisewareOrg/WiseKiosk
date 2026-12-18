@@ -227,7 +227,7 @@ test('TST107: shows a changed answer within one read interval, without a reload'
   await advanceHostClock(page, ALMOST);
 
   await expect(page.locator(`${MODULE} ${TITLE}`), 'the changed answer is shown').toHaveText(/^new-/);
-  expect(afterTheChange.bodies, 'one read asked each place once').toHaveLength(3);
+  await expect.poll(() => afterTheChange.bodies.length, 'one read asked each place once').toBe(3);
   expect(
     await page.evaluate(() => (window as unknown as { standing?: boolean }).standing),
     'the page never reloaded',
