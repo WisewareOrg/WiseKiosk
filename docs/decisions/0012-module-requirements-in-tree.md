@@ -149,24 +149,24 @@ They are the interface the design chose. Their items churned with every interfac
 nothing a viewer or deployer needs that a want-level item does not. The `SRS012`<!-- Request parameters validated against known-good per-source constraints --> overlap rev 2 called
 legitimate is the framework's obligation, restated per module.
 
-**Take configuration bounds out as well** (rev 3). Rejected by the owner: "the configs are product
-facing needs". A deployer sets them, and they bound what a deployment may ask of the display.
+**Take configuration bounds out as well** (rev 3). Rejected: configuration bounds are product-facing
+needs. A deployer sets them, and they bound what a deployment may ask of the display.
 
 **State each module's pattern as a clause of `SRS012`<!-- Request parameters validated against known-good per-source constraints -->** (rev 3). Rejected: a framework item naming
 modules is the universal-beside-instance defect this ADR exists to end.
 
 **Leave a module's host cost to the framework's host items and the appliance's device gate** (rev 3).
-Rejected by the owner: "Performance needs are still needs and we have found a bug because something
-was under specified somewhere." The framework's host item obliges the frontend's own updates and
+Rejected: a performance need is still a need, and leaving one unstated lets a defect reach the device
+unchecked. The framework's host item obliges the frontend's own updates and
 nothing a module's backend does; the device gate runs in another repository after merge; and the
 crafting head that stalled the panel passed every check in this tree.
 
 **State a module's host-cost rules as items: one request at a time, a fixed encoding** (rev 3).
-Rejected by the owner (ruling 21: such rules are "mechanisms of one need, the Pi's hardware limit"). An
+Rejected: each such rule is a mechanism of one need, the host's hardware limit. An
 item stating a rule is rewritten whenever the design meets the limit another way; the limit is the
 want.
 
-**One framework host-cost item under `SYS007`<!-- The declared minimum host, and staying within it --> for every module, now** (rev 3). Rejected for now: only
+**One framework host-cost item under `SYS007`<!-- The declared minimum host, and staying within it --> for every module** (rev 3). Rejected until a second module needs it: only
 crafting does work heavy enough to state such a limit, and a framework item with one subject is a
 module item in the wrong place. The promotion rule lifts it when a second module needs it.
 
@@ -177,8 +177,9 @@ they discharge, so the link would be a trace the gate cannot see is false.
 names its source and interval, so those items decompose from it; a second link on every module's
 upstream items changes the whole tree to record what one sentence here records.
 
-**Bring every module into line in the change that revises this ADR** (rev 3). Rejected for scope. The
-owner ruled to fix crafting now. The other modules' items are named below and go to their own ticket.
+**Bring every module into line in the change that revises this ADR** (rev 3). Rejected for scope:
+crafting conforms in this change, and the other modules' items are named below and go to their own
+ticket.
 
 ## Consequences
 
@@ -203,10 +204,10 @@ is deliberate: what a module shows differs per module, so it is stated per modul
 that modules display their data would be the generic hat rejected above.
 
 **A module's host-cost items sit under a need that is not yet baselined** (rev 3). `SYS007`<!-- The declared minimum host, and staying within it --> is
-`status: proposed`, as it is above `SRS021`<!-- Frontend runs on a Pi Zero-class browser host --> and `SRS022`<!-- A bounded running footprint --> today. Baselining it is its own decision.
+`status: proposed`, as it is above `SRS021`<!-- Frontend runs on a Pi Zero-class browser host --> and `SRS022`<!-- A bounded running footprint -->. Baselining it is its own decision.
 
-**Frame time on the declared display host is read on the device** (rev 3; the owner: "the pi is the
-timing test"). A module's host-cost item states the limit, its in-tree checks read its causes, and its
+**Frame time on the declared display host is read on the device** (rev 3): an emulated or
+throttled clock is not the device's. A module's host-cost item states the limit, its in-tree checks read its causes, and its
 justification names the device as the only reader of the time itself. No throttled render harness is
 built for it.
 
