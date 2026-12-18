@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 551928afcd4404effef159ab816556f93b82ab1d1a0af9db823a745c27318848
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
 - keyword: 'it(''TST096: asks every other place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 551928afcd4404effef159ab816556f93b82ab1d1a0af9db823a745c27318848
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
-reviewed: GijduYQnjBNd5qzHRW0Jrd6Lpype866-H7jJEH9WOtI=
+reviewed: vrtyNdjz2sZEP8XDZ9t20Irmi56UyhvNnYPByQVfouE=
 status: accepted
 text: |
   Given, in the page's read against a stubbed route and without a network, places answered with a
