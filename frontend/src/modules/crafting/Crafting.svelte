@@ -24,17 +24,17 @@
 
   const clock = createMarqueeClock();
 
-  let tick = $state(0);
+  /** The place on screen, by ask index. */
+  let at = $state(0);
 
-  const entries = $derived(reading.state === 'ok' ? reading.data : []);
-  const turn = $derived(tick % Math.max(entries.length, 1));
-  const entry: CraftingEntry | undefined = $derived(entries[turn]);
+  const entries = $derived(reading.state === 'ok' ? reading.data.entries : []);
+  const entry: CraftingEntry | undefined = $derived(entries.find((e) => e.place >= at) ?? entries[0]);
   const title = $derived(entry?.available ? entry.title : '\u00a0');
 
   $effect(() => {
     clock.start();
     const advance = setInterval(() => {
-      tick++;
+      if (entry) at = (entries.find((e) => e.place > entry.place) ?? entries[0]).place;
       clock.start();
     }, rotationSeconds * 1000);
     return () => clearInterval(advance);
@@ -59,7 +59,7 @@
         {/snippet}
         <img class="photo" data-crafting-photo src={entry?.available ? entry.photo : undefined} alt="" />
         {#snippet footer()}
-          <ProgressBar count={Math.max(entries.length, 1)} current={turn} {capacity} />
+          <ProgressBar count={Math.max(entries.length, 1)} current={entry ? entries.indexOf(entry) : 0} {capacity} />
         {/snippet}
       </Card>
     </div>

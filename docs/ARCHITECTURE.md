@@ -515,7 +515,8 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. How crafting's read fits inside this deadline, and what a card request the page gives up on
+an answer that never came. Crafting's read is not bounded by this deadline: it asks its places one at a time, each request
+having the deadline to itself. That exception, and what a card request the page gives up on
 leaves behind, are [the module contract](contracts/module-contract.md)'s, in the free-choice record's
 outbound-timeout paragraph.
 

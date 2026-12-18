@@ -368,14 +368,18 @@ the framework's `upstream.DefaultTimeout` and is the module's to refine. A modul
 its route's worst case, its sequential outbound calls at that timeout or the budget the module
 sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
-keeps the default and the page asks for one card per place, one at a time, as
-SRS089<!-- The crafting page asks for its photos one at a time -->
-obliges, each request carrying the read's signal and an equal share of the time the read has left, so every place is asked within the deadline. A cold card request's worst case is two sequential
-calls at `DefaultTimeout`, a feed and then a photo, plus the processing of the photo, whose cost on the display's `armv6l` host
-is the on-device check's to measure, plus any wait behind a fill that an earlier request left
-running. A card that runs out of its share is left out of that read. A request
-the page gives up on leaves the backend's call running and its card stored, so the next request for
-it gets it. A comment at the constant
+keeps the default and the page asks for one card per place, one at a time, a free choice that meets
+SRS089<!-- The crafting page asks for its photos one at a time -->,
+a read begun during a pass joining it. Each request has the deadline to itself and carries no read
+signal
+(SRS081<!-- The crafting module confines a craft's feed failure to that craft -->). That is a stated exception to the
+deadline the page gives one read, which does not bound crafting's: the reading changes as places
+answer, and a read settles once there is something to draw. A cold card request's worst case is two
+sequential calls at `DefaultTimeout`, a feed and then a photo, plus the processing of the photo, whose
+cost on the display's `armv6l` host is the on-device check's to measure, plus any wait behind a fill
+that an earlier request left running. A request the page gives up on leaves the backend's call
+running and its card stored, so the next request for it gets it; a request queued behind a fill the
+page gave up on is not withdrawn. A comment at the constant
 says what the constant does and cites this section; it is never itself the record, because a reason
 living only beside the code is unfindable by anyone reading the specification, which is where the
 next author looks to see whether a figure was a decision or an accident.

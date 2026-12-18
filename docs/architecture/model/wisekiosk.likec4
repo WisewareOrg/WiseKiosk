@@ -443,8 +443,9 @@ model {
           over its photo, advancing on its own clock at
           the interval its configuration sets rather than restarting when a
           new reply lands. A title its header cannot hold at once is moved to
-          bring the rest of it into view. Asks for each card in turn, at the
-          size it draws the photo, shows the crafts interleaved by position,
+          bring the rest of it into view. Asks for each card in turn, each request
+          given the framework's read time to itself, at the box it draws the photo in,
+          and shows each card as it arrives, the crafts interleaved by position,
           and draws a craft none of whose places came back as a turn of its own
           in that craft's first place. Reports on each craft at the count and
           from the recent window its configuration names for it. It draws what
