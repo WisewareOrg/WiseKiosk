@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
   type: file
-reviewed: NeBVIHGceJHyRhTet0_sselz5wrWBwGDQEpaZ-xvMCk=
+reviewed: vH59Y3gpkXhANcOF1ZYa-r7hoTGC04C5udbFgoxk4U0=
 status: accepted
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the

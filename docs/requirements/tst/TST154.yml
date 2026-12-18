@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST154_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
   path: backend/internal/modules/crafting/route_test.go
-  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
   type: file
 - keyword: 'test(`TST154: asks for the box it draws each photo in'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b9990b90358840a8094792dd13725d48110242b92728969e0c708e0bd6233e6f
+  sha: 36159f7dce06e04d667e1572332764bd20c2b18b3cbdfd250f53cb48c6e01ec8
   type: file
-reviewed: Q4F30C9yGs-Snzl5FWW7kB3S_lxeUUzjpduQTlCKs64=
+reviewed: gEwewmZGdkrhlEB1Xnz7_AOlrH8jtap5NtJfye9JK8Y=
 status: accepted
 text: |
   Given, at the module's route against a staged source, boxes of two shapes in whole device pixels,

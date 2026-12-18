@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: a7e9065d4b91851b569aab6f009282428d8788fcc33d904f670162ff62124709
+  sha: 551928afcd4404effef159ab816556f93b82ab1d1a0af9db823a745c27318848
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: a7e9065d4b91851b569aab6f009282428d8788fcc33d904f670162ff62124709
+  sha: 551928afcd4404effef159ab816556f93b82ab1d1a0af9db823a745c27318848
   type: file
-reviewed: umxa4_v46VoxCstu5dRmLQ7Z-XrhUiw-JjqaHnKcMso=
+reviewed: MZPKzo1oY5SxJ6IydrH1OBshhFjibWtJXXljqK7p41M=
 status: accepted
 text: |
   Given, at the module's route against a staged source, a craft's feed read empty, every post of its

@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: c98537b80c2031a67f349dfc6ccba5c2e11fb079246304c35d2cab2e29622e40
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
   type: file
-reviewed: HS9Mnjsk1QHcXPZi5wGsv0D8U8MnRy1nxgcjsd-WFvA=
+reviewed: IIzVaHzHwzNmpInJT96GDx3RZ65-hFaxhurdxhH4LEA=
 status: accepted
 text: |
   Given, at the module's route under the module's own clock against a staged source, a project kept

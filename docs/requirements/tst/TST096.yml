@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: 'it(''TST096: asks every other place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: a7e9065d4b91851b569aab6f009282428d8788fcc33d904f670162ff62124709
+  sha: 551928afcd4404effef159ab816556f93b82ab1d1a0af9db823a745c27318848
   type: file
-reviewed: vjFc743jzK1q2PS7h4LW4RJuNDFFCoB7DZeUdhWV-gU=
+reviewed: OZS0D5O2VeAVzFBdrXiO_KQ3rsCayXnnxniXbXDNKSI=
 status: accepted
 text: |
   Given a configuration naming for each craft a count and recent window that differ from each other
