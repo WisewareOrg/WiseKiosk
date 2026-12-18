@@ -189,8 +189,8 @@ func validatePlace(request boundary.CraftingRequest) (int, error) {
 	at := slices.IndexFunc(crafts, func(c craft) bool { return c.key == request.Craft })
 	if at < 0 || request.Position < 1 || request.Position > maxCount ||
 		request.FromNewest < 1 || request.FromNewest > maxFromNewest || request.Position > request.FromNewest ||
-		request.Size < 1 {
-		return 0, fmt.Errorf("the craft must be one the module carries, the position 1 to %d, the window no smaller than the position and at most %d, and the size at least 1",
+		request.Width < 1 || request.Height < 1 {
+		return 0, fmt.Errorf("the craft must be one the module carries, the position 1 to %d, the window no smaller than the position and at most %d, and the box's width and height each at least 1",
 			maxCount, maxFromNewest)
 	}
 	return at, nil

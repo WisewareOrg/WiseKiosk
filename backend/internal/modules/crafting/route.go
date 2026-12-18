@@ -143,7 +143,7 @@ func (p *places) fill(ctx context.Context, craftIndex int, request boundary.Craf
 	chosen := options[rand.IntN(len(options))]
 
 	made, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) (photo, error) {
-		return processPhoto(body, request.Size)
+		return processPhoto(body, request.Width, request.Height)
 	})
 	if !photoAnswered(err) {
 		// SRS088<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place -->:

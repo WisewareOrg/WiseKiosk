@@ -37,7 +37,8 @@ func overPixelBound(width, height int64) bool { return width*height > maxPixels 
 // processPhoto admits body as a JPEG or a PNG that decodes in full within maxPixels. A photo whose
 // shorter side is at most size is returned as fetched; otherwise it is scaled so the shorter side
 // is size, its aspect kept, and encoded in its own type. A photo is never enlarged.
-func processPhoto(body []byte, size int) (photo, error) {
+func processPhoto(body []byte, boxWidth, boxHeight int) (photo, error) {
+	size := min(boxWidth, boxHeight)
 	mediaType, err := photoType(body)
 	if err != nil {
 		return photo{}, err

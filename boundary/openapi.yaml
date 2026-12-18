@@ -152,7 +152,7 @@ paths:
         - module-route
       requestBody:
         required: true
-        description: The card's craft, position, window and size.
+        description: The card's craft, position, window and box.
         content:
           application/json:
             schema:
@@ -167,7 +167,7 @@ paths:
         '204':
           description: No project is left for the place to show.
         '400':
-          description: A craft, position, window or size outside its bounds.
+          description: A craft, position, window or box outside its bounds.
           content:
             application/json:
               schema:
@@ -496,12 +496,13 @@ components:
       type: object
       description: >-
         One card asked for: the craft and the position the page draws it at, how many of the craft's
-        feed's newest posts it is drawn from, and the size the page draws its photo at.
+        feed's newest posts it is drawn from, and the box the page draws its photo in.
       required:
         - craft
         - position
         - fromNewest
-        - size
+        - width
+        - height
       properties:
         craft:
           $ref: '#/components/schemas/CraftingCraft'
@@ -517,12 +518,18 @@ components:
             How many of the feed's newest posts the card is drawn from, within the bound
             SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->
             states; at least the position.
-        size:
+        width:
           type: integer
           minimum: 1
           description: >-
-            An edge, in device pixels, no smaller than either edge of the box the page draws the photo
-            in. The photo is served with its shorter side at most this, its aspect kept, never enlarged.
+            The width of the box the page draws the photo in, in device pixels; no upper bound, the
+            photo never being enlarged.
+        height:
+          type: integer
+          minimum: 1
+          description: >-
+            The height of the box the page draws the photo in, in device pixels; no upper bound, the
+            photo never being enlarged.
     CraftingCraft:
       type: string
       enum:
@@ -547,4 +554,4 @@ components:
           format: byte
           description: >-
             The photo's bytes, typed by `mediaType`: scaled down and re-encoded where its shorter side
-            exceeded the size first asked, otherwise as fetched.
+            exceeded the box first asked, otherwise as fetched.
