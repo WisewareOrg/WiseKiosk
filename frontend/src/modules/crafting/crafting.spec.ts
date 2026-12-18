@@ -1,10 +1,10 @@
 import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 
 import type { CraftingCraft, CraftingPayload, CraftingRequest, UpstreamFailure } from '../../lib/boundary/client';
-import { LIVENESS_INTERVAL_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
+import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
 import {
@@ -470,8 +470,8 @@ test.describe('the box asked, in device pixels', () => {
       await expect.poll(() => rotation.bodies.length, 'a second read, begun on the failed feed’s turn, asked').toBe(6);
 
       for (const body of rotation.bodies) {
-        expect(Math.abs(body.width - photo.width * 2), `width ${body.width} against the drawn ${photo.width * 2}`).toBeLessThan(1);
-        expect(Math.abs(body.height - photo.height * 2), `height ${body.height} against the drawn ${photo.height * 2}`).toBeLessThan(1);
+        expect(body.width, `width ${body.width} against the drawn ${photo.width * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.width * 2));
+        expect(body.height, `height ${body.height} against the drawn ${photo.height * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.height * 2));
       }
     });
   }
@@ -497,10 +497,19 @@ test('TST105: shows each project as its place answers, while the first place nev
 
 test('TST118: answers the display’s liveness asks in time while crafting’s asks are held open at the largest count', async ({ page }) => {
   const held: ServerResponse[] = [];
-  let livenessAnswered = 0;
+  const asks = new Map<Request, { started: number; ended?: number; failure?: string | null }>();
+  const isLiveness = (request: Request) => new URL(request.url()).pathname === '/healthz';
+  page.on('request', (request) => isLiveness(request) && asks.set(request, { started: Date.now() }));
+  page.on('requestfinished', (request) => {
+    const ask = asks.get(request);
+    if (ask) ask.ended = Date.now();
+  });
+  page.on('requestfailed', (request) => {
+    const ask = asks.get(request);
+    if (ask) ask.failure = request.failure()?.errorText ?? 'failed';
+  });
   const backend = createServer((request, response) => {
     if (request.url !== '/healthz') return void held.push(response);
-    livenessAnswered += 1;
     response.end();
   });
   await new Promise<void>((listening) => backend.listen(0, '127.0.0.1', listening));
@@ -513,8 +522,16 @@ test('TST118: answers the display’s liveness asks in time while crafting’s a
   const sixteen = { count: 16, from_newest: 16 };
   await render(page, placed({ knitting: sixteen, sewing: sixteen, quilting: sixteen }), 'frame', { healthz: 'network' });
   await expect.poll(() => held.length, 'crafting’s asks reach the backend and are held open').toBeGreaterThan(0);
-  const answeredBefore = livenessAnswered;
+  const watchedFrom = Date.now();
 
-  await expect.poll(() => livenessAnswered - answeredBefore, { message: 'liveness asks answered within three intervals while crafting’s are held', timeout: 3 * LIVENESS_INTERVAL_MS }).toBeGreaterThanOrEqual(2);
+  await page.waitForTimeout(3 * LIVENESS_INTERVAL_MS);
+  const watched = [...asks.values()].filter((ask) => ask.started >= watchedFrom);
+  const settled = watched.filter((ask) => ask.started + LIVENESS_TIMEOUT_MS <= Date.now());
+  expect(settled.length, 'liveness asks were made across three intervals while crafting’s are held').toBeGreaterThanOrEqual(2);
+  for (const ask of settled) {
+    expect(ask.failure ?? null, 'the ask was not cut off or refused').toBeNull();
+    expect(ask.ended, 'the ask was answered').toBeDefined();
+    expect(ask.ended! - ask.started, 'the ask was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
+  }
   await expect(page.locator(UNREACHABLE), 'the display judged the backend there throughout').toHaveCount(0);
 });
