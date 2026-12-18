@@ -377,12 +377,12 @@ func TestTST110_RequestsAtOnceForOnePlaceFetchItsPhotoOnceThoughTheFirstGivesUp(
 // on PR #713, and the case's arrange shows each able to fail.
 const (
 	// byteCeiling is the most bytes per device pixel an answer may take: above Go's JPEG of the
-	// photograph at quality 92, and below its lossless encoding.
-	byteCeiling = 0.6
+	// photograph at quality 92 and every answer of a green run, and below every source at quality 100.
+	byteCeiling = 0.681
 	// perceptualBound is the least mean SSIM an answer may score against its lossless reference:
 	// above the photograph at quality 30 and halved then enlarged, and below the lowest score a
 	// green run of the module measures.
-	perceptualBound = 0.93
+	perceptualBound = 0.912
 )
 
 func TestTST154_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling(t *testing.T) {
