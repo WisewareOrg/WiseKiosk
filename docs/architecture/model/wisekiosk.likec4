@@ -257,17 +257,18 @@ model {
         link ../../../backend/internal/modules/crafting
         description '''
           The crafting module's half of this container. Judges the place, recent
-          window and size the request carries for one place of a craft, decoded
+          window and box the request carries for one place of a craft, decoded
           through the type generated from the boundary schema, against the
           constraint this module declares, and asks the upstream client for the
           craft's feed and for the photo it names with its own mappings, its
-          suppliers holding no success. Holds each place's card at the size the
-          page first asked, until its hold ends, and fills an empty place from
+          suppliers holding no success. Holds each place's card for the box it
+          was made for until it is twenty-four hours old, and fills an empty place from
           its feed and a photo, choosing from the newest in the craft's window
           and leaving out posts with no photo, filed under a category that holds
           no project, or titled as an eBook or lookbook. Puts across the
-          boundary a place's project as its title and photo scaled to that
-          size, or that the place has none, and takes a photo
+          boundary a place's project as its title and its photo, cut to the box's
+          proportions, scaled down to it and never up, and encoded as a JPEG, or
+          that the place has none, and takes a photo
           only from the source's image host, only for one of the newest posts its
           feeds name and only when its bytes are a JPEG or a PNG image. Owns the Config of the
           suppliers it asks through, the photos' holding no failure. Its mappings are pure, reading nothing and

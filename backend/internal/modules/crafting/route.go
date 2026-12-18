@@ -4,13 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"maps"
 	"math/rand/v2"
 	"net/http"
-	"sync"
 	"time"
-
-	"golang.org/x/sync/singleflight"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
@@ -31,7 +28,8 @@ func NewRoute(transport http.RoundTripper) CraftingRoute {
 		feeds:    upstream.NewSupplier(Config(), transport),
 		photos:   upstream.NewSupplier(photoConfig(), transport),
 		held:     make([][maxCount]heldCard, len(crafts)),
-		answered: map[string]time.Time{},
+		lock:     make(chan struct{}, 1),
+		answered: map[photoKey]time.Time{},
 	}
 	return CraftingRoute{card: upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]{
 		Module: Module,
@@ -52,38 +50,31 @@ func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) 
 	cr.card.ServeHTTP(w, r)
 }
 
-// servedPhoto is a processed photo's bytes with the media type they give.
-type servedPhoto struct {
-	mediaType boundary.CraftingMediaType
-	body      []byte
-}
-
 // photoTarget is the address of the photo at path on the image host.
 func photoTarget(path string) string { return "https://" + imageHost + path }
 
-// heldCard is a card kept in its place, with the moment the feed read it was chosen from began.
+// heldCard is a card kept in its place, with the box it was made for and the moment its photo answered.
 type heldCard struct {
-	card     boundary.CraftingPayload
-	chosenAt time.Time
+	width, height int
+	card          boundary.CraftingPayload
+	at            time.Time
 }
 
-// live reports whether the card is still served at now. A zero entry is never live.
-func (h heldCard) live(now time.Time) bool { return now.Before(h.chosenAt.Add(cardHold)) }
+// photoKey is a photo path with the box it was asked for.
+type photoKey struct {
+	photo         string
+	width, height int
+}
 
 // places holds each craft's cards by position and fills an empty place from its feed and a photo.
-// Fills run one at a time, so the photo record is read and written by one fill at a time; a held
-// card is answered without waiting for one.
 type places struct {
 	feeds, photos *upstream.Supplier
 
-	storeMu sync.Mutex
-	held    [][maxCount]heldCard
-
-	// fillMu serialises fills and guards answered.
-	fillMu sync.Mutex
-	// answered is each photo path's last answered request.
-	answered map[string]time.Time
-	fills    singleflight.Group
+	// lock serialises serve and guards held and answered.
+	lock chan struct{}
+	held [][maxCount]heldCard
+	// answered is the moment each photo, at each box, last answered.
+	answered map[photoKey]time.Time
 }
 
 // serve answers the request's place with its held card, or fills the place. A nil card means the
@@ -94,108 +85,51 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 		return nil, upstream.Invalid(err.Error())
 	}
 
-	if card, ok := p.heldAt(craftIndex, request.Position-1, time.Now()); ok {
-		return card, nil
+	p.lock <- struct{}{}
+	defer func() { <-p.lock }()
+
+	place := &p.held[craftIndex][request.Position-1]
+	if place.width == request.Width && place.height == request.Height && time.Since(place.at) < photoHold {
+		card := place.card
+		return &card, nil
 	}
 
-	key := fmt.Sprintf("%d/%d", craftIndex, request.Position)
-	filled := p.fills.DoChan(key, func() (any, error) {
-		return p.fill(context.WithoutCancel(ctx), craftIndex, request)
-	})
-	select {
-	case <-ctx.Done():
-		return nil, &upstream.Error{Outcome: upstream.ShuttingDown}
-	case result := <-filled:
-		if result.Err != nil {
-			return nil, result.Err
-		}
-		return result.Val.(*boundary.CraftingPayload), nil
-	}
-}
-
-// heldAt returns a copy of the place's card while it is held.
-func (p *places) heldAt(craftIndex, slot int, now time.Time) (*boundary.CraftingPayload, bool) {
-	p.storeMu.Lock()
-	held := p.held[craftIndex][slot]
-	p.storeMu.Unlock()
-	if !held.live(now) {
-		return nil, false
-	}
-	card := held.card
-	return &card, true
-}
-
-// fill draws a post for the place from the craft's newest, none whose photo answered within photoHold, fetches
-// and processes its photo, and stores the card.
-func (p *places) fill(ctx context.Context, craftIndex int, request boundary.CraftingRequest) (*boundary.CraftingPayload, error) {
-	p.fillMu.Lock()
-	defer p.fillMu.Unlock()
-
-	slot := request.Position - 1
-	if card, ok := p.heldAt(craftIndex, slot, time.Now()); ok {
-		return card, nil
-	}
-
-	chosenAt := time.Now()
+	// A request queued behind an abandoned fill is not withdrawn, and a fill the page gives up on
+	// finishes, so its photo is recorded and its card held.
+	ctx = context.WithoutCancel(ctx)
 	projects, err := upstream.Get(ctx, p.feeds, crafts[craftIndex].feedURL, parseFeed)
 	if err != nil {
 		return nil, err
 	}
 
-	options := candidates(projects, request.FromNewest, p.recentPhotos(time.Now()))
+	maps.DeleteFunc(p.answered, func(_ photoKey, at time.Time) bool { return time.Since(at) >= photoHold })
+	options := candidates(projects, request.FromNewest, func(photo string) bool {
+		_, done := p.answered[photoKey{photo, request.Width, request.Height}]
+		return done
+	})
 	if len(options) == 0 {
 		return nil, nil
 	}
 	chosen := options[rand.IntN(len(options))]
 
-	made, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) (servedPhoto, error) {
-		served, err := processPhoto(body, request.Width, request.Height)
-		if err != nil {
-			return servedPhoto{}, err
-		}
-		mediaType, err := photoType(served)
-		return servedPhoto{mediaType: mediaType, body: served}, err
+	shaped, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) ([]byte, error) {
+		return processPhoto(body, request.Width, request.Height)
 	})
-	if !photoAnswered(err) {
-		// SRS088<!-- The crafting module draws a craft's failure as a turn of its own, in that craft's place -->:
-		// a photo the host did not answer is the place's failure, so the turn says the source failed.
+	at := time.Now()
+	// SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->:
+	// the image host answered for this box with a body, a refused body, or one over the ceiling.
+	var failure *upstream.Error
+	if err == nil || errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize) {
+		p.answered[photoKey{chosen.photo, request.Width, request.Height}] = at
+	}
+	if err != nil {
 		return nil, err
 	}
-	p.answered[chosen.photo] = time.Now()
-	if err != nil {
-		// SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->:
-		// a project whose photo the host answered but does not admit is left out.
-		return nil, nil
-	}
 
-	card := boundary.CraftingPayload{Title: chosen.title, MediaType: made.mediaType, Photo: made.body}
-	p.storeMu.Lock()
-	p.held[craftIndex][slot] = heldCard{card: card, chosenAt: chosenAt}
-	p.storeMu.Unlock()
+	*place = heldCard{
+		width: request.Width, height: request.Height, at: at,
+		card: boundary.CraftingPayload{Title: chosen.title, MediaType: boundary.Imagejpeg, Photo: shaped},
+	}
+	card := place.card
 	return &card, nil
-}
-
-// recentPhotos returns the photo paths answered within photoHold of now and forgets the rest, which
-// bounds the record. Called under fillMu.
-func (p *places) recentPhotos(now time.Time) []string {
-	var recent []string
-	for path, at := range p.answered {
-		if now.Sub(at) < photoHold {
-			recent = append(recent, path)
-		} else {
-			delete(p.answered, path)
-		}
-	}
-	return recent
-}
-
-// photoAnswered reports whether the image host answered the request: with a body, one the mapping
-// refused, or one over the ceiling (SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
-// A status or transport failure is not an answer.
-func photoAnswered(err error) bool {
-	if err == nil {
-		return true
-	}
-	var failure *upstream.Error
-	return errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize)
 }

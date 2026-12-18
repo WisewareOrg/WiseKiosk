@@ -72,7 +72,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClientRejection'
         '502':
-          description: The source could not be reached, refused the request, or answered unreadably.
+          description: The source could not be reached, refused the request, answered unreadably, or answered with a photo the module does not admit.
           content:
             application/json:
               schema:
@@ -125,7 +125,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClientRejection'
         '502':
-          description: The source could not be reached, refused the request, or answered unreadably.
+          description: The source could not be reached, refused the request, answered unreadably, or answered with a photo the module does not admit.
           content:
             application/json:
               schema:
@@ -179,7 +179,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClientRejection'
         '502':
-          description: The source could not be reached, refused the request, or answered unreadably.
+          description: The source could not be reached, refused the request, answered unreadably, or answered with a photo the module does not admit.
           content:
             application/json:
               schema:
@@ -490,7 +490,6 @@ components:
       type: string
       enum:
         - image/jpeg
-        - image/png
       description: A photo's media type, typed by its bytes; the single generated set both sides read.
     CraftingRequest:
       type: object
@@ -553,5 +552,5 @@ components:
           type: string
           format: byte
           description: >-
-            The photo's bytes, typed by `mediaType`: scaled down and re-encoded where its shorter side
-            exceeded the box first asked, otherwise as fetched.
+            The photo's bytes, typed by `mediaType`: cut about its centre to the box's proportions,
+            scaled down to the box, never enlarged, encoded as a JPEG.

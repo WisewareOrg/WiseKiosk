@@ -4,7 +4,6 @@
 package crafting
 
 import (
-	"bytes"
 	"encoding/xml"
 	"fmt"
 	"net/url"
@@ -119,18 +118,6 @@ func photoPath(raw string) (string, bool) {
 	return address.RequestURI(), true
 }
 
-// photoType is the media type of a photo, typed by its bytes alone: a JPEG or a PNG, and nothing
-// else (SRS078<!-- The crafting module admits a photo only when its bytes are a JPEG or a PNG image -->).
-func photoType(body []byte) (boundary.CraftingMediaType, error) {
-	switch {
-	case bytes.HasPrefix(body, []byte("\xFF\xD8\xFF")):
-		return boundary.Imagejpeg, nil
-	case bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")):
-		return boundary.Imagepng, nil
-	}
-	return "", fmt.Errorf("the photo is neither a JPEG nor a PNG")
-}
-
 // The bounds a request is judged against.
 const (
 	maxCount      = 16
@@ -139,7 +126,7 @@ const (
 
 // Config is the policy this module's feed supplier runs under.
 //
-// SuccessTTL is 0: the module holds each place's card itself (cardHold), so a feed is asked only to
+// SuccessTTL is 0: the module holds each place's card itself (photoHold), so a feed is asked only to
 // fill a place no held card fills
 // (SRS083<!-- The crafting module asks its source for a craft's feed only to fill a place no held project fills, one request at a time -->).
 // NegativeTTL is a failing feed's own bound
@@ -158,7 +145,7 @@ func Config() upstream.Config {
 }
 
 // photoConfig is the policy the photo supplier runs under: Config with no failure held, so the
-// supplier remembers none (photoAnswered decides which photo is asked for again), and the photo
+// supplier remembers none (the record in serve decides which photo is asked for again), and the photo
 // ceiling for MaxBytes.
 func photoConfig() upstream.Config {
 	policy := Config()
@@ -171,16 +158,8 @@ func photoConfig() upstream.Config {
 // docs/contracts/module-contract.md § Writing the module's requirements.
 const photoCeiling = 2304 << 10
 
-// cardHold is how long a card is held from chosenAt, taken before the feed read it was chosen from,
-// a minute short of a day so that a read fits inside
-// SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->'s
-// figure and
-// SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->'s
-// ceiling (docs/ARCHITECTURE.md § Frontend states the ordering).
-const cardHold = 24*time.Hour - time.Minute
-
-// photoHold is how long a photo that answered is not asked for again
-// (SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
+// photoHold is how long a held card is served and how long a photo that answered is not asked for
+// again for its box, both from the moment the photo answered (SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->, SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->).
 const photoHold = 24 * time.Hour
 
 // validatePlace refuses a card request outside its bounds and returns the craft's index. The text
@@ -196,11 +175,11 @@ func validatePlace(request boundary.CraftingRequest) (int, error) {
 	return at, nil
 }
 
-// candidates is the newest fromNewest of projects, less those whose photo path is in excluded.
-func candidates(projects []project, fromNewest int, excluded []string) []project {
+// candidates is the newest fromNewest of projects, less those whose photo path excluded reports.
+func candidates(projects []project, fromNewest int, excluded func(photo string) bool) []project {
 	var out []project
 	for _, p := range projects[:min(fromNewest, len(projects))] {
-		if !slices.Contains(excluded, p.photo) {
+		if !excluded(p.photo) {
 			out = append(out, p)
 		}
 	}

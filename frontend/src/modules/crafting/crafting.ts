@@ -36,15 +36,18 @@ const held = new WeakMap<ModuleOptions, Set<string[]>>();
 /** The read each placement is running, so a read begun meanwhile joins it. */
 const running = new WeakMap<ModuleOptions, Promise<CraftingReading>>();
 
-/** The size to ask for: the wrapper's width in device pixels, or undefined where it cannot be measured. */
-function measuredSize(): number | undefined {
-  const width = document.querySelector('[data-crafting]')?.getBoundingClientRect().width;
-  return width !== undefined && Number.isFinite(width) && width > 0 ? Math.ceil(width * devicePixelRatio) : undefined;
+/** The photo's box in device pixels, each side floored, measured once the fonts have loaded. */
+async function measuredBox(): Promise<{ width: number; height: number }> {
+  const photo = document.querySelector('[data-crafting-photo]')!;
+  photo.getBoundingClientRect(); // lays the module's text out, so a font it needs is loading before the wait
+  await document.fonts.ready;
+  const box = photo.getBoundingClientRect();
+  return { width: Math.floor(box.width * devicePixelRatio), height: Math.floor(box.height * devicePixelRatio) };
 }
 
 /**
- * The crafting reading: each card asked for in turn, one request at a time, at the size the page
- * draws its photo, with the photo as an object URL the component draws. A card that does not come
+ * The crafting reading: each card asked for in turn, one request at a time, at the box the page
+ * draws its photo in, with the photo as an object URL the component draws. A card that does not come
  * back is left out, and a craft left with none is its failure in its first card's place. One read
  * runs at a time per placement; a read begun while it runs joins it. Every place is asked within the
  * read's deadline, each request given an equal share of the time the read has left.
@@ -60,7 +63,7 @@ export function readCrafting(config: ModuleOptions, options?: RequestInit): Prom
 async function readOnce(config: ModuleOptions, options?: RequestInit): Promise<CraftingReading> {
   const crafts = config as Required<CraftingOptions>;
   const older = [...(held.get(config) ?? [])];
-  const size = measuredSize();
+  const box = await measuredBox();
 
   const asks: { craft: CraftingCraft; position: number }[] = [];
   const most = Math.max(...CRAFTS.map((craft) => crafts[craft].count as number));
@@ -75,38 +78,36 @@ async function readOnce(config: ModuleOptions, options?: RequestInit): Promise<C
   const causes = new Map<number, Cause>();
   let came = false;
   let firstFailure: postApiCraftingResponseError | undefined;
-  if (size !== undefined) {
-    const end = performance.now() + REQUEST_TIMEOUT_MS;
-    for (const [at, { craft, position }] of asks.entries()) {
-      try {
-        const share = Math.floor(Math.max(0, end - performance.now()) / (asks.length - at));
-        const signal = AbortSignal.any([AbortSignal.timeout(share), ...(options?.signal ? [options.signal] : [])]);
-        const answer = await postApiCrafting(
-          { craft, position, fromNewest: crafts[craft].from_newest as number, size },
-          { ...options, signal },
-        );
-        if (answer.status === 200) {
-          const bytes = Uint8Array.fromBase64(answer.data.photo);
-          const url = URL.createObjectURL(new Blob([bytes], { type: answer.data.mediaType }));
-          made.push(url);
-          cards.set(at, { available: true, craft, title: answer.data.title, photo: url });
-          came = true;
-        } else if (answer.status === 204) {
-          came = true;
-          causes.set(at, 'none');
-        } else {
-          causes.set(at, 'failed');
-          firstFailure ??= answer;
-        }
-      } catch {
-        // A card that does not come back is left out.
+  const end = performance.now() + REQUEST_TIMEOUT_MS;
+  for (const [at, { craft, position }] of asks.entries()) {
+    try {
+      const share = Math.floor(Math.max(0, end - performance.now()) / (asks.length - at));
+      const signal = AbortSignal.any([AbortSignal.timeout(share), ...(options?.signal ? [options.signal] : [])]);
+      const answer = await postApiCrafting(
+        { craft, position, fromNewest: crafts[craft].from_newest as number, ...box },
+        { ...options, signal },
+      );
+      if (answer.status === 200) {
+        const bytes = Uint8Array.fromBase64(answer.data.photo);
+        const url = URL.createObjectURL(new Blob([bytes], { type: answer.data.mediaType }));
+        made.push(url);
+        cards.set(at, { available: true, craft, title: answer.data.title, photo: url });
+        came = true;
+      } else if (answer.status === 204) {
+        came = true;
+        causes.set(at, 'none');
+      } else {
+        causes.set(at, 'failed');
+        firstFailure ??= answer;
       }
+    } catch {
+      // A card that does not come back is left out.
     }
+  }
 
-    if (!came) {
-      if (firstFailure) return firstFailure;
-      throw new Error('no card request was answered');
-    }
+  if (!came) {
+    if (firstFailure) return firstFailure;
+    throw new Error('no card request was answered');
   }
 
   const readings = held.get(config) ?? new Set();

@@ -4,6 +4,7 @@
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
+  import type { CraftingEntry } from './crafting';
   import type { CraftingProps } from './props';
 
   /** docs/contracts/module-contract.md § The six parts (part 1); § An unavailable module and an
@@ -26,6 +27,9 @@
   let tick = $state(0);
 
   const entries = $derived(reading.state === 'ok' ? reading.data : []);
+  const turn = $derived(tick % Math.max(entries.length, 1));
+  const entry: CraftingEntry | undefined = $derived(entries[turn]);
+  const title = $derived(entry?.available ? entry.title : '\u00a0');
 
   $effect(() => {
     clock.start();
@@ -43,11 +47,9 @@
       <p class="waiting" data-module-loading>Reading projects…</p>
     {:else if reading.state === 'unavailable'}
       <p class="waiting" data-module-unavailable>{reading.failure.message}</p>
-    {:else}
-      {@const turn = tick % entries.length}
-      {@const entry = entries[turn]}
-      {@const title = entry.available ? entry.title : '\u00a0'}
-      <Card status={entry.available ? undefined : entry.message}>
+    {/if}
+    <div class="turn" class:unseen={entry === undefined}>
+      <Card status={entry?.available === false ? entry.message : undefined}>
         {#snippet header()}
           <span class="title-column">
             <span class="title section-label" data-crafting-title use:clock.marquee={title}
@@ -55,12 +57,12 @@
             >
           </span>
         {/snippet}
-        <img class="photo" data-crafting-photo src={entry.available ? entry.photo : undefined} alt="" />
+        <img class="photo" data-crafting-photo src={entry?.available ? entry.photo : undefined} alt="" />
         {#snippet footer()}
-          <ProgressBar count={entries.length} current={turn} {capacity} />
+          <ProgressBar count={Math.max(entries.length, 1)} current={turn} {capacity} />
         {/snippet}
       </Card>
-    {/if}
+    </div>
   </div>
 {/if}
 
@@ -74,7 +76,24 @@
     text-align: left;
   }
 
+  .waiting,
+  .turn {
+    grid-area: 1 / 1;
+  }
+
+  .turn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .unseen {
+    visibility: hidden;
+  }
+
   .waiting {
+    align-self: start;
     margin: 0;
     font-size: var(--type-body);
     font-weight: var(--type-body-weight);

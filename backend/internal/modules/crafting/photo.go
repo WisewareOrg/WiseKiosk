@@ -6,11 +6,10 @@ import (
 	"fmt"
 	"image"
 	"image/jpeg"
-	"image/png"
+	_ "image/png"
+	"math/bits"
 
 	"golang.org/x/image/draw"
-
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 )
 
 // The figures photo processing runs under: the most pixels a photo may declare (a free choice
@@ -28,55 +27,61 @@ var errPixelBound = errors.New("the photo declares more pixels than the module d
 // by signature, so it cannot wrap on a 32-bit host.
 func overPixelBound(width, height int64) bool { return width*height > maxPixels }
 
-// processPhoto admits body as a JPEG or a PNG that decodes in full within maxPixels. A photo whose
-// shorter side is at most size is returned as fetched; otherwise it is scaled so the shorter side
-// is size, its aspect kept, and encoded in its own type. A photo is never enlarged.
+// processPhoto admits body as a JPEG or a PNG that decodes in full within maxPixels, cuts the
+// largest centred part with the box's proportions, scales it down to the box, and returns it as a
+// JPEG. A photo is never enlarged: a cut smaller than the box is served at its own size. Both sides
+// of the box must be at least 1, which validatePlace has already checked.
+//
+// The scaled image holds colour premultiplied by alpha, which is the photo composited over black, and
+// a JPEG keeps no alpha, so a transparent area is served black.
 func processPhoto(body []byte, boxWidth, boxHeight int) ([]byte, error) {
-	size := min(boxWidth, boxHeight)
-	mediaType, err := photoType(body)
-	if err != nil {
-		return nil, err
-	}
-	decodeConfig, decode := jpeg.DecodeConfig, jpeg.Decode
-	if mediaType == boundary.Imagepng {
-		decodeConfig, decode = png.DecodeConfig, png.Decode
+	// The admitted types are named here, whatever else registers with image. The type set is
+	// recorded in docs/contracts/module-contract.md § Writing the module's requirements.
+	if !bytes.HasPrefix(body, []byte("\xFF\xD8\xFF")) && !bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")) {
+		return nil, errors.New("the photo is neither a JPEG nor a PNG")
 	}
 
-	config, err := decodeConfig(bytes.NewReader(body))
+	config, _, err := image.DecodeConfig(bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("the photo's header cannot be read: %w", err)
 	}
 	if overPixelBound(int64(config.Width), int64(config.Height)) {
 		return nil, errPixelBound
 	}
-	img, err := decode(bytes.NewReader(body))
+	img, _, err := image.Decode(bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("the photo cannot be decoded: %w", err)
 	}
 
+	// The photo is wider than the box when W*boxHeight > H*boxWidth. The products are exact in 128
+	// bits, because the box has no upper bound. Each quotient is at most the photo's own side.
 	bounds := img.Bounds()
-	width, height := bounds.Dx(), bounds.Dy()
-	short, long := min(width, height), max(width, height)
-	if short <= size {
-		return body, nil
+	photoWidth, photoHeight := uint64(bounds.Dx()), uint64(bounds.Dy())
+	hiWide, loWide := bits.Mul64(photoWidth, uint64(boxHeight))
+	hiTall, loTall := bits.Mul64(photoHeight, uint64(boxWidth))
+	cutWidth, cutHeight := bounds.Dx(), bounds.Dy()
+	if hiWide > hiTall || hiWide == hiTall && loWide > loTall {
+		quotient, _ := bits.Div64(hiTall, loTall, uint64(boxHeight))
+		cutWidth = int(max(quotient, 1))
+	} else {
+		quotient, _ := bits.Div64(hiWide, loWide, uint64(boxWidth))
+		cutHeight = int(max(quotient, 1))
 	}
+	left := bounds.Min.X + (bounds.Dx()-cutWidth)/2
+	top := bounds.Min.Y + (bounds.Dy()-cutHeight)/2
+	cut := image.Rect(left, top, left+cutWidth, top+cutHeight)
 
-	// short > size here, so long*size < long*short <= maxPixels and the product fits a 32-bit int.
-	scaled := (long*size + short/2) / short
-	target := image.Rect(0, 0, size, scaled)
-	if width > height {
-		target = image.Rect(0, 0, scaled, size)
+	// The served rectangle is never larger than the cut, which the pixel bound limits, so the
+	// allocation is bounded whatever the box.
+	served := image.Rect(0, 0, boxWidth, boxHeight)
+	if cutWidth < boxWidth || cutHeight < boxHeight {
+		served = image.Rect(0, 0, cutWidth, cutHeight)
 	}
-	out := image.NewRGBA(target)
-	draw.BiLinear.Scale(out, target, img, bounds, draw.Src, nil)
+	out := image.NewRGBA(served)
+	draw.BiLinear.Scale(out, served, img, cut, draw.Src, nil)
 
 	var encoded bytes.Buffer
-	if mediaType == boundary.Imagepng {
-		err = png.Encode(&encoded, out)
-	} else {
-		err = jpeg.Encode(&encoded, out, &jpeg.Options{Quality: jpegQuality})
-	}
-	if err != nil {
+	if err := jpeg.Encode(&encoded, out, &jpeg.Options{Quality: jpegQuality}); err != nil {
 		return nil, fmt.Errorf("the scaled photo cannot be encoded: %w", err)
 	}
 	return encoded.Bytes(), nil

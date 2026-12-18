@@ -118,9 +118,9 @@ themeparks.wiki — and a new module joins it the same way.
    still names its timeout, normally that default, and a module may refine it against its source. A
    module that must hold a processed value, not the source's answer, holds it in its own route; that
    hold's figure is a constant beside the `Config`, read out of a requirement as a TTL is
-   (a card's hold, `cardHold`, is SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->'s,
-   set a minute short of a day by SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->'s figure, the ordering being in
-   [`ARCHITECTURE.md`](../ARCHITECTURE.md) § Frontend; a photo record's hold, `photoHold`, is
+   (crafting's one hold, `photoHold`, is twenty-four hours from the moment a photo answered: the card's
+   hold, kept for the box it was made for, is SRS076<!-- The crafting module keeps a held project in its place until its hold ends, and fills an empty place from the newest in its craft's window -->'s,
+   and the photo record's, kept per photo and box, is
    SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->'s).
 
    The module provides, in that same package, **the route's schema handler**: the method the
@@ -394,6 +394,21 @@ magnitude, as photos do, the ceiling instead trades refused answers against what
 Crafting's trade is the instance: its photo ceiling is 2,359,296 B, a transient download bound set
 above the publisher's largest photos, and its feeds stay at 1 MiB; a decoded photo is bounded
 besides at 2,000,000 px.
+
+**Crafting's remaining free choices.** The backend shapes the photo where the card is held:
+cut about its centre to the box's proportions, scaled down and never up, and encoded as a JPEG at
+quality 85, with a transparent area left black. The quality is a free choice, since nothing in the
+specification could have been read to give another; the on-device check judges how the photograph
+looks. The source types it admits are a JPEG or a PNG by their opening bytes, which keeps the admitted
+set closed whatever else registers with Go's `image` package. The heuristic that leaves out posts
+filed under a category that holds no project, or titled as an eBook or lookbook, is its own, because
+the source publishes no field that says which posts show a project. The feeds' success hold is 0,
+because the card is held in the route and a read asks a feed only to fill a place that has none. The
+route serves one request at a time, so one feed request and one photo request are in flight at
+once. A request names a craft, a position of 1 to 16 and a window of 1 to 50 no smaller than the
+position (SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->),
+and a box whose width and height are each at least 1, with no upper bound: the photo is never
+enlarged, so the box does not bound what the route allocates.
 
 Three of those figures are argued **at the capability** rather than from a supplier's published
 behaviour. Freshness states how stale the data a viewer sees may be, argued from how often the thing

@@ -205,7 +205,7 @@ each; the call belongs to the supplier rather than to any caller, so a caller th
 cancels it nor denies its result to the rest. A rate-limited answer is not held, being a fact about
 this moment's budget rather than about the source. The URL is the cache key, and what the module's
 mapping makes of the body is never held. A module that must hold a processed value holds it
-itself: crafting holds each place's card, its title and its photo scaled to the size the page asked.
+itself: crafting holds each place's card, its title and its photo shaped to the box the page asked.
 
 **Every outcome leaves as one named cause.** The upstream client classifies what happened —
 unreachable, timed out, a status outside 200–299, a body over the ceiling, no token, a body the
@@ -378,14 +378,14 @@ the rate admits, not paid once. For a supplier whose module names few targets th
 but loose bound: the operative one is the number of distinct targets the module can name within one
 hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's, however many placements there are, is:
 
-- the path and time of each photo answered within 24 hours, swept on each fill;
-- at most 48 cards, expired ones included until their place refills. A scaled card is under 2,000,000 px drawn
-  as RGBA, so about 8 MB once encoded (4 B per pixel plus the PNG encoder's filter byte per row), and a card kept as fetched is at most the photo ceiling (both
-  figures are in [the module contract](contracts/module-contract.md)'s free-choice record);
+- the path, box and time of each photo answered within 24 hours, swept on each fill;
+- at most 48 cards, expired ones included until their place refills, each a JPEG no larger than its box
+  or the pixel cap, which is under 2,000,000 px drawn as RGBA while it is shaped (the figures are in
+  [the module contract](contracts/module-contract.md)'s free-choice record);
 - at most one lingering raw body per supplier, since an entry held for no time stays until the next
   write sweeps it;
 - held feed failures, with no body;
-- one decode as a transient, since fills run one at a time;
+- one decode and one output buffer as a transient, since fills run one at a time;
 - one reply per request as a transient: about 1.33 × one card for the base64, plus the marshal
   buffer. That is one card, not the whole reading.
 
@@ -515,9 +515,7 @@ request that never settles leaves a region in its first-paint state for as long 
 and a waiting line that never resolves cannot be told from a module that is broken. It
 sits above the park route's worst case, its two sequential outbound calls at the framework timeout,
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
-an answer that never came. The deadline sits below the minute by which crafting's card hold falls short of a day (`cardHold`), which is what
-keeps a shown card inside SRS082<!-- Each project the crafting module shows was chosen from its source no more than twenty-four hours and five minutes before -->'s
-figure. How crafting's read fits inside this deadline, and what a card request the page gives up on
+an answer that never came. How crafting's read fits inside this deadline, and what a card request the page gives up on
 leaves behind, are [the module contract](contracts/module-contract.md)'s, in the free-choice record's
 outbound-timeout paragraph.
 
