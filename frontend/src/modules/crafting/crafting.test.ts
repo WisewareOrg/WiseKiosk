@@ -44,6 +44,7 @@ class Stand {
 
   install() {
     vi.stubGlobal('document', {
+      fonts: { ready: Promise.resolve() },
       querySelector: (selector: string) => (selector === '[data-crafting-photo]' ? { getBoundingClientRect: () => ({ width: 300, height: 200 }) } : null),
     });
     vi.stubGlobal('devicePixelRatio', 1);

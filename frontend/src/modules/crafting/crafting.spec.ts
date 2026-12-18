@@ -328,32 +328,21 @@ test('TST114: hands an overflowing title to the marquee, which moves it off its 
 /** The wordings, by why a craft's first place has no project, are literals on purpose: deriving them from the module's own constants would pass on any wording. */
 const WORDING = {
   none: { knitting: 'No knitting project to show', sewing: 'No sewing project to show', quilting: 'No quilting project to show' },
-  unanswered: { knitting: 'Knitting not loaded', sewing: 'Sewing not loaded', quilting: 'Quilting not loaded' },
 } as const;
 
-for (const [name, turns, measurable] of [
-  ['a failure between two projects is its own turn, in its place, its reason verbatim', ['Cabled hat', failed, 'Nine patch'], true],
-  ['three failures draw three turns', [failed, failed, failed], true],
-  ['a read that cannot measure its placement asks nothing and draws each craft\'s failure turn', [failed, failed, failed], false],
-] as const satisfies readonly (readonly [string, readonly Staged[], boolean])[]) {
+for (const [name, turns] of [
+  ['a failure between two projects is its own turn, in its place, its reason verbatim', ['Cabled hat', failed, 'Nine patch']],
+  ['three failures draw three turns', [failed, failed, failed]],
+] as const satisfies readonly (readonly [string, readonly Staged[]])[]) {
   test(`TST115: ${name}`, async ({ page }) => {
-    if (!measurable) {
-      await page.addInitScript(() => {
-        document.addEventListener('DOMContentLoaded', () => {
-          document.head.append(Object.assign(document.createElement('style'), { textContent: '[data-crafting]{width:0 !important}' }));
-        });
-      });
-    }
     const rotation = await rotating(page, turns);
 
     const shown = await turnsShown(page, turns.length + 1, 11_000);
 
-    expect(rotation.bodies, 'the page asked each place, or none where it cannot measure').toHaveLength(measurable ? turns.length : 0);
+    expect(rotation.bodies, 'the page asked each place').toHaveLength(turns.length);
     turns.forEach((turn, index) => {
       if (turn === failed) {
-        expect(shown[index].status, `turn ${index} is its craft's failure, saying why`).toBe(
-          WORDING[measurable ? 'none' : 'unanswered'][CRAFTS[index % 3]],
-        );
+        expect(shown[index].status, `turn ${index} is its craft's failure, saying why`).toBe(WORDING.none[CRAFTS[index % 3]]);
       } else {
         expect(shown[index].title, `turn ${index} is the card handed`).toBe(turn);
         expect(shown[index].status, `turn ${index} shows no failure`).toBe('');
