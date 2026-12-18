@@ -33,7 +33,7 @@ const rejected = (reason: () => unknown): Answer => ({
   },
 });
 const never: Answer = {};
-/** A 200 whose photo is not base64, so the page cannot decode it (ruling 13: an unanswered place). */
+/** A 200 whose photo is not base64, so the page cannot decode it: an unanswered place. */
 const undecodable: Answer = { reply: () => Response.json({ title: 't', mediaType: 'image/jpeg', photo: '!' }) };
 
 const network = () => new TypeError('network');

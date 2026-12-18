@@ -454,7 +454,7 @@ test.describe('the box asked, in device pixels', () => {
     test(`TST154: asks for the box it draws each photo in, in device pixels, in ${region}, on a project's turn and a failed feed's`, async ({ page }) => {
       await holdHostClock(page, HOST_TIME);
       const rotation = await staging(page, ['Cabled hat', FAILED_FEED, 'Nine patch'], { intervalS: 200 });
-      // The title's font answers late, so a first pass that does not wait for it measures another box (design-min R21).
+      // The title's font answers late, so a first pass that does not wait for it measures another box.
       await page.route(/inter-latin-wght-normal.*\.woff2$/, async (route) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         await route.continue();
