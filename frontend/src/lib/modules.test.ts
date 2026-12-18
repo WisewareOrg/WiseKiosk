@@ -5,20 +5,15 @@ import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
 import { modules } from './modules';
 
-/** Every JSON body `read` posts, in order, with the fetch stubbed to answer `{}`. */
-async function postedBodies(read: () => Promise<unknown>): Promise<unknown[]> {
-  const bodies: unknown[] = [];
+/** The JSON body `read` posts, with the fetch stubbed to answer `{}`. */
+async function postedBody(read: () => Promise<unknown>): Promise<unknown> {
+  let body: unknown;
   vi.stubGlobal('fetch', (_input: RequestInfo | URL, init?: RequestInit) => {
-    bodies.push(init?.body ? JSON.parse(String(init.body)) : undefined);
+    body = init?.body ? JSON.parse(String(init.body)) : undefined;
     return Promise.resolve(new Response('{}', { status: 200 }));
   });
   await read().catch(() => undefined);
-  return bodies;
-}
-
-/** The last JSON body `read` posts. */
-async function postedBody(read: () => Promise<unknown>): Promise<unknown> {
-  return (await postedBodies(read)).at(-1);
+  return body;
 }
 
 afterEach(() => {
@@ -68,34 +63,5 @@ describe('the module registry', () => {
       useDefaultBlacklist: false,
       blacklist: ['Cinderella Castle'],
     });
-  });
-
-  // Each craft's count and window are the places asked of it, and three crafts hold the same two
-  // numeric fields: a swap between them compiles clean, so each takes a distinct value.
-  it('TST096: asks for each craft’s places by its own count and window, and for no other', async () => {
-    vi.stubGlobal('document', {
-      fonts: { ready: Promise.resolve() },
-      querySelector: () => ({ getBoundingClientRect: () => ({ width: 300.5, height: 200.5 }) }),
-    });
-    vi.stubGlobal('devicePixelRatio', 1);
-
-    const bodies = await postedBodies(() => modules.crafting.read!({
-      rotation_interval_seconds: 11,
-      knitting: { count: 1, from_newest: 2 },
-      sewing: { count: 3, from_newest: 4 },
-      quilting: { count: 5, from_newest: 6 },
-    }));
-
-    expect(bodies).toEqual([
-      { craft: 'knitting', position: 1, fromNewest: 2, width: 300, height: 200 },
-      { craft: 'sewing', position: 1, fromNewest: 4, width: 300, height: 200 },
-      { craft: 'quilting', position: 1, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'sewing', position: 2, fromNewest: 4, width: 300, height: 200 },
-      { craft: 'quilting', position: 2, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'sewing', position: 3, fromNewest: 4, width: 300, height: 200 },
-      { craft: 'quilting', position: 3, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'quilting', position: 4, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'quilting', position: 5, fromNewest: 6, width: 300, height: 200 },
-    ]);
   });
 });

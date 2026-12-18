@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModuleOptions } from '../../config/types';
 import type { CraftingCraft, CraftingPayload, CraftingRequest, UpstreamFailure } from '../../lib/boundary/client';
 import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
-import type { ModuleEntry } from '../../lib/modules';
+import { modules } from '../../lib/modules';
 import { readCrafting } from './crafting';
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
@@ -58,7 +58,7 @@ class Stand {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal('document', {
       fonts: this.fonts,
-      querySelector: (selector: string) => (selector === '[data-crafting-photo]' ? { getBoundingClientRect: () => ({ width: 300, height: 200 }) } : null),
+      querySelector: (selector: string) => (selector === '[data-crafting-photo]' ? { getBoundingClientRect: () => ({ width: 300.5, height: 200.5 }) } : null),
     });
     vi.stubGlobal('devicePixelRatio', 1);
     vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
@@ -92,8 +92,7 @@ class Stand {
     this.passes++;
     const host = new AbortController();
     setTimeout(() => host.abort(), REQUEST_TIMEOUT_MS);
-    const read: NonNullable<ModuleEntry['read']> = readCrafting;
-    const settled = read(config, { signal: host.signal }).catch((error: unknown) => error);
+    const settled = modules.crafting.read!(config, { signal: host.signal }).catch((error: unknown) => error);
     await vi.runAllTimersAsync();
     return settled;
   }
@@ -161,6 +160,30 @@ describe('the crafting reading', () => {
     const everyPlace = stand.created.map((url, at) => shown(at, CRAFTS[at % 3], Math.floor(at / 3) + 1, url));
     expect(everyPlace, 'a project for each of the 48 places').toHaveLength(48);
     expect(answer).toEqual(reading(...everyPlace));
+  });
+
+  // Each craft's count and window are the places asked of it, and three crafts hold the same two
+  // numeric fields: a swap between them compiles clean, so each takes a distinct value. The Stand's
+  // box is 300.5 × 200.5, so each side asked is floored on its own.
+  it('TST096: asks for each craft’s places by its own count and window, and for no other', async () => {
+    await stand.pass({
+      rotation_interval_seconds: 11,
+      knitting: { count: 1, from_newest: 2 },
+      sewing: { count: 3, from_newest: 4 },
+      quilting: { count: 5, from_newest: 6 },
+    });
+
+    expect(stand.asked).toEqual([
+      { craft: 'knitting', position: 1, fromNewest: 2, width: 300, height: 200 },
+      { craft: 'sewing', position: 1, fromNewest: 4, width: 300, height: 200 },
+      { craft: 'quilting', position: 1, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'sewing', position: 2, fromNewest: 4, width: 300, height: 200 },
+      { craft: 'quilting', position: 2, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'sewing', position: 3, fromNewest: 4, width: 300, height: 200 },
+      { craft: 'quilting', position: 3, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'quilting', position: 4, fromNewest: 6, width: 300, height: 200 },
+      { craft: 'quilting', position: 5, fromNewest: 6, width: 300, height: 200 },
+    ]);
   });
 
   it('TST096: asks every other place on the read, one at a time, whatever one place’s answer does, leaving out the place that never answers', async () => {
