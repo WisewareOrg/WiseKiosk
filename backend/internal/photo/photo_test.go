@@ -1,59 +1,17 @@
-package crafting
+package photo
 
 import (
 	"bytes"
 	"errors"
 	"image"
 	"image/color"
-	"image/jpeg"
-	"image/png"
 	"math"
 	"runtime"
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 )
-
-// lossless asks encode for a PNG.
-const lossless = 0
-
-// encode is img as a PNG where quality is lossless, or else as a JPEG at quality, encoded with the
-// standard library.
-func encode(img image.Image, quality int) []byte {
-	var out bytes.Buffer
-	err := png.Encode(&out, img)
-	if quality != lossless {
-		out.Reset()
-		err = jpeg.Encode(&out, img, &jpeg.Options{Quality: quality})
-	}
-	if err != nil {
-		panic(err)
-	}
-	return out.Bytes()
-}
-
-// ramp is a w by h image whose red rises left to right and green top to bottom, at opacity alpha,
-// so the colour at a served photo's middle says where its cut was taken.
-func ramp(w, h int, alpha uint8) image.Image {
-	img := image.NewNRGBA(image.Rect(0, 0, w, h))
-	for y := range h {
-		for x := range w {
-			img.SetNRGBA(x, y, color.NRGBA{R: uint8(255 * x / w), G: uint8(255 * y / h), A: alpha})
-		}
-	}
-	return img
-}
-
-// decoded is a photo's bytes decoded in full and the format they decode as, or an empty image and ""
-// where they do not decode, so a photo whose pixels do not decode is caught where its header alone
-// would pass.
-func decoded(body []byte) (image.Image, string) {
-	img, format, err := image.Decode(bytes.NewReader(body))
-	if err != nil {
-		return image.Rectangle{}, ""
-	}
-	return img, format
-}
 
 // middle is img's colour at its middle, composited over black.
 func middle(img image.Image) color.RGBA {
@@ -74,7 +32,7 @@ func bytesAllocatedBy(f func()) uint64 {
 }
 
 func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound(t *testing.T) {
-	jpg, png := encode(ramp(160, 120, 255), 75), encode(ramp(160, 120, 255), lossless)
+	jpg, png := phototest.Encode(phototest.Ramp(160, 120, 255), 75), phototest.Encode(phototest.Ramp(160, 120, 255), phototest.Lossless)
 	for _, cut := range [][]byte{jpg[:len(jpg)/2], png[:len(png)/2]} {
 		if _, _, err := image.DecodeConfig(bytes.NewReader(cut)); err != nil {
 			t.Fatalf("a body cut in half no longer keeps its header: %v", err)
@@ -92,29 +50,29 @@ func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound(t *testing.T) {
 		{"a body shorter than a JPEG's opening", []byte("\xFF\xD8"), 0},
 		{"an empty body", nil, 0},
 		{"a GIF", []byte("GIF89a not a picture"), 0},
-		{"a JPEG past the bound", encode(ramp(101, 19802, 255), 75), 2_000_002},
-		{"a PNG one pixel past", encode(ramp(3, 666667, 255), lossless), 2_000_001},
+		{"a JPEG past the bound", phototest.Encode(phototest.Ramp(101, 19802, 255), 75), 2_000_002},
+		{"a PNG one pixel past", phototest.Encode(phototest.Ramp(3, 666667, 255), phototest.Lossless), 2_000_001},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			var err error
-			allocated := bytesAllocatedBy(func() { _, err = processPhoto(row.body, 1, 1) })
+			allocated := bytesAllocatedBy(func() { _, err = Process(row.body, 1, 1) })
 
 			if err == nil {
-				t.Fatal("processPhoto err = nil, want a refusal")
+				t.Fatal("Process err = nil, want a refusal")
 			}
 			if row.pixels == 0 {
 				return
 			}
 			if !errors.Is(err, errPixelBound) {
-				t.Errorf("processPhoto err = %v, want errPixelBound", err)
+				t.Errorf("Process err = %v, want errPixelBound", err)
 			}
 			if allocated >= row.pixels {
 				t.Errorf("allocated %d B, want fewer than the %d B the declared pixels would take", allocated, row.pixels)
 			}
 		})
 	}
-	if _, err := processPhoto(encode(ramp(2000, 1000, 255), lossless), 1, 1); err != nil {
-		t.Errorf("a PNG declaring exactly the decode bound: processPhoto err = %v, want none", err)
+	if _, err := Process(phototest.Encode(phototest.Ramp(2000, 1000, 255), phototest.Lossless), 1, 1); err != nil {
+		t.Errorf("a PNG declaring exactly the decode bound: Process err = %v, want none", err)
 	}
 }
 
@@ -124,43 +82,43 @@ func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound(t *
 	}
 }
 
-// FuzzProcessPhoto drives processPhoto with bytes and a box (`check-fuzz`, docs/CI.md § Backend
-// fuzz) and asserts it returns without panicking or hanging, for every box validatePlace admits.
+// FuzzProcessPhoto drives Process with bytes and a box (`check-fuzz`, docs/CI.md § Backend
+// fuzz) and asserts it returns without panicking or hanging, for every box a module admits.
 func FuzzProcessPhoto(f *testing.F) {
-	f.Add(encode(ramp(8, 8, 255), 75), 4, 4)
-	f.Add(encode(ramp(8, 8, 255), lossless), 4, 4)
+	f.Add(phototest.Encode(phototest.Ramp(8, 8, 255), 75), 4, 4)
+	f.Add(phototest.Encode(phototest.Ramp(8, 8, 255), phototest.Lossless), 4, 4)
 
 	f.Fuzz(func(t *testing.T, body []byte, width, height int) {
 		if width < 1 || height < 1 {
 			return
 		}
 		fuzztest.RunWithin(t, "FuzzProcessPhoto", func() error {
-			_, _ = processPhoto(body, width, height)
+			_, _ = Process(body, width, height)
 			return nil
 		})
 	})
 }
 
 func TestProcessPhotoServesTheBoxCutFromTheCentreAtTheExtremesAsAJPEGAtQuality85OverBlack(t *testing.T) {
-	atQuality85 := quantisation(encode(ramp(8, 8, 255), 85))
+	atQuality85 := quantisation(phototest.Encode(phototest.Ramp(8, 8, 255), 85))
 	for _, row := range []struct {
 		name          string
 		source        image.Image
 		width, height int
 		want          image.Point
 	}{
-		{"a box one pixel wide", ramp(400, 300, 255), 1, 100_000, image.Pt(1, 300)},
-		{"a box one pixel high", ramp(400, 300, 255), 100_000, 1, image.Pt(400, 1)},
-		{"a box larger than any photo", ramp(400, 300, 255), math.MaxInt, math.MaxInt, image.Pt(300, 300)},
-		{"a transparent photo", ramp(16, 16, 0), 8, 8, image.Pt(8, 8)},
-		{"a half-transparent photo", ramp(16, 16, 128), 8, 8, image.Pt(8, 8)},
+		{"a box one pixel wide", phototest.Ramp(400, 300, 255), 1, 100_000, image.Pt(1, 300)},
+		{"a box one pixel high", phototest.Ramp(400, 300, 255), 100_000, 1, image.Pt(400, 1)},
+		{"a box larger than any photo", phototest.Ramp(400, 300, 255), math.MaxInt, math.MaxInt, image.Pt(300, 300)},
+		{"a transparent photo", phototest.Ramp(16, 16, 0), 8, 8, image.Pt(8, 8)},
+		{"a half-transparent photo", phototest.Ramp(16, 16, 128), 8, 8, image.Pt(8, 8)},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			served, err := processPhoto(encode(row.source, lossless), row.width, row.height)
-			photo, format := decoded(served)
+			served, err := Process(phototest.Encode(row.source, phototest.Lossless), row.width, row.height)
+			photo, format := phototest.Decoded(served)
 
 			if err != nil {
-				t.Fatalf("processPhoto err = %v, want none", err)
+				t.Fatalf("Process err = %v, want none", err)
 			}
 			if format != "jpeg" {
 				t.Fatalf("the photo decodes as %q, want a JPEG", format)
@@ -179,5 +137,34 @@ func TestProcessPhotoServesTheBoxCutFromTheCentreAtTheExtremesAsAJPEGAtQuality85
 				}
 			}
 		})
+	}
+}
+
+// host is the image host the HostPath table is run against.
+const host = "irepo.primecp.com"
+
+// TST093<!-- A photo is fetched only for a post in its craft's window, at an https address on the source's image host -->
+func TestTST093_HostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort(t *testing.T) {
+	for _, address := range []string{
+		"http://" + host + "/a.jpg",
+		"https://127.0.0.1/a.jpg",
+		"https://10.0.0.5/a.jpg",
+		"https://" + host + "@evil.example/a.jpg",
+		"https://" + host + ".evil.example/a.jpg",
+		"https://" + host + ":8443/a.jpg",
+		"https://" + host + ":443/a.jpg",
+		"https://example.com/a.jpg",
+		"https://93.184.216.34/a.jpg",
+		"",
+	} {
+		if path, admitted := HostPath(address, host); admitted {
+			t.Errorf("HostPath(%q, %q) admitted %q, want it refused", address, host, path)
+		}
+	}
+
+	path, admitted := HostPath("https://IREPO.PrimeCP.com/a.jpg?w=1", host)
+
+	if !admitted || path != "/a.jpg?w=1" {
+		t.Errorf("the host in another letter case: HostPath = %q, %t, want /a.jpg?w=1 admitted, its query kept", path, admitted)
 	}
 }

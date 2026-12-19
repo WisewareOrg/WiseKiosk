@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 )
 
 // noPhoto marks a feed item written without an enclosure.
@@ -73,13 +74,11 @@ func titlesOf(projects []project) []string {
 
 // TST093<!-- A photo is fetched only for a post in its craft's window, at an https address on the source's image host -->
 func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
-	for _, address := range append(slices.Clone(hostileAddresses), "") {
-		if path, admitted := photoPath(address); admitted {
-			t.Errorf("photoPath(%q) admitted %q, want it refused", address, path)
-		}
+	if path, admitted := photo.HostPath("https://example.com/a.jpg", imageHost); admitted {
+		t.Errorf("photo.HostPath admitted %q for another host, want it refused", path)
 	}
-	if path, admitted := photoPath("https://IREPO.PrimeCP.com/a.jpg?w=1"); !admitted || path != "/a.jpg?w=1" {
-		t.Errorf("the image host in another case: photoPath = %q, %t, want /a.jpg?w=1 admitted", path, admitted)
+	if path, admitted := photo.HostPath("https://IREPO.PrimeCP.com/a.jpg?w=1", imageHost); !admitted || path != "/a.jpg?w=1" {
+		t.Errorf("the image host in another case: photo.HostPath = %q, %t, want /a.jpg?w=1 admitted", path, admitted)
 	}
 }
 
@@ -171,7 +170,7 @@ func FuzzParseFeed(f *testing.F) {
 				return fmt.Errorf("parseFeed is not deterministic: %v, %v then %v, %v", first, firstErr, second, secondErr)
 			}
 			for _, p := range first {
-				if path, admitted := photoPath("https://" + imageHost + p.photo); !strings.HasPrefix(p.photo, "/") || !admitted || path != p.photo {
+				if path, admitted := photo.HostPath("https://"+imageHost+p.photo, imageHost); !strings.HasPrefix(p.photo, "/") || !admitted || path != p.photo {
 					return fmt.Errorf("the candidate %q carries %q, not a path on the image host", p.title, p.photo)
 				}
 			}
