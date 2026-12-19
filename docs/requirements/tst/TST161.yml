@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: a camping card shows no text, image or link but a campground's name, park and state, descriptions and photos
+level: 174
+links:
+- SRS121: vZ12GZqeg_d2MtRwS2MLpoD_62FsHyLlUfGRuWakRas=
+normative: true
+rationale: ''
+ref: ''
+reviewed: WrpIJ4HhPX2crc5oz6NsYpD0gwnlRcxXVt6JmJgQGOA=
+status: proposed
+text: |
+  Pending: Given, at the module's route against a staged source whose records and photos carry a photo
+  credit, fees, a reservation link, the source's name and an address on the source's site, apply a
+  request for a place, and observe none of them in the answer. Given a rendered page with the module's
+  route stubbed, apply a photo turn and a text turn, and observe the card carry no text but the
+  campground's name, its park and state and its two descriptions, no image but its photos, and no
+  link. Lands with #677 Camping module, phase 3: implementation; activated and given a references
+  entry then.
+verification-justification: |
+  Settles that the route answers with none of the source's credits, fees, links or name, and that the
+  card draws nothing beyond a campground's own fields. Leaves unproven what a photograph itself shows.
+verification-method: test

@@ -4,22 +4,23 @@ header: |
   Pending: a camping photo is fetched only among a campground's first photos, at an https address on the source's image host
 level: 141
 links:
-- SRS090: xDzcg2wf5AL13Ad1aLNVmffUZK8pErXbEELUlR50gAc=
+- SRS090: bnYPuHXyCauEGaS2JqP_jHoLXWW1j_L53WFVGrfIsLQ=
 normative: true
 rationale: ''
 ref: ''
-reviewed: I0h7BR7TEPINPOsqQ0yM7cu8EokqJSGpTCJo0hixs1Y=
+reviewed: 8lMHtrgQn9xLdkcOevr8D1VcJC6K5BQl_mNRnGn3YGs=
 status: proposed
 text: |
   Pending: Given photo addresses in the module's shaping, without a network, apply an http scheme, a
   loopback or internal address, the image host before an at-sign with another host after it, the image
   host followed by another domain, a different port, and an unrelated host by name and as a public IP
   literal, and observe each refused, and the image host in another letter case admitted. Given, at the
-  module's route against a staged source, a list naming for each campground, beside image-host photos,
-  a photo at each of those addresses and more image-host photos than a request's number of photos,
-  apply a request for every place, and observe at the source that only image-host photos among the
-  first the request's number names, of the campground drawn for each place, are fetched. Lands with
-  #677 Camping module, phase 3: implementation; activated and given a references entry then.
+  module's route against a staged source, a list naming for each campground, before and among its
+  image-host photos, a photo at each of those addresses, and more image-host photos than a request's
+  number of photos, apply a request for every place, and observe at the source that only photos of the
+  campground drawn for each place are fetched, the first that many on the image host in the list's
+  order, none at a refused address. Lands with #677 Camping module, phase 3: implementation; activated
+  and given a references entry then.
 verification-justification: |
   Settles the fetchable set across the hostile spellings staged and the edge of the photo number.
   Leaves unproven a hostile spelling the checks do not stage.

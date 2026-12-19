@@ -1,14 +1,14 @@
 active: false
 derived: false
 header: |
-  Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across reads
+  Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads
 level: 145
 links:
-- SRS118: -ri_FFBBsF5eponzvYbG4u_HDlBWQmD124J1kEWxPXU=
+- SRS118: ydjNNGnHsEgrnCk2sDiGGRR7qDgDRB97mzlrznZIeyE=
 normative: true
 rationale: ''
 ref: ''
-reviewed: y2pRPQnDpAcaoSmDkG7eyFHnFeNo7pFKxQWXlw2V9aw=
+reviewed: aIo_zRDfoPfAVp1tGTpC8iWYdHbJbuJUY42qIlO7mc4=
 status: proposed
 text: |
   Pending: Given a rendered page placing the camping module at its largest count and photo number, the
@@ -18,11 +18,12 @@ text: |
   and photo number, apply reads in which every place is answered with new photos, over the check's
   run, and observe the photos the page holds after the last read no more than after the first, within
   the check's tolerance. Given the backend's footprint run with the camping module placed at its
-  largest count and photo number, apply its reads over the run, and observe no resource the backend
-  holds growing across them. Lands with #677 Camping module, phase 3: implementation; activated and
-  given a references entry then.
+  largest count and photo number, a first read having filled every place and the list being held,
+  apply its reads over the run, and observe no resource the backend holds growing across them. Lands
+  with #677 Camping module, phase 3: implementation; activated and given a references entry then.
 verification-justification: |
   Settles the display's own requests answered while camping's are out, the photos the page holds
-  bounded across reads, and nothing the backend holds growing across reads. Leaves unproven the
-  display's frames and the memory level on the device, which only the device reads.
+  bounded across reads, and nothing the backend holds growing across warm reads. Leaves unproven the
+  level the backend holds, which no check reads against the host's memory, the display's frames and
+  the memory level on the device, which only the device reads.
 verification-method: test

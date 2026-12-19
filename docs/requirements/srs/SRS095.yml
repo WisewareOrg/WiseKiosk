@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The camping module shows a settled sample of different campgrounds from its source's list, each with its own name, place, descriptions and photos, until its box changes or its reselection at twenty-four hours
+  The camping module shows a settled sample of different campgrounds from its source's list, each with its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours
 level: 98
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
@@ -13,22 +13,23 @@ rationale: |
   contract, § Cadence and TTL are chosen together). It is the crafting module's sample drawn from the
   whole of the list rather than its newest, the list carrying no order a viewer is owed.
 ref: ''
-reviewed: M7miboTiKGyRU_GMkQHzYopdn9mZ85d0vqYmeLnKG3k=
+reviewed: 0VEjx-8mfoICiPcKhhxcaYSGKVDL6o2R1EFHR20jzhM=
 status: accepted
 text: |
   The camping module shall show up to the count of different campgrounds its configuration names, each
-  with its own name, place, descriptions and up to as many of its own photos as its configuration
-  names, chosen afresh, on each read for a place that has none, from the campgrounds its source lists,
-  and kept in its place, whatever its source later lists or answers, until its box changes or its
-  reselection, scheduled at twenty-four hours after its photos loaded.
+  with its own name, park and state, descriptions and one or more of its own photos, up to as many as
+  its configuration names, chosen afresh, on each read for a place that has none, from the campgrounds
+  its source lists, and kept in its place, whatever its source later lists or answers, until its box
+  changes or its reselection, scheduled at twenty-four hours after its photos loaded.
 verification-justification: |
   Settles, at the route under a driven clock and in the page, from which campgrounds a place is filled
   and that no two places show one campground, that each place without a campground is asked on every
-  read and shown only with its own name, place, descriptions and photos, no more of them than its
-  configuration names, and that a kept campground holds its place whatever its source does until its
-  box changes or its reselection at twenty-four hours. Leaves unproven the reselection across a real
-  day on a running backend, which campground fills a place, the draw being random, and that a photo
-  displays on the viewer's device,
+  read and shown only with its own name, park and state, descriptions and photos, at least one and no
+  more than its configuration names, and that a kept campground holds its place whatever its source
+  does until its box changes or its reselection at twenty-four hours. Leaves unproven the reselection
+  across a real day on a running backend, which campground fills a place, which is
+  SRS120<!-- The camping module gives every eligible campground no place holds a chance to fill a place that has none -->'s,
+  and that a photo displays on the viewer's device,
   TST142<!-- Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy -->
   reading it in the harness's browser.
 verification-method: test

@@ -4,11 +4,11 @@ header: |
   Pending: the configuration admits a camping count and photo number at their bounds and refuses them just past
 level: 145
 links:
-- SRS092: 3Jbme_RhYggOVZMl1SwwsEVcsKAWy6OHJnDnE1LV9j4=
+- SRS092: zkajhETLdTfF14AcObykOuMZBWdO-cyNNkUpAk5y4mY=
 normative: true
 rationale: ''
 ref: ''
-reviewed: aiRcXkOIcbUGViGo4rhv6CmzBfzJgcQrfVRdjA7k8xQ=
+reviewed: M2WVQnCAFKtQb1_ZOxgfFI7ukEQEVN4T4IYHlit5ZkY=
 status: proposed
 text: |
   Pending: Given a configuration naming the camping module's count of places and number of photos per
@@ -19,6 +19,6 @@ text: |
 verification-justification: |
   Settles each bound at and just past it where a configuration is applied. Leaves unproven what the
   largest reading these bounds permit costs the hosts, which
-  TST150<!-- Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across reads -->
+  TST150<!-- Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads -->
   reads.
 verification-method: test

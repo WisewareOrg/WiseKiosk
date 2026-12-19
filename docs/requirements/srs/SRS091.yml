@@ -10,10 +10,10 @@ rationale: |
   A key sent to the image host, which needs none, hands a credential to a host the source never named
   as its recipient, and a key in an address is held as the key of every cached answer and carried in
   any failure that echoes the address, the leak paths
-  SRS008<!-- No secret value in any backend output --> names. No other module reads a keyed source,
-  and the form the key travels in is the design's, recorded in the module contract's camping record.
+  SRS008<!-- No secret value in any backend output --> names. The form the key travels in is the
+  design's, recorded in the module contract's camping record.
 ref: ''
-reviewed: And8hYX9kymyk4o28KpeXissl4LjCaLNJqdsNpbWIEg=
+reviewed: lWybLZvndi_2oy2RUvmjkzRoUjiuyn-u36tAunq7MTM=
 status: accepted
 text: |
   The camping module shall send the key its source needs only with requests to that source's records

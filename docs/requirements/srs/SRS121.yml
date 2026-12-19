@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The camping module shows nothing of a campground but its name, park and state, descriptions and photos
+level: 123
+links:
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+normative: true
+rationale: |
+  The display is a mood board for a viewer who travels with a trailer or an RV, places to be drawn to
+  rather than a trip to plan, so nothing a viewer sees is availability, a booking, a credit, the
+  source's name, a link or a QR code. The source's records carry credits, fees and reservation links,
+  so leaving them out is an obligation rather than an accident.
+ref: ''
+reviewed: YEPtQarT4aWaxFawdtNCVMCoVm9VUhGIFkIBeAaYOWo=
+status: accepted
+text: |
+  The camping module shall show nothing of a campground but its name, its park and state, its
+  descriptions and its photos.
+verification-justification: |
+  Settles, at the module's route against records carrying a photo credit, fees, a reservation link and
+  the source's name, that none of them is in the answer, and, on a rendered page, that a campground's
+  turns carry no text, image or link but its own name, park and state, descriptions and photos. Leaves
+  unproven what the photographs themselves show, a sign or a watermark in one included.
+verification-method: test

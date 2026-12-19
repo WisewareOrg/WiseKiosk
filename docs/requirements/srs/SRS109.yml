@@ -11,14 +11,14 @@ rationale: |
   A park's description can be empty, and nothing stands in for it, a stand-in being text the source
   never published.
 ref: ''
-reviewed: ZZRW_zYAO8VOPrTA4tJyGF8CqHwLmxepyqMEGiI19Qc=
+reviewed: HcCat6W6f3FRz_nJaLthBUOKh8Lx3YQALaSRZIKsO_4=
 status: accepted
 text: |
   On a campground's text turn, the camping module shall show the park's description, where the park
-  has one, above the campground's own, and nothing in its place where the park has none.
+  has one, above the campground's own, and nothing instead of it where the park has none.
 verification-justification: |
   Settles, on a rendered page, the park's description drawn above the campground's own, and with an
-  empty park description the campground's drawn alone with nothing in the park's place. Leaves
+  empty park description the campground's drawn alone with nothing instead of the park's. Leaves
   unproven that the text fits the body in every region, and whether it reads well at the display's
   distance.
 verification-method: test

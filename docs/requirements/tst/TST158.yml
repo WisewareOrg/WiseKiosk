@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: an empty camping place is filled with the campground the module's chance selects, and every eligible campground is chosen over many fills
+level: 171
+links:
+- SRS120: RBkq3ZHHUIwqYQ-HLgePcHOtbOHb8Plwp5UHab-i2bY=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 0EkQbTfuosH6zH_9pfUVaIOQQdzNnamfukLAe9-iWeA=
+status: proposed
+text: |
+  Pending: Given, at the module's route against a staged list of several eligible campgrounds, the
+  module's source of chance driven by the test, apply fills of one empty place under draws selecting
+  differently, and observe each filled with the campground its draw selects, and a campground another
+  place holds never chosen. Given the source of chance not driven and a list of three eligible
+  campgrounds, apply many fills of one place, each after its box changes, and observe each of the
+  three chosen at least once. Lands with #677 Camping module, phase 3: implementation; activated and
+  given a references entry then.
+verification-justification: |
+  Settles that the fill follows the module's chance over the campgrounds no place holds, and that no
+  campground is excluded by a fixed rule. Leaves unproven that the chance is fair.
+verification-method: test

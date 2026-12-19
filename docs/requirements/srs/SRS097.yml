@@ -13,7 +13,7 @@ rationale: |
   among them, and what the rule does to the names is measured in the module's UI design spec (The turn
   floor).
 ref: ''
-reviewed: hArxmcuddfm6ms5IKFlvchpza_QFiKkswsQdb--UE70=
+reviewed: yQoNH82JS0UWEyDxS3hGmPBVAsvaJKFzF4FEP3W1t34=
 status: accepted
 text: |
   The camping module shall show each campground's name as its source publishes it, without surrounding
@@ -25,6 +25,7 @@ verification-justification: |
   Settles, in the module's shaping over captured names and constructed cases, each tail form removed
   with what follows it, stacked tails removed until none remains, a hyphen inside a word, a dash
   without whitespace on each side and a parenthetical inside the name left whole, and a name the
-  removals would empty shown as published. Leaves unproven whether a trimmed name reads right to a
-  viewer, and a tail of a kind the rule does not name.
+  removals would empty shown as published. The name drawn in the card's header is observed on a
+  rendered page. Leaves unproven whether a trimmed name reads right to a viewer, and a tail of a kind
+  the rule does not name.
 verification-method: test

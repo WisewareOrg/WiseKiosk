@@ -11,15 +11,15 @@ rationale: |
   shows each of them, a campground with fewer holding each longer. How short a share can be is held by
   the turn's floor.
 ref: ''
-reviewed: WikJEISu6P2ppy-QTeL0IYQEYooDVG7srBN348IsVmA=
+reviewed: yYywC96RDH6pFzj14xbJJgouAU2-DJnBRagX1CFq9ss=
 status: accepted
 text: |
   On a campground's photo turn, the camping module shall show each of the photos it is handed for that
   campground once, in the order handed, each for an equal share of the turn.
 verification-justification: |
-  Settles, on a rendered page under a driven clock, each photo shown once in order for its equal share
-  at several photo numbers and a single photo holding the whole turn, and, on the served page under
-  its shipped policy, that a photo carried in the module's answer is drawn and decodes. Leaves
-  unproven what a photo costs to decode on the device a viewer looks at, and whether the pace reads as
-  calm across a room.
+  Settles, on a rendered page under a driven clock at a non-default interval, each photo shown once in
+  order for its equal share at two and at three photos and a single photo holding the whole turn, and,
+  on the served page under its shipped policy, that a photo carried in the module's answer is drawn
+  and decodes. Leaves unproven what a photo costs to decode on the device a viewer looks at, and
+  whether the pace reads as calm across a room.
 verification-method: test

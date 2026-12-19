@@ -7,15 +7,15 @@ links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A cold place asks its park and each of its photos one after another, and the list as well where none
-  is held (the module contract's camping record), so a read that shared its time across its places
-  would leave every place unfilled, and a place that can be filled is shown whatever the others fail
-  with or however long they take. Neither SYS001<!-- Failure is legible and proportionate --> nor
+  On the display's host one cold place can take many seconds to fill, its worst case recorded in the
+  module contract's camping record, so a read that shared its time across its places would leave every
+  place unfilled, and a place that can be filled is shown whatever the others fail with or however
+  long they take. Neither SYS001<!-- Failure is legible and proportionate --> nor
   SRS001<!-- A failed module shows why, and only that module --> reaches inside one module's reading,
   and why each module states this for itself is recorded in the module contract, § Writing the
   module's requirements.
 ref: ''
-reviewed: 1cr1wronyTz1GTpezFSaePE8axOmUjOCtgvRnLOMLXM=
+reviewed: qUbH3TaS7CNj-89sM43jY7vmQI51NrcXxjprVY1-Kis=
 status: accepted
 text: |
   The camping module shall show the campground of every place whose campground the backend answers

@@ -4,7 +4,7 @@ header: |
   Pending: every camping place with no campground is asked for on each read, under the count and photo number its configuration names
 level: 146
 links:
-- SRS095: iPDubb4U5syZvhTyI3nN4d5nE-xKlY-h4T9FCH8CTVE=
+- SRS095: eSQfEBidfDxHJMgPZossg1JaDfKd5__8rjgtNEIMXHw=
 normative: true
 rationale: ''
 ref: ''

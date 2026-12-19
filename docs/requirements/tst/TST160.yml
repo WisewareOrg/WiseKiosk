@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: the camping card's second header line is drawn as the park's full name and the state, or the park alone
+level: 173
+links:
+- SRS098: fqBGLumVXfBKB2Oj_WX-mZOqLsUDoVVOcNGSLbGjpZY=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 7sJsZGgoKFsSgkb9po2KdRsoewn4JYJZQyYZ-v-QXRQ=
+status: proposed
+text: |
+  Pending: Given a rendered page with the module's route stubbed to answer a campground with a park
+  and a state and one with a park and no state, apply a turn for each, and observe the header's second
+  line drawn as the park's full name followed by the state for the first, and as the park alone for
+  the second. Lands with #677 Camping module, phase 3: implementation; activated and given a
+  references entry then.
+verification-justification: |
+  Settles that the card's header draws the park and the state the module answers with, and the park
+  alone where there is no state; which state is known is
+  TST130<!-- Pending: a campground's park is its full name, and its state comes from its address, else a single-state park, else none -->'s.
+  Leaves unproven the chain from a source's record to the drawn line in one run.
+verification-method: test

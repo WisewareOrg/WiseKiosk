@@ -131,6 +131,8 @@ specification {
   tag SRS117
   tag SRS118
   tag SRS119
+  tag SRS120
+  tag SRS121
 }
 
 model {
@@ -297,6 +299,8 @@ model {
         #SRS098
         #SRS102
         #SRS119
+        #SRS120
+        #SRS121
         description '''
           The camping module's half of this container. Judges the place,
           number of photos and box the request carries for one place, decoded
@@ -517,6 +521,7 @@ model {
         #SRS111
         #SRS118
         #SRS119
+        #SRS121
         description '''
           Renders a sample of trailer and RV campgrounds into the region the
           configuration gives it, one campground at a time, each as a photo
