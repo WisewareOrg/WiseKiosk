@@ -1,0 +1,21 @@
+active: false
+derived: false
+header: |
+  Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy
+level: 164
+links:
+- SRS097: EHoMcjKdUOC9lEaVMp4MW1_FlnrHrhbUb0Yqtkw4vmE=
+normative: true
+rationale: ''
+ref: ''
+reviewed: Ntsxhp3KOizmIWjbMWYeZLyOZ_tCtKZKUrR3RO4_Zss=
+status: proposed
+text: |
+  Pending: Given the served page under the policy it ships with, its route stubbed to answer a place
+  with a campground and its photos, apply one read and a photo turn, and observe each photo decoded
+  and displayed, its natural width above zero ("its own photos"). Lands with #677 Camping module,
+  phase 3: implementation; activated and given a references entry then.
+verification-justification: |
+  Settles that the shipped page admits and decodes a campground's photos. Leaves unproven that they
+  decode on the device a viewer looks at, and the backend's own bytes, the route being stubbed.
+verification-method: test

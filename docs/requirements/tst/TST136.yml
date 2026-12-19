@@ -1,0 +1,25 @@
+active: false
+derived: false
+header: |
+  Pending: a camping photo that answers is fetched at most once in twenty-four hours for one box, whatever asks for it
+level: 158
+links:
+- SRS103: rqxmwGYbmS_oABXx5Ksbr2rjZnUWaSo2HYLcF54vOt0=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 2hBDNGlPhmDGAOVo0Jj-hDR6PvTzE8BNAijjRrIiyxw=
+status: proposed
+text: |
+  Pending: Given, at the module's route under the module's own clock against a staged source, a
+  campground's photos fetched for a place at a box, apply, up to just short of twenty-four hours after
+  the fetch and at that box, a later request for its place with another number of photos and requests
+  for that place at once, and observe none of those photos fetched again; and, given a photo that
+  answers but will not decode, its place asked for twice, observe it fetched once ("for a photo for
+  one box, no more than once in twenty-four hours"). Lands with #677 Camping module, phase 3:
+  implementation; activated and given a references entry then.
+verification-justification: |
+  Settles the once-a-day ceiling for one photo at one box whatever asks, a photo that will not decode
+  included, at the edge of its day. Leaves unproven the bound across a backend restart, the photo
+  record being in memory.
+verification-method: test

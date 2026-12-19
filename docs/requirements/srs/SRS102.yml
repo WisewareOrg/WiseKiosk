@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  A failure costs the camping card only what failed, and only when no campground is answered in time does the card say why
+level: 105
+links:
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+normative: true
+rationale: |
+  On the display's host one cold place can take many seconds to fill (the module contract's camping
+  record), and neither SYS001<!-- Failure is legible and proportionate --> nor
+  SRS001<!-- A failed module shows why, and only that module --> reaches inside one module's reading,
+  which is why each module states this for itself (the module contract, § Writing the module's
+  requirements). The turn's wording by cause, and which turn is the module's unavailable state, are
+  the module's UI design spec's (States).
+ref: ''
+reviewed: HroUwnbUAngkxAMvxkoIAVgmYna_QoTE9L0MdmIrTy4=
+status: accepted
+text: |
+  A failure shall cost the camping module's card only what failed: every campground the backend
+  answers within the time the framework gives one read is shown, and only when none is does the card's
+  one turn say why.
+verification-justification: |
+  Settles, at the route, each source failure staged confined to its place, and, in the page's read and
+  on rendered pages, every campground answered within the time the framework gives one read shown
+  whatever the others do, and the card's one turn worded by cause exactly when none comes back, its
+  checks reading the wording from the module's UI design spec (States). Leaves unproven an oversized
+  answer handled apart from a refused one, how long a cold read takes on the device, and whether a
+  viewer across a room reads the turn as a failure.
+verification-method: test

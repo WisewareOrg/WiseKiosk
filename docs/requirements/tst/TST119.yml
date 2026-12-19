@@ -1,0 +1,30 @@
+active: false
+derived: false
+header: |
+  Pending: a camping photo is fetched only from the source's image host over https, and only for the campground drawn
+level: 141
+links:
+- SRS090: OMrCWIZn9Oa5z54x71JdW_pO8AdURlihWCltNZWRm9I=
+normative: true
+rationale: ''
+ref: ''
+reviewed: NCuGLgvu_940TSTcVPQ_3sDB5Va7O_GxQN5c6r7Nf74=
+status: proposed
+text: |
+  Pending: Given photo addresses in the module's shaping, without a network, apply an http scheme, a
+  loopback or internal address, the image host before an at-sign with another host after it, the image
+  host followed by another domain, a different port, and an unrelated host by name and as a public IP
+  literal, and observe each refused, and the image host in another letter case admitted ("only from
+  its source's own image host, over https"). Given, at the module's route against a staged source, a
+  list naming for each campground, before and among its image-host photos, a photo at each of those
+  addresses, and more image-host photos than a request's number of photos, apply a request for every
+  place, and observe at the source that only photos of the campground drawn for each place are
+  fetched, the first that many the list names at an https address on the image host, in the list's
+  order, none at a refused address ("only for the campgrounds it draws to show, no more of each than
+  its configuration names", the order being the one the module's UI design spec states, The rulings
+  this composition rests on). Lands with #677 Camping module, phase 3: implementation; activated and
+  given a references entry then.
+verification-justification: |
+  Settles the fetchable set across the hostile spellings staged, the drawn campground and the edge of
+  the photo number. Leaves unproven a hostile spelling the checks do not stage.
+verification-method: test

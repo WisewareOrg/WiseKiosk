@@ -1,0 +1,36 @@
+active: false
+derived: false
+header: |
+  Pending: a camping read none of whose places comes back with a campground is the card's one turn, worded by its cause
+level: 155
+links:
+- SRS102: lL-vMh8xG8dPU4J7eXYOxTvZlLIB0pmeRjRe6OEvTr4=
+normative: true
+rationale: ''
+ref: ''
+reviewed: GYFfmTTHO8NCaBocmY64pnZ7VitHIAOtKANOUgiMupE=
+status: proposed
+text: |
+  Pending: Given, at the module's route against a staged source, a list naming no eligible campground,
+  every eligible campground kept in another place, the list refused, the drawn campground's park
+  refused, and its photos not answered, apply a request for a place, and observe it answered as having
+  no campground in the first two and with a failure in the rest. Given, in the page's read against a
+  stubbed route, a read in which some place comes back, one answered as having none while every other
+  fails included, apply it, and observe a read none of whose places comes back with a campground, by a
+  failure, by none or by no answer, shown as the module's failure, one turn, and a read one of whose
+  places comes back with a campground shown by its campgrounds alone. Given a rendered page with the
+  module's route stubbed, apply a read in which no place comes back with a campground, one answered as
+  having none, and observe the card drawn as one turn, its rotation's only, with no campground turn.
+  Given, in the page's read against a stubbed route, the module's places left without a campground by
+  a failure, by answering as having none, or by not being answered, apply a read, and observe its
+  failure worded by that cause ("only when none is does the card's one turn say why", the wording and
+  the turn the module's UI design spec states, States). Lands with #677 Camping module, phase 3:
+  implementation; activated and given a references entry then.
+verification-justification: |
+  Settles each way staged that a place is left without a campground at the route, that a read left
+  with none is the card's one turn while a read with one is not, and its wording by each cause, a park
+  failing to parse being
+  TST135<!-- Pending: every camping place answered in time is shown, whatever happens to the others -->'s.
+  Leaves unproven a failure the staged source does not produce, which the framework's classification
+  covers, and whether a viewer across a room reads the turn as a failure.
+verification-method: test

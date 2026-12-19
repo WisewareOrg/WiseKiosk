@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  Each campground the camping module shows is shown as the place it is, and nothing else
+level: 100
+links:
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+normative: true
+rationale: |
+  A viewer is owed where a campground is and what it is like, not the source's bookkeeping, and the
+  display is a mood board, so nothing
+  SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
+  rationale lists is shown. The name's tails, the state's sources, the photos' order and the text
+  turn's layout are the module's UI design spec's (Header; Body).
+ref: ''
+reviewed: Ae0qb2DjHGmLX4bdTsPmqZWs35ywjM0NfJzDo8Wr3nE=
+status: accepted
+text: |
+  Each campground the camping module shows shall be shown as the place it is: its name as a person
+  would say it, the park it is in and the state the source establishes for the campground, its own
+  photos and descriptions, and nothing else.
+verification-justification: |
+  Settles, in the shaping, each tail form and each source of the state staged; at the route, a place
+  answered with its own campground's fields and photos and nothing else of the source's; and, on
+  rendered and served pages, the header, the descriptions in order, a photo decoding and nothing else
+  on the card; its checks reading the trimming rule, the state's precedence, the header's lines and
+  the descriptions' order from the module's UI design spec (Header; Body, text turn). Leaves unproven
+  whether a trimmed name reads as a person would say it, a tail of a kind the rule does not name, and
+  that the source's records are right.
+verification-method: test

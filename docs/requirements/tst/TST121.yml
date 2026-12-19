@@ -1,0 +1,23 @@
+active: false
+derived: false
+header: |
+  Pending: the camping key goes only to its source's records host, and never in a request's address
+level: 143
+links:
+- SRS091: M5eh60SMcD7KYLr00hi850imMXGlie3vVN7-rI-dSjM=
+normative: true
+rationale: ''
+ref: ''
+reviewed: g4t6LLdULcubtu2-8zY23j6EZOYx8FsTVw-g7jTghDw=
+status: proposed
+text: |
+  Pending: Given, at the module's route, a staged records host and a staged image host and the key
+  delivered through its file, apply a request for an empty place, and observe that each request to the
+  records host carries the key and none carries it in its address, and that no request to the image
+  host carries it, in a header or in its address. Lands with #677 Camping module, phase 3:
+  implementation; activated and given a references entry then.
+verification-justification: |
+  Settles where the key travels on the requests the staged reads cause; that it appears in no reply,
+  header or log is TST022<!-- Canary-secret leak test -->'s. Leaves unproven a request the staged
+  reads do not cause, and what the records host does with the key it is sent.
+verification-method: test

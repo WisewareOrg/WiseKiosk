@@ -1,0 +1,26 @@
+active: true
+derived: false
+header: |
+  While its source is failing, the camping module asks it for the list or any one park at most once in five minutes
+level: 109
+links:
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+normative: true
+rationale: |
+  A failing source holds no answer, so the figure is argued from recovery: short enough that a
+  recovered source, or an operator's new key (ADR 0024 rev 1), is soon back on the display, and no
+  shorter, since a source is least able to bear load while it is failing (the module contract, §
+  Writing the module's requirements). It is the crafting module's failing bound, written again here
+  rather than promoted to the framework, every module standing alone.
+ref: ''
+reviewed: 7wHKS9z-E3QX6y-HgO4eYSFcuedgBFj7laCQcSUjLG8=
+status: accepted
+text: |
+  While its source is failing, the camping module shall ask it for the list or any one park no more
+  than once in five minutes.
+verification-justification: |
+  Settles the route's declared failure hold of no less than five minutes, a refused list and a refused
+  park each asked once over two requests just short of five minutes apart, and, by the framework's
+  test, a failure within its hold answered without a request. Leaves unproven the bound across a
+  backend restart, and what the source makes of being retried while it is down.
+verification-method: test

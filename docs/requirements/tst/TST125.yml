@@ -1,0 +1,31 @@
+active: false
+derived: false
+header: |
+  Pending: an empty camping place is filled at random with a different campground of those the module may show
+level: 147
+links:
+- SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
+normative: true
+rationale: ''
+ref: ''
+reviewed: P1dJPxrfzpxg4TBlPZyxXAWkzhCtdD8i7mUuH9HttGg=
+status: proposed
+text: |
+  Pending: Given, at the module's route against a staged source whose campgrounds each carry distinct
+  fields, and no campground kept, apply a request for each place, and observe each answered with a
+  different one of the campgrounds the list names, and a list holding fewer campgrounds than places
+  drawn from whole, the rest answered as having none ("different ones"). Given a place whose drawn
+  campground's photos all answer but will not decode, apply that request and the next, and observe the
+  first answered with a failure by its cause and the place drawn for afresh on the second ("from those
+  it may show"). Given, at the module's route against a staged list of several eligible campgrounds,
+  the module's source of chance driven by the test, apply fills of one empty place under draws
+  selecting differently, and observe each filled with the campground its draw selects, and a
+  campground another place holds never chosen; and, given the source of chance not driven and a list
+  of three eligible campgrounds, apply many fills of one place, each after its box changes, and
+  observe each of the three chosen at least once ("drawn at random"). Lands with #677 Camping module,
+  phase 3: implementation; activated and given a references entry then.
+verification-justification: |
+  Settles that places hold different campgrounds, that a campground that cannot be shown leaves its
+  place to a new draw, and that the fill follows the module's chance with none excluded by a fixed
+  rule. Leaves unproven that the chance is fair.
+verification-method: test

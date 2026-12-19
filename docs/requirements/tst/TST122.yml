@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: the backend admits a camping request's place, photo number and box at their bounds and rejects them just past
+level: 144
+links:
+- SRS012: rghjHC3hHYhUHJUHPVFj-Wd1Wt6ChlJziwfrD-KveBI=
+normative: true
+rationale: ''
+ref: ''
+reviewed: XMr9qSfuYz98dCcn3X8zzE7AeNrq4QTG48a8TkiUiiY=
+status: proposed
+text: |
+  Pending: Given camping's route against a staged source, apply requests whose parameters sit at each
+  bound the module's declared constraint sets, just past each, with one absent, and, where it sets no
+  upper bound, far above any value the page could ask, a place the module already keeps a campground
+  for included, and observe at the route and the source that each request inside the constraint is
+  admitted and each outside it is rejected as invalid parameters with nothing asked of the source.
+  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
+  then.
+verification-justification: |
+  Settles, for camping's source, that the route judges each request against the constraint the module
+  declares before it asks its source for anything or answers from a kept campground. Leaves unproven
+  that the declared constraint matches what the configuration admits, which the module contract's
+  camping record states.
+verification-method: test

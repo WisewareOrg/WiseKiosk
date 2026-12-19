@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: a failing camping list or park is asked once within its five-minute failure window
+level: 161
+links:
+- SRS106: bmGEidxZEt3EWQEXJFGdc1auR45QlGyeEiZOBRnLKus=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 72A-h2Cny4yEPtqdYz4auGFZWnhDAkhgKud6KA7cJ9c=
+status: proposed
+text: |
+  Pending: Given the policy the module's route declares for its list and parks, observe its hold for a
+  failure no shorter than five minutes. Given, at the module's route under the module's own clock, the
+  list refused, apply a request for an empty place and another just short of five minutes later, and
+  observe the list asked once; and, with every campground of the list in one park whose record is
+  refused, apply the same two requests, and observe that park asked once. And, in the framework's
+  tests, observe a failure asked for again within its hold answered without a request ("no more than
+  once in five minutes"). Lands with #677 Camping module, phase 3: implementation; activated and given
+  a references entry then.
+verification-justification: |
+  Settles the declared figure and one request per failing list or park short of its five minutes, the
+  only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound
+  across a backend restart.
+verification-method: test

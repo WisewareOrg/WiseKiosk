@@ -1,0 +1,22 @@
+active: false
+derived: false
+header: |
+  Pending: the camping page sends no request to any origin but the backend's, its photos included
+level: 142
+links:
+- SRS010: _7qGDjvTFMnsxF0_2QPkQGZUVGvnEQJjIr4RHv2XLg0=
+normative: true
+rationale: ''
+ref: ''
+reviewed: 07UQWwn_M0w-2KXNElFISLP3zHsSSuv4TjTTkbSx5K8=
+status: proposed
+text: |
+  Pending: Given a rendered page placing the camping module with its route staged, apply the module's
+  reads and turns, and observe in the traffic the page causes that no request leaves for any origin
+  but the backend's, its photos included. Lands with #677 Camping module, phase 3: implementation;
+  activated and given a references entry then.
+verification-justification: |
+  Settles, for the camping module, that the page fetches nothing but from the backend, its photos
+  included. Leaves unproven that the page is unable to reach another origin, the check observing
+  traffic rather than what the page could do, which the served policy's check bears on.
+verification-method: test
