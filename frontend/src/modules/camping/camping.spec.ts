@@ -183,9 +183,9 @@ async function turnShown(page: Page) {
 
 type Turn = Awaited<ReturnType<typeof turnShown>>;
 
-/** The rotation's clock: `to(ms)` advances the held host clock to `ms` since the card first drew, and reads the turn shown. */
-function timeline(page: Page) {
-  let now = 0;
+/** The rotation's clock: `to(ms)` advances the held host clock to `ms` since the page rendered (the card first drew at `elapsedMs`), and reads the turn shown. */
+function timeline(page: Page, elapsedMs = 0) {
+  let now = elapsedMs;
   return {
     async to(ms: number): Promise<Turn> {
       await advanceHostClock(page, ms - now);
@@ -319,8 +319,8 @@ test('TST140: shows one campground at a time, its photo turn then its text turn,
 });
 
 test('TST140: a read landing mid-rotation neither restarts the rotation nor its photo steps', async ({ page }) => {
-  // Three photos of 40 s each over a 120 s photo turn, so the read at 300 s lands in the second photo of the first campground.
-  const places = [named('Alpine', { photos: 3 }), named('Bog')];
+  // One campground of three photos of 40 s each over a 120 s photo turn and a 120 s text turn, so the read at 300 s lands 60 s into a photo turn, in its second photo.
+  const places = [named('Alpine', { photos: 3 })];
   await rotating(page, SURFACE, () => staging(page, places, { intervalS: 120 }));
   const clock = timeline(page);
 
@@ -335,14 +335,15 @@ test('TST140: a read landing mid-rotation neither restarts the rotation nor its 
 });
 
 test('TST140: a read left outstanding does not hold the rotation', async ({ page }) => {
-  const rotation = await rotating(page, SURFACE, () => staging(page, [named('Alpine'), named('Bog')], { intervalS: 30 }));
+  // The turns are 12.5 s and every measure falls inside the 35 s the framework gives the held ask.
+  const rotation = await rotating(page, SURFACE, () => staging(page, [named('Alpine'), named('Bog')], { intervalS: 12.5 }));
   const clock = timeline(page);
 
   await clock.to(READ_INTERVAL_MS - ALMOST);
   rotation.heldReply();
-  const first = await clock.to(READ_INTERVAL_MS + 5_000);
-  const second = await clock.to(READ_INTERVAL_MS + 35_000);
-  const third = await clock.to(READ_INTERVAL_MS + 65_000);
+  const first = await clock.to(READ_INTERVAL_MS + 2_000);
+  const second = await clock.to(READ_INTERVAL_MS + 14_500);
+  const third = await clock.to(READ_INTERVAL_MS + 27_000);
 
   const turns = ['Alpine/photo', 'Alpine/text', 'Bog/photo', 'Bog/text'];
   const at = turns.indexOf(`${first.name}/${first.kind}`);
@@ -496,17 +497,17 @@ test('TST135: shows each campground as its place answers, while the first place 
 });
 
 test('reopens on a campground’s photo turn after the first reading, and after a failed read recovers', async ({ page }) => {
-  // The first place never answers, so the first reading lands late, after the page has been idle.
+  // The first place answers only after the page has been idle, so the first reading lands late.
   await holdHostClock(page, HOST_TIME);
   const first = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 110 });
   const release = first.heldReply(0);
   await render(page, placed(SURFACE, first.options));
-  await advanceHostClock(page, REQUEST_TIMEOUT_MS + 1_000);
+  await advanceHostClock(page, REQUEST_TIMEOUT_MS / 2);
   release();
   await expect(page.locator(`${MODULE} ${TITLE}`)).toBeAttached();
   const firstShown = await turnShown(page);
 
-  const clock = timeline(page);
+  const clock = timeline(page, REQUEST_TIMEOUT_MS / 2);
   await clock.to(READ_INTERVAL_MS - ALMOST);
   await staging(page, [FAILED_SOURCE, FAILED_SOURCE], { intervalS: 110 });
   const outage = await clock.to(READ_INTERVAL_MS + 1_500);
