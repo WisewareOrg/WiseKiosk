@@ -7,12 +7,12 @@ links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  The display is a mood board for a viewer who travels with a trailer or an RV, places to be drawn to
-  rather than a trip to plan, so nothing a viewer sees is availability, a booking, a credit, the
-  source's name, a link or a QR code. The source's records carry credits, fees and reservation links,
-  so leaving them out is an obligation rather than an accident.
+  The display is a mood board, so what a viewer sees of a campground excludes what
+  SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
+  rationale lists. The source's records carry credits, fees and reservation links, so leaving them out
+  is an obligation rather than an accident.
 ref: ''
-reviewed: YEPtQarT4aWaxFawdtNCVMCoVm9VUhGIFkIBeAaYOWo=
+reviewed: qlZlKMpZyPpzzBQjZ2ZIkLofXOmZmhKrkNxXdGd0Hj0=
 status: accepted
 text: |
   The camping module shall show nothing of a campground but its name, its park and state, its

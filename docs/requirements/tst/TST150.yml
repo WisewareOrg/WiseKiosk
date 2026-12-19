@@ -4,7 +4,7 @@ header: |
   Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads
 level: 145
 links:
-- SRS118: ydjNNGnHsEgrnCk2sDiGGRR7qDgDRB97mzlrznZIeyE=
+- SRS118: nnQhFvHI0O3ZqCqHvhucSrwpOaoPYPzp1nUKdS_aWwU=
 normative: true
 rationale: ''
 ref: ''

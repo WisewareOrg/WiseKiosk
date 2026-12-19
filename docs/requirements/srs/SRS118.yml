@@ -15,7 +15,7 @@ rationale: |
   standing alone, how reads are paced being the design's, recorded in the module contract's camping
   record.
 ref: ''
-reviewed: RsS4rgcAwNH0iXvlQFQTPcOE96nfb4Qf2_T7O5a7qWI=
+reviewed: a3NdEiH8WmOAbR_i0pv540aKTnGXCNVTM7HP5TvYQCs=
 status: accepted
 text: |
   The camping module shall carry out its reads, however many places they fill and for as long as the
@@ -27,6 +27,6 @@ verification-justification: |
   page's read over many reads, that the photos it holds do not grow beyond the check's tolerance, and,
   in the backend's footprint run with camping at its largest count and photo number, every place
   filled and the list held, that nothing the backend holds grows across reads. Leaves unproven the
-  display's frames during a cold or warm read and the memory level when the backend shares the
-  display's host, which only the device reads (the appliance's own device checks).
+  level of memory the backend holds, which no check reads against the host's memory, and the display's
+  frames during a cold or warm read, which only the device reads (the appliance's own device checks).
 verification-method: test

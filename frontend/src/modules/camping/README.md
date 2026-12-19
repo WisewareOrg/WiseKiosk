@@ -45,8 +45,9 @@ These are `Card`'s `footer` and fill-the-height form and `ProgressBar`'s `capaci
 Stated here so the spec reads whole.
 
 - **A mood board, not a planner**. Travel-trailer and RV campgrounds from across the
-  country, for inspiration only. Nowhere on the card is there availability, a booking, a credit, a
-  source name, a link or a QR code.
+  country, for inspiration only. Nowhere on the card is anything
+  SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
+  rationale rules out.
 - **Two turns per campground**: its photos, then one card carrying the park's
   description above the campground's own.
 - **The viewer can tell the campground, the park and the state**, on both turns, none of
@@ -363,7 +364,7 @@ for it, whether one of the module's own requirements or a framework obligation.
 
 | Composition choice | Realises |
 |---|---|
-| the card carries a campground's name, park and state, photos and descriptions, and nothing else: no availability, booking, credit, source name, link or QR code | SRS121<!-- The camping module shows nothing of a campground but its name, park and state, descriptions and photos --> |
+| the card carries a campground's name, park and state, photos and descriptions, and nothing else | SRS121<!-- The camping module shows nothing of a campground but its name, park and state, descriptions and photos --> |
 | one card, two turns per campground, cycling through its campgrounds in place | SRS107<!-- The camping module shows its campgrounds one at a time, a photo turn then a text turn each, advancing at the interval its configuration sets whether or not a read arrives --> |
 | a two-line header naming the campground, then the park and state, on both turns | SRS097<!-- The camping module names a campground without its source's administrative tails --> / SRS098<!-- The camping module gives a campground's park and state, inventing neither --> |
 | a header line too wide for the card scrolls to reveal itself, once per turn | SRS110<!-- The camping module brings the hidden part of a header line into view --> |
