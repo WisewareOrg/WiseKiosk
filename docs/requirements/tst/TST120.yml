@@ -1,20 +1,24 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the camping page sends no request to any origin but the backend's, its photos included
+  the camping page sends no request to any origin but the backend's, its photos included
 level: 142
 links:
 - SRS010: _7qGDjvTFMnsxF0_2QPkQGZUVGvnEQJjIr4RHv2XLg0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 07UQWwn_M0w-2KXNElFISLP3zHsSSuv4TjTTkbSx5K8=
+references:
+- keyword: 'test(''TST120: draws what its own route answered'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  type: file
+reviewed: _jG01LGLo24tcqsrcYN352fGBwlGeft00zq3N3ZgtK4=
 status: proposed
 text: |
-  Pending: Given a rendered page placing the camping module with its route staged, apply the module's
+  Given a rendered page placing the camping module with its route staged, apply the module's
   reads and turns, and observe in the traffic the page causes that no request leaves for any origin
-  but the backend's, its photos included. Lands with #677 Camping module, phase 3: implementation;
-  activated and given a references entry then.
+  but the backend's, its photos included.
 verification-justification: |
   Settles, for the camping module, that the page fetches nothing but from the backend, its photos
   included. Leaves unproven that the page is unable to reach another origin, the check observing

@@ -1,17 +1,30 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads
-level: 145
+  the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads
+level: 171
 links:
 - SRS118: nnQhFvHI0O3ZqCqHvhucSrwpOaoPYPzp1nUKdS_aWwU=
 normative: true
 rationale: ''
 ref: ''
-reviewed: aIo_zRDfoPfAVp1tGTpC8iWYdHbJbuJUY42qIlO7mc4=
+references:
+- keyword: 'test(''TST150: answers the display’s liveness'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  type: file
+- keyword: 'it(''TST150: holds no more photos'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 9013f6affe2b5e13451876285af76f1bacfc7e205cab4445b18914ec656da347
+  type: file
+- keyword: func TestRunningFootprintStaysBounded
+  path: backend/cmd/footprint_linux_test.go
+  sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
+  type: file
+reviewed: xqjnoLvacTTn7eJcL3D0QlbePXwxpSaYqRmE8HY0Eao=
 status: proposed
 text: |
-  Pending: Given a rendered page placing the camping module at its largest count and photo number, the
+  Given a rendered page placing the camping module at its largest count and photo number, the
   backend holding each of its route's answers open on its connection, apply a read, and observe the
   display's own requests to the backend answered within their deadlines while camping's are
   outstanding. Given the page's read under a driven clock against a stubbed route at the largest count
@@ -19,8 +32,7 @@ text: |
   run, and observe the photos the page holds after the last read no more than after the first, within
   the check's tolerance. Given the backend's footprint run with the camping module placed at its
   largest count and photo number, a first read having filled every place and the list being held,
-  apply its reads over the run, and observe no resource the backend holds growing across them. Lands
-  with #677 Camping module, phase 3: implementation; activated and given a references entry then.
+  apply its reads over the run, and observe no resource the backend holds growing across them.
 verification-justification: |
   Settles the display's own requests answered while camping's are out, the photos the page holds
   bounded across reads, and nothing the backend holds growing across warm reads. Leaves unproven the

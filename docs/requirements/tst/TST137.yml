@@ -1,17 +1,26 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a kept campground holds its place whatever its source does until its box changes or its reselection a day after its photos loaded, and the next read shows the new one
+  a kept campground holds its place whatever its source does until its box changes or its reselection a day after its photos loaded, and the next read shows the new one
 level: 159
 links:
 - SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 7_2U9yH3joiHXf5ZMUHGJxxx0XxeAHO6MqF4-NCZWCA=
+references:
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+- keyword: 'test(''TST137: shows a changed answer'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  type: file
+reviewed: xRLE5icVoq32TPVtiSSb9lNk47w1P8WMJ6KLw52IRKc=
 status: proposed
 text: |
-  Pending: Given, at the module's route under the module's own clock against a staged source, a
+  Given, at the module's route under the module's own clock against a staged source, a
   campground kept in a place, apply, before twenty-four hours have passed since its photos loaded,
   requests for that place after the list has dropped it, after the list has changed, after the source
   has begun to fail, and with another number of photos, and observe each answered with that
@@ -24,8 +33,7 @@ text: |
   for the first and the place drawn for afresh for the second ("or its reselection a day after its
   photos loaded"). Given, on the rendered page, a staged answer for a place that changes between
   reads, apply the next read, and observe the changed answer shown without a reload ("until its box
-  changes or its reselection", as the screen shows it). Lands with #677 Camping module, phase 3:
-  implementation; activated and given a references entry then.
+  changes or its reselection", as the screen shows it).
 verification-justification: |
   Settles that a kept campground's place outlasts the list dropping or changing it, the source failing
   and another number of photos, its photos then no more than asked, that a box change refills every

@@ -1,17 +1,46 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: every camping place answered in time is shown, whatever happens to the others
+  every camping place answered in time is shown, whatever happens to the others
 level: 157
 links:
 - SRS102: lL-vMh8xG8dPU4J7eXYOxTvZlLIB0pmeRjRe6OEvTr4=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 7A8JzTEcsKpLMoH0pfsvgSgBvf6n9dWhCBAwEynuU4k=
+references:
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+- keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+- keyword: func TestBodyOverTheSizeBoundFails
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+- keyword: 'it(''TST124: asks every place'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 9013f6affe2b5e13451876285af76f1bacfc7e205cab4445b18914ec656da347
+  type: file
+- keyword: 'it(''TST135: shows a failure only once'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 9013f6affe2b5e13451876285af76f1bacfc7e205cab4445b18914ec656da347
+  type: file
+- keyword: 'it(''TST135: hands on every place'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 9013f6affe2b5e13451876285af76f1bacfc7e205cab4445b18914ec656da347
+  type: file
+- keyword: 'test(''TST135: shows each campground'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  type: file
+reviewed: BjSvhtkzx6gBOdEh2Ip-bDFp7EE0-0lxKVCmcE0BQjA=
 status: proposed
 text: |
-  Pending: Given, at the module's route through its own suppliers against a staged source whose
+  Given, at the module's route through its own suppliers against a staged source whose
   campgrounds lie in different parks, one park staged in turn to be refused by its status or not to
   parse, and one campground's photo not to answer, while the rest answer, apply a request for every
   place, and observe every place whose campground's park and photos answered answered with its
@@ -26,8 +55,6 @@ text: |
   one with none, apply a cold read, and observe the module's loading state and then each campground
   shown as its place answers, the first before the last place answers, and never the unavailable state
   ("every campground the backend answers within the time the framework gives one read is shown").
-  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
-  then.
 verification-justification: |
   Settles confinement for each source failure staged, a place never answered holding up no other's
   request, and every place of a cold read shown when each fills just inside the time one read is
