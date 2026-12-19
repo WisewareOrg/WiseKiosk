@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 12e9e49c4b28a3b83f73233d07ab8bc4a708f080a334f2e8a66296c659a3b8a0
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
@@ -21,7 +21,7 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
-reviewed: bwCxAgDM0EGxnqORN1F7sorXWeL3XPW6waAX0BwkTOo=
+reviewed: kFxxXt_Yar2To8os0JEg_dRqvYTiLblgKK9E3B17SpA=
 status: accepted
 text: |
   Given, at the module's route against a staged source, a craft's feed read empty, every post of its

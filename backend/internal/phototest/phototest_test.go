@@ -97,3 +97,31 @@ func TestOverByteCeilingIsTrueForThePhotographAtQualityHundredAndFalseAtEightyFi
 		t.Error("OverByteCeiling = true for the photograph at quality 85, want false")
 	}
 }
+
+func TestAssertShapedFailsABodyThatIsNotAJPEG(t *testing.T) {
+	box := craftingBoxes[0]
+	source := photographCoveringAbove(t, image.Pt(1400, 900))
+	png := Encode(Cover(source, box), Lossless)
+
+	failed := failtest.Run(t, func(t testing.TB) { AssertShaped(t, png, source, box) })
+
+	if !failed {
+		t.Error("AssertShaped passed a PNG, want it failed: the answer must be a JPEG")
+	}
+}
+
+func TestAssertShapedPassesASourceSmallerThanTheBoxAnsweredAtItsOwnLargestCut(t *testing.T) {
+	box := craftingBoxes[0]
+	for name, size := range map[string]image.Point{"narrower in proportion": {725, 600}, "wider in proportion": {600, 300}} {
+		t.Run(name, func(t *testing.T) {
+			source := photographCoveringAbove(t, size)
+			body := shapedAnswer(t, source, box)
+
+			failed := failtest.Run(t, func(t testing.TB) { AssertShaped(t, body, source, box) })
+
+			if failed {
+				t.Errorf("AssertShaped failed a %v source answered at its largest cut within %v, want it to pass", size, box)
+			}
+		})
+	}
+}

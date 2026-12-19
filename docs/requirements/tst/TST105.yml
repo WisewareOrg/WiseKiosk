@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 12e9e49c4b28a3b83f73233d07ab8bc4a708f080a334f2e8a66296c659a3b8a0
   type: file
 - keyword: 'it(''TST105: hands on every place'
   path: frontend/src/modules/crafting/crafting.test.ts
@@ -29,7 +29,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: 4xqw2KjsQ1b-AtMsmxGDTqZynhUQm2E3d1-jq0oHB_A=
+reviewed: _fh2bPDffbFCfWX8De7Amx_yt62pKOU09BANyooN91E=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's

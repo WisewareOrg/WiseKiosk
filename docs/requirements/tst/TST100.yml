@@ -12,9 +12,9 @@ references:
 - keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
     *testing.T)
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1caaa81d0aaa6dc0dcad5b36a50caaa1a866e2dc7c2c946fb82f7f399de8307d
+  sha: ee86f2c3f70be3d91b832b5094a6454b6c5d19c18ee032db9986c9d56c6a8365
   type: file
-reviewed: J8ypDRsW_-PPz0HQJeQLvwiCPfqEBxKBfdTHgOzxRlY=
+reviewed: 1jdSOcC6m67pa5SZSfR0mes6MTGVvyXzJpjU-sQM9k0=
 status: accepted
 text: |
   Given hand-written feeds holding a post filed under each category the source uses for something

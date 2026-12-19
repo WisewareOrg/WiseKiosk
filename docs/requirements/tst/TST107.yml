@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 12e9e49c4b28a3b83f73233d07ab8bc4a708f080a334f2e8a66296c659a3b8a0
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
-reviewed: CnDIBRP32mTqcFKAvax7mJSjqrVi8GNLF8PrIMQcj1I=
+reviewed: kDSxvLypcN_sF8CHA3hoeTzEX8Zt24nMy0PsELuc7i4=
 status: accepted
 text: |
   Given, at the module's route under the module's own clock, a project kept in its place, apply a

@@ -10,18 +10,18 @@ rationale: ''
 ref: ''
 references:
 - keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
-  path: backend/internal/modules/crafting/photo_test.go
-  sha: f28038e3621e9e2e1a30b74bb6b0e7e821a4eb178bc481217873fa3476e39b26
+  path: backend/internal/photo/photo_test.go
+  sha: ec6c0b7a1e5f6a4f724151e454990149b439b61e886dc6a0f40030aa5baea392
   type: file
 - keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
-  path: backend/internal/modules/crafting/photo_test.go
-  sha: f28038e3621e9e2e1a30b74bb6b0e7e821a4eb178bc481217873fa3476e39b26
+  path: backend/internal/photo/photo_test.go
+  sha: ec6c0b7a1e5f6a4f724151e454990149b439b61e886dc6a0f40030aa5baea392
   type: file
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 12e9e49c4b28a3b83f73233d07ab8bc4a708f080a334f2e8a66296c659a3b8a0
   type: file
-reviewed: vH59Y3gpkXhANcOF1ZYa-r7hoTGC04C5udbFgoxk4U0=
+reviewed: MQPEBwAnXfLnf0YQTGNkmbkM4JJi4pvu5r8vpCNYQfE=
 status: accepted
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the
