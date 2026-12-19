@@ -1,28 +1,32 @@
 active: true
 derived: false
 header: |
-  Each craft is asked for the count and window its configuration names
+  Every place of each craft with no project is asked for on each read, under the count and window its configuration names
 level: 118
 links:
-- SRS076: i7g0Gm03lTDwJ3xqJ7DVlPCcnlV2gCI5mo3J11ci2Jc=
+- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST096: reads crafting once'
-  path: frontend/src/lib/modules.test.ts
-  sha: 0c700d5aebce19854964bc592be8bdbca42e96ec6e7956ed3a353b2d894a66a8
+- keyword: 'it(''TST096: asks for each craft'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
-reviewed: BS6uYT_zJ1QnlPiO72ALDZcfjxnEjqfJlfbNA-0hcIc=
+- keyword: 'it(''TST096: asks every other place'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  type: file
+reviewed: VOpHPR5qDMTzq3mN3bg5-x23yxRE6Sy0A359ijbkOgY=
 status: accepted
 text: |
-  Given a configuration naming, for each craft, a count and recent window that differ from each other
-  craft's and from the schema defaults, apply one read of the module, and observe at the request the
-  page sends that each craft is asked for its own configured count and window, none taking another
-  craft's.
+  Given a configuration naming for each craft a count and recent window that differ from each other
+  craft's and from the schema defaults, apply one read, and observe at the stubbed route that each
+  craft is asked for no more places than its count, each under its own craft's window, and that every
+  place with no project is asked for. Given a place whose answer never comes, apply one read, and
+  observe every other place with no project still asked for on that read.
 verification-justification: |
-  Settles that each craft's configured pair reaches the request the page sends; that the backend
-  samples by the pair it is asked for is the shaping's, checked beside it under the same parent. Leaves
-  unproven the chain from configuration through the page and the route to the sample, which no run
-  drives whole.
+  Settles that the configured count and window reach the requests, and that every place without a
+  project is asked on each read whatever another place's answer does. Leaves unproven the whole chain
+  from a request to the fill, which the route's checks hold.
 verification-method: test

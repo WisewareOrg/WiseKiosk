@@ -1,38 +1,51 @@
 active: true
 derived: false
 header: |
-  One craft's feed failing by parse leaves the other crafts unchanged
+  Every place a cold read can fill in time is shown, whatever happens to the others
 level: 127
 links:
-- SRS081: vosHKRM7vJ8YSxeIaLMjV_WeX-3XuZ1sl0l4irn0K1Y=
+- SRS081: LNiTkE-MBSs8N0HqhQDzpkvZue8wuyvMoOcUvOHwPpM=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  type: file
+- keyword: 'it(''TST105: hands on every place'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  type: file
+- keyword: 'test(''TST105: shows each project'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
-  sha: ee4de93722e6018ce786db244bf9ac7edeb90d53391bda1242b86911429937ae
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
 - keyword: func TestBodyOverTheSizeBoundFails
   path: backend/internal/upstream/get_test.go
-  sha: ee4de93722e6018ce786db244bf9ac7edeb90d53391bda1242b86911429937ae
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: 2Qb2aXzMzYEXiM9udAfv2CkvMqqjO8slbCGpPSx7dwA=
+reviewed: 4xqw2KjsQ1b-AtMsmxGDTqZynhUQm2E3d1-jq0oHB_A=
 status: accepted
 text: |
-  At the module's route, through the real supplier against a staged feed host, with one craft's feed
-  staged in turn so it is refused by its status, does not parse, or is read empty while the others
-  answer: the failed craft carries its failure and every other craft carries its projects unchanged.
-  And, by the framework's tests, a feed refused by its status, or over the size ceiling, reaches the
-  module as a failure of its fetch.
+  Given, at the module's route through the real supplier against a staged feed host, one craft's
+  feed staged in turn to be refused by its status, not to parse, or to be read empty while the others
+  answer, apply a request for every place of every craft, and observe every other craft's places
+  answered with their projects; and, in the framework's tests, a feed refused by its status or over
+  the size ceiling reaching the module as a failure of its fetch. Given, in the page's read under a
+  driven clock against a stubbed route, a cold read at the largest count whose every place is
+  answered just inside the time the framework gives one read, apply the read, and observe every
+  place's project handed on. Given a rendered page with the module's route stubbed, the first place
+  asked not answered at all, and the places after it answered slowly in turn, one with a failure and
+  one with none, apply a cold read, and observe the module's loading state and then each project
+  shown as its place answers, the first before the last place answers, and never the unavailable
+  state.
 verification-justification: |
-  Settles confinement through the module's real read of its feeds for a feed refused, one that does
-  not parse and one read empty, and by the cited tests that a feed over the size ceiling reaches the
-  module by the same path as a refused one. Leaves unproven a module that treated an oversized feed
-  differently from a refused one, that kind not being staged through it; a failure of every feed at
-  once; and how a failed craft is drawn on a page.
+  Settles confinement for each feed failure staged, every place of a cold read shown when each fills
+  just inside the time one read is given, and on the page a place left with none by any cause leaving
+  the others shown. Leaves unproven an oversized feed handled apart from a refused one.
 verification-method: test

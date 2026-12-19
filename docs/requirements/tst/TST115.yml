@@ -1,26 +1,36 @@
 active: true
 derived: false
 header: |
-  A handed failure entry is drawn as its own turn, and the other crafts keep theirs
+  A craft with nothing to show is drawn as one turn of its own, worded by its cause
 level: 137
 links:
-- SRS088: 7XhKnKyB8Fa48pyv8AUV9mwv8FXahkr0zxU5V8_Q8dI=
+- SRS088: jZegsruvdL0Zc0-uOfaGHnASzQhCA4SyQjOBusuROPk=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: 'test(`TST115:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
-reviewed: nqRMPE6JXHqO_WADLGL_UYDyl1D3FTjqFt6rhsnOkGU=
+- keyword: 'it(''TST116: a read in which one place answers as having none'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  type: file
+- keyword: 'it(''TST096: asks every other place'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  type: file
+reviewed: 06sZg4RlfeOOjAceC9IG06d-Dev5i82aQg9rQMUfZe0=
 status: accepted
 text: |
-  On the rendered page: a failure entry the reply hands is drawn as its own turn in its place, with
-  the reason it carries drawn verbatim, and the other crafts keep their turns; a reply whose every
-  entry is a failure draws each as its own turn; and a reply carrying no entry for a craft draws no
-  turn for it, the page inventing no empty or failure turn.
+  Given a rendered page with the module's route stubbed, apply a read in which one craft's places all
+  come back without a project, and observe that craft drawn as one turn of its own in its place; and
+  apply a read in which no craft's place comes back with a project, one answered as having none, and
+  observe each craft drawn as its own failure turn. Given, in the page's read against a stubbed route,
+  a craft's places left without a project by its feed answering with a failure, by answering as having
+  none, or by not being answered, apply a read, and observe its failure worded by that cause.
 verification-justification: |
-  Settles that the page draws the failure it is handed, in place, and derives none. Leaves unproven
-  whether a viewer across a room reads the turn as a failure.
+  Settles the failure turn on the page and its wording by each cause in the page's read. Leaves
+  unproven whether a viewer across a room reads it as a failure.
 verification-method: test

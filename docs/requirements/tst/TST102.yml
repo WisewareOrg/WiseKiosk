@@ -1,29 +1,26 @@
 active: true
 derived: false
 header: |
-  Each project crosses as its title and its own photo, and the crafts are interleaved by position
+  The page shows the crafts interleaved by position, a craft's failure counting as its first
 level: 124
 links:
-- SRS079: 7Zg-JTXgImh0BUJZYO_L-rJsu8CbIg0AZYNMxhO9-po=
+- SRS079: w0g9SFyOqNFm4w-oB1UruoQJePNByx6TTIv8M-AyuG4=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: 'it(''TST116: shows a craft none of whose places comes back'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
-reviewed: yU0F3wrN87De8SvsOjo22BXv_40YB0NTkvh9z6I4nxY=
+reviewed: t14eNgKGP7wj52YNmsB3J1WdRhOs0oJTkk4CxSlqjes=
 status: accepted
 text: |
-  At the module's route, through its own supplier against a staged source, over crafts of different
-  counts one of whose feeds fails: the answer carries each project as exactly its title and a photo
-  which, asked for at the module's photo route, is that project's own; and the crafts come out
-  interleaved by position, the failed craft's failure counting as one entry in its place and a craft
-  that has run out dropping out of later rounds.
+  Given, in the page's read against a stubbed route, crafts of different counts, one of which comes
+  back with no project, apply one read, and observe that the reading takes each craft's first entry,
+  then each craft's second, and so on, that craft's failure counting as its first, and a craft with no
+  further entry dropping out of later rounds.
 verification-justification: |
-  Settles what crosses the boundary and the order it crosses in. Leaves unproven a feed shape the
-  hand-written feeds do not hold, and that a title or photo is true of the project; the failure a craft
-  without a project carries is
-  TST116's<!-- A craft left with no project, or with no photo that comes back, is shown as that feed's failure -->.
+  Settles the interleaving the page hands its rotation. Leaves unproven the order of crafts within a
+  round, which is the UI design spec's.
 verification-method: test

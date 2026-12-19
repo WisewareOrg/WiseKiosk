@@ -83,11 +83,11 @@ export const modules: Record<string, ModuleEntry> = {
   },
   crafting: {
     component: Crafting,
-    // The reading is the list and then each listed photo, in modules/crafting/crafting.ts.
+    // The reading is each of its cards in turn, in modules/crafting/crafting.ts.
     read: readCrafting,
-    // How often the module is re-read, which is where
-    // SRS082<!-- The projects the crafting module chooses from are no more than twenty-four hours and
-    // five minutes behind its source -->'s figure is met.
+    // How often the module is re-read; the backend holds each card for
+    // SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s
+    // hold (docs/contracts/module-contract.md § Cadence and TTL are chosen together).
     readIntervalMs: 5 * 60 * 1000,
   },
 };

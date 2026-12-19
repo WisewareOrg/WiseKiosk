@@ -1,25 +1,25 @@
 active: true
 derived: false
 header: |
-  The crafting module shows its projects one at a time, advancing on its own clock at the interval its configuration sets
+  The crafting module shows its projects one at a time, advancing at the interval its configuration sets whether or not a read arrives
 level: 89
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  An interval that suits one deployment does not suit another, so the configuration sets it.
+  An interval that suits one deployment does not suit another, so the configuration sets it, and a
+  read that restarted or held the rotation would give the first projects more of a viewer's time than
+  the rest.
 ref: ''
-reviewed: zWHvAh2mBnlEj-9ye-RJ2yA3inztxKngjd6lmF_I35g=
+reviewed: N-f7V5lA3PmBKRVP5r3yl_pLJWYJ9Mv-RBMYCen4Ezc=
 status: accepted
 text: |
-  The crafting module shall show the projects it is handed one at a time, each as its title over its
-  photo, in the order the reply carries them, advancing at the interval its configuration names, on
-  its own clock: a new reply shall neither restart the rotation nor be waited on by it.
+  The crafting module shall show its projects one at a time, in rotation, advancing at the interval
+  its configuration names whether or not a read arrives, a read neither restarting the rotation nor
+  being waited on.
 verification-justification: |
   Settles, on a rendered page under a driven clock at a non-default interval, that one project shows
-  at a time in the order handed, its title over its photo, advancing on its own
-  clock, neither restarted nor held by a reply. Leaves unproven the interval to the second; a photo
-  decoding on the viewer's device,
-  TST113<!-- A photo its photo route answers decodes and displays on the served page under its shipped policy -->
-  reading it in the harness's browser; and unsupplied payloads.
+  at a time in the order handed, the rotation advancing at each interval, and that a read landing
+  mid-turn or left outstanding neither restarts the rotation nor holds it. Leaves unproven the
+  interval to the second, and payloads and configurations the suite does not supply.
 verification-method: test
