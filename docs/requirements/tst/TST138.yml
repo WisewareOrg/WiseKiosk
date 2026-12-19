@@ -4,7 +4,7 @@ header: |
   Pending: a read asks for parks no more often than it has camping places with none, and the list is asked once in twenty-four hours
 level: 160
 links:
-- SRS105: IHgH_izWSSq0wDj8Hug81E-p-GaUXRgycBZkWECBPo0=
+- SRS105: Fbo8RlqO-TJKpfrOoCBz2mzzxDLlNBfK_qvjlCHPkus=
 normative: true
 rationale: ''
 ref: ''

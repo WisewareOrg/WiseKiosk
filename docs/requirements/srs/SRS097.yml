@@ -7,14 +7,11 @@ links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A trailing parenthetical, a spaced-dash suffix and a milepost are the source's bookkeeping rather
-  than the place's name and cost a header line its width, the source writing one tail in several forms
-  that the module's UI design spec measures (The turn floor). A viewer is owed where a campground is,
-  which its physical address says where its mailing address may name another state, while a park
-  spanning several states does not say which one, so no state is guessed or joined, and the park's
-  full name is shown because an abbreviation is unreadable to a general viewer.
+  The tails are the source's bookkeeping rather than the place's name, and cost a header line its width
+  (the module's UI design spec, The turn floor). A viewer is owed where a campground is without a
+  guess, so a state is shown only where the source establishes one.
 ref: ''
-reviewed: a1XY6YhrRvK5JpBi1cWCcSaB_NpfMlNbRaWAPt46ulg=
+reviewed: 4NtyediuKX9QPuaIEaEIhwwuTG39D9aUMRCaGRLP9lc=
 status: accepted
 text: |
   The camping module shall head each campground with its name as its source publishes it, without

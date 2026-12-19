@@ -7,13 +7,13 @@ links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  Twenty-four places keep their two turns each within what the rotation bar draws as segments, and
-  fourteen is the most photos any eligible campground carried in its source's list as read on
-  2026-12-17 (the module's UI design spec, Foot). The floor lets the widest header line be revealed
+  Twenty-four places keep their two turns each within what the rotation bar draws as segments (the
+  module's UI design spec, Foot), and fourteen is the most photos any eligible campground carried in
+  its source's list as read on 2026-12-17. The floor lets the widest header line be revealed
   and each photo be held its six seconds (that spec, The turn floor), and an omitted interval rises to
   it so that raising the photo count never refuses a configuration that set no interval.
 ref: ''
-reviewed: -0oamAJ137dwbnoUd3bqb95ALqw__0yuRrKc_mPudUI=
+reviewed: -YqSu3SLkdr2iBrrQbWIp6609m6FHiIkAzItwTXadjs=
 status: accepted
 text: |
   The camping module shall admit in its configuration a count of places to show, from 1 to 24, a

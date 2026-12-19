@@ -8,20 +8,18 @@ links:
 normative: true
 rationale: |
   A viewer sees a settled sample rather than one that reshuffles on every read, a new box starting a
-  fresh one and a day in its place costing nothing since a record changes over weeks, while a list
-  with no order a viewer is owed gives every campground no place holds a chance at each reselection
-  rather than returning the same few. The display is a mood board, so what a viewer sees of a
-  campground excludes what
+  fresh one, and a campground's record changes over weeks, so a day in its place costs a viewer
+  nothing. What a viewer sees of a campground excludes what
   SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
-  rationale lists, and how the chance is drawn is the design's (the module contract's camping record).
+  rationale lists, and how the chance is drawn is the module contract's camping record.
 ref: ''
-reviewed: s-eH2S6MbgUPnQIFqcFWkGTtE_8XDrTCDPF2o1oOgOA=
+reviewed: v3xCjlSboS8Q3jjCvuZwZr49G6s8aNGxPF7uy1UqTIw=
 status: accepted
 text: |
   The camping module shall show up to the count of different campgrounds its configuration names, each
   with its own name, park and state, descriptions and one or more of its own photos, up to as many as
   its configuration names, and nothing else of it, chosen afresh, on each read for a place that has
-  none, from every campground its source lists that no place holds, each with a chance of being
+  none, from every eligible campground its source lists that no place holds, each with a chance of being
   chosen, and kept in its place, whatever its source later lists or answers, until its box changes or
   its reselection, scheduled at twenty-four hours after its photos loaded.
 verification-justification: |
@@ -33,7 +31,8 @@ verification-justification: |
   or name in the answer or on the card, and that a kept campground holds its place whatever its source
   does until its box changes or its reselection at twenty-four hours. Leaves unproven the reselection
   across a real day on a running backend, that the chance is fair, what a photograph itself shows, and
-  that a photo displays on the viewer's device,
+  that a photo displays on the viewer's device, beyond its decoding and displaying on the served page
+  under its shipped policy in the harness's browser, which
   TST142<!-- Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy -->
-  reading it in the harness's browser.
+  settles.
 verification-method: test

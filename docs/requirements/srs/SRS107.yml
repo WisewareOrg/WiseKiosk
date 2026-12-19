@@ -9,13 +9,10 @@ normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it, and a
   read that restarted or held the rotation would give the first campgrounds more of a viewer's time
-  than the rest. A campground takes two turns where a crafting project takes one, its record carrying
-  several photos, each held an equal share, and two descriptions, the park's saying where a viewer
-  would be and the campground's what they would find, with no stand-in for a park's empty one, the
-  rotation being otherwise crafting's, written again here rather than promoted to the framework, every
-  module standing alone.
+  than the rest. A campground's several photos and two descriptions take two turns where a crafting
+  project takes one (the module's UI design spec, Body).
 ref: ''
-reviewed: nOm63Ig4Z_7ShQ658XavtX09y_3AGjRK21aOjUuvF44=
+reviewed: ddtV5oraT2iBoB-qk_sZkUVi2Vvx61PL-whrJKtBLL4=
 status: accepted
 text: |
   The camping module shall show its campgrounds one at a time, in rotation, each as a turn of its

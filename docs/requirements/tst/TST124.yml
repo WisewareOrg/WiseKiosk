@@ -4,7 +4,7 @@ header: |
   Pending: every camping place with no campground is asked for on each read under its configuration, and only a place that comes back with a campground is handed on
 level: 146
 links:
-- SRS095: ZjzOv6my08HoEVKheMkAUrclhFAbOMe3_NdN8mSzKjM=
+- SRS095: -W3b4vI1lhC8TxcdIgi9j73zVjDz62NUhFU_hflMhAg=
 normative: true
 rationale: ''
 ref: ''

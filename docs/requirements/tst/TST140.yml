@@ -4,7 +4,7 @@ header: |
   Pending: campgrounds rotate one at a time at the configured interval, each photo for its share of a photo turn and then the descriptions, and a read neither restarts nor holds the rotation
 level: 162
 links:
-- SRS107: IonRMghlPLPF2Ojt3QUnSleHNniQC12BxGQAhEzkKGg=
+- SRS107: P1h5xk6Ure-5ZqyTMZdUB_Wu5qDRa87ciFcwZDr5m88=
 normative: true
 rationale: ''
 ref: ''

@@ -4,7 +4,7 @@ header: |
   Pending: the configuration admits a camping count, photo number and turn interval at their bounds and refuses them just past
 level: 145
 links:
-- SRS092: JKn0dys2HsJkPI7Iv_pJmei7UGwAJmj0T0LpU73QJy0=
+- SRS092: Nd9KlwrB7KEg9GrHZC2t168WtriATX7VYWjXdVDmz8Q=
 normative: true
 rationale: ''
 ref: ''

@@ -7,16 +7,13 @@ links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  The source is somebody else's free service and each request also costs the host the backend runs on,
-  so a park is asked no more often than a place needs a campground, and the list, the whole of the
-  source's campgrounds in one answer of several megabytes (the module contract's camping record), no
-  more than daily, a record changing over weeks, the framework's rate bound standing behind both
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->). The park
-  bound is the crafting module's bound on a feed, written again here rather than promoted to the
-  framework, every module standing alone, and the list bound is camping's alone, crafting's feeds
-  being small enough to ask for each place.
+  The source is somebody else's free service and each request also costs the host the backend runs
+  on, so a park is asked no more often than a place needs a campground, and the list, one answer of
+  several megabytes (the module contract's camping record), no more than daily. The framework's rate
+  bound stands behind both
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: Tm8Fuqj1PAuxsUdLzxsv8c2xoQp-kcg_8wgdtPk66hU=
+reviewed: fUPcP6esJ-RJ6qPSZXVAvMW_tCb1o8dwsj_mZBD2cGM=
 status: accepted
 text: |
   The camping module shall request a park's record from its source no more than once in a read for
