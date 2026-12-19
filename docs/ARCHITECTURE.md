@@ -312,8 +312,8 @@ graph TB
     WisekioskBackend.WaitTimesShaping@{ shape: rectangle, label: "Wait-times shaping" }
     WisekioskBackend.CraftingShaping@{ shape: rectangle, label: "Crafting shaping" }
     WisekioskBackend.CampingShaping@{ shape: rectangle, label: "Camping shaping" }
-    WisekioskBackend.MoodBoard@{ shape: rectangle, label: "Mood-board machinery" }
     WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
+    WisekioskBackend.MoodBoard@{ shape: rectangle, label: "Mood-board machinery" }
     WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
@@ -348,6 +348,9 @@ drawn, for each place, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.CraftingShaping -. "`Holds each place's card and
 the photos answered, and
 shapes a photo to its box`" .-> WisekioskBackend.MoodBoard
+  WisekioskBackend.CampingShaping -. "`Holds each place's card and
+the photos answered, and
+shapes a photo to its box`" .-> WisekioskBackend.MoodBoard
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
@@ -359,8 +362,8 @@ and the photos they name`" .-> AllFree
 list and park records, and
 the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.CampingShaping,WisekioskBackend.MoodBoard,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.CampingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.MoodBoard,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/backendComponents.mmd -->

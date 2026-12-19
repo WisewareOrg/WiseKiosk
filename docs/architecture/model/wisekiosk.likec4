@@ -287,6 +287,7 @@ model {
         #SRS097
         #SRS102
         #SRS119
+        link ../../../backend/internal/modules/camping
         description '''
           The camping module's half of this container. Judges the place,
           number of photos and box the request carries for one place, decoded
@@ -294,8 +295,7 @@ model {
           constraint this module declares, and asks the upstream client for
           its source's list, the drawn campground's park and its photos with
           its own mappings, its suppliers holding no success. Holds the
-          eligible campgrounds of one list answer for a day, and each place's
-          card for the box it was made for until its hold ends, and fills an
+          eligible campgrounds of one list answer for a day, and fills an
           empty place with a campground drawn at random from those no place
           holds, leaving out campgrounds a trailer or RV cannot use or that
           lack a photo or a description. Names each without the source's
@@ -561,6 +561,7 @@ model {
     craftingShaping -> moodBoard 'Holds each place\'s card and the photos answered, and shapes a photo to its box'
     routeHandler -> campingShaping 'Calls Fetch'
     campingShaping -> upstreamClient 'Gets the list, and the park and photos of the campground drawn, for each place, mapped'
+    campingShaping -> moodBoard 'Holds each place\'s card and the photos answered, and shapes a photo to its box'
     apiRouting -> routeHandler 'Writes through the shared rejection'
     upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 

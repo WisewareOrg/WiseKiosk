@@ -76,6 +76,6 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 			if err != nil {
 				return nil, err
 			}
-			return &boundary.CraftingPayload{Title: chosen.title, MediaType: boundary.Imagejpeg, Photo: shaped}, nil
+			return &boundary.CraftingPayload{Title: chosen.title, MediaType: boundary.CraftingMediaTypeImagejpeg, Photo: shaped}, nil
 		})
 }

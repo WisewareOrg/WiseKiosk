@@ -1,8 +1,9 @@
 // Package canarytest holds the value the secret-leak sweeps plant and search
-// for. Two packages sweep — upstream's routes and the assembled server's
-// surfaces — and Go's package boundary would otherwise make the value two
-// literals, where strengthening one leaves the other sweeping for something
-// else while both still read as one mechanism.
+// for. Several packages sweep — upstream's routes, the assembled server's
+// surfaces, and each keyed module's own route — and Go's package boundary
+// would otherwise make the value several literals, where strengthening one
+// leaves the others sweeping for something else while all read as one
+// mechanism.
 package canarytest
 
 import (
