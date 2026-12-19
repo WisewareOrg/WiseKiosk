@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -115,7 +116,7 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 	chosen := options[rand.IntN(len(options))]
 
 	shaped, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) ([]byte, error) {
-		return processPhoto(body, request.Width, request.Height)
+		return photo.Process(body, request.Width, request.Height)
 	})
 	at := time.Now()
 	// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->:

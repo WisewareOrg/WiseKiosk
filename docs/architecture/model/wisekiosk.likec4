@@ -310,6 +310,19 @@ model {
         '''
       }
 
+
+      moodBoard = component 'Mood-board machinery' {
+        link ../../../backend/internal/photo
+        description '''
+          The machinery the mood-board modules share. Admits a photo as a JPEG
+          or a PNG that decodes within a pixel bound, cuts the largest centred
+          part with the box's proportions, scales it down to the box without
+          enlarging it and returns it as a JPEG, and admits a photo's address
+          only on a named host, over https, with no userinfo and no explicit
+          port. Pure, reading nothing and calling nothing.
+        '''
+      }
+
     }
 
     frontend = container 'Frontend' {

@@ -6,13 +6,13 @@ package crafting
 import (
 	"encoding/xml"
 	"fmt"
-	"net/url"
 	"slices"
 	"strings"
 	"time"
 	"unicode"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -96,25 +96,14 @@ func parseFeed(body []byte) ([]project, error) {
 
 	var projects []project
 	for _, item := range feed.Items {
-		photo, admitted := photoPath(item.Enclosure.URL)
+		path, admitted := photo.HostPath(item.Enclosure.URL, imageHost)
 		if !admitted || excludedTitle(item.Title) ||
 			slices.ContainsFunc(item.Categories, func(c string) bool { return listed(excludedCategories, strings.TrimSpace(c)) }) {
 			continue
 		}
-		projects = append(projects, project{title: item.Title, photo: photo})
+		projects = append(projects, project{title: item.Title, photo: path})
 	}
 	return projects, nil
-}
-
-// photoPath is the path, with any query, of an https address on the image host with no userinfo
-// and no explicit port; it reports false for any other address.
-func photoPath(raw string) (string, bool) {
-	address, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || address.Scheme != "https" || address.User != nil || address.Port() != "" ||
-		!strings.EqualFold(address.Hostname(), imageHost) {
-		return "", false
-	}
-	return address.RequestURI(), true
 }
 
 // The bounds a request is judged against.
