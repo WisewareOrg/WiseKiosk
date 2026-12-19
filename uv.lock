@@ -190,7 +190,7 @@ wheels = [
 [[package]]
 name = "check-reqs"
 version = "0"
-source = { git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=67dd04260efdf66ec1104782a8975454fc8bc365#67dd04260efdf66ec1104782a8975454fc8bc365" }
+source = { git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=dcf084998923dcd54738c21e0129b8dc5fd0e4b8#dcf084998923dcd54738c21e0129b8dc5fd0e4b8" }
 dependencies = [
     { name = "doorstop" },
     { name = "pyyaml" },
@@ -1083,7 +1083,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "check-reqs", git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=67dd04260efdf66ec1104782a8975454fc8bc365" },
+    { name = "check-reqs", git = "https://github.com/WisewareOrg/wise-ci?subdirectory=check-reqs&rev=dcf084998923dcd54738c21e0129b8dc5fd0e4b8" },
     { name = "doorstop" },
     { name = "furo", specifier = "==2025.12.19" },
     { name = "myst-parser", specifier = "==5.2.0" },
