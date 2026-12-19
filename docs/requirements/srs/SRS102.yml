@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A failure costs the camping card only what failed, and when no campground is answered in time the card says why
+  A failure costs the camping card only what failed, and only when no campground is answered in time does the card say why
 level: 105
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
@@ -14,15 +14,17 @@ rationale: |
   requirements). The turn's wording by cause, and which turn is the module's unavailable state, are
   the module's UI design spec's (States).
 ref: ''
-reviewed: Rk51_rQ51_EjzivsKerrdTUL1GdiHWWhONnYh0QMm4M=
+reviewed: HroUwnbUAngkxAMvxkoIAVgmYna_QoTE9L0MdmIrTy4=
 status: accepted
 text: |
   A failure shall cost the camping module's card only what failed: every campground the backend
-  answers in time is shown, and when none is, the card's one turn says why.
+  answers within the time the framework gives one read is shown, and only when none is does the card's
+  one turn say why.
 verification-justification: |
   Settles, at the route, each source failure staged confined to its place, and, in the page's read and
   on rendered pages, every campground answered within the time the framework gives one read shown
-  whatever the others do, and the card's one turn worded by cause exactly when none comes back. Leaves
-  unproven an oversized answer handled apart from a refused one, how long a cold read takes on the
-  device, and whether a viewer across a room reads the turn as a failure.
+  whatever the others do, and the card's one turn worded by cause exactly when none comes back, its
+  checks reading the wording from the module's UI design spec (States). Leaves unproven an oversized
+  answer handled apart from a refused one, how long a cold read takes on the device, and whether a
+  viewer across a room reads the turn as a failure.
 verification-method: test

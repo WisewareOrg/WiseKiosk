@@ -4,19 +4,20 @@ header: |
   Pending: campgrounds rotate one at a time at the configured interval, each photo for its share, and a read neither restarts nor holds the rotation
 level: 162
 links:
-- SRS107: -h4I5zEv_ZMFG0PCOIaVKgc0WoQdQg3G9JY__jDaf5s=
+- SRS107: AAaPm5ICskwEjs7KrobxqGJwv4tZrxNjsDdSKnpBio0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: jVOzTtUueZfZ1TYN9seZ9qYMz4bZDqHxcvlFyx5v47s=
+reviewed: 0g7f-PGZJ-JoMWc9bk8-CQYAGLG5FC1YEysm4GtvmrA=
 status: proposed
 text: |
   Pending: Given a rendered page under a driven clock at a configured interval other than the schema
   default, apply turns, a read landing mid-turn, and a read left outstanding, and observe one
   campground shown at a time in the order handed, as its photo turn and then its text turn, the
   rotation advancing at each interval, the turn after a landed read being the next in order rather
-  than the first, and the turns advancing while a read is outstanding ("one at a time", "without a
-  read restarting or holding the rotation"). Given a rendered page under a driven clock at a
+  than the first, and the turns advancing while a read is outstanding ("one at a time, advancing at
+  the configured interval", "without a read restarting or holding the rotation", the two turns being
+  the module's UI design spec's, The reading). Given a rendered page under a driven clock at a
   configured interval other than the schema default, campgrounds handed with one photo, with two and
   with three, apply a photo turn for each, and observe each photo shown once, in the order handed, for
   the interval divided by their number, and a single photo holding the whole turn ("to see each of its

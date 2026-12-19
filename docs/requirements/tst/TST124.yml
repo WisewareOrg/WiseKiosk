@@ -1,30 +1,27 @@
 active: false
 derived: false
 header: |
-  Pending: every camping place with no campground is asked for on each read under its configuration, and only a place that comes back with a campground is handed on
+  Pending: every camping place with no campground is asked for on each read, and only a place that comes back with a campground is handed on
 level: 146
 links:
 - SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 9fE52yCNQL3nj8dL4ui4Ew2zKw3UAgvgztG8j1_O6O4=
+reviewed: WMC6GzmD_gWki9vH8VgsrxthTVqd4xUUvNoourZSmJ0=
 status: proposed
 text: |
-  Pending: Given a configuration naming a count of places and a number of photos per campground that
-  differ from the schema defaults, apply one read, and observe at the stubbed route that no more
-  places than the count are asked for, each with the configured number of photos, and that every place
-  with no campground is asked for ("The campgrounds the camping module shows", as many as the
-  configuration names, each place with none asked for its draw). Given, in the page's read against a
-  stubbed route and without a network, places answered with a failure, as having no campground, or not
-  at all, beside a place answered with a campground, apply one read, and observe that only the place
-  answered with a campground is handed on, as its name, park and state, descriptions and photos ("The
-  campgrounds the camping module shows"). Lands with #677 Camping module, phase 3: implementation;
-  activated and given a references entry then.
+  Pending: Given a configuration naming a count of places, apply one read, and observe at the stubbed
+  route that every place with no campground is asked for ("drawn at random from those it may show",
+  each place with none asked for its draw). Given, in the page's read against a stubbed route and
+  without a network, places answered with a failure, as having no campground, or not at all, beside a
+  place answered with a campground, apply one read, and observe that only the place answered with a
+  campground is handed on, as its name, park and state, descriptions and photos ("The campgrounds the
+  camping module shows"). Lands with #677 Camping module, phase 3: implementation; activated and given
+  a references entry then.
 verification-justification: |
-  Settles that the configured count and number of photos reach the requests, that every place without
-  a campground is asked on each read, and that only a place that comes back with a campground is
-  handed on, for each way staged. Leaves unproven the whole chain from a request to the fill, which
-  the route's checks hold, and an answer failing in a way other than those staged, which the
-  framework's classification covers.
+  Settles that every place without a campground is asked on each read, and that only a place that
+  comes back with a campground is handed on, for each way staged. Leaves unproven the whole chain from
+  a request to the fill, which the route's checks hold, and an answer failing in a way other than
+  those staged, which the framework's classification covers.
 verification-method: test

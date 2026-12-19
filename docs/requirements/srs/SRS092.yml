@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need
+  A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value
 level: 95
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
@@ -12,17 +12,19 @@ rationale: |
   in the module's UI design spec (Foot; The turn floor). An omitted interval rises to the floor so
   that raising the photo count never refuses a configuration that set no interval.
 ref: ''
-reviewed: 6MwWlO-BJg01-rZmQ1XmfsNBETxV_hvTAEMcc6cLemM=
+reviewed: hRt0MQMhJdtRjdKCMszz4QbkMrGY8IBTdhh7MhhZ9ZU=
 status: accepted
 text: |
   The camping module shall let a deployer set how many campgrounds the display shows (1 to 24), how
   many photos each (1 to 14) and how long each is shown, no shorter than the time a campground's turns
   need to reveal its name and hold each photo, an omitted interval taking the longer of 45 seconds and
-  that floor.
+  that floor, and any other value being refused.
 verification-justification: |
-  Settles, in the configuration's validation, each bound at and just past it, the floor at every photo
-  count against the module's UI design spec's figures, and the omitted interval on each side of 45
-  seconds. Leaves unproven what the largest reading costs the hosts, which
+  Settles, in the configuration's validation, each bound admitted at it and refused just past it, the
+  floor at every photo count and the omitted interval on each side of 45 seconds, its checks reading
+  the floor's figures from the module's UI design spec (The turn floor; Body, photo turn), and, in the
+  page's read, the configured count and photo number reaching the requests. Leaves unproven what the
+  largest reading costs the hosts, which
   SRS118<!-- The camping module's reads neither hold up the display nor grow the module's memory, however many places they fill -->
   bounds, and that the floor's figures hold for a viewer and for names the source publishes later.
 verification-method: test

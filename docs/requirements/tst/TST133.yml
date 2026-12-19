@@ -4,11 +4,11 @@ header: |
   Pending: a camping read none of whose places comes back with a campground is the card's one turn, worded by its cause
 level: 155
 links:
-- SRS102: xUb1aoOJqMGyXvdL8Cserj71qHOFGFYWSsnwl1HM2IU=
+- SRS102: lL-vMh8xG8dPU4J7eXYOxTvZlLIB0pmeRjRe6OEvTr4=
 normative: true
 rationale: ''
 ref: ''
-reviewed: VBeKuqziRum9ehlV6xno3hmpnATLmnTr60DjSJMKbV8=
+reviewed: GYFfmTTHO8NCaBocmY64pnZ7VitHIAOtKANOUgiMupE=
 status: proposed
 text: |
   Pending: Given, at the module's route against a staged source, a list naming no eligible campground,
@@ -23,8 +23,8 @@ text: |
   having none, and observe the card drawn as one turn, its rotation's only, with no campground turn.
   Given, in the page's read against a stubbed route, the module's places left without a campground by
   a failure, by answering as having none, or by not being answered, apply a read, and observe its
-  failure worded by that cause ("when none is, the card's one turn says why", the wording and the turn
-  the module's UI design spec states, States). Lands with #677 Camping module, phase 3:
+  failure worded by that cause ("only when none is does the card's one turn say why", the wording and
+  the turn the module's UI design spec states, States). Lands with #677 Camping module, phase 3:
   implementation; activated and given a references entry then.
 verification-justification: |
   Settles each way staged that a place is left without a campground at the route, that a read left

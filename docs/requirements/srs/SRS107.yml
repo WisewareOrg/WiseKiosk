@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The camping module shows its campgrounds one at a time, each long enough to see its photos and read its descriptions and whole name, a read neither restarting nor holding the rotation
+  The camping module shows its campgrounds one at a time at the configured interval, each long enough to see its photos and read its descriptions and whole name, a read neither restarting nor holding the rotation
 level: 110
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
@@ -13,16 +13,18 @@ rationale: |
   spec's (Body; Header; The turn floor), the rotation being crafting's, written again here rather than
   promoted to the framework, every module standing alone.
 ref: ''
-reviewed: Yn5cnTaibOn7fwsqs-L0qdBJI3Bv5Vvsl213HYlY-3c=
+reviewed: wi913qgjnMWedmngEneGsyCjlI7Nk7tdYCJKMnaZ5Bg=
 status: accepted
 text: |
-  The camping module shall show its campgrounds one at a time, each long enough at the configured
-  interval for a viewer to see each of its photos, read its descriptions and its whole name, without a
-  read restarting or holding the rotation.
+  The camping module shall show its campgrounds one at a time, advancing at the configured interval,
+  each shown long enough for a viewer to see each of its photos, read its descriptions and its whole
+  name, without a read restarting or holding the rotation.
 verification-justification: |
   Settles, on a rendered page under a driven clock at a non-default interval, one campground at a time
-  as a photo turn and a text turn, each photo once in order for an equal share, a header line wider
-  than the card moved into view, and a read landing mid-turn or left outstanding neither restarting
-  nor holding the rotation. Leaves unproven whether a viewer can read a description within its turn,
-  which no check reads against a figure, and the interval to the second.
+  advancing at each interval as a photo turn and a text turn, each photo once in order for an equal
+  share, a header line wider than the card moved into view, and a read landing mid-turn or left
+  outstanding neither restarting nor holding the rotation, its checks reading the turns, the photo
+  steps and the reveal from the module's UI design spec (The reading; Body, photo turn; Header).
+  Leaves unproven whether a viewer can read a description within its turn, which no check reads
+  against a figure, and the interval to the second.
 verification-method: test

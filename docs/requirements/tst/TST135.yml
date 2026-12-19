@@ -4,11 +4,11 @@ header: |
   Pending: every camping place answered in time is shown, whatever happens to the others
 level: 157
 links:
-- SRS102: xUb1aoOJqMGyXvdL8Cserj71qHOFGFYWSsnwl1HM2IU=
+- SRS102: lL-vMh8xG8dPU4J7eXYOxTvZlLIB0pmeRjRe6OEvTr4=
 normative: true
 rationale: ''
 ref: ''
-reviewed: ywAbhFUzNkTrTViaA2FiUomhjKFAKt77SaifKQwvPNc=
+reviewed: 7A8JzTEcsKpLMoH0pfsvgSgBvf6n9dWhCBAwEynuU4k=
 status: proposed
 text: |
   Pending: Given, at the module's route through its own suppliers against a staged source whose
@@ -25,9 +25,9 @@ text: |
   asked not answered at all, and the places after it answered slowly in turn, one with a failure and
   one with none, apply a cold read, and observe the module's loading state and then each campground
   shown as its place answers, the first before the last place answers, and never the unavailable state
-  ("every campground the backend answers in time is shown", in time being within the time the
-  framework gives one read). Lands with #677 Camping module, phase 3: implementation; activated and
-  given a references entry then.
+  ("every campground the backend answers within the time the framework gives one read is shown").
+  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
+  then.
 verification-justification: |
   Settles confinement for each source failure staged, a place never answered holding up no other's
   request, and every place of a cold read shown when each fills just inside the time one read is

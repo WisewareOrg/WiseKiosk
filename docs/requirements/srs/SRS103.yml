@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  While its source answers, the camping module asks it for nothing a campground it shows does not need, and for the list or a photo for one box at most once a day
+  While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day
 level: 106
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
@@ -13,11 +13,11 @@ rationale: |
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->). What is
   held to meet it is the module contract's camping record.
 ref: ''
-reviewed: r2dPNxPsgPdEFtGAaDxzA034NZLdNiSfejeekphnJwY=
+reviewed: kXtp9D6h7hzLtDgXhCjmXPt-9AFioS9KW-2vgS7xKNY=
 status: accepted
 text: |
-  While its source answers, the camping module shall ask it for nothing a campground it shows does not
-  need, and for the list, or for a photo for one box, no more than once in twenty-four hours.
+  While its source answers, the camping module shall ask it for nothing a campground it draws to show
+  does not need, and for the list, or for a photo for one box, no more than once in twenty-four hours.
 verification-justification: |
   Settles, at the module's route under its own clock against a staged source, parks and photos asked
   only for places with none and a park no more than once a read for each, and the list and a photo for
