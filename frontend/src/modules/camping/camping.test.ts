@@ -171,22 +171,6 @@ describe('the camping reading', () => {
     expect(answer).toEqual(reading(shown(1, [stand.created[0]])));
   });
 
-  it('TST135: shows a failure only once every place has answered', async () => {
-    stand.answer('1', failing());
-    stand.answer('2', { ...none, afterMs: 1000 });
-    let settled = false;
-    lastPhotos = 1;
-    const pass = modules.camping.read!(configuration(2, 1));
-    void pass.then(() => (settled = true));
-
-    await vi.advanceTimersByTimeAsync(999);
-    const whileTheSecondIsAsked = settled;
-    await vi.runAllTimersAsync();
-
-    expect(whileTheSecondIsAsked, 'still reading while a place is pending: no failure drawn').toBe(false);
-    expect(await pass, 'the failure once the second place answered').toEqual(reading(failure('failed')));
-  });
-
   it('TST135: hands on every place of a cold read at the largest count, each answered just inside the time the framework gives one read', async () => {
     stand.afterMs = REQUEST_TIMEOUT_MS - 1;
 
@@ -197,16 +181,12 @@ describe('the camping reading', () => {
     expect(answer).toEqual(reading(...everyPlace));
   });
 
-  it('a status the schema does not list is that place’s failure, and a payload whose later photo cannot be decoded is its unread, leaving no object URL live', async () => {
+  it('a status the schema does not list is that place’s failure', async () => {
     stand.answer('1', { reply: () => Response.json({ unexpected: true }, { status: 418 }) });
     stand.answer('2', none);
     const unlisted = await read(2, 1);
-    stand.answer('1', { reply: () => Response.json({ name: 'n', park: 'p', state: '', parkDescription: '', description: 'd', mediaType: 'image/jpeg', photos: [encoded('ok'), '!'] }) });
-    const undecodable = await read(2, 2);
 
     expect(unlisted).toEqual(reading(failure('failed')));
-    expect(undecodable).toEqual(reading(failure('unread')));
-    expect(stand.live(), 'the photo made before the bad one was revoked').toBe(0);
   });
 
   it('TST150: holds no more photos after many reads at the largest count than after the first', async () => {

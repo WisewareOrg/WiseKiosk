@@ -11,33 +11,33 @@ ref: ''
 references:
 - keyword: func TestTST129_ANameIsTrimmedOfItsAdministrativeTails
   path: backend/internal/modules/camping/camping_test.go
-  sha: 26e0c4a447b3eb094de3d3842c3ce6ed4067b557b8518290e121a10e474f062f
+  sha: 10620b89f86c63c89c7a1d503ec07f7e045f8303bed0e6845e02557061f69a96
   type: file
 - keyword: func TestTST129_TheStateIsTheCampgroundsPhysicalAddressesElseTheParksSoleState
   path: backend/internal/modules/camping/camping_test.go
-  sha: 26e0c4a447b3eb094de3d3842c3ce6ed4067b557b8518290e121a10e474f062f
+  sha: 10620b89f86c63c89c7a1d503ec07f7e045f8303bed0e6845e02557061f69a96
   type: file
 - keyword: 'it(''TST124: hands on only'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 9013f6affe2b5e13451876285af76f1bacfc7e205cab4445b18914ec656da347
+  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
   type: file
 - keyword: 'test(''TST129: draws the campground’s name'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
   type: file
 - keyword: 'test(''TST129: draws the park’s full name'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
   type: file
 - keyword: 'test(''TST129: draws the park’s description'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
   type: file
 - keyword: 'test(''TST129: carries no text'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d01414f4fbac66866487be2d3b164caf3fa34abec875a46f595ef19e2e3f74cf
+  sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
   type: file
-reviewed: 2Mwpj0vvfWd5eaWjidtrYTo8BC3zrsXgvR8Pu90WCBg=
+reviewed: 8wOo0ejRAEK4kzE8uII9Lr3YoXpLJPzrG3ReG5JGzTY=
 status: proposed
 text: |
   Given captured names and constructed cases in the module's shaping, without a network,

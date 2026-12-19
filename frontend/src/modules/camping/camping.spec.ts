@@ -143,7 +143,18 @@ async function turnShown(page: Page) {
     // The one pixel of the photo drawn, or null where none is.
     let pixel: number[] | null = null;
     if (photo instanceof HTMLImageElement && photo.getAttribute('src')) {
-      await photo.decode();
+      // A landed read replaces the photo's object URL and revokes the old one: decode the source that stays.
+      for (;;) {
+        const source = photo.getAttribute('src');
+        const failure = await photo.decode().then(
+          () => null,
+          (error: unknown) => error,
+        );
+        if (photo.getAttribute('src') === source) {
+          if (failure) throw failure;
+          break;
+        }
+      }
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 1;
       const context = canvas.getContext('2d')!;
@@ -175,8 +186,6 @@ async function turnShown(page: Page) {
       lit: segments.findIndex((segment) => segment.classList.contains('filled')),
       barVisible: bar !== null && getComputedStyle(bar).visibility === 'visible' && bar.getBoundingClientRect().height > 0,
       cardSize: { width: cardBox.width, height: cardBox.height },
-      titleBottom: module.querySelector('[data-camping-title]')?.getBoundingClientRect().bottom ?? 0,
-      photoTop: photo?.getBoundingClientRect().top ?? null,
     };
   });
 }

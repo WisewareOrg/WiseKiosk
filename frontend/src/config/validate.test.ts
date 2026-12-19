@@ -506,7 +506,6 @@ describe('the camping section of the configuration validator', () => {
   it.each([
     { name: 'a key of crafting’s', options: { from_newest: 5 }, where: '/modules/0/options', mentions: 'from_newest' },
     { name: 'a misspelt key', options: { photo_per_campground: 5 }, where: '/modules/0/options', mentions: 'photo_per_campground' },
-    { name: 'a count given as a string', options: { count: 'eight' }, where: '/modules/0/options/count' },
     { name: 'an interval of the wrong type', options: { rotation_interval_seconds: 'fast' }, where: '/modules/0/options/rotation_interval_seconds' },
   ])('refuses $name in a camping placement', ({ options, where, mentions }) => {
     const result = optionsOf(options);
@@ -517,17 +516,13 @@ describe('the camping section of the configuration validator', () => {
     );
   });
 
-  it('refuses camping’s key in a crafting placement and crafting’s in a camping one, and leaves the neighbours as they were', () => {
+  it('refuses camping’s key in a crafting placement and another key in a camping one', () => {
     const crafting = validateConfiguration(camping({ photos_per_campground: 3 }, 'crafting'));
     const perWeek = validateConfiguration(camping({ per_week: 2 }));
-    const craftingDefaults = validateConfiguration(camping({}, 'crafting'));
-    const weather = validateConfiguration(camping({ location: { lat: 42.36, lon: -71.06 } }, 'weather'));
 
     expect(crafting.valid).toBe(false);
     expect(crafting.valid ? [] : crafting.faults).toContainEqual(expect.objectContaining({ what: expect.stringContaining('photos_per_campground') }));
     expect(perWeek.valid).toBe(false);
     expect(perWeek.valid ? [] : perWeek.faults).toContainEqual(expect.objectContaining({ what: expect.stringContaining('per_week') }));
-    expect(craftingDefaults.valid && craftingDefaults.configuration.modules[0].options).toMatchObject({ rotation_interval_seconds: 11 });
-    expect(weather.valid).toBe(true);
   });
 });

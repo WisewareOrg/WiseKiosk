@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'it(''TST124: asks every place'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 9013f6affe2b5e13451876285af76f1bacfc7e205cab4445b18914ec656da347
+  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
   type: file
 - keyword: 'it(''TST124: hands on only'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 9013f6affe2b5e13451876285af76f1bacfc7e205cab4445b18914ec656da347
+  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
   type: file
-reviewed: lANYplteeNLY92VphKSG3PvmyclLh_NtXFs7AC8b49o=
+reviewed: XnqvCEpeTlTPJg40NQE8j377I6oS_STrnzpR-xbl1-I=
 status: proposed
 text: |
   Given a configuration naming a count of places, apply one read, and observe at the stubbed

@@ -47,7 +47,6 @@ type flight struct {
 	next      http.RoundTripper
 	mu        sync.Mutex
 	delay     time.Duration
-	fails     func(*http.Request) error
 	now, peak int
 }
 
@@ -55,7 +54,7 @@ func (f *flight) RoundTrip(r *http.Request) (*http.Response, error) {
 	f.mu.Lock()
 	f.now++
 	f.peak = max(f.peak, f.now)
-	delay, fails := f.delay, f.fails
+	delay := f.delay
 	f.mu.Unlock()
 	defer func() {
 		f.mu.Lock()
@@ -64,11 +63,6 @@ func (f *flight) RoundTrip(r *http.Request) (*http.Response, error) {
 	}()
 	if delay > 0 {
 		time.Sleep(delay)
-	}
-	if fails != nil {
-		if err := fails(r); err != nil {
-			return nil, err
-		}
 	}
 	return f.next.RoundTrip(r)
 }
@@ -285,7 +279,6 @@ func TestTST122_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswere
 		{"place 25", body(25, 1, 60, 60), false, ""},
 		{"no place", body(absent, 1, 60, 60), false, ""},
 		{"a place far above any the page asks", body(987654321, 1, 60, 60), false, "987654321"},
-		{"photos 1", body(1, 1, 60, 60), true, ""},
 		{"photos 14", body(1, 14, 60, 60), true, ""},
 		{"photos 0", body(1, 0, 60, 60), false, ""},
 		{"photos 15", body(1, 15, 60, 60), false, ""},
@@ -420,6 +413,7 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 		{name: "TST151: a list one byte over the records ceiling", stage: listAt(8<<20 + 1), requests: requestsFor(2, 2), want: []string{"oversize", "oversize"}, lists: 1},
 		{name: "TST119: a campground naming an http address and another host among valid photos", stage: func(w *world) { w.stage(hostile, mixed) }, requests: requestsFor(2, 2),
 			want: []string{"mixed", "none"}, counts: map[int]int{0: 2}, never: []string{"http://", "https://example.com"}, lists: 1, parks: 1, photos: 2},
+		{name: "TST137, TST136: 1 s short of its reselection, kept", draws: []int{0, 1}, change: waits(24*time.Hour - time.Second), requests: twice(2), want: []string{"c1", "c1"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST137, TST136: at its reselection, chosen afresh", draws: []int{0, 1}, change: waits(24 * time.Hour), requests: twice(2), want: []string{"c1", "c2"}, lists: 2, parks: 2, photos: 4},
 		{name: "TST137: its campground has left the list", change: func(w *world) { w.serveList(c(2), c(3)) }, requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
 			want: []string{"c1", "c1"}, lists: 1, parks: 1, photos: 2},

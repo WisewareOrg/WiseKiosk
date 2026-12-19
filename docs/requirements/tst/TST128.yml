@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST128_CampgroundsThatTakeNeitherTrailersNorRVsOrLackAFetchablePhotoOrADescriptionAreLeftOut
   path: backend/internal/modules/camping/camping_test.go
-  sha: 26e0c4a447b3eb094de3d3842c3ce6ed4067b557b8518290e121a10e474f062f
+  sha: 10620b89f86c63c89c7a1d503ec07f7e045f8303bed0e6845e02557061f69a96
   type: file
-reviewed: RkrQR2GAPXZj7dj8SGrGR1WKykAkCVhfphy4jrTnFDQ=
+reviewed: BwXpUC3VHvmdMni7eNUu_2YIqyq5bVbtlmz0W-Oxbmk=
 status: proposed
 text: |
   Given captured records in the module's shaping, without a network, apply the module's

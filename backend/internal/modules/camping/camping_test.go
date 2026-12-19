@@ -27,7 +27,6 @@ type record struct {
 	rv, trailer                     string
 	addresses                       []address
 	images                          []string
-	extra                           map[string]any
 }
 
 // photoAddress is the address a list names for a photo at path on the image host.
@@ -56,9 +55,6 @@ func (r record) json() map[string]any {
 		"accessibility": map[string]any{"rvAllowed": r.rv, "trailerAllowed": r.trailer},
 		"addresses":     addresses, "images": images,
 		"reservationUrl": "https://SENTINEL.example/reserve", "fees": []map[string]any{{"cost": "SENTINEL-FEE"}}, "operator": "SENTINEL-OPERATOR",
-	}
-	for k, v := range r.extra {
-		out[k] = v
 	}
 	return out
 }
