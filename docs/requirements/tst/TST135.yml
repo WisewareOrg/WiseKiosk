@@ -1,14 +1,14 @@
 active: false
 derived: false
 header: |
-  Pending: every camping place a cold read can fill in time is shown, whatever happens to the others
+  Pending: every camping place answered in time is shown, whatever happens to the others
 level: 157
 links:
-- SRS102: qNziHm27lUUyclZILaT32YdY6VcFqfkdwabWlQBCmxU=
+- SRS102: xUb1aoOJqMGyXvdL8Cserj71qHOFGFYWSsnwl1HM2IU=
 normative: true
 rationale: ''
 ref: ''
-reviewed: IxhpFtYvuJBv-dFFh-7rhODg9S1tDZENmqcoccvhOog=
+reviewed: ywAbhFUzNkTrTViaA2FiUomhjKFAKt77SaifKQwvPNc=
 status: proposed
 text: |
   Pending: Given, at the module's route through its own suppliers against a staged source whose
@@ -16,16 +16,20 @@ text: |
   parse, and one campground's photo not to answer, while the rest answer, apply a request for every
   place, and observe every place whose campground's park and photos answered answered with its
   campground; and, in the framework's tests, an answer refused by its status or over the size ceiling
-  reaching the module as a failure of its fetch. Given, in the page's read under a driven clock
-  against a stubbed route, a cold read at the largest count whose every place is answered just inside
-  the time the framework gives one read, apply the read, and observe every place's campground handed
-  on. Given a rendered page with the module's route stubbed, the first place asked not answered at
-  all, and the places after it answered slowly in turn, one with a failure and one with none, apply a
-  cold read, and observe the module's loading state and then each campground shown as its place
-  answers, the first before the last place answers, and never the unavailable state. Lands with #677
-  Camping module, phase 3: implementation; activated and given a references entry then.
+  reaching the module as a failure of its fetch ("A failure shall cost the camping module's card only
+  what failed"). Given, in the page's read, a place whose answer never comes, apply one read, and
+  observe every other place with no campground still asked for on that read. Given, in the page's read
+  under a driven clock against a stubbed route, a cold read at the largest count whose every place is
+  answered just inside the time the framework gives one read, apply the read, and observe every
+  place's campground handed on. Given a rendered page with the module's route stubbed, the first place
+  asked not answered at all, and the places after it answered slowly in turn, one with a failure and
+  one with none, apply a cold read, and observe the module's loading state and then each campground
+  shown as its place answers, the first before the last place answers, and never the unavailable state
+  ("every campground the backend answers in time is shown", in time being within the time the
+  framework gives one read). Lands with #677 Camping module, phase 3: implementation; activated and
+  given a references entry then.
 verification-justification: |
-  Settles confinement for each source failure staged, every place of a cold read shown when each fills
-  just inside the time one read is given, and on the page a place left with none by any cause leaving
-  the others shown. Leaves unproven an oversized answer handled apart from a refused one.
+  Settles confinement for each source failure staged, a place never answered holding up no other's
+  request, and every place of a cold read shown when each fills just inside the time one read is
+  given. Leaves unproven an oversized answer handled apart from a refused one.
 verification-method: test

@@ -161,12 +161,18 @@ campground's turns, so the divider never moves.
 
 - **Line 1, the campground** — at the `body` step, **uppercase and tracked** through the shared
   `section-label` idiom, at `--type-section-header-weight`, as a park card's name and a crafting card's
-  title are. It shows the name with its administrative tail trimmed (the ruling above); the frontend
-  trims nothing itself, and the exact rule is
-  SRS097's<!-- The camping module heads a campground with its name less its source's administrative tails, over its park and state, inventing neither -->.
+  title are. It shows the name with its administrative tail trimmed (the ruling above), the name as
+  a person would say it that
+  SRS097<!-- Each campground the camping module shows is shown as the place it is, and nothing else -->
+  asks for; the backend trims it and the frontend trims nothing. **The rule**: surrounding whitespace
+  is removed, then, in turn until none remains, a final parenthetical, a dash with whitespace on each
+  side and all that follows it, and a comma followed by "Milepost" in any letter case and all that
+  follows it; a name the removals would leave empty is shown as published.
 - **Line 2, the park and state** — `Dinosaur National Monument · UT`: the park's full name as the
   National Park Service writes it, then ` · ` and the state's two-letter code where the reading
-  carries one. Where it carries none (one campground in the records measured, in a park spanning two
+  carries one. **The state** is that of the campground's own physical address where it has one,
+  else its park's where the park lies in exactly one state, else none; a mailing address is never
+  read for it. Where there is none (one campground in the records measured, in a park spanning two
   states), the line is the park alone. It is set in a park card's hours style — the section-header
   size (1.9vh), **mixed case**, at `--type-body-weight` — the quieter peer under the title, as the
   hours line is beside a park's name. Park names are written out in full, never abbreviated: "NRA" or
@@ -244,7 +250,7 @@ count and hides the segments past the reading's own turns, so a reading that car
 than configured shows only theirs, with no placeholder. At the default count of 8 the bar is 16
 segments of 31.3 px each in 582.0 px, and at 48 a segment is 6.8 px: a rotation larger than about 48
 turns reads as dots rather than segments, which is what holds the count of places at 24
-(SRS092<!-- The camping module admits a count of 1 to 24 places, 1 to 14 photos per campground, and a turn interval no shorter than its header reveal and its photo holds -->).
+(SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need -->).
 
 ## The turn floor
 
@@ -265,14 +271,13 @@ The rotation interval is a configuration key with a floor, the longer of two tim
 | floor | 12.21 s (M) | 12.21 s (M) | 18 s | 24 s | 30 s | **36 s** |
 
 The rule holds for every photo count the configuration admits; the photo count's ceiling is
-SRS092's<!-- The camping module admits a count of 1 to 24 places, 1 to 14 photos per campground, and a turn interval no shorter than its header reveal and its photo holds -->. At the defaults — 6 photos and a 45 s interval — the floor is 36 s, 9 s under the default.
+SRS092's<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need -->. At the defaults — 6 photos and a 45 s interval — the floor is 36 s, 9 s under the default.
 
-M is measured over the names as trimmed by the exact rule
-SRS097<!-- The camping module heads a campground with its name less its source's administrative tails, over its park and state, inventing neither --> states,
-which shortens 18 of the 326 names and leaves the widest whole, so M is 12.21 s under it. The floor
-and its two figures are obliged by
-SRS092<!-- The camping module admits a count of 1 to 24 places, 1 to 14 photos per campground, and a turn interval no shorter than its header reveal and its photo holds -->,
-which cites this section for the measurement M rests on and *Body, photo turn* for H.
+M is measured over the names as trimmed by the rule under *Header*, which shortens 18 of the 326
+names and leaves the widest whole, so M is 12.21 s under it. That there is a floor, the time a
+campground's turns need, is
+SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need -->'s;
+its two figures are this spec's, M from this section and H from *Body, photo turn*.
 
 ## Type and spacing
 
@@ -331,7 +336,7 @@ never a blank region (the styling contract; the
   being left to draw; and *Campgrounds not loaded* where it was not answered, as on a cold start
   while the backend is still filling. When a read is this failure, and its drawing as the only turn,
   are
-  SRS111<!-- The camping module shows its failure as its only turn, saying why, exactly when none of its places comes back with a campground -->'s.
+  SRS102<!-- A failure costs the camping card only what failed, and when no campground is answered in time the card says why -->'s.
   Set as the status, *No campgrounds right now* is one line, 449.4 px of the 582.0 px room. The other
   two are not measured in this spec; the closed card wraps a long message within the card, so no
   width is obliged of them.
@@ -364,15 +369,15 @@ for it, whether one of the module's own requirements or a framework obligation.
 
 | Composition choice | Realises |
 |---|---|
-| the card carries a campground's name, park and state, photos and descriptions, and nothing else | SRS095<!-- The camping module shows a settled sample of different campgrounds, each chosen by chance from its source's list and shown with nothing but its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours --> |
-| one card, two turns per campground, cycling through its campgrounds in place | SRS107<!-- The camping module shows its campgrounds one at a time, each photo for an equal share of a photo turn and then the park's description over the campground's, advancing at the interval its configuration sets whether or not a read arrives --> |
-| a two-line header naming the campground, then the park and state, on both turns | SRS097<!-- The camping module heads a campground with its name less its source's administrative tails, over its park and state, inventing neither --> |
-| a header line too wide for the card scrolls to reveal itself, once per turn | SRS110<!-- The camping module brings the hidden part of a header line into view --> |
-| the interval has a floor, the longer of the marquee reveal and the photo holds (*The turn floor*) | SRS092<!-- The camping module admits a count of 1 to 24 places, 1 to 14 photos per campground, and a turn interval no shorter than its header reveal and its photo holds --> |
-| the photographs in full colour filling the body, cropped to fill, one at a time by a cut | SRS107<!-- The camping module shows its campgrounds one at a time, each photo for an equal share of a photo turn and then the park's description over the campground's, advancing at the interval its configuration sets whether or not a read arrives --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
-| the two descriptions on the text turn, split by a divider; a lone paragraph where the park has none | SRS107<!-- The camping module shows its campgrounds one at a time, each photo for an equal share of a photo turn and then the park's description over the campground's, advancing at the interval its configuration sets whether or not a read arrives --> |
-| a rotation bar of one segment per turn, the current one lit | SRS107<!-- The camping module shows its campgrounds one at a time, each photo for an equal share of a photo turn and then the park's description over the campground's, advancing at the interval its configuration sets whether or not a read arrives --> |
-| a read with no campground shows the closed card, worded by cause, as the only turn | SRS111<!-- The camping module shows its failure as its only turn, saying why, exactly when none of its places comes back with a campground --> / SRS102<!-- The camping module shows every place whose campground the backend answers within the time the framework gives one read, whatever happens to its other places --> |
+| the card carries a campground's name, park and state, photos and descriptions, and nothing else | SRS097<!-- Each campground the camping module shows is shown as the place it is, and nothing else --> |
+| one card, two turns per campground, cycling through its campgrounds in place | SRS107<!-- The camping module shows its campgrounds one at a time, each long enough to see its photos and read its descriptions and whole name, a read neither restarting nor holding the rotation --> |
+| a two-line header naming the campground, then the park and state, on both turns | SRS097<!-- Each campground the camping module shows is shown as the place it is, and nothing else --> |
+| a header line too wide for the card scrolls to reveal itself, once per turn | SRS107<!-- The camping module shows its campgrounds one at a time, each long enough to see its photos and read its descriptions and whole name, a read neither restarting nor holding the rotation --> |
+| the interval has a floor, the longer of the marquee reveal and the photo holds (*The turn floor*) | SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need --> |
+| the photographs in full colour filling the body, cropped to fill, one at a time by a cut | SRS107<!-- The camping module shows its campgrounds one at a time, each long enough to see its photos and read its descriptions and whole name, a read neither restarting nor holding the rotation --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
+| the two descriptions on the text turn, split by a divider; a lone paragraph where the park has none | SRS097<!-- Each campground the camping module shows is shown as the place it is, and nothing else --> |
+| a rotation bar of one segment per turn, the current one lit | SRS107<!-- The camping module shows its campgrounds one at a time, each long enough to see its photos and read its descriptions and whole name, a read neither restarting nor holding the rotation --> |
+| a read with no campground shows the closed card, worded by cause, as the only turn | SRS102<!-- A failure costs the camping card only what failed, and when no campground is answered in time the card says why --> |
 | the card is one column wide, filling a column region and at the anchor of a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given, and text past the body overflows | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> |
 | the loading line, the closed card for Unavailable, and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |

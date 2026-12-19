@@ -118,11 +118,8 @@ specification {
   tag SRS097
   tag SRS102
   tag SRS103
-  tag SRS105
   tag SRS106
   tag SRS107
-  tag SRS110
-  tag SRS111
   tag SRS116
   tag SRS118
   tag SRS119
@@ -504,9 +501,8 @@ model {
         #SRS092
         #SRS095
         #SRS097
+        #SRS102
         #SRS107
-        #SRS110
-        #SRS111
         #SRS118
         #SRS119
         description '''
@@ -633,7 +629,6 @@ model {
     #SRS090
     #SRS091
     #SRS103
-    #SRS105
     #SRS106
     technology 'HTTPS'
   }

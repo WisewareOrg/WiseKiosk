@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The camping module leaves out campgrounds that take neither trailers nor RVs, or lack a photo or a description
+  Every campground the camping module shows takes travel trailers or RVs, and has a photo and a description of its own to show
 level: 99
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
@@ -11,16 +11,13 @@ rationale: |
   description of its own would leave one of its turns blank. Which campgrounds qualify follows from
   what the board is for, so no operator tunes it.
 ref: ''
-reviewed: Bbc5U2ZA7V5LTVeJlefXCuvBngo0bv3dChLEGOvu_10=
+reviewed: PAudPdIbdppEFlOnJotTTGTyU-UGaqhzAGp_5SR1h0E=
 status: accepted
 text: |
-  The camping module shall leave out of its candidates any campground that allows neither trailers nor
-  RVs, carries no photo at an https address on its source's image host, or has a description of its
-  own that is empty or only whitespace.
+  Every campground the camping module shows shall take travel trailers or RVs and have a photo and a
+  description of its own to show.
 verification-justification: |
-  Settles, in the module's shaping over captured records, that a campground allowing neither trailers
-  nor RVs, one with no photo at an https address on the image host and one with an empty or
-  whitespace-only description are each left out, and that one allowing trailers only, RVs only, or
-  whose only photo is on the image host is kept. Leaves unproven that the source's account of what a
-  campground allows is true of it.
+  Settles, in the module's shaping over captured records, each exclusion and its boundary, a photo
+  counting only where the module may fetch it and a description only where it is not blank. Leaves
+  unproven that the source's account of what a campground allows is true of it.
 verification-method: test

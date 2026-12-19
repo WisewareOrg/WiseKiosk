@@ -4,18 +4,19 @@ header: |
   Pending: a camping header line wider than the card is brought into view
 level: 166
 links:
-- SRS110: gcxMuYW1YkCbeQqGpxf2IiiGMw-CzRflx33HmVpBvi4=
+- SRS107: -h4I5zEv_ZMFG0PCOIaVKgc0WoQdQg3G9JY__jDaf5s=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 4shvhZG6lCOreCRK5P542GW0tnaxJ5aKgey50FbxO3U=
+reviewed: j_71u8SGHmU6y6YeHnCJWDIlriwYtX-g_RTnu2C0dwM=
 status: proposed
 text: |
   Pending: Given a rendered page under a driven clock with a campground name and a park line each
   wider than the card, apply a turn, and observe each line moved off its start once the opening hold
   is over; and, in the shared reveal's own tests, observe an overflowing line carried to the end of
-  what it hides and returned. Lands with #677 Camping module, phase 3: implementation; activated and
-  given a references entry then.
+  what it hides and returned ("read … its whole name", by the reveal the module's UI design spec
+  states, Header). Lands with #677 Camping module, phase 3: implementation; activated and given a
+  references entry then.
 verification-justification: |
   Settles that each line wider than the card moves once the opening hold is over and, by the shared
   reveal's own tests, the whole reveal. Leaves unproven how far a turn carries a long line, and names

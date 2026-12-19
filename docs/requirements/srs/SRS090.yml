@@ -1,27 +1,25 @@
 active: true
 derived: false
 header: |
-  The camping module fetches a photo only among the first its source lists on its image host for the campground drawn to fill a place, at an https address
+  The camping module fetches photos only from its source's own image host, over https, and only for the campgrounds it shows
 level: 93
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A photo's address is third-party record content, so the module fetches only the photos its
-  configuration calls for, those of the campground it has drawn, from the one publisher it reads
+  A photo's address is third-party record content, so the module fetches only the photos a viewer will
+  see, from the one publisher it reads
   (SYS004<!-- Upstream data reaches the display only through the backend -->; the module contract,
   part 5). It is the crafting module's bound on its photos, written again here rather than promoted to
   the framework, every module standing alone.
 ref: ''
-reviewed: gNHzFKc0Sb5OpoKIvvPM0gg9k27LAv2MFjRMvGsMStE=
+reviewed: L_qcUHvXu33_gq_6ZHhYGDQFfcB_i1wW2ekrmAt7-Jw=
 status: accepted
 text: |
-  The camping module shall fetch a photo only at an https address on its source's own image host, and
-  only among the first of the photos its source lists at an https address on that host for the
-  campground drawn to fill a place, as many as its configuration names.
+  The camping module shall fetch photos only from its source's own image host, over https, and only
+  for the campgrounds it shows.
 verification-justification: |
-  Settles, in the module's shaping, that an address is refused for each hostile spelling staged and
-  admitted for the image host in another letter case, and, at the module's route, that only admitted
-  photos of the campground drawn for each place are fetched, the first on the image host, as many as
-  the request's number of photos. Leaves unproven a hostile spelling the checks do not stage.
+  Settles, in the module's shaping, each hostile address staged refused, and, at its route, only the
+  drawn campground's photos fetched, no more than a request's number. Leaves unproven a hostile
+  spelling the checks do not stage.
 verification-method: test

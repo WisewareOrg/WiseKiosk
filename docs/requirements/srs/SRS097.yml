@@ -1,33 +1,28 @@
 active: true
 derived: false
 header: |
-  The camping module heads a campground with its name less its source's administrative tails, over its park and state, inventing neither
+  Each campground the camping module shows is shown as the place it is, and nothing else
 level: 100
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  The tails are the source's bookkeeping rather than the place's name, and cost a header line its width
-  (the module's UI design spec, The turn floor). A viewer is owed where a campground is without a
-  guess, so a state is shown only where the source establishes one.
+  A viewer is owed where a campground is and what it is like, not the source's bookkeeping, and the
+  display is a mood board, so nothing
+  SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
+  rationale lists is shown. The name's tails, the state's sources, the photos' order and the text
+  turn's layout are the module's UI design spec's (Header; Body).
 ref: ''
-reviewed: 4NtyediuKX9QPuaIEaEIhwwuTG39D9aUMRCaGRLP9lc=
+reviewed: m9Fy9S63A6ZhmkCE60k31p-wXcSXKjFOJ_kAOhvUyGk=
 status: accepted
 text: |
-  The camping module shall head each campground with its name as its source publishes it, without
-  surrounding whitespace and less its administrative tails: a final parenthetical; a dash with
-  whitespace on each side and all that follows it; and a comma followed by "Milepost" in any letter
-  case and all that follows it; each removed in turn until none remains, or as published where
-  removing them would leave nothing; over its park and state, the full name of the park it is in
-  followed by a state only where one is known, that of the campground's own physical address, else
-  that of its park where the park lies in exactly one state.
+  Each campground the camping module shows shall be shown as the place it is: its name as a person
+  would say it, the park it is in and that park's state where the source establishes one, its own
+  photos and descriptions, and nothing else.
 verification-justification: |
-  Settles, in the module's shaping over captured names, captured records and constructed cases, each
-  tail form removed with what follows it, stacked tails removed until none remains, a hyphen inside a
-  word, a dash without whitespace on each side and a parenthetical inside the name left whole, a name
-  the removals would empty shown as published, and the park's full name with the state taken from the
-  physical address, else from a park in exactly one state, else none, a mailing address never used;
-  and, on a rendered page, the name and the park and state drawn in the card's header. Leaves unproven
-  whether a trimmed name reads right to a viewer, a tail of a kind the rule does not name, and that
-  the source's addresses and its parks' states are right.
+  Settles, in the shaping, each tail form and each source of the state staged; at the route, a place
+  answered with its own campground's fields and photos and nothing else of the source's; and, on
+  rendered and served pages, the header, the descriptions in order, a photo decoding and nothing else
+  on the card. Leaves unproven whether a trimmed name reads as a person would say it, a tail of a kind
+  the rule does not name, and that the source's records are right.
 verification-method: test

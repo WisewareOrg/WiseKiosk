@@ -1,0 +1,26 @@
+active: false
+derived: false
+header: |
+  Pending: a camping place is answered with its own campground's fields and photos, no more than asked, and nothing of the source's credits, fees, links or name
+level: 167
+links:
+- SRS097: RrM1TnR_vpXBIb343gWOz3PJpEIWcG3YjGeoyzkKSJY=
+normative: true
+rationale: ''
+ref: ''
+reviewed: rxC3THS3uP3bDWI1QyfPPk1TQGoEhGh8PK8c3Zjy3Sg=
+status: proposed
+text: |
+  Pending: Given, at the module's route against a staged source whose campgrounds each carry a
+  distinct name, park, descriptions and photos, more photos than a request asks for among them, and
+  whose records and photos carry a photo credit, fees, a reservation link, an address on the source's
+  site and the source's name in a field other than the descriptions, apply a request for each place,
+  and observe each answered with its own campground's name, park and state and descriptions, at least
+  one and no more of its own photos than the request asks for, and none of the credit, fees, link,
+  address or source name ("its own photos and descriptions, and nothing else", with the photo number
+  the configuration names). Lands with #677 Camping module, phase 3: implementation; activated and
+  given a references entry then.
+verification-justification: |
+  Settles that a place is answered with its own campground's fields and photos, within the number
+  asked, and nothing else the source's records carry. Leaves unproven what a photograph itself shows.
+verification-method: test

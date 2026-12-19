@@ -1,38 +1,26 @@
 active: true
 derived: false
 header: |
-  The camping module shows a settled sample of different campgrounds, each chosen by chance from its source's list and shown with nothing but its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours
+  The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded
 level: 98
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
   A viewer sees a settled sample rather than one that reshuffles on every read, a new box starting a
-  fresh one, and a campground's record changes over weeks, so a day in its place costs a viewer
-  nothing. What a viewer sees of a campground excludes what
-  SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
-  rationale lists, and how the chance is drawn is the module contract's camping record.
+  fresh one, and the list carries no order a viewer is owed, so every campground the module may show
+  has a chance at each reselection. A campground's record changes over weeks, so a day in its place
+  costs a viewer nothing, and how the draw is made is the module contract's camping record.
 ref: ''
-reviewed: v3xCjlSboS8Q3jjCvuZwZr49G6s8aNGxPF7uy1UqTIw=
+reviewed: gj_q_1x-nfPxzH04fUVLVumcvWqH7kuduUC7TeW-wn8=
 status: accepted
 text: |
-  The camping module shall show up to the count of different campgrounds its configuration names, each
-  with its own name, park and state, descriptions and one or more of its own photos, up to as many as
-  its configuration names, and nothing else of it, chosen afresh, on each read for a place that has
-  none, from every eligible campground its source lists that no place holds, each with a chance of being
-  chosen, and kept in its place, whatever its source later lists or answers, until its box changes or
-  its reselection, scheduled at twenty-four hours after its photos loaded.
+  The campgrounds the camping module shows shall be different ones, drawn at random from those it may
+  show, each kept in its place until its box changes or its reselection a day after its photos loaded.
 verification-justification: |
-  Settles, at the route under a driven clock and in the page, from which campgrounds a place is filled
-  and that no two places show one campground, that the fill follows the module's chance and every
-  eligible campground of a short list is chosen over many fills, that each place without a campground
-  is asked on every read and shown only with its own name, park and state, descriptions and photos, at
-  least one and no more than its configuration names, with none of its source's credits, fees, links
-  or name in the answer or on the card, and that a kept campground holds its place whatever its source
-  does until its box changes or its reselection at twenty-four hours. Leaves unproven the reselection
-  across a real day on a running backend, that the chance is fair, what a photograph itself shows, and
-  that a photo displays on the viewer's device, beyond its decoding and displaying on the served page
-  under its shipped policy in the harness's browser, which
-  TST142<!-- Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy -->
-  settles.
+  Settles, at the module's route under a driven clock and a driven draw, different campgrounds in
+  different places, each fill taking what its draw selects, every campground of a short list chosen
+  over many fills, and a kept campground holding its place whatever its source does until its box
+  changes or its reselection, and, on a rendered page, a reselected campground shown without a reload.
+  Leaves unproven that the draw is fair, and the reselection across a real day on a running backend.
 verification-method: test

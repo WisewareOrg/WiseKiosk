@@ -1,29 +1,30 @@
 active: false
 derived: false
 header: |
-  Pending: a read asks for parks no more often than it has camping places with none, and the list is asked once in twenty-four hours
+  Pending: the camping list is asked at most once a day, and parks only for places with none
 level: 160
 links:
-- SRS105: Fbo8RlqO-TJKpfrOoCBz2mzzxDLlNBfK_qvjlCHPkus=
+- SRS103: K4s_oWKptlQj50SohloxCzLUEF8dk1nVtj7nlFXm63g=
 normative: true
 rationale: ''
 ref: ''
-reviewed: l1R-otsnYls1wzof5YFP0sVjGYealf-TIwjTo3BE42E=
+reviewed: bufXnKKrrUBAk6uiyp1mnYtYXFeHeg4QJCiu9ybQbT0=
 status: proposed
 text: |
   Pending: Given, at the module's route under the module's own clock against a staged source that
   counts its requests for parks, some places keeping a campground and others with none, apply a read's
   requests for every place, and then a read in which every place keeps a campground, each up to just
   short of the kept campgrounds' reselection, and observe parks asked no more times in the first read
-  than the places with none, and not at all in the second. Given, at the module's route under the
-  module's own clock against a staged source that counts its requests for the list, no list held,
-  apply requests for several empty places, then a request for an empty place just short of twenty-four
-  hours after the list answered, and then one once they have passed, and observe the list asked once
-  over the first requests, not at all for the second, and once more for the third. Lands with #677
-  Camping module, phase 3: implementation; activated and given a references entry then.
+  than the places with none, and not at all in the second ("nothing a campground it shows does not
+  need"). Given a staged source that counts its requests for the list, no list held, apply requests
+  for several empty places, then a request for an empty place just short of twenty-four hours after
+  the list answered, and then one once they have passed, and observe the list asked once over the
+  first requests, not at all for the second, and once more for the third ("for the list … no more than
+  once in twenty-four hours"). Lands with #677 Camping module, phase 3: implementation; activated and
+  given a references entry then.
 verification-justification: |
-  Settles the park count at its edge, the places with none, that a read of kept places asks for no
-  park, and the list's hold at its edge with fills within it sharing one answer. Leaves unproven a
-  path no staged request reaches, the list's bound across a backend restart, and what the source makes
-  of the rate.
+  Settles the park count at its edge, a read of kept places asking for no park, and the list's hold at
+  its edge with fills within it sharing one answer. Leaves unproven a path no staged request reaches,
+  what the source makes of a park asked once a read for a place that stays empty, the list's bound
+  across a backend restart, and what the source makes of the rate.
 verification-method: test
