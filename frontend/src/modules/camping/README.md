@@ -57,10 +57,10 @@ Stated here so the spec reads whole.
 - **The photo turn cycles the campground's photos**, a new one about every 7 seconds, up
   to 6 by default, in the order the source's list names them; a campground with fewer shows what it
   has, each held longer.
-- **Each turn lasts 45 s by default**. The interval is a setting with a floor: the longer
-  of the time the widest header line takes to scroll and the photo count times a comfortable hold, a
-  configuration asking for less refused when applied, and an
-  omitted interval taken as the longer of 45 s and the floor.
+- **The turn interval is a setting with a floor**: the longer of the time the widest header line
+  takes to scroll and the photo count times a comfortable hold (*The turn floor*). What a deployer
+  may set, and what an omitted interval becomes, is
+  SRS092's<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->.
 - **One card, in the shared card language**, at the crafting card's footprint.
 - **A failed module, or a read with no campground to show, borrows the closed park card's look**,
   carrying the message it is handed.
