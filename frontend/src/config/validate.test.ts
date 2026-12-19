@@ -364,7 +364,7 @@ describe('the configuration validator', () => {
 });
 
 // The crafting module's section. The bounds are SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s literals, stated again here rather than
-// derived from the backend's (TST095<!-- The configuration refuses a craft's count and window just past their bounds, as the backend does -->: each side holds the same literals).
+// derived from the backend's (TST095<!-- The configuration admits a craft's count and window at their bounds and refuses them just past -->: each side holds the same literals).
 describe('the crafting section of the configuration validator', () => {
   const crafting = (options?: unknown) => ({
     modules: [{ region: 'middle_center', module: 'crafting', ...(options === undefined ? {} : { options }) }],

@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestCSPConnectDefaultAndBaseAreExactlySelf
   path: backend/internal/headers/headers_test.go
-  sha: 7826897cc485ee4e6d1e046ceee5e6397e4b1489420a60eb6a53c1d61378b404
+  sha: bcd292fa96f53fb4473ffdec0e2d4ba1aa4769fd88b59c170fc67310b69ff17b
   type: file
 - keyword: func TestCSPImagesComeFromTheSiteOrAnObjectURLOnly
   path: backend/internal/headers/headers_test.go
-  sha: 7826897cc485ee4e6d1e046ceee5e6397e4b1489420a60eb6a53c1d61378b404
+  sha: bcd292fa96f53fb4473ffdec0e2d4ba1aa4769fd88b59c170fc67310b69ff17b
   type: file
 - keyword: test('renders the shipped example configuration with no validation report'
   path: frontend/tests/render/example-configuration.spec.ts
   sha: 52b50e74a42c5cae56e62545522f70d5b182b713fbfb6a139a85cf37b3c6e451
   type: file
-reviewed: cpDVTN4zC3mm8hG7JZEZcxYNR3lGrgGiDMCZF0VQrmw=
+reviewed: osLueR6XQTnn34PTtoMuwiKPqYuDxfUf9Cg5iUycGzk=
 status: proposed
 text: |
   Integration test requesting the backend's frontend-serving route and asserting the response

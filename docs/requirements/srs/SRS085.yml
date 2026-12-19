@@ -1,31 +1,27 @@
 active: true
 derived: false
 header: |
-  The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers
+  The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers
 level: 88
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  Every photo request lands on an image host run by somebody else, so the module asks for none a
-  viewer will not be shown, and none again within twenty-four hours since a published photo does not
-  change. A photo that fails to fetch, or is not a JPEG or PNG, is never shown and is asked for again only
-  when a read draws it; that is bounded by the module's rate bound
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->), and the
-  photos in flight by
-  SRS089<!-- The crafting page asks for its photos one at a time -->.
+  Every photo request lands on an image host run by somebody else, and a published photo does not
+  change, so asking for one more than daily for one box buys a viewer nothing, while a new box needs
+  it again because the module holds only the photo shaped for its box (the module contract's crafting
+  record). A photo that fails holds no answer to keep, so the bound covers a photo while it answers,
+  the framework's rate bound standing behind the rest
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: sxJfCzMIZ_nKTOHLnBS6qYcPLHfEjftG_a7BpALHngI=
+reviewed: jjAVYHFm0T8tPbPtB0yPBSjuNEsRF1zHYQPBWEZ16Js=
 status: accepted
 text: |
-  The crafting module shall request a photo only for a post among the newest of its craft's feed that
-  the craft's configuration samples from. It shall issue no more than one request for any one photo in
-  any twenty-four hours while that photo answers.
+  While a photo answers, the crafting module shall request it no more than once in any twenty-four
+  hours for the box it is drawn in.
 verification-justification: |
-  Settles, at the module's routes, that a list read fetches no photo, that a photo is fetched only
-  among the newest posts of the craft and window the request names, and that a photo asked for again
-  within its hold is not fetched again; in the page's read, that a photo is asked for only for a
-  project the list carries, under its craft's configured window; and, by the declared hold and the
-  framework's test, the per-photo bound. Leaves unproven the bound across a backend restart, the hold
-  being in memory, and what the image host makes of the rate.
+  Settles, at the module's route under its own clock, that a photo is not fetched again for its box
+  up to just short of twenty-four hours whatever asks for it, a photo that answered but will not
+  decode included. Leaves unproven the bound across a backend restart, the photo record being in
+  memory, and what the image host makes of the rate.
 verification-method: test

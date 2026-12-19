@@ -1,32 +1,32 @@
 active: true
 derived: false
 header: |
-  The feed hold and read cadence keep the choice within twenty-four hours and five minutes of the source
+  A kept project is scheduled for reselection at twenty-four hours after its photo loaded, and the next read shows its place's new project
 level: 129
 links:
-- SRS082: 2E6h9wvY17lX5JKieloflrROEkroMHHIam-tmJBaPuc=
+- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST107_TheHoldsAreTwentyFourHoursForAnAnswerAndAtLeastFiveMinutesForAFailure
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 55e82a64b7b148779251af7346b43bc539782d7bd738afca55fb570fc7c1796a
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
-reviewed: 3aLYzV74VxGi0fSufj2Y6VoQrPhJIaf_-_mYKa_jbCw=
+reviewed: CnDIBRP32mTqcFKAvax7mJSjqrVi8GNLF8PrIMQcj1I=
 status: accepted
 text: |
-  On the route's declared policy: the feed's success hold is no longer than twenty-four hours. And on
-  the rendered page under a driven clock, against a staged answer that changes: once the page's
-  five-minute read interval has passed, the changed answer is shown, without the page being reloaded.
+  Given, at the module's route under the module's own clock, a project kept in its place, apply a
+  request for that place just short of twenty-four hours after its photo loaded and another once they
+  have passed, and observe the kept project answered for the first and the place chosen for afresh
+  from the window's newest for the second. Given, on the rendered page, a staged answer for a place
+  that changes between reads, apply the next read, and observe the changed answer shown without a
+  reload.
 verification-justification: |
-  Settles the stated bound from the figure side and the viewer side: the feed's hold is no longer than
-  twenty-four hours, and the page shows a changed answer once its five-minute read interval has passed.
-  Leaves unproven the bound as one observed age, each half holding only its own figure and the bound
-  being their sum by the parent's arithmetic; and any ageing that appears only over a span longer than
-  the suite runs.
+  Settles the reselection on each side of its twenty-four hours, and that a read's new answer for a
+  place reaches the screen without a reload. Leaves unproven the reselection across a real day.
 verification-method: test

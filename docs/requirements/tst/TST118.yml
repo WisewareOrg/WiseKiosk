@@ -1,26 +1,43 @@
 active: true
 derived: false
 header: |
-  Photo requests are issued one at a time
+  The display's requests to the backend stay answered while crafting's reads are out, and the photos the page holds do not grow across reads
 level: 140
 links:
-- SRS089: htKnsVSq1_x4U6vGDpEimzz_P69K8A54sOu4qAG6Vrs=
+- SRS089: RyH2Cc9zzomNQASIi22y9xVz70qvr58QXDIv4_f-hgk=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST118:'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
+- keyword: 'test(''TST118: answers the display'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
   type: file
-reviewed: rgF2BVM52HP91vICPBiYy53mAtyyit8n0HRs8PjsiPw=
+- keyword: 'it(''TST118: holds no more photos'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  type: file
+- keyword: func TestRunningFootprintStaysBounded
+  path: backend/cmd/footprint_linux_test.go
+  sha: 412b0bfa9827558629dfcb6f392e9d97e3102da08ddc446dcdc4adce0a1996fd
+  type: file
+reviewed: OUSag05-kv4STHzk102iwnH33x6qapMPQR8rXXXtvsU=
 status: accepted
 text: |
-  Given a crafting list of several projects and a photo route whose every answer is held open, when
-  the page reads crafting, then at no point is more than one photo request outstanding at the photo
-  route, and each next request is issued only after the previous answer returns.
+  Given a rendered page placing the module at its largest count, the backend holding each of its
+  route's answers open on its connection, apply a read, and observe the display's own requests to the
+  backend answered within their deadlines while crafting's are outstanding. Given the page's read
+  under a driven clock against a stubbed route at the largest count, apply reads in which every place
+  is answered with a new photo, over the check's run, and observe the photos the page holds after the
+  last read no more than after the first, within the check's tolerance. Given the backend's footprint
+  run with the crafting module placed at its largest count, apply its reads over the run, and observe
+  no resource the backend holds growing across them.
 verification-justification: |
-  Settles that the page never has a second photo request outstanding while one is, across a list of
-  several projects. Leaves unproven the behaviour on the real host and a failing photo's effect on the
-  queue, which no case here stages.
+  Settles, on a rendered page at the largest count with crafting's answers held open, that the
+  display's own requests to the backend are answered within their deadlines, and, in the page's read
+  over many reads, that the photos it holds do not grow beyond the check's tolerance, and, in the
+  backend's footprint run with crafting at its largest count, that nothing the backend holds grows
+  across reads. Leaves unproven the display's frames during a cold or warm read and the memory level
+  when the backend shares the display's host, which only the device reads (the appliance's own device
+  checks).
 verification-method: test

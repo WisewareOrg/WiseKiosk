@@ -4,7 +4,7 @@ header: |
   The clock keeps up with real time while the page stays loaded
 level: 40
 links:
-- SYS009: Oqy0AtMBAPlYbzEGcm2h9TaTcqKrFoJzvgGk-h8y0cY=
+- SYS009: EV2rdzpd60z6qjN3e7vnJVzFmtl_gLoZp8ybYUJX_hI=
 normative: true
 rationale: |
   A display is left running for weeks, so the interesting failure is not a clock that renders wrongly
