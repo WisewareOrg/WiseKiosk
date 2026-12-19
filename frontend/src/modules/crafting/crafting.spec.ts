@@ -18,9 +18,10 @@ import {
   serveModuleData,
   test,
   watchTraffic,
-  type Fixture,
 } from '../../../tests/render/harness';
+import { bmpAt, heldReplies, HOST_TIME, pixelAt, placed, rotating } from '../../../tests/render/moodboard-rig';
 
+const SURFACE = { module: 'crafting' };
 const MODULE = '[data-crafting]';
 const CARD = `${MODULE} [data-card]`;
 const TITLE = '[data-crafting-title]';
@@ -31,27 +32,10 @@ const UNREACHABLE = '[data-backend-unreachable]';
 /** The page's read cadence for this module, as a literal (docs/contracts/module-contract.md § Cadence and TTL are chosen together). */
 const READ_INTERVAL_MS = 5 * 60 * 1000;
 const ALMOST = 10_000;
-const HOST_TIME = new Date('2026-08-31T14:00:00Z');
 const MEASURE_FRAME_MS = 100;
 
 /** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module fetches a photo only for a post in its craft's window, at an https address on its source's image host -->). */
 const IMAGE_HOST = 'irepo.primecp.com';
-
-/** The pixel a photo's bytes carry, told apart by position. */
-function pixelAt(position: number): [number, number, number] {
-  return [(position * 53) % 256, (position * 97 + 40) % 256, (position * 31 + 90) % 256];
-}
-
-/** A 1×1 BMP whose one pixel is `pixelAt(position)`: the page types it by the card's media type, and the browser decodes it by its bytes. */
-function bmpAt(position: number): Buffer {
-  const [red, green, blue] = pixelAt(position);
-  const file = Buffer.alloc(58);
-  file.write('BM');
-  [[2, 58], [10, 54], [14, 40], [18, 1], [22, 1]].forEach(([at, value]) => file.writeUInt32LE(value, at));
-  [[26, 1], [28, 24]].forEach(([at, value]) => file.writeUInt16LE(value, at));
-  file.set([blue, green, red], 54);
-  return file;
-}
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
 
@@ -78,13 +62,11 @@ async function staging(page: Page, turns: readonly Staged[], { intervalS = 11 }:
       ]),
     ),
   };
-  const held = new Map<number, Promise<void>>();
+  const holds = heldReplies();
   const served = await serveModuleData(page, async (_asked, body) => {
     const { craft, position } = body as CraftingRequest;
     const at = (position - 1) * 3 + CRAFTS.indexOf(craft);
-    const waiting = held.get(at);
-    held.delete(at);
-    await waiting;
+    await holds.wait(at);
     const title = turns[at];
     return typeof title !== 'string'
       ? title
@@ -94,25 +76,8 @@ async function staging(page: Page, turns: readonly Staged[], { intervalS = 11 }:
     options,
     bodies: served.bodies as CraftingRequest[],
     /** Holds the next reply to the place of turn `at`, the read's last ask unless named, until the returned release is called. */
-    heldReply(at = turns.length - 1) {
-      let release!: () => void;
-      held.set(at, new Promise<void>((resolve) => (release = resolve)));
-      return release;
-    },
+    heldReply: (at = turns.length - 1) => holds.hold(at),
   };
-}
-
-/** Holds the host clock, stages the turns, renders the module and awaits its first title. */
-async function rotating(page: Page, turns: readonly Staged[], staged?: Parameters<typeof staging>[2]) {
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, turns, staged);
-  await render(page, placed(rotation.options));
-  await page.locator(`${MODULE} ${TITLE}`).first().waitFor({ state: 'attached' });
-  return rotation;
-}
-
-function placed(options: Record<string, unknown> = {}, region = 'middle_center'): Fixture {
-  return { modules: [{ region, module: 'crafting', options }] };
 }
 
 /** The turn the card shows: its title, failure status, photo and bar, and where the title and photo sit. */
@@ -191,7 +156,7 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
 }) => {
   const traffic = watchTraffic(page);
   const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-  await render(page, placed(rotation.options));
+  await render(page, placed(SURFACE, rotation.options));
 
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Cabled hat');
   const first = await turnShown(page);
@@ -214,7 +179,7 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
 });
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await rotating(page, ['old-0', 'old-1', 'old-2']);
+  await rotating(page, SURFACE, () => staging(page, ['old-0', 'old-1', 'old-2']));
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText(/^old-/);
 
   await page.evaluate(() => {
@@ -241,7 +206,7 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
   page,
 }) => {
   const titles = ['Cabled hat', 'Linen apron', 'Nine patch'];
-  await rotating(page, titles, { intervalS: NON_DEFAULT_INTERVAL_S });
+  await rotating(page, SURFACE, () => staging(page, titles, { intervalS: NON_DEFAULT_INTERVAL_S }));
 
   const turns = await turnsShown(page, titles.length, NON_DEFAULT_INTERVAL_S * 1000);
 
@@ -258,7 +223,7 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
 const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => `${prefix}-${index}`);
 
 test('TST112: a reply landing mid-rotation does not restart it', async ({ page }) => {
-  await rotating(page, titled('old'));
+  await rotating(page, SURFACE, () => staging(page, titled('old')));
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   const before = await turnIndex(page);
@@ -277,7 +242,7 @@ test('TST112: a reply landing mid-rotation does not restart it', async ({ page }
 });
 
 test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
-  const rotation = await rotating(page, titled('turn'));
+  const rotation = await rotating(page, SURFACE, () => staging(page, titled('turn')));
 
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   rotation.heldReply();
@@ -295,7 +260,7 @@ test('TST112: a reply outstanding does not hold the rotation', async ({ page }) 
 });
 
 test('TST112: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
-  const cold = await rotating(page, ['k1', FAILED_FEED, 'q1', 'k2', 's2', 'q2'], { intervalS: 120 });
+  const cold = await rotating(page, SURFACE, () => staging(page, ['k1', FAILED_FEED, 'q1', 'k2', 's2', 'q2'], { intervalS: 120 }));
   await expect.poll(() => cold.bodies.length, 'the first read asked every place').toBe(6);
   await advanceHostClock(page, 240_000 + ALMOST);
   const title = page.locator(`${MODULE} ${TITLE}`);
@@ -314,7 +279,7 @@ const OVERFLOWING =
   'A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing';
 
 test('TST114: hands an overflowing title to the marquee, which moves it off its start, and leaves the next title, which its header holds, where it is', async ({ page }) => {
-  await rotating(page, [OVERFLOWING, 'Cabled hat', 'Nine patch'], { intervalS: 120 });
+  await rotating(page, SURFACE, () => staging(page, [OVERFLOWING, 'Cabled hat', 'Nine patch'], { intervalS: 120 }));
   await page.clock.runFor(MEASURE_FRAME_MS);
   const title = page.locator(`${MODULE} ${TITLE}`);
   const column = title.locator('..');
@@ -341,7 +306,7 @@ for (const [name, turns] of [
   ['one craft with none and two failed feeds draw three turns', [NO_PROJECT, FAILED_FEED, FAILED_FEED]],
 ] as const satisfies readonly (readonly [string, readonly Staged[]])[]) {
   test(`TST115: ${name}`, async ({ page }) => {
-    const rotation = await rotating(page, turns);
+    const rotation = await rotating(page, SURFACE, () => staging(page, turns));
 
     const shown = await turnsShown(page, turns.length + 1, 11_000);
 
@@ -389,7 +354,7 @@ test('shows that it is reading until its route answers, then why its route faile
   const failing: ModuleAnswer = { status: 503, data: { module: 'crafting', cause: 'upstream_unavailable', message: REASON } satisfies UpstreamFailure };
   const rotation = await staging(page, [failing, failing, failing]);
   const release = rotation.heldReply();
-  await render(page, placed(rotation.options));
+  await render(page, placed(SURFACE, rotation.options));
 
   const loading = page.locator(`[data-region="middle_center"] ${LOADING}`);
   await expect(loading, 'the loading marker is drawn while the reply is held').toBeVisible();
@@ -403,12 +368,12 @@ test('shows that it is reading until its route answers, then why its route faile
 
 test('stands down to nothing while the backend is unreachable, and stops asking it', async ({ page }) => {
   const turns = ['Cabled hat', 'Linen apron', 'Nine patch'];
-  const whileServing = await rotating(page, turns);
+  const whileServing = await rotating(page, SURFACE, () => staging(page, turns));
   await expect(page.locator(MODULE)).toBeVisible();
   expect(whileServing.bodies.length, 'it asked while the backend was serving').toBeGreaterThan(0);
 
   const whileGone = await staging(page, turns);
-  await render(page, placed(whileGone.options), 'frame', { healthz: 'abort' });
+  await render(page, placed(SURFACE, whileGone.options), 'frame', { healthz: 'abort' });
 
   await expect(page.locator(UNREACHABLE)).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
   await expect(page.locator(MODULE)).toHaveCount(0);
@@ -422,7 +387,7 @@ test('stands down to nothing while the backend is unreachable, and stops asking 
 
 test('fits its card inside a third-height region, the photo shrinking rather than overflowing', async ({ page }) => {
   const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-  await render(page, placed(rotation.options, 'upper_third'));
+  await render(page, placed(SURFACE, rotation.options, 'upper_third'));
   await expect(page.locator(CARD)).toBeVisible();
 
   const region = (await regionBoxes(page)).get('upper_third')!;
@@ -481,7 +446,7 @@ test('TST105: shows each project as its place answers, while the first place nev
   await holdHostClock(page, HOST_TIME);
   const rotation = await staging(page, ['k1', FAILED_FEED, NO_PROJECT, 'k2', 's2']);
   const release = [0, 1, 2, 3, 4].map((at) => rotation.heldReply(at));
-  await render(page, placed(rotation.options));
+  await render(page, placed(SURFACE, rotation.options));
   const loading = page.locator(`${MODULE} ${LOADING}`);
   await expect(loading, 'loading while no place has come back').toBeVisible();
 
@@ -520,7 +485,7 @@ test('TST118: answers the display’s liveness asks in time while crafting’s a
   const origin = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
   await page.route(/\/(healthz|api\/crafting)$/, (route) => route.continue({ url: origin + new URL(route.request().url()).pathname }));
   const sixteen = { count: 16, from_newest: 16 };
-  await render(page, placed({ knitting: sixteen, sewing: sixteen, quilting: sixteen }), 'frame', { healthz: 'network' });
+  await render(page, placed(SURFACE, { knitting: sixteen, sewing: sixteen, quilting: sixteen }), 'frame', { healthz: 'network' });
   await expect.poll(() => held.length, 'crafting’s asks reach the backend and are held open').toBeGreaterThan(0);
   const watchedFrom = Date.now();
 
