@@ -2,11 +2,12 @@ package crafting
 
 import (
 	"context"
-	"fmt"
+	"encoding/json"
+	"errors"
+	"maps"
 	"math/rand/v2"
 	"net/http"
-	"slices"
-	"sync"
+	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
@@ -16,128 +17,121 @@ import (
 // generated server interface is what obliges the methods below to exist. Build
 // one with NewRoute.
 type CraftingRoute struct {
-	list  upstream.Route[boundary.CraftingRequest, boundary.CraftingEntries]
-	photo upstream.Route[boundary.CraftingPhotoRequest, photo]
+	card upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]
 }
 
 // NewRoute returns the module's route, answered over transport through two
 // suppliers built from Config: one for the feeds, and one for the photos that
 // holds no failure.
 func NewRoute(transport http.RoundTripper) CraftingRoute {
-	feeds := upstream.NewSupplier(Config(), transport)
-	photos := upstream.NewSupplier(photoConfig(), transport)
-	return CraftingRoute{
-		list: upstream.Route[boundary.CraftingRequest, boundary.CraftingEntries]{
-			Module: Module,
-			Fetch: func(ctx context.Context, request boundary.CraftingRequest) (boundary.CraftingEntries, error) {
-				return list(ctx, feeds, photos, request)
-			},
-		},
-		photo: upstream.Route[boundary.CraftingPhotoRequest, photo]{
-			Module: Module,
-			Fetch: func(ctx context.Context, request boundary.CraftingPhotoRequest) (photo, error) {
-				return fetchPhoto(ctx, feeds, photos, request)
-			},
-			Write: func(w http.ResponseWriter, p photo) {
-				w.Header().Set("Content-Type", p.mediaType)
-				_, _ = w.Write(p.body)
-			},
-		},
+	p := &places{
+		feeds:    upstream.NewSupplier(Config(), transport),
+		photos:   upstream.NewSupplier(photoConfig(), transport),
+		held:     make([][maxCount]heldCard, len(crafts)),
+		lock:     make(chan struct{}, 1),
+		answered: map[photoKey]time.Time{},
 	}
+	return CraftingRoute{card: upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]{
+		Module: Module,
+		Fetch:  p.serve,
+		Write: func(w http.ResponseWriter, card *boundary.CraftingPayload) {
+			if card == nil {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(card)
+		},
+	}}
 }
 
 // PostApiCrafting serves the schema's POST /api/crafting.
 func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) {
-	cr.list.ServeHTTP(w, r)
-}
-
-// PostApiCraftingPhoto serves the schema's POST /api/crafting/photo.
-func (cr CraftingRoute) PostApiCraftingPhoto(w http.ResponseWriter, r *http.Request) {
-	cr.photo.ServeHTTP(w, r)
-}
-
-// list is each craft's chosen projects, interleaved by position, with a craft whose feed fails or
-// has nothing to show carried as its failure in its place.
-func list(ctx context.Context, feeds, photos *upstream.Supplier, request boundary.CraftingRequest) (boundary.CraftingEntries, error) {
-	if err := validate(request); err != nil {
-		return boundary.CraftingEntries{}, upstream.Invalid(err.Error())
-	}
-
-	perCraft := make([][]boundary.CraftingEntry, len(crafts))
-	var wg sync.WaitGroup
-	for i, c := range crafts {
-		wg.Go(func() {
-			projects, err := upstream.Get(ctx, feeds, c.feedURL, parseFeed)
-			chosen := choose(projects, c.asked(request), func(p project) bool {
-				return upstream.Holds(photos, photoTarget(p.photo), loadPhoto)
-			})
-			if err != nil || len(chosen) == 0 {
-				perCraft[i] = []boundary.CraftingEntry{{Available: false, Craft: c.key, Message: &c.failure}}
-				return
-			}
-			for _, p := range chosen {
-				perCraft[i] = append(perCraft[i], boundary.CraftingEntry{Available: true, Craft: c.key, Title: &p.title, Photo: &p.photo})
-			}
-		})
-	}
-	wg.Wait()
-
-	entries := []boundary.CraftingEntry{}
-	for position := range maxCount {
-		for _, own := range perCraft {
-			if position < len(own) {
-				entries = append(entries, own[position])
-			}
-		}
-	}
-	return boundary.CraftingEntries{Entries: entries}, nil
-}
-
-// choose is up to asked.Count of the newest asked.FromNewest projects: first those whose photo
-// held reports, newest first, then the rest of the window in random order.
-func choose(projects []project, asked boundary.CraftingFeedRequest, held func(project) bool) []project {
-	window := projects[:min(asked.FromNewest, len(projects))]
-	var kept, rest []project
-	for _, p := range window {
-		if held(p) {
-			kept = append(kept, p)
-		} else {
-			rest = append(rest, p)
-		}
-	}
-	rand.Shuffle(len(rest), func(i, j int) { rest[i], rest[j] = rest[j], rest[i] })
-	return append(kept, rest...)[:min(asked.Count, len(window))]
+	cr.card.ServeHTTP(w, r)
 }
 
 // photoTarget is the address of the photo at path on the image host.
 func photoTarget(path string) string { return "https://" + imageHost + path }
 
-// photo is a photo's bytes with the media type they give.
-type photo struct {
-	mediaType string
-	body      []byte
+// heldCard is a card kept in its place, with the box it was made for and the moment its photo answered.
+type heldCard struct {
+	width, height int
+	card          boundary.CraftingPayload
+	at            time.Time
 }
 
-func loadPhoto(body []byte) (photo, error) {
-	mediaType, err := photoType(body)
-	return photo{mediaType: mediaType, body: body}, err
+// photoKey is a photo path with the box it was asked for.
+type photoKey struct {
+	photo         string
+	width, height int
 }
 
-// fetchPhoto answers the photo at the request's path on the image host where it is the photo of one
-// of the newest request.FromNewest projects of the request's craft's feed, reading that feed alone.
-// A feed that fails answers with its own failure, and any other request is refused.
-func fetchPhoto(ctx context.Context, feeds, photos *upstream.Supplier, request boundary.CraftingPhotoRequest) (photo, error) {
-	at := slices.IndexFunc(crafts, func(c craft) bool { return c.key == request.Craft })
-	if at < 0 || request.FromNewest < 1 || request.FromNewest > maxFromNewest {
-		return photo{}, upstream.Invalid(fmt.Sprintf("the craft must be one the module carries and its window 1 to %d", maxFromNewest))
-	}
-	projects, err := upstream.Get(ctx, feeds, crafts[at].feedURL, parseFeed)
+// places holds each craft's cards by position and fills an empty place from its feed and a photo.
+type places struct {
+	feeds, photos *upstream.Supplier
+
+	// lock serialises serve and guards held and answered. It is a one-slot channel, not a
+	// sync.Mutex: testing/synctest counts a goroutine blocked on a channel as durably blocked,
+	// and not one blocked on a mutex, so a test cannot wait for a second request to queue on one.
+	lock chan struct{}
+	held [][maxCount]heldCard
+	// answered is the moment each photo, at each box, last answered.
+	answered map[photoKey]time.Time
+}
+
+// serve answers the request's place with its held card, or fills the place. A nil card means the
+// place has no project.
+func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*boundary.CraftingPayload, error) {
+	craftIndex, err := validatePlace(request)
 	if err != nil {
-		return photo{}, err
+		return nil, upstream.Invalid(err.Error())
 	}
-	newest := projects[:min(len(projects), request.FromNewest)]
-	if !slices.ContainsFunc(newest, func(p project) bool { return p.photo == request.Path }) {
-		return photo{}, upstream.Invalid("the path names no photo this route fetches")
+
+	p.lock <- struct{}{}
+	defer func() { <-p.lock }()
+
+	place := &p.held[craftIndex][request.Position-1]
+	if place.width == request.Width && place.height == request.Height && time.Since(place.at) < photoHold {
+		card := place.card
+		return &card, nil
 	}
-	return upstream.Get(ctx, photos, photoTarget(request.Path), loadPhoto)
+
+	// A request queued behind an abandoned fill is not withdrawn, and a fill the page gives up on
+	// finishes, so its photo is recorded and its card held.
+	ctx = context.WithoutCancel(ctx)
+	projects, err := upstream.Get(ctx, p.feeds, crafts[craftIndex].feedURL, parseFeed)
+	if err != nil {
+		return nil, err
+	}
+
+	maps.DeleteFunc(p.answered, func(_ photoKey, at time.Time) bool { return time.Since(at) >= photoHold })
+	options := candidates(projects, request.FromNewest, func(photo string) bool {
+		_, done := p.answered[photoKey{photo, request.Width, request.Height}]
+		return done
+	})
+	if len(options) == 0 {
+		return nil, nil
+	}
+	chosen := options[rand.IntN(len(options))]
+
+	shaped, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) ([]byte, error) {
+		return processPhoto(body, request.Width, request.Height)
+	})
+	at := time.Now()
+	// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->:
+	// the image host answered for this box with a body, a refused body, or one over the ceiling.
+	var failure *upstream.Error
+	if err == nil || errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize) {
+		p.answered[photoKey{chosen.photo, request.Width, request.Height}] = at
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	*place = heldCard{
+		width: request.Width, height: request.Height, at: at,
+		card: boundary.CraftingPayload{Title: chosen.title, MediaType: boundary.Imagejpeg, Photo: shaped},
+	}
+	card := place.card
+	return &card, nil
 }

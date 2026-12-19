@@ -4,7 +4,6 @@
 package crafting
 
 import (
-	"bytes"
 	"encoding/xml"
 	"fmt"
 	"net/url"
@@ -20,24 +19,21 @@ import (
 // Module names this module in a failure body (the boundary path's final segment).
 const Module = "crafting"
 
-// craft is one craft: its name on the boundary, its feed, its failure's wording, and what a
-// request asks of it.
+// craft is one craft: its name on the boundary and its feed.
 type craft struct {
 	key     boundary.CraftingCraft
 	feedURL string
-	failure boundary.CraftingFailureMessage
-	asked   func(boundary.CraftingRequest) boundary.CraftingFeedRequest
 }
 
-// crafts are the crafts the module carries, in the order they are shown (SRS079<!-- The crafting
-// module puts each craft's chosen projects, or that craft's failure, across the boundary -->).
+// crafts are the crafts the module carries; the order they are shown in is the page's
+// (SRS079<!-- The crafting module shows the crafts interleaved by position -->).
 var crafts = []craft{
-	{boundary.Knitting, "https://www.allfreeknitting.com/rss-feed", boundary.KnittingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Knitting }},
-	{boundary.Sewing, "https://www.allfreesewing.com/rss-feed", boundary.SewingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Sewing }},
-	{boundary.Quilting, "https://www.favequilts.com/rss-feed", boundary.QuiltingFeedUnavailable, func(r boundary.CraftingRequest) boundary.CraftingFeedRequest { return r.Quilting }},
+	{boundary.Knitting, "https://www.allfreeknitting.com/rss-feed"},
+	{boundary.Sewing, "https://www.allfreesewing.com/rss-feed"},
+	{boundary.Quilting, "https://www.favequilts.com/rss-feed"},
 }
 
-// imageHost is the one host a photo is taken from (SRS073<!-- The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name -->).
+// imageHost is the one host a photo is taken from (SRS073<!-- The crafting module fetches a photo only for a post in its craft's window, at an https address on its source's image host -->).
 const imageHost = "irepo.primecp.com"
 
 // project is one post of a feed that can be shown: its title and its photo's path on the image host.
@@ -45,8 +41,7 @@ type project struct{ title, photo string }
 
 // excludedCategories are the categories that hold no project, across all feeds, and
 // excludedTitleWords the words that mark a title as holding none
-// (SRS077<!-- The crafting module leaves out posts with no photo, filed under a category that holds
-// no project, or titled as an eBook or lookbook -->).
+// (SRS077<!-- The crafting module leaves out every post its source files as other than a made project, and every post with no photo -->).
 var (
 	excludedCategories = []string{
 		"Knitting Tutorials", "Tips for Knitting", "Knitting Companies", "Knitting for Charity", "Knitting Collections",
@@ -122,61 +117,70 @@ func photoPath(raw string) (string, bool) {
 	return address.RequestURI(), true
 }
 
-// photoType is the media type of a photo, typed by its bytes alone: a JPEG or a PNG, and nothing
-// else (SRS078<!-- The crafting module admits a photo only when its bytes are a JPEG or a PNG image -->).
-func photoType(body []byte) (string, error) {
-	switch {
-	case bytes.HasPrefix(body, []byte("\xFF\xD8\xFF")):
-		return "image/jpeg", nil
-	case bytes.HasPrefix(body, []byte("\x89PNG\r\n\x1a\n")):
-		return "image/png", nil
-	}
-	return "", fmt.Errorf("the photo is neither a JPEG nor a PNG")
-}
-
 // The bounds a request is judged against.
 const (
 	maxCount      = 16
 	maxFromNewest = 50
 )
 
-// validate refuses a request with a count or window outside the bounds. The text says what is
-// accepted and never echoes what was sent.
-func validate(request boundary.CraftingRequest) error {
-	for _, c := range crafts {
-		asked := c.asked(request)
-		if asked.Count < 1 || asked.Count > maxCount || asked.Count > asked.FromNewest || asked.FromNewest > maxFromNewest {
-			return fmt.Errorf("the count must be 1 to %d and its window no smaller than the count and at most %d",
-				maxCount, maxFromNewest)
-		}
-	}
-	return nil
-}
-
 // Config is the policy this module's feed supplier runs under.
 //
-// SuccessTTL is how long a feed or a photo is served from cache, which meets
-// SRS083<!-- The crafting module asks an answering source at most once in twenty-four hours for a craft's feed -->
-// for a feed and SRS085<!-- The crafting module asks for a photo only among the newest posts its craft samples from, at most once in twenty-four hours while it answers -->
-// for a photo; NegativeTTL is a failing feed's own bound
+// SuccessTTL is 0: the module holds each place's card itself (photoHold), so a feed is asked only to
+// fill a place no held card fills
+// (SRS083<!-- The crafting module asks a craft's feed no more than once in a read for each of its places with none -->).
+// NegativeTTL is a failing feed's own bound
 // (SRS084<!-- The crafting module asks a failing source no more often than once every five minutes for a craft's feed -->).
 // RequestsPerMinute, Burst and MaxBytes are this module's free choices, recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 func Config() upstream.Config {
 	return upstream.Config{
-		SuccessTTL:        24 * time.Hour,
+		SuccessTTL:        0,
 		NegativeTTL:       5 * time.Minute,
 		RequestsPerMinute: 10,
-		Burst:             len(crafts) * (1 + maxCount),
+		Burst:             len(crafts) * maxCount,
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          1 << 20,
 	}
 }
 
-// photoConfig is the policy the photo supplier runs under: Config with no failure held, so a photo
-// that fails is asked for again.
+// photoConfig is the policy the photo supplier runs under: Config with no failure held, so the
+// supplier remembers none (the record in serve decides which photo is asked for again), and the photo
+// ceiling for MaxBytes.
 func photoConfig() upstream.Config {
 	policy := Config()
 	policy.NegativeTTL = 0
+	policy.MaxBytes = photoCeiling
 	return policy
+}
+
+// photoCeiling is the most bytes a photo's download may carry, a free choice recorded in
+// docs/contracts/module-contract.md § Writing the module's requirements.
+const photoCeiling = 2304 << 10
+
+// photoHold is how long a held card is served and how long a photo that answered is not asked for
+// again for its box, both from the moment the photo answered (SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->, SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->).
+const photoHold = 24 * time.Hour
+
+// validatePlace refuses a card request outside its bounds and returns the craft's index. The text
+// says what is accepted and never echoes what was sent.
+func validatePlace(request boundary.CraftingRequest) (int, error) {
+	at := slices.IndexFunc(crafts, func(c craft) bool { return c.key == request.Craft })
+	if at < 0 || request.Position < 1 || request.Position > maxCount ||
+		request.FromNewest < 1 || request.FromNewest > maxFromNewest || request.Position > request.FromNewest ||
+		request.Width < 1 || request.Height < 1 {
+		return 0, fmt.Errorf("the craft must be one the module carries, the position 1 to %d, the window no smaller than the position and at most %d, and the box's width and height each at least 1",
+			maxCount, maxFromNewest)
+	}
+	return at, nil
+}
+
+// candidates is the newest fromNewest of projects, less those whose photo path excluded reports.
+func candidates(projects []project, fromNewest int, excluded func(photo string) bool) []project {
+	var out []project
+	for _, p := range projects[:min(fromNewest, len(projects))] {
+		if !excluded(p.photo) {
+			out = append(out, p)
+		}
+	}
+	return out
 }

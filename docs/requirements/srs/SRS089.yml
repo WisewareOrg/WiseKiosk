@@ -1,23 +1,32 @@
 active: true
 derived: false
 header: |
-  The crafting page asks for its photos one at a time
+  The crafting module's reads neither hold up the display nor grow the module's memory, however many places they fill
 level: 92
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS007: 2mmKegZ8-Ic1RIn82ECUrOc6mBq_wP7EtVfRz_IKnfQ=
 normative: true
 rationale: |
-  The Pi Zero-class display host cannot serve every photo at once, and a burst of photo requests
-  queues the backend reachability check behind them, so the display reports a backend that is up as
-  unreachable (SRS026<!-- The display says when the backend is gone -->).
+  The backend may run on its own display's Pi Zero-class host, a minimum
+  SYS007<!-- The declared minimum host, and staying within it --> obliges WiseKiosk to run on
+  (README § Minimum specs), and where it does, a cold read fills up to 48 places, each a feed, a photo and its
+  shaping, beside drawing the display, while a burst of requests can queue the display's own check on
+  the backend behind it (#709 Crafting's photo swap stalls the Pi Zero W panel;
+  SRS026<!-- The display says when the backend is gone -->). How reads are paced, coalesced and given
+  way to is the design's, recorded in the module contract's crafting record.
 ref: ''
-reviewed: 9hvGhgbMevwj0yUOSkl2VkOiHf2mcKYwK2lKkTh-_cE=
+reviewed: AxNx-FG0Lfsm7Lad7SA3xHHSoz0AZh-H96XFeKSkvbM=
 status: accepted
 text: |
-  Each placement of the crafting module shall have at most one photo request outstanding at any
-  time.
+  The crafting module shall carry out its reads, however many places they fill and for as long as the
+  display runs, without holding up the display's frames or its requests to the backend and without
+  growing the memory the module holds from one read to the next.
 verification-justification: |
-  Settles, by driving the page's reading with photo answers held open, that no second photo request is
-  outstanding while one is. Leaves unproven the behaviour on the real Pi Zero-class host, and that the
-  reachability check is not delayed in a real browser's connection pool.
+  Settles, on a rendered page at the largest count with crafting's answers held open, that the
+  display's own requests to the backend are answered within their deadlines, and, in the page's read
+  over many reads, that the photos it holds do not grow beyond the check's tolerance, and, in the
+  backend's footprint run with crafting at its largest count, that nothing the backend holds grows
+  across reads. Leaves unproven the display's frames during a cold or warm read and the memory level
+  when the backend shares the display's host, which only the device reads (the appliance's own device
+  checks).
 verification-method: test

@@ -1,28 +1,25 @@
 active: true
 derived: false
 header: |
-  The crafting module takes its projects from one external craft-project source, and their photos only from its image host, for projects its feeds name
+  The crafting module fetches a photo only for a post in its craft's window, at an https address on its source's image host
 level: 76
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  That an upstream-backed module reads exactly one source is the module contract's part 5, and this
-  item says which kind of source the crafting module's is, its feeds and its image host being calls to
-  one publisher. A photo's address comes from third-party feed content, so a photo named off that
-  publisher's own image host would have the backend issue a request its configuration never called for
-  (SYS004<!-- Upstream data reaches the display only through the backend -->).
+  A photo's address is third-party feed content, so the module fetches only the photos its
+  configuration calls for, those of the posts it may show, from the one publisher it reads
+  (SYS004<!-- Upstream data reaches the display only through the backend -->; the module contract,
+  part 5).
 ref: ''
-reviewed: Gc-JeAnWccgj2u3gGFunrYvv1d7mQI2it0iS3r7_dP4=
+reviewed: FGYjpRHTcm-1JB8MBmPvn9RyhT_LD3c6e8ey0wa6U2Y=
 status: accepted
 text: |
-  The crafting module shall take the craft projects it shows from one external craft-project source,
-  and shall derive them from no other; it shall fetch a photo only from that source's own image host,
-  over https, and only for a project its feeds name, and shall fetch no other photo.
+  The crafting module shall fetch a photo only at an https address on its source's own image host,
+  and only for a post among the newest in its craft's configured recent window.
 verification-justification: |
-  Settles that the page reaches only the module's own routes and draws what they answer, and that a
-  photo is fetched only on the source's image host over https and only for a post the feeds name, a
-  refused one never fetched. Leaves unproven a second source behind the first, the source being
-  another party's system; requests beyond the traffic the harness observes; and any hostile spelling
-  the checks do not stage.
+  Settles, in the module's shaping, that an address is refused for each hostile spelling staged
+  and admitted for the image host in another letter case, and, at the module's route, that only an
+  admitted photo of a post inside the window a request names is fetched. Leaves unproven a hostile
+  spelling the checks do not stage.
 verification-method: test

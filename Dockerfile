@@ -10,14 +10,14 @@ RUN frontend/node_modules/.bin/vite build frontend
 # deployment's configuration comes from instead is ADR 0021 rev 5's and ADR 0020 rev 6's.
 RUN rm -f frontend/dist/config.json
 
-FROM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src/backend
 COPY backend/ ./
 COPY boundary/ ../boundary/
 RUN go generate ./internal/boundary
 RUN CGO_ENABLED=0 go build -o /out/wisekiosk ./cmd
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk upgrade --no-cache
 # Why the image carries trust anchors is docs/ARCHITECTURE.md § Deployment's.
 RUN apk add --no-cache ca-certificates

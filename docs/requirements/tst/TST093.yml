@@ -1,33 +1,34 @@
 active: true
 derived: false
 header: |
-  A photo off the source's image host, not over https, or named by no post in the feeds is refused
+  A photo is fetched only for a post in its craft's window, at an https address on the source's image host
 level: 115
 links:
-- SRS073: 2acjLfORsXzzN7a9S-qEHdGekvNaJ_gK0LdTpB8Cim0=
+- SRS073: La0SCfYQuJcsm27TcoEYzgjRFX8ZkKbSvaFLa66MJ1g=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T)
+- keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+  sha: 1caaa81d0aaa6dc0dcad5b36a50caaa1a866e2dc7c2c946fb82f7f399de8307d
   type: file
-reviewed: tvp4R8NxoYWJ1uP071FUirUWkySG9BpNWHB68kajeBU=
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  type: file
+reviewed: lCzM51k7qwC0cl6XcshoDAz2GmfFy7TDcqz1XlNZkcI=
 status: accepted
 text: |
-  In the module's shaping, without a network: a photo address is refused for each of an http scheme;
-  a loopback or internal address; a user-information trick, the image host written before an at-sign
-  and another host after it; a suffix trick, the image host followed by another domain; a different
-  port; and an unrelated host, by name and as a public IP literal. The valid variant, the image host
-  spelled in a different case, is admitted. And at the module's photo route, through its own supplier
-  against a staged source: a path that would make the photo's address name another host or another
-  port, and the path of an image-host photo no post in the feeds names, are each refused as invalid
-  parameters with no photo fetched, while a path asked while its craft's feed is failing is answered with that feed's own failure, and
-  the photo a post names is served.
+  Given photo addresses in the module's shaping, without a network, apply an http scheme, a loopback
+  or internal address, the image host before an at-sign with another host after it, the image host
+  followed by another domain, a different port, and an unrelated host by name and as a public IP
+  literal, and observe each refused, and the image host in another letter case admitted. Given, at the
+  module's route against a staged source, a feed naming beside image-host photos a photo at each of
+  those addresses and posts beyond the window a request names, apply a request for every place of
+  that craft, and observe at the source that only image-host photos of posts inside the window are
+  fetched.
 verification-justification: |
-  Settles that the shaping admits a photo address only where it names the source's image host over
-  https, across the hostile spellings listed, and that the photo route fetches a photo only for a post
-  the feeds name, refusing every other path with no photo fetched. Leaves unproven any hostile spelling
-  the checks do not hold.
+  Settles the fetchable set across the hostile spellings staged and the window's edge. Leaves
+  unproven a hostile spelling the checks do not stage.
 verification-method: test

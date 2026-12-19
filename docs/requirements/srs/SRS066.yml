@@ -4,7 +4,7 @@ header: |
   The park-wait-times module excludes entities its configuration or its own defaults name
 level: 69
 links:
-- SYS011: a3bqZRtHE8ujrhIgBKFUtcxWGSCLRHsqU6GgDgwwR38=
+- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
 normative: true
 rationale: |
   The source types every one of a park's queued rides as an ATTRACTION, and it types some things

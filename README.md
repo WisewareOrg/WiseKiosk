@@ -21,7 +21,8 @@ the documented six-part contract in
 spare desktop. The display is driven by a browser on a host of Raspberry Pi Zero capability
 (SRS021<!-- Frontend runs on a Pi Zero-class browser host -->). These are the minimum WiseKiosk
 declares, and SYS007<!-- The declared minimum host, and staying within it --> is the obligation to
-run on them and to keep running there. They are set by what an operator is likely to already have
+run on them and to keep running there. A Raspberry Pi Zero-class host can run its own backend for its
+own display, though not for several displays, and the backend is free to run elsewhere. They are set by what an operator is likely to already have
 rather than by what WiseKiosk would prefer — requiring a particular machine would make that choice
 for them (SRS019<!-- The backend runs on every supported architecture -->). Which machines an
 operator buys, and how they are provisioned, is theirs.

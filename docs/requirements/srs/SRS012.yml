@@ -12,8 +12,9 @@ rationale: |
   (SYS004<!-- Upstream data reaches the display only through the backend -->). The client-facing
   form of a rejection is specified by SRS013<!-- Client-facing contract for rejected requests -->.
   What a given source's constraint is — a code format, an enumerated identifier set — is that module's
-  own obligation under ADR 0012 rev 2, not this one's; naming examples here would put two modules'
-  requirements in a framework item.
+  design, declared in its boundary-schema fragment and recorded in the module contract
+  (ADR 0012 rev 3), not this one's; naming examples here would put two modules' designs in a framework
+  item.
 
   Verification lands with the first module end-to-end (#12) rather than with the backend skeleton:
   the rejection is against the constraint a source declares, and a skeleton registers no source to
@@ -24,7 +25,7 @@ rationale: |
   is missing is a verifying item that can name a declared constraint, not the behaviour or its
   exercise.
 ref: ''
-reviewed: QpyVdrVbubKqtJYYaa8EezkVUHR1OVgKl7rJCwsDXpk=
+reviewed: pZL0FMd4LHlo2PdenFAbNDWga4cRXR1RT9rDL_4_FOQ=
 status: accepted
 text: |
   The backend shall validate each request's parameters against the known-good

@@ -25,15 +25,15 @@ a module is identified by what a viewer gets from it and never by the service it
 named in the architecture model's external system and in the route key, and nowhere in the tree.
 
 That a module is a need at all is
-[ADR 0012 rev 2](../../../docs/decisions/0012-module-requirements-in-tree.md). A module not on the
+[ADR 0012 rev 3](../../../docs/decisions/0012-module-requirements-in-tree.md). A module not on the
 roster in [`README.md`](../../../README.md) has nothing authorising a need for it.
 
 ## Which shape
 
 **Upstream-backed** or **local**, and it changes the size of the job. A local module renders from
 something already present, fetches nothing, and has no shaping library, no route registration and no
-boundary-schema fragment — so no source, parameter-pattern, payload or timing items, and one drawn
-element. Settle this first; most of the contract's clauses are marked with the shape they apply to.
+boundary-schema fragment — so no source or timing items, and one drawn element. It may still have
+configuration-bound and host-cost items. Settle this first; most of the contract's clauses are marked with the shape they apply to.
 
 **What crosses the boundary is generated on both sides, and that reaches further than the payload.**
 The names of the parameters a request carries and the props the failure path renders are boundary
@@ -80,7 +80,10 @@ figure visible to a reviewer, who otherwise sees only the figures that were writ
    **It obliges a capability** — *shall be capable of showing …* — because a module is configured in
    or left out; the contract says why.
 2. **The `SRS` decomposition.** What is true of this module and nothing else. Each names its module —
-   beneath a module need that is the item's correct form, not an instance to triage away.
+   beneath a module need that is the item's correct form, not an instance to triage away. An
+   upstream-backed module also writes its request-validation `TST` under SRS012, beside step 3's
+   stubs. A module that may cost its host something a framework item does not bound states that
+   limit, linked to SYS007, and names in its justification any part only the device reads.
 3. **One `Pending:` `TST` stub per active `SRS`** — [pending-stub](../pending-stub/SKILL.md).
 4. **Draw the module** — [arch-model](../arch-model/SKILL.md). Every module gains a component under the
    frontend; an upstream-backed one also gains a backend component, an external system and the edge to

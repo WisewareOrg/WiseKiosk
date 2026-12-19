@@ -1,31 +1,27 @@
 active: true
 derived: false
 header: |
-  The crafting module draws a craft's failure as the entry it is handed, in that craft's place
+  The crafting module shows a craft as its failure, in one turn saying why, exactly when none of its places comes back with a project
 level: 91
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  Only the backend knows whether a craft's feed is empty, so the module draws the failure
-  entry it is handed rather than one it derives from a craft missing from the reply; a craft whose
-  photos all failed to load is the page's to draw, which
-  SRS079<!-- The crafting module puts each craft's chosen projects, or that craft's failure, across the boundary -->
-  settles. It draws it as the
-  park-wait-times module draws a wait
-  (SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed -->).
+  A viewer sees where a craft's projects would have been and why there are none, while a craft with
+  any project shows those alone, a kept project outliving its feed. A read in which nothing comes back
+  is the module's unavailable state instead
+  (SRS001<!-- A failed module shows why, and only that module -->), and the wording by cause is the
+  module's UI design spec's.
 ref: ''
-reviewed: QtmEHn73gsB5jpVS8qLZlEDArUDOHGsrZd-kiQ8Mpz4=
+reviewed: oTtWTpxAKeBWTFJsaDYV49WcB8P0lnn3824O-uUbhaQ=
 status: accepted
 text: |
-  The crafting module shall draw a craft's failure entry, as the reply hands it, as a turn of its own in
-  that craft's place, saying why; it shall never decide for itself that a craft is empty, and the other
-  crafts shall keep their turns.
+  In a read in which any place comes back, with a project or as having none, the crafting module
+  shall show a craft as one turn of its own in its first place, saying why it has no project, if and
+  only if none of that craft's places comes back with a project.
 verification-justification: |
-  Settles, on a rendered page, that a failure entry the reply hands is drawn as a turn of its own in
-  its place with its reason as handed, the other crafts keeping their turns, that a reply whose every
-  entry is a failure draws each as its own turn, and that a craft the reply carries no entry for is
-  drawn no turn, the page inventing none. Leaves unproven whether a viewer across a room reads the
-  turn as a failure, a judgement about a real display rather than a rendered page, and that the
-  reason is true of the feed, which is the backend's to know.
+  Settles, at the module's route, each way staged that a place is left without a project, and, in
+  the page's read and on a rendered page, that a craft left with none is shown as one turn in its
+  first place worded by its cause, while a craft with any project is shown by its projects alone.
+  Leaves unproven whether a viewer across a room reads the turn as a failure.
 verification-method: test
