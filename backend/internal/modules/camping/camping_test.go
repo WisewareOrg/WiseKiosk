@@ -99,12 +99,6 @@ func namesOf(campgrounds []campground) []string {
 	return names
 }
 
-// withAddress is the record with its addresses replaced.
-func withAddress(r record, addresses ...address) record {
-	r.addresses = addresses
-	return r
-}
-
 func TestTST119_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
 	admitted := recordOf("admitted", "dino")
 	admitted.images = []string{"https://WWW.NPS.Gov/a.jpg"}
