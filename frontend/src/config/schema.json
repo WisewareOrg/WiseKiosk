@@ -47,6 +47,7 @@
               { "$ref": "#/$defs/weatherOptions" },
               { "$ref": "#/$defs/parkWaitTimesOptions" },
               { "$ref": "#/$defs/craftingOptions" },
+              { "$ref": "#/$defs/campingOptions" },
               { "type": "object" }
             ]
           }
@@ -82,7 +83,28 @@
                 "properties": { "module": { "const": "crafting" } }
               },
               "then": {
-                "properties": { "options": { "$ref": "#/$defs/craftingOptions", "default": {} } }
+                "properties": {
+                  "options": {
+                    "$ref": "#/$defs/craftingOptions",
+                    "type": "object",
+                    "properties": {
+                      "rotation_interval_seconds": { "default": 11 },
+                      "knitting": { "default": {} },
+                      "sewing": { "default": {} },
+                      "quilting": { "default": {} }
+                    },
+                    "default": {}
+                  }
+                }
+              },
+              "else": {
+                "if": {
+                  "required": ["module"],
+                  "properties": { "module": { "const": "camping" } }
+                },
+                "then": {
+                  "properties": { "options": { "$ref": "#/$defs/campingOptions", "default": {} } }
+                }
               }
             }
           }
@@ -215,26 +237,22 @@
           "title": "Rotation interval seconds",
           "description": "Seconds each project is shown before the rotation advances to the next (SRS086<!-- The crafting module shows its projects one at a time, advancing at the interval its configuration sets whether or not a read arrives -->). Floored at eleven seconds; the crafting module README gives the derivation of the floor (SRS087<!-- The crafting module brings the hidden part of a project's title into view -->).",
           "type": "number",
-          "minimum": 11,
-          "default": 11
+          "minimum": 11
         },
         "knitting": {
           "title": "Knitting",
           "description": "What this placement asks of the knitting feed.",
-          "$ref": "#/$defs/craftingFeed",
-          "default": {}
+          "$ref": "#/$defs/craftingFeed"
         },
         "sewing": {
           "title": "Sewing",
           "description": "What this placement asks of the sewing feed.",
-          "$ref": "#/$defs/craftingFeed",
-          "default": {}
+          "$ref": "#/$defs/craftingFeed"
         },
         "quilting": {
           "title": "Quilting",
           "description": "What this placement asks of the quilting feed.",
-          "$ref": "#/$defs/craftingFeed",
-          "default": {}
+          "$ref": "#/$defs/craftingFeed"
         }
       }
     },
@@ -281,6 +299,55 @@
         { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 14 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 14 } } } },
         { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 15 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 15 } } } },
         { "if": { "required": ["count"], "properties": { "count": { "type": "integer", "minimum": 16 } } }, "then": { "properties": { "from_newest": { "type": "integer", "minimum": 16 } } } }
+      ]
+    },
+    "campingOptions": {
+      "title": "Camping options",
+      "description": "The camping module's section: what a placement of the module asks of it. Every key is omissible, and a placement configured with none of them takes the defaults below (SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->).",
+      "$comment": "The if/then ladder in allOf encodes the interval's floor, the longer of 12.21 s and six seconds a photo, and its default, the longer of 45 s and that floor, one rung per photo count, the top rung being the photo count's maximum; JSON Schema cannot state either as a computation on another property.",
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "title": "Count",
+              "description": "How many campgrounds the module shows.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24,
+              "default": 8
+            },
+            "photos_per_campground": {
+              "title": "Photos per campground",
+              "description": "How many of a campground's photos the module shows.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14,
+              "default": 6
+            },
+            "rotation_interval_seconds": {
+              "title": "Rotation interval seconds",
+              "description": "Seconds each turn of a campground is shown before the rotation advances; no shorter than the turns need, and by default the longer of 45 seconds and that floor.",
+              "type": "number"
+            }
+          }
+        },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 1 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 12.21, "default": 45 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 2 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 12.21, "default": 45 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 3 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 18, "default": 45 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 4 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 24, "default": 45 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 5 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 30, "default": 45 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 6 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 36, "default": 45 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 7 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 42, "default": 45 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 8 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 48, "default": 48 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 9 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 54, "default": 54 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 10 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 60, "default": 60 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 11 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 66, "default": 66 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 12 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 72, "default": 72 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 13 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 78, "default": 78 } } } },
+        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 14 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 84, "default": 84 } } } }
       ]
     }
   }

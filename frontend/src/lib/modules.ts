@@ -1,6 +1,8 @@
 import type { Component } from 'svelte';
 
 import type { ModuleOptions, ParkWaitTimesOptions, WeatherOptions } from '../config/types';
+import Camping from '../modules/camping/Camping.svelte';
+import { readCamping } from '../modules/camping/camping';
 import Clock from '../modules/clock/Clock.svelte';
 import Crafting from '../modules/crafting/Crafting.svelte';
 import { readCrafting } from '../modules/crafting/crafting';
@@ -88,6 +90,14 @@ export const modules: Record<string, ModuleEntry> = {
     // How often the module is re-read; the backend holds each card for
     // SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s
     // hold (docs/contracts/module-contract.md § Cadence and TTL are chosen together).
+    readIntervalMs: 5 * 60 * 1000,
+  },
+  camping: {
+    component: Camping,
+    // The reading is each of its campgrounds in turn, in modules/camping/camping.ts.
+    read: readCamping,
+    // How often the module is re-read; the backend holds each campground list for a day, so a read
+    // seldom changes the answer (docs/contracts/module-contract.md § Cadence and TTL are chosen together).
     readIntervalMs: 5 * 60 * 1000,
   },
 };

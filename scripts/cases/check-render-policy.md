@@ -6,7 +6,8 @@ The inputs this check has been run against, in both directions. What it *asserts
 The recipe builds the render tier's production configuration
 (`frontend/vite.config.render.ts`) and previews it under `preview.headers` — the backend's tracked
 `csp.txt` and `permissions-policy.txt`, read by `frontend/vite.config.ts` — then runs the
-example-configuration and emission specs and the crafting module's policy spec at each of the
+example-configuration and emission specs and each mood-board module's policy spec (crafting's,
+camping's TST142<!-- A photo carried in the camping answer decodes and displays on the served page under its shipped policy -->) at each of the
 three supported viewports.
 `frontend/tests/render/harness.ts`'s `render()` collects every console message under this project
 and asserts none matches `Content Security Policy`, `Permissions-Policy` or `Unrecognized feature`.
