@@ -1,0 +1,127 @@
+{
+ "total": "2",
+ "limit": "50",
+ "start": "0",
+ "data": [
+  {
+   "id": "7AFE0D29-866B-4025-A403-3BCE20E4CF32",
+   "url": "https://www.nps.gov/dino/planyourvisit/rainbowparkcampground.htm",
+   "name": "Rainbow Park Campground",
+   "parkCode": "dino",
+   "description": "Rainbow Park Campground is closed due to significant storm damage until repairs are completed, likely through spring of 2027. It is 28 miles (45 km) from the Quarry Visitor Center in the Utah portion of the monument. It is located on a dirt road that is impassable when wet. The campground sits beside the Green River near the Rainbow Park Boat Ramp at the head of Split Mountain Canyon. Rainbow Park Campground is typically open year-round, but there is no winter maintenance on the unpaved road.",
+   "accessibility": {
+    "rvAllowed": "1",
+    "trailerAllowed": "0"
+   },
+   "addresses": [
+    {
+     "type": "Physical",
+     "city": "Jensen",
+     "stateCode": "UT"
+    },
+    {
+     "type": "Mailing",
+     "city": "Jensen",
+     "stateCode": "UT"
+    }
+   ],
+   "images": [
+    {
+     "credit": "NPS",
+     "title": "Rainbow Park Campsite",
+     "altText": "Picnic table and tent at a campsite with a river in the background.",
+     "caption": "Campsite at Rainbow Park Campground",
+     "url": "https://www.nps.gov/common/uploads/structured_data/54B8CECA-DCFA-EBF4-4F09966ACD493402.jpg"
+    },
+    {
+     "credit": "NPS / Molly Swindle",
+     "title": "Rainbow Park Picnic Table and Fire Pit",
+     "altText": "A picnic table and fire grate in the Rainbow Park Campground.",
+     "caption": "Each campsite is equipped with a picnic table and fire grate.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/ABA774AF-098D-A406-6C9EC4C886FE2B1B.jpg"
+    },
+    {
+     "credit": "NPS / Molly Swindle",
+     "title": "Self-Registration & Information Kiosk",
+     "altText": "A shaded wooden kiosk with park information beside some trash receptacles.",
+     "caption": "Register and check current fire restrictions at the information kiosk.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/ABB654AD-BDBF-B01E-E79A59175AF5E731.jpg"
+    },
+    {
+     "credit": "NPS / Jake McFee",
+     "title": "Rainbow Park in Late Fall",
+     "altText": "Snow-covered canyons at Rainbow Park in late Fa;;",
+     "caption": "Although open year-round, Rainbow Park Campground is typically inaccessible in winter.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/ABE99283-E1C2-3DA0-42033314042F8858.jpg"
+    }
+   ]
+  },
+  {
+   "id": "32C0E210-8389-49F0-BFDF-B434678FCFEE",
+   "url": "https://www.nps.gov/dino/planyourvisit/echoparkcampground.htm",
+   "name": "Echo Park Campground",
+   "parkCode": "dino",
+   "description": "The campground is located along the Green River, 38 miles (61 km) north of the Canyon Visitor Center. Bighorn sheep and mule deer frequently roam through the area. Unimproved hiking trails lead to the confluence of the Green and Yampa Rivers or to views of the Mitten Park Fault. The unpaved road to Echo Park can become impassable when wet.",
+   "accessibility": {
+    "rvAllowed": "0",
+    "trailerAllowed": "0"
+   },
+   "addresses": [
+    {
+     "type": "Physical",
+     "city": "Dinosaur",
+     "stateCode": "CO"
+    },
+    {
+     "type": "Mailing",
+     "city": "Jensen",
+     "stateCode": "UT"
+    }
+   ],
+   "images": [
+    {
+     "credit": "NPS",
+     "title": "Echo Park Campground",
+     "altText": "A blue tent sits in an open field with a pinnacle of rock in the background",
+     "caption": "Campsites in Echo Park provide views of the surrounding scenery.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/953AE447-D943-1459-15C72D1731CFA1B7.jpg"
+    },
+    {
+     "credit": "NPS / Molly Swindle",
+     "title": "Echo Park Cooking Area",
+     "altText": "A fire grate beside a log for sitting in the Echo Park Campground.",
+     "caption": "All fires must be built inside the fire grates provided at the campground.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/E92085C0-B2C0-0C36-9736703F72DC6A09.jpg"
+    },
+    {
+     "credit": "NPS / Molly Swindle",
+     "title": "Echo Park Campsite",
+     "altText": "A campsite equipped with a fire pit and picnic table.",
+     "caption": "Campsites at Echo Park Campground are equipped with picnic tables and fire grates.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/E9470369-FF4C-75E4-CA4B604E860B011F.png"
+    },
+    {
+     "credit": "NPS / Molly Swindle",
+     "title": "Echo Park Camper",
+     "altText": "A truck-top camper in the Echo Park Campground.",
+     "caption": "While RVs and trailers are prohibited, high-clearance vans and trucks with camper tops are allowed in Echo Park Camprgound.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/E96472E5-0F91-683D-B94A6A065957F031.png"
+    },
+    {
+     "credit": "NPS",
+     "title": "Echo Park Group Site",
+     "altText": "Brown and white sign with trees and rock spire in the background.",
+     "caption": "The group campsite at Echo Park Campground has room for up to 25 people.",
+     "url": "https://www.nps.gov/common/uploads/structured_data/4E7791DC-CA60-7176-AC7697A00BB84292.jpg"
+    },
+    {
+     "credit": "NPS",
+     "title": "Echo Park Campsite #1",
+     "altText": "Campsite with picnic table and rock spire in the background.",
+     "caption": "Many campsites at the Eco Park Campground have views of Steamboat Rock",
+     "url": "https://www.nps.gov/common/uploads/structured_data/4E8CF415-DC6D-60B1-6D34FE4704FA6859.jpg"
+    }
+   ]
+  }
+ ]
+}
