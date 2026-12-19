@@ -1,19 +1,21 @@
 active: false
 derived: false
 header: |
-  Pending: the text turn draws the park's description over the campground's, and the campground's alone when the park's is empty
+  Pending: the text turn draws the park's description over the campground's, and the campground's alone when the park has none
 level: 165
 links:
-- SRS109: NRfi3YXD7UTu7ei-Xss8y8SO0YoxhhFv1DEcPICme1c=
+- SRS109: OHZd6rxh6lN8ZbEfDxIadns8sw0j4u_8g0GGULPoAuA=
 normative: true
 rationale: ''
 ref: ''
-reviewed: KhtDlQYstAHTaGsA4cwQhcv2w10oKCfhV1g1gEW-tnw=
+reviewed: YY5yhnsnMNjU8xoBhU7pVIfy4wTHccBGOXq195lY2vI=
 status: proposed
 text: |
-  Pending: render test, asserting that the park's description is drawn above the campground's own,
-  and that with an empty park description the campground's is drawn alone and nothing stands in the
-  park's place. Lands with #677 camping implementation; activated and given a references entry then.
+  Pending: Given a rendered page with a campground whose park has a description and one whose park has
+  none, apply a text turn for each, and observe the park's description drawn above the campground's
+  own for the first, and the campground's drawn alone with nothing in the park's place for the second.
+  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
+  then.
 verification-justification: |
   Settles the order of the two and the lone case. Leaves unproven the fit of the text in every region.
 verification-method: test

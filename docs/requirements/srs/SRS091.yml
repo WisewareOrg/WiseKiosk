@@ -1,26 +1,27 @@
 active: true
 derived: false
 header: |
-  The camping module sends its source's key only to that source's records host, in a request header
+  The camping module sends its source's key only to its records host, and never as part of a request's address
 level: 94
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A key in a URL would be held as part of every cached address (the module contract, part 5), and one
-  sent to the image host, which needs none, hands a credential to a host the source never named as its
-  recipient.
+  A key sent to the image host, which needs none, hands a credential to a host the source never named
+  as its recipient, and a key in an address is held as the key of every cached answer and carried in
+  any failure that echoes the address, the leak paths
+  SRS008<!-- No secret value in any backend output --> names. No other module reads a keyed source,
+  and the form the key travels in is the design's, recorded in the module contract's camping record.
 ref: ''
-reviewed: R7km4M9QFwFEfOGfJxEy4uS_53DcEdYNwX28bCpIm9Y=
+reviewed: And8hYX9kymyk4o28KpeXissl4LjCaLNJqdsNpbWIEg=
 status: accepted
 text: |
   The camping module shall send the key its source needs only with requests to that source's records
-  host, and only in a request header. It shall never send the key in a URL, and never with a request
-  to the image host.
+  host, and never as part of a request's address.
 verification-justification: |
-  Settles, at the module's route over two staged hosts with a key delivered through its file, that
-  every request to the records host carries the key in a request header and not in its URL, and that
-  no request to the image host carries it. Leaves unproven requests the staged reads do not cause,
-  and what the records host does with the key; that the key appears in no reply, header or log is
-  SRS008's<!-- No secret value in any backend output -->.
+  Settles, at the module's route over a staged records host and a staged image host with a key
+  delivered through its file, that every request to the records host carries the key and none carries
+  it in its address, and that no request to the image host carries it. Leaves unproven requests the
+  staged reads do not cause, and what the records host does with the key; that the key appears in no
+  reply, header or log is SRS008<!-- No secret value in any backend output -->'s.
 verification-method: test

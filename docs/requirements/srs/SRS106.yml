@@ -4,27 +4,24 @@ header: |
   The camping module asks a failing source no more often than once every five minutes for its list or any one park
 level: 109
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A failing source holds no answer, so the figure is argued from recovery, as the park-wait-times
-  module's failing bound is
-  (SRS064<!-- The park-wait-times module asks a failing source no more often than once every five minutes -->):
-  short enough that a recovered source, or an operator's new key (ADR 0024 rev 1), is back on the
-  display soon, and no shorter, since a source is least able to bear load while it is failing. The
-  framework's bound stands behind it as a backstop
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
+  A failing source holds no answer, so the figure is argued from recovery: short enough that a
+  recovered source, or an operator's new key (ADR 0024 rev 1), is soon back on the display, and no
+  shorter, since a source is least able to bear load while it is failing (the module contract, §
+  Writing the module's requirements). It is the crafting module's failing bound, written again here
+  rather than promoted to the framework, every module standing alone.
 ref: ''
-reviewed: Q_-ALBFMvObTp6IXbTHKkiOWSig3H9gjs3RbVLIIyac=
+reviewed: eApBCmlI1bT1KNry7iAvxHItQyen7SZk19cwKHwSxHs=
 status: accepted
 text: |
   The camping module shall issue no more than one request to its source for its list, or for any one
   park, in any five minutes while that source is failing to answer.
 verification-justification: |
-  Settles the hold for a failure the module's route declares, no shorter than five minutes, that the
-  route reaches a failing list and a failing park through a supplier that holds its failure, and, by
-  the framework's test, that a failure asked for again within its hold is served without a request.
-  Leaves unproven what the source makes of being retried while it is down; whether five minutes is the
-  right trade between noticing a recovery and leaving a struggling source alone, which is argued
-  rather than checked; and the bound across a backend restart, the failure being held in memory.
+  Settles that the route declares a failure hold of no less than five minutes, that a refused list and
+  a refused park are each asked once over two requests just short of five minutes apart, and, by the
+  framework's test, that a failure asked for again within its hold is answered without a request, the
+  ceiling obliging nothing past its edge. Leaves unproven the bound across a backend restart, the
+  failure being held in memory, and what the source makes of being retried while it is down.
 verification-method: test

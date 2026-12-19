@@ -118,12 +118,8 @@ specification {
   tag SRS096
   tag SRS097
   tag SRS098
-  tag SRS099
-  tag SRS100
-  tag SRS101
   tag SRS102
   tag SRS103
-  tag SRS104
   tag SRS105
   tag SRS106
   tag SRS107
@@ -131,11 +127,10 @@ specification {
   tag SRS109
   tag SRS110
   tag SRS111
-  tag SRS112
-  tag SRS113
-  tag SRS114
-  tag SRS115
   tag SRS116
+  tag SRS117
+  tag SRS118
+  tag SRS119
 }
 
 model {
@@ -300,32 +295,26 @@ model {
         #SRS096
         #SRS097
         #SRS098
-        #SRS099
-        #SRS100
-        #SRS101
         #SRS102
-        #SRS104
-        #SRS113
-        #SRS114
+        #SRS119
         description '''
-          The camping module's half of this container. Judges the place, the
-          photos per campground and the size the request carries for one
-          place, decoded through the type generated from the boundary schema,
-          against the constraint this module declares, and asks the upstream
-          client for its source's list, the drawn campground's park and its
-          photos with its own mappings, its suppliers holding no success. Holds
-          the eligible campgrounds of the list for a day of fills, and each
-          place's campground, its photos scaled to the size the page first
-          asked, until its hold ends, and fills an empty place with a
-          campground drawn at random from those no place holds, leaving out
-          campgrounds a trailer or RV cannot use or that lack a photo or a
-          description. Names each without the source's administrative tails,
-          places it by its park and the state it can establish, and admits a
-          photo only when it decodes as a JPEG or a PNG image and holds it
-          within its size bound. Puts across the
-          boundary a place's campground with its photos, or that the place has
-          none. Owns the Configs of the two suppliers it asks through, one for
-          the list and parks and one for the photos. Its mappings are pure,
+          The camping module's half of this container. Judges the place,
+          number of photos and box the request carries for one place, decoded
+          through the type generated from the boundary schema, against the
+          constraint this module declares, and asks the upstream client for
+          its source's list, the drawn campground's park and its photos with
+          its own mappings, its suppliers holding no success. Holds the
+          eligible campgrounds of one list answer for a day, and each place's
+          card for the box it was made for until its hold ends, and fills an
+          empty place with a campground drawn at random from those no place
+          holds, leaving out campgrounds a trailer or RV cannot use or that
+          lack a photo or a description. Names each without the source's
+          administrative tails and places it by its park and the state it can
+          establish. Puts across the boundary a place's campground with its
+          photos shaped to the box, as the module contract's camping record
+          states, or that the place has none. Owns the Configs of the two
+          suppliers it asks through, one for the list and parks and one for
+          the photos, the photos' holding no failure. Its mappings are pure,
           reading nothing and calling nothing.
         '''
       }
@@ -521,16 +510,13 @@ model {
         #SRS092
         #SRS094
         #SRS095
-        #SRS100
-        #SRS102
-        #SRS104
         #SRS107
         #SRS108
         #SRS109
         #SRS110
         #SRS111
-        #SRS112
-        #SRS115
+        #SRS118
+        #SRS119
         description '''
           Renders a sample of trailer and RV campgrounds into the region the
           configuration gives it, one campground at a time, each as a photo
@@ -540,13 +526,15 @@ model {
           its own clock at the interval its configuration sets, which it
           refuses below the floor its header and photos need. A header line it
           cannot hold at once is moved to bring the rest of it into view. Asks
-          for each place in turn, up to the count and with the photos per
-          campground its configuration names, at the size it draws the photos,
-          and draws a read none of whose places came back with a campground as
-          the module's failure, worded by its cause, the only turn. It draws
-          what it is given: the reading is its host's, on the cadence that
-          keeps what a viewer reads from falling far behind the source, and a
-          backend that is gone stands this module down.
+          for each place in turn, each request given the framework's read time
+          to itself, up to the count and with the photos per campground its
+          configuration names, at the box it draws the photos in, and shows
+          each campground as it arrives, and draws a read none of whose places
+          came back with a campground as the module's failure, worded by its
+          cause, the only turn. It draws what it is given: the reading is its
+          host's, on the cadence that keeps what a viewer reads from falling
+          far behind the source, and a backend that is gone stands this module
+          down.
         '''
       }
     }
@@ -655,6 +643,7 @@ model {
     #SRS103
     #SRS105
     #SRS106
+    #SRS117
     technology 'HTTPS'
   }
 

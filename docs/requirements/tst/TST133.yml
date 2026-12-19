@@ -4,24 +4,27 @@ header: |
   Pending: a camping read none of whose places comes back with a campground is shown as the module's failure
 level: 155
 links:
-- SRS100: ZoselDOA-ekRFnZap_x6vnsgkM0TEQr4yqsdOwc4IEo=
+- SRS111: mrzk_ryFS3nOTdt5B2EnN0bGcFUqIH3yNHEriIVXqz0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: jbYixeOJLWaXfT7f8GXFPRYhEs-kyZdCjUsFCVM2Xn4=
+reviewed: Z7LtstkR4k4AzXd6mzaBlu5rmv14Uqjj-abz9pfayeE=
 status: proposed
 text: |
-  Pending: at the module's route, through its own suppliers against a staged source: a place is
-  answered as having no campground where the list names no eligible campground and where every
-  eligible one is held in another place; and with a failure where the list is refused, where the drawn
-  campground's park is refused, and where one of its photos is not answered. In the page's read,
-  against a stubbed route, in a read where any place comes back, or a read that asked for none, one
-  place answered as having none while every other fails included: a read none of whose places comes
-  back with a campground, each by a failure, by none or by no answer, is the module's failure as one
-  entry; and a read one of whose places comes back with a campground is shown by its campgrounds
-  alone. Lands with #677 camping implementation; activated and given a references entry then.
+  Pending: Given, at the module's route against a staged source, a list naming no eligible campground,
+  every eligible campground kept in another place, the list refused, the drawn campground's park
+  refused, and its photos not answered, apply a request for a place, and observe it answered as having
+  no campground in the first two and with a failure in the rest. Given, in the page's read against a
+  stubbed route, a read in which some place comes back, one answered as having none while every other
+  fails included, apply it, and observe a read none of whose places comes back with a campground, by a
+  failure, by none or by no answer, shown as the module's failure, one turn, and a read one of whose
+  places comes back with a campground shown by its campgrounds alone. Lands with #677 Camping module,
+  phase 3: implementation; activated and given a references entry then.
 verification-justification: |
-  Settles each way a place is left without a campground at the route, and that a read left with none
-  is shown as the module's failure while a read with one is not. Leaves unproven a list or park
-  failing in a way the staged source does not produce, which the framework's classification covers.
+  Settles each way staged that a place is left without a campground at the route, and that a read left
+  with none is shown as the module's failure while a read with one is not, a park failing to parse
+  being
+  TST135<!-- Pending: every camping place a cold read can fill in time is shown, whatever happens to the others -->'s.
+  Leaves unproven a list or park failing in a way the staged source does not produce, which the
+  framework's classification covers.
 verification-method: test

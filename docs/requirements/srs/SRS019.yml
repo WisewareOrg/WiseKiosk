@@ -4,7 +4,7 @@ header: |
   The backend runs on every supported architecture
 level: 1.51
 links:
-- SYS007: 2mmKegZ8-Ic1RIn82ECUrOc6mBq_wP7EtVfRz_IKnfQ=
+- SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
 normative: true
 rationale: |
   Decomposes SYS007<!-- The declared minimum host, and staying within it --> on the backend side.

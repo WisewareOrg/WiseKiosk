@@ -1,0 +1,24 @@
+active: false
+derived: false
+header: |
+  Pending: the camping list is asked once in twenty-four hours while its source answers
+level: 170
+links:
+- SRS117: hPPBeTVXAe7OEDBvaa9t8El3ZJVR2ZLItpmlHta6vEs=
+normative: true
+rationale: ''
+ref: ''
+reviewed: Paw3svFVtR66QPOKhDpaWvRdQrMwWCPgTr_OUx1ZTeU=
+status: proposed
+text: |
+  Pending: Given, at the module's route under the module's own clock against a staged source that
+  counts its requests for the list, no list held, apply requests for several empty places, then a
+  request for an empty place just short of twenty-four hours after the list answered, and then one
+  once they have passed, and observe the list asked once over the first requests, not at all for the
+  second, and once more for the third. Lands with #677 Camping module, phase 3: implementation;
+  activated and given a references entry then.
+verification-justification: |
+  Settles the list's hold at its edge and that fills within it share one answer. Leaves unproven the
+  bound across a backend restart, which drops the list the module holds, and what the source makes of
+  the rate.
+verification-method: test

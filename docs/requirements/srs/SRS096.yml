@@ -4,14 +4,14 @@ header: |
   The camping module leaves out campgrounds that take neither trailers nor RVs, or lack a photo or a description
 level: 99
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  The board is for a viewer who travels with a trailer or an RV, and a campground with no photo or
-  no description of its own would leave one of its turns blank. Which campgrounds qualify follows
-  from what the board is for, so no operator tunes it.
+  The board is for a viewer who travels with a trailer or an RV, and a campground with no photo or no
+  description of its own would leave one of its turns blank. Which campgrounds qualify follows from
+  what the board is for, so no operator tunes it.
 ref: ''
-reviewed: q6jigLzl0JqWNjX9Vv5hrnWuMcMBnUbOrPSG7A2ZUNU=
+reviewed: OJqEweNji6VczfYiLCbMF_BR8HCcKjptUMNd3CposnI=
 status: accepted
 text: |
   The camping module shall leave out of its candidates any campground that allows neither trailers nor

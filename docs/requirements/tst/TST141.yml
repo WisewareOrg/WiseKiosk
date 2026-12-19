@@ -4,17 +4,17 @@ header: |
   Pending: a campground's photos share its photo turn equally, in the order handed
 level: 163
 links:
-- SRS108: tNWFTqo3MZc2_emmFQfaN1487QvilU7asaJUZdWYWZ0=
+- SRS108: BQ3ePON5DoLrtQNaeGk9KxO2VJthac5LiEHWOfjE8qE=
 normative: true
 rationale: ''
 ref: ''
-reviewed: XQbZ7C7Ssg7p9nLFwEF8UEc7IX2X8D4-rxKVot_KAGc=
+reviewed: 5sRr_vLyr2oUqp1Rw0wMkNBHrVgi_Gh4GrKxdqJdTW0=
 status: proposed
 text: |
-  Pending: render test under a driven clock, asserting that each photo handed for a campground is
-  shown once, in order, for the interval divided by their number, at several photo numbers, and that
-  a single photo holds the whole turn. Lands with #677 camping implementation; activated and given a
-  references entry then.
+  Pending: Given a rendered page under a driven clock, campgrounds handed with one photo and with
+  several, apply a photo turn for each, and observe each photo shown once, in the order handed, for
+  the interval divided by their number, and a single photo holding the whole turn. Lands with #677
+  Camping module, phase 3: implementation; activated and given a references entry then.
 verification-justification: |
   Settles the equal share and the order. Leaves unproven whether the pace reads as calm across a room.
 verification-method: test

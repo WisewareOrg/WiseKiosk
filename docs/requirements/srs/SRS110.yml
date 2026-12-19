@@ -4,24 +4,23 @@ header: |
   The camping module brings the hidden part of a header line into view
 level: 113
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A viewer is owed the campground, the park and the state with none of them cut off, so a line wider
-  than the card is moved into view as the park-wait-times module moves an overflowing name
-  (SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view -->). How
-  the line moves is the shared marquee's, and the time it takes is what the turn's floor is held to.
+  A viewer is owed the campground, its park and its state with none of them cut off, and the card is
+  one width whatever the region, how the hidden part comes into view being the module's UI design
+  spec's. It is the crafting module's title reveal taken to two lines, written again here rather than
+  promoted to the framework, every module standing alone.
 ref: ''
-reviewed: auBv4JR2Ps9NVOdFiomOs-ZXNlrUxSI54lEEUnu5Uv0=
+reviewed: 3L-Yr5gqt8Dloq3bAvI7rEFj08D6xA8rUnImz8QChYU=
 status: accepted
 text: |
-  The camping module shall bring into view the part of either header line that the header cannot hold
-  at once, by moving that line. A line the header already holds shall not move.
+  The camping module shall bring into view, as far as each turn allows, the part of either header line
+  that the card cannot show at once.
 verification-justification: |
-  Settles, on a rendered page under a driven clock with a name and a park line that overflow the
-  header, that the module hands each such line to the shared marquee and the line moves off its start,
-  and that a line the header holds stays still on a camping page; and, by the marquee's own tests,
-  that an overflowing column is held at its start, moved to the end of what it does not show, held and
-  returned. Leaves unproven how fast a line moves or how long it waits, which no check reads against a
-  figure, and the names and viewports the suites do not supply.
+  Settles, on a rendered page under a driven clock with a name and a park line wider than the card,
+  that each line moves off its start once the opening hold is over, and, by the shared reveal's own
+  tests, that it is carried to the end of what it hides and returned. Leaves unproven how far a turn
+  of a given interval carries a long line, which no check reads against a figure, and names and
+  viewports the suites do not supply.
 verification-method: test

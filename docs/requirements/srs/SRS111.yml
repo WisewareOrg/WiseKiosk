@@ -1,26 +1,27 @@
 active: true
 derived: false
 header: |
-  The camping module draws its failure as its only turn, saying why
+  The camping module shows its failure as its only turn, saying why, exactly when none of its places comes back with a campground
 level: 114
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A viewer sees that there is no campground to show and why, rather than an empty card. When the
-  module's reading is its failure is
-  SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure -->'s,
-  and with no campground to turn to, the failure is the rotation's only turn.
+  A viewer sees that there is no campground to show and why, while a read with any campground shows
+  those alone, and a read in which nothing comes back is the module's unavailable state instead
+  (SRS001<!-- A failed module shows why, and only that module -->), the wording by cause being the
+  module's UI design spec's. It is the crafting module's failure turn for a craft taken to the whole
+  module, camping drawing from one list where crafting draws from a feed for each craft.
 ref: ''
-reviewed: VF2D40xdzPbMOjAAJz7gl4mzzIJuebF6MF9GV0sL3iY=
+reviewed: NzG8ywSMvrJq9PtO91tZXUSw_dinAxwTNQKkJ9jI2ZY=
 status: accepted
 text: |
-  The camping module shall draw its failure as the rotation's only turn, saying why.
+  In a read in which any place comes back, with a campground or as having none, the camping module
+  shall show one turn, its rotation's only, saying why it has no campground, if and only if none of
+  its places comes back with a campground.
 verification-justification: |
-  Settles, on a rendered page, that the failure is drawn as the only turn with no campground turn, in
-  a wording naming its cause (the source or a photo did not answer, no campground to show, or not
-  answered), and, in the page's read, that the wording differs by cause
-  (TST145<!-- Pending: the camping failure is drawn as its only turn, worded by its cause -->). Leaves
-  unproven whether a viewer across a room reads the turn as a failure, a judgement about a real
-  display rather than a rendered page.
+  Settles, at the module's route, each way staged that a place is left without a campground, and, in
+  the page's read and on a rendered page, that a read none of whose places comes back with a
+  campground is shown as one turn worded by its cause, while a read with any campground is shown by
+  its campgrounds alone. Leaves unproven whether a viewer across a room reads the turn as a failure.
 verification-method: test

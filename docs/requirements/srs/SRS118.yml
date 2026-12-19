@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  The camping module's reads neither hold up the display nor grow the module's memory, however many places they fill
+level: 120
+links:
+- SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
+normative: true
+rationale: |
+  The backend may run on its own display's Pi Zero-class host, a minimum
+  SYS007<!-- The declared minimum host, and staying within it --> obliges WiseKiosk to run on (README
+  § Minimum specs), and where it does a cold read fills up to 24 places, each a park, up to fourteen
+  photos and their shaping, and the list of several megabytes where none is held, beside drawing the
+  display (#709 Crafting's photo swap stalls the Pi Zero W panel). It is the crafting module's limit,
+  written again here rather than promoted to the framework, every module standing alone, how reads are
+  paced being the design's, recorded in the module contract's camping record.
+ref: ''
+reviewed: hIp-KHuF56ag1vDLuAgmt1VwUEdGVn678yX7Re7xeAQ=
+status: accepted
+text: |
+  The camping module shall carry out its reads, however many places they fill and for as long as the
+  display runs, without holding up the display's frames or its requests to the backend and without
+  growing the memory the module holds from one read to the next.
+verification-justification: |
+  Settles, on a rendered page at the largest count and photo number with camping's answers held open,
+  that the display's own requests to the backend are answered within their deadlines, and, in the
+  page's read over many reads, that the photos it holds do not grow beyond the check's tolerance, and,
+  in the backend's footprint run with camping at its largest count and photo number, that nothing the
+  backend holds grows across reads. Leaves unproven the display's frames during a cold or warm read
+  and the memory level when the backend shares the display's host, which only the device reads (the
+  appliance's own device checks).
+verification-method: test

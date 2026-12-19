@@ -23,18 +23,16 @@ rationale: |
   item's own verification-justification already discharged it — the text was the part that had not
   caught up.
 ref: ''
-reviewed: 2mmKegZ8-Ic1RIn82ECUrOc6mBq_wP7EtVfRz_IKnfQ=
+reviewed: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
 status: proposed
 text: |
   WiseKiosk shall run on the hosts it declares as its minimum, and shall go on running there without
   degrading.
 verification-justification: |
   Each child is discharged mechanically — a multi-arch build and smoke test, an emulated boot at the
-  declared browser host's resource class, a bounded-growth observation, and a module's own bound on
-  what it holds, checked in that module's shaping. What none of them settles is whether the declared
-  minimum is the right one: that is a product decision recorded in README.md's minimum specs, and no
-  check decides whether a cheaper host should have been targeted. Nor does any of them run for the
-  duration the second clause is really about; bounded growth is observed over a sampling window and
-  read as evidence about the months that follow, and no check adds a module's bound to everything else
-  the host runs.
+  declared browser host's resource class, a bounded-growth observation. What none of them settles is
+  whether the declared minimum is the right one: that is a product decision recorded in README.md's
+  minimum specs, and no check decides whether a cheaper host should have been targeted. Nor does any of them run for the duration
+  the second clause is really about; bounded growth is observed over a sampling window and read as
+  evidence about the months that follow.
 verification-method: test

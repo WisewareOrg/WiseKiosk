@@ -4,19 +4,20 @@ header: |
   Pending: the configuration admits a camping turn interval at its floor for every photo number and refuses one below
 level: 148
 links:
-- SRS094: d7PJqUBCpSNxzoCfZPU5TEKGnXNZKz8TOn7-DjVuF78=
+- SRS094: 72mFw16_PBb5chtTKGWTLwFCVlY-yVF-dVx7BFEYtuk=
 normative: true
 rationale: ''
 ref: ''
-reviewed: obItcs5p1VXux-Iu0aC1KW4jfdYCQpJpW6BCeVtrWlc=
+reviewed: deBrs_atZotNiOGHjlA0SvohRn7RvCjgStLE30L6SF0=
 status: proposed
 text: |
-  Pending: test of the configuration's validation, asserting that for each photo number from 1 to 14
-  the smallest interval the key admits that is no shorter than the longer of 12.21 s and 6 s per photo
-  is admitted, and that the next smaller interval the key admits is refused when the configuration is
-  applied; and that with no interval configured the interval taken is 45 s at 7 photos per campground,
-  48 s at 8 and 84 s at 14. Lands with #677 camping implementation; activated and given a references
-  entry then.
+  Pending: Given a configuration naming each number of photos per campground from 1 to 14, apply the
+  configuration's validation to the smallest interval the key admits at or above the longer of 12.21 s
+  and 6 s for each photo, and to the next smaller interval the key admits, and observe the first
+  admitted and the second refused. Given a configuration naming no interval, at 1, 7, 8 and 14 photos
+  per campground, apply the configuration, and observe the interval taken as 45 s, 45 s, 48 s and 84
+  s. Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
+  then.
 verification-justification: |
   Settles the floor at every photo number the configuration admits, and the omitted interval on each
   side of the default. Leaves unproven that the floor is long enough for a viewer: the hold is

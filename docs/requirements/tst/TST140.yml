@@ -1,26 +1,24 @@
 active: false
 derived: false
 header: |
-  Pending: campgrounds rotate one at a time in two turns on the configured interval, and a new reading does not restart the rotation
+  Pending: campgrounds rotate one at a time in two turns at the configured interval, and a read neither restarts nor holds the rotation
 level: 162
 links:
-- SRS107: CVPuH7zJPt5bVJyOEIb_9FAgG5IorfTC90vDJU5GkxI=
+- SRS107: CxU6iagHct8I2MpjPJ3SSw7X5cMLO8pOOiLFmX4IkKk=
 normative: true
 rationale: ''
 ref: ''
-reviewed: P9BuBinmzHXV0o1jBL_xvduIwaO_MrqgmLf2Gx9tpsM=
+reviewed: nGLhG92r1F7MdqCA1M9yhgVEVQO1M3fh6r4sKz58E0A=
 status: proposed
 text: |
-  Pending: on the rendered page under a driven clock: one campground is shown at a time, in the order
-  handed, as a photo turn then a text turn, each turn headed by its name over its park and state,
-  advancing at a configured interval other than the schema default; a new reading landing mid-rotation
-  does not restart it, the turn after it being the clock's next rather than the first; the rotation
-  keeps advancing at its interval while a reading is outstanding; and no campground's turn shows text,
-  an image or a link other than its name, its park and state, its photos and its descriptions. Lands
-  with #677 camping implementation; activated and given a references entry then.
+  Pending: Given a rendered page under a driven clock at a configured interval other than the schema
+  default, apply turns, a read landing mid-turn, and a read left outstanding, and observe one
+  campground shown at a time in the order handed, as its photo turn and then its text turn, the
+  rotation advancing at each interval, the turn after a landed read being the next in order rather
+  than the first, and the turns advancing while a read is outstanding. Lands with #677 Camping module,
+  phase 3: implementation; activated and given a references entry then.
 verification-justification: |
-  Settles one-at-a-time display in the handed order, each campground's two turns under its header, the
-  configured interval, and the rotation running on its own clock, neither restarted nor held by a
-  reading. Leaves unproven the interval to the second and the payloads and configurations the suite
-  does not supply.
+  Settles one campground at a time in the order handed, its two turns, the configured interval, and
+  the rotation neither restarted nor held by a read. Leaves unproven the interval to the second, and
+  payloads and configurations the suite does not supply.
 verification-method: test

@@ -376,7 +376,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
   read deadline. Crafting keeps `DefaultTimeout`; its cold card request's worst case, which can run past the read's
   deadline, is stated in [the module contract](contracts/module-contract.md), the free-choice
-  record's outbound-timeout paragraph.
+  record's outbound-timeout paragraph. Camping keeps it for both its suppliers, and its cold place
+  request's worst case, which can run past the read's deadline too, is stated in that contract's
+  camping record.
 
 **Every policy but the outbound timeout has no framework default.**
 Each supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -406,6 +408,23 @@ hold, times `MaxBytes`, because the cache keeps one entry per target. The crafti
 - one decode and one output buffer as a transient, since fills run one at a time;
 - one reply per request as a transient: about 1.33 × one card for the base64, plus the marshal
   buffer. That is one card, not the whole reading.
+
+The camping module's, however many placements there are, is:
+
+- the eligible campgrounds of one list answer, held for twenty-four hours from that answer, each its
+  identifier, name, park code, own description, physical state and photo addresses, about 0.35 MB
+  for the 326 its source's list carried as read on 2026-12-17;
+- the path, box and time of each photo answered within the photo hold, swept on each fill;
+- at most 24 cards, expired ones included until their place refills, each a campground's text with up
+  to 14 photos, each photo a JPEG no larger than its box or the pixel cap (the figures are in
+  [the module contract](contracts/module-contract.md)'s camping record);
+- at most one lingering raw body per supplier, the whole list's several megabytes among them until
+  the records supplier's next write, since an entry held for no time stays until then;
+- held list and park failures, with no body;
+- the list's decode, and one photo's decode and output buffer, as transients, since fills run one at
+  a time;
+- one reply per request as a transient: about 1.33 × one card's photos for the base64, plus the
+  marshal buffer. That is one card, not the whole reading.
 
 SRS022<!-- A bounded running footprint --> is met by the sweep whatever the values are; what the
 values decide is whether the bound sits inside the host
@@ -536,7 +555,7 @@ sits above the park route's worst case, its two sequential outbound calls at the
 so a slow source is reported by the backend as that module's failure rather than abandoned here as
 an answer that never came. How crafting's read relates to this deadline, and what a card request the page gives up on
 leaves behind, are [the module contract](contracts/module-contract.md)'s, in the free-choice record's
-outbound-timeout paragraph.
+outbound-timeout paragraph, and camping's are in that contract's camping record.
 
 **Shared design tokens are delivered as `:root` custom properties** in `src/app.css`, whose values are
 [the display styling contract](contracts/display-styling-contract.md)'s. The edge band is one of them:

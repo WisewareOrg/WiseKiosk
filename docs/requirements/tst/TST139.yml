@@ -4,23 +4,22 @@ header: |
   Pending: a failing camping list or park is asked once within its five-minute failure window
 level: 161
 links:
-- SRS106: h2XfS9WOrzxc-2gXLGQ124EuQwTyxpI1qjxnhXi3eUc=
+- SRS106: z-WrwM1ThDc_m2aiXHN7FZ-r9TR3AwDQX89elv4HpeA=
 normative: true
 rationale: ''
 ref: ''
-reviewed: NYxs4Rx63O2l05J_waL2mCv2i6Ax2I8cY9er5WOS8oY=
+reviewed: Ns_-ok4UAIudMNyLDNPMaHJHs20HMnwPEw0hhWIy9qA=
 status: proposed
 text: |
-  Pending: on the policy the module's route declares for its list and parks: its hold for a failure is
-  no shorter than five minutes. At the module's route, through its own supplier against a staged
-  source: a refused list is asked once over two requests for empty places; and, with every eligible
-  campground of the list in one park whose record is refused, that park is asked once over two
-  requests for empty places. And, by the framework's test, a failure asked for again within its hold
-  is served without a request and is fetched again once the hold is over. Lands with #677 camping
-  implementation; activated and given a references entry then.
+  Pending: Given the policy the module's route declares for its list and parks, observe its hold for a
+  failure no shorter than five minutes. Given, at the module's route under the module's own clock, the
+  list refused, apply a request for an empty place and another just short of five minutes later, and
+  observe the list asked once; and, with every campground of the list in one park whose record is
+  refused, apply the same two requests, and observe that park asked once. And, in the framework's
+  tests, observe a failure asked for again within its hold answered without a request. Lands with #677
+  Camping module, phase 3: implementation; activated and given a references entry then.
 verification-justification: |
-  Settles the figure the module declares, that the route reaches a failing list and a failing park
-  through a supplier that holds its failure, and, by the cited test, the mechanism that turns the
-  figure into one request per failure window. Leaves unproven what the source makes of being retried,
-  and the bound across a backend restart.
+  Settles the declared figure and one request per failing list or park short of its five minutes, the
+  only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound
+  across a backend restart.
 verification-method: test

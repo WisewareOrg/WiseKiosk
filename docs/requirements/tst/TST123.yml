@@ -1,23 +1,24 @@
 active: false
 derived: false
 header: |
-  Pending: the configuration refuses a camping count and photo number just past their bounds, as the backend does
+  Pending: the configuration admits a camping count and photo number at their bounds and refuses them just past
 level: 145
 links:
-- SRS092: RuuW4ocLnR__1i_lV_iolZcQVCWc9BsOsCAdY8kzpeo=
+- SRS092: 3Jbme_RhYggOVZMl1SwwsEVcsKAWy6OHJnDnE1LV9j4=
 normative: true
 rationale: ''
 ref: ''
-reviewed: GsVF1cmXCErgViiJOu-RJiGiJv9eOKXclQrGSKH5lSQ=
+reviewed: aiRcXkOIcbUGViGo4rhv6CmzBfzJgcQrfVRdjA7k8xQ=
 status: proposed
 text: |
-  Pending: in the configuration's validation: a count of 1 and 24, and a number of photos of 1 and 14,
-  are admitted; and a count of 0 or 25 and a number of photos of 0 or 15 are refused. Lands with #677
-  camping implementation; activated and given a references entry then.
+  Pending: Given a configuration naming the camping module's count of places and number of photos per
+  campground, apply the configuration's validation to a count of 1 and of 24 and a number of photos of
+  1 and of 14, and to a count of 0 and of 25 and a number of photos of 0 and of 15, and observe the
+  first set admitted and the second refused. Lands with #677 Camping module, phase 3: implementation;
+  activated and given a references entry then.
 verification-justification: |
-  Settles that a configuration outside the bounds is refused where it is applied, at the same figures
-  the backend judges. Leaves unproven what the largest reading the permitted bounds allow costs the
-  device, the residual
-  SRS092<!-- The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground -->
-  carries.
+  Settles each bound at and just past it where a configuration is applied. Leaves unproven what the
+  largest reading these bounds permit costs the hosts, which
+  TST150<!-- Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across reads -->
+  reads.
 verification-method: test

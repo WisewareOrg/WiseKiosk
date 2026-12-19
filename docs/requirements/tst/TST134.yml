@@ -1,24 +1,26 @@
 active: false
 derived: false
 header: |
-  Pending: a held camping place is answered with its campground with nothing asked of its source
+  Pending: a kept campground is answered for its place whatever its source later lists or answers, until its box changes
 level: 156
 links:
-- SRS095: S1VFe20gEP8wXyXQvIWXljV4LUN7uaEt4Dhgv380dUg=
+- SRS095: iPDubb4U5syZvhTyI3nN4d5nE-xKlY-h4T9FCH8CTVE=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 8KSRFoFUlkUX-GL97Bwxro3QXS5u8K8yLIVdC8jtL5A=
+reviewed: NpZ34OltWi9F0d9W8JrfT1_cEE2AcADMYncGiZBkeCE=
 status: proposed
 text: |
-  Pending: at the module's route, through its own suppliers against a staged source, with a campground
-  held in a place: a request for that place is answered with that campground, its fields and its
-  photos, and nothing is asked of the list, of its park or of the image host; and with the list then
-  staged to fail, a request for that place is still answered with that campground. Lands with #677
-  camping implementation; activated and given a references entry then.
+  Pending: Given, at the module's route under the module's own clock against a staged source, a
+  campground kept in a place, apply, before twenty-four hours have passed since its photos loaded,
+  requests for that place after the list has dropped it, after the list has changed, after the source
+  has begun to fail, and with another number of photos, and observe each answered with that
+  campground, its own fields and no more of its own photos than the request asks for. Given every
+  place filled, apply, before twenty-four hours have passed, a request for each place at another box,
+  and observe each place chosen for afresh and answered with a campground. Lands with #677 Camping
+  module, phase 3: implementation; activated and given a references entry then.
 verification-justification: |
-  Settles that a held campground's answer cannot depend on its source, which is not asked, so its
-  place outlasts the list dropping it or failing. Leaves unproven how a read in which other places
-  fail is shown beside it, which is
-  SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure -->'s.
+  Settles that a kept campground's place outlasts the list dropping or changing it, the source failing
+  and another number of photos, and that a box change refills every place. Leaves unproven a box
+  change across a backend restart.
 verification-method: test

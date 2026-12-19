@@ -1,24 +1,28 @@
 active: false
 derived: false
 header: |
-  Pending: the camping page has at most one request outstanding per placement
+  Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across reads
 level: 145
 links:
-- SRS115: 5QEvJFdI61OIaJcbvVGewn7_ar09ahNwBottj3pjZ-g=
+- SRS118: -ri_FFBBsF5eponzvYbG4u_HDlBWQmD124J1kEWxPXU=
 normative: true
 rationale: ''
 ref: ''
-reviewed: pYgKLQ2FGz7xQBRYVG8QxMEAx1ic61g-D2IDBi2nnAA=
+reviewed: y2pRPQnDpAcaoSmDkG7eyFHnFeNo7pFKxQWXlw2V9aw=
 status: proposed
 text: |
-  Pending: test of the page's read, given a camping configuration of several places and a route
-  whose every answer is held open, one place never answered, asserting that at no point is more than
-  one request outstanding at the route, the requests for the places after the unanswered one
-  included, and that each next request is issued only once the one before it is no longer
-  outstanding; and, given a read of a placement still running, that reading that placement again
-  sends no request while a read of a different placement sends its own. Lands with #677 camping
-  implementation; activated and given a references entry then.
+  Pending: Given a rendered page placing the camping module at its largest count and photo number, the
+  backend holding each of its route's answers open on its connection, apply a read, and observe the
+  display's own requests to the backend answered within their deadlines while camping's are
+  outstanding. Given the page's read under a driven clock against a stubbed route at the largest count
+  and photo number, apply reads in which every place is answered with new photos, over the check's
+  run, and observe the photos the page holds after the last read no more than after the first, within
+  the check's tolerance. Given the backend's footprint run with the camping module placed at its
+  largest count and photo number, apply its reads over the run, and observe no resource the backend
+  holds growing across them. Lands with #677 Camping module, phase 3: implementation; activated and
+  given a references entry then.
 verification-justification: |
-  Settles the one-at-a-time bound within and across reads. Leaves unproven the behaviour on the real
-  host and its connection pool.
+  Settles the display's own requests answered while camping's are out, the photos the page holds
+  bounded across reads, and nothing the backend holds growing across reads. Leaves unproven the
+  display's frames and the memory level on the device, which only the device reads.
 verification-method: test

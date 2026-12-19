@@ -4,24 +4,24 @@ header: |
   The camping module places a campground by its park and state, inventing neither
 level: 101
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
   A viewer is owed where a campground is, and its physical address is where it is, its mailing address
-  naming another state for some campgrounds. A park spanning several states does not say which the
-  campground is in, so no state is guessed or joined, and the park's full name is shown because an
-  abbreviation is unreadable to a general viewer.
+  naming another state for some campgrounds, while a park spanning several states does not say which
+  the campground is in, so no state is guessed or joined. The park's full name is shown because an
+  abbreviation is unreadable to a general viewer, and it needs one park read for each place, the list
+  naming only a park's code.
 ref: ''
-reviewed: S_Elmi8m8neA1dUmtr_BAPGpNe3ibLYdvD7n7ZcsWbg=
+reviewed: lJfuQSbva4vaNT_mI2gCfTIChet4pzFVZe-t7Qpv6uc=
 status: accepted
 text: |
-  The camping module shall give each campground's place as the full name of the park it is in, and as
-  a state that is, in order: the state of the campground's own physical address; else the park's
-  state, when the park lies in exactly one; else none. It shall never use the mailing address, and
-  shall never guess or join states.
+  The camping module shall show each campground's place as the full name of the park it is in,
+  followed by a state only where one is known, that of the campground's own physical address, else
+  that of its park where the park lies in exactly one state.
 verification-justification: |
-  Settles, in the module's shaping over captured records, the park's full name as the place, the
-  state taken from the physical address, else from a park in exactly one state, else none, a park in
-  several states giving no joined state and a mailing address never used. Leaves unproven that the
-  source's addresses and its parks' states are right.
+  Settles, in the module's shaping over captured records, the park's full name as the place, the state
+  taken from the physical address, else from a park in exactly one state, else none, a park in several
+  states giving no state and a mailing address never used. Leaves unproven that the source's addresses
+  and its parks' states are right.
 verification-method: test

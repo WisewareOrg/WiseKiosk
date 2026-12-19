@@ -1,32 +1,34 @@
 active: true
 derived: false
 header: |
-  The camping module keeps a held campground in its place until its hold ends, and fills an empty place at random from the campgrounds no place holds
+  The camping module shows a settled sample of different campgrounds from its source's list, each with its own name, place, descriptions and photos, until its box changes or its reselection at twenty-four hours
 level: 98
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A viewer sees a settled set rather than one that reshuffles on every read, and a held campground
-  carries its own name, park, descriptions and photos, so it needs nothing more from its source until
-  its hold ends. The list has no order a viewer is owed, as a feed's newest posts are, so a place is
-  drawn at random from the whole of it.
+  A viewer sees a settled sample rather than one that reshuffles on every read, a new box starting a
+  fresh one, and a campground's record changes over weeks, so a day in its place costs a viewer
+  nothing, how soon a reselected campground then shows being the module's poll cadence (the module
+  contract, § Cadence and TTL are chosen together). It is the crafting module's sample drawn from the
+  whole of the list rather than its newest, the list carrying no order a viewer is owed.
 ref: ''
-reviewed: -UcGX40_ZBe4Fnaz3KGmNIiZHlUolrfYHGRg_15W9fA=
+reviewed: M7miboTiKGyRU_GMkQHzYopdn9mZ85d0vqYmeLnKG3k=
 status: accepted
 text: |
-  The camping module shall show up to the count of places its configuration names. A campground whose
-  photos have loaded shall keep its place, whether or not its source's list still names it or answers,
-  until twenty-four hours less a minute have passed since the module asked for the list it was drawn
-  from; and a place no held campground fills shall be filled afresh on each read with a campground
-  drawn at random from the eligible campgrounds of the list it holds that no place holds and none of
-  whose photos has answered within the past twenty-four hours. It shall leave out a campground any of
-  whose photos the image host does not answer, a photo the host answers that it does not admit, one
-  over its download ceiling included, and a campground none of whose photos it admits.
+  The camping module shall show up to the count of different campgrounds its configuration names, each
+  with its own name, place, descriptions and up to as many of its own photos as its configuration
+  names, chosen afresh, on each read for a place that has none, from the campgrounds its source lists,
+  and kept in its place, whatever its source later lists or answers, until its box changes or its
+  reselection, scheduled at twenty-four hours after its photos loaded.
 verification-justification: |
-  Which campgrounds keep their places and for how long, which places are asked for, that the draw
-  follows the module's source of randomness among the campgrounds it may draw, and which photos and
-  campgrounds are left out are decidable from a staged source, a driven clock, a driven draw and a
-  stubbed route, so a machine settles them. Leaves unproven that the module's source of randomness is
-  fair, which only its spread over many fills would show.
+  Settles, at the route under a driven clock and in the page, from which campgrounds a place is filled
+  and that no two places show one campground, that each place without a campground is asked on every
+  read and shown only with its own name, place, descriptions and photos, no more of them than its
+  configuration names, and that a kept campground holds its place whatever its source does until its
+  box changes or its reselection at twenty-four hours. Leaves unproven the reselection across a real
+  day on a running backend, which campground fills a place, the draw being random, and that a photo
+  displays on the viewer's device,
+  TST142<!-- Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy -->
+  reading it in the harness's browser.
 verification-method: test

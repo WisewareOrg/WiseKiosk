@@ -109,8 +109,9 @@ A column is a third of the viewport's width less the edge band on each side, and
 and border are the same at any band, so the widest card is at the kiosk viewport with no edge band:
 a 640.0 px column, 603.6 px inside, and a column body of 603.6 × 578.6. That is the largest photo
 body the card draws at the supported viewports, the two desktop viewports giving narrower columns;
-it is derived from the frame's column width rather than rendered, and the photo size the module
-admits is set from it (SRS114<!-- The camping module admits a photo size of 1 to 604 -->).
+it is derived from the frame's column width rather than rendered, and the width the module asks its
+image host for is set from it (the [module contract](../../../../docs/contracts/module-contract.md)'s
+camping record).
 
 **The card keeps a one-line-header card's footprint.** The header's second line takes its height from
 the body rather than adding to the card: in a column the body is as tall as the card's inner width,
@@ -326,9 +327,8 @@ never a blank region (the styling contract; the
   turn, worded by cause: *Campgrounds unavailable* where the source, or a photo drawn for the read's
   first place, did not answer; *No campgrounds right now* where the first place came back with none,
   no eligible campground being left to draw; and *Campgrounds not loaded* where the first place was
-  not answered, as on a cold start while the backend is still filling. When a read is this failure is
-  SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure -->'s, and its drawing as the only turn
-  SRS111<!-- The camping module draws its failure as its only turn, saying why -->'s. Set as the status, *No campgrounds right now* is one line, 449.4 px of the 582.0 px
+  not answered, as on a cold start while the backend is still filling. When a read is this failure, and its drawing as the only turn, are
+  SRS111<!-- The camping module shows its failure as its only turn, saying why, exactly when none of its places comes back with a campground -->'s. Set as the status, *No campgrounds right now* is one line, 449.4 px of the 582.0 px
   room. The other two are not measured in this spec; the closed card wraps a long message within the
 card, so no width is obliged of them.
 - **Unavailable** — no place the read asked for came back, with a campground or as having none. The
@@ -360,14 +360,14 @@ for it, whether one of the module's own requirements or a framework obligation.
 
 | Composition choice | Realises |
 |---|---|
-| one card, two turns per campground, cycling through its campgrounds in place | SRS107<!-- The camping module shows its campgrounds one at a time, two turns each, advancing on its own clock at the interval its configuration sets --> |
-| a two-line header naming the campground, then the park and state, on both turns | SRS107<!-- The camping module shows its campgrounds one at a time, two turns each, advancing on its own clock at the interval its configuration sets --> |
+| one card, two turns per campground, cycling through its campgrounds in place | SRS107<!-- The camping module shows its campgrounds one at a time, a photo turn then a text turn each, advancing at the interval its configuration sets whether or not a read arrives --> |
+| a two-line header naming the campground, then the park and state, on both turns | SRS097<!-- The camping module names a campground without its source's administrative tails --> / SRS098<!-- The camping module places a campground by its park and state, inventing neither --> |
 | a header line too wide for the card scrolls to reveal itself, once per turn | SRS110<!-- The camping module brings the hidden part of a header line into view --> |
 | the interval has a floor, the longer of the marquee reveal and the photo holds (*The turn floor*) | SRS094<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds --> |
 | the photographs in full colour filling the body, cropped to fill, one at a time by a cut | SRS108<!-- The camping module shows each of a campground's photos in turn, for an equal share of its photo turn --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | the two descriptions on the text turn, split by a divider; a lone paragraph where the park has none | SRS109<!-- The camping module's text turn carries the park's description over the campground's --> |
-| a rotation bar of one segment per turn, the current one lit | SRS107<!-- The camping module shows its campgrounds one at a time, two turns each, advancing on its own clock at the interval its configuration sets --> |
-| a read with no campground shows the closed card, worded by cause, as the only turn | SRS100<!-- The camping module carries each place's campground across the boundary, and shows a read with none as the module's failure --> / SRS111<!-- The camping module draws its failure as its only turn, saying why --> |
+| a rotation bar of one segment per turn, the current one lit | SRS107<!-- The camping module shows its campgrounds one at a time, a photo turn then a text turn each, advancing at the interval its configuration sets whether or not a read arrives --> |
+| a read with no campground shows the closed card, worded by cause, as the only turn | SRS111<!-- The camping module shows its failure as its only turn, saying why, exactly when none of its places comes back with a campground --> / SRS102<!-- The camping module shows every place whose campground the backend answers within the time the framework gives one read, whatever happens to its other places --> |
 | the card is one column wide, filling a column region and at the anchor of a full-width one | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> |
 | in a third or a shared region the card takes the height it is given, and text past the body overflows | SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> |
 | the loading line, the closed card for Unavailable, and standing down when the backend is unreachable | SRS001<!-- A failed module shows why, and only that module --> / SRS026<!-- The display says when the backend is gone --> |

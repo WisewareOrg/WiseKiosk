@@ -1,29 +1,30 @@
 active: true
 derived: false
 header: |
-  The camping page asks for every place within the time it gives one read, and a fill it stops waiting for still answers a later read
+  The camping module shows every place whose campground the backend answers within the time the framework gives one read, whatever happens to its other places
 level: 105
 links:
-- SYS013: GjPqzIeiEp_viSnM2APDeAvuXlNsSIoiPXDTBSQ78f4=
+- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A read the page has stopped waiting for shows a viewer nothing, and a slow place must not cost the
-  places after it their turn. A cold place can take longer than a read gives it, its list, park and
-  photos asked one after another (the module contract's free-choice record), so the fill it started is
-  kept rather than spent again.
+  A cold place asks its park and each of its photos one after another, and the list as well where none
+  is held (the module contract's camping record), so a read that shared its time across its places
+  would leave every place unfilled, and a place that can be filled is shown whatever the others fail
+  with or however long they take. Neither SYS001<!-- Failure is legible and proportionate --> nor
+  SRS001<!-- A failed module shows why, and only that module --> reaches inside one module's reading,
+  and why each module states this for itself is recorded in the module contract, § Writing the
+  module's requirements.
 ref: ''
-reviewed: T6nNRtQQwBwn7VjGJpduwIwNc7QycTk7Fxb1zU3NK5U=
+reviewed: 1cr1wronyTz1GTpezFSaePE8axOmUjOCtgvRnLOMLXM=
 status: accepted
 text: |
-  Each read of the camping module shall ask for every place within the time the page gives one read,
-  leaving out of that read a place not answered in that time; and a fill the page stops waiting for
-  shall still complete, and its campground shall answer a later read.
+  The camping module shall show the campground of every place whose campground the backend answers
+  within the time the framework gives one read, whatever happens to its other places and however long
+  they take.
 verification-justification: |
-  Settles, in the page's read against a stubbed route with one place's answer held back, that every
-  later place is still asked and the read ends within its time with that place left out, and, at the
-  module's route against a slow staged source, that a fill whose caller gave up completes and answers
-  the next request with nothing asked again
-  (TST135<!-- Pending: a camping fill the page stops waiting for completes and answers a later read, and the read ends within its time -->).
-  Leaves unproven how long a cold place takes to fill on the backend's host, which a run on the device
-  shows outside the tree.
+  Settles, at the route, each source failure staged confined to its place, and, in the page's read and
+  on a rendered page, a cold read whose every place fills just inside the time the framework gives one
+  read, many times that in all, shown as loading and then every place's campground, a place left with
+  none by any cause leaving the others shown. Leaves unproven an oversized answer handled apart from a
+  refused one, met only by the framework's tests, and how long a cold read takes on the device.
 verification-method: test

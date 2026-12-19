@@ -1,22 +1,22 @@
 active: false
 derived: false
 header: |
-  Pending: the camping module draws only its own route's answers and reaches no other origin
+  Pending: the camping page sends no request to any origin but the backend's, its photos included
 level: 142
 links:
-- SRS090: 2cvhsJchjjGBWMNlFcG38bxN6y8xEOm5n4PlnCvaZX0=
+- SRS010: _7qGDjvTFMnsxF0_2QPkQGZUVGvnEQJjIr4RHv2XLg0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: -FjurAPgSDPkQ8SzkB_ZtJYQjTVQ2cKrOp-ckaE9AXw=
+reviewed: 07UQWwn_M0w-2KXNElFISLP3zHsSSuv4TjTTkbSx5K8=
 status: proposed
 text: |
-  Pending: on the rendered page, with the module's route staged: the module draws only what that route
-  answered, its photos included, and the traffic the page causes holds no request that leaves the page
-  except to the module's own route. Lands with #677 camping implementation; activated and given a
-  references entry then.
+  Pending: Given a rendered page placing the camping module with its route staged, apply the module's
+  reads and turns, and observe in the traffic the page causes that no request leaves for any origin
+  but the backend's, its photos included. Lands with #677 Camping module, phase 3: implementation;
+  activated and given a references entry then.
 verification-justification: |
-  Settles that the page asks only its own route and draws its answers, photos included. Leaves
-  unproven that no second source sits behind the route, which the shaping checks reach rather than
-  this one; and the absence half is evidence over the traffic the harness observes rather than proof.
+  Settles, for the camping module, that the page fetches nothing but from the backend, its photos
+  included. Leaves unproven that the page is unable to reach another origin, the check observing
+  traffic rather than what the page could do, which the served policy's check bears on.
 verification-method: test
