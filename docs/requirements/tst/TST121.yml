@@ -1,21 +1,29 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the camping key goes only to its source's records host, and never in a request's address
+  the camping key goes only to its source's records host, and never in a request's address
 level: 143
 links:
 - SRS091: M5eh60SMcD7KYLr00hi850imMXGlie3vVN7-rI-dSjM=
 normative: true
 rationale: ''
 ref: ''
-reviewed: g4t6LLdULcubtu2-8zY23j6EZOYx8FsTVw-g7jTghDw=
+references:
+- keyword: func TestTST121_TheKeyReachesOnlyTheRecordsHostAndNeverInAnAddress
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+- keyword: func TestTST139_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 26e0c4a447b3eb094de3d3842c3ce6ed4067b557b8518290e121a10e474f062f
+  type: file
+reviewed: kudVnu7xXJsIdAFV3A8JXP_BNTriw1gxVUjGm4S4o74=
 status: proposed
 text: |
-  Pending: Given, at the module's route, a staged records host and a staged image host and the key
+  Given, at the module's route, a staged records host and a staged image host and the key
   delivered through its file, apply a request for an empty place, and observe that each request to the
   records host carries the key and none carries it in its address, and that no request to the image
-  host carries it, in a header or in its address. Lands with #677 Camping module, phase 3:
-  implementation; activated and given a references entry then.
+  host carries it, in a header or in its address.
 verification-justification: |
   Settles where the key travels on the requests the staged reads cause; that it appears in no reply,
   header or log is TST022<!-- Canary-secret leak test -->'s. Leaves unproven a request the staged

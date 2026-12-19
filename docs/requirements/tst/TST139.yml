@@ -1,24 +1,36 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a failing camping list or park is asked once within its five-minute failure window
+  a failing camping list or park is asked once within its five-minute failure window
 level: 161
 links:
 - SRS106: bmGEidxZEt3EWQEXJFGdc1auR45QlGyeEiZOBRnLKus=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 72A-h2Cny4yEPtqdYz4auGFZWnhDAkhgKud6KA7cJ9c=
+references:
+- keyword: func TestTST139_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 26e0c4a447b3eb094de3d3842c3ce6ed4067b557b8518290e121a10e474f062f
+  type: file
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+- keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+reviewed: HK6Ovwrk3YYBl83siQd02tv0selo8ZWWPRmtB0l-gHY=
 status: proposed
 text: |
-  Pending: Given the policy the module's route declares for its list and parks, observe its hold for a
+  Given the policy the module's route declares for its list and parks, observe its hold for a
   failure no shorter than five minutes. Given, at the module's route under the module's own clock, the
   list refused, apply a request for an empty place and another just short of five minutes later, and
   observe the list asked once; and, with every campground of the list in one park whose record is
   refused, apply the same two requests, and observe that park asked once. And, in the framework's
   tests, observe a failure asked for again within its hold answered without a request ("no more than
-  once in five minutes"). Lands with #677 Camping module, phase 3: implementation; activated and given
-  a references entry then.
+  once in five minutes").
 verification-justification: |
   Settles the declared figure and one request per failing list or park short of its five minutes, the
   only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound

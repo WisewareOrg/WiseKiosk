@@ -1,24 +1,28 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: campgrounds without trailer or RV use, an image-host photo or a description are left out
+  campgrounds without trailer or RV use, an image-host photo or a description are left out
 level: 150
 links:
 - SRS096: MjNEN4_5PpREUNp3oQFwatkAQDCMNtDIJyoJ0QnUfd4=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 3n1gl6ImoGCBMQ61KEdpGyXavUUvYJP7A-duM5Ur0hw=
+references:
+- keyword: func TestTST128_CampgroundsThatTakeNeitherTrailersNorRVsOrLackAFetchablePhotoOrADescriptionAreLeftOut
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 26e0c4a447b3eb094de3d3842c3ce6ed4067b557b8518290e121a10e474f062f
+  type: file
+reviewed: RkrQR2GAPXZj7dj8SGrGR1WKykAkCVhfphy4jrTnFDQ=
 status: proposed
 text: |
-  Pending: Given captured records in the module's shaping, without a network, apply the module's
+  Given captured records in the module's shaping, without a network, apply the module's
   judgement of its candidates to a campground allowing neither trailers nor RVs ("take travel trailers
   or RVs"); to one whose only photos are off the image host or on it over http, which the module may
   not fetch ("a photo … of its own to show"); to one with an empty description of its own and one
   whose description is only whitespace ("a description of its own to show"); and to campgrounds
   allowing trailers only, RVs only, or whose only photo is on the image host; and observe the first
-  four left out and the rest kept. Lands with #677 Camping module, phase 3: implementation; activated
-  and given a references entry then.
+  four left out and the rest kept.
 verification-justification: |
   Settles each exclusion and its boundary cases on the records captured. Leaves unproven that the
   source's account of a campground is true of it.

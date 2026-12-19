@@ -1,17 +1,26 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the camping list is asked at most once a day, and parks only for places with none
+  the camping list is asked at most once a day, and parks only for places with none
 level: 160
 links:
 - SRS103: rqxmwGYbmS_oABXx5Ksbr2rjZnUWaSo2HYLcF54vOt0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: KSMBT62EMFSFVGgCgz8J8Q0f6Iwb7d3-I50dmnM9xDo=
+references:
+- keyword: func TestTST138_TheListIsAskedOnceADayForAnyNumberOfEmptyPlaces
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+- keyword: func TestTST138_ParksAreAskedOnlyForPlacesWithNoCampgroundKept
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+reviewed: x46lfOATv-IJF-ismCYXKt-8SolDgZE28zM-I3nsgQI=
 status: proposed
 text: |
-  Pending: Given, at the module's route under the module's own clock against a staged source that
+  Given, at the module's route under the module's own clock against a staged source that
   counts its requests for parks, some places keeping a campground and others with none, apply a read's
   requests for every place, and then a read in which every place keeps a campground, each up to just
   short of the kept campgrounds' reselection, and observe parks asked no more times in the first read
@@ -20,8 +29,7 @@ text: |
   counts its requests for the list, no list held, apply requests for several empty places, then a
   request for an empty place just short of twenty-four hours after the list answered, and then one
   once they have passed, and observe the list asked once over the first requests, not at all for the
-  second, and once more for the third ("for the list … no more than once in twenty-four hours"). Lands
-  with #677 Camping module, phase 3: implementation; activated and given a references entry then.
+  second, and once more for the third ("for the list … no more than once in twenty-four hours").
 verification-justification: |
   Settles the park count at its edge, a read of kept places asking for no park, and the list's hold at
   its edge with fills within it sharing one answer. Leaves unproven a path no staged request reaches,

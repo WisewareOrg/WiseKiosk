@@ -1,17 +1,30 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: an empty camping place is filled at random with a different campground of those the module may show
-level: 147
+  an empty camping place is filled at random with a different campground of those the module may show
+level: 169
 links:
 - SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
 normative: true
 rationale: ''
 ref: ''
-reviewed: P1dJPxrfzpxg4TBlPZyxXAWkzhCtdD8i7mUuH9HttGg=
+references:
+- keyword: func TestTST125_AnEmptyPlaceIsFilledWithTheCampgroundItsDrawSelects
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+- keyword: func TestTST125_AnUndrivenDrawChoosesEveryEligibleCampgroundGivenManyFills
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5a5a40aeee8efc4681931541e4aaca420c04e866b2f788cb8f79e178bc130437
+  type: file
+reviewed: aFbGFaOb5heOJLxi5RhWvREZGx1pBnC0ddi2LeF0-0c=
 status: proposed
 text: |
-  Pending: Given, at the module's route against a staged source whose campgrounds each carry distinct
+  Given, at the module's route against a staged source whose campgrounds each carry distinct
   fields, and no campground kept, apply a request for each place, and observe each answered with a
   different one of the campgrounds the list names, and a list holding fewer campgrounds than places
   drawn from whole, the rest answered as having none ("different ones"). Given a place whose drawn
@@ -22,8 +35,7 @@ text: |
   selecting differently, and observe each filled with the campground its draw selects, and a
   campground another place holds never chosen; and, given the source of chance not driven and a list
   of three eligible campgrounds, apply many fills of one place, each after its box changes, and
-  observe each of the three chosen at least once ("drawn at random"). Lands with #677 Camping module,
-  phase 3: implementation; activated and given a references entry then.
+  observe each of the three chosen at least once ("drawn at random").
 verification-justification: |
   Settles that places hold different campgrounds, that a campground that cannot be shown leaves its
   place to a new draw, and that the fill follows the module's chance with none excluded by a fixed
