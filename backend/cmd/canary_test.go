@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -33,55 +32,6 @@ const (
 	// operator has mounted into the tree.
 	configBody = `{"fixture":"config"}`
 )
-
-// canaryLog collects the standard logger's output behind a lock, so a reader of
-// the collected text takes the same one every Write takes.
-type canaryLog struct {
-	mu        sync.Mutex
-	collected strings.Builder
-}
-
-func (l *canaryLog) Write(line []byte) (int, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.collected.Write(line)
-}
-
-func (l *canaryLog) text() string {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.collected.String()
-}
-
-// captureLog points the standard logger at a sink for the test's duration and
-// restores the writer it replaced, which is not necessarily os.Stderr: an outer
-// harness redirecting the logger keeps its redirect.
-func captureLog(t *testing.T) *canaryLog {
-	t.Helper()
-
-	sink := &canaryLog{}
-	previous := log.Writer()
-	log.SetOutput(sink)
-	t.Cleanup(func() { log.SetOutput(previous) })
-	return sink
-}
-
-// sweep fails where value appears in a response's body or in any of its header
-// values, naming the surface that carried it.
-func sweep(t *testing.T, surface string, recorder *httptest.ResponseRecorder, value string) {
-	t.Helper()
-
-	if strings.Contains(recorder.Body.String(), value) {
-		t.Errorf("%s: the response body carries the secret value: %q", surface, recorder.Body)
-	}
-	for name, values := range recorder.Header() {
-		for _, carried := range values {
-			if strings.Contains(carried, value) {
-				t.Errorf("%s: response header %s carries the secret value: %q", surface, name, carried)
-			}
-		}
-	}
-}
 
 // keyedSource is the upstream the keyed route calls. It keeps the two
 // placements the last call carried and answers what a test sets.
@@ -204,18 +154,6 @@ func servedTree(t *testing.T) string {
 	return dir
 }
 
-// plant writes the canary value to a file and points the delivery variable at
-// that file.
-func plant(t *testing.T) {
-	t.Helper()
-
-	path := filepath.Join(t.TempDir(), "server-key")
-	if err := os.WriteFile(path, []byte(canary+"\n"), 0o600); err != nil {
-		t.Fatalf("planting the secret: %v", err)
-	}
-	t.Setenv(canarySecret+"_FILE", path)
-}
-
 // TestNoSecretValueReachesAnyServedSurface plants a known value through the
 // <NAME>_FILE delivery path and sweeps every surface the assembled server
 // answers on — liveness, the served tree, the API route and its upstream
@@ -223,8 +161,8 @@ func plant(t *testing.T) {
 // the captured log output (ADR 0023 rev 2).
 // TST022<!-- Canary-secret leak test -->
 func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
-	plant(t)
-	logged := captureLog(t)
+	canarytest.Plant(t, canarySecret)
+	logged := canarytest.CaptureLog(t)
 
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()
@@ -269,10 +207,7 @@ func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
 		if swept.recorder.Code != swept.status {
 			t.Errorf("%s: status = %d, want %d", swept.surface, swept.recorder.Code, swept.status)
 		}
-		sweep(t, swept.surface, swept.recorder, canary)
+		canarytest.AssertClean(t, swept.surface, swept.recorder, logged)
 	}
 
-	if collected := logged.text(); strings.Contains(collected, canary) {
-		t.Errorf("the captured log output carries the secret value: %q", collected)
-	}
 }

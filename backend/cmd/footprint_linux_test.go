@@ -22,6 +22,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -130,7 +131,7 @@ func issue(server http.Handler, index int, suffix string) *httptest.ResponseReco
 // the descriptor margin is measured against.
 // TST004, TST043, TST044
 func TestRunningFootprintStaysBounded(t *testing.T) {
-	plant(t)
+	canarytest.Plant(t, canarySecret)
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()
 	t.Cleanup(transport.CloseIdleConnections)
