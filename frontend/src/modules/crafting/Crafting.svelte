@@ -2,6 +2,7 @@
   import type { CraftingOptions } from '../../config/types';
   import Card from '../../lib/card/Card.svelte';
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
+  import { createCarousel } from '../../lib/moodboard/carousel.svelte.ts';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
   import type { CraftingEntry } from './crafting';
@@ -24,21 +25,15 @@
 
   const clock = createMarqueeClock();
 
-  /** The place on screen, by ask index. */
-  let at = $state(0);
-
   const entries = $derived(reading.state === 'ok' ? reading.data.entries : []);
-  const entry: CraftingEntry | undefined = $derived(entries.find((e) => e.place >= at) ?? entries[0]);
-  const title = $derived(entry?.available ? entry.title : '\u00a0');
-
-  $effect(() => {
-    clock.start();
-    const advance = setInterval(() => {
-      if (entry) at = (entries.find((e) => e.place > entry.place) ?? entries[0]).place;
-      clock.start();
-    }, rotationSeconds * 1000);
-    return () => clearInterval(advance);
+  const carousel = createCarousel({
+    turns: () => entries,
+    key: (e) => e.place,
+    seconds: () => rotationSeconds,
+    onTurn: clock.start,
   });
+  const entry: CraftingEntry | undefined = $derived(carousel.current);
+  const title = $derived(entry?.available ? entry.title : '\u00a0');
 </script>
 
 {#if reachable}
@@ -59,7 +54,7 @@
         {/snippet}
         <img class="photo" data-crafting-photo src={entry?.available ? entry.photo : undefined} alt="" />
         {#snippet footer()}
-          <ProgressBar count={Math.max(entries.length, 1)} current={entry ? entries.indexOf(entry) : 0} {capacity} />
+          <ProgressBar count={Math.max(entries.length, 1)} current={carousel.index} {capacity} />
         {/snippet}
       </Card>
     </div>

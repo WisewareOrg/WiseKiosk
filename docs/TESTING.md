@@ -82,6 +82,9 @@ Which runner executes each tier is
   `.mock.svelte` beside the component. A shared component's render spec tests the element against
   itself; a module's render tests cover its integration with shared elements (its data reaches them,
   its settings pass through), not their internals.
+- **Shared test plumbing** — `frontend/tests/unit/` (unit helpers such as `read-stand.ts`) and
+  `frontend/tests/render/` (render helpers such as `moodboard-rig.ts`), beside the tiers that import
+  them; not matched by the unit glob and not tests themselves.
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
 part 3; [ADR 0021 rev 5](decisions/0021-repository-layout.md) fixes the directory), which is inside
