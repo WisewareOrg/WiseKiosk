@@ -114,7 +114,7 @@ const (
 
 // Config is the policy this module's feed supplier runs under.
 //
-// SuccessTTL is 0: the module holds each place's card itself (photoHold), so a feed is asked only to
+// SuccessTTL is 0: the module holds each place's card itself (moodboard.Hold), so a feed is asked only to
 // fill a place no held card fills
 // (SRS083<!-- The crafting module asks a craft's feed no more than once in a read for each of its places with none -->).
 // NegativeTTL is a failing feed's own bound
@@ -145,10 +145,6 @@ func photoConfig() upstream.Config {
 // photoCeiling is the most bytes a photo's download may carry, a free choice recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 const photoCeiling = 2304 << 10
-
-// photoHold is how long a held card is served and how long a photo that answered is not asked for
-// again for its box, both from the moment the photo answered (SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->, SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->).
-const photoHold = 24 * time.Hour
 
 // validatePlace refuses a card request outside its bounds and returns the craft's index. The text
 // says what is accepted and never echoes what was sent.

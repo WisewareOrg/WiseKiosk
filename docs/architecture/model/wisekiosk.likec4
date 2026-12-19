@@ -267,9 +267,8 @@ model {
           through the type generated from the boundary schema, against the
           constraint this module declares, and asks the upstream client for the
           craft's feed and for the photo it names with its own mappings, its
-          suppliers holding no success. Holds each place's card for the box it
-          was made for until its hold ends, and fills an empty place from
-          its feed and a photo, choosing from the newest in the craft's window
+          suppliers holding no success. Fills an empty place from its feed and a
+          photo, choosing from the newest in the craft's window
           and leaving out posts with no photo, filed under a category that holds
           no project, or titled as an eBook or lookbook. Puts across the
           boundary a place's project as its title and its photo shaped to the box, as the
@@ -313,13 +312,17 @@ model {
 
       moodBoard = component 'Mood-board machinery' {
         link ../../../backend/internal/photo
+        link ../../../backend/internal/moodboard
         description '''
-          The machinery the mood-board modules share. Admits a photo as a JPEG
-          or a PNG that decodes within a pixel bound, cuts the largest centred
-          part with the box's proportions, scales it down to the box without
-          enlarging it and returns it as a JPEG, and admits a photo's address
-          only on a named host, over https, with no userinfo and no explicit
-          port. Pure, reading nothing and calling nothing.
+          The machinery the mood-board modules share. Holds each place's card
+          for the box it was made for until its hold ends, fills one place at a
+          time under a context the page cannot cancel, and keeps the record of
+          photos answered, so a photo is asked for at most once in the hold for
+          one box. Admits a photo as a JPEG or a PNG that decodes within a pixel
+          bound, cuts the largest centred part with the box's proportions,
+          scales it down to the box without enlarging it and returns it as a
+          JPEG, and admits a photo's address only on a named host, over https,
+          with no userinfo and no explicit port.
         '''
       }
 
@@ -555,6 +558,7 @@ model {
     weatherShaping -> upstreamClient 'Gets the answer for an address, mapped'
     waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
     craftingShaping -> upstreamClient 'Gets a craft feed and the photo it names, for each place, mapped'
+    craftingShaping -> moodBoard 'Holds each place\'s card and the photos answered, and shapes a photo to its box'
     routeHandler -> campingShaping 'Calls Fetch'
     campingShaping -> upstreamClient 'Gets the list, and the park and photos of the campground drawn, for each place, mapped'
     apiRouting -> routeHandler 'Writes through the shared rejection'

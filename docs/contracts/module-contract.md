@@ -119,7 +119,7 @@ themeparks.wiki — and a new module joins it the same way.
    still names its timeout, normally that default, and a module may refine it against its source. A
    module that must hold a processed value, not the source's answer, holds it in its own route; that
    hold's figure is a constant beside the `Config`, read out of a requirement as a TTL is
-   (crafting's one hold, `photoHold`, is twenty-four hours from the moment a photo answered: the card's
+   (crafting's one hold, `moodboard.Hold`, is twenty-four hours from the moment a photo answered: the card's
    hold, kept for the box it was made for, is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
    and the photo record's, kept per photo and box, is
    SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s).
