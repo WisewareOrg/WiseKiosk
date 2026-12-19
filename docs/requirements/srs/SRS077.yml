@@ -1,25 +1,24 @@
 active: true
 derived: false
 header: |
-  The crafting module leaves out posts with no photo, filed under a category that holds no project, or titled as an eBook or lookbook
+  The crafting module leaves out every post its source files as other than a made project, and every post with no photo
 level: 80
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  A craft feed also posts tutorials, profiles, collections and announcements, which give a viewer
-  nothing to make or see, so they are left out before the window is taken.
+  A craft feed also posts tutorials, tips, profiles, lists, collections and announcements, which give
+  a viewer nothing to make or see. Which of the source's categories and title words mark them is a
+  design choice, recorded in the module contract's crafting record.
 ref: ''
-reviewed: yQ-fMbTW_Nx5isohxp-OeRhPrk5j4MofTaSIXPuJR0A=
+reviewed: WTxZ9GMlo9POq8krnpoLRovRxpPHyW2YNHpmT8OWF9E=
 status: accepted
 text: |
-  The crafting module shall leave out of each feed's candidates any post with no photo, any post filed
-  under a category the module names as holding no project, and any post whose title calls it an eBook
-  or a lookbook.
+  The crafting module shall leave out of each feed's candidates every post its source files as
+  other than a made project, and every post with no photo.
 verification-justification: |
-  Settles, against hand-written feeds, that posts with no photo, under a category the module names,
-  matched whole and case-folded, or titled with an announcement word as a whole word in any case are
-  left out, and their lookalikes kept. Leaves unproven categories the feeds do not hold or the source
-  adds; that a kept category holds only projects, the accepted imperfection; whether every
-  announcement, and no project, carries those words; and titles the suite does not write.
+  Settles, against hand-written feeds, that a post filed under each category the source uses for
+  something other than a made project, and a post with no photo, are left out. Leaves unproven
+  categories the feeds do not hold, and a post filed as a project that is not one, which is the
+  source's property.
 verification-method: test

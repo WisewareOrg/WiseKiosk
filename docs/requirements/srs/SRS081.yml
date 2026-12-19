@@ -1,33 +1,31 @@
 active: true
 derived: false
 header: |
-  The crafting module confines a craft's feed failure to that craft
+  The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places
 level: 84
 links:
-- SYS012: dVTO2MpST52mTorxF7Gyo1yQaXScn026jWf1w8hGBpM=
+- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
 normative: true
 rationale: |
-  SYS001<!-- Failure is legible and proportionate --> forbids degrading more of the display than a
-  failure requires and SRS001<!-- A failed module shows why, and only that module --> reads that
-  between modules, but neither reaches inside the crafting module's reply, which is built from three
-  feeds that can each fail apart. Promotion to a framework item was declined at this, the second
-  module needing it after
-  SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->,
-  and a third module needing it reopens that decision.
+  On the display's host one cold place can take many seconds to fill (PR #713's bench), and a read
+  that shared its time across its places left every place unfilled and the module unavailable, so a
+  place that can be filled is shown whatever the others fail with or however long they take.
+  Neither SYS001<!-- Failure is legible and proportionate --> nor
+  SRS001<!-- A failed module shows why, and only that module --> reaches inside one module's
+  reading, and why this stays crafting's item is recorded in the module contract, § Writing the
+  module's requirements.
 ref: ''
-reviewed: F7kjbAbSDlUmcWhuEsZvbnbm6qWTdPZB5bSAO0q24Pg=
+reviewed: u1WnZH78-8CkIozq8QA0jVDvK5awNGe1d99_74lrczs=
 status: accepted
 text: |
-  The crafting module shall confine a craft's feed failure - its feed failing to be fetched, failing to
-  parse, or exceeding the size ceiling - to that craft, carrying every other craft's projects
-  unaffected.
+  The crafting module shall show the project of every place whose project the backend answers within
+  the time the framework gives one read, whatever happens to its other places and however long they
+  take.
 verification-justification: |
-  Settles, through the module's real read of its feeds against a staged feed host, that one craft's
-  feed refused by its status, failing to parse, or read empty leaves that craft carrying its failure
-  and every other craft its projects unchanged, and, by the framework's tests, that a feed over the
-  size ceiling reaches the module as a failure of its fetch as a refused one does. Leaves unproven a
-  module that treated an oversized feed differently from a refused one, that kind alone not being
-  staged through it; a failure of every feed at once, three confined failures rather than one, which
-  no check stages; and how a failed craft is drawn on a rendered page, which is
-  SRS088's<!-- The crafting module draws a craft's failure as the entry it is handed, in that craft's place -->.
+  Settles, at the route, each feed failure staged confined to its craft, and, in the page's read and
+  on a rendered page, a cold read whose every place fills just inside the time the framework gives
+  one read, many times that in all, shown as loading and then every place's project, a place left
+  with none by any cause leaving the others shown. Leaves unproven an oversized feed handled apart
+  from a refused one, met only by the framework's tests, and how long a cold read takes on the
+  device.
 verification-method: test

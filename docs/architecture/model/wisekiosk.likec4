@@ -100,10 +100,8 @@ specification {
   tag SRS074
   tag SRS076
   tag SRS077
-  tag SRS078
   tag SRS079
   tag SRS081
-  tag SRS082
   tag SRS083
   tag SRS084
   tag SRS085
@@ -111,6 +109,7 @@ specification {
   tag SRS087
   tag SRS088
   tag SRS089
+  tag SRS116
 }
 
 model {
@@ -245,22 +244,23 @@ model {
         #SRS074
         #SRS076
         #SRS077
-        #SRS078
         #SRS079
         #SRS081
+        #SRS116
         link ../../../backend/internal/modules/crafting
         description '''
-          The crafting module's half of this container. Judges the count and
-          recent window the request carries for each craft, decoded through
-          the type generated from the boundary schema, against the constraint
-          this module declares, and asks the upstream client for each craft's
-          feed and for the photos it names with its own mappings. Chooses each
-          craft's projects from the newest in its window, keeping those whose
-          photo is held and filling the other places afresh on each read,
-          leaving out posts with no photo, filed under a category that holds no
-          project, or titled as an eBook or lookbook. Puts across the boundary,
-          interleaved by position, each craft's chosen projects as their titles
-          and photos, or that craft's failure in its place, and serves a photo
+          The crafting module's half of this container. Judges the place, recent
+          window and box the request carries for one place of a craft, decoded
+          through the type generated from the boundary schema, against the
+          constraint this module declares, and asks the upstream client for the
+          craft's feed and for the photo it names with its own mappings, its
+          suppliers holding no success. Holds each place's card for the box it
+          was made for until its hold ends, and fills an empty place from
+          its feed and a photo, choosing from the newest in the craft's window
+          and leaving out posts with no photo, filed under a category that holds
+          no project, or titled as an eBook or lookbook. Puts across the
+          boundary a place's project as its title and its photo shaped to the box, as the
+          module contract's crafting record states, or that the place has none, and takes a photo
           only from the source's image host, only for one of the newest posts its
           feeds name and only when its bytes are a JPEG or a PNG image. Owns the Config of the
           suppliers it asks through, the photos' holding no failure. Its mappings are pure, reading nothing and
@@ -430,23 +430,25 @@ model {
         #SYS012
         #SRS074
         #SRS076
-        #SRS082
+        #SRS079
         #SRS086
         #SRS087
         #SRS088
         #SRS089
+        #SRS116
         description '''
           Renders a sample of recent craft projects into the region the
           configuration gives it, one project at a time, each as its title
           over its photo, advancing on its own clock at
           the interval its configuration sets rather than restarting when a
           new reply lands. A title its header cannot hold at once is moved to
-          bring the rest of it into view. A craft whose feed failed is drawn
-          as the entry it is handed, a turn of its own in that craft's place,
-          rather than the module deciding for itself that a craft is empty.
-          Reports on each craft at the count and from the recent window
-          its configuration names for it. It draws what it is given and fetches nothing:
-          the reading is its host's, on the cadence that keeps what a viewer
+          bring the rest of it into view. Asks for each card in turn, each request
+          given the framework's read time to itself, at the box it draws the photo in,
+          and shows each card as it arrives, the crafts interleaved by position,
+          and draws a craft none of whose places came back as a turn of its own
+          in that craft's first place. Reports on each craft at the count and
+          from the recent window its configuration names for it. It draws what
+          it is given: the reading is its host's, on the cadence that keeps what a viewer
           reads from falling far behind the source, and a backend that is gone
           stands this module down.
         '''
@@ -467,7 +469,7 @@ model {
     routeHandler -> craftingShaping 'Calls Fetch'
     weatherShaping -> upstreamClient 'Gets the answer for an address, mapped'
     waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
-    craftingShaping -> upstreamClient 'Gets each craft feed and the photos it names, mapped'
+    craftingShaping -> upstreamClient 'Gets a craft feed and the photo it names, for each place, mapped'
     apiRouting -> routeHandler 'Writes through the shared rejection'
     upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 

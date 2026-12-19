@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  A kept project is answered for its place whatever its feed later names or answers, until its box changes
+level: 145
+links:
+- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  type: file
+reviewed: IIzVaHzHwzNmpInJT96GDx3RZ65-hFaxhurdxhH4LEA=
+status: accepted
+text: |
+  Given, at the module's route under the module's own clock against a staged source, a project kept
+  in a place, apply, before twenty-four hours have passed since its photo loaded, requests for that
+  place after its post has left the window, after its feed has changed, after its feed has begun to
+  fail, and under another window, and observe each answered with that project, its own title and
+  photo. Given a craft whose recent window equals its count with every place filled, apply, before
+  twenty-four hours have passed, a request for each place at another box, and observe each place
+  chosen for afresh and answered with a project.
+verification-justification: |
+  Settles that a kept project's place outlasts its post leaving the window, the feed changing, the
+  feed failing and another window, and that a box change refills every place even when the window
+  holds no unfetched photo. Leaves unproven a box change across a backend restart.
+verification-method: test

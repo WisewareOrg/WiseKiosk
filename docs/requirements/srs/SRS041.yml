@@ -4,7 +4,7 @@ header: |
   The weather module takes what it shows from one external weather source
 level: 44
 links:
-- SYS010: dgflQFtHGeswH-PgjWmcBkfuJujSp-a-Z5JtN4H0Low=
+- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
 normative: true
 rationale: |
   The weather module is upstream-backed, and what kind of thing it reads is the module's to say. The

@@ -1,39 +1,41 @@
 active: true
 derived: false
 header: |
-  A craft left with no project, or with no photo that comes back, is shown as that feed's failure
+  A craft none of whose places comes back with a project is shown as that craft's failure
 level: 138
 links:
-- SRS079: 7Zg-JTXgImh0BUJZYO_L-rJsu8CbIg0AZYNMxhO9-po=
+- SRS088: jZegsruvdL0Zc0-uOfaGHnASzQhCA4SyQjOBusuROPk=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST102_TheListCarriesEachProjectAsTitleAndPhotoAndInterleavesTheCrafts
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 32beaf06a5875b31c1d390e7322e9a627f9ccbc43c966fe3b3875905e79ad5f4
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
   type: file
-- keyword: 'it(''TST116:'
+- keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
-- keyword: '] as const)(''TST116:'
+- keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 2823694a0caa49e13854b42018ee59c3eb309770877d4a835b0e56281bc04914
+  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
   type: file
-reviewed: rj7ETjKVsabWhqlC-exSezawj32y6k_80ePkha1SHcw=
+reviewed: bwCxAgDM0EGxnqORN1F7sorXWeL3XPW6waAX0BwkTOo=
 status: accepted
 text: |
-  At the module's route, through its own supplier against a staged source: a craft left with no project
-  is carried as that feed's failure with why, in its place, for each way it can be left so: its feed
-  refused, and its feed read empty; and each craft's failure carries that craft and its own wording.
-  In the page's read, against a stubbed list and photo route: a craft none of whose photos comes back,
-  by a failure or no answer, is that craft's failure in its first entry's place, its other entries
-  left out, and each craft's failure is worded as the route words it.
+  Given, at the module's route against a staged source, a craft's feed read empty, every post of its
+  window kept in another place, or its feed refused, apply a request for a place, and observe it
+  answered as having no project in the first two and with the feed's failure in the third. Given, in
+  the page's read against a stubbed route, a read in which some place comes back, one answered as
+  having none while every other fails included, apply it, and observe a craft none of whose places
+  comes back with a project, by a failure, by none or by no answer, shown as its failure in its first
+  place with its other places left out, and a craft one of whose places comes back shown by that
+  place alone.
 verification-justification: |
-  Settles that a craft left without a project crosses as its feed's failure, for each way staged, and
-  that a craft left without a photo is shown as that same failure, a feed failing to parse being
-  TST105's<!-- One craft's feed failing by parse leaves the other crafts unchanged -->. Leaves unproven
-  a feed failing in a way the staged source does not produce, which the framework's classification
-  covers.
+  Settles each way staged that a place is left without a project at the route, and that a craft left
+  with none is shown as its failure while a craft with one is not, a feed failing to parse being
+  TST105's<!-- Every place a cold read can fill in time is shown, whatever happens to the others -->.
+  Leaves unproven a feed failing in a way the staged source does not produce, which the framework's
+  classification covers.
 verification-method: test

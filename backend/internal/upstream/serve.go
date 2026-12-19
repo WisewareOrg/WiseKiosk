@@ -40,8 +40,8 @@ type Route[Req, Resp any] struct {
 	// as an *Error; anything else is a module bug.
 	Fetch func(ctx context.Context, request Req) (Resp, error)
 	// Write answers a successful Fetch with the payload it returned. Nil answers 200 with the
-	// payload encoded as JSON; a module whose payload is not JSON sets it, and a failure is
-	// still the framework's.
+	// payload encoded as JSON; a module whose payload is not JSON, or whose success is answered
+	// at another status, sets it, and a failure is still the framework's.
 	Write func(w http.ResponseWriter, payload Resp)
 }
 

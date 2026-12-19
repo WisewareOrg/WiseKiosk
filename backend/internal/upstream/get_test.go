@@ -85,57 +85,6 @@ func TestFailureIsServedFromCacheForTheNegativeTTL(t *testing.T) {
 	}
 }
 
-// Holds reads the cache alone: it reports a success whose body the mapping
-// reads, and never a miss, a held failure, a body the mapping refuses or a
-// lapsed answer, and none of its reads calls the source or spends a token.
-func TestHoldsReportsAHeldSuccessTheMappingReadsWithoutCallingTheSource(t *testing.T) {
-	clock := newFakeClock()
-	fake := newFakeSource()
-	cfg := testConfig()
-	cfg.RequestsPerMinute, cfg.Burst = 60, 1
-	s := newSupplier(cfg, fake, clock.now)
-	refuses := func([]byte) ([]byte, error) { return nil, errors.New("not this payload") }
-
-	if Holds(s, source+"q", raw) {
-		t.Errorf("before any Get: Holds = true, want false")
-	}
-	succeeded(t, s, source+"q")
-	if !Holds(s, source+"q", raw) {
-		t.Errorf("after a success: Holds = false, want true")
-	}
-	if Holds(s, source+"q", refuses) {
-		t.Errorf("after a success the mapping refuses: Holds = true, want false")
-	}
-
-	fake.fails(errors.New("dial: no route to host"))
-	clock.advance(time.Second)
-	if down := failedWith(t, s, source+"down"); down.Outcome != Unreachable {
-		t.Fatalf("the failing source: got %v, want unreachable", down.Outcome)
-	}
-	if Holds(s, source+"down", raw) {
-		t.Errorf("after a held failure: Holds = true, want false")
-	}
-	if fake.count() != 2 {
-		t.Errorf("Holds brought the total to %d upstream calls, want the 2 Get made", fake.count())
-	}
-
-	clock.advance(cfg.SuccessTTL)
-	if Holds(s, source+"q", raw) {
-		t.Errorf("after the success TTL: Holds = true, want false")
-	}
-
-	// The bucket holds one token and a second has come back since the last
-	// Get, so a Holds that spent one would leave the next Get refused.
-	fake.answers(http.StatusOK, `{"reading":42}`)
-	for range 5 {
-		Holds(s, source+"other", raw)
-	}
-	succeeded(t, s, source+"other")
-	if fake.count() != 3 {
-		t.Errorf("five Holds and one Get made %d upstream calls in total, want 3", fake.count())
-	}
-}
-
 // A refused status is an outcome of its own, and carries the code a caller
 // needs to tell it from a source that could not be reached at all.
 func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode(t *testing.T) {

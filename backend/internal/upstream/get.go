@@ -139,17 +139,6 @@ func Get[T any](ctx context.Context, s *Supplier, target string, mapFn func(body
 	return mapped, nil
 }
 
-// Holds reports whether the cache holds a success for target that mapFn reads
-// without error. It reads the cache alone: it makes no call and spends no token.
-func Holds[T any](s *Supplier, target string, mapFn func(body []byte) (T, error)) bool {
-	held, cached := s.results.Get(target)
-	if !cached || held.failure != nil {
-		return false
-	}
-	_, err := mapFn(held.body)
-	return err == nil
-}
-
 // fly produces the answer for one flight and stores it, or returns the one a
 // finished flight stored since the caller's cache read. A rate-limited answer
 // is not stored (docs/ARCHITECTURE.md § Backend). Only a flight that spent a
