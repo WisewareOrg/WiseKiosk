@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
   type: file
 - keyword: 'it(''TST116: a read in which one place answers as having none'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
   type: file
-reviewed: kFxxXt_Yar2To8os0JEg_dRqvYTiLblgKK9E3B17SpA=
+reviewed: xRJyBWFnGCk5Y9M_o0-eEGtVn4l19y_1PMFGzctK8LA=
 status: accepted
 text: |
   Given, at the module's route against a staged source, a craft's feed read empty, every post of its

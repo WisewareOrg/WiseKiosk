@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: 'test(''TST118: answers the display'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+  sha: fe1e8a94ff5317b47d0ccc5e76076ab224c17216ed8f8224823f9bd78caa28fd
   type: file
 - keyword: 'it(''TST118: holds no more photos'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
   type: file
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
   sha: da2a55e9fdad56775df462beb6d5955c50f787006b32ec2162d4f06e56ce8cbb
   type: file
-reviewed: -TdfgMQXRkKOMMaGG4UMu41rM5KblvExF-wL1yK6Rkg=
+reviewed: ysvAk4IklOSmBx9KuPREV4fKJBckIbSHBBxHnY8A6PQ=
 status: accepted
 text: |
   Given a rendered page placing the module at its largest count, the backend holding each of its

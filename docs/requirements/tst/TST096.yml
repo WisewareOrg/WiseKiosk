@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'it(''TST096: asks for each craft'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
   type: file
 - keyword: 'it(''TST096: asks every other place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
   type: file
-reviewed: VOpHPR5qDMTzq3mN3bg5-x23yxRE6Sy0A359ijbkOgY=
+reviewed: KnylMTPs29Ws4l_AUJGq7BpiklaqHGRuB7ZoyOkPqrI=
 status: accepted
 text: |
   Given a configuration naming for each craft a count and recent window that differ from each other
