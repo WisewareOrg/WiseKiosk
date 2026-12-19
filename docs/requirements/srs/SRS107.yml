@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The camping module shows its campgrounds one at a time, a photo turn then a text turn each, advancing at the interval its configuration sets whether or not a read arrives
+  The camping module shows its campgrounds one at a time, each photo for an equal share of a photo turn and then the park's description over the campground's, advancing at the interval its configuration sets whether or not a read arrives
 level: 110
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
@@ -9,20 +9,27 @@ normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it, and a
   read that restarted or held the rotation would give the first campgrounds more of a viewer's time
-  than the rest. A campground takes two turns where a crafting project takes one because its record
-  carries descriptions as well as photos, the rotation being otherwise crafting's, written again here
-  rather than promoted to the framework, every module standing alone.
+  than the rest. A campground takes two turns where a crafting project takes one, its record carrying
+  several photos, each held an equal share, and two descriptions, the park's saying where a viewer
+  would be and the campground's what they would find, with no stand-in for a park's empty one, the
+  rotation being otherwise crafting's, written again here rather than promoted to the framework, every
+  module standing alone.
 ref: ''
-reviewed: ckiGoluZROFWUQL6C3AL1hWvJ8bX96MuTAiAfHxnhSg=
+reviewed: nOm63Ig4Z_7ShQ658XavtX09y_3AGjRK21aOjUuvF44=
 status: accepted
 text: |
   The camping module shall show its campgrounds one at a time, in rotation, each as a turn of its
-  photos and then a turn of its descriptions, advancing at the interval its configuration names
+  photos, each photo it is handed shown once, in the order handed, for an equal share of the turn, and
+  then a turn of its descriptions, the park's, where the park has one, above the campground's own and
+  nothing instead of it where the park has none, advancing at the interval its configuration names
   whether or not a read arrives, a read neither restarting the rotation nor being waited on.
 verification-justification: |
   Settles, on a rendered page under a driven clock at a non-default interval, that one campground
-  shows at a time in the order handed, as its photo turn and then its text turn, the rotation
-  advancing at each interval, and that a read landing mid-turn or left outstanding neither restarts
-  the rotation nor holds it. Leaves unproven the interval to the second, and payloads and
-  configurations the suite does not supply.
+  shows at a time in the order handed, as its photo turn and then its text turn, each photo shown once
+  in order for its equal share at two and at three photos and a single photo holding the whole turn,
+  the park's description drawn above the campground's and the campground's alone where the park has
+  none, the rotation advancing at each interval, and a read landing mid-turn or left outstanding
+  neither restarting the rotation nor holding it. Leaves unproven the interval to the second, other
+  photo numbers, the fit of the text in every region, whether the pace reads as calm across a room,
+  and payloads and configurations the suite does not supply.
 verification-method: test

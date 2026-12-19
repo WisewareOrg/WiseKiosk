@@ -1,27 +1,33 @@
 active: true
 derived: false
 header: |
-  The camping module asks for a park's record no more than once in a read for each of its places with none
+  The camping module asks for a park's record no more than once in a read for each of its places with none, and for its list no more than once in twenty-four hours while it answers
 level: 108
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
   The source is somebody else's free service and each request also costs the host the backend runs on,
-  so a park is asked no more often than a place needs a campground, which is never while every place
-  keeps one, the framework's rate bound standing behind it
-  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->). It is the
-  crafting module's bound on a feed, written again here rather than promoted to the framework, every
-  module standing alone.
+  so a park is asked no more often than a place needs a campground, and the list, the whole of the
+  source's campgrounds in one answer of several megabytes (the module contract's camping record), no
+  more than daily, a record changing over weeks, the framework's rate bound standing behind both
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->). The park
+  bound is the crafting module's bound on a feed, written again here rather than promoted to the
+  framework, every module standing alone, and the list bound is camping's alone, crafting's feeds
+  being small enough to ask for each place.
 ref: ''
-reviewed: R33j20AeuF1q3nJRwZPi_88rP6g2YPwNDCnQt6kjkbg=
+reviewed: Tm8Fuqj1PAuxsUdLzxsv8c2xoQp-kcg_8wgdtPk66hU=
 status: accepted
 text: |
   The camping module shall request a park's record from its source no more than once in a read for
-  each place that has none.
+  each place that has none, and, while its source answers, that source's list of campgrounds no more
+  than once in any twenty-four hours.
 verification-justification: |
   Settles, at the module's route under its own clock against a staged source, that a read asks for
   parks no more often than it has places with none, and not at all when every place keeps a
-  campground, up to just short of the reselection. Leaves unproven a path no staged request reaches,
-  and what the source makes of a park asked once a read for a place that stays empty.
+  campground, up to just short of the reselection, and that fills of several empty places ask the list
+  once between them, a fill just short of twenty-four hours after the list answered asking nothing of
+  it and one once they have passed asking it again. Leaves unproven a path no staged request reaches,
+  what the source makes of a park asked once a read for a place that stays empty, and the list's bound
+  across a backend restart, which drops the list the module holds.
 verification-method: test

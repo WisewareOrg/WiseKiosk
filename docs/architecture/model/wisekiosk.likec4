@@ -113,26 +113,19 @@ specification {
   tag SRS090
   tag SRS091
   tag SRS092
-  tag SRS094
   tag SRS095
   tag SRS096
   tag SRS097
-  tag SRS098
   tag SRS102
   tag SRS103
   tag SRS105
   tag SRS106
   tag SRS107
-  tag SRS108
-  tag SRS109
   tag SRS110
   tag SRS111
   tag SRS116
-  tag SRS117
   tag SRS118
   tag SRS119
-  tag SRS120
-  tag SRS121
 }
 
 model {
@@ -296,11 +289,8 @@ model {
         #SRS095
         #SRS096
         #SRS097
-        #SRS098
         #SRS102
         #SRS119
-        #SRS120
-        #SRS121
         description '''
           The camping module's half of this container. Judges the place,
           number of photos and box the request carries for one place, decoded
@@ -512,16 +502,13 @@ model {
       camping = component 'Camping' {
         #SYS013
         #SRS092
-        #SRS094
         #SRS095
+        #SRS097
         #SRS107
-        #SRS108
-        #SRS109
         #SRS110
         #SRS111
         #SRS118
         #SRS119
-        #SRS121
         description '''
           Renders a sample of trailer and RV campgrounds into the region the
           configuration gives it, one campground at a time, each as a photo
@@ -648,7 +635,6 @@ model {
     #SRS103
     #SRS105
     #SRS106
-    #SRS117
     technology 'HTTPS'
   }
 

@@ -1,31 +1,36 @@
 active: true
 derived: false
 header: |
-  The camping module names a campground without its source's administrative tails
+  The camping module heads a campground with its name less its source's administrative tails, over its park and state, inventing neither
 level: 100
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
   A trailing parenthetical, a spaced-dash suffix and a milepost are the source's bookkeeping rather
-  than the place's name, and they cost a header line its width. Each tail is named by its kind because
-  the source writes one tail in several forms, a single and a double hyphen, an en dash and an em dash
-  among them, and what the rule does to the names is measured in the module's UI design spec (The turn
-  floor).
+  than the place's name and cost a header line its width, the source writing one tail in several forms
+  that the module's UI design spec measures (The turn floor). A viewer is owed where a campground is,
+  which its physical address says where its mailing address may name another state, while a park
+  spanning several states does not say which one, so no state is guessed or joined, and the park's
+  full name is shown because an abbreviation is unreadable to a general viewer.
 ref: ''
-reviewed: yQoNH82JS0UWEyDxS3hGmPBVAsvaJKFzF4FEP3W1t34=
+reviewed: a1XY6YhrRvK5JpBi1cWCcSaB_NpfMlNbRaWAPt46ulg=
 status: accepted
 text: |
-  The camping module shall show each campground's name as its source publishes it, without surrounding
-  whitespace and less its administrative tails: a final parenthetical; a dash with whitespace on each
-  side and all that follows it; and a comma followed by "Milepost" in any letter case and all that
-  follows it; each removed in turn until none remains, or as published where removing them would leave
-  nothing.
+  The camping module shall head each campground with its name as its source publishes it, without
+  surrounding whitespace and less its administrative tails: a final parenthetical; a dash with
+  whitespace on each side and all that follows it; and a comma followed by "Milepost" in any letter
+  case and all that follows it; each removed in turn until none remains, or as published where
+  removing them would leave nothing; over its park and state, the full name of the park it is in
+  followed by a state only where one is known, that of the campground's own physical address, else
+  that of its park where the park lies in exactly one state.
 verification-justification: |
-  Settles, in the module's shaping over captured names and constructed cases, each tail form removed
-  with what follows it, stacked tails removed until none remains, a hyphen inside a word, a dash
-  without whitespace on each side and a parenthetical inside the name left whole, and a name the
-  removals would empty shown as published. The name drawn in the card's header is observed on a
-  rendered page. Leaves unproven whether a trimmed name reads right to a viewer, and a tail of a kind
-  the rule does not name.
+  Settles, in the module's shaping over captured names, captured records and constructed cases, each
+  tail form removed with what follows it, stacked tails removed until none remains, a hyphen inside a
+  word, a dash without whitespace on each side and a parenthetical inside the name left whole, a name
+  the removals would empty shown as published, and the park's full name with the state taken from the
+  physical address, else from a park in exactly one state, else none, a mailing address never used;
+  and, on a rendered page, the name and the park and state drawn in the card's header. Leaves unproven
+  whether a trimmed name reads right to a viewer, a tail of a kind the rule does not name, and that
+  the source's addresses and its parks' states are right.
 verification-method: test

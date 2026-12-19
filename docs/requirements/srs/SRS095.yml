@@ -1,35 +1,39 @@
 active: true
 derived: false
 header: |
-  The camping module shows a settled sample of different campgrounds from its source's list, each with its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours
+  The camping module shows a settled sample of different campgrounds, each chosen by chance from its source's list and shown with nothing but its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours
 level: 98
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
   A viewer sees a settled sample rather than one that reshuffles on every read, a new box starting a
-  fresh one, and a campground's record changes over weeks, so a day in its place costs a viewer
-  nothing, how soon a reselected campground then shows being the module's poll cadence (the module
-  contract, § Cadence and TTL are chosen together). It is the crafting module's sample drawn from the
-  whole of the list rather than its newest, the list carrying no order a viewer is owed.
+  fresh one and a day in its place costing nothing since a record changes over weeks, while a list
+  with no order a viewer is owed gives every campground no place holds a chance at each reselection
+  rather than returning the same few. The display is a mood board, so what a viewer sees of a
+  campground excludes what
+  SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
+  rationale lists, and how the chance is drawn is the design's (the module contract's camping record).
 ref: ''
-reviewed: 0VEjx-8mfoICiPcKhhxcaYSGKVDL6o2R1EFHR20jzhM=
+reviewed: s-eH2S6MbgUPnQIFqcFWkGTtE_8XDrTCDPF2o1oOgOA=
 status: accepted
 text: |
   The camping module shall show up to the count of different campgrounds its configuration names, each
   with its own name, park and state, descriptions and one or more of its own photos, up to as many as
-  its configuration names, chosen afresh, on each read for a place that has none, from the campgrounds
-  its source lists, and kept in its place, whatever its source later lists or answers, until its box
-  changes or its reselection, scheduled at twenty-four hours after its photos loaded.
+  its configuration names, and nothing else of it, chosen afresh, on each read for a place that has
+  none, from every campground its source lists that no place holds, each with a chance of being
+  chosen, and kept in its place, whatever its source later lists or answers, until its box changes or
+  its reselection, scheduled at twenty-four hours after its photos loaded.
 verification-justification: |
   Settles, at the route under a driven clock and in the page, from which campgrounds a place is filled
-  and that no two places show one campground, that each place without a campground is asked on every
-  read and shown only with its own name, park and state, descriptions and photos, at least one and no
-  more than its configuration names, and that a kept campground holds its place whatever its source
+  and that no two places show one campground, that the fill follows the module's chance and every
+  eligible campground of a short list is chosen over many fills, that each place without a campground
+  is asked on every read and shown only with its own name, park and state, descriptions and photos, at
+  least one and no more than its configuration names, with none of its source's credits, fees, links
+  or name in the answer or on the card, and that a kept campground holds its place whatever its source
   does until its box changes or its reselection at twenty-four hours. Leaves unproven the reselection
-  across a real day on a running backend, which campground fills a place, which is
-  SRS120<!-- The camping module gives every eligible campground no place holds a chance to fill a place that has none -->'s,
-  and that a photo displays on the viewer's device,
+  across a real day on a running backend, that the chance is fair, what a photograph itself shows, and
+  that a photo displays on the viewer's device,
   TST142<!-- Pending: a photo carried in the camping answer decodes and displays on the served page under its shipped policy -->
   reading it in the harness's browser.
 verification-method: test

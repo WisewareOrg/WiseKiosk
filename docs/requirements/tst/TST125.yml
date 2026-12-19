@@ -1,14 +1,14 @@
 active: false
 derived: false
 header: |
-  Pending: a camping place with no campground is filled with a different campground of the list, with that campground's own name, park and state, descriptions and photos
+  Pending: a camping place with no campground is filled by chance with a different campground of the list, with nothing but that campground's own fields and photos
 level: 147
 links:
-- SRS095: eSQfEBidfDxHJMgPZossg1JaDfKd5__8rjgtNEIMXHw=
+- SRS095: ZjzOv6my08HoEVKheMkAUrclhFAbOMe3_NdN8mSzKjM=
 normative: true
 rationale: ''
 ref: ''
-reviewed: vf6jeIIbl9TE6TSrHW4LiT488MU9LlWjMO8OBGYomhY=
+reviewed: dg2W-i0Jbk6hhOgK9K9yfINdH-bFR7l6-UZDAnFEY5A=
 status: proposed
 text: |
   Pending: Given, at the module's route against a staged source whose campgrounds each carry a
@@ -19,11 +19,23 @@ text: |
   campgrounds than places drawn from whole, the rest answered as having none. Given a place whose
   drawn campground's photos all answer but will not decode, apply that request and the next, and
   observe the first answered with a failure by its cause and the place chosen for afresh on the
-  second. Lands with #677 Camping module, phase 3: implementation; activated and given a references
-  entry then.
+  second. Given, at the module's route against a staged list of several eligible campgrounds, the
+  module's source of chance driven by the test, apply fills of one empty place under draws selecting
+  differently, and observe each filled with the campground its draw selects, and a campground another
+  place holds never chosen. Given the source of chance not driven and a list of three eligible
+  campgrounds, apply many fills of one place, each after its box changes, and observe each of the
+  three chosen at least once. Given, at the module's route against a staged source whose records and
+  photos carry a photo credit, fees, a reservation link, an address on the source's site, and the
+  source's name in a field other than the descriptions, apply a request for a place, and observe none
+  of them in the answer. Given a rendered page with the module's route stubbed, apply a photo turn and
+  a text turn, and observe the card carry no text but the campground's name, its park and state and
+  its two descriptions, no image but its photos, and no link. Lands with #677 Camping module, phase 3:
+  implementation; activated and given a references entry then.
 verification-justification: |
   Settles that an empty place is filled from the list with a different campground and that
-  campground's own fields and photos, no more than asked, and that a campground whose photos will not
-  decode leaves its place to be chosen afresh. Leaves unproven which campground a place is filled
-  with, the draw being random.
+  campground's own fields and photos, no more than asked, that a campground whose photos will not
+  decode leaves its place to be chosen afresh, that the fill follows the module's chance over the
+  campgrounds no place holds with none excluded by a fixed rule, and that neither the answer nor the
+  card carries anything of a campground beyond its own fields. Leaves unproven that the chance is
+  fair, and what a photograph itself shows.
 verification-method: test

@@ -1,24 +1,30 @@
 active: false
 derived: false
 header: |
-  Pending: the configuration admits a camping count and photo number at their bounds and refuses them just past
+  Pending: the configuration admits a camping count, photo number and turn interval at their bounds and refuses them just past
 level: 145
 links:
-- SRS092: zkajhETLdTfF14AcObykOuMZBWdO-cyNNkUpAk5y4mY=
+- SRS092: JKn0dys2HsJkPI7Iv_pJmei7UGwAJmj0T0LpU73QJy0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: M2WVQnCAFKtQb1_ZOxgfFI7ukEQEVN4T4IYHlit5ZkY=
+reviewed: lxrHuTLvXDGXNEyrsgX8YfgAN-w4SyNruLGxRPueDFQ=
 status: proposed
 text: |
   Pending: Given a configuration naming the camping module's count of places and number of photos per
   campground, apply the configuration's validation to a count of 1 and of 24 and a number of photos of
   1 and of 14, and to a count of 0 and of 25 and a number of photos of 0 and of 15, and observe the
-  first set admitted and the second refused. Lands with #677 Camping module, phase 3: implementation;
-  activated and given a references entry then.
+  first set admitted and the second refused. Given a configuration naming each number of photos per
+  campground from 1 to 14, apply the configuration's validation to the smallest interval the key
+  admits at or above the longer of 12.21 s and 6 s for each photo, and to the next smaller interval
+  the key admits, and observe the first admitted and the second refused. Given a configuration naming
+  no interval, at 1, 7, 8 and 14 photos per campground, apply the configuration, and observe the
+  interval taken as 45 s, 45 s, 48 s and 84 s. Lands with #677 Camping module, phase 3:
+  implementation; activated and given a references entry then.
 verification-justification: |
-  Settles each bound at and just past it where a configuration is applied. Leaves unproven what the
-  largest reading these bounds permit costs the hosts, which
+  Settles each count and photo bound at and just past it, the floor at every photo number the
+  configuration admits, and the omitted interval on each side of the default, where a configuration is
+  applied. Leaves unproven what the largest reading these bounds permit costs the hosts, which
   TST150<!-- Pending: the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads -->
-  reads.
+  reads, and that the floor is long enough for a viewer, which is confirmed on the display.
 verification-method: test

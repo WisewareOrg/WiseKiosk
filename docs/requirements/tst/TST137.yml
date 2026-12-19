@@ -1,23 +1,33 @@
 active: false
 derived: false
 header: |
-  Pending: a kept campground is scheduled for reselection at twenty-four hours after its photos loaded, and the next read shows its place's new campground
+  Pending: a kept campground is answered for its place whatever its source does until its box changes or its reselection at twenty-four hours, and the next read shows its place's new campground
 level: 159
 links:
-- SRS095: eSQfEBidfDxHJMgPZossg1JaDfKd5__8rjgtNEIMXHw=
+- SRS095: ZjzOv6my08HoEVKheMkAUrclhFAbOMe3_NdN8mSzKjM=
 normative: true
 rationale: ''
 ref: ''
-reviewed: RDj6Nw_sBQU3HjyI6_dU7-HdkHztsX3xxuw-zK3B5Gk=
+reviewed: 8FEL5hb0fiSnQeuGtvQrKRSLXw3ScGmweR3npYx6L4w=
 status: proposed
 text: |
-  Pending: Given, at the module's route under the module's own clock, a campground kept in its place,
-  apply a request for that place just short of twenty-four hours after its photos loaded and another
-  once they have passed, and observe the kept campground answered for the first and the place chosen
-  for afresh for the second. Given, on the rendered page, a staged answer for a place that changes
-  between reads, apply the next read, and observe the changed answer shown without a reload. Lands
-  with #677 Camping module, phase 3: implementation; activated and given a references entry then.
+  Pending: Given, at the module's route under the module's own clock against a staged source, a
+  campground kept in a place, apply, before twenty-four hours have passed since its photos loaded,
+  requests for that place after the list has dropped it, after the list has changed, after the source
+  has begun to fail, and with another number of photos, and observe each answered with that
+  campground, its own name, park and state, descriptions and no more of its own photos than the
+  request asks for. Given every place filled, apply, before twenty-four hours have passed, a request
+  for each place at another box, and observe each place chosen for afresh and answered with a
+  campground. Given, at the module's route under the module's own clock, a campground kept in its
+  place, apply a request for that place just short of twenty-four hours after its photos loaded and
+  another once they have passed, and observe the kept campground answered for the first and the place
+  chosen for afresh for the second. Given, on the rendered page, a staged answer for a place that
+  changes between reads, apply the next read, and observe the changed answer shown without a reload.
+  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
+  then.
 verification-justification: |
-  Settles the reselection on each side of its twenty-four hours, and that a read's new answer for a
-  place reaches the screen without a reload. Leaves unproven the reselection across a real day.
+  Settles that a kept campground's place outlasts the list dropping or changing it, the source failing
+  and another number of photos, that a box change refills every place, the reselection on each side of
+  its twenty-four hours, and that a read's new answer for a place reaches the screen without a reload.
+  Leaves unproven a box change across a backend restart, and the reselection across a real day.
 verification-method: test

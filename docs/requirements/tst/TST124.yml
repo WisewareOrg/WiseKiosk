@@ -1,24 +1,31 @@
 active: false
 derived: false
 header: |
-  Pending: every camping place with no campground is asked for on each read, under the count and photo number its configuration names
+  Pending: every camping place with no campground is asked for on each read under its configuration, and only a place that comes back with a campground is handed on
 level: 146
 links:
-- SRS095: eSQfEBidfDxHJMgPZossg1JaDfKd5__8rjgtNEIMXHw=
+- SRS095: ZjzOv6my08HoEVKheMkAUrclhFAbOMe3_NdN8mSzKjM=
 normative: true
 rationale: ''
 ref: ''
-reviewed: rZOeVBtbDXo42Oc65dqSbspxaQIPs-KMjCtqV0FKbG4=
+reviewed: 3eR_heAUOvySjBsejP4CYNqeP-DPsq_VDN6LbzKMcNo=
 status: proposed
 text: |
   Pending: Given a configuration naming a count of places and a number of photos per campground that
   differ from the schema defaults, apply one read, and observe at the stubbed route that no more
   places than the count are asked for, each with the configured number of photos, and that every place
   with no campground is asked for. Given a place whose answer never comes, apply one read, and observe
-  every other place with no campground still asked for on that read. Lands with #677 Camping module,
-  phase 3: implementation; activated and given a references entry then.
+  every other place with no campground still asked for on that read. Given, in the page's read against
+  a stubbed route and without a network, places answered with a failure, as having no campground, or
+  not at all, beside a place answered with a campground, apply one read, and observe that only the
+  place answered with a campground is handed on, as its name, park and state, descriptions and photos.
+  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
+  then.
 verification-justification: |
-  Settles that the configured count and number of photos reach the requests, and that every place
-  without a campground is asked on each read whatever another place's answer does. Leaves unproven the
-  whole chain from a request to the fill, which the route's checks hold.
+  Settles that the configured count and number of photos reach the requests, that every place without
+  a campground is asked on each read whatever another place's answer does, and the leaving out of a
+  place that does not come back with a campground, for each way staged. Leaves unproven the whole
+  chain from a request to the fill, which the route's checks hold, a photo that comes back but does
+  not decode in the browser, and an answer failing in a way other than those staged, which the
+  framework's classification covers.
 verification-method: test

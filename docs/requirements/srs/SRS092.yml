@@ -1,25 +1,32 @@
 active: true
 derived: false
 header: |
-  The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground
+  The camping module admits a count of 1 to 24 places, 1 to 14 photos per campground, and a turn interval no shorter than its header reveal and its photo holds
 level: 95
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  Twenty-four places keep their two turns each within what the rotation bar draws as segments (the
-  module's UI design spec, Foot), and fourteen is the most photos any eligible campground carried in
-  its source's list as read on 2026-12-17.
+  Twenty-four places keep their two turns each within what the rotation bar draws as segments, and
+  fourteen is the most photos any eligible campground carried in its source's list as read on
+  2026-12-17 (the module's UI design spec, Foot). The floor lets the widest header line be revealed
+  and each photo be held its six seconds (that spec, The turn floor), and an omitted interval rises to
+  it so that raising the photo count never refuses a configuration that set no interval.
 ref: ''
-reviewed: _Nzz2TSka6RbTDdS5wIUjnjyBP6rqBEh9vRRaC2nUrM=
+reviewed: -0oamAJ137dwbnoUd3bqb95ALqw__0yuRrKc_mPudUI=
 status: accepted
 text: |
-  The camping module shall admit in its configuration a count of places to show, from 1 to 24, and a
-  number of photos per campground, from 1 to 14, and no other values.
+  The camping module shall admit in its configuration a count of places to show, from 1 to 24, a
+  number of photos per campground, from 1 to 14, and a turn interval no shorter than the longer of
+  12.21 seconds and six seconds for each photo per campground it names, and no other values, an
+  omitted interval being taken as the longer of 45 seconds and that floor.
 verification-justification: |
   Settles, in the configuration's validation, that a count and a number of photos are admitted at each
-  bound and refused just past it. Leaves unproven what the largest reading these bounds permit costs
-  the hosts, which
+  bound and refused just past it, that for every photo number from 1 to 14 the smallest interval at or
+  above the floor is admitted and the largest below it refused, and that an omitted interval is taken
+  as 45 seconds where the floor is shorter and as the floor where it is longer. Leaves unproven what
+  the largest reading these bounds permit costs the hosts, which
   SRS118<!-- The camping module's reads neither hold up the display nor grow the module's memory, however many places they fill -->
-  bounds.
+  bounds; whether six seconds reads as calm across a room; and that 12.21 seconds stays the widest
+  reveal, which rests on the names the module's UI design spec measured (The turn floor).
 verification-method: test

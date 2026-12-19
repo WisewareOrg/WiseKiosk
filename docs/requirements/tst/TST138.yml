@@ -1,23 +1,29 @@
 active: false
 derived: false
 header: |
-  Pending: a read asks for parks no more often than it has camping places with none
+  Pending: a read asks for parks no more often than it has camping places with none, and the list is asked once in twenty-four hours
 level: 160
 links:
-- SRS105: J6fdAtb-aSDX-UOttQzXNyW1Zrde2vxOtlvs_490XUs=
+- SRS105: IHgH_izWSSq0wDj8Hug81E-p-GaUXRgycBZkWECBPo0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: dwguHpZ2jn8idp_G0ELRF803JZHTmXbFPybdbfgIk6w=
+reviewed: l1R-otsnYls1wzof5YFP0sVjGYealf-TIwjTo3BE42E=
 status: proposed
 text: |
   Pending: Given, at the module's route under the module's own clock against a staged source that
   counts its requests for parks, some places keeping a campground and others with none, apply a read's
   requests for every place, and then a read in which every place keeps a campground, each up to just
   short of the kept campgrounds' reselection, and observe parks asked no more times in the first read
-  than the places with none, and not at all in the second. Lands with #677 Camping module, phase 3:
-  implementation; activated and given a references entry then.
+  than the places with none, and not at all in the second. Given, at the module's route under the
+  module's own clock against a staged source that counts its requests for the list, no list held,
+  apply requests for several empty places, then a request for an empty place just short of twenty-four
+  hours after the list answered, and then one once they have passed, and observe the list asked once
+  over the first requests, not at all for the second, and once more for the third. Lands with #677
+  Camping module, phase 3: implementation; activated and given a references entry then.
 verification-justification: |
-  Settles the count at its edge, the places with none, and that a read of kept places asks for no
-  park. Leaves unproven a path no staged request reaches.
+  Settles the park count at its edge, the places with none, that a read of kept places asks for no
+  park, and the list's hold at its edge with fills within it sharing one answer. Leaves unproven a
+  path no staged request reaches, the list's bound across a backend restart, and what the source makes
+  of the rate.
 verification-method: test

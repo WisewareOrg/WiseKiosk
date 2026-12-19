@@ -472,7 +472,7 @@ each of its photos asked one after another, as many as the request names, every 
 `DefaultTimeout`, plus judging the list and shaping the photos, whose cost on the display's `armv6l`
 host is the on-device check's to measure, plus any wait behind a fill an earlier request left
 running. The list is asked only as
-SRS117<!-- The camping module asks its source for its list no more than once in twenty-four hours while it answers -->
+SRS105<!-- The camping module asks for a park's record no more than once in a read for each of its places with none, and for its list no more than once in twenty-four hours while it answers -->
 allows, so only the first cold place after the held list lapses carries it. A request the page gives
 up on leaves its fill running and the campground kept, so the next request for that place gets it.
 
@@ -503,22 +503,22 @@ its box for
 SRS103<!-- The camping module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s
 span, decides which photo is asked for again. The route holds the eligible campgrounds of one list
 answer, the list being several megabytes, for the span
-SRS117<!-- The camping module asks its source for its list no more than once in twenty-four hours while it answers -->
+SRS105<!-- The camping module asks for a park's record no more than once in a read for each of its places with none, and for its list no more than once in twenty-four hours while it answers -->
 allows, as crafting's route holds a card; and it holds each place's campground for the box it was
 made for until its reselection
-(SRS095<!-- The camping module shows a settled sample of different campgrounds from its source's list, each with its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours -->).
+(SRS095<!-- The camping module shows a settled sample of different campgrounds, each chosen by chance from its source's list and shown with nothing but its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours -->).
 The page reads the module every five minutes, as it reads crafting, a free choice: it is how soon a
 reselected or refilled place reaches the screen, which nothing in the specification bounds. The
 defaults for the count of places and the photos per campground are the module's UI design spec's
 (The rulings this composition rests on), set in the configuration schema; the interval's is
-SRS094<!-- The camping module admits a turn interval no shorter than its header reveal and its photo holds -->'s,
+SRS092<!-- The camping module admits a count of 1 to 24 places, 1 to 14 photos per campground, and a turn interval no shorter than its header reveal and its photo holds -->'s,
 its floor rule needing one.
 
 *Its remaining free choices.* The route serves one request at a time, holding its lock across the
 list, park and photo requests, so at most one outbound request is in flight. It fills an empty place
 with a campground drawn at random from the eligible ones no place holds, which is how it gives each
 the chance
-SRS120<!-- The camping module gives every eligible campground no place holds a chance to fill a place that has none -->
+SRS095<!-- The camping module shows a settled sample of different campgrounds, each chosen by chance from its source's list and shown with nothing but its own name, park and state, descriptions and photos, until its box changes or its reselection at twenty-four hours -->
 obliges, and asks for that campground's first photos on its image host, in the order its list names
 them, as many as the request names. A photo that answers over a ceiling, or does not decode as a
 JPEG or a PNG image, the decoders the backend registers, is left out of its campground's photos; a
@@ -529,7 +529,7 @@ quality 85, with a transparent area left black. The key travels as a request hea
 SRS091<!-- The camping module sends its source's key only to its records host, and never as part of a request's address -->
 obliges only that it stays out of the address. A request names a place and a number of photos within
 the configuration's bounds
-(SRS092<!-- The camping module admits a count of 1 to 24 places and 1 to 14 photos per campground -->),
+(SRS092<!-- The camping module admits a count of 1 to 24 places, 1 to 14 photos per campground, and a turn interval no shorter than its header reveal and its photo holds -->),
 and a box whose width and height are each at least 1, with no upper bound: the photo is never
 enlarged, so the box does not bound what the route allocates.
 

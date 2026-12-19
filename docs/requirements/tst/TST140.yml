@@ -1,24 +1,33 @@
 active: false
 derived: false
 header: |
-  Pending: campgrounds rotate one at a time in two turns at the configured interval, and a read neither restarts nor holds the rotation
+  Pending: campgrounds rotate one at a time at the configured interval, each photo for its share of a photo turn and then the descriptions, and a read neither restarts nor holds the rotation
 level: 162
 links:
-- SRS107: CxU6iagHct8I2MpjPJ3SSw7X5cMLO8pOOiLFmX4IkKk=
+- SRS107: IonRMghlPLPF2Ojt3QUnSleHNniQC12BxGQAhEzkKGg=
 normative: true
 rationale: ''
 ref: ''
-reviewed: nGLhG92r1F7MdqCA1M9yhgVEVQO1M3fh6r4sKz58E0A=
+reviewed: Enr5Zxk3QJ_kOIlttsgL5eHkt6AAl2mxpHamLERdYqA=
 status: proposed
 text: |
   Pending: Given a rendered page under a driven clock at a configured interval other than the schema
   default, apply turns, a read landing mid-turn, and a read left outstanding, and observe one
   campground shown at a time in the order handed, as its photo turn and then its text turn, the
   rotation advancing at each interval, the turn after a landed read being the next in order rather
-  than the first, and the turns advancing while a read is outstanding. Lands with #677 Camping module,
-  phase 3: implementation; activated and given a references entry then.
+  than the first, and the turns advancing while a read is outstanding. Given a rendered page under a
+  driven clock at a configured interval other than the schema default, campgrounds handed with one
+  photo, with two and with three, apply a photo turn for each, and observe each photo shown once, in
+  the order handed, for the interval divided by their number, and a single photo holding the whole
+  turn. Given a rendered page with a campground whose park has a description and one whose park has
+  none, apply a text turn for each, and observe the park's description drawn above the campground's
+  own for the first, and the campground's drawn alone with nothing in the park's place for the second.
+  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
+  then.
 verification-justification: |
-  Settles one campground at a time in the order handed, its two turns, the configured interval, and
-  the rotation neither restarted nor held by a read. Leaves unproven the interval to the second, and
-  payloads and configurations the suite does not supply.
+  Settles one campground at a time in the order handed, its two turns, each photo's equal share at a
+  non-default interval for one, two and three photos, the park's description above the campground's
+  and the lone case, and the rotation neither restarted nor held by a read. Leaves unproven the
+  interval to the second, other photo numbers, the fit of the text in every region, whether the pace
+  reads as calm across a room, and payloads and configurations the suite does not supply.
 verification-method: test

@@ -1,14 +1,14 @@
 active: false
 derived: false
 header: |
-  Pending: a campground's administrative tails are removed in turn, and a name removal would empty is shown as published
+  Pending: a campground is headed by its name less its tails, over its park's full name and the state known for it
 level: 151
 links:
-- SRS097: cyiK7m25ea81E2AM96Xao293u5z83f5SVm4B-NbRUAA=
+- SRS097: AJcC4c4EsT-CavnanwI3wo43wiZacQGvK47J4XE6b8M=
 normative: true
 rationale: ''
 ref: ''
-reviewed: jREc7CM5wtMA4Keu6tHOqTNzIF-VMlLphrNqXCcn4jQ=
+reviewed: ZxC6cjHsn2kaQljtLdnbgmt5fm9U3jLqqZrgyAgEx2E=
 status: proposed
 text: |
   Pending: Given captured names and constructed cases in the module's shaping, without a network,
@@ -19,10 +19,23 @@ text: |
   and to stacked tails; and observe each removed with what follows it, from the first dash where there
   are two, until none remains. Apply it to a hyphen inside a word, a dash without whitespace on each
   side and a parenthetical inside the name, and observe each left whole; and to a name the removals
-  would empty, and observe it shown as published. Lands with #677 Camping module, phase 3:
-  implementation; activated and given a references entry then.
+  would empty, and observe it shown as published. Given captured records in the module's shaping,
+  without a network, apply the park-and-state rule to a campground with a physical address, to one
+  with none in a park lying in exactly one state, to one with none in a park lying in several, and to
+  campgrounds whose mailing address names a state, one with a physical address naming another and one
+  with no physical address in a park lying in several states, and observe the park's full name in
+  each, and as its state the physical address's, the park's, none, the physical address's and none
+  respectively. Given a rendered page with the module's route stubbed to answer a campground whose
+  name is longer than its trimmed published form would be, apply a photo turn and a text turn, and
+  observe the header's first line drawn as exactly the name the answer carries, on both turns. Given a
+  rendered page with the module's route stubbed to answer a campground with a park and a state and one
+  with a park and no state, apply a turn for each, and observe the header's second line drawn as the
+  park's full name followed by the state for the first, and as the park alone for the second. Lands
+  with #677 Camping module, phase 3: implementation; activated and given a references entry then.
 verification-justification: |
-  Settles the rule on the captured names and on constructed forms the capture does not hold. Leaves
-  unproven whether a trimmed name reads right to a viewer, and a tail of a kind the rule does not
-  name.
+  Settles the name rule on the captured names and on constructed forms the capture does not hold, the
+  order of the state's sources and the cases that yield none, and that the card's header draws the
+  name and the park and state the module answers with. Leaves unproven whether a trimmed name reads
+  right to a viewer, a tail of a kind the rule does not name, that the source's addresses and its
+  parks' states are right, and the chain from a source's record to the drawn header in one run.
 verification-method: test
