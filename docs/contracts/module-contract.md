@@ -539,10 +539,9 @@ carries the whole list; were the source to publish more than the limit, the modu
 what came back, and were the list to outgrow the records cap, every empty place would fail until the
 cap is raised. And it asks the image host for each photo resized, because the host publishes most of
 its photos larger than the decode bound and would otherwise have them refused. The width it asks for
-is set where the route is built (#677 Camping module, phase 3: implementation), so that the photo
-covers its box in device pixels, as
+is 1000 pixels, so that the photo covers its box in device pixels, as
 SRS119<!-- The camping module brings each photo to the browser driving the display at the size of its box, with no visible loss and no more bytes than that needs -->
-obliges, and stays within the decode bound; this record carries no figure for it until then.
+obliges, and stays within the decode bound.
 
 Four of [`TESTING.md`](../TESTING.md)'s tiers bear on a module's decomposition, and one of them
 bears on every module's. The Render tier reads the component of part 1, which is what that document
