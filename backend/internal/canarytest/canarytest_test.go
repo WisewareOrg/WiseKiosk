@@ -38,22 +38,29 @@ func TestPlantWritesTheValueToAFileOnlyTheOwnerReadsPointsTheDeliveryVariableAtI
 	}
 }
 
-func TestAssertCleanFailsWhereverTheValueSits(t *testing.T) {
+func TestAssertCleanFailsWhereverTheValueSitsAndPassesWhereItSitsNowhere(t *testing.T) {
 	for _, row := range []struct {
-		name  string
-		place func(recorder *httptest.ResponseRecorder)
+		name   string
+		place  func(recorder *httptest.ResponseRecorder)
+		failed bool
 	}{
-		{"the body", func(r *httptest.ResponseRecorder) { _, _ = r.WriteString(`{"error":"key ` + Value + ` is not valid"}`) }},
-		{"a response header", func(r *httptest.ResponseRecorder) { r.Header().Set("X-Echo", "key="+Value) }},
-		{"the log", func(*httptest.ResponseRecorder) { log.Print("the module failed with key " + Value) }},
+		{"nowhere", func(r *httptest.ResponseRecorder) {
+			log.Print("an ordinary line")
+			r.Header().Set("Content-Type", "application/json")
+			r.WriteHeader(http.StatusOK)
+			_, _ = r.WriteString(`{"reading":42}`)
+		}, false},
+		{"the body", func(r *httptest.ResponseRecorder) { _, _ = r.WriteString(`{"error":"key ` + Value + ` is not valid"}`) }, true},
+		{"a response header", func(r *httptest.ResponseRecorder) { r.Header().Set("X-Echo", "key="+Value) }, true},
+		{"the log", func(*httptest.ResponseRecorder) { log.Print("the module failed with key " + Value) }, true},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			logged := CaptureLog(t)
 			recorder := httptest.NewRecorder()
 			row.place(recorder)
 
-			if !sweptFor(t, recorder, logged) {
-				t.Errorf("AssertClean passed with the value in %s, want it failed", row.name)
+			if failed := sweptFor(t, recorder, logged); failed != row.failed {
+				t.Errorf("AssertClean failed = %t with the value in %s, want %t", failed, row.name, row.failed)
 			}
 		})
 	}
@@ -66,18 +73,5 @@ func TestCaptureLogRestoresTheStandardLoggerWhenTheTestEnds(t *testing.T) {
 
 	if log.Writer() != writer {
 		t.Error("the standard logger still writes to the capture after the test ended, want the writer it replaced")
-	}
-}
-
-func TestAssertCleanPassesARecorderAndLogThatCarryNoValue(t *testing.T) {
-	logged := CaptureLog(t)
-	log.Print("an ordinary line")
-	recorder := httptest.NewRecorder()
-	recorder.Header().Set("Content-Type", "application/json")
-	recorder.WriteHeader(http.StatusOK)
-	_, _ = recorder.WriteString(`{"reading":42}`)
-
-	if sweptFor(t, recorder, logged) {
-		t.Error("AssertClean failed a clean recorder and log, want it to pass")
 	}
 }
