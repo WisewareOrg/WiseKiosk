@@ -14,18 +14,15 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
-	"time"
 )
 
 // Served is one staged answer. A zero Status means 200. A Hang answers nothing: the exchange
 // stays open until the request's context ends, then fails with the context's error, as a host
-// that never replies does. A Delay answers after that long, or fails with the context's error if
-// the request's context ends first.
+// that never replies does.
 type Served struct {
 	Body   []byte
 	Status int
 	Hang   bool
-	Delay  time.Duration
 }
 
 // Request is one request the World received: its address and a clone of its headers.
@@ -66,14 +63,6 @@ func (w *World) RoundTrip(r *http.Request) (*http.Response, error) {
 	if staged && answer.Hang {
 		<-r.Context().Done()
 		return nil, r.Context().Err()
-	}
-
-	if staged && answer.Delay > 0 {
-		select {
-		case <-time.After(answer.Delay):
-		case <-r.Context().Done():
-			return nil, r.Context().Err()
-		}
 	}
 
 	status := http.StatusNotFound

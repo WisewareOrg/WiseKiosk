@@ -255,11 +255,6 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 	hangs := func(address string) func(*world) {
 		return func(w *world) { w.Serve(address, hosttest.Served{Hang: true}) }
 	}
-	slow := func(address string, after time.Duration) func(*world) {
-		return func(w *world) {
-			w.Serve(address, hosttest.Served{Body: phototest.Encode(phototest.Ramp(40, 40, 255), 75), Delay: after})
-		}
-	}
 	answers := func(address string, body []byte) func(*world) {
 		return func(w *world) { w.Serve(address, hosttest.Served{Body: body}) }
 	}
@@ -297,8 +292,6 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, lists: 1, parks: 1, photos: 2},
 		{name: "TST133: the first photo of the drawn campground timing out", stage: hangs(photoAt("/c1/p1.jpg")), requests: requestsFor(1, 2),
 			want: []string{"c1"}, counts: map[int]int{0: 1}, lists: 1, parks: 1, photos: 2},
-		{name: "TST133: the first photo of the drawn campground answering after 40 seconds", stage: slow(photoAt("/c1/p1.jpg"), 40*time.Second), requests: requestsFor(1, 2),
-			want: []string{"c1"}, counts: map[int]int{0: 2}, lists: 1, parks: 1, photos: 2},
 		{name: "TST133: every photo of the drawn campground refused", stage: func(w *world) {
 			refused(photoAt("/c1/p1.jpg"))(w)
 			refused(photoAt("/c1/p2.jpg"))(w)

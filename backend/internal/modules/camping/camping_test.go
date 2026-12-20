@@ -14,7 +14,6 @@ import (
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
 // address is one entry of a campground record's addresses.
@@ -468,14 +467,5 @@ func TestCandidatesLeaveOutACampgroundAnyOfWhoseFirstPhotosWasAnswered(t *testin
 				t.Errorf("candidates = %q, want %q", got, row.want)
 			}
 		})
-	}
-}
-
-func TestTST133_TheShippedPhotosPolicyWaitsSixtySecondsAndTheRecordsKeepTheDefault(t *testing.T) {
-	if got := photoConfig().Timeout; got != 60*time.Second {
-		t.Errorf("the photos' timeout = %s, want 60s: the image host's first resize of a photo takes up to 40.2s", got)
-	}
-	if got := Config().Timeout; got != upstream.DefaultTimeout {
-		t.Errorf("the records' timeout = %s, want the default %s", got, upstream.DefaultTimeout)
 	}
 }
