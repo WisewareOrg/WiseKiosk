@@ -64,14 +64,13 @@ func (f Fill) Done(path string) bool {
 }
 
 // Record notes the photo at path as answered when err is nil or a refusal (Malformed or Oversize:
-// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->), and reports whether err was a refusal.
-func (f Fill) Record(path string, err error) (refused bool) {
+// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->).
+func (f Fill) Record(path string, err error) {
 	var failure *upstream.Error
-	refused = errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize)
+	refused := errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize)
 	if err == nil || refused {
 		f.answered[photoKey{path, f.width, f.height}] = time.Now()
 	}
-	return refused
 }
 
 // Serve answers place from its held card when the box matches and Hold has not passed; otherwise it runs
