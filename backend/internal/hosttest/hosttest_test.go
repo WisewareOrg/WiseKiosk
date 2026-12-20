@@ -1,12 +1,12 @@
 package hosttest
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"testing"
-	"encoding/json"
 	"slices"
 	"strings"
+	"testing"
 )
 
 func request(t *testing.T, address string, header http.Header) *http.Request {

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"image"
-	"image/png"
 	"math"
 	"net/http"
 	"net/url"
@@ -247,8 +246,7 @@ func FuzzValidatePlace(f *testing.F) {
 }
 
 // TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection runs each row in a
-// fresh world under the module's own clock: the row's staging, then its requests in order, with its
-// change made after the first. Each row's name opens with the items it performs.
+// fresh world under the module's own clock: the row's staging, then its requests in order. Each row's name opens with the items it performs.
 func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t *testing.T) {
 	c := func(n int) record { return campgroundN(n) }
 	refused := func(address string) func(*world) {
@@ -263,29 +261,29 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 	mixed.images = []string{"http://www.nps.gov/h1.jpg", "https://example.com/h2.jpg", photoAddress("/v1.jpg"), photoAddress("/v2.jpg"), photoAddress("/v3.jpg")}
 	box := image.Pt(10, 20)
 	for _, row := range []struct {
-		name          string
-		stage, change func(w *world) // before the first request, and after it; nil for none
-		draws         []int
-		requests      []boundary.CampingRequest
-		want          []string    // the outcomes, in any order
-		counts        map[int]int // the photos each answered card, by request, carries
-		never         []string    // addresses that must not be asked
-		lists, parks  int         // the list asked, and the parks asked
-		photos        int         // every request to the image host
+		name         string
+		stage        func(w *world) // before the first request; nil for none
+		draws        []int
+		requests     []boundary.CampingRequest
+		want         []string    // the outcomes, in any order
+		counts       map[int]int // the photos each answered card, by request, carries
+		never        []string    // addresses that must not be asked
+		lists, parks int         // the list asked, and the parks asked
+		photos       int         // every request to the image host
 	}{
 		{name: "TST125, TST119: four places over a list of six", requests: requestsFor(4, 2), want: []string{"c1", "c2", "c3", "c4"}, lists: 1, parks: 4, photos: 8},
 		{name: "TST125, TST133: a list of two, three places", stage: func(w *world) { w.serveList(c(1), c(2)) }, requests: requestsFor(3, 2),
 			want: []string{"c1", "c2", "none"}, lists: 1, parks: 2, photos: 4},
 		{name: "TST135: its park does not parse, and a later place is drawn afresh", stage: answers(parkURL("p1"), []byte("not json")), draws: []int{0, 2},
 			requests: requestsFor(2, 2), want: []string{"malformed-payload", "c3"}, lists: 1, parks: 2, photos: 2},
-		{name: "TST139: a refused list, two requests at once", stage: refused(listURL), requests: requestsFor(2, 2),
+		{name: "TST139: a refused list, a request and another", stage: refused(listURL), requests: requestsFor(2, 2),
 			want: []string{"upstream-status", "upstream-status"}, lists: 1},
-		{name: "TST139: a refused park, two requests at once", stage: func(w *world) {
+		{name: "TST139: a refused park, a request and another", stage: func(w *world) {
 			w.stage(c(1), c(2))
 			refused(parkURL("p1"))(w)
 		}, requests: requestsFor(2, 2), want: []string{"upstream-status", "upstream-status"}, lists: 1, parks: 1},
-		{name: "TST138: one place keeping a campground and two with none", requests: append(requestsFor(1, 2), requestsFor(3, 2)...),
-			want: []string{"c1", "c1", "c2", "c3"}, lists: 1, parks: 3, photos: 6},
+		{name: "TST138: one place keeping a campground and two with none", requests: slices.Concat(requestsFor(1, 2), requestsFor(3, 2), requestsFor(3, 2)),
+			want: []string{"c1", "c1", "c2", "c3", "c1", "c2", "c3"}, lists: 1, parks: 3, photos: 6},
 		{name: "TST133, TST136: the second photo of the drawn campground not answering", stage: refused(photoAt("/c1/p2.jpg")), requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
 			want: []string{"upstream-status", "c2"}, lists: 1, parks: 2, photos: 4},
 		{name: "TST125, TST133, TST136: every photo of the drawn campground answering but not decoding",
@@ -313,11 +311,7 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 
 				var got []answered
 				staged := w.extents()
-				for i, request := range row.requests {
-					if i == 1 && row.change != nil {
-						staged = w.extents()
-						row.change(w)
-					}
+				for _, request := range row.requests {
 					got = append(got, w.ask(request))
 				}
 
@@ -481,10 +475,14 @@ func TestTST162_APlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *tes
 	}
 	w.stage(records...)
 
-	for i, request := range requestsFor(3, 3) {
+	var answers []answered
+	for _, request := range requestsFor(3, 3) {
+		answers = append(answers, w.ask(request))
+	}
+
+	for i, a := range answers {
 		place := records[i]
 		t.Run(place.name, func(t *testing.T) {
-			a := w.ask(request)
 
 			if a.Card == nil {
 				t.Fatalf("answered %q, want a card read strictly, with no field beyond the card's", a.Outcome)
@@ -531,7 +529,7 @@ func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneB
 		outcome string
 	}{
 		{"a photo", func(w *world, size int) {
-			w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Body: padded(png40(), size, 0)})
+			w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Body: padded(phototest.Encode(phototest.Ramp(40, 40, 255), phototest.Lossless), size, 0)})
 		}, 1 << 20, "c1"},
 		{"a list", func(w *world, size int) {
 			w.Serve(listURL, hosttest.Served{Body: padded(list(campgroundN(1)), size, ' ')})
@@ -552,11 +550,4 @@ func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneB
 			})
 		}
 	}
-}
-
-// png40 is a 40 x 40 PNG, the format whose trailing bytes a decoder ignores, so padded to a size it still decodes.
-func png40() []byte {
-	var out bytes.Buffer
-	_ = png.Encode(&out, phototest.Ramp(40, 40, 255))
-	return out.Bytes()
 }

@@ -1,10 +1,8 @@
 package crafting
 
 import (
-	"bytes"
 	"fmt"
 	"image"
-	"image/png"
 	"math"
 	"net/http"
 	"slices"
@@ -139,8 +137,7 @@ func FuzzValidatePlace(f *testing.F) {
 }
 
 // TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection runs each row in a
-// fresh world under the module's own clock: the row's staging, then its requests in order, with its
-// change made after the first. Each row's name opens with the items it performs.
+// fresh world under the module's own clock: the row's staging, then its requests in order. Each row's name opens with the items it performs.
 func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection(t *testing.T) {
 	k, s := boundary.Knitting, boundary.Sewing
 	k1 := place(k, 1, 1, own)
@@ -153,28 +150,28 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 	}
 	for _, row := range []struct {
 		name          string
-		stage, change func(w *world) // before the first request, and after it; nil for none
+		stage         func(w *world) // before the first request; nil for none
 		requests      []boundary.CraftingRequest
 		want          []string // the outcomes, in any order
 		feeds, photos int      // knitting's feed asked, and every request that is not a feed
 	}{
-		{"TST098, TST093, TST108: a window as long as the places", nil, nil, requestsFor(k, 4, 4), []string{"k1", "k2", "k3", "k4"}, 4, 4},
-		{"TST098: a window longer than the feed", nil, nil, requestsFor(k, 6, 12), []string{"k1", "k2", "k3", "k4", "k5", "k6"}, 6, 6},
-		{"TST098, TST116: a feed of one post", onlyK1, nil, requestsFor(k, 2, 2), []string{"k1", "none"}, 2, 1},
+		{"TST098, TST093, TST108: a window as long as the places", nil, requestsFor(k, 4, 4), []string{"k1", "k2", "k3", "k4"}, 4, 4},
+		{"TST098: a window longer than the feed", nil, requestsFor(k, 6, 12), []string{"k1", "k2", "k3", "k4", "k5", "k6"}, 6, 6},
+		{"TST098, TST116: a feed of one post", onlyK1, requestsFor(k, 2, 2), []string{"k1", "none"}, 2, 1},
 		{"TST110, TST116: another craft's feed names the same post", func(w *world) {
 			onlyK1(w)
 			w.Serve(crafts[1].feedURL, hosttest.Served{Body: feed(feedItem{title: "k1"})})
-		}, nil, []boundary.CraftingRequest{k1, place(s, 1, 1, own)}, []string{"k1", "none"}, 1, 1},
-		{"TST105, TST116: its feed refused", feedAnswers(hosttest.Served{Status: http.StatusInternalServerError}), nil,
+		}, []boundary.CraftingRequest{k1, place(s, 1, 1, own)}, []string{"k1", "none"}, 1, 1},
+		{"TST105, TST116: its feed refused", feedAnswers(hosttest.Served{Status: http.StatusInternalServerError}),
 			everyCraft, []string{"s1", "s2", "q1", "q2", "upstream-status", "upstream-status"}, 1, 4},
-		{"TST105: its feed not parsing", feedAnswers(hosttest.Served{Body: []byte("not a feed")}), nil,
+		{"TST105: its feed not parsing", feedAnswers(hosttest.Served{Body: []byte("not a feed")}),
 			everyCraft, []string{"s1", "s2", "q1", "q2", "malformed-payload", "malformed-payload"}, 2, 4},
-		{"TST105: its feed read empty", feedAnswers(hosttest.Served{Body: feed()}), nil,
+		{"TST105: its feed read empty", feedAnswers(hosttest.Served{Body: feed()}),
 			everyCraft, []string{"s1", "s2", "q1", "q2", "none", "none"}, 2, 4},
-		{"TST098, TST110: a photo that answers but will not decode", photoAnswers(hosttest.Served{Body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")}), nil,
+		{"TST098, TST110: a photo that answers but will not decode", photoAnswers(hosttest.Served{Body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")}),
 			[]boundary.CraftingRequest{k1, k1}, []string{"malformed-payload", "none"}, 2, 1},
-		{"TST156, TST110: under another window", nil, nil, []boundary.CraftingRequest{k1, place(k, 1, 6, own)}, []string{"k1", "k1"}, 1, 1},
-		{"TST156: every place at another box, its window equal to its count", nil, nil,
+		{"TST156, TST110: under another window", nil, []boundary.CraftingRequest{k1, place(k, 1, 6, own)}, []string{"k1", "k1"}, 1, 1},
+		{"TST156: every place at another box, its window equal to its count", nil,
 			append(requestsFor(k, 2, 2), place(k, 1, 2, image.Pt(10, 20)), place(k, 2, 2, image.Pt(10, 20))), []string{"k1", "k2", "k1", "k2"}, 4, 4},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -185,10 +182,7 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 				}
 
 				var answers []answered
-				for i, request := range row.requests {
-					if i == 1 && row.change != nil {
-						row.change(w)
-					}
+				for _, request := range row.requests {
 					answers = append(answers, w.ask(request))
 				}
 
@@ -236,7 +230,7 @@ func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver(t *
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			w := newWorld()
-			body := png40()
+			body := phototest.Encode(phototest.Ramp(40, 40, 255), phototest.Lossless)
 			w.Serve(photoURL("k1"), hosttest.Served{Body: append(body, make([]byte, row.size-len(body))...)})
 
 			if got := w.ask(place(boundary.Knitting, 1, 1, own)).Outcome; got != row.outcome {
@@ -244,11 +238,4 @@ func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver(t *
 			}
 		})
 	}
-}
-
-// png40 is a 40 x 40 PNG, the format whose trailing bytes a decoder ignores, so padded to a size it still decodes.
-func png40() []byte {
-	var out bytes.Buffer
-	_ = png.Encode(&out, phototest.Ramp(40, 40, 255))
-	return out.Bytes()
 }
