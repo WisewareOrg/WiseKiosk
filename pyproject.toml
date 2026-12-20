@@ -20,4 +20,4 @@ dev = [
 ]
 
 [tool.uv.sources]
-check-reqs = { git = "https://github.com/WisewareOrg/wise-ci", subdirectory = "check-reqs", rev = "dcf084998923dcd54738c21e0129b8dc5fd0e4b8" }
+check-reqs = { git = "https://github.com/WisewareOrg/wise-ci", subdirectory = "check-reqs", rev = "fc553346e4e65bc3f0462895afb3e382c6a48238" }
