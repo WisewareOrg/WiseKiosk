@@ -336,6 +336,34 @@ test('fits its card inside a third-height region, the photo shrinking rather tha
   expect(photo.height, 'the photo gave height up rather than staying square').toBeLessThan(photo.width);
 });
 
+test('keeps its card its own height under a taller module in the row above, its photo and bar inside the card', async ({ page }) => {
+  const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
+  const measure = async () => {
+    await expect(page.locator(CARD)).toBeVisible();
+    return page.evaluate(() => {
+      const module = document.querySelector('[data-crafting]')!;
+      const card = module.querySelector('[data-card]')!.getBoundingClientRect();
+      const photo = module.querySelector('[data-crafting-photo]')!.getBoundingClientRect();
+      const bar = module.querySelector('[data-progress]')!.getBoundingClientRect();
+      return { height: card.height, bottom: card.bottom, photoTop: photo.top, photoBottom: photo.bottom, barBottom: bar.bottom };
+    });
+  };
+
+  await render(page, placed(SURFACE, rotation.options, 'bottom_left'));
+  const alone = await measure();
+  await render(page, {
+    modules: [
+      { region: 'top_right', module: 'tall' },
+      { region: 'bottom_left', module: 'crafting', options: rotation.options },
+    ],
+  });
+  const underTall = await measure();
+
+  expect(underTall.height, 'the card is the height it has with no module above it, not the row’s squeezed share').toBeCloseTo(alone.height, 0);
+  expect(underTall.photoBottom, 'the photo ends inside the card').toBeLessThanOrEqual(underTall.bottom + 0.5);
+  expect(underTall.barBottom, 'the bar ends inside the card').toBeLessThanOrEqual(underTall.bottom + 0.5);
+});
+
 test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
