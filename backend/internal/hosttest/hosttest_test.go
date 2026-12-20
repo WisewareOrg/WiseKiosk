@@ -111,3 +111,27 @@ func TestAHangingAnswerEndsWithTheRequestsDeadlineAndNotBefore(t *testing.T) {
 		}
 	})
 }
+
+func TestADelayedAnswerArrivesAfterTheDelayWithinTheDeadlineAndFailsPastIt(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := New()
+		w.Serve("https://a.example/late", Served{Body: []byte("late"), Delay: 40 * time.Second})
+		for _, row := range []struct {
+			deadline time.Duration
+			answered bool
+			waited   time.Duration
+		}{{60 * time.Second, true, 40 * time.Second}, {15 * time.Second, false, 15 * time.Second}} {
+			ctx, cancel := context.WithTimeout(context.Background(), row.deadline)
+			start := time.Now()
+			response, err := w.RoundTrip(request(t, "https://a.example/late", http.Header{}).WithContext(ctx))
+			cancel()
+
+			if (response != nil) != row.answered || (err == nil) != row.answered {
+				t.Errorf("deadline %v: RoundTrip = %v, %v, want answered = %t", row.deadline, response, err, row.answered)
+			}
+			if waited := time.Since(start); waited != row.waited {
+				t.Errorf("deadline %v: the exchange ended after %v, want %v", row.deadline, waited, row.waited)
+			}
+		}
+	})
+}
