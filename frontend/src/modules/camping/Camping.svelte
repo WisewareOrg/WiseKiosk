@@ -93,7 +93,7 @@
             <span class="column">
               <span class="name section-label" data-camping-title use:clock.marquee={name}>{name}</span>
             </span>
-            <span class="column">
+            <span class="column second-line">
               <span class="park" data-camping-park use:clock.marquee={parkLine}>{parkLine}</span>
             </span>
           </span>
@@ -165,7 +165,8 @@
     overflow: hidden;
   }
 
-  .column:last-child {
+  /* The line box's height comes from this font, which the photo's `1lh` subtracts. */
+  .second-line {
     font-size: var(--type-section-header);
   }
 
@@ -181,7 +182,6 @@
   }
 
   .park {
-    font-size: var(--type-section-header);
     font-weight: var(--type-body-weight);
   }
 
