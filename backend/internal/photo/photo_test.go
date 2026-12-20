@@ -172,26 +172,26 @@ func TestHostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort(t *testin
 
 // TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
 // runs Process at two boxes of unlike shape, each over a photograph larger than the box on both sides,
-// on one side only, one pixel larger, exactly its size and one pixel smaller on a side, as a lossless
+// on one side only, one pixel larger, exactly its size and one pixel narrower or shorter, as a lossless
 // image and as a JPEG over the byte ceiling.
 func TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling(t *testing.T) {
-	photograph, _ := phototest.Decoded(phototest.Photograph(t))
+	photograph, _ := phototest.Decoded(photographBytes(t))
 	a, b := image.Pt(400, 300), image.Pt(600, 200)
-	phototest.RequireCheckCanFail(t, []image.Point{a, b})
+	requireCheckCanFail(t, []image.Point{a, b})
 	for _, box := range []struct {
 		at      image.Point
 		sources map[string]image.Point
 	}{
 		{a, map[string]image.Point{"larger on both sides": {600, 450}, "larger on one side only": {400, 500},
-			"one pixel larger on one side": {401, 300}, "exactly its size": a, "one pixel smaller on one side": {399, 300}}},
+			"one pixel larger on one side": {401, 300}, "exactly its size": a, "one pixel narrower": {399, 300}, "one pixel shorter": {400, 299}}},
 		{b, map[string]image.Point{"larger on both sides": {900, 300}, "larger on one side only": {600, 400},
-			"one pixel larger on one side": {601, 200}, "exactly its size": b, "one pixel smaller on one side": {599, 200}}},
+			"one pixel larger on one side": {601, 200}, "exactly its size": b, "one pixel narrower": {599, 200}, "one pixel shorter": {600, 199}}},
 	} {
 		for class, size := range box.sources {
-			source := phototest.Cover(photograph, size)
+			source := cover(photograph, size)
 			for encoding, body := range map[string][]byte{"lossless": phototest.Encode(source, phototest.Lossless), "a JPEG over the ceiling": phototest.Encode(source, 100)} {
 				t.Run(fmt.Sprintf("%v, %s, %s", box.at, class, encoding), func(t *testing.T) {
-					if encoding != "lossless" && !phototest.OverByteCeiling(body, size) {
+					if encoding != "lossless" && !overByteCeiling(body, size) {
 						t.Fatal("the source at quality 100 is not over the ceiling")
 					}
 
@@ -200,7 +200,7 @@ func TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualB
 					if err != nil {
 						t.Fatalf("Process err = %v, want none", err)
 					}
-					phototest.AssertShaped(t, served, source, box.at)
+					assertShaped(t, served, source, box.at)
 				})
 			}
 		}
