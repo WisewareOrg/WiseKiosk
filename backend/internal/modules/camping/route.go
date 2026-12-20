@@ -3,6 +3,7 @@ package camping
 import (
 	"cmp"
 	"context"
+	"errors"
 	"math/rand/v2"
 	"net/http"
 	"time"
@@ -102,6 +103,10 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, request boundary.Ca
 		f.Record(path, err)
 		if err != nil {
 			first = cmp.Or(first, err)
+			var failure *upstream.Error
+			if errors.As(err, &failure) && failure.Outcome == upstream.Timeout {
+				break
+			}
 			continue
 		}
 		shaped = append(shaped, body)
