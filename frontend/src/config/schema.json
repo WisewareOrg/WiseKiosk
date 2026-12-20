@@ -305,6 +305,7 @@
     "campingOptions": {
       "title": "Camping options",
       "description": "The camping module's section: what a placement of the module asks of it. Every key is omissible, and a placement configured with none of them takes the defaults below (SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->).",
+      "$comment": "The interval's floor and default depend on another property, which JSON Schema cannot state; validate.ts enforces and fills them.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -326,10 +327,8 @@
         },
         "rotation_interval_seconds": {
           "title": "Rotation interval seconds",
-          "description": "Seconds each turn of a campground is shown before the rotation advances; no shorter than the turns need.",
-          "type": "number",
-          "minimum": 12.21,
-          "default": 45
+          "description": "Seconds each turn of a campground is shown before the rotation advances; no shorter than the turns need, and by default the longer of 45 seconds and that floor.",
+          "type": "number"
         }
       }
     }
