@@ -69,3 +69,14 @@ test('runs onTurn on mount and on each advance', async ({ page }) => {
 
   await expect(page.locator(TICKS), 'and on the second').toHaveText('3');
 });
+
+test('an onTurn that reads and writes state neither re-arms the rotation nor runs twice for one advance', async ({ page }) => {
+  await carousel(page, { turns: [1, 2, 3] });
+  await expect(page.locator(TICKS), 'once on mount').toHaveText('1');
+
+  await advanceHostClock(page, SECONDS * 600);
+  await advanceHostClock(page, SECONDS * 600);
+
+  await expect(page.locator(TURN), 'advanced once, on the interval from mount').toHaveText('2');
+  await expect(page.locator(TICKS), 'onTurn ran once for the advance').toHaveText('2');
+});

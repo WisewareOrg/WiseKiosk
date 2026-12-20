@@ -2,11 +2,9 @@
   Mocks the shared carousel for `src/lib/moodboard/carousel.spec.ts`: turns are the keys the placement's
   `turns` option lists, rotating every `seconds`. The `land` button replaces them with `turnsAfter`, as a
   read landing does, and `restart` calls the carousel's `restart()`. It shows the turn on screen, its
-  index, and how many times `onTurn` has run.
+  index, and how many times `onTurn` has run. Its `onTurn` reads and writes state, as a consumer's may.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
-
   import type { CommonProps } from '../modules';
   import { createCarousel } from './carousel.svelte.ts';
 
@@ -21,7 +19,7 @@
     turns: () => turns,
     key: (turn: number) => turn,
     seconds: () => options.seconds,
-    onTurn: () => untrack(() => (ticks += 1)),
+    onTurn: () => (ticks += 1),
   });
 </script>
 
