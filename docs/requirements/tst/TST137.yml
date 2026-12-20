@@ -29,7 +29,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
   type: file
-- keyword: func TestACardAmendReturnsForAHeldOneKeepsTheHeldMomentAndReplacesTheCard
+- keyword: func TestACardAmendReturnsForAHeldOneReplacesItAndKeepsTheHeldMoment
   path: backend/internal/moodboard/board_test.go
   sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
   type: file
