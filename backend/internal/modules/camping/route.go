@@ -103,6 +103,8 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, request boundary.Ca
 		f.Record(path, err)
 		if err != nil {
 			first = cmp.Or(first, err)
+			// A timeout has cost the supplier's whole deadline with the board's lock held, so the fill
+			// stops rather than spend another deadline on the next photo.
 			var failure *upstream.Error
 			if errors.As(err, &failure) && failure.Outcome == upstream.Timeout {
 				break

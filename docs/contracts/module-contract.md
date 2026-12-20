@@ -525,10 +525,11 @@ with a campground drawn at random from the eligible ones no place holds, which i
 the chance
 SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->
 obliges, and asks for that campground's first photos on its image host, in the order its list names
-them, as many as the request names. A photo that does not answer, answers over a ceiling, or does
-not decode as a JPEG or a PNG image, the decoders the backend registers, is left out of its
-campground's photos; a place none of whose campground's photos is admitted is answered with the
-first failure met, by its cause, and chosen for afresh on the next read. Each photo is shaped as crafting's is:
+them, as many as the request names. A photo that fails without timing out, whether refused by the host, over a ceiling, or not decoding
+as a JPEG or a PNG image, the decoders the backend registers, is left out of its campground's photos
+and the next is asked for; a photo that times out ends the asking, keeping the photos that have
+already landed. A place none of whose campground's photos is admitted is answered with the first
+failure met, by its cause, and chosen for afresh on the next read. Each photo is shaped as crafting's is:
 cut about its centre to the box's proportions, scaled down and never up, and encoded as a JPEG at
 quality 85, with a transparent area left black. The key travels as a request header;
 SRS091<!-- The deployer's key reaches only the camping source's records host, and never in a request's address -->
