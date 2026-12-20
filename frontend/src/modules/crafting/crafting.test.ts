@@ -82,33 +82,37 @@ describe('the crafting reading', () => {
   // Each craft's count and window are the places asked of it, and three crafts hold the same two
   // numeric fields: a swap between them compiles clean, so each takes a distinct value. The Stand's
   // box is 300.5 × 200.5, so each side asked is floored on its own.
-  it('TST096: asks for each craft’s places by its own count and window, and for no other', async () => {
-    await stand.pass({
-      rotation_interval_seconds: 11,
-      knitting: { count: 1, from_newest: 2 },
-      sewing: { count: 3, from_newest: 4 },
-      quilting: { count: 5, from_newest: 6 },
-    });
+  const ask = (craft: CraftingCraft, position: number, fromNewest: number) => ({ craft, position, fromNewest, width: 300, height: 200 });
+  it.each([
+    {
+      name: 'distinct counts and windows',
+      config: {
+        rotation_interval_seconds: 11,
+        knitting: { count: 1, from_newest: 2 },
+        sewing: { count: 3, from_newest: 4 },
+        quilting: { count: 5, from_newest: 6 },
+      } as unknown as ModuleOptions,
+      asked: [
+        ask('knitting', 1, 2),
+        ask('sewing', 1, 4),
+        ask('quilting', 1, 6),
+        ask('sewing', 2, 4),
+        ask('quilting', 2, 6),
+        ask('sewing', 3, 4),
+        ask('quilting', 3, 6),
+        ask('quilting', 4, 6),
+        ask('quilting', 5, 6),
+      ],
+    },
+    {
+      name: 'the largest count of every craft',
+      config: configuration({ knitting: 16, sewing: 16, quilting: 16 }),
+      asked: Array.from({ length: 16 }, (_, at) => CRAFTS.map((craft) => ask(craft, at + 1, 20))).flat(),
+    },
+  ])('TST096: asks for each craft’s places by its own count and window, and for no other: $name', async ({ config, asked }) => {
+    await stand.pass(config);
 
-    expect(stand.asked).toEqual([
-      { craft: 'knitting', position: 1, fromNewest: 2, width: 300, height: 200 },
-      { craft: 'sewing', position: 1, fromNewest: 4, width: 300, height: 200 },
-      { craft: 'quilting', position: 1, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'sewing', position: 2, fromNewest: 4, width: 300, height: 200 },
-      { craft: 'quilting', position: 2, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'sewing', position: 3, fromNewest: 4, width: 300, height: 200 },
-      { craft: 'quilting', position: 3, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'quilting', position: 4, fromNewest: 6, width: 300, height: 200 },
-      { craft: 'quilting', position: 5, fromNewest: 6, width: 300, height: 200 },
-    ]);
-  });
-
-  it('TST096: asks for each craft’s places at the largest count, in turn by position', async () => {
-    await stand.pass(configuration({ knitting: 16, sewing: 16, quilting: 16 }));
-
-    expect(stand.asked).toEqual(
-      Array.from({ length: 16 }, (_, at) => CRAFTS.map((craft) => ({ craft, position: at + 1, fromNewest: 20, width: 300, height: 200 }))).flat(),
-    );
+    expect(stand.asked).toEqual(asked);
   });
 
   it('shows a craft’s failure only once every place of the craft has answered', async () => {

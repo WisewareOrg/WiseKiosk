@@ -218,7 +218,7 @@ test('TST120: draws what its own route answered, and asks nothing else of anyone
   await clock.to(READ_INTERVAL_MS + 1_500);
   expect(rotation.bodies.length, 'a second read has asked every place again').toBeGreaterThanOrEqual(4);
 
-  rigOf(page).ownRoute(traffic, baseURL, SOURCE_HOSTS);
+  rigOf(page).assertOwnRoute(traffic, baseURL, SOURCE_HOSTS);
 });
 
 test('TST129: draws the campground’s name as the answer carries it, on both turns', async ({ page }) => {
@@ -327,12 +327,12 @@ test('TST140: a read left outstanding does not hold the rotation', async ({ page
   // The turns are 12.5 s and every measure falls inside the 35 s the framework gives the held ask.
   const rotation = await rotating(page, SURFACE, () => staging(page, [named('Alpine'), named('Bog')], { intervalS: 12.5 }));
 
-  await rigOf(page).outstandingRead(rotation, { intervalMs: 12_500, cycle: ['Alpine/photo', 'Alpine/text', 'Bog/photo', 'Bog/text'] });
+  await rigOf(page).assertOutstandingRead(rotation, { intervalMs: 12_500, cycle: ['Alpine/photo', 'Alpine/text', 'Bog/photo', 'Bog/text'] });
 });
 
 test('TST140: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
   const places = (second: Staged) => [named('A'), second, named('C'), named('D')];
-  await rigOf(page).earlierPlace({
+  await rigOf(page).assertEarlierPlace({
     cold: () => staging(page, places(FAILED_SOURCE), { intervalS: 120 }),
     warm: () => staging(page, places(named('B')), { intervalS: 120 }),
     asks: 4,
@@ -428,7 +428,7 @@ test('TST133: draws a read no place answered as the closed card carrying the fra
 });
 
 test('TST137: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await rigOf(page).changedAnswer({
+  await rigOf(page).assertChangedAnswer({
     before: () => staging(page, [named('old-0'), named('old-1')], { intervalS: 20 }),
     after: () => staging(page, [named('new-0'), named('new-1')], { intervalS: 20 }),
     was: /^old-/,
@@ -439,7 +439,7 @@ test('TST137: shows a changed answer within one read interval, without a reload'
 
 test('TST135: shows each campground as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
-  await rigOf(page).staggered({
+  await rigOf(page).assertStaggered({
     stage: () => staging(page, [named('A'), FAILED_SOURCE, NO_CAMPGROUND, named('B'), named('C')], { intervalS: 20 }),
     places: 5,
     intervalMs: 20_000,
@@ -494,7 +494,7 @@ test('TST117: a turn change, a photo step and a landed read relabel in place', a
 test('stands down to nothing while the backend is unreachable', async ({ page }) => {
   const places = [named('Alpine'), named('Bog')];
 
-  await rigOf(page).standsDown({ serving: () => staging(page, places), gone: () => staging(page, places) });
+  await rigOf(page).assertStandsDown({ serving: () => staging(page, places), gone: () => staging(page, places) });
 });
 
 test.describe('the box asked, in device pixels', () => {
@@ -519,7 +519,7 @@ test.describe('the box asked, in device pixels', () => {
 });
 
 test('TST150: answers the display’s liveness asks in time while camping’s asks are held open at the largest count and photo number', async ({ page }) => {
-  await rigOf(page).answersLiveness({ count: 24, photos_per_campground: 14 });
+  await rigOf(page).assertLiveness({ count: 24, photos_per_campground: 14 });
 });
 
 test('fits the card to the frame column in a column, a bar and a third', async ({ page }) => {
@@ -570,14 +570,12 @@ test('fits the card to a third-height region, the photo giving height up and the
 
 test('shows that it is reading until its route answers', async ({ page }) => {
   const rotation = await staging(page, [named('Alpine')]);
-  const release = rotation.heldReply(0);
 
-  await rigOf(page).loadingUntilAnswered(
-    rotation,
-    release,
-    async () => {
+  await rigOf(page).assertLoadingUntilAnswered(rotation, {
+    holding: 0,
+    text: 'Reading campgrounds…',
+    then: async () => {
       await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Alpine');
     },
-    'Reading campgrounds…',
-  );
+  });
 });

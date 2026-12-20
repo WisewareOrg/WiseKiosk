@@ -1,9 +1,9 @@
 package photo
 
 import (
-	"bytes"
 	_ "embed"
 	"image"
+	"sync"
 	"testing"
 
 	"golang.org/x/image/draw"
@@ -30,14 +30,14 @@ const (
 //go:embed testdata/photograph.jpg
 var fixturePhotograph []byte
 
-// photographBytes is the fixture photograph's bytes, a JPEG; testdata/photograph-licence.txt records its basis.
-func photographBytes(t testing.TB) []byte {
-	t.Helper()
-	if _, format := phototest.Decoded(fixturePhotograph); format != "jpeg" {
-		t.Fatalf("the fixture photograph reads as %q, want a JPEG", format)
+// photograph is the fixture photograph decoded once; testdata/photograph-licence.txt records its basis.
+var photograph = sync.OnceValue(func() image.Image {
+	img, format := phototest.Decoded(fixturePhotograph)
+	if format != "jpeg" {
+		panic("the fixture photograph reads as " + format + ", want a JPEG")
 	}
-	return bytes.Clone(fixturePhotograph)
-}
+	return img
+})
 
 // overByteCeiling reports whether body, a photo of extent, takes more bytes per pixel than the
 // check's ceiling.
@@ -77,9 +77,8 @@ func assertShaped(t testing.TB, body []byte, source image.Image, box image.Point
 // hold at a box.
 func requireCheckCanFail(t testing.TB, boxes []image.Point) {
 	t.Helper()
-	photograph, _ := phototest.Decoded(photographBytes(t))
 	for _, box := range boxes {
-		exact := cover(photograph, box)
+		exact := cover(photograph(), box)
 		if got := bytesPerPixel(phototest.Encode(exact, 92), box); got > byteCeiling {
 			t.Fatalf("at %v the photograph at quality 92 takes %.3f B/px, over the ceiling %v", box, got, byteCeiling)
 		}
@@ -165,7 +164,6 @@ func shapedAnswer(source image.Image, box image.Point) []byte {
 }
 
 func TestAssertShapedPassesABodyCutAndEncodedAsAModuleServesIt(t *testing.T) {
-	photograph, _ := phototest.Decoded(photographBytes(t))
 	for _, row := range []struct {
 		name   string
 		source image.Point
@@ -177,7 +175,7 @@ func TestAssertShapedPassesABodyCutAndEncodedAsAModuleServesIt(t *testing.T) {
 		{"a source shorter than the box", image.Pt(400, 299), testBoxes[0]},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			source := cover(photograph, row.source)
+			source := cover(photograph(), row.source)
 			body := shapedAnswer(source, row.box)
 
 			failed := failtest.Run(t, func(t testing.TB) { assertShaped(t, body, source, row.box) })
@@ -190,9 +188,8 @@ func TestAssertShapedPassesABodyCutAndEncodedAsAModuleServesIt(t *testing.T) {
 }
 
 func TestAssertShapedFailsABodyThatIsNotShapedAsServed(t *testing.T) {
-	photograph, _ := phototest.Decoded(photographBytes(t))
 	box := testBoxes[0]
-	source := cover(photograph, image.Pt(1400, 900))
+	source := cover(photograph(), image.Pt(1400, 900))
 	exact := cover(source, box)
 	for _, row := range []struct {
 		name         string
@@ -219,7 +216,6 @@ func TestAssertShapedFailsABodyThatIsNotShapedAsServed(t *testing.T) {
 }
 
 func TestRequireCheckCanFailStopsWhereTheFiguresDoNotHold(t *testing.T) {
-	photograph, _ := phototest.Decoded(photographBytes(t))
 	for _, row := range []struct {
 		name       string
 		box        image.Point
@@ -229,7 +225,7 @@ func TestRequireCheckCanFailStopsWhereTheFiguresDoNotHold(t *testing.T) {
 		{"the perceptual bound, at 200 × 150 where quality 30 still scores above it", image.Pt(200, 150), true},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			if row.bytesFirst && overByteCeiling(phototest.Encode(cover(photograph, row.box), 92), row.box) {
+			if row.bytesFirst && overByteCeiling(phototest.Encode(cover(photograph(), row.box), 92), row.box) {
 				t.Fatalf("the photograph at quality 92 is over the byte ceiling at %v, so a stop would not show the perceptual bound", row.box)
 			}
 
@@ -244,8 +240,7 @@ func TestRequireCheckCanFailStopsWhereTheFiguresDoNotHold(t *testing.T) {
 
 func TestOverByteCeilingIsTrueForThePhotographAtQualityHundredAndFalseAtEightyFive(t *testing.T) {
 	box := testBoxes[0]
-	photograph, _ := phototest.Decoded(photographBytes(t))
-	covered := cover(photograph, box)
+	covered := cover(photograph(), box)
 
 	atHundred, atEightyFive := overByteCeiling(phototest.Encode(covered, 100), box), overByteCeiling(phototest.Encode(covered, 85), box)
 

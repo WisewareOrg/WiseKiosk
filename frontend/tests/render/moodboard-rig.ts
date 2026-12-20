@@ -192,12 +192,12 @@ export class MoodBoardRig {
   }
 
   /** Observes the turn shown becoming `turn`, and `why`. */
-  async shows(turn: string, why: string) {
+  async assertShows(turn: string, why: string) {
     await expect.poll(() => this.module.turn(), why).toBe(turn);
   }
 
   /** The asks beyond the shell are the module's one route, no request goes to another origin or to `offHosts`, and no channel opens. */
-  ownRoute(traffic: Traffic, baseURL: string | undefined, offHosts: readonly string[]) {
+  assertOwnRoute(traffic: Traffic, baseURL: string | undefined, offHosts: readonly string[]) {
     expect([...new Set(asksBeyondTheShell(traffic))].sort(), 'the asks beyond the shell are the one route of the module').toEqual([`/api/${this.surface.module}`]);
     const reached = traffic.requests.map((request) => new URL(request.url)).filter((url) => url.protocol === 'http:' || url.protocol === 'https:');
     expect(reached.filter((url) => url.origin !== new URL(baseURL!).origin).map((url) => url.href), 'no request of any type goes to another origin').toEqual([]);
@@ -206,7 +206,7 @@ export class MoodBoardRig {
   }
 
   /** A changed answer is shown within one read interval, the read at the interval sends `asks` requests, and the page never reloads. */
-  async changedAnswer(options: { before: () => Promise<Rotation>; after: () => Promise<Rotation>; was: RegExp; becomes: RegExp; asks: number }) {
+  async assertChangedAnswer(options: { before: () => Promise<Rotation>; after: () => Promise<Rotation>; was: RegExp; becomes: RegExp; asks: number }) {
     const title = this.page.locator(`${this.root} [data-${this.surface.module}-title]`).first();
     await rotating(this.page, this.surface, options.before);
     await expect(title).toHaveText(options.was);
@@ -225,7 +225,7 @@ export class MoodBoardRig {
   }
 
   /** A read left outstanding does not hold the rotation: each interval moves one turn on through `cycle`, the turns in order. */
-  async outstandingRead(rotation: Rotation, options: { intervalMs: number; cycle: readonly string[] }) {
+  async assertOutstandingRead(rotation: Rotation, options: { intervalMs: number; cycle: readonly string[] }) {
     await this.advanceTo(this.module.readIntervalMs - MoodBoardRig.ALMOST);
     rotation.heldReply();
     await this.advanceTo(this.module.readIntervalMs + MoodBoardRig.PAST);
@@ -248,7 +248,7 @@ export class MoodBoardRig {
    * cold rotation is at `before` showing its turn, the warm answers land at the next read, `landed`
    * shows the same turn, and the turns after it are `later`. Times are since the page rendered.
    */
-  async earlierPlace(options: {
+  async assertEarlierPlace(options: {
     cold: () => Promise<Rotation>;
     warm: () => Promise<Rotation>;
     asks: number;
@@ -259,25 +259,25 @@ export class MoodBoardRig {
     const cold = await rotating(this.page, this.surface, options.cold);
     await expect.poll(() => cold.bodies.length, 'the first read asked every place').toBe(options.asks);
     await this.advanceTo(options.before[0]);
-    await this.shows(options.before[1], options.before[2]);
+    await this.assertShows(options.before[1], options.before[2]);
 
     const warm = await options.warm();
     await this.advanceTo(options.landed[0]);
     await expect.poll(() => warm.bodies.length, 'the next read asked every place').toBe(options.asks);
 
-    await this.shows(options.landed[1], 'the place that came back before the turn shown leaves that turn as it was');
+    await this.assertShows(options.landed[1], 'the place that came back before the turn shown leaves that turn as it was');
     for (const [at, turn] of options.later) {
       await this.advanceTo(at);
-      await this.shows(turn, 'and the turns after it are the next places, not one shown again');
+      await this.assertShows(turn, 'and the turns after it are the next places, not one shown again');
     }
   }
 
   /**
    * Each place is shown as it answers: the first never answers while others fail or have none, the
    * loading marker holds until one has come back, `second` is shown while `last` is still to answer,
-   * and `last` once it does. Places 1 to 3 answer together after the first's deadline; the others are held.
+   * and `last` once it does. Every place but the first and the last answers together after the first's deadline.
    */
-  async staggered(options: {
+  async assertStaggered(options: {
     stage: () => Promise<Rotation>;
     places: number;
     intervalMs: number;
@@ -305,22 +305,23 @@ export class MoodBoardRig {
     await expect(this.page.locator(UNAVAILABLE), 'and the module is never unavailable').toHaveCount(0);
   }
 
-  /** The loading marker is drawn while `release`'s reply is held, then `then` observes what the answer drew, and the marker is gone. */
-  async loadingUntilAnswered(rotation: Rotation, release: () => void, then: () => Promise<void>, text?: string) {
+  /** The loading marker is drawn, with `text` where given, while the reply to the place `holding` is held, then `then` observes what the answer drew, and the marker is gone. */
+  async assertLoadingUntilAnswered(rotation: Rotation, options: { holding?: number; text?: string; then: () => Promise<void> }) {
+    const release = rotation.heldReply(options.holding);
     await render(this.page, placed(this.surface, rotation.options));
     const marker = this.page.locator(`[data-region="middle_center"] ${LOADING}`);
     await expect(marker, 'the loading marker is drawn while the reply is held').toBeVisible();
-    if (text === undefined) await expect(marker).not.toBeEmpty();
-    else await expect(marker).toHaveText(text);
+    if (options.text === undefined) await expect(marker).not.toBeEmpty();
+    else await expect(marker).toHaveText(options.text);
 
     release();
 
-    await then();
+    await options.then();
     await expect(this.page.locator(LOADING), 'and the loading marker is gone').toHaveCount(0);
   }
 
   /** The module draws nothing while the backend is unreachable, after asking while it served. */
-  async standsDown(options: { serving: () => Promise<Rotation>; gone: () => Promise<Rotation> }) {
+  async assertStandsDown(options: { serving: () => Promise<Rotation>; gone: () => Promise<Rotation> }) {
     const whileServing = await rotating(this.page, this.surface, options.serving);
     await expect(this.page.locator(this.root)).toBeVisible();
     expect(whileServing.bodies.length, 'it asked while the backend was serving').toBeGreaterThan(0);
@@ -333,7 +334,7 @@ export class MoodBoardRig {
   }
 
   /** The display's liveness asks are answered in time while the module's asks, at `options`, are held open. */
-  async answersLiveness(options: Record<string, unknown>) {
+  async assertLiveness(options: Record<string, unknown>) {
     const watched = await livenessWhileAsksAreHeld(this.page, this.surface, options);
 
     expect(watched.settled.length, 'liveness asks were made across three intervals while the module’s are held').toBeGreaterThanOrEqual(2);

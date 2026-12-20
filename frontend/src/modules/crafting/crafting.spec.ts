@@ -146,11 +146,11 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
   expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
   expect(first.pixel, 'and they are the photo the card carries').toEqual(pixelAt(0));
 
-  rigOf(page).ownRoute(traffic, baseURL, [IMAGE_HOST]);
+  rigOf(page).assertOwnRoute(traffic, baseURL, [IMAGE_HOST]);
 });
 
 test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await rigOf(page).changedAnswer({
+  await rigOf(page).assertChangedAnswer({
     before: () => staging(page, ['old-0', 'old-1', 'old-2']),
     after: () => staging(page, ['new-0', 'new-1', 'new-2']),
     was: /^old-/,
@@ -185,12 +185,12 @@ const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => `${prefix}-${i
 test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
   const rotation = await rotating(page, SURFACE, () => staging(page, titled('turn')));
 
-  await rigOf(page).outstandingRead(rotation, { intervalMs: 11_000, cycle: titled('turn') });
+  await rigOf(page).assertOutstandingRead(rotation, { intervalMs: 11_000, cycle: titled('turn') });
 });
 
 test('TST112: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
   const places = (second: Staged) => ['k1', second, 'q1', 'k2', 's2', 'q2'];
-  await rigOf(page).earlierPlace({
+  await rigOf(page).assertEarlierPlace({
     cold: () => staging(page, places(FAILED_FEED), { intervalS: 120 }),
     warm: () => staging(page, places('s1'), { intervalS: 120 }),
     asks: 6,
@@ -251,7 +251,7 @@ for (const [name, turns] of [
 
 test('TST105: shows each project as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
-  await rigOf(page).staggered({
+  await rigOf(page).assertStaggered({
     stage: () => staging(page, ['k1', FAILED_FEED, NO_PROJECT, 'k2', 's2']),
     places: 5,
     intervalMs: 11_000,
@@ -262,7 +262,7 @@ test('TST105: shows each project as its place answers, while the first place nev
 
 test('TST118: answers the display’s liveness asks in time while crafting’s asks are held open at the largest count', async ({ page }) => {
   const sixteen = { count: 16, from_newest: 16 };
-  await rigOf(page).answersLiveness({ knitting: sixteen, sewing: sixteen, quilting: sixteen });
+  await rigOf(page).assertLiveness({ knitting: sixteen, sewing: sixteen, quilting: sixteen });
 });
 
 test('wires its card to the frame column and its bar to the turn shown, the bar drawn on a failed turn', async ({
@@ -294,17 +294,18 @@ test('shows that it is reading until its route answers, then why its route faile
   const REASON = 'The projects source did not answer.';
   const failing: ModuleAnswer = { status: 503, data: { module: 'crafting', cause: 'upstream_unavailable', message: REASON } satisfies UpstreamFailure };
   const rotation = await staging(page, [failing, failing, failing]);
-  const release = rotation.heldReply();
 
-  await rigOf(page).loadingUntilAnswered(rotation, release, async () => {
-    await expect(page.locator(`[data-region="middle_center"] ${MODULE_UNAVAILABLE}`)).toContainText(REASON);
+  await rigOf(page).assertLoadingUntilAnswered(rotation, {
+    then: async () => {
+      await expect(page.locator(`[data-region="middle_center"] ${MODULE_UNAVAILABLE}`)).toContainText(REASON);
+    },
   });
 });
 
 test('stands down to nothing while the backend is unreachable', async ({ page }) => {
   const turns = ['Cabled hat', 'Linen apron', 'Nine patch'];
 
-  await rigOf(page).standsDown({ serving: () => staging(page, turns), gone: () => staging(page, turns) });
+  await rigOf(page).assertStandsDown({ serving: () => staging(page, turns), gone: () => staging(page, turns) });
 });
 
 test('fits its card inside a third-height region, the photo shrinking rather than overflowing', async ({ page }) => {

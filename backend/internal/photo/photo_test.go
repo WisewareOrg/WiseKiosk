@@ -175,7 +175,6 @@ func TestHostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort(t *testin
 // on one side only, one pixel larger, exactly its size and one pixel narrower or shorter, as a lossless
 // image and as a JPEG over the byte ceiling.
 func TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling(t *testing.T) {
-	photograph, _ := phototest.Decoded(photographBytes(t))
 	a, b := image.Pt(400, 300), image.Pt(600, 200)
 	requireCheckCanFail(t, []image.Point{a, b})
 	for _, box := range []struct {
@@ -188,7 +187,7 @@ func TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualB
 			"one pixel larger on one side": {601, 200}, "exactly its size": b, "one pixel narrower": {599, 200}, "one pixel shorter": {600, 199}}},
 	} {
 		for class, size := range box.sources {
-			source := cover(photograph, size)
+			source := cover(photograph(), size)
 			for encoding, body := range map[string][]byte{"lossless": phototest.Encode(source, phototest.Lossless), "a JPEG over the ceiling": phototest.Encode(source, 100)} {
 				t.Run(fmt.Sprintf("%v, %s, %s", box.at, class, encoding), func(t *testing.T) {
 					if encoding != "lossless" && !overByteCeiling(body, size) {
