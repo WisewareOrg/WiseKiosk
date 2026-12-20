@@ -6,7 +6,7 @@ import { REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 /** One place's answer, given `afterMs` into its request on the fake clock; with no reply, it is held until its deadline cuts it. */
 export type Answer = { reply?: () => Response; afterMs?: number };
 
-export const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
+const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
 
 /** A module's read as the host calls it. */
 type Read = (config: ModuleOptions, options?: RequestInit) => Promise<unknown>;
@@ -85,10 +85,5 @@ export class Stand<Body> {
     const settled = this.options.read(config, { signal: host.signal }).catch((error: unknown) => error);
     await vi.runAllTimersAsync();
     return settled;
-  }
-
-  /** The object URLs made and not yet revoked. */
-  live() {
-    return this.created.length - this.revoked.length;
   }
 }

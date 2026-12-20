@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
+  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -21,19 +21,27 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-- keyword: 'it(''TST124: asks every place'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
+- keyword: 'it(''SRS102: asks one place at a time'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
   type: file
-- keyword: 'it(''TST135: hands on every place'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
+- keyword: 'it(''SRS081, SRS102: hands on a place answered just inside its own deadline'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
   type: file
-- keyword: 'test(''TST135: shows each campground'
+- keyword: 'it(''SRS081, SRS102: a place answering after the reading was handed over'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  type: file
+- keyword: 'test(''TST137:'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
-reviewed: 5-aXwzIaOwEVddOzvAHZA1g45kLaS_CS-ItsUOqyMGQ=
+- keyword: test('shows that it is reading until its route answers
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
+  type: file
+reviewed: wMaYWqKxhLpWJlU4K1fYkGGyhNIPuNc-7_i7YVkjL-c=
 status: proposed
 text: |
   Given, at the module's route through its own suppliers against a staged source whose

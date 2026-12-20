@@ -74,11 +74,20 @@ func titlesOf(projects []project) []string {
 
 // TST093<!-- A photo is fetched only for a post in its craft's window, at an https address on the source's image host -->
 func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
-	if path, admitted := photo.HostPath("https://example.com/a.jpg", imageHost); admitted {
-		t.Errorf("photo.HostPath admitted %q for another host, want it refused", path)
+	candidates, err := parseFeed(feed(
+		feedItem{title: "k1"},
+		feedItem{title: "plain", photo: "http://" + imageHost + "/a.jpg"},
+		feedItem{title: "elsewhere", photo: "https://example.com/a.jpg"},
+	))
+
+	if err != nil || !slices.Equal(titlesOf(candidates), []string{"k1"}) || candidates[0].photo != "/k1.jpg" {
+		t.Errorf("the candidates = %+v (%v), want k1 alone, at /k1.jpg", candidates, err)
 	}
-	if path, admitted := photo.HostPath("https://IREPO.PrimeCP.com/a.jpg?w=1", imageHost); !admitted || path != "/a.jpg?w=1" {
-		t.Errorf("the image host in another case: photo.HostPath = %q, %t, want /a.jpg?w=1 admitted", path, admitted)
+}
+
+func TestParseFeedRefusesABodyThatIsNotAFeed(t *testing.T) {
+	if candidates, err := parseFeed([]byte("not a feed")); err == nil {
+		t.Errorf("parseFeed read %+v from a body that is not a feed, want an error", candidates)
 	}
 }
 
@@ -179,20 +188,6 @@ func FuzzParseFeed(f *testing.F) {
 	})
 }
 
-// hostileAddresses are the photo addresses a feed can name that the module must never fetch.
-// "" is not among them: feed() cannot write it.
-var hostileAddresses = []string{
-	"http://irepo.primecp.com/a.jpg",
-	"https://127.0.0.1/a.jpg",
-	"https://10.0.0.5/a.jpg",
-	"https://irepo.primecp.com@evil.example/a.jpg",
-	"https://irepo.primecp.com.evil.example/a.jpg",
-	"https://irepo.primecp.com:8443/a.jpg",
-	"https://irepo.primecp.com:443/a.jpg",
-	"https://example.com/a.jpg",
-	"https://93.184.216.34/a.jpg",
-}
-
 func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes(t *testing.T) {
 	feeds, photos := Config(), photoConfig()
 
@@ -204,6 +199,9 @@ func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailu
 	}
 	if photos.NegativeTTL != 0 {
 		t.Errorf("the photos hold a failure %s, want none", photos.NegativeTTL)
+	}
+	if photos.MaxBytes != 2_359_296 {
+		t.Errorf("the photos' download ceiling = %d, want 2359296", photos.MaxBytes)
 	}
 	if feeds.Burst != 48 {
 		t.Errorf("Burst = %d, want 48: the largest cold reading, 3 crafts of 16 places", feeds.Burst)

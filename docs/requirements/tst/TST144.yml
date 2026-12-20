@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'test(''TST144: hands a campground name'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
   sha: 5cc84d8d78c8cc50a2f754acc480118cbdfd682c25f3a5a375adfaa0dab7ad50
   type: file
-reviewed: tMAvcp5kh8ag0d1p14I7mWAwi0ceHXM7D-CAkJccNfc=
+reviewed: qX2b1MoQZbwmA1yw8N020LAnhGa3DXRsWcKIuL-KpII=
 status: proposed
 text: |
   Given a rendered page under a driven clock with a campground name and a park line each

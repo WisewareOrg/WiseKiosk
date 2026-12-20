@@ -9,19 +9,23 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST118: answers the display'
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 8a7b23ce63acc47902b5ad1be1bc996f587b212234730de16aba37f9dd0a89b4
-  type: file
-- keyword: 'it(''TST118: holds no more photos'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: af094dbbedf8497ae18742f6ba5d7170e72cf6ebd94956e81fcaab21dbf05f70
-  type: file
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
   sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
   type: file
-reviewed: aSrIMVWx1XRZL1ui54XSSv5AHHc3yZ6KtSWeiDHfQk8=
+- keyword: 'it(''TST118: revokes'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 1169ab7c723c8f6617717c2e3b5f2c935309cd74f90da75ed2364826eee15209
+  type: file
+- keyword: 'it(''SRS102: asks one place at a time'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  type: file
+- keyword: 'it(''SRS118: releases a place’s card'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  type: file
+reviewed: kWY0Uhjphiy8_S1vI7R9ifaVgbahqwRpDj48ZyxJNgI=
 status: accepted
 text: |
   Given a rendered page placing the module at its largest count, the backend holding each of its

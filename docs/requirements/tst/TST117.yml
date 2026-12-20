@@ -41,41 +41,11 @@ references:
   path: frontend/tests/render/element-churn.spec.ts
   sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
   type: file
-- keyword: 'test(''TST117: tours into a last page short a ride, drawing its empty
-    slot blank, and back out to the first page'''
-  path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
-  type: file
-- keyword: 'test(''TST117: a tour tick relabels each row’s wait in place as the ride
-    changes between a wait and a state'''
-  path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
-  type: file
-- keyword: 'test(''TST117: re-measures the marquee after a poll refresh reorders rows
-    in place, not just at mount'''
-  path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
-  type: file
-- keyword: 'test(''TST117: moves every hour up one place when a refresh after the
-    forecast hour turns starts the window an hour on'''
-  path: frontend/src/modules/weather/weather.spec.ts
-  sha: ede1a26a31997070c8c8df0a1f166cf6bf77cd34697e4bd8e9c4b7e3c97020fc
-  type: file
-- keyword: 'test(''TST117: moves every day up one place when a refresh after the local
-    day turns starts the range a day on'''
-  path: frontend/src/modules/weather/weather.spec.ts
-  sha: ede1a26a31997070c8c8df0a1f166cf6bf77cd34697e4bd8e9c4b7e3c97020fc
-  type: file
-- keyword: 'test(''TST117: rolls the time, the meridiem and the date over on its own
-    ticks across midnight'''
-  path: frontend/src/modules/clock/clock.spec.ts
-  sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
-  type: file
 - keyword: 'test(''TST117: a turn change'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
-reviewed: fE9f5gBWHWkPqbMKnWP8jF8UutvkGnq9CZRKtV7Ho-w=
+reviewed: 0GmEiY5W0Q1b8KRVlX6O5EYYqJ1W3lfdYU1eQYizXe0=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment

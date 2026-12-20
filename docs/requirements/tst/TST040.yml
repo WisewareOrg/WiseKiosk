@@ -9,26 +9,11 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: test('raises one state for the page when the backend stops answering under
-    it'
-  path: frontend/tests/render/backend-unreachable.spec.ts
-  sha: 9d0b12bd6f9dc82b8ad7711c775b05a8c619b55a647a6ac2ecdce51a7d25d684
-  type: file
-- keyword: test('stands a module down rather than letting it report the outage as
-    its own'
-  path: frontend/tests/render/backend-unreachable.spec.ts
-  sha: 9d0b12bd6f9dc82b8ad7711c775b05a8c619b55a647a6ac2ecdce51a7d25d684
-  type: file
-- keyword: test('leaves the module free to report its own source while the backend
-    answers'
-  path: frontend/tests/render/backend-unreachable.spec.ts
-  sha: 9d0b12bd6f9dc82b8ad7711c775b05a8c619b55a647a6ac2ecdce51a7d25d684
-  type: file
 - keyword: test('names a corrective action that is not the failure it reports'
   path: frontend/tests/render/backend-unreachable.spec.ts
   sha: 9d0b12bd6f9dc82b8ad7711c775b05a8c619b55a647a6ac2ecdce51a7d25d684
   type: file
-reviewed: 1lWogrKq1rApY15ujKvJ7b-UR-ZdczdlYsTDi-d7X30=
+reviewed: ml1CKsmRFTNMbP51bMEZlEfb3AowprWseO_fobOApeI=
 status: proposed
 text: |
   Check that induces a backend outage with the page already served, and asserts the display renders

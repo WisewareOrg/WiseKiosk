@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: ee86f2c3f70be3d91b832b5094a6454b6c5d19c18ee032db9986c9d56c6a8365
+  sha: af488d0262a1487e5d29ece8398b567e711edf4db0a659ec4b113537c404bc09
   type: file
 - keyword: func TestHostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort
   path: backend/internal/photo/photo_test.go
@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 12e9e49c4b28a3b83f73233d07ab8bc4a708f080a334f2e8a66296c659a3b8a0
+  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
   type: file
-reviewed: Zw7M8CUlmffH75uPIdx_edm4bMtaF55cVy30Ixbu-N0=
+reviewed: nanL63mdYRM4clR0pJdfWme8rD-uE2Ndz0IvlosY0jk=
 status: accepted
 text: |
   Given photo addresses in the module's shaping, without a network, apply an http scheme, a loopback

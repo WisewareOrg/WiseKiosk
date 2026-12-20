@@ -9,15 +9,23 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST121_TheKeyReachesOnlyTheRecordsHostAndNeverInAnAddress
-  path: backend/internal/modules/camping/route_test.go
-  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
-  type: file
 - keyword: func TestTST121_TheShippedPhotosPolicyNamesNoSecretAndNoInjector
   path: backend/internal/modules/camping/camping_test.go
-  sha: f468a44f0c26b073456bb1ad4d68cd3434a7c02c7e1e330c5fb8e024bc7a1f43
+  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
   type: file
-reviewed: ccGdf5awwxeBiZq0MYdrnJ704djAikwdywzgYo7GVZ0=
+- keyword: func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndTheKeyInAHeader
+  path: backend/internal/modules/camping/camping_test.go
+  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
+  type: file
+- keyword: func TestAResolvedSecretReachesUpstreamAndNoResponse
+  path: backend/internal/upstream/get_test.go
+  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  type: file
+- keyword: func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute
+  path: backend/internal/modules/camping/canary_test.go
+  sha: 65a1059082fd8cc7414dfa490f46e554e45c6b7b6f3d9b127f66fbc26fcee08c
+  type: file
+reviewed: EEtTkShMqRUqK7846kfVGlFZixgFRdUf0VSYU1Og150=
 status: proposed
 text: |
   Given, at the module's route, a staged records host and a staged image host and the key

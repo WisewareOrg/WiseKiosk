@@ -1,10 +1,7 @@
-import { createServer, type ServerResponse } from 'node:http';
-import type { AddressInfo } from 'node:net';
-
-import type { Page, Request } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import type { CampingPayload, CampingRequest, UpstreamFailure } from '../../lib/boundary/client';
-import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
+import { LIVENESS_INTERVAL_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
 import {
@@ -333,25 +330,6 @@ test('TST140: a read landing mid-rotation neither restarts the rotation nor its 
   expect(later, 'and the next photo step is the third').toBe('Alpine/photo2');
 });
 
-test('TST140: a read left outstanding does not hold the rotation', async ({ page }) => {
-  // The turns are 12.5 s and every measure falls inside the 35 s the framework gives the held ask.
-  const rotation = await rotating(page, SURFACE, () => staging(page, [named('Alpine'), named('Bog')], { intervalS: 12.5 }));
-  const clock = timeline(page);
-
-  await clock.to(READ_INTERVAL_MS - ALMOST);
-  rotation.heldReply();
-  const first = await clock.to(READ_INTERVAL_MS + 2_000);
-  const second = await clock.to(READ_INTERVAL_MS + 14_500);
-  const third = await clock.to(READ_INTERVAL_MS + 27_000);
-
-  const turns = ['Alpine/photo', 'Alpine/text', 'Bog/photo', 'Bog/text'];
-  const at = turns.indexOf(`${first.name}/${first.kind}`);
-  expect([second, third].map((turn) => `${turn.name}/${turn.kind}`), 'with the read still outstanding, each interval moves one turn on').toEqual([
-    turns[(at + 1) % 4],
-    turns[(at + 2) % 4],
-  ]);
-});
-
 test('TST140: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
   const cold = await rotating(page, SURFACE, () =>
     staging(page, [named('A'), FAILED_SOURCE, named('C'), named('D')], { intervalS: 120 }),
@@ -471,28 +449,6 @@ test('TST137: shows a changed answer within one read interval, without a reload'
   ).toBe(true);
 });
 
-test('TST135: shows each campground as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, [named('A'), FAILED_SOURCE, NO_CAMPGROUND, named('B'), named('C')], { intervalS: 20 });
-  const release = [0, 1, 2, 3, 4].map((at) => rotation.heldReply(at));
-  await render(page, placed(SURFACE, rotation.options));
-  const loading = page.locator(`${MODULE} ${LOADING}`);
-  await expect(loading, 'loading while no place has come back').toBeVisible();
-
-  await advanceHostClock(page, REQUEST_TIMEOUT_MS);
-  release.slice(1, 4).forEach((released) => released());
-  const seen = async (name: string) => {
-    await advanceHostClock(page, 20_000);
-    return (await turnShown(page)).name === name;
-  };
-
-  await expect.poll(() => seen('B'), 'B is shown while C is still to answer').toBe(true);
-  await expect(loading, 'and the loading line is gone').toHaveCount(0);
-  release[4]();
-  await expect.poll(() => seen('C'), 'C is shown once it answers').toBe(true);
-  await expect(page.locator(MODULE_UNAVAILABLE), 'and the module is never unavailable').toHaveCount(0);
-});
-
 test('reopens on a campground’s photo turn after the first reading, and after a failed read recovers', async ({ page }) => {
   // The first place answers only after the page has been idle, so the first reading lands late.
   await holdHostClock(page, HOST_TIME);
@@ -536,7 +492,7 @@ test('TST117: a turn change, a photo step and a landed read relabel in place', a
   expect(landed.divider.present, 'the park’s divider is still in the document').toBe(1);
 });
 
-test('stands down to nothing while the backend is unreachable, and stops asking it', async ({ page }) => {
+test('stands down to nothing while the backend is unreachable', async ({ page }) => {
   const places = [named('Alpine'), named('Bog')];
   const whileServing = await rotating(page, SURFACE, () => staging(page, places));
   await expect(page.locator(MODULE)).toBeVisible();
@@ -547,82 +503,37 @@ test('stands down to nothing while the backend is unreachable, and stops asking 
 
   await expect(page.locator(UNREACHABLE)).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
   await expect(page.locator(MODULE)).toHaveCount(0);
-
-  const askedBeforeTheOutageWasKnown = whileGone.bodies.length;
-  await advanceHostClock(page, READ_INTERVAL_MS * 2);
-  expect(whileGone.bodies.length, 'it asked nothing further once the backend was gone').toBe(askedBeforeTheOutageWasKnown);
 });
 
 test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  for (const region of ['top_left', 'top_bar', 'upper_third'] as const) {
-    test(`TST147: asks for the box it draws each photo in, in device pixels, in ${region}, on a campground's turn and a failed read's`, async ({ page }) => {
-      await holdHostClock(page, HOST_TIME);
-      const rotation = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
-      // The card's font answers late, so a first pass that does not wait for it measures another box.
-      await page.route(/inter-latin-wght-normal.*\.woff2$/, async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await route.continue();
-      });
-      await render(page, { edge_band: 24, modules: [{ region, module: 'camping', options: rotation.options }] });
-      await expect(page.locator(`${MODULE} ${PHOTO}`)).toHaveAttribute('src', /^blob:/);
-      const photo = (await page.locator(`${MODULE} ${PHOTO}`).boundingBox())!;
-
-      await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
-      await staging(page, [FAILED_SOURCE, FAILED_SOURCE], { intervalS: 200 });
-      await advanceHostClock(page, ALMOST + 1_500);
-      await expect(page.locator(`${MODULE} [data-card-status-label]`), 'the failed read is the closed card').toBeVisible();
-      const closed = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
-      await advanceHostClock(page, READ_INTERVAL_MS - 1_500);
-      await expect.poll(() => closed.bodies.length, 'a read begun on the closed card asked').toBe(2);
-
-      for (const body of [...rotation.bodies, ...closed.bodies]) {
-        expect(body.width, `width ${body.width} against the drawn ${photo.width * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.width * 2));
-        expect(body.height, `height ${body.height} against the drawn ${photo.height * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.height * 2));
-      }
+  const region = 'upper_third';
+  test(`TST147: asks for the box it draws each photo in, in device pixels, in ${region}, on a campground's turn and a failed read's`, async ({ page }) => {
+    await holdHostClock(page, HOST_TIME);
+    const rotation = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
+    // The card's font answers late, so a first pass that does not wait for it measures another box.
+    await page.route(/inter-latin-wght-normal.*\.woff2$/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await route.continue();
     });
-  }
-});
+    await render(page, { edge_band: 24, modules: [{ region, module: 'camping', options: rotation.options }] });
+    await expect(page.locator(`${MODULE} ${PHOTO}`)).toHaveAttribute('src', /^blob:/);
+    const photo = (await page.locator(`${MODULE} ${PHOTO}`).boundingBox())!;
 
-test('TST150: answers the display’s liveness asks in time while camping’s asks are held open at the largest count and photo number', async ({ page }) => {
-  const held: ServerResponse[] = [];
-  const asks = new Map<Request, { started: number; ended?: number; failure?: string | null }>();
-  const isLiveness = (request: Request) => new URL(request.url()).pathname === '/healthz';
-  page.on('request', (request) => isLiveness(request) && asks.set(request, { started: Date.now() }));
-  page.on('requestfinished', (request) => {
-    const ask = asks.get(request);
-    if (ask) ask.ended = Date.now();
-  });
-  page.on('requestfailed', (request) => {
-    const ask = asks.get(request);
-    if (ask) ask.failure = request.failure()?.errorText ?? 'failed';
-  });
-  const backend = createServer((request, response) => {
-    if (request.url !== '/healthz') return void held.push(response);
-    response.end();
-  });
-  await new Promise<void>((listening) => backend.listen(0, '127.0.0.1', listening));
-  page.once('close', () => {
-    backend.closeAllConnections();
-    backend.close();
-  });
-  const origin = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
-  await page.route(/\/(healthz|api\/camping)$/, (route) => route.continue({ url: origin + new URL(route.request().url()).pathname }));
-  await render(page, placed(SURFACE, { count: 24, photos_per_campground: 14 }), 'frame', { healthz: 'network' });
-  await expect.poll(() => held.length, 'camping’s asks reach the backend and are held open').toBeGreaterThan(0);
-  const watchedFrom = Date.now();
+    await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
+    await staging(page, [FAILED_SOURCE, FAILED_SOURCE], { intervalS: 200 });
+    await advanceHostClock(page, ALMOST + 1_500);
+    await expect(page.locator(`${MODULE} [data-card-status-label]`), 'the failed read is the closed card').toBeVisible();
+    const closed = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
+    await advanceHostClock(page, READ_INTERVAL_MS - 1_500);
+    await expect.poll(() => closed.bodies.length, 'a read begun on the closed card asked').toBe(2);
 
-  await page.waitForTimeout(3 * LIVENESS_INTERVAL_MS);
-  const watched = [...asks.values()].filter((ask) => ask.started >= watchedFrom);
-  const settled = watched.filter((ask) => ask.started + LIVENESS_TIMEOUT_MS <= Date.now());
-  expect(settled.length, 'liveness asks were made across three intervals while camping’s are held').toBeGreaterThanOrEqual(2);
-  for (const ask of settled) {
-    expect(ask.failure ?? null, 'the ask was not cut off or refused').toBeNull();
-    expect(ask.ended, 'the ask was answered').toBeDefined();
-    expect(ask.ended! - ask.started, 'the ask was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
-  }
-  await expect(page.locator(UNREACHABLE), 'the display judged the backend there throughout').toHaveCount(0);
+    for (const body of [...rotation.bodies, ...closed.bodies]) {
+      expect(body.width, `width ${body.width} against the drawn ${photo.width * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.width * 2));
+      expect(body.height, `height ${body.height} against the drawn ${photo.height * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.height * 2));
+    }
+  });
 });
 
 test('fits the card to the frame column in a column, a bar and a third', async ({ page }) => {

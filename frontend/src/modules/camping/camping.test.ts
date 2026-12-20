@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
 import type { CampingPayload, CampingRequest, UpstreamFailure } from '../../lib/boundary/client';
-import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { modules } from '../../lib/modules';
 import { Stand, type Answer } from '../../../tests/unit/read-stand';
 
@@ -61,17 +60,6 @@ beforeEach(() => {
 /** The wordings, by why the first place has no campground, are literals on purpose: a test that derived them from the code would pass on any wording. */
 const WORDING = { failed: 'Campgrounds unavailable', none: 'No campgrounds right now', unread: 'Campgrounds not loaded' } as const;
 const failure = (why: keyof typeof WORDING) => ({ available: false, place: 0, message: WORDING[why] });
-const shown = (place: number, photos: readonly string[], fields: Record<string, unknown> = {}) => ({
-  available: true,
-  place,
-  name: `camping-${place + 1}`,
-  park: `camping-${place + 1} park`,
-  state: 'UT',
-  parkDescription: `camping-${place + 1} park words`,
-  description: `camping-${place + 1} words`,
-  photos,
-  ...fields,
-});
 const reading = (...entries: unknown[]) => ({ status: 200, data: { entries } });
 
 /** Runs the camping read of `count` places and `photos` photos each. */
@@ -85,17 +73,6 @@ describe('the camping reading', () => {
     await read(count, photos);
 
     expect(stand.asked).toEqual(Array.from({ length: count }, (_, at) => ({ position: at + 1, photos, width: 300, height: 200 })));
-  });
-
-  it('TST124: asks every place on every read, whatever one place’s answer does, leaving out the place that never answers', async () => {
-    stand.answer('2', never);
-    const config = configuration(3, 1);
-
-    const first = await stand.pass(config);
-    await stand.pass(config);
-
-    expect(stand.asked.map((asked) => asked.position), 'all three asked on each of two reads').toEqual([1, 2, 3, 1, 2, 3]);
-    expect(first).toEqual(reading(shown(0, [expect.any(String)]), shown(2, [expect.any(String)])));
   });
 
   it('TST124: hands on only the place answered with a campground, as its name, park, state, descriptions and photos', async () => {
@@ -138,34 +115,12 @@ describe('the camping reading', () => {
     expect(answer).toEqual(reading(failure(why)));
   });
 
-  it('TST133: a read one of whose places returns a campground shows its campgrounds alone', async () => {
-    stand.answer('1', failing());
-    stand.answer('3', none);
-
-    const answer = await read(3, 1);
-
-    expect(answer).toEqual(reading(shown(1, [stand.created[0]])));
-  });
-
-  it('TST135: hands on every place of a cold read at the largest count, each answered just inside the time the framework gives one read', async () => {
-    stand.afterMs = REQUEST_TIMEOUT_MS - 1;
-
-    const answer = await read(24, 2);
-
-    const everyPlace = Array.from({ length: 24 }, (_, place) => shown(place, [stand.created[place * 2], stand.created[place * 2 + 1]]));
-    expect(stand.created, 'a photo made for each of the 24 places’ two').toHaveLength(48);
-    expect(answer).toEqual(reading(...everyPlace));
-  });
-
-  it('TST150: holds no more photos after many reads at the largest count than after the first', async () => {
-    const config = configuration(24, 14);
+  it('TST150: revokes every photo of a campground once its next answer replaces it', async () => {
+    const config = configuration(1, 3);
     await stand.pass(config);
-    const afterTheFirst = stand.live();
-    expect(afterTheFirst, 'the first read holds a photo for each of the 24 places’ 14').toBe(336);
 
-    for (let pass = 2; pass <= 5; pass++) await stand.pass(config);
+    await stand.pass(config);
 
-    expect(stand.live(), 'photos held after the fifth read, each read bringing every place new ones').toBeLessThanOrEqual(afterTheFirst);
+    expect(stand.revoked, 'the first pass’s three photos, each replaced').toEqual(stand.created.slice(0, 3));
   });
 });
-

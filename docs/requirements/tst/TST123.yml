@@ -35,9 +35,9 @@ references:
   type: file
 - keyword: 'TST123: asks for the configured'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
+  sha: 74719cb6a5c67bbc29c6f25527071f60a301059d8bd817f6c179d2ca5e1bd95a
   type: file
-reviewed: z3-5fGLa0J74gF3bR4LViAeqsYDeO8P_NthiP7T42qc=
+reviewed: CDTNw5lb1e8rjNswnLFcbGWDEKClEdxpygFK-dPo-tc=
 status: proposed
 text: |
   Given a configuration naming the camping module's count of places and number of photos per

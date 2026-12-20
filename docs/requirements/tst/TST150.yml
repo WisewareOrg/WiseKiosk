@@ -9,19 +9,23 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST150: answers the display’s liveness'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
-  type: file
-- keyword: 'it(''TST150: holds no more photos'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
-  type: file
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
   sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
   type: file
-reviewed: lHAWqMQO8aCyx4raXUkp7g5hYxZE3WvitTJaxVB_mXM=
+- keyword: 'it(''TST150: revokes every photo'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 74719cb6a5c67bbc29c6f25527071f60a301059d8bd817f6c179d2ca5e1bd95a
+  type: file
+- keyword: 'it(''SRS102: asks one place at a time'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  type: file
+- keyword: 'it(''SRS118: releases a place’s card'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  type: file
+reviewed: WsscKIOE9RugFpI2E2RSdvXCaBxEhX05DSviV4S6iB8=
 status: proposed
 text: |
   Given a rendered page placing the camping module at its largest count and photo number, the

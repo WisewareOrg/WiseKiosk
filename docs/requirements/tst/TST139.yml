@@ -9,19 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST139_TheShippedRecordsPolicyHoldsAFailureAtLeastFiveMinutes
-  path: backend/internal/modules/camping/camping_test.go
-  sha: f468a44f0c26b073456bb1ad4d68cd3434a7c02c7e1e330c5fb8e024bc7a1f43
-  type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
+  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: tzKDXz1_03JdxMUjt2hWWvbD0EXIwLdtiYP9WI-k5z8=
+- keyword: func TestTST139_TheShippedRecordsPolicyHoldsAFailureFiveMinutes
+  path: backend/internal/modules/camping/camping_test.go
+  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
+  type: file
+reviewed: Uh9lGuUVz4dgYB4_CBmdNsZgWc55a96HQV-fFE1M1eQ=
 status: proposed
 text: |
   Given the policy the module's route declares for its list and parks, observe its hold for a

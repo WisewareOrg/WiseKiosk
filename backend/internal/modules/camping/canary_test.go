@@ -21,14 +21,14 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 
 		a := w.ask(place(1, 2, own))
 
-		if a.card == nil {
-			t.Fatalf("the request answered %q, want a card", a.outcome)
+		if a.Card == nil {
+			t.Fatalf("the request answered %q, want a card", a.Outcome)
 		}
 		got := w.keyTravel()
 		if got.records == 0 || got.recordsWithKey != got.records {
 			t.Errorf("%d of %d records requests carried the planted value as X-Api-Key, want every one: the sweep is meaningless otherwise", got.recordsWithKey, got.records)
 		}
-		canarytest.AssertClean(t, "the served card", a.recorder, logged)
+		canarytest.AssertClean(t, "the served card", a.Recorder, logged)
 	})
 
 	t.Run("the key file unset", func(t *testing.T) {
@@ -38,9 +38,9 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 		a := w.ask(place(1, 2, own))
 
 		var failure struct{ Cause, Module, Message string }
-		_ = json.Unmarshal(a.recorder.Body.Bytes(), &failure)
-		if a.status != http.StatusBadGateway || failure.Cause != "secret-unresolvable" || failure.Module != "camping" {
-			t.Errorf("the request answered %d %+v, want 502, camping's secret-unresolvable", a.status, failure)
+		_ = json.Unmarshal(a.Recorder.Body.Bytes(), &failure)
+		if a.Status != http.StatusBadGateway || failure.Cause != "secret-unresolvable" || failure.Module != "camping" {
+			t.Errorf("the request answered %d %+v, want 502, camping's secret-unresolvable", a.Status, failure)
 		}
 		if !strings.Contains(failure.Message, keyName) {
 			t.Errorf("message = %q, want the secret named", failure.Message)
@@ -48,6 +48,6 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 		if asked := w.Asked(""); asked != 0 {
 			t.Errorf("the hosts were asked %d times, want no request at all", asked)
 		}
-		canarytest.AssertClean(t, "the unresolvable key", a.recorder, logged)
+		canarytest.AssertClean(t, "the unresolvable key", a.Recorder, logged)
 	})
 }

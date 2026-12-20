@@ -11,13 +11,25 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
+  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
   type: file
-- keyword: func TestTST136_RequestsAtOnceForOnePlaceFetchItsPhotosOnceThoughTheFirstGivesUp
-  path: backend/internal/modules/camping/route_test.go
-  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
+- keyword: func TestASecondConcurrentServeReachesFillOnlyAfterTheFirstReturns
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
   type: file
-reviewed: UGjYIRNokblOp0rrQuCVx8ESnUEGNe15zoqmzK_bH0I=
+- keyword: func TestAFillRunsUnderAContextTheRequestsCancellationDoesNotReachAndItsCardIsHeld
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
+  type: file
+- keyword: func TestRecordNotesAPhotoAnsweredForABodyOrARefusalAndReportsOnlyARefusal
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
+  type: file
+- keyword: func TestAHeldCardIsFilledAgainAtTheHoldAndNotOneSecondBefore
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
+  type: file
+reviewed: 3CByPC6LAaFsFkJ7DuqmGmHFXL2_OyHnW8h9lNfDMp4=
 status: proposed
 text: |
   Given, at the module's route under the module's own clock against a staged source, a

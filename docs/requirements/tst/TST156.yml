@@ -11,9 +11,21 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 12e9e49c4b28a3b83f73233d07ab8bc4a708f080a334f2e8a66296c659a3b8a0
+  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
   type: file
-reviewed: 4O4X-v-sKz8rmreahgNlx3VAj8y29r_xcW0ot6NuXPo=
+- keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
+  type: file
+- keyword: func TestAHeldCardIsFilledAgainWhenTheBoxChanges
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
+  type: file
+- keyword: func TestDoneIsTrueForAPathRecordedAtThisBoxWithinTheHoldAndFalseForAnotherBoxAndAtTheHold
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
+  type: file
+reviewed: jouwx2se-1q5guVlTsiTxgJEDcYR8qWgvx7dC3YsjA0=
 status: accepted
 text: |
   Given, at the module's route under the module's own clock against a staged source, a project kept

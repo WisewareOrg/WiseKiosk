@@ -7,8 +7,10 @@ package hosttest
 import (
 	"bytes"
 	"cmp"
+	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 )
@@ -113,4 +115,48 @@ func (w *World) Seen() []Request {
 		out[i] = Request{URL: r.URL, Header: r.Header.Clone()}
 	}
 	return out
+}
+
+// Answered is what one exchange with a route measured: its status; its outcome, the card's name for
+// a 200, "none" for a 204, "unreadable" for a 200 that is not exactly a card, or the failure's
+// cause; a 200's card, read strictly so a field beyond the card's leaves it nil; and the answer as
+// the route wrote it.
+type Answered[Card any] struct {
+	Status   int
+	Outcome  string
+	Card     *Card
+	Recorder *httptest.ResponseRecorder
+}
+
+// Ask posts body to route at path as the page does, and measures the answer; name is the card's
+// name.
+func Ask[Card any](route http.HandlerFunc, path string, name func(Card) string, body any) Answered[Card] {
+	encoded, _ := json.Marshal(body)
+	recorder := httptest.NewRecorder()
+	route(recorder, httptest.NewRequest(http.MethodPost, path, bytes.NewReader(encoded)))
+
+	got := Answered[Card]{Status: recorder.Code, Outcome: "none", Recorder: recorder}
+	var card Card
+	decoder := json.NewDecoder(bytes.NewReader(recorder.Body.Bytes()))
+	decoder.DisallowUnknownFields()
+	switch {
+	case recorder.Code == http.StatusOK && decoder.Decode(&card) == nil:
+		got.Card, got.Outcome = &card, name(card)
+	case recorder.Code == http.StatusOK:
+		got.Outcome = "unreadable"
+	case recorder.Code != http.StatusNoContent:
+		var failure struct{ Cause string }
+		_ = json.Unmarshal(recorder.Body.Bytes(), &failure)
+		got.Outcome = failure.Cause
+	}
+	return got
+}
+
+// Positions is the n requests at positions 1 to n, each as at builds it.
+func Positions[Request any](n int, at func(position int) Request) []Request {
+	requests := make([]Request, n)
+	for i := range requests {
+		requests[i] = at(i + 1)
+	}
+	return requests
 }

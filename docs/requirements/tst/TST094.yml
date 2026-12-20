@@ -9,15 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswered
-  path: backend/internal/modules/crafting/route_test.go
-  sha: 12e9e49c4b28a3b83f73233d07ab8bc4a708f080a334f2e8a66296c659a3b8a0
-  type: file
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
   path: backend/internal/upstream/serve_test.go
   sha: a3270d13f3267f55b305a2f7aae4cc774307e02f51994a882b7f1a08f892891f
   type: file
-reviewed: IQJkI7BrZ1oDcc4a8IcAJfkxGU8pywGNNfjEJ8Sun7Y=
+- keyword: func TestTST094_ValidatePlaceAdmitsEachBoundAndRefusesJustPast
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
+  type: file
+- keyword: func TestTST094_AnInvalidRequestIsRefusedBeforeItsKeptPlaceIsAnsweredOrAnythingAsked
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
+  type: file
+reviewed: YvW-F9KV-RXhhUT7jZfONORfe9mthapXDyK5xomVJ-E=
 status: accepted
 text: |
   Given crafting's route against a staged source, apply for each craft requests whose parameters sit

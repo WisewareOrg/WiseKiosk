@@ -11,25 +11,33 @@ ref: ''
 references:
 - keyword: 'test(''TST140: shows one campground at a time'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
 - keyword: 'test(''TST140: a read landing mid-rotation'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
-  type: file
-- keyword: 'test(''TST140: a read left outstanding'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
 - keyword: 'test(''TST140: a place answering before'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
 - keyword: 'test(`TST140: shows each of'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 46ca12d41a7265dbbc20b4fb2a6e5a1328ef68b59c97c72e234e422a9fe7d93c
+  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
-reviewed: iPuXDryLzBFs76l-s-UcgdYlCmy96K6gFF5ymYPQsRQ=
+- keyword: test(`after ${row.intervals} intervals shows turn
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
+  type: file
+- keyword: 'test(''TST112: a landing change'
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
+  type: file
+- keyword: test('a turn keyed before the one shown
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
+  type: file
+reviewed: hhKZMFVqm3fohtwJFjHnK98i7XH-hn_1G3QeDYlzeLU=
 status: proposed
 text: |
   Given a rendered page under a driven clock at a configured interval other than the schema

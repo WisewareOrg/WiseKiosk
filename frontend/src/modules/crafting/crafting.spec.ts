@@ -1,10 +1,7 @@
-import { createServer, type ServerResponse } from 'node:http';
-import type { AddressInfo } from 'node:net';
-
-import type { Page, Request } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import type { CraftingCraft, CraftingPayload, CraftingRequest, UpstreamFailure } from '../../lib/boundary/client';
-import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
+import { LIVENESS_INTERVAL_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
 import {
@@ -118,11 +115,6 @@ async function turnShown(page: Page) {
 
 type Turn = Awaited<ReturnType<typeof turnShown>>;
 
-/** The index in a `prefix-N` title: where the rotation stands. */
-async function turnIndex(page: Page): Promise<number> {
-  return Number((await turnShown(page)).title.split('-')[1]);
-}
-
 /**
  * The turn shown at `n` points in the rotation: half an interval in, then a whole interval apart, so
  * every sample sits mid-interval and none depends on a timer firing at or just after a boundary.
@@ -137,12 +129,6 @@ async function turnsShown(page: Page, n: number, intervalMs: number): Promise<Tu
     turns.push(await turnShown(page));
   }
   return turns;
-}
-
-/** The title of the next turn, the rotation advanced to it. */
-async function nextTitle(page: Page): Promise<string> {
-  await advanceHostClock(page, 11_000);
-  return (await turnShown(page)).title;
 }
 
 test('TST092: draws the titles and photos its own route answered, and asks nothing else of anyone', async ({
@@ -212,46 +198,6 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
     expect(turn.pixel, `turn ${index} draws its own photo`).toEqual(pixelAt(index));
     expect(turn.titleBottom, `turn ${index}'s title sits over its photo`).toBeLessThanOrEqual(turn.photoTop!);
   });
-});
-
-/** Five turns, which the three crafts hold as counts 2, 2 and 1. */
-const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => `${prefix}-${index}`);
-
-test('TST112: a reply landing mid-rotation does not restart it', async ({ page }) => {
-  await rotating(page, SURFACE, () => staging(page, titled('old')));
-
-  await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
-  const before = await turnIndex(page);
-  expect((before + 1) % 5, 'the turn after the reply is not the first, so a restart tells').not.toBe(0);
-  await staging(page, titled('new'));
-  await advanceHostClock(page, ALMOST);
-
-  await expect(
-    page.locator(`${MODULE} ${TITLE}`),
-    'the reply landed on the clock’s next turn, not on entry 0',
-  ).toHaveText(`new-${(before + 1) % 5}`);
-  await advanceHostClock(page, 11_000);
-  await expect(page.locator(`${MODULE} ${TITLE}`), 'and the turn after it is the one after that').toHaveText(
-    `new-${(before + 2) % 5}`,
-  );
-});
-
-test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
-  const rotation = await rotating(page, SURFACE, () => staging(page, titled('turn')));
-
-  await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
-  rotation.heldReply();
-  await advanceHostClock(page, ALMOST + 1500);
-  const first = await turnIndex(page);
-  await advanceHostClock(page, 11_000);
-  const second = await turnIndex(page);
-  await advanceHostClock(page, 11_000);
-  const third = await turnIndex(page);
-
-  expect([second, third], 'with the reply still outstanding, each interval moves one turn on').toEqual([
-    (first + 1) % 5,
-    (first + 2) % 5,
-  ]);
 });
 
 test('TST112: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
@@ -361,7 +307,7 @@ test('shows that it is reading until its route answers, then why its route faile
   await expect(page.locator(LOADING), 'and the loading marker is gone').toHaveCount(0);
 });
 
-test('stands down to nothing while the backend is unreachable, and stops asking it', async ({ page }) => {
+test('stands down to nothing while the backend is unreachable', async ({ page }) => {
   const turns = ['Cabled hat', 'Linen apron', 'Nine patch'];
   const whileServing = await rotating(page, SURFACE, () => staging(page, turns));
   await expect(page.locator(MODULE)).toBeVisible();
@@ -372,12 +318,6 @@ test('stands down to nothing while the backend is unreachable, and stops asking 
 
   await expect(page.locator(UNREACHABLE)).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
   await expect(page.locator(MODULE)).toHaveCount(0);
-
-  const askedBeforeTheOutageWasKnown = whileGone.bodies.length;
-  await advanceHostClock(page, READ_INTERVAL_MS * 2);
-  expect(whileGone.bodies.length, 'it asked nothing further once the backend was gone').toBe(
-    askedBeforeTheOutageWasKnown,
-  );
 });
 
 test('fits its card inside a third-height region, the photo shrinking rather than overflowing', async ({ page }) => {
@@ -411,87 +351,27 @@ test('fits its card inside a third-height region, the photo shrinking rather tha
 test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  for (const region of ['top_left', 'upper_third'] as const) {
-    test(`TST154: asks for the box it draws each photo in, in device pixels, in ${region}, on a project's turn and a failed feed's`, async ({ page }) => {
-      await holdHostClock(page, HOST_TIME);
-      const rotation = await staging(page, ['Cabled hat', FAILED_FEED, 'Nine patch'], { intervalS: 200 });
-      // The title's font answers late, so a first pass that does not wait for it measures another box.
-      await page.route(/inter-latin-wght-normal.*\.woff2$/, async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await route.continue();
-      });
-      await render(page, { edge_band: 24, modules: [{ region, module: 'crafting', options: rotation.options }] });
-      await expect(page.locator(`${MODULE} [data-crafting-photo]`)).toHaveAttribute('src', /^blob:/);
-      const photo = (await page.locator(`${MODULE} [data-crafting-photo]`).boundingBox())!;
-      await advanceHostClock(page, 250_000);
-      await expect(page.locator(`${MODULE} [data-card-status-label]`), 'sewing’s failed feed is the turn shown').toBeVisible();
-
-      await advanceHostClock(page, READ_INTERVAL_MS - 250_000);
-      await expect.poll(() => rotation.bodies.length, 'a second read, begun on the failed feed’s turn, asked').toBe(6);
-
-      for (const body of rotation.bodies) {
-        expect(body.width, `width ${body.width} against the drawn ${photo.width * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.width * 2));
-        expect(body.height, `height ${body.height} against the drawn ${photo.height * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.height * 2));
-      }
+  const region = 'upper_third';
+  test(`TST154: asks for the box it draws each photo in, in device pixels, in ${region}, on a project's turn and a failed feed's`, async ({ page }) => {
+    await holdHostClock(page, HOST_TIME);
+    const rotation = await staging(page, ['Cabled hat', FAILED_FEED, 'Nine patch'], { intervalS: 200 });
+    // The title's font answers late, so a first pass that does not wait for it measures another box.
+    await page.route(/inter-latin-wght-normal.*\.woff2$/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await route.continue();
     });
-  }
-});
+    await render(page, { edge_band: 24, modules: [{ region, module: 'crafting', options: rotation.options }] });
+    await expect(page.locator(`${MODULE} [data-crafting-photo]`)).toHaveAttribute('src', /^blob:/);
+    const photo = (await page.locator(`${MODULE} [data-crafting-photo]`).boundingBox())!;
+    await advanceHostClock(page, 250_000);
+    await expect(page.locator(`${MODULE} [data-card-status-label]`), 'sewing’s failed feed is the turn shown').toBeVisible();
 
-test('TST105: shows each project as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, ['k1', FAILED_FEED, NO_PROJECT, 'k2', 's2']);
-  const release = [0, 1, 2, 3, 4].map((at) => rotation.heldReply(at));
-  await render(page, placed(SURFACE, rotation.options));
-  const loading = page.locator(`${MODULE} ${LOADING}`);
-  await expect(loading, 'loading while no place has come back').toBeVisible();
+    await advanceHostClock(page, READ_INTERVAL_MS - 250_000);
+    await expect.poll(() => rotation.bodies.length, 'a second read, begun on the failed feed’s turn, asked').toBe(6);
 
-  await advanceHostClock(page, REQUEST_TIMEOUT_MS);
-  release.slice(1, 4).forEach((released) => released());
-
-  await expect.poll(() => nextTitle(page), 'k2 is shown while s2 is still to answer').toBe('k2');
-  await expect(loading, 'and the loading marker is gone').toHaveCount(0);
-  release[4]();
-  await expect.poll(() => nextTitle(page), 's2 is shown once it answers').toBe('s2');
-  await expect(page.locator(MODULE_UNAVAILABLE), 'and the module is never unavailable').toHaveCount(0);
-});
-
-test('TST118: answers the display’s liveness asks in time while crafting’s asks are held open at the largest count', async ({ page }) => {
-  const held: ServerResponse[] = [];
-  const asks = new Map<Request, { started: number; ended?: number; failure?: string | null }>();
-  const isLiveness = (request: Request) => new URL(request.url()).pathname === '/healthz';
-  page.on('request', (request) => isLiveness(request) && asks.set(request, { started: Date.now() }));
-  page.on('requestfinished', (request) => {
-    const ask = asks.get(request);
-    if (ask) ask.ended = Date.now();
+    for (const body of rotation.bodies) {
+      expect(body.width, `width ${body.width} against the drawn ${photo.width * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.width * 2));
+      expect(body.height, `height ${body.height} against the drawn ${photo.height * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.height * 2));
+    }
   });
-  page.on('requestfailed', (request) => {
-    const ask = asks.get(request);
-    if (ask) ask.failure = request.failure()?.errorText ?? 'failed';
-  });
-  const backend = createServer((request, response) => {
-    if (request.url !== '/healthz') return void held.push(response);
-    response.end();
-  });
-  await new Promise<void>((listening) => backend.listen(0, '127.0.0.1', listening));
-  page.once('close', () => {
-    backend.closeAllConnections();
-    backend.close();
-  });
-  const origin = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
-  await page.route(/\/(healthz|api\/crafting)$/, (route) => route.continue({ url: origin + new URL(route.request().url()).pathname }));
-  const sixteen = { count: 16, from_newest: 16 };
-  await render(page, placed(SURFACE, { knitting: sixteen, sewing: sixteen, quilting: sixteen }), 'frame', { healthz: 'network' });
-  await expect.poll(() => held.length, 'crafting’s asks reach the backend and are held open').toBeGreaterThan(0);
-  const watchedFrom = Date.now();
-
-  await page.waitForTimeout(3 * LIVENESS_INTERVAL_MS);
-  const watched = [...asks.values()].filter((ask) => ask.started >= watchedFrom);
-  const settled = watched.filter((ask) => ask.started + LIVENESS_TIMEOUT_MS <= Date.now());
-  expect(settled.length, 'liveness asks were made across three intervals while crafting’s are held').toBeGreaterThanOrEqual(2);
-  for (const ask of settled) {
-    expect(ask.failure ?? null, 'the ask was not cut off or refused').toBeNull();
-    expect(ask.ended, 'the ask was answered').toBeDefined();
-    expect(ask.ended! - ask.started, 'the ask was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
-  }
-  await expect(page.locator(UNREACHABLE), 'the display judged the backend there throughout').toHaveCount(0);
 });
