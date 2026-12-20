@@ -25,7 +25,7 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 32f339a28587427377b6743168ce92e188ce0516db3a0bd7b4b2f55e29eadcd3
   type: file
-- keyword: 'TST133: every photo of the drawn campground timing out'
+- keyword: 'TST133: a later photo of the drawn campground timing out'
   path: backend/internal/modules/camping/route_test.go
   sha: 32f339a28587427377b6743168ce92e188ce0516db3a0bd7b4b2f55e29eadcd3
   type: file
@@ -49,7 +49,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
-reviewed: c2Na99F1OPvXZS8owyWO3HHqLSxBJH9bXAzdODyk_mM=
+reviewed: RMEFUDSRpHkcMGQWnpuZ3esVHV3NoUPBGaDSK4AemJQ=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,
