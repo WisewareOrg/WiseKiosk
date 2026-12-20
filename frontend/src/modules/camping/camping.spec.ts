@@ -568,6 +568,44 @@ test('fits the card to a third-height region, the photo giving height up and the
   expect(body.overflow, 'and is not clipped by it').toBe('visible');
 });
 
+test('keeps the card its own column height under a taller module in the row above, its text turn inside the body above the bar', async ({ page }) => {
+  // The longest of the 326 records the source lists, which sets at the prose step in 531.75 px.
+  const park =
+    'Set within the wide\u2011open Texas Plains, Lake Meredith National Recreation Area offers a peaceful retreat in the heart of rugged grasslands. Over thousands of years, the Canadian River carved dramatic 200\u2011foot canyons\u2014known as breaks\u2014that now frame the lake in striking layers of color and texture. These quiet coves sustain an unexpectedly rich array of life, providing seven distinct habitats.';
+  const description =
+    'These areas are located south of the lake off of State Highway 136. There are large cottonwood trees that provide shade. The Mullinaw Creek area features the expanded Mullinaw Trails System . This trail system is open to hiking, biking, and horseback riding. NO OFF ROAD VEHICLES ALLOWED. No drinking water or flush toilets; vault-evaporator toilets only. Picnic tables, shade shelters, and grills. Horse corrals are located at Mullinaw Campground. The dirt roads can become impassable after rain.';
+  const places = [
+    named('McBride Canyon and Mullinaw Creek Campgrounds', {
+      park: 'Lake Meredith National Recreation Area',
+      parkDescription: park,
+      description,
+    }),
+  ];
+  await holdHostClock(page, HOST_TIME);
+  const rotation = await staging(page, places, { intervalS: 20 });
+  await render(page, {
+    modules: [
+      { region: 'top_right', module: 'tall' },
+      { region: 'bottom_left', module: 'camping', options: rotation.options },
+    ],
+  });
+  await timeline(page).to(25_000);
+  const measured = await page.evaluate(() => {
+    const module = document.querySelector('[data-camping]')!;
+    const body = module.querySelector('[data-camping-text]')!.getBoundingClientRect();
+    const text = module.querySelector('[data-camping-description]')!.getBoundingClientRect();
+    const bar = module.querySelector('[data-progress]')!.getBoundingClientRect();
+    return { bodyHeight: body.height, bodyBottom: body.bottom, textBottom: text.bottom, barTop: bar.top };
+  });
+
+  expect(measured.textBottom, 'the text ends inside the body rather than past it').toBeLessThanOrEqual(measured.bodyBottom + 0.5);
+  expect(measured.textBottom, "the text ends above the rotation bar's top").toBeLessThanOrEqual(measured.barTop);
+  // The README's Column row figure, set at the kiosk's own viewport.
+  if (page.viewportSize()?.width === 1920) {
+    expect(measured.bodyHeight, "the body is the column's own 557.0 px, not the row's squeezed share").toBeCloseTo(557.0, 0);
+  }
+});
+
 test('shows that it is reading until its route answers', async ({ page }) => {
   const rotation = await staging(page, [named('Alpine')]);
 

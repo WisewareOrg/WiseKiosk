@@ -16,6 +16,7 @@ import Outlined from './Outlined.svelte';
 import Overflows from './Overflows.svelte';
 import RegionFill from './RegionFill.svelte';
 import Scrim from './Scrim.svelte';
+import Tall from './Tall.svelte';
 import Throws from './Throws.svelte';
 import TypeScale from './TypeScale.svelte';
 import Unavailable from './Unavailable.svelte';
@@ -24,6 +25,7 @@ import Unavailable from './Unavailable.svelte';
 export const modules: Record<string, ModuleEntry> = {
   fits: { component: Fits },
   overflows: { component: Overflows },
+  tall: { component: Tall },
   'type-scale': { component: TypeScale },
   grouped: { component: Grouped },
   'bright-image': { component: BrightImage },
