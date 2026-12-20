@@ -5,10 +5,13 @@
 on top of 2026-10-02 (#418 publish under immutable releases, extending the 2026-09-05
 tag-triggered-workflow rev on #268 release from a manual tag, the 2026-08-19 operator-interface rev
 on #9 backend skeleton and the 2026-08-09 design discussion on #71 release artifact set)
-**Rev:** 6
+**Rev:** 7
 
 ## Revisions
 
+- **rev 7** — 2026-12-20 — the allocation note names the home ADR 0011 rev 3 gives an author
+  obligation rather than the deleted repository review checklist; what was chosen is unchanged, so
+  the `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 6** — 2026-12-03 — the binary's operator interface is one flag, `-static-root`;
   `-health-check` is removed. The image's `HEALTHCHECK` asks `/healthz` on the service port with the
   base image's `wget`, bounded at two seconds, and the bound moves from the binary to the
@@ -110,7 +113,7 @@ signed too, so an operator who pins a child digest can verify it on its own.
 `scripts/publish/sbom_attest.py`, `scripts/publish/verify_metadata.py` and
 `scripts/publish/verify_release.py` iterate the platform children and assert their content; a
 workflow `run:` block carrying that same loop would be authored sh, which nothing here authors
-([ADR 0017 rev 10](0017-authored-language-set.md)).
+([ADR 0017 rev 11](0017-authored-language-set.md)).
 
 **Bring-up and the image swap run once verification passes.** Both depend on `draft` and `verify`, so
 a release whose signature, attestation or attached set fails to verify never reaches either exercise.
@@ -212,7 +215,7 @@ out of scope, the display host is out of reach, and the remainder is a compose f
 one compose file and one example configuration is those two files with an archive around them.
 
 **A compiled binary attached to the release tag.** It fits the language rule for what an operator runs
-([ADR 0017 rev 10](0017-authored-language-set.md)) as written and needs no runtime on the host, so it was
+([ADR 0017 rev 11](0017-authored-language-set.md)) as written and needs no runtime on the host, so it was
 the strongest form of a shipped helper. Rejected with the helper itself, and independently by the
 single-enforcer rule above: the only thing it could usefully do is emit a configuration, and it cannot
 check what it emits.
@@ -319,9 +322,10 @@ versioning the site, and this is the record that the exposure was chosen rather 
 
 **The tooling document dissolves**, and only half of that follows from an existing rule. Every
 assertion about a check goes to [`../CI.md`](../CI.md), which is
-[ADR 0011 rev 2](0011-requirement-or-convention.md)'s. The remainder does not: that record's table is
-closed over the requirements tree, `CI.md` and the review checklist, and an obligation on what ships
-beside the image is none of the three. It goes to [`../DEPLOYMENT.md`](../DEPLOYMENT.md), which claims
+[ADR 0011 rev 3](0011-requirement-or-convention.md)'s. The remainder does not: that record's table is
+closed over the requirements tree, `CI.md` and the documents holding an author's review obligations,
+and an obligation on what ships beside the image is none of the three. It goes to
+[`../DEPLOYMENT.md`](../DEPLOYMENT.md), which claims
 deploying rather than tooling — **an allocation taken here rather than inherited**, and the gap it
 fills predates this record, since the tooling document sat outside that table too.
 

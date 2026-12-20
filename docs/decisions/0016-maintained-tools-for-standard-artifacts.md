@@ -3,10 +3,14 @@
 **Status:** accepted
 **Decided:** 2026-08-03 (#103 authored-vs-adopted check trade, measured against the cases recorded in
 [`../../scripts/README.md`](../../scripts/README.md))
-**Rev:** 13
+**Rev:** 14
 
 ## Revisions
 
+- **rev 14** — 2026-12-20 — drops the citation of the deleted repository review checklist from the
+  `read-all` rejection, and names the README as the hook-installation instruction's home; what was
+  chosen is unchanged, so the `Decided` date does not move (#751 delete this repository's
+  CONTRIBUTING.md).
 - **rev 13** — 2026-10-15 — `check-branch`, and the worked example's suspect-link check, move
   into wise-ci (its `check-branch` and `check-reqs` respectively), authored there instead of
   duplicated here (#400 switch to wise-ci's actions); the obligation census is reworded to say
@@ -75,16 +79,16 @@ This repository is guarded by the `check-*` recipes [`just verify`](../../justfi
 that exist only in CI: the pull-request-title check and the `secret-scan` job. There were fourteen
 when this was decided; the roster is `just --list`, and no count written here is compared against it. Nearly
 every obligation they assert was authored here, and that was never a decision. The gate records argue
-at length about *which hand-rolled form* a check should take — [ADR 0005 rev 5](0005-traceability-gating.md) on
+at length about *which hand-rolled form* a check should take — [ADR 0005 rev 6](0005-traceability-gating.md) on
 where evidence lives, [ADR 0006 rev 6](0006-process-gates.md) on what the gate reads,
 [ADR 0014 rev 4](0014-documentation-index-claims-documents.md) on whether a list may be hand-maintained — and
 never about whether to author one at all.
 
 The exceptions show the question has an answer whenever it is actually asked, and there are four of
 them. `check-site` is a Sphinx build with warnings-as-errors, adopted by
-[ADR 0004 rev 2](0004-docs-site-sphinx-needs.md). `check-arch` validates the model with `likec4 validate`,
-adopted by [ADR 0003 rev 4](0003-architecture-as-code-likec4.md). `check-reqs` delegates tree integrity to
-`doorstop --error-all`, adopted by [ADR 0002 rev 4](0002-requirements-management-doorstop.md) — a delegation
+[ADR 0004 rev 3](0004-docs-site-sphinx-needs.md). `check-arch` validates the model with `likec4 validate`,
+adopted by [ADR 0003 rev 5](0003-architecture-as-code-likec4.md). `check-reqs` delegates tree integrity to
+`doorstop --error-all`, adopted by [ADR 0002 rev 5](0002-requirements-management-doorstop.md) — a delegation
 [`../CI.md`](../CI.md) relies on explicitly when it scopes the dead-test gate away from the
 requirements tier. `secret-scan` is `gitleaks`. So the precedent
 exists and is four times recorded; it had simply never been generalised, and in its absence every new
@@ -117,7 +121,7 @@ is a net-new gate, adopted where no authored check ever existed for it to replac
 | `lychee` | `check-links.mjs`, `upstream-hosts.txt` | 123 |
 | `commitlint` at both the commit-message and pull-request-title stages | `check-commit-msg.sh`, `conventional-commit.regex` | 40 |
 | `pre-commit` as the local hook layer | `.githooks/`, `check-eol.sh` | 33 |
-| `golangci-lint` at the default linter set, plus `depguard` confining non-test backend code, generated code included, to the standard library and this module's own packages ([ADR 0001 rev 1](0001-backend-language-go.md), [ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)) | — | [`../CI.md`](../CI.md) § *Lint and type checks*'s "Unbuilt; owned by #67" line (Go half) |
+| `golangci-lint` at the default linter set, plus `depguard` confining non-test backend code, generated code included, to the standard library and this module's own packages ([ADR 0001 rev 1](0001-backend-language-go.md), [ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md)) | — | [`../CI.md`](../CI.md) § *Lint and type checks*'s "Unbuilt; owned by #67" line (Go half) |
 | `eslint` (flat config, recommended sets), with `svelte-check` (`--tsgo`) alongside | — | the same line's frontend half |
 | `CodeQL`'s default code-scanning suite, over Go, Svelte/TypeScript, Python and Actions | — | [`../CI.md`](../CI.md) § *First-party source scanning*'s "Unbuilt; owned by #67" line |
 | `govulncheck`, pinned by a `tool` directive in `backend/go.mod` | — | [`../CI.md`](../CI.md) § *Dependency vulnerabilities*'s "Unbuilt; owned by #67" line (Go half) |
@@ -254,8 +258,7 @@ later.
   own failure message recommends it. That is a genuine least-privilege disagreement, not a tool error.
   Rejected as unnecessary: neither workflow uses `read-all` — both declare explicit `permissions:
   contents: read` — so the case is hypothetical, and a suppression written against a hypothetical is
-  where a bypass gets spelled ([`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) review checklist item 11,
-  *Narrowed guards*).
+  where a bypass gets spelled.
 - **A third-party action for the ticket-linkage obligations in `check-branch`.** Rejected under the
   maintenance test above. GitHub offers no native rule: the `pull_request` ruleset rule takes
   `allowed_merge_methods`, `dismiss_stale_reviews_on_push`, `require_code_owner_review`,
@@ -288,7 +291,7 @@ later.
   *Alternatives considered*, as one given up, at a rev of its own.
 - **Four surfaces are rewritten when each implementation lands**, not here: [`../CI.md`](../CI.md)
   §§ *Action pins and workflow privilege*, *Documentation integrity* and *Repository shape*;
-  [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)'s hook-installation instruction; the `justfile`
+  the [README](../../README.md)'s hook-installation instruction; the `justfile`
   roster, whose `verify` and `install-hooks` doc strings both name mechanisms this retires; and
   `check-verify-ci-parity`, since [`../CI.md`](../CI.md) requires every CI step to be a `just verify`
   check or a named exception — so each adopted tool needs a recipe or an exception.

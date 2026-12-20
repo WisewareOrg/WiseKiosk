@@ -10,7 +10,6 @@
 
 ../*
 README.md
-contributing
 security
 ```
 

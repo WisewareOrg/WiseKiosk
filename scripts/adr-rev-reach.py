@@ -7,8 +7,8 @@ decided by nothing there. A sweep that rewrites `rev N` to `rev N+1` across the 
 gate while re-deciding nothing, and the green result then certifies a reach that did not happen.
 
 This enumerates the work that sweep leaves. It decides nothing about a claim and fails on no diff:
-what it produces is a list of file, line and sentence for a reader to judge, under
-`CONTRIBUTING.md` review checklist question 21, *Rev reach*.
+what it produces is a list of file, line and sentence for a reader to judge against what the rev
+changed (`docs/CI.md` § *What is not gated here*).
 
 Reported. For each ADR whose head rev moved between the base ref and the head tree, and whose body
 outside its head-rev line and its *Revisions* section also changed: every line in the tracked set
@@ -36,8 +36,8 @@ Not reported, each deliberately:
 Not decidable here, and the reason this reports rather than fails: whether the claim survived. A rev
 that does not touch what a citation asserts is legal and ordinary — most of a sweep is that — so a
 gate failing every pin-only edit would fail closed on legal input, and the exemption list it would
-grow is where a bypass gets spelled ([ADR 0011 rev 2](../docs/decisions/0011-requirement-or-convention.md)
-routes a judgement obligation to the review checklist instead).
+grow is where a bypass gets spelled ([ADR 0011 rev 3](../docs/decisions/0011-requirement-or-convention.md)
+routes a judgement obligation to review instead).
 
 What this has been run against, in both directions: cases/adr-rev-reach-py.md
 """

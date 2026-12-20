@@ -4,7 +4,7 @@ header: |
   A module's failure is contained to that module
 level: 110
 links:
-- SRS069: oFuyGWS34VdmNWGgQ8lagzGVrsFFzarET8kdeqcVPck=
+- SRS069: 4DPe023HWCIpEKX7kYLG3NfeRHC3kMivoU4re_3AXR0=
 normative: true
 rationale: |
   Read against a stub written to fail rather than against a module, because what the framework owes is

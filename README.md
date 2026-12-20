@@ -71,6 +71,35 @@ just run-container  # build the working tree into the image and run it on :8080 
 `compose.dev.yaml` is the local container recipe; the release recipe is `deploy/compose.yaml`, whose
 bring-up is [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)'s.
 
+## Running the checks
+
+```sh
+just                # the gate roster: every check, beside what it asserts or which wise-ci
+                    # action it runs
+just verify         # every check the PR gate runs that has a local form — the wise-ci checks with
+                    # a local form are excluded, and pr-title and repo-floor have no local form at
+                    # all (docs/CI.md § Gate wiring)
+uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
+```
+
+`mise.toml` and `mise.lock` pin the toolchain `just verify` runs on, and CI installs from the same
+lock. On a fresh host, install [mise](https://mise.jdx.dev/), then run `mise install` in the clone.
+`just verify` sees those tools through the shell hook (`mise activate`) or a `mise exec --` prefix.
+
+The Python tooling is one project at the root: a Python dependency is declared in the root
+`pyproject.toml` and nowhere else, and a declared tool, or a script that imports a declared library,
+runs through that project (`uv run --locked`).
+
+What each gate is allowed to let through, and why, is [`docs/CI.md`](docs/CI.md). `pre-commit
+install` refuses while the **resolved** `core.hooksPath` is set, whichever scope sets it. A clone
+whose **local** scope points at repo hooks clears that one scope only — `git config --local --unset
+core.hooksPath`, which exits 5 when the value is already absent and has then done its job — and
+clearing it restores whatever hooks the machine configures globally. **Never unset a global
+`core.hooksPath` to satisfy pre-commit**: a global hooks directory can carry a machine-wide hook,
+such as a secrets scan, and unsetting it disarms that everywhere. On such a machine `pre-commit
+install` stays refused by design, and the supported state is the global hooks running at commit as
+configured, this repo's hook layer on demand via `just check-hooks`, and the binding run in CI.
+
 ## Documentation
 
 **The requirements tree is the specification.** Every obligation WiseKiosk is built against is a
@@ -82,8 +111,8 @@ explain, orient, and cite rather than oblige.
 - [`docs/README.md`](docs/README.md) — the documentation index: which document guarantees which kind
   of fact, and what each one excludes. Read this before adding to any document.
 - [`docs/requirements/`](docs/requirements/README.md) — the specification, and how the tree is gated
-  ([ADR 0002 rev 4](docs/decisions/0002-requirements-management-doorstop.md),
-  [ADR 0005 rev 5](docs/decisions/0005-traceability-gating.md)).
+  ([ADR 0002 rev 5](docs/decisions/0002-requirements-management-doorstop.md),
+  [ADR 0005 rev 6](docs/decisions/0005-traceability-gating.md)).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — the living description of the system as built
   (a skeleton until code lands).
 - [`docs/TESTING.md`](docs/TESTING.md) — the test architecture, written as a specification before any
@@ -97,4 +126,5 @@ explain, orient, and cite rather than oblige.
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — what a deployment must do to reach a running kiosk and
   to move between published digests: bring-up, the recipe's shipped defaults, and upgrade. Obligations
   on what ships rather than on the running system, so they are here rather than in the tree.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — running the checks and getting a change merged.
+- [The WisewareOrg contributing guide](https://github.com/WisewareOrg/.github/blob/main/CONTRIBUTING.md)
+  — how to take part: issues, branches, and getting a change merged.

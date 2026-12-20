@@ -55,7 +55,7 @@ jobs:
         run: uv sync --locked
 
       # lychee runs offline from the digest-pinned official image over the tracked Markdown set
-      # (ADR 0016 rev 13); docker is not assumed on a contributor machine, so the step is a named
+      # (ADR 0016 rev 14); docker is not assumed on a contributor machine, so the step is a named
       # CI-only exception (docs/CI.md § Gate wiring) rather than a `just verify` check.
       # The file list is materialised and tested non-empty before lychee runs: a failed or empty
       # listing has judged nothing and must not read as a clean scan.
@@ -289,7 +289,7 @@ jobs:
 
   coverage:
     name: coverage
-    # The unit-test coverage bar (ADR 0005 rev 5, gate 3): go-test-coverage over the backend, and
+    # The unit-test coverage bar (ADR 0005 rev 6, gate 3): go-test-coverage over the backend, and
     # one merged Istanbul gate over every frontend `.ts` and `.svelte` file — the unit tier
     # (`@vitest/coverage-istanbul`) and the render tier (`vite-plugin-istanbul` +
     # `coverage-teardown.ts`) each write their own coverage-final.json, and

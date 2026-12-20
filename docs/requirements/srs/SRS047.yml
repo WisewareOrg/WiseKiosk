@@ -4,7 +4,7 @@ header: |
   The weather module asks an answering source at most four times an hour for a location
 level: 50
 links:
-- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
+- SYS010: 2ULnRTLvK2lDXc2O5nw0Bjfj_cTo_Dd8kAJPqJbXYvI=
 normative: true
 rationale: |
   The source is a free service run by somebody else, and a display that is never turned off asks for

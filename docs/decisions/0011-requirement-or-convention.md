@@ -1,11 +1,19 @@
 # 0011 — A requirement obliges the software; a repository convention is a check or a review habit
 
 **Status:** accepted
-**Decided:** 2026-07-26 (`SRS` pass of the tree rebuild #69)
-**Rev:** 2
+**Decided:** 2026-12-20 (rev 3: an author obligation that leaves no artifact is stated in the
+document owning its topic, or in the reviewer mandates, rather than in a repository review
+checklist; #751 delete this repository's CONTRIBUTING.md). First decided 2026-07-26 (`SRS` pass of
+the tree rebuild #69).
+**Rev:** 3
 
 ## Revisions
 
+- **rev 3** — 2026-12-20 — an obligation on an author that leaves no artifact is stated in the
+  document that owns its topic, or, where it binds every repository, in the reviewer mandates the
+  organization contributing guide links; the repository review checklist, the pull-request template
+  line that pointed at it and the hook that surfaced it are gone, and the activation path is a
+  review reading the documents a change relies on (#751 delete this repository's CONTRIBUTING.md).
 - **rev 2** — 2026-08-17 — corrects the recorded remedy for gate 3's given-up property:
   `scripts/check-verify-ci-parity.mjs` retired under #101 CI-invokes-just, so the remedy naming it no
   longer names a real vehicle; states the gap's current standing instead (#160 post-adoption-wave
@@ -39,7 +47,7 @@ homes, decided by whether a machine can settle it.
 |---|---|
 | An obligation on the running software | The requirements tree |
 | A repository convention a machine decides, or material CI itself produces | [`CI.md`](../CI.md) — a **check** the workflow invokes, or an output it publishes; outside the tree either way |
-| An obligation on an author that leaves no artifact | The **review checklist** ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)) |
+| An obligation on an author that leaves no artifact | The **document that owns its topic** — an ADR, a contract, [`CI.md`](../CI.md), a README — or, where it binds every repository, the **reviewer mandates** the [organization contributing guide](https://github.com/WisewareOrg/.github/blob/main/CONTRIBUTING.md) links |
 
 What follows from the table is the operative part.
 
@@ -54,27 +62,29 @@ adding a lint would stay a specification change and the specification would stil
 convention existed, one tier down. Only a destination outside the tree delivers the check edit. The
 need that would otherwise carry them goes too: it obliged the repository rather than the software, and
 it would be a hat over its own thirteen children — the enumerates-its-own-children tell that
-[ADR 0012 rev 3](0012-module-requirements-in-tree.md) names.
+[ADR 0012 rev 4](0012-module-requirements-in-tree.md) names.
 
-**A judgement obligation moved to the checklist gains an activation path.** This is not a soft
+**A judgement obligation moved out of the tree gains an activation path.** This is not a soft
 deletion. An `inspection` item nobody is prompted to perform is a dead letter — that absence is what
-justifies deleting one. A question a review flow walks on every change is not — the checklist is
-reached from the pull-request template, and a merge-readiness flow that reads it walks it against the
-actual diff.
+justifies deleting one. An obligation a review reaches on every change it touches is not: the
+reviewer mandates require a review to read every governing document a change relies on and check
+each claim covering what it touches, so an obligation stated in the document owning its topic is
+read by the review of any change to that topic. One the mandates state themselves is read on every
+change.
 
 **The obligation goes in the requirement, the mechanism in the check.** A requirement fixing a
 duration, a sampling interval, a tolerance, or a build mode has swallowed its own verification, and a
 threshold then cannot be tuned without a specification change. Where an item's text begins
 *"Verification shall…"*, it is announcing this.
 
-**This narrows [ADR 0005 rev 5](0005-traceability-gating.md).** Its traceability claim is over **the
+**This narrows [ADR 0005 rev 6](0005-traceability-gating.md).** Its traceability claim is over **the
 product**. *No work exists without a requirement authorizing it* is true of work on WiseKiosk; it is
 not true of the repository's own housekeeping, and arguably never was. Three consequences for 0005's
 gate table:
 
 - **Gate 4 is retired.** It required every tracked file in a non-code silo to be claimed by an
   Inspection-method item. The tree carries no Inspection-method item and cannot acquire one under this
-  ADR, which routes every judgement obligation to the review checklist. A gate with no possible
+  ADR, which routes every judgement obligation to review. A gate with no possible
   subject is retired rather than left standing as an unimplemented intention. The same arithmetic
   empties `analysis` and `demonstration` — every item in the tree is `test` — so 0005's
   closure-through-referenced-artifacts rule stands with no current subject.
@@ -82,7 +92,7 @@ gate table:
   `TST` to attribute to, and holding them to a coverage bar would give them one, reintroducing the
   items this decision removes. They are exercised by their own fixtures and described in `CI.md`. The
   bar reaches Go under `backend/` and TypeScript/Svelte under `frontend/src/` and nothing outside that
-  scope ([ADR 0005 rev 5](0005-traceability-gating.md)).
+  scope ([ADR 0005 rev 6](0005-traceability-gating.md)).
 - **What this gives up, stated rather than implied.** Doorstop validates `references`, so an active
   `TST` naming a deleted script used to fail the tree gate independently of the workflow. Repository
   checks no longer have that: deleting a check's script and its workflow step in one change is
@@ -109,15 +119,21 @@ docs-site build. Deleting the requirement to delete the check would have removed
 make a count smaller, which is vandalism with good manners.
 
 **Route the judgement obligations to `CLAUDE.md`.** Rejected: that file holds working rules for an
-agent, and these bind any author. The taxonomy in [`../README.md`](../README.md) assigns
-`CONTRIBUTING.md` *"how a change gets made and merged"*, which is exactly what they are — and its
-`Excludes` column bars *"what the system must do"*, which under this decision they no longer are.
+agent, and these bind any author.
+
+**Collect them as a numbered review checklist in this repository's `CONTRIBUTING.md`** (rev 3).
+Rejected: the organization carries one contributing guide and no repository its own
+([`PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md) PROC-020). A checklist
+is also a second home for every rule of a topic another document already owns, and the same
+questions had diverged across repositories under different wording and numbers, so a citation by
+number reached a different question in each.
 
 **Draw the line at "mechanically verifiable" alone**, deleting everything a machine cannot settle.
 Rejected: it deletes real obligations for want of a tool, and it was applied inconsistently in
 practice — one item deleted as *"judgment residue, no mechanical proxy"* while another survived at
 `inspection` with the identical predicate, one ruling apart. Two independent reviewers found the
-inconsistency. The checklist is what makes the rule applicable in one direction.
+inconsistency. Stating the obligation where a review reads it is what makes the rule applicable in
+one direction.
 
 ## Consequences
 
@@ -143,12 +159,13 @@ they sit in `CI.md` alongside the gates. The image properties the product does o
 baked in, no secret material, a non-root user — stay requirements: they constrain the artifact a
 deployment runs, not the pipeline that built it.
 
-**The checklist becomes load-bearing, and nothing gates it.** It carries obligations that were
-requirements. Its input — the documentation taxonomy table — is gated, deliberately, so a reviewer
-asking *"is this fact stated in exactly one place?"* has something real to read from. The checklist
-itself is not a check and gates nothing, which is the point: `CI.md` obliges every check the
-repository carries to run and block, and a checklist is not a check.
+**The topic documents become load-bearing for review, and nothing gates what they oblige.** They
+carry obligations that were requirements. The documentation index is gated, deliberately, so a
+reviewer asking *"is this fact stated in exactly one place?"* has something real to read from. A
+review obligation is not a check and gates nothing, which is the point: `CI.md` obliges every check
+the repository carries to run and block, and a review obligation is not a check.
 
-**Reopen premise.** Revisit if the checklist stops being walked — if [`CONTRIBUTING.md`](../../CONTRIBUTING.md)'s merge routine drops it, or reviews
-routinely skip it, the activation path this decision rests on is gone, and the obligations it holds
-are back to being dead letters that were at least visible in the tree.
+**Reopen premise.** Revisit if reviews stop reading the documents a change relies on — if the
+reviewer mandates drop that obligation, or reviews routinely skip it, the activation path this
+decision rests on is gone, and the obligations those documents hold are back to being dead letters
+that were at least visible in the tree.

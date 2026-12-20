@@ -2,10 +2,13 @@
 
 **Status:** accepted
 **Decided:** 2026-07-22 (issue #15)
-**Rev:** 4
+**Rev:** 5
 
 ## Revisions
 
+- **rev 5** — 2026-12-20 — drops two citations of the deleted repository review checklist, whose
+  reasons stand in their own words; what was chosen is unchanged, so the `Decided` date does not
+  move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 4** — 2026-09-10 — #115 architecture model reader: adds a second output — the full
   interactive model embedded in the docs site, via `likec4 codegen webcomponent` and a `<likec4-view>`
   element on [`architecture/explorer.md`](../architecture/explorer.md), the same embed shape
@@ -56,9 +59,8 @@ and Container view. It is:
 The model is authored so Component and Code levels — and source `link`s into `backend/`/`frontend/` —
 can be **added later without restructuring** (LikeC4 nests elements additively). Neither is built
 here: no application code exists, so building them would be an abstraction with a single
-implementation and no second consumer ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)'s review checklist,
-question 8, *Generality*). That ground holds for the Code level and is answered for the Component
-level, which [ADR 0019 rev 7](0019-boundary-at-what-deploys-and-tag-tier.md) builds — superseding this
+implementation and no second consumer. That ground holds for the Code level and is answered for the
+Component level, which [ADR 0019 rev 8](0019-boundary-at-what-deploys-and-tag-tier.md) builds — superseding this
 record in that part alone.
 
 ## Alternatives considered
@@ -73,9 +75,8 @@ record in that part alone.
   workspace or a Java toolchain; the self-hosted DSL story is heavier and less siloable than a
   pure-JS npm dependency.
 - **PlantUML** — mature C4 support, but requires a Java runtime — a native build toolchain, which
-  the project's dependency-footprint discipline
-  ([`CONTRIBUTING.md`](../../CONTRIBUTING.md), review checklist item 7, *Dependencies*) admits
-  only when nothing else will do — and validates syntax, not model integrity.
+  the project's dependency-footprint discipline admits only when nothing else will do — and
+  validates syntax, not model integrity.
 
 LikeC4 was the only option that is a *validated model*, pure-JS (siloable, no native toolchain), and
 renderable browser-free.
@@ -107,4 +108,4 @@ renderable browser-free.
   ids (architecture → requirements). The SRS items this was decided against were placeholder, pending
   the requirements pass in issue #18, so this decision bound none of them. Which tier an element's tag
   names, and the binding itself, are
-  [ADR 0019 rev 7](0019-boundary-at-what-deploys-and-tag-tier.md)'s.
+  [ADR 0019 rev 8](0019-boundary-at-what-deploys-and-tag-tier.md)'s.

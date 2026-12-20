@@ -13,7 +13,7 @@ rationale: |
   form of a rejection is specified by SRS013<!-- Client-facing contract for rejected requests -->.
   What a given source's constraint is — a code format, an enumerated identifier set — is that module's
   design, declared in its boundary-schema fragment and recorded in the module contract
-  (ADR 0012 rev 3), not this one's; naming examples here would put two modules' designs in a framework
+  (ADR 0012 rev 4), not this one's; naming examples here would put two modules' designs in a framework
   item.
 
   Verification lands with the first module end-to-end (#12) rather than with the backend skeleton:
@@ -25,7 +25,7 @@ rationale: |
   is missing is a verifying item that can name a declared constraint, not the behaviour or its
   exercise.
 ref: ''
-reviewed: pZL0FMd4LHlo2PdenFAbNDWga4cRXR1RT9rDL_4_FOQ=
+reviewed: ZTERgo0YMqmyEsXNiLVK70GJPc2CtnnpOqXwhop0j64=
 status: accepted
 text: |
   The backend shall validate each request's parameters against the known-good

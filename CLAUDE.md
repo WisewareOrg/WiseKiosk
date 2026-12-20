@@ -6,18 +6,4 @@ the rules layered on top, which is why it is short: a rule stated in another doc
 here as well.
 
 **Where an obligation lives is decided by
-[ADR 0011 rev 2](docs/decisions/0011-requirement-or-convention.md)**, not by which document is convenient.
-
-## Halt and ask
-
-Where the spec is silent on something observable — an interface name, a payload shape, a config key,
-a failure behaviour, a threshold, a new file or dependency — **halt and ask** rather than inventing
-it. A plausible invention reviews as normal code while encoding a choice nobody made, which is what
-makes this failure worth a rule of its own rather than care.
-
-## Review independence
-
-Code this session wrote cannot be reviewed by this session — independence comes from not having
-written it. Delegate review of your own diffs to a fresh context, handed the diff and the spec, not
-the narrative of what you did. Human-written code, or code from a session you had no part in, you may
-review inline.
+[ADR 0011 rev 3](docs/decisions/0011-requirement-or-convention.md)**, not by which document is convenient.

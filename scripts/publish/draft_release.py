@@ -2,7 +2,7 @@
 """Create or reuse a draft release for one tag, so `publish.yml` can attach assets and amend notes
 before anything is immutable.
 
-This script owns only the draft's existence and its `prerelease` flag (ADR 0020 rev 6).
+This script owns only the draft's existence and its `prerelease` flag (ADR 0020 rev 7).
 
 Looks the tag up in the full release list — drafts included, for a token with write access —
 rather than inferring absence from a `gh release view` error, so "absent" is never a guess from a
@@ -22,7 +22,7 @@ values into an invoked script):
 checked-out git remote; no `GH_REPO` is set. Any `gh` failure is surfaced as `gh`'s own error text,
 unaltered — no text of this script's own authorship stands in for it.
 
-This is authored Python rather than a `run:` block with branching, per ADR 0017 rev 10: a workflow
+This is authored Python rather than a `run:` block with branching, per ADR 0017 rev 11: a workflow
 `run:` block carrying control flow is authored sh, and sh authors nothing here.
 
 What this has been run against, in both directions: cases/publish-draft.md

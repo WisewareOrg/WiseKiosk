@@ -4,7 +4,7 @@ header: |
   The park-wait-times module takes what it shows from one external wait-times source
 level: 68
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: sAtIcX38ppZfzEwJldp-5Edw1dkrwPhHHWcrBrY-fyY=
 normative: true
 rationale: |
   The park-wait-times module is upstream-backed, and what kind of thing it reads is the module's to say.

@@ -45,7 +45,7 @@ def reminder(path: str):
                 "another ticket's deliverable (a module's failure state and its spec belong to "
                 "#76 module-spec procedure and #12 first module end-to-end), or folds "
                 "something in to make a gate pass — STOP and bubble it up to the owner instead of proceeding. "
-                "If it is decided and in scope, proceed. (CONTRIBUTING § design-first, CLAUDE.md § halt-and-ask.)"
+                "If it is decided and in scope, proceed."
             )
     return None
 

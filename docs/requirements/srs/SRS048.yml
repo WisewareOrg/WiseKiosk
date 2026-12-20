@@ -4,7 +4,7 @@ header: |
   The clock shows or omits seconds per its configuration
 level: 51
 links:
-- SYS009: EV2rdzpd60z6qjN3e7vnJVzFmtl_gLoZp8ybYUJX_hI=
+- SYS009: RmD63rLADeNbSsL0VGCaJpQiY5hqJlWqKvxaqtK7vR0=
 normative: true
 rationale: |
   Seconds are the smallest unit a wall clock is asked for, and whether they earn their space is the

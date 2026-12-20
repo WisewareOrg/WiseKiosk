@@ -111,8 +111,7 @@ Eight standing traps, each hit at least once:
   the directory or model holds, which the script's hash cannot see. Where a section states a baseline,
   reproduce it before trusting any figure below it.
 - **Doorstop cases run against a copy of the tree, never the tree.** `doorstop --error-all` stamps a
-  review fingerprint into any unstamped item, a mutation
-  [`../CONTRIBUTING.md`](../CONTRIBUTING.md) says must never be cleared by re-running. All seven tree
+  review fingerprint into any unstamped item, recording a review nobody made. All seven tree
   checks pass on one unseeded copy, which is what makes it a fixture rather than an approximation;
   `git status --short docs/requirements/` afterwards is the proof no case escaped.
 - **A step added to a check must be re-run against every case the check already passed**, not only the

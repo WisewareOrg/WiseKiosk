@@ -4,7 +4,7 @@ header: |
   The crafting module shows its projects one at a time, advancing at the interval its configuration sets whether or not a read arrives
 level: 89
 links:
-- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
+- SYS012: YDsffo0dKiqPNGPp1W5xkuGVvc0nzqrIBFEhGb9ap-s=
 normative: true
 rationale: |
   An interval that suits one deployment does not suit another, so the configuration sets it, and a
