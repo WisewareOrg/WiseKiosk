@@ -27,9 +27,9 @@ references:
   type: file
 - keyword: func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneByteOver
   path: backend/internal/modules/camping/route_test.go
-  sha: 7039a8bddd0344da461004918e2d0719882dff5df5244aa9af3262acc29d7253
+  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
   type: file
-reviewed: cqMYIn9cb_OJj3VuMfJ0vryvndI218FWrZ1yOxFK_z8=
+reviewed: _eJe0qvMmNw9Lv7fiBdOitujxxyqIE9erFVtgNmMXtU=
 status: proposed
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels

@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 32f339a28587427377b6743168ce92e188ce0516db3a0bd7b4b2f55e29eadcd3
+  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
   type: file
 - keyword: 'test(''TST137: shows a changed answer'
   path: frontend/src/modules/camping/camping.spec.ts
@@ -19,17 +19,17 @@ references:
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
   path: backend/internal/moodboard/board_test.go
-  sha: f0f33d1f32e3dfb3642fcff9b87194e46c7b4f73ad5116e69e400bbc826d894c
+  sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
   type: file
 - keyword: func TestAHeldCardIsFilledAgainAtTheHoldAndNotOneSecondBefore
   path: backend/internal/moodboard/board_test.go
-  sha: f0f33d1f32e3dfb3642fcff9b87194e46c7b4f73ad5116e69e400bbc826d894c
+  sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
   type: file
 - keyword: func TestAHeldCardIsFilledAgainWhenTheBoxChanges
   path: backend/internal/moodboard/board_test.go
-  sha: f0f33d1f32e3dfb3642fcff9b87194e46c7b4f73ad5116e69e400bbc826d894c
+  sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
   type: file
-reviewed: f_g6lZjhuZPJP9cnMO6HwEG5OjPnyoATt3UVWQnKSEE=
+reviewed: DXlviYf4iQu6zss2gpv54eIkFNBljDaZLOK-VH6sjU8=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground kept in a place, apply a
