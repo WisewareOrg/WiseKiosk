@@ -303,6 +303,12 @@ enough — it cannot see a reflow, and reflow is how an unintended change hides.
 
 ### Traps
 
+- **An edit to a `.doorstop.yml` keeps its `extensions:` block.** That block is what makes an edit to
+  a verifying test invalidate the item's review until it is re-read
+  ([ADR 0005 rev 6](../decisions/0005-traceability-gating.md)). `Document.save()` and an unrecognised
+  key both drop it in silence, and a specification that has lost it still reports clean. Nothing
+  decides this mechanically, so it is a review obligation
+  ([ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md)).
 - **Neither `review` nor `clear` can reach an inactive item.** `Tree.find_item` is active-only, so
   `doorstop review TST019`<!-- Pending: no identity-based rejection, in the contract or on the wire -->
   and

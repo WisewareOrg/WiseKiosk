@@ -12,8 +12,8 @@ under the requirements rewrite #18); rev 4's binding reframe and 100% ratchet ta
 
 ## Revisions
 
-- **rev 6** — 2026-12-20 — the obligation to keep a `.doorstop.yml`'s `extensions:` block is stated
-  here rather than on the deleted repository review checklist, with how it is lost; what was chosen
+- **rev 6** — 2026-12-20 — the obligation to keep a `.doorstop.yml`'s `extensions:` block is cited
+  to the requirements README rather than to the deleted repository review checklist; what was chosen
   is unchanged, so the `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 5** — 2026-12-11 — restates the re-review consequence: re-blessing is a deliberate read by the
   author of the change that moved the stamp, agent or human, rather than a human-only act. The
@@ -253,9 +253,9 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
   configured tool's own setting. Dropping gate 2 leaves gate 3 as the table's one partly authored
   entry. The configuration that arms the drift hook is fragile in a way no gate here covers: keeping
   the `extensions:` block present is an obligation on whoever edits a `.doorstop.yml`, and it leaves
-  no artifact, so it is a review obligation stated here
-  ([ADR 0011 rev 3](0011-requirement-or-convention.md)): `Document.save()` and an unrecognised key
-  both drop the block in silence, and a specification that has lost it still reports clean.
+  no artifact, so it is a review obligation
+  ([ADR 0011 rev 3](0011-requirement-or-convention.md)), stated in
+  [`../requirements/README.md`](../requirements/README.md) § *Traps*.
 - **An unclaimed test is not a build failure.** Nothing fails when a test the runner discovers is
   named by no item, so a structural test lands without inventing a `TST` for it. What that costs is
   visibility into that population, and nothing here buys it back — the gap is accepted rather than
