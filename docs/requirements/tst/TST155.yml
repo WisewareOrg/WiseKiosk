@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
   path: backend/internal/photo/photo_test.go
-  sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
   type: file
 - keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
   path: backend/internal/photo/photo_test.go
-  sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
   type: file
 - keyword: func TestTST155_ThePhotosDownloadCeilingIs2359296Bytes
   path: backend/internal/modules/crafting/crafting_test.go
@@ -27,9 +27,9 @@ references:
   type: file
 - keyword: func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver
   path: backend/internal/modules/crafting/route_test.go
-  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
-reviewed: lcDfAtnmfAnw9m1LRT_6SMrwyX8FnPUXYkl4TrR6AIk=
+reviewed: dlOzhLtiEnH3TeQyUyhQ21caKdTR6lTHAmC87BHmN-I=
 status: accepted
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the

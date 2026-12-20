@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'test(''TST092:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
   type: file
-reviewed: 0wcQ1Su1bgWqwJbU_NgXotO7iEXMGnVHrtluss4fATg=
+reviewed: zwp2GFKXCN1KjeNOr_x8Dzd8LTwjvujdAoPrZA-zs9E=
 status: accepted
 text: |
   Given a rendered page placing the crafting module with its routes staged, apply the module's reads

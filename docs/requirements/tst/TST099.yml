@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 446af9118ada2bd90cd6bbe4a8ff2f8425a1d173e2ab1221f9504b9341df0ca5
+  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
   type: file
 - keyword: 'it(''SRS102: a fetch that throws is that place’s unread'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
-reviewed: fIOg1Xo03szzt7ZQjTSbdFdkl4-xFEyWAkojYwWAekY=
+reviewed: h4dadpEVSPhTikC0FdJtE5mxC1yWrX_bjKnSqr2Z8dM=
 status: accepted
 text: |
   Given, in the page's read against a stubbed route and without a network, places answered with a

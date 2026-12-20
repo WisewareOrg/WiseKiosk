@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -23,11 +23,11 @@ references:
   type: file
 - keyword: 'it(''SRS081, SRS102: hands on a place answered just inside its own deadline'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
 - keyword: 'it(''SRS081, SRS102: a place answering after the reading was handed over'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
 - keyword: func TestParseFeedRefusesABodyThatIsNotAFeed
   path: backend/internal/modules/crafting/crafting_test.go
@@ -35,21 +35,21 @@ references:
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
   type: file
 - keyword: test('shows that it is reading until its route answers
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
   type: file
 - keyword: 'test(''TST105: shows each project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
   type: file
 - keyword: 'TST096: asks for each craft'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 8a6c05bf5785ffd142f70a7a9f19c7107208ddda79d737e7feb87fb0ba674d75
+  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
   type: file
-reviewed: ueM5lXEBykoB6Vx0jC5fMtP7BAaameg8dxTVDL3afyU=
+reviewed: tRJgU5RXUUEeXdGmLUgBrqWLpcy9iqhSM8AG6lQgzmc=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's

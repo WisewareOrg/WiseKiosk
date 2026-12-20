@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: dd0234014e31adc91c62d040a66e83551a0083837d41e6100ca45ff6db08df1a
+  sha: 7f01686091e01fb14dafe7f25016fbac95d9b2f6b2df916c473202e10b751de7
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
@@ -21,7 +21,7 @@ references:
   path: backend/internal/modules/camping/camping_test.go
   sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
   type: file
-reviewed: Xzwq07bEC4VNiP3ZBWgK_OqncwkG28CFLRSG8umO_UM=
+reviewed: AweoJ8KoFfXTK7yMwVwwywIzBjd9uI4VzC15a6samAY=
 status: proposed
 text: |
   Given the policy the module's route declares for its list and parks, observe its hold for a

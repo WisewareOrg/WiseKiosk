@@ -11,21 +11,21 @@ ref: ''
 references:
 - keyword: 'it(''TST124: hands on only'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
+  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
   type: file
 - keyword: 'it(''SRS102: asks one place at a time'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
 - keyword: 'it(''SRS118: a read begun after the pass ended'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
 - keyword: 'TST123: asks for the configured'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
+  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
   type: file
-reviewed: 81f0EaIKWSB6Dp-8N0ApHSiJ17J_3SF2TYqf_WdcOOM=
+reviewed: WLjB0WFIdYfkRegkRWZKJP-CG3IIZFJf3hWWUgCOSXI=
 status: proposed
 text: |
   Given a configuration naming a count of places, apply one read, and observe at the stubbed

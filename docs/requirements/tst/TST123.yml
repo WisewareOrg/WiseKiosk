@@ -11,33 +11,33 @@ ref: ''
 references:
 - keyword: 'TST123: admits a count of'
   path: frontend/src/config/validate.test.ts
-  sha: 76cbec880158bf91fefbca2297718e5c520ff8b814ccd6827b79a7b82560848e
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
 - keyword: 'TST123: refuses a count of'
   path: frontend/src/config/validate.test.ts
-  sha: 76cbec880158bf91fefbca2297718e5c520ff8b814ccd6827b79a7b82560848e
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
 - keyword: 'TST123: admits $photos photos'
   path: frontend/src/config/validate.test.ts
-  sha: 76cbec880158bf91fefbca2297718e5c520ff8b814ccd6827b79a7b82560848e
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
 - keyword: 'TST123: refuses %s photos'
   path: frontend/src/config/validate.test.ts
-  sha: 76cbec880158bf91fefbca2297718e5c520ff8b814ccd6827b79a7b82560848e
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
 - keyword: 'TST123: at $photos photos admits'
   path: frontend/src/config/validate.test.ts
-  sha: 76cbec880158bf91fefbca2297718e5c520ff8b814ccd6827b79a7b82560848e
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
 - keyword: 'TST123: fills every default'
   path: frontend/src/config/validate.test.ts
-  sha: 76cbec880158bf91fefbca2297718e5c520ff8b814ccd6827b79a7b82560848e
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
 - keyword: 'TST123: asks for the configured'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
+  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
   type: file
-reviewed: 7I1dJzF2ZZbSmb8yaDrdm4OGtGFjs1pOR3-aM6-es2A=
+reviewed: 2mednFwzecNnKQfZbM16i3cskoKJUMAmAEcsxmFAii4=
 status: proposed
 text: |
   Given a configuration naming the camping module's count of places and number of photos per

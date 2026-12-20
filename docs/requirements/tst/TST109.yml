@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
-reviewed: cplrRgDSLQJlA5HjRNx--9UQVpx9gP1DO9D1dxPKrS4=
+reviewed: BjCJMcSN6iXQGdX8uj9gRol_1WP-3qA9Iv4IRK99WBU=
 status: accepted
 text: |
   Given the policy the module's route declares, observe its hold for a failure no shorter than five

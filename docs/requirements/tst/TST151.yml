@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
   path: backend/internal/photo/photo_test.go
-  sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
   type: file
 - keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
   path: backend/internal/photo/photo_test.go
-  sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
   type: file
 - keyword: func TestTST151_TheShippedDownloadCeilingsAre8MiBForTheRecordsAnd1MiBForThePhotos
   path: backend/internal/modules/camping/camping_test.go
@@ -27,9 +27,9 @@ references:
   type: file
 - keyword: func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneByteOver
   path: backend/internal/modules/camping/route_test.go
-  sha: dd0234014e31adc91c62d040a66e83551a0083837d41e6100ca45ff6db08df1a
+  sha: 7f01686091e01fb14dafe7f25016fbac95d9b2f6b2df916c473202e10b751de7
   type: file
-reviewed: 2iUzCPidm2XrtMb_tGS4tFf0Cfki7r9bZnSg2qQf0UM=
+reviewed: ovRgWIsaNEdWo6DY236xVeHBu87f6CqaV1caZC40tbM=
 status: proposed
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels
