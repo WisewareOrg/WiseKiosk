@@ -49,16 +49,18 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
-reviewed: RMEFUDSRpHkcMGQWnpuZ3esVHV3NoUPBGaDSK4AemJQ=
+reviewed: tHxPg093QWR0pIVJcW71fcP5RUZM-5WRw9upxI9TWTI=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,
   every eligible campground kept in another place, the list refused, the drawn campground's park
   refused, and none of its photos answered, apply a request for a place, and observe it answered as
   having no campground in the first two and with a failure in the rest. Given a drawn campground one
-  of whose photos is refused, or does not answer in time, while its others answer, apply a request
-  for its place, and observe it answered with the photos that answered and without the one that did
-  not. Given, in the page's read against a
+  of whose photos is refused or undecodable while its others answer, apply a request for its place,
+  and observe it answered with the photos that answered and without that one; given one of whose
+  photos does not answer in time after others have answered, observe it answered with the photos
+  that answered before it and no later photo asked for; given one whose first photo does not answer in
+  time, observe the place's failure. Given, in the page's read against a
   stubbed route, a read in which some place comes back, one answered as having none while every other
   fails included, apply it, and observe a read none of whose places comes back with a campground, by a
   failure, by none or by no answer, shown as the module's failure, one turn, and a read one of whose
@@ -70,8 +72,7 @@ text: |
   failure worded by that cause ("only when none is does the card's one turn say why", the wording and
   the turn the module's UI design spec states, States).
 verification-justification: |
-  Settles each way staged that a place is left without a campground at the route, that one photo
-  refused or timing out costs only that photo, that a read left
+  Settles each way staged that a place is left without a campground at the route, that one photo refused costs only that photo, that one photo timing out ends only that campground's fill, that a read left
   with none is the card's one turn while a read with one is not, and its wording by each cause, a park
   failing to parse being
   TST135<!-- every camping place answered in time is shown, whatever happens to the others -->'s.
