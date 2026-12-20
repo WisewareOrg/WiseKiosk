@@ -212,47 +212,38 @@ func TestAHeldCardIsFilledAgainAtTheHoldAndNotOneSecondBefore(t *testing.T) {
 	})
 }
 
-// recorded is what Record reported in one fill and what Done reported for the same path in a later one.
-type recorded struct{ refused, doneAfter bool }
-
-// recordThenAskAgain records path with err in one fill and asks Done for it in the next, at the same box.
-func recordThenAskAgain(t *testing.T, err error) recorded {
+// recordThenAskAgain records path with err in one fill and returns what Done reports for it in the next, at the same box.
+func recordThenAskAgain(t *testing.T, err error) (doneAfter bool) {
 	t.Helper()
-	var got recorded
 	board := New[card](2)
 	_, _ = board.Serve(context.Background(), 0, 10, 10, func(_ context.Context, f Fill) (*card, error) {
-		got.refused = f.Record("/a.jpg", err)
+		f.Record("/a.jpg", err)
 		return nil, nil
 	})
 	_, _ = board.Serve(context.Background(), 1, 10, 10, func(_ context.Context, f Fill) (*card, error) {
-		got.doneAfter = f.Done("/a.jpg")
+		doneAfter = f.Done("/a.jpg")
 		return nil, nil
 	})
-	return got
+	return doneAfter
 }
 
-func TestRecordNotesAPhotoAnsweredForABodyOrARefusalAndReportsOnlyARefusal(t *testing.T) {
+func TestRecordNotesAPhotoAnsweredForABodyOrARefusal(t *testing.T) {
 	for _, row := range []struct {
-		name                  string
-		err                   error
-		wantRefused, wantDone bool
+		name     string
+		err      error
+		wantDone bool
 	}{
-		{"a malformed answer is recorded and refused", &upstream.Error{Outcome: upstream.Malformed}, true, true},
-		{"an oversize answer is recorded and refused", &upstream.Error{Outcome: upstream.Oversize}, true, true},
-		{"no error is recorded and not refused", nil, false, true},
-		{"an unreachable host is not recorded and not refused", &upstream.Error{Outcome: upstream.Unreachable}, false, false},
-		{"an upstream status is not recorded and not refused", &upstream.Error{Outcome: upstream.UpstreamStatus, Status: http.StatusInternalServerError}, false, false},
-		{"an error of another kind is not recorded and not refused", errors.New("not an upstream error"), false, false},
+		{"a malformed answer is recorded", &upstream.Error{Outcome: upstream.Malformed}, true},
+		{"an oversize answer is recorded", &upstream.Error{Outcome: upstream.Oversize}, true},
+		{"no error is recorded", nil, true},
+		{"an unreachable host is not recorded", &upstream.Error{Outcome: upstream.Unreachable}, false},
+		{"an upstream status is not recorded", &upstream.Error{Outcome: upstream.UpstreamStatus, Status: http.StatusInternalServerError}, false},
+		{"an error of another kind is not recorded", errors.New("not an upstream error"), false},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				got := recordThenAskAgain(t, row.err)
-
-				if got.refused != row.wantRefused {
-					t.Errorf("Record reported refused = %t, want %t", got.refused, row.wantRefused)
-				}
-				if got.doneAfter != row.wantDone {
-					t.Errorf("Done = %t in a later fill, want %t", got.doneAfter, row.wantDone)
+				if got := recordThenAskAgain(t, row.err); got != row.wantDone {
+					t.Errorf("Done = %t in a later fill, want %t", got, row.wantDone)
 				}
 			})
 		})

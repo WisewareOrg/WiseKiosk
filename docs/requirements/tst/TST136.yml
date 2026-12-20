@@ -21,7 +21,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 04d3db55a4b1b1898513e9b880fabd881502c391414c44ff47cdcc6d58eeb5b0
   type: file
-- keyword: func TestRecordNotesAPhotoAnsweredForABodyOrARefusalAndReportsOnlyARefusal
+- keyword: func TestRecordNotesAPhotoAnsweredForABodyOrARefusal
   path: backend/internal/moodboard/board_test.go
   sha: 04d3db55a4b1b1898513e9b880fabd881502c391414c44ff47cdcc6d58eeb5b0
   type: file
