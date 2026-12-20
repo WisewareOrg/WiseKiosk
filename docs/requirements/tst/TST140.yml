@@ -11,31 +11,31 @@ ref: ''
 references:
 - keyword: 'test(''TST140: shows one campground at a time'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
+  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
   type: file
 - keyword: 'test(''TST140: a read landing mid-rotation'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
+  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
   type: file
 - keyword: 'test(''TST140: a place answering before'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
+  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
   type: file
 - keyword: 'test(`TST140: shows each of'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
+  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
   type: file
-- keyword: 'test(`turns ${JSON.stringify(row.turns)}: after'
+- keyword: test(`after ${row.intervals} intervals shows turn
   path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
+  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
   type: file
 - keyword: 'test(`TST112: '
   path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
+  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
   type: file
 - keyword: 'test(''TST140: a read left outstanding'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
+  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
   type: file
 reviewed: KP_pshasr91YN4iHvpVGzhI1CJVsYVSAac6iJFusTM0=
 status: proposed

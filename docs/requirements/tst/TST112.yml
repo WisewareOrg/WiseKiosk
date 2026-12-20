@@ -11,23 +11,23 @@ ref: ''
 references:
 - keyword: 'test(''TST112: shows one project'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
   type: file
 - keyword: 'test(''TST112: a place answering before'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
   type: file
 - keyword: 'test(`TST112: '
   path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
+  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
   type: file
-- keyword: 'test(`turns ${JSON.stringify(row.turns)}: after'
+- keyword: test(`after ${row.intervals} intervals shows turn
   path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
+  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
   type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
   type: file
 reviewed: CCG-mjHF3hjNtmDDpv0akQRRDMIAPI0Tui3Tzf-B_A8=
 status: accepted
