@@ -206,14 +206,14 @@ paths:
         - module-route
       requestBody:
         required: true
-        description: The card's position, how many photos it is drawn with, and the box.
+        description: The card's position, the photo wanted, and the box.
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CampingRequest'
       responses:
         '200':
-          description: The card, a campground with its park and its photos.
+          description: The card, a campground with its park and one of its photos.
           content:
             application/json:
               schema:
@@ -221,7 +221,7 @@ paths:
         '204':
           description: No campground is left for the place to show.
         '400':
-          description: A position, photo count or box outside its bounds.
+          description: A position, photo position or box outside its bounds.
           content:
             application/json:
               schema:
@@ -616,11 +616,11 @@ components:
     CampingRequest:
       type: object
       description: >-
-        One card asked for: the position the page draws it at, how many photos it is drawn with, and
-        the box the page draws each photo in.
+        One card asked for: the position the page draws it at, which of its campground's photos is
+        wanted, and the box the page draws the photo in.
       required:
         - position
-        - photos
+        - photoPosition
         - width
         - height
       properties:
@@ -630,27 +630,27 @@ components:
             The card's place among the module's cards, counted from 1, within the bound
             SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->
             states.
-        photos:
+        photoPosition:
           type: integer
           description: >-
-            How many of the campground's photos the card carries, within the bound
+            Which of the campground's photos is wanted, counted from 1 within the bound
             SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->
-            states.
+            states; a position past the campground's last photo wraps to its first.
         width:
           type: integer
           minimum: 1
           description: >-
-            The width of the box the page draws each photo in, in device pixels; no upper bound, a
+            The width of the box the page draws the photo in, in device pixels; no upper bound, a
             photo never being enlarged.
         height:
           type: integer
           minimum: 1
           description: >-
-            The height of the box the page draws each photo in, in device pixels; no upper bound, a
+            The height of the box the page draws the photo in, in device pixels; no upper bound, a
             photo never being enlarged.
     CampingPayload:
       type: object
-      description: One card, a campground with its park and its photos.
+      description: One card, a campground with its park and one of its photos.
       required:
         - name
         - park
@@ -658,7 +658,8 @@ components:
         - parkDescription
         - description
         - mediaType
-        - photos
+        - photo
+        - photoCount
       properties:
         name:
           type: string
@@ -677,12 +678,15 @@ components:
           description: The campground's own description.
         mediaType:
           $ref: '#/components/schemas/CampingMediaType'
-        photos:
-          type: array
-          minItems: 1
-          items:
-            type: string
-            format: byte
+        photo:
+          type: string
+          format: byte
           description: >-
-            The photos' bytes in the campground's list order, typed by `mediaType`: each cut about its
-            centre to the box's proportions, scaled down to the box, never enlarged, encoded as a JPEG.
+            The photo's bytes, typed by `mediaType`: cut about its centre to the box's proportions,
+            scaled down to the box, never enlarged, encoded as a JPEG.
+        photoCount:
+          type: integer
+          minimum: 1
+          maximum: 14
+          description: >-
+            How many photos the campground has, which is how many photo positions the page can ask for.

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -178,25 +179,18 @@ func stateOf(c campground, p park) string {
 // validatePlace refuses a card request outside its bounds. The text says what is accepted and never
 // echoes what was sent.
 func validatePlace(request boundary.CampingRequest) error {
-	if request.Position < 1 || request.Position > maxCount || request.Photos < 1 || request.Photos > maxPhotos ||
+	if request.Position < 1 || request.Position > maxCount || request.PhotoPosition < 1 || request.PhotoPosition > maxPhotos ||
 		request.Width < 1 || request.Height < 1 {
-		return fmt.Errorf("the position must be 1 to %d, the photos 1 to %d, and the box's width and height each at least 1", maxCount, maxPhotos)
+		return fmt.Errorf("the position must be 1 to %d, the photo position 1 to %d, and the box's width and height each at least 1", maxCount, maxPhotos)
 	}
 	return nil
 }
 
-// candidates is the eligible campgrounds none of whose first photos excluded reports.
-func candidates(eligible []campground, photos int, excluded func(path string) bool) []campground {
+// candidates is the eligible campgrounds none of whose photos excluded reports.
+func candidates(eligible []campground, excluded func(path string) bool) []campground {
 	var out []campground
 	for _, c := range eligible {
-		answered := false
-		for _, path := range c.photos[:min(photos, len(c.photos))] {
-			if excluded(path) {
-				answered = true
-				break
-			}
-		}
-		if !answered {
+		if !slices.ContainsFunc(c.photos, excluded) {
 			out = append(out, c)
 		}
 	}
@@ -208,11 +202,6 @@ const listHold = moodboard.Hold
 
 // photoCeiling is the most bytes a photo's download may carry.
 const photoCeiling = 1 << 20
-
-// photoTimeout is the longest one photo download is given: the image host resizes a photo on its first
-// request and answers that first byte in up to 40.2 s, so the framework default abandons photos it
-// would have delivered.
-const photoTimeout = 60 * time.Second
 
 // Config is the policy the supplier of the list and the parks runs under. SuccessTTL is 0: the module
 // holds the list and each place's card itself. The key is placed in a header and goes to this host alone.
@@ -236,8 +225,8 @@ func photoConfig() upstream.Config {
 		SuccessTTL:        0,
 		NegativeTTL:       0,
 		RequestsPerMinute: 10,
-		Burst:             maxCount * maxPhotos,
-		Timeout:           photoTimeout,
+		Burst:             maxCount,
+		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          photoCeiling,
 	}
 }
