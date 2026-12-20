@@ -94,23 +94,20 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, request boundary.Ca
 	}
 
 	var shaped [][]byte
-	var refusal, failure error
+	var first error
 	for _, path := range chosen.photos[:min(request.Photos, len(chosen.photos))] {
 		body, err := upstream.Get(ctx, p.photos, photoTarget(path, photoWidth), func(body []byte) ([]byte, error) {
 			return photo.Process(body, request.Width, request.Height)
 		})
-		if f.Record(path, err) {
-			refusal = err
-			continue
-		}
+		f.Record(path, err)
 		if err != nil {
-			failure = cmp.Or(failure, err)
+			first = cmp.Or(first, err)
 			continue
 		}
 		shaped = append(shaped, body)
 	}
 	if len(shaped) == 0 {
-		return nil, cmp.Or(failure, refusal)
+		return nil, first
 	}
 	return &boundary.CampingPayload{
 		Name: trimName(chosen.name), Park: about.name, State: stateOf(chosen, about),

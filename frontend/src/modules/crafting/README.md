@@ -55,8 +55,6 @@ Stated here so the spec reads whole.
 - **The failed card keeps its header band and divider, empty, holding the title line's height; the
   reason is the card's only text; the rotation bar stays drawn on the failed turn and steps onto its
   segment**.
-- **In a third, the card takes the height the frame gives it; the photo fills what the
-  header and bar leave**. Elsewhere the card keeps its own height.
 - **The module composes inside whatever region it is handed** and does not choose or
   size its place on the display; a sensible configuration is the operator's responsibility.
 

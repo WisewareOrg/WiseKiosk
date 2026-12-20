@@ -97,7 +97,6 @@ export function placementStyle(region: Region): string {
     // as `text-align`, and as `--content-anchor` for the flex rows text-align cannot place.
     `text-align:${anchor.text}`,
     `--content-anchor:${anchor.flex}`,
-    // `0` where the frame sets the height, so content gives height up; `auto` where content sets it.
     `--content-min-height:${placement.height === 'frame' ? '0' : 'auto'}`,
   ].join(';');
 }

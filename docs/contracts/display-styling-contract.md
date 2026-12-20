@@ -159,7 +159,7 @@ it is behind an object rather than dim, which a failure state cannot afford
 Each region's horizontal anchor — the same `start`/`center`/`end` the frame itself places the region
 by — is handed down to the region's own content, so a module can justify what it draws inward from
 the edge or side its region sits against without knowing its own placement. `RegionFrame` carries it
-two ways, both set alongside the region's own `grid-column`/`grid-row`/`justify-content`/`align-items`
+three ways, set alongside the region's own `grid-column`/`grid-row`/`justify-content`/`align-items`
 declarations (`frontend/src/lib/regions.ts`, `placementStyle()`):
 
 - **`text-align`**, set to `left` / `center` / `right` for a `start` / `center` / `end` anchor. Every
@@ -176,11 +176,11 @@ declarations (`frontend/src/lib/regions.ts`, `placementStyle()`):
   as `min-height: var(--content-min-height, auto)` on its root; `auto` is the documented default for
   content rendered outside a region context where none is set.
 
-Both values exist so a module's own content hugs the edge its region sits against — a module in a
+`text-align` and `--content-anchor` exist so a module's own content hugs the edge its region sits against — a module in a
 right-edge region reading right, one in a left-edge region reading left — the same shape as
 `--edge-band` (**Spacing scale and the edge band**, above): a placement fact computed once by the
 frame and exposed as a value a module consumes, never recomputed per module. A module is not required
-to use either.
+to use any of them.
 
 `--frame-column-width` is the same kind of value: one frame column's width, computed once by the frame
 (`FRAME_COLUMN_WIDTH` in `frontend/src/lib/regions.ts`, which holds its formula) and inherited by every
