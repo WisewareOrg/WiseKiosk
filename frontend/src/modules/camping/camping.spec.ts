@@ -583,7 +583,9 @@ test('keeps the card its own column height under a taller module in the row abov
   ];
   await holdHostClock(page, HOST_TIME);
   const rotation = await staging(page, places, { intervalS: 20 });
+  // The kiosk's configured edge band, the geometry the README's Column row is measured under.
   await render(page, {
+    edge_band: 3,
     modules: [
       { region: 'top_right', module: 'tall' },
       { region: 'bottom_left', module: 'camping', options: rotation.options },
