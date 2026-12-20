@@ -20,6 +20,7 @@ describe('the region roster', () => {
 });
 
 describe('the height a region hands its content', () => {
+  // Deliberately independent of regions.ts: the contract's three frame-set bands, stated again as the oracle.
   const FRAME_SET = ['upper_third', 'middle_center', 'lower_third'];
   const minHeight = (region: string) =>
     /(?:^|;)--content-min-height:([^;]*)(?:;|$)/.exec(placementStyle(region as keyof typeof REGION_PLACEMENTS))?.[1];

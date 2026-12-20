@@ -249,12 +249,17 @@ func FuzzValidatePlace(f *testing.F) {
 // fresh world under the module's own clock: the row's staging, then its requests in order. Each row's name opens with the items it performs.
 func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t *testing.T) {
 	c := func(n int) record { return campgroundN(n) }
-	refused := func(address string) func(*world) {
-		return func(w *world) { w.Serve(address, hosttest.Served{Status: http.StatusInternalServerError}) }
+	serving := func(served hosttest.Served) func(...string) func(*world) {
+		return func(addresses ...string) func(*world) {
+			return func(w *world) {
+				for _, address := range addresses {
+					w.Serve(address, served)
+				}
+			}
+		}
 	}
-	hangs := func(address string) func(*world) {
-		return func(w *world) { w.Serve(address, hosttest.Served{Hang: true}) }
-	}
+	refused := serving(hosttest.Served{Status: http.StatusInternalServerError})
+	hangs := serving(hosttest.Served{Hang: true})
 	answers := func(address string, body []byte) func(*world) {
 		return func(w *world) { w.Serve(address, hosttest.Served{Body: body}) }
 	}
@@ -292,14 +297,10 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, lists: 1, parks: 1, photos: 2},
 		{name: "TST133: the first photo of the drawn campground timing out", stage: hangs(photoAt("/c1/p1.jpg")), requests: requestsFor(1, 2),
 			want: []string{"c1"}, counts: map[int]int{0: 1}, lists: 1, parks: 1, photos: 2},
-		{name: "TST133: every photo of the drawn campground refused", stage: func(w *world) {
-			refused(photoAt("/c1/p1.jpg"))(w)
-			refused(photoAt("/c1/p2.jpg"))(w)
-		}, requests: requestsFor(1, 2), want: []string{"upstream-status"}, lists: 1, parks: 1, photos: 2},
-		{name: "TST133: every photo of the drawn campground timing out", stage: func(w *world) {
-			hangs(photoAt("/c1/p1.jpg"))(w)
-			hangs(photoAt("/c1/p2.jpg"))(w)
-		}, requests: requestsFor(1, 2), want: []string{"timeout"}, lists: 1, parks: 1, photos: 2},
+		{name: "TST133: every photo of the drawn campground refused", stage: refused(photoAt("/c1/p1.jpg"), photoAt("/c1/p2.jpg")),
+			requests: requestsFor(1, 2), want: []string{"upstream-status"}, lists: 1, parks: 1, photos: 2},
+		{name: "TST133: every photo of the drawn campground timing out", stage: hangs(photoAt("/c1/p1.jpg"), photoAt("/c1/p2.jpg")),
+			requests: requestsFor(1, 2), want: []string{"timeout"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST125, TST133, TST136: every photo of the drawn campground answering but not decoding",
 			stage: func(w *world) {
 				answers(photoAt("/c1/p1.jpg"), undecodable)(w)
