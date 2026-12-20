@@ -165,6 +165,10 @@
     overflow: hidden;
   }
 
+  .column:last-child {
+    font-size: var(--type-section-header);
+  }
+
   .name,
   .park {
     display: inline-block;

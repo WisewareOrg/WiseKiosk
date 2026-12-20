@@ -112,15 +112,15 @@ a 640.0 px column, 603.6 px inside, and a column body of 603.6 × 578.6. That is
 body the card draws at the supported viewports, the two desktop viewports giving narrower columns;
 it is derived from the frame's column width rather than rendered.
 
-**The card is as wide as a crafting card and 4.0 px taller.** The header's second line takes its height
-from the body rather than adding to the card: in a column the body is as tall as the card's inner
-width, less the second line's own height. Measured from a kiosk-viewport render (1920 × 1080, edge
-band 3), a camping card is 618.4 × 669.6 px and a crafting card 618.4 × 665.6 px.
+**The card keeps a one-line-header card's footprint.** The header's second line takes its height from
+the body rather than adding to the card: in a column the body is as tall as the card's inner width,
+less the second line's own height. That keeps a camping card and a crafting card the same size beside
+each other.
 
 | Shape | Regions | Card (outer) | Header band | Body | Worst text turn |
 |---|---|---|---|---|---|
-| Column | `top_left`, `top_center`, `top_right`, `bottom_left`, `bottom_center`, `bottom_right` | 618.4 × 669.6 | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
-| Bar | `top_bar`, `bottom_bar` | 618.4 × 669.6, at the region's anchor | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
+| Column | `top_left`, `top_center`, `top_right`, `bottom_left`, `bottom_center`, `bottom_right` | 618.4 × 665.6 | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
+| Bar | `top_bar`, `bottom_bar` | 618.4 × 665.6, at the region's anchor | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
 | Third, at its tallest (338.4) | `upper_third`, `middle_center`, `lower_third` | 618.4 × 338.4 | 60.4 | **582.0 × 229.8** | **overflows, 302.0 px** |
 
 - **Column.** The height is the card's own, the same for every campground and on both turns: the
