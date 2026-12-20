@@ -103,10 +103,8 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request bo
 	}
 
 	var first error
-	landed := false
 	for i, path := range h.paths[:min(request.Photos, len(h.paths))] {
 		if h.shaped[i] != nil {
-			landed = true
 			continue
 		}
 		if f.Done(path) {
@@ -126,9 +124,9 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request bo
 			}
 			continue
 		}
-		h.shaped[i], landed = body, true
+		h.shaped[i] = body
 	}
-	if !landed {
+	if !slices.ContainsFunc(h.shaped, func(body []byte) bool { return body != nil }) {
 		return nil, first
 	}
 	return h, nil
