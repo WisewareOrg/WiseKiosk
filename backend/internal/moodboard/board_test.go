@@ -118,8 +118,11 @@ func TestAFillRunsUnderAContextTheRequestsCancellationDoesNotReachAndItsCardIsHe
 		if seen != nil {
 			t.Errorf("the fill's context err = %v under a cancelled request, want none", seen)
 		}
-		if held == nil || held.Title != "held" || filler.calls != 1 {
-			t.Errorf("the next Serve = %v after %d fills, want the held card from the one fill", held, filler.calls)
+		if held == nil || held.Title != "held" {
+			t.Errorf("the next Serve = %v, want the held card", held)
+		}
+		if filler.calls != 1 {
+			t.Errorf("fill ran %d times, want once: the next Serve is answered from the held card", filler.calls)
 		}
 	})
 }

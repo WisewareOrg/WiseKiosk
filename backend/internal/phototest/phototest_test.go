@@ -72,13 +72,20 @@ func TestAssertShapedFailsABodyOfTheWrongExtent(t *testing.T) {
 
 func TestRequireCheckCanFailStopsWhereTheFiguresDoNotHold(t *testing.T) {
 	for _, row := range []struct {
-		name string
-		box  image.Point
+		name       string
+		box        image.Point
+		bytesFirst bool // the box passes the byte check, so the stop is the perceptual one
 	}{
-		{"the byte ceiling, at 8 × 8", image.Pt(8, 8)},
-		{"the perceptual bound, at 200 × 150 where quality 30 still scores above it", image.Pt(200, 150)},
+		{"the byte ceiling, at 8 × 8", image.Pt(8, 8), false},
+		{"the perceptual bound, at 200 × 150 where quality 30 still scores above it", image.Pt(200, 150), true},
 	} {
 		t.Run(row.name, func(t *testing.T) {
+			if row.bytesFirst {
+				photograph, _ := Decoded(Photograph(t))
+				if OverByteCeiling(Encode(Cover(photograph, row.box), 92), row.box) {
+					t.Fatalf("the photograph at quality 92 is over the byte ceiling at %v, so a stop would not show the perceptual bound", row.box)
+				}
+			}
 			stopped := failtest.Run(t, func(t testing.TB) { RequireCheckCanFail(t, []image.Point{row.box}) })
 
 			if !stopped {
