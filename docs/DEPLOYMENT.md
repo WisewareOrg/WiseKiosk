@@ -6,13 +6,13 @@ What a deployment must do to reach a running kiosk, and to move from one publish
 operator assembles from what the project publishes, and every obligation below is on what ships or on
 the procedure that documents it — not on the running system, which cannot violate any of them. The
 product's obligations live in [`requirements/`](requirements/README.md)
-([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)).
+([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)).
 
 **What asserts each of these is [`CI.md`](CI.md).** An obligation is stated here; the check that
 decides it is described there, which is where every check on this repository is described.
 
 **What a release consists of is
-[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md).** #54 container build
+[ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md).** #54 container build
 and publish ships the image, the deployment recipe, the example configuration and the health signal
 the image declares. #269 publish verification ships the signature and the attestation the optional
 verification below reads, and produces what that step verifies against.
@@ -79,7 +79,7 @@ nothing to produce one: the repository owner runs
 `gh workflow run publish.yml --ref vMAJOR.MINOR.PATCH`, adding `-f prerelease=true` for a release
 that publishes its own version tag without moving `latest`. How a release is cut, what the workflow
 does to it, and how a failed run is recovered are
-[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
+[ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
 
 **Optional, and recommended: verify the image before trusting it.** An operator who pulls an image is
 trusting a stranger's build, so the check against its signature and provenance ships with the
@@ -99,12 +99,12 @@ draft before it publishes is a separate assertion and is in [`CI.md`](CI.md).
 same working deployment; the recipe names a tag rather than a digest by default, so an operator who
 wants the digest they verified to be the one that runs sets `WISEKIOSK_IMAGE` as above — which is
 what the recipe being a sample rather than an obligation
-([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)) leaves them free to do.
+([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)) leaves them free to do.
 
 ## The deployment recipe
 
 The recipe is a **sample carrying opinionated defaults**, a starting point an operator edits
-([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)). The obligation is on
+([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)). The obligation is on
 what ships, never on what runs — an operator who edits the recipe, or deploys without it, has made
 their own choice, and WiseKiosk has no way to override it.
 
@@ -124,7 +124,7 @@ secrets out of client output, and the recipe is incomplete in that respect until
 ## The health signal
 
 The image declares a `HEALTHCHECK` against the service port and runs it with the image's `wget`
-against `/healthz`. [ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md) fixes
+against `/healthz`. [ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md) fixes
 both, and is where the port's number is written — a recipe reads it there rather than carrying a
 copy that a later rev would leave behind. The check is healthy while the backend is serving,
 unhealthy when it is not, including when the process is alive but wedged.

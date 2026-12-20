@@ -4,7 +4,7 @@ header: |
   The weather module shows the present weather and the outlook apart from each other
 level: 48
 links:
-- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
+- SYS010: 2ULnRTLvK2lDXc2O5nw0Bjfj_cTo_Dd8kAJPqJbXYvI=
 normative: true
 rationale: |
   A payload carrying everything a viewer is owed is drawn by a component that can still show half of it,

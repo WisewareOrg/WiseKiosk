@@ -4,7 +4,7 @@ header: |
   The park-wait-times module draws a wait as the time or the not-operating state it is handed
 level: 64
 links:
-- SYS011: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+- SYS011: sAtIcX38ppZfzEwJldp-5Edw1dkrwPhHHWcrBrY-fyY=
 normative: true
 rationale: |
   The payload carries each ride's wait as a length of time or as a not-operating state

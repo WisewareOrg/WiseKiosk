@@ -4,7 +4,7 @@ header: |
   Pending: upstream-failure error payload test
 level: 1.1
 links:
-- SRS001: iiSSQQzhBocL5Z6iFh7XUXyhUlGJA6SqUWFZ7O-w-lk=
+- SRS001: _Q0K64x5aMpqISUURDmuPxzzfyuVAAh86iWlqaOugQA=
 normative: true
 rationale: |
   Driven from the static route registration list rather than a hand-written route set, so coverage

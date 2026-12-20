@@ -22,7 +22,7 @@ That is what makes the failure expensive rather than obvious: the body looks rig
 Development field does not link the issue and that the manual link is needed on a non-default
 base. **The gate reads
 GitHub's recorded state**, so no wording in the body will satisfy it. Requirement and rationale are
-[`CONTRIBUTING.md`](../../../CONTRIBUTING.md)'s and
+[`PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s PROC-006 and
 [ADR 0006 rev 6](../../../docs/decisions/0006-process-gates.md)'s; this skill is the mechanism.
 
 **This skill is advisory.** Nothing forces its use. The half with teeth is `process-gates.yml`'s
@@ -74,5 +74,5 @@ gh api graphql -f query='{__type(name:"Mutation"){fields{name}}}' --jq '.data.__
 
 Linking is one of several, and the others are not this skill's: the branch shape, the ticket's
 labels, milestone and parent, and the Conventional-Commits PR title are
-[`CONTRIBUTING.md`](../../../CONTRIBUTING.md) § *Tickets, branches, and titles*. Getting the ticket
+[`PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s. Getting the ticket
 itself into a state that can be branched on is [`file-ticket`](../file-ticket/SKILL.md)'s.

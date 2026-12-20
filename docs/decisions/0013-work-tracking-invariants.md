@@ -2,10 +2,13 @@
 
 **Status:** accepted
 **Decided:** 2026-08-02 (work-tracking invariants discussion, ticket #64 work-tracking invariants)
-**Rev:** 5
+**Rev:** 6
 
 ## Revisions
 
+- **rev 6** — 2026-12-20 — states the deferral argument in its own words rather than as the deleted
+  repository contributing guide's rule; what was chosen is unchanged, so the `Decided` date does not
+  move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 5** — 2026-10-15 — drops `check-branch.py` and `branch-shape.regex`, retired in favor of
   wise-ci's `check-branch`, and the retired `module` template from a template count; also drops the
   unreadable-type-set clause, since wise-ci's `check-branch` reads its type set from a literal
@@ -72,7 +75,7 @@ edges they mirrored. It is not gated; see below.
 GitHub's `-is:blocked` behaviour given edges that exist, not an obligation on anyone. It states no
 proposition, so nothing can fail it, and recording it in [`../CI.md`](../CI.md) would put a
 non-decidable statement into the document that exists to hold the decidable ones —
-[ADR 0011 rev 2](0011-requirement-or-convention.md)'s mistake, one level up from where it usually happens.
+[ADR 0011 rev 3](0011-requirement-or-convention.md)'s mistake, one level up from where it usually happens.
 
 Enforcement is at merge and read-only. It fires on the change whose ticket is wrong, never on an
 unrelated one, and it refuses a merge rather than annotating an issue.
@@ -98,11 +101,11 @@ unrelated one, and it refuses a merge rather than annotating an issue.
   respelled for free as "Depends on". What enforces the invariant is that there is no second place to
   write ordering; the duplicate was deleted, so there is nothing left to drift from.
 - **Deferring the sub-issue gate for want of a second consumer.** There has been one integration
-  branch, so `CONTRIBUTING.md`'s no-second-consumer rule argued for waiting. Rejected by the owner: a
+  branch, so building for a second consumer that did not yet exist argued for waiting. Rejected: a
   second is imminent, and the historical record already holds an instance the gate would have caught
   — PR #79 merged into `design_18-closing_review` while its ticket #69 tree rebuild was never a
   sub-issue of that branch's anchor.
-- **Writing these as requirements in the tree.** Rejected under ADR 0011 rev 2: nothing the running kiosk
+- **Writing these as requirements in the tree.** Rejected under ADR 0011 rev 3: nothing the running kiosk
   does can violate any of them.
 
 ## Consequences

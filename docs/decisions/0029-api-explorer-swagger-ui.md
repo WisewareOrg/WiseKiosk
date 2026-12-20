@@ -15,9 +15,9 @@
 
 ## Context
 
-`boundary/openapi.yaml` ([ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)) is the whole
+`boundary/openapi.yaml` ([ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md)) is the whole
 wire contract, but it had no browsable or interactive rendering — a developer read the YAML by hand.
-ADR 0008 rev 8 leaves the docsite renderer to #195 API explorer, deferred until real
+ADR 0008 rev 9 leaves the docsite renderer to #195 API explorer, deferred until real
 content existed; `boundary/openapi.yaml` now carries `/healthz` and `/api/weather`, so that deferral
 has lapsed.
 
@@ -30,7 +30,7 @@ every build). **Swagger UI's source is never committed** — no `.js`/`.css`/`.m
 the built site's `_static/swagger-ui/` and `_static/openapi.yaml` are pure build output, the same way
 `docs/site/generated/` (the sphinx-needs pages) already is.
 
-This needs no new rev of [ADR 0017 rev 10](0017-authored-language-set.md): it already carves out
+This needs no new rev of [ADR 0017 rev 11](0017-authored-language-set.md): it already carves out
 "documentation, and the assets a build serves" from the authored-language-set decision entirely — a
 build-fetched, build-copied bundle a docs build serves is exactly that carve-out, not a new authored
 JS/CSS surface.
@@ -41,7 +41,7 @@ dev server: `vite` is a devDependency in the same `docs/site` npm silo `swagger-
 in (the obvious reuse — the silo has an npm silo already, and Vite trivially does both static serving
 and proxying, the two things this needs). It serves the *whole* built docs site at its root — every
 page, `_static` asset and the search index, not the explorer alone — and proxies `/api`,`/healthz` to
-the backend's fixed `:8080` ([ADR 0020 rev 6](0020-release-artifact-set-and-operator-tooling.md)): a
+the backend's fixed `:8080` ([ADR 0020 rev 7](0020-release-artifact-set-and-operator-tooling.md)): a
 plain reverse proxy, no CORS header needed because the browser only ever talks to the docs server's
 own origin. `just docs-serve` is the one command that builds the docs site and launches this server
 (fixed port `5174`, so it never collides with the frontend's own dev server), so there is no separate
@@ -57,7 +57,7 @@ ever do.
 One accepted duplication: the proxy target `http://localhost:8080` is now hardcoded in *two*
 independent places — this file and `frontend/vite.config.ts`'s own, unrelated dev proxy (which exists
 for the frontend's own reasons, reaching the same backend the same way). Both already just restate the
-port ADR 0020 rev 6 fixes in the Go binary; left as two literals rather than inventing shared machinery
+port ADR 0020 rev 7 fixes in the Go binary; left as two literals rather than inventing shared machinery
 across two otherwise-unrelated dev-tooling silos for one number that is not expected to change.
 
 ## Alternatives considered
@@ -80,14 +80,14 @@ across two otherwise-unrelated dev-tooling silos for one number that is not expe
   against the real handler and via a real-browser cross-origin `fetch()`, both failing for `GET
   /healthz` and `POST /api/weather`. Fixing it would need a backend CORS capability this docs ticket
   has no business adding: there is no existing dev/prod switch in the backend at all, and
-  [ADR 0020 rev 6](0020-release-artifact-set-and-operator-tooling.md) already closes "the operator
+  [ADR 0020 rev 7](0020-release-artifact-set-and-operator-tooling.md) already closes "the operator
   interface to the binary is its flags, and there is one" — a new gate would need a rev to that
   decision, not just code; `headers.Wrap` is itself requirement-cited
   (SRS010<!-- The display page reaches no origin but the backend's -->,
   SRS027<!-- The display page holds no device capability it does not use -->,
   SRS028<!-- Served responses declare their type, and forbid the browser inferring one -->), so a new
   observable header behavior there reads as a new obligation under
-  [ADR 0011 rev 2](0011-requirement-or-convention.md);
+  [ADR 0011 rev 3](0011-requirement-or-convention.md);
   and the OPTIONS preflight `/api/weather` needs cannot be added to the generated router
   (`backend/internal/boundary/boundary.gen.go`, `oapi-codegen` output generated at build) without
   either

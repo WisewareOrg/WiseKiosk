@@ -5,7 +5,7 @@ header: |
 level: 96
 links:
 - SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
-- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
+- SYS012: YDsffo0dKiqPNGPp1W5xkuGVvc0nzqrIBFEhGb9ap-s=
 normative: true
 rationale: |
   On a Pi Zero-class host the display decodes a photo each time it is shown, so pixels outside its

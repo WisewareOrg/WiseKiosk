@@ -4,7 +4,7 @@ header: |
   The crafting module fetches a photo only for a post in its craft's window, at an https address on its source's image host
 level: 76
 links:
-- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
+- SYS012: YDsffo0dKiqPNGPp1W5xkuGVvc0nzqrIBFEhGb9ap-s=
 normative: true
 rationale: |
   A photo's address is third-party feed content, so the module fetches only the photos its

@@ -4,7 +4,7 @@ header: |
   The crafting module shows a craft as its failure, in one turn saying why, exactly when none of its places comes back with a project
 level: 91
 links:
-- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
+- SYS012: YDsffo0dKiqPNGPp1W5xkuGVvc0nzqrIBFEhGb9ap-s=
 normative: true
 rationale: |
   A viewer sees where a craft's projects would have been and why there are none, while a craft with

@@ -9,7 +9,7 @@ A module is added by editing the repository: writing the module's files, and —
 upstream-backed — adding one registration entry. There is no mechanism to register with at runtime.
 
 The concrete location — which directory holds a module's files — is fixed by the repository
-layout ([ADR 0021 rev 5](../decisions/0021-repository-layout.md)). This page names the parts, not
+layout ([ADR 0021 rev 6](../decisions/0021-repository-layout.md)). This page names the parts, not
 their paths.
 
 ## Two module shapes
@@ -25,7 +25,7 @@ the boundary. Each part and each build step below carries the shape it applies t
 A module is authored in **three phases, and filed as an epic** — an integration branch whose
 anchor ticket and three sub-issues all carry the standard types (`task`, `bug` or `design`,
 whichever fits each one), the sub-issues' pull requests targeting that branch rather than `main`
-([ADR 0013 rev 5](../decisions/0013-work-tracking-invariants.md) defines a sub-issue as exactly that
+([ADR 0013 rev 6](../decisions/0013-work-tracking-invariants.md) defines a sub-issue as exactly that
 shared merge target). The phases are not new kinds of work, so they take no dedicated type: what
 distinguishes them is the sub-issue they are, not their type label. The
 integration branch keeps the module's churn off `main` and lets a decision taken in one phase be
@@ -77,7 +77,7 @@ themeparks.wiki — and a new module joins it the same way.
    rather than one declared by hand, **and so does whatever it renders a failure from**: the bodies a
    failing route answers with are declared in that same schema and generated on both sides, so a
    module reading a failure reads the generated type rather than a shape restated in the frontend
-   ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md);
+   ([ADR 0008 rev 9](../decisions/0008-boundary-contract-openapi-codegen.md);
    SRS016<!-- Both sides consume the generated types -->). A payload's field names, a request's field
    names and a failure body's field names are all values crossing the boundary, and none of the three
    is declared twice.
@@ -144,7 +144,7 @@ themeparks.wiki — and a new module joins it the same way.
 6. **A boundary-schema fragment** *(upstream-backed only).* Declares what this module puts across the
    boundary **and what it reads back across it**, as named components in the one boundary schema —
    sections of that schema rather than files of their own, and nothing recomposes them
-   ([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
+   ([ADR 0008 rev 9](../decisions/0008-boundary-contract-openapi-codegen.md)). One component is the
    module's payload; the other is the request it answers, which the route carries as a JSON body
    rather than as request parameters; a module serving a second path declares a second pair for it, and a
    payload that is not JSON, or a success at another status, is declared as the path's own response. These are what make the module's generated payload and request
@@ -224,7 +224,7 @@ other shared package imports a module's package.
 That the registration crosses at all is what a compile-time registration costs: a list of modules
 that the compiler checks is a list that names them. The alternative — a module registering itself as
 the process starts — was weighed and rejected where a rejected alternative belongs
-([ADR 0008 rev 8](../decisions/0008-boundary-contract-openapi-codegen.md)). The crossing is bounded
+([ADR 0008 rev 9](../decisions/0008-boundary-contract-openapi-codegen.md)). The crossing is bounded
 to those two files, which is the property worth having, rather than removed.
 
 That is the property that keeps a module removable: deleting its files and its registration entry
@@ -232,7 +232,7 @@ leaves nothing behind that referred to it. It is a statement about direction, no
 a diff — framework code that a new module needs may be added, and it is shared code from the moment
 it is written, so the next module inherits it. It is written for the one module that needs it, unless
 a second consumer is known to be coming; generality built against a module that does not exist is
-refused ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
+refused.
 
 ## Cadence and TTL are chosen together
 
@@ -251,7 +251,7 @@ in code, and none is an operator-tunable configuration key.
 
 A module's requirements are written before it is built: one `SYS` for the user-facing want,
 decomposed by `SRS` items carrying what is specific to this module
-([ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)). The build steps work against
+([ADR 0012 rev 4](../decisions/0012-module-requirements-in-tree.md)). The build steps work against
 what they produce. Earlier still is the UI design spec ([§ How a module is
 tracked](#how-a-module-is-tracked)): a requirement can only formalize a want already made concrete on
 the display, so what a module shows is decided in the design spec before it is obliged in the tree.
@@ -276,7 +276,7 @@ renders in the region it is given and how it behaves there, and what it accepts 
 where the module is upstream-backed, the source it fetches and its timing; and the limits on what it
 may cost the hosts it runs on, its host-cost items linking
 SYS007<!-- The declared minimum host, and staying within it -->. It stops where the framework
-universals begin ([ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md) names them): a module
+universals begin ([ADR 0012 rev 4](../decisions/0012-module-requirements-in-tree.md) names them): a module
 restating one has written it twice. The boundary is categorical rather than a roster of items to
 check a draft against: the test on a draft `SRS` is whether rewording it to name a different module
 would leave a sentence the framework already says.
@@ -299,7 +299,7 @@ with nothing recording that it went. So it is not the author's to drop: either i
 item in the same change, or it is written as this module's, and a second module needing the same
 sentence promotes it to a framework item rather than leaving a duplicate nobody notices. That
 promotion is a different thing from
-[ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)'s reopen premise, which revisits
+[ADR 0012 rev 4](../decisions/0012-module-requirements-in-tree.md)'s reopen premise, which revisits
 the module-is-a-need decision itself once three near-identical decompositions reveal a universal that
 was missed; this moves one obligation without reopening anything. Which of the two is an owner's call
 rather than the author's, and the author's job is to surface that the sentence has no home yet.
@@ -313,12 +313,12 @@ parts of its response
 and crafting for its crafts and places
 (SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). Why it is not a
 framework item, and what reopens that, is
-[ADR 0012 rev 3](../decisions/0012-module-requirements-in-tree.md)'s.
+[ADR 0012 rev 4](../decisions/0012-module-requirements-in-tree.md)'s.
 
 **There is a third outcome, and it is neither drop nor escalate: the sentence is already settled by
 this document.** The tree is not the only place an obligation on every module can live — this
 contract states structure directly, and what it states is binding without a tree item behind it
-([ADR 0011 rev 2](../decisions/0011-requirement-or-convention.md) decides which of the two an
+([ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md) decides which of the two an
 obligation belongs in). *An upstream-backed module reads exactly one source* is part 5's "exactly
 one entry in the static, compile-time list", and an author who searches the `SRS` tier for it finds
 nothing and concludes the obligation is homeless. It is not; it is written down one document over.
@@ -482,7 +482,7 @@ their parent then.
 The architecture model is drawn in the same change that accepts the module's `SYS` and `SRS` items —
 they are written active, so the `status` flip is what the model waits on — because every accepted,
 active `SYS` or `SRS` item binds to something the model draws
-([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The `TST` stubs are
+([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The `TST` stubs are
 outside that rule, and activating one later owes the model nothing. While the items sit `proposed`,
 no model work is owed.
 
@@ -490,14 +490,14 @@ Every module gains a component under the frontend for its Svelte component; an u
 module gains one under the backend for its shaping library, one external system for the upstream it
 reads, and the relationship from the upstream client to that system — the edge that carries the
 source-reachability obligation as the module lands
-([ADR 0019 rev 7](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits),
+([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits),
 and without which the drawn system is a box nothing reaches.
 
 **That external system is named for the supplier, and the requirements above it are not.** The two
 say different kinds of thing about the same module and the difference is expected rather than a
 seam left open: the model draws what deploys and what it exchanges with, so the box is the service
 actually reached and drawing it unnamed would leave the level asserting an upstream exists while
-refusing to say which — the aggregate placeholder ADR 0019 rev 7 refuses. The specification says
+refusing to say which — the aggregate placeholder ADR 0019 rev 8 refuses. The specification says
 what a viewer is owed, which the supplier is not ([§ A module is its capability, not its
 supplier](#a-module-is-its-capability-not-its-supplier)). A supplier swap therefore moves the model
 element and the route key and touches no item in the tree, which is the property the split exists
@@ -573,7 +573,7 @@ UI design spec above.
    model and `ARCHITECTURE.md` where the drawing or the prose no longer matches
    ([§ Drawing the module in the architecture model](#drawing-the-module-in-the-architecture-model)),
    and the decision record where a decision was taken here rather than recorded there. Which of those
-   a given fact belongs in is [ADR 0011 rev 2](../decisions/0011-requirement-or-convention.md)'s to
+   a given fact belongs in is [ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md)'s to
    say, and a reason living in a code comment because no document was found for it is a reason that
    has not been recorded. **A module is not done while a document describes something else.**
 
@@ -592,7 +592,7 @@ disagreeing and picks the code.
 
 The same walk is what an obligation's **removal** owes: a clause deleted here may be the only place a
 real obligation was written down, this page being one of the two homes
-([ADR 0011 rev 2](../decisions/0011-requirement-or-convention.md) decides which), so a deletion says
+([ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md) decides which), so a deletion says
 where the obligation went rather than that it is gone.
 
 ## A shape this contract does not fit

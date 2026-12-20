@@ -4,7 +4,7 @@ header: |
   The weather module shows the temperature expected across its outlook
 level: 54
 links:
-- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
+- SYS010: 2ULnRTLvK2lDXc2O5nw0Bjfj_cTo_Dd8kAJPqJbXYvI=
 normative: true
 rationale: |
   The boundary item (SRS044<!-- The weather module puts the present conditions and the near-term

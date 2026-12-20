@@ -25,7 +25,7 @@ a module is identified by what a viewer gets from it and never by the service it
 named in the architecture model's external system and in the route key, and nowhere in the tree.
 
 That a module is a need at all is
-[ADR 0012 rev 3](../../../docs/decisions/0012-module-requirements-in-tree.md). A module not on the
+[ADR 0012 rev 4](../../../docs/decisions/0012-module-requirements-in-tree.md). A module not on the
 roster in [`README.md`](../../../README.md) has nothing authorising a need for it.
 
 ## Which shape
@@ -139,7 +139,7 @@ obligation silently.
 framework item say it — if yes, drop the draft. Does the contract itself say it — if yes, the draft
 cites that clause in its own `rationale`, and nothing is promoted and nothing is escalated: the
 contract states structure directly and what it states binds without a tree item behind it
-([ADR 0011 rev 2](../../../docs/decisions/0011-requirement-or-convention.md)). Only when neither says
+([ADR 0011 rev 3](../../../docs/decisions/0011-requirement-or-convention.md)). Only when neither says
 it is the sentence homeless, and only then is it the owner's: it becomes a framework item, or this
 module's against a recorded trigger for promoting it — and **which one is the owner's call**. Surface
 it; do not choose. **Search both before raising one.**
@@ -197,14 +197,12 @@ prose still describes what was built**, so it is a step rather than a consequenc
 - Every document the change falsified is corrected in the same change. Which document describes what
   is the [documentation index](../../../docs/README.md)'s, and which *kind* of statement belongs in
   which home is
-  [ADR 0011 rev 2](../../../docs/decisions/0011-requirement-or-convention.md)'s: an obligation on the
+  [ADR 0011 rev 3](../../../docs/decisions/0011-requirement-or-convention.md)'s: an obligation on the
   running software is a requirement, a convention a machine settles is a check, an obligation on an
-  author that leaves no artifact is a checklist question.
+  author that leaves no artifact is a review obligation in the document owning its topic.
 - **A reason that ended up in the wrong home is the common case, not a rare one.** A decision written
   into an as-built description, a rationale written into a code comment, a figure argued in a commit
   message — each reads as documented and none of them is findable where the next author looks.
-- The review checklist's questions 1 and 2 (*Formalised prose*, *Described code*) are the same
-  obligation put to a reviewer; answering them here means the reviewer confirms rather than finds.
 
 Adding a module is a test-architecture review trigger
 ([`docs/TESTING.md` § Review cadence](../../../docs/TESTING.md)).

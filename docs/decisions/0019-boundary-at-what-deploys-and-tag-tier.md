@@ -6,10 +6,14 @@ level the same day, #97 C4 phase 2 Container; the Component level 2026-08-05, #9
 Component; the binding rule 2026-08-08, #121 allocation completeness; the Deployment level
 2026-08-09, #123 C4 phase 4 Deployment; the disclaimer and composed-observable rules 2026-08-10,
 #135 bind the mirror and legibility requirements)
-**Rev:** 7
+**Rev:** 8
 
 ## Revisions
 
+- **rev 8** — 2026-12-20 — states the architecture-links and tag-placement review obligations here
+  rather than as questions on the deleted repository review checklist, and drops that checklist's
+  citations elsewhere, whose reasons stand in their own words; what was chosen is unchanged, so the
+  `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 7** — 2026-09-03 — corrects two sentences left wrong by #220: the registration entry's list
   no longer includes parameter validation, which is the schema handler's, in the same package
   ([the module contract](../contracts/module-contract.md) part 5); and a module data route answers
@@ -43,20 +47,20 @@ Component; the binding rule 2026-08-08, #121 allocation completeness; the Deploy
 
 ## Context
 
-[ADR 0003 rev 4](0003-architecture-as-code-likec4.md) makes the LikeC4 model
+[ADR 0003 rev 5](0003-architecture-as-code-likec4.md) makes the LikeC4 model
 ([`../architecture/README.md`](../architecture/README.md)) the single source of truth for the
 architecture. It settles the tooling and leaves the model's own rules unwritten, which means they are
 answered differently each time an element is added.
 
 **Which side of the boundary something falls on.** The project builds things that never enter the
 published image: the provisioning material shipped with the release artifact set
-([ADR 0020 rev 6](0020-release-artifact-set-and-operator-tooling.md)) is authored here and runs
+([ADR 0020 rev 7](0020-release-artifact-set-and-operator-tooling.md)) is authored here and runs
 nowhere the system runs. Without a criterion each such case is a fresh argument, and each reaches a
 different answer depending on whether "the system" is taken to mean what runs or what the project
 owns.
 
 **Which requirement tier an element's tag names.** The tag is the architecture → requirements link,
-and ADR 0003 rev 4 states its tier as `SRS` unconditionally. That does not survive contact with the
+and ADR 0003 rev 5 states its tier as `SRS` unconditionally. That does not survive contact with the
 Context level, where the only element inside the boundary is the system itself and every `SRS` item
 allocates below it.
 
@@ -99,7 +103,7 @@ settle is whether the published image appears, and the obligations that name the
 anything running turn on the answer.
 
 **Completeness was never on the table beside discrimination.**
-[ADR 0005 rev 5](0005-traceability-gating.md) rejected requirement→source design-allocation refs and
+[ADR 0005 rev 6](0005-traceability-gating.md) rejected requirement→source design-allocation refs and
 routed the duty here in one sentence: "Design allocation, where wanted, belongs to the architecture
 model, not the gate system." The model then built a mechanism answering a different question. Every
 rule above argues **which** element a tag belongs on, and none of them concerns whether every
@@ -125,7 +129,7 @@ in the tree.** The corollary above does not reach this on its own:
 an accepted item obliges
 precisely such an exchange, so "exchanges something with it" would admit an upstream element today.
 What defers it is that an upstream belongs to the module that reads it —
-[ADR 0012 rev 3](0012-module-requirements-in-tree.md) decomposes a module need by *its upstream* — and
+[ADR 0012 rev 4](0012-module-requirements-in-tree.md) decomposes a module need by *its upstream* — and
 no module need is written, so nothing yet names one. The Context level therefore carries no external
 system and gains one per upstream as each module's need lands.
 
@@ -198,10 +202,10 @@ the upstream client all module-owned and leave the framework half empty — agai
 dependency direction, under which framework code "is shared code from the moment it is written". Parts
 2 and 6 earn no component either: a module's configuration is a section of the one schema the frontend
 validates against, and the boundary-schema fragment belongs to the one schema, which
-[ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md) gives to neither side. Part 3 is
+[ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md) gives to neither side. Part 3 is
 tests, which run nowhere in either container and are [`../TESTING.md`](../TESTING.md)'s.
 
-**Only the framework half is drawn.** [ADR 0012 rev 3](0012-module-requirements-in-tree.md) makes a
+**Only the framework half is drawn.** [ADR 0012 rev 4](0012-module-requirements-in-tree.md) makes a
 module a need, and the tree holds no module need, so nothing obliges a module component. This is the
 ground for deferring an upstream element, reached one level down and by the same route: the roster in
 [`../../README.md`](../../README.md) names all five modules, and naming them is not what earns them a
@@ -233,7 +237,7 @@ here.
 
 **The provisioning tooling gains no element.** The test is the one the boundary states: a tool that
 acted on the running deployment would gain an element. The test returns no, and the release artifact
-set ([ADR 0020 rev 6](0020-release-artifact-set-and-operator-tooling.md)) is why it does not even need
+set ([ADR 0020 rev 7](0020-release-artifact-set-and-operator-tooling.md)) is why it does not even need
 arguing — that decision ships **no operator tooling program at all**, only a deployment recipe and an
 example configuration file. A recipe an operator runs to bring a deployment into existence is not a
 tool acting on one that is running, and there is no second candidate to weigh.
@@ -301,7 +305,7 @@ consequences follow.
   produced any one of them.
 - An element or relationship no accepted item obliges carries none: the bundle-serving edge has no
   tag, because who serves the bundle is a decision under
-  [ADR 0011 rev 2](0011-requirement-or-convention.md) rather than a property of the running software.
+  [ADR 0011 rev 3](0011-requirement-or-convention.md) rather than a property of the running software.
   Static serving carries no tag at all for the same reason, what it does being obliged of the backend
   generally or of the image.
 - An item whose obligation reaches something **permanently** outside the model is not a tag here,
@@ -344,7 +348,7 @@ does not bend, and there is no exemption record.**
 load-bearing rather than a convenience.** `check-arch-trace` resolves a tag only to an accepted item,
 so a `proposed` item cannot be tagged and a rule reaching it would be unsatisfiable. A retired item
 obliges nothing — and retirement here is `active: false` with `status` untouched
-([ADR 0005 rev 5](0005-traceability-gating.md)), so a retired item stays `accepted` and the second word
+([ADR 0005 rev 6](0005-traceability-gating.md)), so a retired item stays `accepted` and the second word
 does not imply the third. **`TST` is out of the population**, which the tree's third document makes
 worth saying: a verification item states how an obligation is settled, not an obligation on the running
 software, so it allocates to nothing in a model of what runs. `check-arch-trace`'s identifier pattern
@@ -422,14 +426,14 @@ validation, the rejection contract, and the stall and exhaustion limits — woul
 **Per-module components immediately.** Architecturally these are real components and they will be
 drawn: five modules, five payload shapes, five configuration sections, and the contract states their
 interface precisely. Rejected on sequencing.
-[ADR 0012 rev 3](0012-module-requirements-in-tree.md) makes a module a need and none is written, so each
+[ADR 0012 rev 4](0012-module-requirements-in-tree.md) makes a module a need and none is written, so each
 box would trace to nothing — the same position the upstreams met, answered the same way. **Premise that
 would reopen it:** the first module need lands.
 
 **A generic module or shaping placeholder box**, one per container, replaced by the real ones later.
 Rejected on the argument against the aggregate external system: it belongs to no module, so it can
 carry no module's identifier, which forecloses the binding the tag mechanism exists for. Replacing it
-later is also restructuring, which is the one thing ADR 0003 rev 4 authored this model to avoid.
+later is also restructuring, which is the one thing ADR 0003 rev 5 authored this model to avoid.
 
 **The frontend as one unit, with no component view** — answered for the container where the
 terminology collides worst. Rejected because the tree partitions the page itself: an
@@ -480,12 +484,12 @@ specification change with its own verification, not by where a tag sits.
 ships. Rejected: what a release carries is material a registry and a release tag hold rather than
 anything that runs on a host, the level draws what runs where, and the one real coupling — whether
 provisioning tooling appears — is decided by the boundary test rather than by the artifact set. The set
-[ADR 0020 rev 6](0020-release-artifact-set-and-operator-tooling.md) defined ships no operator tooling
+[ADR 0020 rev 7](0020-release-artifact-set-and-operator-tooling.md) defined ships no operator tooling
 program, so waiting would have changed nothing drawn.
 
 ### The tag rules
 
-**`SRS` at every level**, as ADR 0003 rev 4 assumes. Rejected: at the Context level it forces a choice
+**`SRS` at every level**, as ADR 0003 rev 5 assumes. Rejected: at the Context level it forces a choice
 between attaching every `SRS` id to the single system element and picking an arbitrary few, and neither
 is a link a reader can trust. Binding `SRS` to a *relationship* does not escape it either, which is the
 form this record's own mechanism would otherwise invite: an `SRS` item allocates to a container, so
@@ -543,12 +547,11 @@ is how scaffolding becomes load-bearing. Against it stands the honest cost — a
 pressure valve that lets a reviewer record *this obliges something the model should not draw* instead of
 drawing it badly, which is a real risk given how hard this record works to refuse inventing an element.
 That risk is answered by the reopen premise below rather than dismissed. The hatch never built cannot
-rot into an allowlist, which was that ticket's own first-named trap and
-[`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)'s narrowed-guards question.
+rot into an allowlist, which was that ticket's own first-named trap.
 
 **No completeness obligation**, on the ground that the model is a communication artifact and C4 supplies
 no such rule. Honest, and it is the position the repository held. Rejected because it leaves
-ADR 0005 rev 5's routed duty discharged by nobody: that record rejected design-allocation refs partly
+ADR 0005 rev 6's routed duty discharged by nobody: that record rejected design-allocation refs partly
 *because* the model would carry the link, and a model that owes nothing carries it in name only. It also
 declines the only reading under which the five absences were a finding rather than a preference.
 
@@ -594,9 +597,9 @@ Viewer, and that relationship's endpoint is the module component this record lea
 compensating for an undrawn element is a seam, and it closes when the module components land.
 
 **No element carries a `link`.** No source exists, and where it will sit is
-[ADR 0021 rev 5](0021-repository-layout.md); each
-container and component gains one when the code it describes is written, which is the review obligation
-[`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) carries as its architecture-links question.
+[ADR 0021 rev 6](0021-repository-layout.md); each
+container and component gains one when the code it describes is written: where an element gains an
+implementation, its `link` points at the source implementing it, a review obligation no gate decides.
 
 **The Context level renders the labels of the container-depth relationships**, since that is where they
 are declared, and the operator edge is no exception: the view asks for its two supplies separately
@@ -615,8 +618,8 @@ property it was adopted for, and it is checked by the staleness gate rather than
 
 **The Mermaid artifact is the poorer of the two renderings.** `codegen mermaid` drops element
 descriptions and the icons, which the PNG export keeps, and at the Component level those descriptions
-are the whole responsibility statement. Images stay outside every gate (ADR 0003 rev 4). What the
-artifact cannot show is read in the model source, which is committed and is ADR 0003 rev 4's source of
+are the whole responsibility statement. Images stay outside every gate (ADR 0003 rev 5). What the
+artifact cannot show is read in the model source, which is committed and is ADR 0003 rev 5's source of
 truth — not restated in [`../ARCHITECTURE.md`](../ARCHITECTURE.md), which would put a second copy of
 every responsibility statement beside the first with nothing comparing them.
 
@@ -626,7 +629,7 @@ every responsibility statement beside the first with nothing comparing them.
 and `check-arch-trace` refuses a tag on an unbaselined item. Binding a requirement to an
 element is the act of reading it and judging what it obliges, so the review happened there: both items
 were put in front of the owner in full and accepted (owner, 2026-08-04). That decision is the record —
-[ADR 0005 rev 5](0005-traceability-gating.md) reserves acceptance to a human, and no property of an
+[ADR 0005 rev 6](0005-traceability-gating.md) reserves acceptance to a human, and no property of an
 item can stand in for one. In particular the presence of a fingerprint, a rationale and a verification
 method cannot: every `SYS` and `SRS` item still `proposed` carries all three, so a criterion built from
 them would baseline those too and leave `proposed` unreachable. The untouched items were not read and
@@ -674,10 +677,12 @@ no check can see.
 two.** Inventing an element is the visible way to satisfy a rule that cannot be satisfied honestly; the
 cheap way is a plausible-but-wrong tag on an element that already exists. An exemption record would have
 surfaced that situation as a written entry someone reads; this rule surfaces it as a green check. Review
-is therefore the only control, and a control nothing prompts is a reader who happens to look. So the
-review checklist carries it: [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)'s question 18, *Tag
-placement*, asks whether the subject a tag sits on is the one its requirement obliges. A rule creating
-two pressures may answer only one; this one answers both.
+is therefore the only control, and a control nothing prompts is a reader who happens to look. So it
+is a review obligation stated here, where a review of a change to the model's tags reads it
+([ADR 0011 rev 3](0011-requirement-or-convention.md)): where a change adds, moves or removes a
+requirement tag, the subject it sits on is the one that requirement obliges, rather than an element
+the tag is merely plausible on. A rule creating two pressures may answer only one; this one answers
+both.
 
 **The completeness direction needs no seeded defect fixture.** It fails on the tree's real state
 wherever an accepted, active item is bound nowhere, which is better evidence than a seed. The legal
@@ -686,16 +691,15 @@ direction still needs one, and
 
 ### The record this one corrects
 
-**ADR 0003 rev 4 is corrected in part and superseded in part.** Its reservation of tags as the
+**ADR 0003 rev 5 is corrected in part and superseded in part.** Its reservation of tags as the
 architecture → requirements mechanism stands; the assumption that the tier is always `SRS` falls. Its
 ruling that the Component level would not be built is reversed rather than re-grounded, and is therefore
 superseded by this record — recorded by revving that document, which is what
 [`README.md`](README.md) requires of a supersession. The ground it gave was that building the level
-early is an abstraction with a single implementation and no second consumer, citing
-[`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)'s generality question. That question asks whether an
-*interface or extension point* has a second consumer, because an abstraction built for one caller
+early is an abstraction with a single implementation and no second consumer. That rule asks whether
+an *interface or extension point* has a second consumer, because an abstraction built for one caller
 constrains the code that must satisfy it. A view constrains nothing: it is a description, it compiles to
 a picture, and deleting it changes no behaviour. Applying a generality rule to a drawing would bar every
-design document in this repository from preceding its implementation, which is the order
-`CONTRIBUTING.md` opens by requiring. **The Code level's deferral is untouched** — nothing built it —
-and the rest of ADR 0003 rev 4, the tooling and the staleness gate, stands.
+design document in this repository from preceding its implementation, which is the order a decision
+and a requirement are written in here: before the code. **The Code level's deferral is untouched** —
+nothing built it — and the rest of ADR 0003 rev 5, the tooling and the staleness gate, stands.

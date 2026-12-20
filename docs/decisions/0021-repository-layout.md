@@ -4,11 +4,14 @@
 **Decided:** 2026-08-30 (the configuration-schema fragment dropped from the module directory,
 #156 config-schema composer; the layout itself taken 2026-08-12 at #5 repo layout, once #97 C4
 phase 2 Container closed and the decomposition this projects landed as
-[ADR 0019 rev 7](0019-boundary-at-what-deploys-and-tag-tier.md))
-**Rev:** 5
+[ADR 0019 rev 8](0019-boundary-at-what-deploys-and-tag-tier.md))
+**Rev:** 6
 
 ## Revisions
 
+- **rev 6** — 2026-12-20 — states the design-first reason in its own words rather than as the
+  deleted repository contributing guide's rule; what was chosen is unchanged, so the `Decided` date
+  does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 5** — 2026-12-05 — drops the tooling-silo rule as a premise. The Python tooling lives in one
   root project and the root-manifest assertion is gone, so nothing forces the package roots off the
   repository root, and the passages that argued from the rule are restated on the grounds that stand
@@ -39,7 +42,7 @@ phase 2 Container closed and the decomposition this projects landed as
 **Documents across the tree deferred a location to this decision by name.**
 [The module contract](../contracts/module-contract.md) states a module's parts and leaves their
 concrete locations — which directory holds a module's files, and where the registration list lives —
-to the repository layout. [ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md) chose the
+to the repository layout. [ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md) chose the
 boundary-contract mechanism and left the schema's location open, which is what held #7
 boundary-contract codegen from building it. No element of the architecture model carried a source
 `link`, and where that source would sit was undecided. So the layout was a blocking dependency rather
@@ -54,11 +57,11 @@ What is left to decide is what the roots are called, what sits in neither, and w
 go.
 
 **A repository layout is a projection of the container decomposition onto directories**, which is why
-this decision waited on one. [ADR 0019 rev 7](0019-boundary-at-what-deploys-and-tag-tier.md) decided
+this decision waited on one. [ADR 0019 rev 8](0019-boundary-at-what-deploys-and-tag-tier.md) decided
 two containers behind one origin, and that the provisioning material shipped beside the image falls
 outside the boundary altogether. The third thing the projection has to hold is older: the boundary
 schema belongs to neither container, which is
-[ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)'s and which ADR 0019 rev 7 reasons from
+[ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md)'s and which ADR 0019 rev 8 reasons from
 rather than decides.
 
 **The module is where the projection stops being obvious.** A module is "added and removed as a unit",
@@ -71,7 +74,7 @@ with test files, and one registration entry per upstream-backed
 module — walking populations that can be read off the tree.
 
 **Generated output has no say in where it sits.** A compiler reads a package where the package is, so
-the Go and TypeScript types [ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md) emits are
+the Go and TypeScript types [ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md) emits are
 inside the package that consumes them whatever this record prefers.
 
 ## Decision
@@ -87,10 +90,10 @@ product rather than running in it.
 - **`frontend/` is the npm package root.** `package.json` sits there; `src/` holds the sources Vite
   builds, with the framework half under `src/lib/`.
 - **`boundary/openapi.yaml` is the one boundary schema.** It is owned by neither package
-  ([ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)), so it is inside neither, and the
+  ([ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md)), so it is inside neither, and the
   directory is named for what the repository already calls the thing.
 - **`deploy/` holds what a release carries beside the image** — the deployment recipe and the example
-  configuration file ([ADR 0020 rev 6](0020-release-artifact-set-and-operator-tooling.md)). Outside
+  configuration file ([ADR 0020 rev 7](0020-release-artifact-set-and-operator-tooling.md)). Outside
   both packages, because it is outside the boundary: it runs nowhere the system runs.
 - **The `Dockerfile` is at the repository root.** A build that produces one image from a Go binary and
   a built bundle has a context spanning both package roots, so the file belongs to neither of them; of
@@ -152,13 +155,13 @@ project with documentation inside it.
 
 **`api/openapi.yaml`**, the widely used Go project-layout convention for exactly this file. Rejected
 because it names the wrong thing: sitting beside `backend/`, an `api/` directory reads as the API the
-backend serves — the ownership [ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md) refuses,
+backend serves — the ownership [ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md) refuses,
 since a schema owned by one side is a schema that side can change alone. *Boundary* is the word this
 repository already uses for the contract and for the types generated from it.
 
 **`openapi.yaml` at the repository root**, expressing "owned by neither" as strongly as a path can and
 adding no directory for one file. The honest position is that it works, and that the directory holds
-one file with no second occupant anyone can name — ADR 0008 rev 8 puts each generator in a package
+one file with no second occupant anyone can name — ADR 0008 rev 9 puts each generator in a package
 toolchain, reading the schema from outside both, so nothing there is waiting for a home. It is rejected
 on the top level's own shape rather than on a future file: the roots here each name what they hold,
 and the loose files beside them are the repository's front matter — the README, the licence, the task
@@ -185,7 +188,7 @@ mechanically rather than by intent, which is the stronger statement for a privat
 
 **Say nothing about the `Dockerfile` or the release material**, on the ground that the tickets building
 them will decide. Rejected: each would then invent a path at build time, which is the plausible
-invention [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)'s design-first rule exists to prevent, and
+invention that writing a decision down before building it exists to prevent, and
 the second one to be invented would have to argue against the first rather than against a record.
 
 ## Consequences
@@ -208,7 +211,7 @@ the second one to be invented would have to argue against the first rather than 
   where the Dockerfile's root placement lands.
 - **The model's `link` properties gain their targets with the source they point at.** This record
   supplies the layout a `link` needs; no source exists, and that is what keeps every element without
-  one. How ADR 0019 rev 7 words its own deferral is that record's to change, so this one does not
+  one. How ADR 0019 rev 8 words its own deferral is that record's to change, so this one does not
   count its reasons — a claim about another record's argument goes stale when that record is revised,
   and a pinned citation is green either way, the pin being current while what it is attached to is
   not.

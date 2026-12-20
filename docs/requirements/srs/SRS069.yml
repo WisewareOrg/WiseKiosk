@@ -35,12 +35,12 @@ rationale: |
   It is stated once, for every module, rather than per module. What the display owes when a module
   stops drawing does not vary with which module stopped - the sentence is the same sentence each time -
   so it stays on the framework need and no module restates it
-  (ADR 0012 rev 3, docs/contracts/module-contract.md).
+  (ADR 0012 rev 4, docs/contracts/module-contract.md).
   What the display does once the fault clears is not here: that is
   SRS070's<!-- The display comes back on its own when the backend does -->, and a display that
   contained a fault and then held the report for ever would satisfy this item completely.
 ref: ''
-reviewed: j-DRJWK95t9Yy41BQNoChB18vu2sYi86vpgBmeRgr6I=
+reviewed: kNxd2Fc5eHpssREW-cw0M46NzNtOvtQT926ksFzvXg0=
 status: accepted
 text: |
   When a module's own rendering fails, the display shall say in that module's place that the module

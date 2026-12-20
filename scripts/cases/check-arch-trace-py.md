@@ -102,7 +102,7 @@ above, so the pair separates *unbound* from *bound less often*. **Read in CI as 
 PR #134 the `architecture` job's last step fails while `check-arch` above it passes, confirming the
 step is wired, reached and able to fail its job.
 
-**The last two rows are question 10, *Unjudged input*, from both sides.** The mis-spelled status is
+**The last two rows are input outside the set the check recognises, from both sides.** The mis-spelled status is
 the sharp one: comparing against `accepted` alone reads it as *not accepted*, indistinguishable from
 being correctly out of scope. That count belongs in the unplaceable message and not only the success
 line — with an untagged item's status mis-spelled, both are absent, and the shrinkage would be real

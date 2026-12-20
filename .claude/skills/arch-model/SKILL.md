@@ -12,7 +12,7 @@ description: >-
 
 Sources: [`docs/architecture/model/`](../../../docs/architecture/model/) — `wisekiosk.likec4` (logical),
 `deployment.likec4`, `views.likec4`. The boundary, what earns an element a place, and where a tag sits
-are [ADR 0019 rev 7](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s;
+are [ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s;
 [`docs/architecture/README.md`](../../../docs/architecture/README.md) holds the declaring and editing
 rules.
 
@@ -43,8 +43,9 @@ Two rules do the real work, and neither gate can check either:
 
 - **A tag sits where the item obliges the thing it sits on**, not where the item is merely plausible.
   Both gates read green either way — a tag renders nowhere, and the trace gate asks only that every
-  accepted item is tagged *somewhere*. This is question 18 on
-  [`CONTRIBUTING.md`](../../../CONTRIBUTING.md)'s checklist for that reason.
+  accepted item is tagged *somewhere*. It is a review obligation of
+  [ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md) for that
+  reason.
 - **Depth does not make the finer placement the right one.** An item quantifying over every output a
   container produces belongs on the container even where components are drawn beneath it. An item one
   component determines belongs on the component.

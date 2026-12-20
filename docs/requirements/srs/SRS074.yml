@@ -4,7 +4,7 @@ header: |
   The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count
 level: 77
 links:
-- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
+- SYS012: YDsffo0dKiqPNGPp1W5xkuGVvc0nzqrIBFEhGb9ap-s=
 normative: true
 rationale: |
   Sixteen a craft keeps the three crafts' rotation within the forty-eight items the rotation bar draws

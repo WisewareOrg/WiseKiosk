@@ -4,7 +4,7 @@ header: |
   Pending: module error-state render test
 level: 1.2
 links:
-- SRS001: iiSSQQzhBocL5Z6iFh7XUXyhUlGJA6SqUWFZ7O-w-lk=
+- SRS001: _Q0K64x5aMpqISUURDmuPxzzfyuVAAh86iWlqaOugQA=
 normative: true
 rationale: |
   Driven from the registered module set, because an error state is rendered by each module's own
