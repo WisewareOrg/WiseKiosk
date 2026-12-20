@@ -32,7 +32,7 @@ type slot[Card any] struct {
 
 // Board holds the cards of a fixed number of places and the record of photos answered. Build one with New.
 type Board[Card any] struct {
-	// lock serialises Serve and guards slots and answered. It is a one-slot channel, not a
+	// lock serialises Serve and Amend and guards slots and answered. It is a one-slot channel, not a
 	// sync.Mutex: testing/synctest counts a goroutine blocked on a channel as durably blocked,
 	// and not one blocked on a mutex, so a test cannot wait for a second request to queue on one.
 	lock  chan struct{}
@@ -73,32 +73,48 @@ func (f Fill) Record(path string, err error) {
 	}
 }
 
-// Serve answers place from its held card when the box matches and Hold has not passed; otherwise it runs
-// fill exclusively (no other Serve is in fill, or reads the board, until it returns) under a context
-// detached from the request (a fill the page gives up on finishes), holds the card fill returns for the
-// box, and returns a shallow copy: its slices are the held card's and must not be written.
-// A nil card from fill means the place has none, and is not held.
+// Amend runs fill exclusively (no other Serve or Amend is in fill, or reads the board, until it returns)
+// under a context detached from the request (a fill the page gives up on finishes), handing it a shallow
+// copy of the card held for place at this box within Hold, or nil when none is held. The card fill
+// returns is held for the box and returned as a shallow copy: its slices are the held card's and must
+// not be written. A card returned while one was held keeps the held moment; any other is held from now.
+// A nil card or an error leaves the place as it was, and is returned as is.
 // The caller validates place (0 <= place < the count given to New) and the box (each side at least 1);
-// Serve does not.
-func (b *Board[Card]) Serve(ctx context.Context, place, width, height int,
-	fill func(ctx context.Context, f Fill) (*Card, error)) (*Card, error) {
+// Amend does not.
+func (b *Board[Card]) Amend(ctx context.Context, place, width, height int,
+	fill func(ctx context.Context, f Fill, held *Card) (*Card, error)) (*Card, error) {
 	b.lock <- struct{}{}
 	defer func() { <-b.lock }()
 
-	held := &b.slots[place]
-	if held.width == width && held.height == height && time.Since(held.at) < Hold {
-		card := held.card
-		return &card, nil
+	entry := &b.slots[place]
+	var held *Card
+	moment := time.Now()
+	if entry.width == width && entry.height == height && time.Since(entry.at) < Hold {
+		card := entry.card
+		held, moment = &card, entry.at
 	}
 
 	maps.DeleteFunc(b.answered, func(_ photoKey, at time.Time) bool { return time.Since(at) >= Hold })
-	card, err := fill(context.WithoutCancel(ctx), Fill{answered: b.answered, width: width, height: height})
+	card, err := fill(context.WithoutCancel(ctx), Fill{answered: b.answered, width: width, height: height}, held)
 	if err != nil || card == nil {
 		return nil, err
 	}
-	*held = slot[Card]{width: width, height: height, card: *card, at: time.Now()}
+	*entry = slot[Card]{width: width, height: height, card: *card, at: moment}
 	copied := *card
 	return &copied, nil
+}
+
+// Serve answers place from its held card when the box matches and Hold has not passed; otherwise it
+// holds the card fill returns, as Amend does. A nil card from fill means the place has none, and is not
+// held.
+func (b *Board[Card]) Serve(ctx context.Context, place, width, height int,
+	fill func(ctx context.Context, f Fill) (*Card, error)) (*Card, error) {
+	return b.Amend(ctx, place, width, height, func(ctx context.Context, f Fill, held *Card) (*Card, error) {
+		if held != nil {
+			return held, nil
+		}
+		return fill(ctx, f)
+	})
 }
 
 // Write answers a Route's payload: 204 for nil, else JSON 200.

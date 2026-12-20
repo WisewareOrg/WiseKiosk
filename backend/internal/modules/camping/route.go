@@ -6,6 +6,7 @@ import (
 	"errors"
 	"math/rand/v2"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
@@ -31,7 +32,7 @@ func newRoute(transport http.RoundTripper, pick func(n int) int) CampingRoute {
 	p := &places{
 		records: upstream.NewSupplier(Config(), transport),
 		photos:  upstream.NewSupplier(photoConfig(), transport),
-		board:   moodboard.New[boundary.CampingPayload](maxCount),
+		board:   moodboard.New[held](maxCount),
 		pick:    pick,
 	}
 	return CampingRoute{card: upstream.Route[boundary.CampingRequest, *boundary.CampingPayload]{
@@ -49,7 +50,7 @@ func (cr CampingRoute) PostApiCamping(w http.ResponseWriter, r *http.Request) {
 // places fills an empty place with a campground drawn from those no place holds.
 type places struct {
 	records, photos *upstream.Supplier
-	board           *moodboard.Board[boundary.CampingPayload]
+	board           *moodboard.Board[held]
 	pick            func(n int) int
 
 	// eligible is the campgrounds of the list answered at listAt; both are read and written inside a fill,
@@ -58,24 +59,83 @@ type places struct {
 	listAt   time.Time
 }
 
-// serve answers the request's place with its held card, or fills the place. A nil card means the
-// place has no campground.
+// held is a campground kept in its place: its card without photos, its photos' paths in the source's
+// list order, and each path's shaped photo, nil until it lands.
+type held struct {
+	card   boundary.CampingPayload
+	paths  []string
+	shaped [][]byte
+}
+
+// serve answers the request's place with its held card, asking again for any photo it names that has
+// not landed, or fills the place. A nil card means the place has no campground.
 func (p *places) serve(ctx context.Context, request boundary.CampingRequest) (*boundary.CampingPayload, error) {
 	if err := validatePlace(request); err != nil {
 		return nil, upstream.Invalid(err.Error())
 	}
-	card, err := p.board.Serve(ctx, request.Position-1, request.Width, request.Height,
-		func(ctx context.Context, f moodboard.Fill) (*boundary.CampingPayload, error) {
-			return p.fill(ctx, f, request)
+	h, err := p.board.Amend(ctx, request.Position-1, request.Width, request.Height,
+		func(ctx context.Context, f moodboard.Fill, h *held) (*held, error) {
+			return p.fill(ctx, f, h, request)
 		})
-	if card != nil {
-		card.Photos = card.Photos[:min(request.Photos, len(card.Photos))]
+	if h == nil {
+		return nil, err
 	}
-	return card, err
+	card := h.card
+	for _, body := range h.shaped {
+		if body != nil && len(card.Photos) < request.Photos {
+			card.Photos = append(card.Photos, body)
+		}
+	}
+	return &card, err
 }
 
-// fill draws a campground no place holds and shapes its card.
-func (p *places) fill(ctx context.Context, f moodboard.Fill, request boundary.CampingRequest) (*boundary.CampingPayload, error) {
+// fill draws a campground no place holds when h is nil, and otherwise takes h; then asks, in list
+// order, for each photo the request names that has not landed and the mood board's record does not
+// hold. A held card's failed retry leaves it as it was.
+func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request boundary.CampingRequest) (*held, error) {
+	if h == nil {
+		var err error
+		if h, err = p.draw(ctx, f, request); h == nil {
+			return nil, err
+		}
+	} else {
+		h.shaped = slices.Clone(h.shaped)
+	}
+
+	var first error
+	landed := false
+	for i, path := range h.paths[:min(request.Photos, len(h.paths))] {
+		if h.shaped[i] != nil {
+			landed = true
+			continue
+		}
+		if f.Done(path) {
+			continue
+		}
+		body, err := upstream.Get(ctx, p.photos, photoTarget(path, photoWidth), func(body []byte) ([]byte, error) {
+			return photo.Process(body, request.Width, request.Height)
+		})
+		f.Record(path, err)
+		if err != nil {
+			first = cmp.Or(first, err)
+			// A timeout has cost the supplier's whole deadline with the board's lock held, so the fill
+			// stops rather than spend another deadline on the next photo.
+			var failure *upstream.Error
+			if errors.As(err, &failure) && failure.Outcome == upstream.Timeout {
+				break
+			}
+			continue
+		}
+		h.shaped[i], landed = body, true
+	}
+	if !landed {
+		return nil, first
+	}
+	return h, nil
+}
+
+// draw picks a campground no place holds and shapes its card without photos.
+func (p *places) draw(ctx context.Context, f moodboard.Fill, request boundary.CampingRequest) (*held, error) {
 	if p.listAt.IsZero() || time.Since(p.listAt) >= listHold {
 		eligible, err := upstream.Get(ctx, p.records, listURL, parseCampgrounds)
 		if err != nil {
@@ -93,32 +153,13 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, request boundary.Ca
 	if err != nil {
 		return nil, err
 	}
-
-	var shaped [][]byte
-	var first error
-	for _, path := range chosen.photos[:min(request.Photos, len(chosen.photos))] {
-		body, err := upstream.Get(ctx, p.photos, photoTarget(path, photoWidth), func(body []byte) ([]byte, error) {
-			return photo.Process(body, request.Width, request.Height)
-		})
-		f.Record(path, err)
-		if err != nil {
-			first = cmp.Or(first, err)
-			// A timeout has cost the supplier's whole deadline with the board's lock held, so the fill
-			// stops rather than spend another deadline on the next photo.
-			var failure *upstream.Error
-			if errors.As(err, &failure) && failure.Outcome == upstream.Timeout {
-				break
-			}
-			continue
-		}
-		shaped = append(shaped, body)
-	}
-	if len(shaped) == 0 {
-		return nil, first
-	}
-	return &boundary.CampingPayload{
-		Name: trimName(chosen.name), Park: about.name, State: stateOf(chosen, about),
-		ParkDescription: about.description, Description: chosen.description,
-		MediaType: boundary.CampingMediaTypeImagejpeg, Photos: shaped,
+	return &held{
+		card: boundary.CampingPayload{
+			Name: trimName(chosen.name), Park: about.name, State: stateOf(chosen, about),
+			ParkDescription: about.description, Description: chosen.description,
+			MediaType: boundary.CampingMediaTypeImagejpeg,
+		},
+		paths:  chosen.photos,
+		shaped: make([][]byte, len(chosen.photos)),
 	}, nil
 }
