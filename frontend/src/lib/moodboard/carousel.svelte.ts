@@ -1,3 +1,5 @@
+import { untrack } from 'svelte';
+
 export interface Carousel<T> {
   /** The first turn whose key is at least the position held, else the first: a landing read neither restarts nor holds. */
   readonly current: T | undefined;
@@ -24,13 +26,13 @@ export function createCarousel<T>(options: {
   const current = $derived(turns.find((turn) => options.key(turn) >= at) ?? turns[0]);
 
   $effect(() => {
-    options.onTurn();
+    untrack(options.onTurn);
     const advance = setInterval(() => {
       if (current !== undefined) {
         const next = turns.find((turn) => options.key(turn) > options.key(current)) ?? turns[0];
         at = options.key(next);
       }
-      options.onTurn();
+      untrack(options.onTurn);
     }, options.seconds() * 1000);
     return () => clearInterval(advance);
   });
