@@ -304,51 +304,33 @@
     "campingOptions": {
       "title": "Camping options",
       "description": "The camping module's section: what a placement of the module asks of it. Every key is omissible, and a placement configured with none of them takes the defaults below (SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->).",
-      "$comment": "The if/then ladder in allOf encodes the interval's floor, the longer of 12.21 s and six seconds a photo, and its default, the longer of 45 s and that floor, one rung per photo count, the top rung being the photo count's maximum; JSON Schema cannot state either as a computation on another property.",
+      "$comment": "The interval's floor, the longer of 12.21 s and six seconds a photo, and its default, the longer of 45 s and that floor, are computed on another property, which JSON Schema cannot state; validate.ts enforces and fills them, and the minimum here is the one-photo floor.",
       "type": "object",
-      "allOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "count": {
-              "title": "Count",
-              "description": "How many campgrounds the module shows.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 24,
-              "default": 8
-            },
-            "photos_per_campground": {
-              "title": "Photos per campground",
-              "description": "How many of a campground's photos the module shows.",
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 14,
-              "default": 6
-            },
-            "rotation_interval_seconds": {
-              "title": "Rotation interval seconds",
-              "description": "Seconds each turn of a campground is shown before the rotation advances; no shorter than the turns need, and by default the longer of 45 seconds and that floor.",
-              "type": "number"
-            }
-          }
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "title": "Count",
+          "description": "How many campgrounds the module shows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24,
+          "default": 8
         },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 1 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 12.21, "default": 45 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 2 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 12.21, "default": 45 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 3 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 18, "default": 45 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 4 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 24, "default": 45 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 5 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 30, "default": 45 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 6 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 36, "default": 45 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 7 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 42, "default": 45 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 8 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 48, "default": 48 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 9 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 54, "default": 54 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 10 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 60, "default": 60 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 11 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 66, "default": 66 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 12 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 72, "default": 72 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 13 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 78, "default": 78 } } } },
-        { "if": { "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 14 } } }, "then": { "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 84, "default": 84 } } } }
-      ]
+        "photos_per_campground": {
+          "title": "Photos per campground",
+          "description": "How many of a campground's photos the module shows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14,
+          "default": 6
+        },
+        "rotation_interval_seconds": {
+          "title": "Rotation interval seconds",
+          "description": "Seconds each turn of a campground is shown before the rotation advances; no shorter than the turns need, and by default the longer of 45 seconds and that floor.",
+          "type": "number",
+          "minimum": 12.21
+        }
+      }
     }
   }
 }
