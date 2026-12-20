@@ -11,17 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST147_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
   path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
-  type: file
-- keyword: func TestTST147_TheImageHostIsAskedForEachPhotoAtAThousandPixelsWide
-  path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
+  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
   type: file
 - keyword: 'test(`TST147: asks for the box'
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
   type: file
-reviewed: tFVmZ2HuFYUpEMe-2OWMYZ9oUFsSv9qrPtJDA3nJYl4=
+reviewed: z1W9hhe7ujccKvaULfFtleWhW-GxsLG1Wa4QaFTqmD4=
 status: proposed
 text: |
   Given, at the module's route against a staged source, boxes of two shapes in whole device

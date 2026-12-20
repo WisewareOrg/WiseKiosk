@@ -353,6 +353,7 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 	paddedTo := func(body []byte, n int) []byte {
 		return append(bytes.Clone(body), bytes.Repeat([]byte(" "), n-len(body))...)
 	}
+	pastDecodeBound := phototest.Encode(phototest.Ramp(3, 666667, 255), phototest.Lossless)
 	undecodable := []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")
 	ineligible := c(1)
 	ineligible.rv, ineligible.trailer = "0", "0"
@@ -409,6 +410,8 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			want: []string{"c1", "c1"}, lists: 1, parks: 1, photos: 1},
 		{name: "TST151: a PNG one byte over the photo ceiling", stage: answers(photoAt("/c1/p1.jpg"), paddedTo(png, 1<<20+1)), requests: twice(1),
 			want: []string{"oversize", "c2"}, lists: 1, parks: 2, photos: 2},
+		{name: "TST151: a PNG one pixel past the decode bound", stage: answers(photoAt("/c1/p1.jpg"), pastDecodeBound), requests: requestsFor(1, 2),
+			want: []string{"c1"}, counts: map[int]int{0: 1}, lists: 1, parks: 1, photos: 2},
 		{name: "TST151: a list at the records ceiling", stage: listAt(8 << 20), requests: requestsFor(1, 2), want: []string{"c1"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST151: a list one byte over the records ceiling", stage: listAt(8<<20 + 1), requests: requestsFor(2, 2), want: []string{"oversize", "oversize"}, lists: 1},
 		{name: "TST119: a campground naming an http address and another host among valid photos", stage: func(w *world) { w.stage(hostile, mixed) }, requests: requestsFor(2, 2),
@@ -816,7 +819,7 @@ func TestTST147_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePe
 	}
 }
 
-func TestTST147_TheImageHostIsAskedForEachPhotoAtAThousandPixelsWide(t *testing.T) {
+func TestTheImageHostIsAskedForEachPhotoAtAThousandPixelsWide(t *testing.T) {
 	w := newWorld(t)
 	listed := campgroundN(1)
 	listed.images = []string{photoAddress("/c1/p1.jpg"), photoAddress("/c1/p2.jpg?maxwidth=5&x=1")}

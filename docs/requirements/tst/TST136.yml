@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
+  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
   type: file
 - keyword: func TestTST136_RequestsAtOnceForOnePlaceFetchItsPhotosOnceThoughTheFirstGivesUp
   path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
+  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
   type: file
-reviewed: l5S3UHFmABrp_OsKBrEF8QDJS_Pq95JgULVA0JJbua4=
+reviewed: -Xh37EhBbUL1Xpt724mzvZLVUDpOp3IjbONsah103ao=
 status: proposed
 text: |
   Given, at the module's route under the module's own clock against a staged source, a

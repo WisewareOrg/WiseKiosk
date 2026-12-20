@@ -9,19 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST139_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
+- keyword: func TestTST139_TheShippedRecordsPolicyHoldsAFailureAtLeastFiveMinutes
   path: backend/internal/modules/camping/camping_test.go
-  sha: 10620b89f86c63c89c7a1d503ec07f7e045f8303bed0e6845e02557061f69a96
+  sha: 9e02e3ac158e182f4ad96a973fe371d0a71a950439f66aef54927c868e0de133
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
+  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: Bi4bj0MGLZQtgZ4bPesozl53EKLuj8xud3hwcX_urEE=
+reviewed: W_TFIb4KWd6LvRkiJ7oBYQixV1AkhmMOZYq9UV5Vm1s=
 status: proposed
 text: |
   Given the policy the module's route declares for its list and parks, observe its hold for a

@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
+  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
   type: file
 - keyword: 'TST133: words a read none of whose places'
   path: frontend/src/modules/camping/camping.test.ts
@@ -33,7 +33,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
   type: file
-reviewed: SmSZH2kwNL2kDB2S7e3XrbA6DNskD9chPvkTI62-WEs=
+reviewed: vSOsQ9V_EamNmNJz2wXVtrfrDAjPUGAZL89nQjRRQ7s=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,

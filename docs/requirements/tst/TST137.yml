@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
+  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
   type: file
 - keyword: 'test(''TST137: shows a changed answer'
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
   type: file
-reviewed: 4norUZ8H55XTOOXbp8thnl_NFyIl5cAs9D_ljaIgsfA=
+reviewed: 7DSwFTzNRj08zZmXU4OLVHiiMnFjQ_CLfWXxEjhmerQ=
 status: proposed
 text: |
   Given, at the module's route under the module's own clock against a staged source, a

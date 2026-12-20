@@ -343,14 +343,25 @@ func FuzzParsePark(f *testing.F) {
 	})
 }
 
-func TestTST139_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes(t *testing.T) {
+func TestTST139_TheShippedRecordsPolicyHoldsAFailureAtLeastFiveMinutes(t *testing.T) {
+	if got := Config().NegativeTTL; got < 5*time.Minute {
+		t.Errorf("the records hold a failure %s, want at least 5m", got)
+	}
+}
+
+func TestTST121_TheShippedPhotosPolicyNamesNoSecretAndNoInjector(t *testing.T) {
+	photos := photoConfig()
+
+	if photos.Secret != "" || photos.Inject != nil {
+		t.Errorf("the photos' policy names the secret %q and an injector (%t), want neither: the key cannot reach the image host", photos.Secret, photos.Inject != nil)
+	}
+}
+
+func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndTheKeyInAHeader(t *testing.T) {
 	records, photos := Config(), photoConfig()
 
 	if records.SuccessTTL != 0 || photos.SuccessTTL != 0 {
 		t.Errorf("success holds = records %s, photos %s, want neither supplier to hold a success", records.SuccessTTL, photos.SuccessTTL)
-	}
-	if records.NegativeTTL < 5*time.Minute {
-		t.Errorf("the records hold a failure %s, want at least 5m", records.NegativeTTL)
 	}
 	if photos.NegativeTTL != 0 {
 		t.Errorf("the photos hold a failure %s, want none", photos.NegativeTTL)
@@ -376,10 +387,6 @@ func TestTST139_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailu
 	}
 	if request.URL.String() != before {
 		t.Errorf("the records' secret changed the address: %s to %s, want it in the header alone", before, request.URL)
-	}
-
-	if photos.Secret != "" || photos.Inject != nil {
-		t.Errorf("the photos' policy names the secret %q and an injector (%t), want neither: the key cannot reach the image host", photos.Secret, photos.Inject != nil)
 	}
 }
 

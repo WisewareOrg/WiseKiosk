@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST121_TheKeyReachesOnlyTheRecordsHostAndNeverInAnAddress
   path: backend/internal/modules/camping/route_test.go
-  sha: 03a25a4b5005d5cd422c7535bb0edc5d3c7277129424c852c9a1f880480d5779
+  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
   type: file
-- keyword: func TestTST139_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
+- keyword: func TestTST121_TheShippedPhotosPolicyNamesNoSecretAndNoInjector
   path: backend/internal/modules/camping/camping_test.go
-  sha: 10620b89f86c63c89c7a1d503ec07f7e045f8303bed0e6845e02557061f69a96
+  sha: 9e02e3ac158e182f4ad96a973fe371d0a71a950439f66aef54927c868e0de133
   type: file
-reviewed: QDv_wWMzErBGA44joQ8XBzudYiAkIK5Muxd6K8o5dF0=
+reviewed: -9pz8CsjkAwl8cQwCmR9-NpFHVOERl14b2xFbVZwBl4=
 status: proposed
 text: |
   Given, at the module's route, a staged records host and a staged image host and the key
