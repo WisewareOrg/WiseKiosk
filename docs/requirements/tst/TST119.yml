@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 7f01686091e01fb14dafe7f25016fbac95d9b2f6b2df916c473202e10b751de7
+  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
   type: file
-reviewed: xp13APxClOmOPVAE3Z4sN9bqKNLrQ8Jw9tY4MeiL9Ww=
+reviewed: muBz289uLOTlXu5iD-Xb8LBIUBjzn_V7ij5IPc9CBAo=
 status: proposed
 text: |
   Given photo addresses in the module's shaping, without a network, apply an http scheme, a

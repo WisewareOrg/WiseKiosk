@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: func TestTST122_ValidatePlaceAdmitsEachBoundAndRefusesJustPastWithoutEchoingIt
   path: backend/internal/modules/camping/route_test.go
-  sha: 7f01686091e01fb14dafe7f25016fbac95d9b2f6b2df916c473202e10b751de7
+  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
   type: file
 - keyword: func TestTST122_AnInvalidRequestIsRefusedBeforeItsKeptPlaceIsAnsweredOrAnythingAsked
   path: backend/internal/modules/camping/route_test.go
-  sha: 7f01686091e01fb14dafe7f25016fbac95d9b2f6b2df916c473202e10b751de7
+  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
   type: file
-reviewed: cDZPzVqgRtOpigs9ovoLe6mRDneEqPr3lnaI83mb1L0=
+reviewed: tjmDIGX83_FBBqy0bfILG1ctm3f9JhjhmcBqUgLh1XQ=
 status: proposed
 text: |
   Given camping's route against a staged source, apply requests whose parameters sit at each
