@@ -55,8 +55,8 @@ Stated here so the spec reads whole.
 - **The failed card keeps its header band and divider, empty, holding the title line's height; the
   reason is the card's only text; the rotation bar stays drawn on the failed turn and steps onto its
   segment**.
-- **In a region shared with other modules, the card takes the height left; the photo fills what the
-  header and bar leave**.
+- **In a third, the card takes the height the frame gives it; the photo fills what the
+  header and bar leave**. Elsewhere the card keeps its own height.
 - **The module composes inside whatever region it is handed** and does not choose or
   size its place on the display; a sensible configuration is the operator's responsibility.
 
@@ -105,9 +105,9 @@ anchor, as every full-width region is anchored.
   column; only the body gives height up. A third shorter than that gives a shorter body at the same
   width. Below what the card's chrome needs (83.6 px: border, padding, header band, two gaps and the bar)
   the frame decides: content larger than its band overflows the frame rather than being clipped.
-- **A region shared with other modules** — the card takes the height the other modules leave, and the
-  photograph fills what the header and bar leave of it, as in a third. A region shared with a module
-  whose height follows its data refills the photographs when that height changes.
+- **A third** — the card takes the height the frame gives it, and the photograph fills what the
+  header and bar leave of it. In every other region the card keeps its own height, whatever the
+  other modules in the frame leave.
 
 The photograph is **cropped to fill**, never letterboxed or squeezed: `object-fit: cover`, anchored at
 the centre. A square, a 3:4 portrait and a 3:2 landscape product shot, all of which the feeds carry

@@ -170,6 +170,11 @@ declarations (`frontend/src/lib/regions.ts`, `placementStyle()`):
   `align-items: var(--content-anchor, flex-start)` on whichever axis carries its layout; `flex-start`
   is the documented default, read the same way by every consumer, for a flex container rendered
   outside a region context (a standalone story or test harness) where no `--content-anchor` is set.
+- **`--content-min-height`**, a CSS custom property set to `0` for the three centre bands
+  (`upper_third`, `middle_center`, `lower_third`), whose height the frame sets, and to `auto` for every
+  other region, whose height its content sets. A module whose card gives height up in a band reads it
+  as `min-height: var(--content-min-height, auto)` on its root; `auto` is the documented default for
+  content rendered outside a region context where none is set.
 
 Both values exist so a module's own content hugs the edge its region sits against — a module in a
 right-edge region reading right, one in a left-edge region reading left — the same shape as

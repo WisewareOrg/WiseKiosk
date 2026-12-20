@@ -119,8 +119,8 @@ each other.
 
 | Shape | Regions | Card (outer) | Header band | Body | Worst text turn |
 |---|---|---|---|---|---|
-| Column | `top_left`, `top_center`, `top_right`, `bottom_left`, `bottom_center`, `bottom_right` | 618.4 × 665.6 | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
-| Bar | `top_bar`, `bottom_bar` | 618.4 × 665.6, at the region's anchor | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
+| Column | `top_left`, `top_center`, `top_right`, `bottom_left`, `bottom_center`, `bottom_right` | 618.4 × 669.6 | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
+| Bar | `top_bar`, `bottom_bar` | 618.4 × 669.6, at the region's anchor | 60.4 | **582.0 × 557.0** | fits, 25.2 px spare |
 | Third, at its tallest (338.4) | `upper_third`, `middle_center`, `lower_third` | 618.4 × 338.4 | 60.4 | **582.0 × 229.8** | **overflows, 302.0 px** |
 
 - **Column.** The height is the card's own, the same for every campground and on both turns: the
@@ -138,8 +138,8 @@ each other.
     SRS031<!-- Content too large for its region overflows --> has content do. No overflow mechanism
     is drawn and no region is ruled out: a placement that leaves the text turn room is the
     configuration's (*The rulings this composition rests on*).
-- **A region shared with other modules.** The card takes the height the other modules leave, and the
-  body takes what the header and bar leave of it, as in a third.
+- **Elsewhere than a third**, the card keeps its own height, whatever the other modules in the frame
+  leave.
 
 ### The worst text turn
 

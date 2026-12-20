@@ -67,7 +67,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     width: var(--frame-column-width);
-    min-height: 0;
+    min-height: var(--content-min-height, auto);
     text-align: left;
   }
 

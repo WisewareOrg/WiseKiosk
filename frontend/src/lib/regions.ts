@@ -10,6 +10,8 @@ export interface RegionPlacement {
   readonly horizontal: 'start' | 'center' | 'end';
   /** Where it sits along the vertical axis. */
   readonly vertical: 'start' | 'center' | 'end';
+  /** Whether the frame sets the region's height (a centre band) or its content does. */
+  readonly height: 'frame' | 'content';
 }
 
 const FRAME_COLUMN_COUNT = 3;
@@ -40,21 +42,21 @@ export const FRAME_ROWS = 'auto auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr
  * rather than two lists; `regions.test.ts` reads the schema and asserts they agree.
  */
 export const REGION_PLACEMENTS: Record<Region, RegionPlacement> = {
-  top_bar: { column: '1 / 4', row: '1', horizontal: 'center', vertical: 'start' },
+  top_bar: { column: '1 / 4', row: '1', horizontal: 'center', vertical: 'start', height: 'content' },
 
-  top_left: { column: '1', row: '2', horizontal: 'start', vertical: 'start' },
-  top_center: { column: '2', row: '2', horizontal: 'center', vertical: 'start' },
-  top_right: { column: '3', row: '2', horizontal: 'end', vertical: 'start' },
+  top_left: { column: '1', row: '2', horizontal: 'start', vertical: 'start', height: 'content' },
+  top_center: { column: '2', row: '2', horizontal: 'center', vertical: 'start', height: 'content' },
+  top_right: { column: '3', row: '2', horizontal: 'end', vertical: 'start', height: 'content' },
 
-  upper_third: { column: '1 / 4', row: '3', horizontal: 'center', vertical: 'start' },
-  middle_center: { column: '1 / 4', row: '4', horizontal: 'center', vertical: 'center' },
-  lower_third: { column: '1 / 4', row: '5', horizontal: 'center', vertical: 'end' },
+  upper_third: { column: '1 / 4', row: '3', horizontal: 'center', vertical: 'start', height: 'frame' },
+  middle_center: { column: '1 / 4', row: '4', horizontal: 'center', vertical: 'center', height: 'frame' },
+  lower_third: { column: '1 / 4', row: '5', horizontal: 'center', vertical: 'end', height: 'frame' },
 
-  bottom_left: { column: '1', row: '6', horizontal: 'start', vertical: 'end' },
-  bottom_center: { column: '2', row: '6', horizontal: 'center', vertical: 'end' },
-  bottom_right: { column: '3', row: '6', horizontal: 'end', vertical: 'end' },
+  bottom_left: { column: '1', row: '6', horizontal: 'start', vertical: 'end', height: 'content' },
+  bottom_center: { column: '2', row: '6', horizontal: 'center', vertical: 'end', height: 'content' },
+  bottom_right: { column: '3', row: '6', horizontal: 'end', vertical: 'end', height: 'content' },
 
-  bottom_bar: { column: '1 / 4', row: '7', horizontal: 'center', vertical: 'end' },
+  bottom_bar: { column: '1 / 4', row: '7', horizontal: 'center', vertical: 'end', height: 'content' },
 };
 
 /**
@@ -95,5 +97,7 @@ export function placementStyle(region: Region): string {
     // as `text-align`, and as `--content-anchor` for the flex rows text-align cannot place.
     `text-align:${anchor.text}`,
     `--content-anchor:${anchor.flex}`,
+    // `0` where the frame sets the height, so content gives height up; `auto` where content sets it.
+    `--content-min-height:${placement.height === 'frame' ? '0' : 'auto'}`,
   ].join(';');
 }
