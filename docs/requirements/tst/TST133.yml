@@ -11,23 +11,23 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
+  sha: 840e136342fd639289847f80a451bc4b1494cc74753f50e699dbcad5c4baf00d
   type: file
 - keyword: 'TST133, TST136: the second photo of the drawn campground refused'
   path: backend/internal/modules/camping/route_test.go
-  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
+  sha: 840e136342fd639289847f80a451bc4b1494cc74753f50e699dbcad5c4baf00d
   type: file
 - keyword: 'TST133: the first photo of the drawn campground timing out'
   path: backend/internal/modules/camping/route_test.go
-  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
+  sha: 840e136342fd639289847f80a451bc4b1494cc74753f50e699dbcad5c4baf00d
   type: file
 - keyword: 'TST133: every photo of the drawn campground refused'
   path: backend/internal/modules/camping/route_test.go
-  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
+  sha: 840e136342fd639289847f80a451bc4b1494cc74753f50e699dbcad5c4baf00d
   type: file
 - keyword: 'TST133: every photo of the drawn campground timing out'
   path: backend/internal/modules/camping/route_test.go
-  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
+  sha: 840e136342fd639289847f80a451bc4b1494cc74753f50e699dbcad5c4baf00d
   type: file
 - keyword: 'TST133: words a read none of whose places'
   path: frontend/src/modules/camping/camping.test.ts
@@ -49,7 +49,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
-reviewed: AOndnx9K92IGEvdzvKGvRr7GlEMzIh34DAKw0GtiVNU=
+reviewed: -8CMQG47FbmSxlgx6S59Wun7dKtub0tnezntMtZFH50=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,
