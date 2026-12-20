@@ -1,8 +1,10 @@
 package crafting
 
 import (
+	"bytes"
 	"fmt"
 	"image"
+	"image/png"
 	"math"
 	"net/http"
 	"slices"
@@ -234,7 +236,7 @@ func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver(t *
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			w := newWorld()
-			body := phototest.Encode(phototest.Ramp(40, 40, 255), 75)
+			body := png40()
 			w.Serve(photoURL("k1"), hosttest.Served{Body: append(body, make([]byte, row.size-len(body))...)})
 
 			if got := w.ask(place(boundary.Knitting, 1, 1, own)).Outcome; got != row.outcome {
@@ -242,4 +244,11 @@ func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver(t *
 			}
 		})
 	}
+}
+
+// png40 is a 40 x 40 PNG, the format whose trailing bytes a decoder ignores, so padded to a size it still decodes.
+func png40() []byte {
+	var out bytes.Buffer
+	_ = png.Encode(&out, phototest.Ramp(40, 40, 255))
+	return out.Bytes()
 }

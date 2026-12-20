@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	"image/png"
 	"math"
 	"net/http"
 	"net/url"
@@ -530,7 +531,7 @@ func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneB
 		outcome string
 	}{
 		{"a photo", func(w *world, size int) {
-			w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Body: padded(phototest.Encode(phototest.Ramp(40, 40, 255), 75), size, 0)})
+			w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Body: padded(png40(), size, 0)})
 		}, 1 << 20, "c1"},
 		{"a list", func(w *world, size int) {
 			w.Serve(listURL, hosttest.Served{Body: padded(list(campgroundN(1)), size, ' ')})
@@ -551,4 +552,11 @@ func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneB
 			})
 		}
 	}
+}
+
+// png40 is a 40 x 40 PNG, the format whose trailing bytes a decoder ignores, so padded to a size it still decodes.
+func png40() []byte {
+	var out bytes.Buffer
+	_ = png.Encode(&out, phototest.Ramp(40, 40, 255))
+	return out.Bytes()
 }
