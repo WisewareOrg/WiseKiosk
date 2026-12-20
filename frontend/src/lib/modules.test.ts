@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import Camping from '../modules/camping/Camping.svelte';
 import Clock from '../modules/clock/Clock.svelte';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
@@ -35,6 +36,11 @@ describe('the module registry', () => {
     const body = await postedBody(() => modules.weather.read!({ location: { lat: 42.36, lon: -71.06 } }));
 
     expect(body).toEqual({ lat: 42.36, lon: -71.06 });
+  });
+
+  it('registers camping, read every five minutes', () => {
+    expect(modules.camping.component).toBe(Camping);
+    expect(modules.camping.readIntervalMs).toBe(5 * 60 * 1000);
   });
 
   it('registers park-wait-times, read on the cadence SRS062/SRS063 set', () => {

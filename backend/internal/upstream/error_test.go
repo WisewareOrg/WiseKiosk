@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 )
 
 // The outcome table is the one place a failure becomes a status and a wire body.
@@ -197,7 +199,7 @@ func TestNoTwoCausesShareASpelling(t *testing.T) {
 // module named and answered as an undistinguished failure, not left unwritten.
 // TST029<!-- Rejected-request client-contract test -->
 func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
-	logged := captureLog(t)
+	logged := canarytest.CaptureLog(t)
 
 	recorder := answered(failingWith("readings", errors.New("a module bug")))
 
@@ -208,8 +210,8 @@ func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
 	if got := recorder.Body.String(); got != want {
 		t.Errorf("body = %q, want %q", got, want)
 	}
-	if !strings.Contains(logged.text(), "readings") {
-		t.Errorf("logged %q, want the module named", logged.text())
+	if !strings.Contains(logged.String(), "readings") {
+		t.Errorf("logged %q, want the module named", logged.String())
 	}
 }
 

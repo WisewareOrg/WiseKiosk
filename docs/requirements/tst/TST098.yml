@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
-reviewed: D8NDjbJ05NvK6ybxDa43N-TQAfklAnjO40FcA5zkiR0=
+reviewed: nUu41pB2OzrCzPZhabGa0Udbi4byEyBEY6fXEQBTs78=
 status: accepted
 text: |
   Given, at the module's route against a staged source whose posts each carry a distinct title and

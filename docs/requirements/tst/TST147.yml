@@ -1,17 +1,34 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: each camping photo the route answers is its box's size, or as large as its source allows, within the perceptual bound and the byte ceiling
-level: 142
+  each camping photo the route answers is its box's size, or as large as its source allows, within the perceptual bound and the byte ceiling
+level: 170
 links:
 - SRS119: Pr6xls_fNBRBrF1HjkuJ3flCxh45fhPfTdRossEcMU0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: mCPp03KG94Vja9rOCrYb0jVuAxhjEL6-FRx-FlN7xnQ=
+references:
+- keyword: 'test(`TST147: asks for the box'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  type: file
+- keyword: func TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
+  path: backend/internal/photo/photo_test.go
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
+  type: file
+- keyword: it('asks at the photo’s box in device pixels
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+  type: file
+reviewed: jB3Kg4LgbIAr7ekzy_vVtmXK3tnUkYwWJbNeQA5IxGk=
 status: proposed
 text: |
-  Pending: Given, at the module's route against a staged source, boxes of two shapes in whole device
+  Given, at the module's route against a staged source, boxes of two shapes in whole device
   pixels, and for each box photos larger than it on both sides, larger on one side only, one pixel
   larger on one side, exactly its size and one pixel smaller on one side, each published as a lossless
   image with a photograph's detail and as a JPEG at its box's size whose bytes per device pixel exceed
@@ -22,8 +39,7 @@ text: |
   its dimensions. Given a rendered page at a device pixel ratio above one, the module placed in turn
   in regions whose photo boxes differ in shape, one of them a fraction of a pixel on a side, apply a
   read, and observe each request ask for the box the page draws that place's photos in, in device
-  pixels, rounded to a whole pixel. Lands with #677 Camping module, phase 3: implementation; activated
-  and given a references entry then.
+  pixels, rounded to a whole pixel.
 verification-justification: |
   Settles, for each proportion and encoding staged, boxes of two shapes and a change of box, that
   every photo answered is its box's size or as large as its source allows, within the perceptual bound

@@ -7,6 +7,7 @@ import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
 import LibCardHost from '../../../src/lib/card/Card.mock.svelte';
+import LibCarouselHost from '../../../src/lib/moodboard/carousel.mock.svelte';
 import LibMarqueeHost from '../../../src/lib/marquee/Marquee.mock.svelte';
 import LibProgressBarHost from '../../../src/lib/progress-bar/ProgressBar.mock.svelte';
 import LitPanel from './LitPanel.svelte';
@@ -15,6 +16,7 @@ import Outlined from './Outlined.svelte';
 import Overflows from './Overflows.svelte';
 import RegionFill from './RegionFill.svelte';
 import Scrim from './Scrim.svelte';
+import Tall from './Tall.svelte';
 import Throws from './Throws.svelte';
 import TypeScale from './TypeScale.svelte';
 import Unavailable from './Unavailable.svelte';
@@ -23,6 +25,7 @@ import Unavailable from './Unavailable.svelte';
 export const modules: Record<string, ModuleEntry> = {
   fits: { component: Fits },
   overflows: { component: Overflows },
+  tall: { component: Tall },
   'type-scale': { component: TypeScale },
   grouped: { component: Grouped },
   'bright-image': { component: BrightImage },
@@ -31,6 +34,7 @@ export const modules: Record<string, ModuleEntry> = {
 
   // Hosts for the shared components' own render specs: each `.mock.svelte` sits beside its component.
   'lib-card': { component: LibCardHost },
+  'lib-carousel': { component: LibCarouselHost },
   'lib-marquee': { component: LibMarqueeHost },
   'lib-progress-bar': { component: LibProgressBarHost },
 

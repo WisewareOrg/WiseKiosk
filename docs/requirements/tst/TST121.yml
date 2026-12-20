@@ -1,21 +1,37 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the camping key goes only to its source's records host, and never in a request's address
+  the camping key goes only to its source's records host, and never in a request's address
 level: 143
 links:
 - SRS091: M5eh60SMcD7KYLr00hi850imMXGlie3vVN7-rI-dSjM=
 normative: true
 rationale: ''
 ref: ''
-reviewed: g4t6LLdULcubtu2-8zY23j6EZOYx8FsTVw-g7jTghDw=
+references:
+- keyword: func TestTST121_TheShippedPhotosPolicyNamesNoSecretAndNoInjector
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
+  type: file
+- keyword: func TestTST121_TheShippedRecordsPolicyPlacesTheKeyInAHeaderAlone
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
+  type: file
+- keyword: func TestAResolvedSecretReachesUpstreamAndNoResponse
+  path: backend/internal/upstream/get_test.go
+  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
+  type: file
+- keyword: func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute
+  path: backend/internal/modules/camping/canary_test.go
+  sha: 0dffa9be03a32c7f02906445f927c89762e90eab31452aa719cedaf8c8a6139e
+  type: file
+reviewed: C7a4jivwN2qEDVfo_c25Yb8YhYsQV6WJAtjYnTpzT08=
 status: proposed
 text: |
-  Pending: Given, at the module's route, a staged records host and a staged image host and the key
+  Given, at the module's route, a staged records host and a staged image host and the key
   delivered through its file, apply a request for an empty place, and observe that each request to the
   records host carries the key and none carries it in its address, and that no request to the image
-  host carries it, in a header or in its address. Lands with #677 Camping module, phase 3:
-  implementation; activated and given a references entry then.
+  host carries it, in a header or in its address.
 verification-justification: |
   Settles where the key travels on the requests the staged reads cause; that it appears in no reply,
   header or log is TST022<!-- Canary-secret leak test -->'s. Leaves unproven a request the staged

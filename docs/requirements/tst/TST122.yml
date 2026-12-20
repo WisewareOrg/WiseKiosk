@@ -1,23 +1,34 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the backend admits a camping request's place, photo number and box at their bounds and rejects them just past
-level: 144
+  the backend admits a camping request's place, photo number and box at their bounds and rejects them just past
+level: 168
 links:
 - SRS012: rghjHC3hHYhUHJUHPVFj-Wd1Wt6ChlJziwfrD-KveBI=
 normative: true
 rationale: ''
 ref: ''
-reviewed: XMr9qSfuYz98dCcn3X8zzE7AeNrq4QTG48a8TkiUiiY=
+references:
+- keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
+  path: backend/internal/upstream/serve_test.go
+  sha: a3270d13f3267f55b305a2f7aae4cc774307e02f51994a882b7f1a08f892891f
+  type: file
+- keyword: func TestTST122_ValidatePlaceAdmitsEachBoundAndRefusesJustPastWithoutEchoingIt
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  type: file
+- keyword: func TestTST122_AnInvalidRequestIsRefusedBeforeItsKeptPlaceIsAnsweredOrAnythingAsked
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  type: file
+reviewed: 3UJPwhC0gLEAncLsfkMe-L1witMXKM8h04Cca5Lb1sk=
 status: proposed
 text: |
-  Pending: Given camping's route against a staged source, apply requests whose parameters sit at each
+  Given camping's route against a staged source, apply requests whose parameters sit at each
   bound the module's declared constraint sets, just past each, with one absent, and, where it sets no
   upper bound, far above any value the page could ask, a place the module already keeps a campground
   for included, and observe at the route and the source that each request inside the constraint is
   admitted and each outside it is rejected as invalid parameters with nothing asked of the source.
-  Lands with #677 Camping module, phase 3: implementation; activated and given a references entry
-  then.
 verification-justification: |
   Settles, for camping's source, that the route judges each request against the constraint the module
   declares before it asks its source for anything or answers from a kept campground. Leaves unproven

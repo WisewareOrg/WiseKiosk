@@ -10,18 +10,26 @@ rationale: ''
 ref: ''
 references:
 - keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
-  path: backend/internal/modules/crafting/photo_test.go
-  sha: f28038e3621e9e2e1a30b74bb6b0e7e821a4eb178bc481217873fa3476e39b26
+  path: backend/internal/photo/photo_test.go
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
   type: file
 - keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
-  path: backend/internal/modules/crafting/photo_test.go
-  sha: f28038e3621e9e2e1a30b74bb6b0e7e821a4eb178bc481217873fa3476e39b26
+  path: backend/internal/photo/photo_test.go
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
   type: file
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestTST155_ThePhotosDownloadCeilingIs2359296Bytes
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
+  type: file
+- keyword: func TestBodyOverTheSizeBoundFails
+  path: backend/internal/upstream/get_test.go
+  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
+  type: file
+- keyword: func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
-reviewed: vH59Y3gpkXhANcOF1ZYa-r7hoTGC04C5udbFgoxk4U0=
+reviewed: dlOzhLtiEnH3TeQyUyhQ21caKdTR6lTHAmC87BHmN-I=
 status: accepted
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the

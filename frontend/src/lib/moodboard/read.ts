@@ -1,0 +1,123 @@
+import { SvelteMap } from 'svelte/reactivity';
+
+import type { ModuleOptions } from '../../config/types';
+import { REQUEST_TIMEOUT_MS } from '../liveness';
+
+export type Box = { readonly width: number; readonly height: number };
+
+/** What one ask came to, as the module's `fetch` reports it, or 'unread' (a throw: not answered). */
+export type Place<Card, Failure> =
+  | { readonly kind: 'card'; readonly card: Card }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'failed'; readonly failure: Failure }
+  | { readonly kind: 'unread' };
+
+/** A place with no card: the cause that wording is keyed by. */
+export type Cause = Exclude<Place<never, never>['kind'], 'card'>;
+
+export type Entries<Entry> = { readonly entries: readonly Entry[] };
+
+/** What the read hands the host: the reading the component draws, or the route's failure. */
+export type Reading<Entry, Failure> = { readonly status: 200; readonly data: Entries<Entry> } | Failure;
+
+export interface PlaceSpec<Ask, Card, Entry, Failure> {
+  /** Each ask carries what its request needs. */
+  asks(config: ModuleOptions): readonly Ask[];
+  /** CSS selector of the element whose box the photo is drawn in. */
+  boxSelector: string;
+  /** One request; a throw is the place's 'unread'. Must release anything it made if it throws. */
+  fetch(ask: Ask, box: Box, signal: AbortSignal): Promise<Exclude<Place<Card, Failure>, { kind: 'unread' }>>;
+  release(card: Card): void;
+  /** The entries in rotation order over what each place has answered. Owns the failure wording, keyed by Cause. */
+  entries(places: ReadonlyMap<number, Place<Card, Failure>>, asks: readonly Ask[]): readonly Entry[];
+}
+
+/**
+ * The place reader a mood board reads through: each place asked for in turn, one request at a time,
+ * each with the framework's read time to itself, at the box the page draws its photo in. The reading
+ * handed over is one object whose entries follow the places as they answer, so a card is drawn the
+ * moment it arrives. A read begun while a pass runs joins it.
+ */
+export function createPlaceReader<Ask, Card, Entry, Failure>(
+  spec: PlaceSpec<Ask, Card, Entry, Failure>,
+): (config: ModuleOptions) => Promise<Reading<Entry, Failure>> {
+  type Placement = {
+    asks: readonly Ask[];
+    latest: SvelteMap<number, Place<Card, Failure>>;
+    reading: { readonly status: 200; readonly data: Entries<Entry> };
+    running?: Promise<Reading<Entry, Failure>>;
+  };
+  const placements = new WeakMap<ModuleOptions, Placement>();
+
+  return (config) => {
+    let placement = placements.get(config);
+    if (!placement) {
+      const asks = spec.asks(config);
+      const latest = new SvelteMap<number, Place<Card, Failure>>();
+      const data: Entries<Entry> = {
+        get entries() {
+          return spec.entries(latest, asks);
+        },
+      };
+      Object.setPrototypeOf(data, null); // not a plain object, so the host's $state keeps it unproxied
+      placement = { asks, latest, reading: { status: 200, data } };
+      placements.set(config, placement);
+    }
+    if (placement.running) return placement.running;
+
+    const { asks, latest, reading } = placement;
+    const { promise, resolve, reject } = Promise.withResolvers<Reading<Entry, Failure>>();
+    placement.running = promise;
+    const thisPlacement = placement;
+    void (async () => {
+      await document.fonts.ready;
+      const rect = document.querySelector(spec.boxSelector)!.getBoundingClientRect();
+      const box = { width: Math.floor(rect.width * devicePixelRatio), height: Math.floor(rect.height * devicePixelRatio) };
+
+      let firstFailure: Failure | undefined;
+      let failed = false;
+      for (const [place, ask] of asks.entries()) {
+        let answered: Place<Card, Failure>;
+        try {
+          answered = await spec.fetch(ask, box, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
+          if (answered.kind === 'failed' && !failed) {
+            failed = true;
+            firstFailure = answered.failure;
+          }
+        } catch {
+          answered = { kind: 'unread' };
+        }
+        const replaced = latest.get(place);
+        latest.set(place, answered);
+        if (replaced?.kind === 'card') spec.release(replaced.card);
+        // Handed over once there is something to draw and some place has come back; a card kept
+        // from an earlier pass counts until its own place answers again.
+        if (reading.data.entries.length > 0 && [...latest.values()].some((o) => o.kind === 'card' || o.kind === 'none')) {
+          resolve(reading);
+        }
+      }
+
+      if (failed) resolve(firstFailure as Failure);
+      else reject(new Error('no card request was answered'));
+    })()
+      .catch(reject)
+      .finally(() => {
+        thisPlacement.running = undefined;
+      });
+    return promise;
+  };
+}
+
+/** A payload's photos as object URLs; if one cannot be made, the ones already made are revoked and the error rethrown. */
+export function objectUrls(photos: readonly string[], mediaType: string): string[] {
+  const urls: string[] = [];
+  try {
+    for (const photo of photos) {
+      urls.push(URL.createObjectURL(new Blob([Uint8Array.fromBase64(photo)], { type: mediaType })));
+    }
+  } catch (error) {
+    for (const url of urls) URL.revokeObjectURL(url);
+    throw error;
+  }
+  return urls;
+}

@@ -1,17 +1,46 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: campgrounds rotate one at a time at the configured interval, each photo for its share, and a read neither restarts nor holds the rotation
+  campgrounds rotate one at a time at the configured interval, each photo for its share, and a read neither restarts nor holds the rotation
 level: 162
 links:
 - SRS107: AAaPm5ICskwEjs7KrobxqGJwv4tZrxNjsDdSKnpBio0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 0g7f-PGZJ-JoMWc9bk8-CQYAGLG5FC1YEysm4GtvmrA=
+references:
+- keyword: 'test(''TST140: shows one campground at a time'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+- keyword: 'test(''TST140: a read landing mid-rotation'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+- keyword: 'test(''TST140: a place answering before'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+- keyword: 'test(`TST140: shows each of'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+- keyword: test(`after ${row.intervals} intervals shows turn
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
+  type: file
+- keyword: 'test(`TST112: '
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
+  type: file
+- keyword: 'test(''TST140: a read left outstanding'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+reviewed: xzc-Cmgdczwn_LR9sXuGtzSrckWkEFM0rmy3VHIjETE=
 status: proposed
 text: |
-  Pending: Given a rendered page under a driven clock at a configured interval other than the schema
+  Given a rendered page under a driven clock at a configured interval other than the schema
   default, apply turns, a read landing mid-turn, and a read left outstanding, and observe one
   campground shown at a time in the order handed, as its photo turn and then its text turn, the
   rotation advancing at each interval, the turn after a landed read being the next in order rather
@@ -21,8 +50,7 @@ text: |
   configured interval other than the schema default, campgrounds handed with one photo, with two and
   with three, apply a photo turn for each, and observe each photo shown once, in the order handed, for
   the interval divided by their number, and a single photo holding the whole turn ("to see each of its
-  photos", at the share the module's UI design spec states, Body, photo turn). Lands with #677 Camping
-  module, phase 3: implementation; activated and given a references entry then.
+  photos", at the share the module's UI design spec states, Body, photo turn).
 verification-justification: |
   Settles one campground at a time in the order handed, its two turns, each photo's equal share at a
   non-default interval for one, two and three photos, and the rotation neither restarted nor held by a

@@ -1,31 +1,57 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a kept campground holds its place whatever its source does until its box changes or its reselection a day after its photos loaded, and the next read shows the new one
+  a kept campground holds its place whatever its source does until its box changes or its reselection a day after its photos loaded, and the next read shows the new one
 level: 159
 links:
 - SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 7_2U9yH3joiHXf5ZMUHGJxxx0XxeAHO6MqF4-NCZWCA=
+references:
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  type: file
+- keyword: 'test(''TST137: shows a changed answer'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+- keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+- keyword: func TestAHeldCardIsFilledAgainAtTheHoldAndNotOneSecondBefore
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+- keyword: func TestAHeldCardIsFilledAgainWhenTheBoxChanges
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+- keyword: func TestACardAmendReturnsForAHeldOneReplacesItAndKeepsTheHeldMoment
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+reviewed: TuYzuFqy_46o_DgpDeK6Yg14rxTmsExgi_-ZESwYvjw=
 status: proposed
 text: |
-  Pending: Given, at the module's route under the module's own clock against a staged source, a
-  campground kept in a place, apply, before twenty-four hours have passed since its photos loaded,
-  requests for that place after the list has dropped it, after the list has changed, after the source
-  has begun to fail, and with another number of photos, and observe each answered with that
+  Given, at the module's route against a staged source, a campground kept in a place, apply a
+  request for that place with another number of photos, and observe it answered with that
   campground, its own name, park and state, descriptions and no more of its own photos than the
-  request asks for ("kept in its place", with the photo number the configuration names). Given every
-  place filled, apply, before twenty-four hours have passed, a request for each place at another box,
-  and observe each place drawn for afresh and answered with a campground ("until its box changes").
-  Given a campground kept in its place, apply a request for that place just short of twenty-four hours
-  after its photos loaded and another once they have passed, and observe the kept campground answered
-  for the first and the place drawn for afresh for the second ("or its reselection a day after its
-  photos loaded"). Given, on the rendered page, a staged answer for a place that changes between
-  reads, apply the next read, and observe the changed answer shown without a reload ("until its box
-  changes or its reselection", as the screen shows it). Lands with #677 Camping module, phase 3:
-  implementation; activated and given a references entry then.
+  request asks for ("kept in its place", with the photo number the configuration names). Given, in
+  the framework's tests under their own clock, a card held for a place, apply, before twenty-four
+  hours have passed since it was filled, a request for that place however the list or the source has
+  since dropped, changed or begun to fail what it was filled from, and observe the held card
+  answered without its campground drawn afresh. Given, at the module's route, every place filled, apply, before
+  twenty-four hours have passed, a request for each place at another box, and observe each place
+  drawn for afresh and answered with a campground ("until its box changes"). Given, in the
+  framework's tests under their own clock, a card held in its place, apply a request for that place
+  just short of twenty-four hours after its photos loaded and another once they have passed, and
+  observe the held card answered for the first and the place filled afresh for the second ("or its
+  reselection a day after its photos loaded"). Given, on the rendered page, a staged answer for a
+  place that changes between reads, apply the next read, and observe the changed answer shown
+  without a reload ("until its box changes or its reselection", as the screen shows it).
 verification-justification: |
   Settles that a kept campground's place outlasts the list dropping or changing it, the source failing
   and another number of photos, its photos then no more than asked, that a box change refills every

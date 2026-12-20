@@ -43,6 +43,8 @@ func (stubModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) 
 
 func (stubModules) PostApiCrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
+func (stubModules) PostApiCamping(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+
 func answerJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)

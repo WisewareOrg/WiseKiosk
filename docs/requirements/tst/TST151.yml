@@ -1,24 +1,44 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: the camping module refuses a photo over its download ceiling or its decode bound, and a list over its records ceiling
+  the camping module refuses a photo over its download ceiling or its decode bound, and a list over its records ceiling
 level: 146
 links:
 - SRS014: xvMprbY5yEQ_CFgYhxVQ83Odizu1zM1AuDK_sQ2RZUQ=
 normative: true
 rationale: ''
 ref: ''
-reviewed: imzT20uxSoKonqokdJLXIMkMVraszfPwN-ucQxi5bkU=
+references:
+- keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
+  path: backend/internal/photo/photo_test.go
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
+  type: file
+- keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
+  path: backend/internal/photo/photo_test.go
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
+  type: file
+- keyword: func TestTST151_TheShippedDownloadCeilingsAre8MiBForTheRecordsAnd1MiBForThePhotos
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
+  type: file
+- keyword: func TestBodyOverTheSizeBoundFails
+  path: backend/internal/upstream/get_test.go
+  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
+  type: file
+- keyword: func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneByteOver
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  type: file
+reviewed: sqx11qWqaZfAeB2DOQa3yUpa94jCjx90RlJs0ziYGaY=
 status: proposed
 text: |
-  Pending: Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels
+  Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels
   than the module's decode bound and a PNG declaring exactly the bound, apply decoding, and observe
   the first two refused from their headers, allocating less than their pixels would occupy, and the
   third admitted. Given, at the module's route against a staged source, a photo body one byte over the
   module's download ceiling and a PNG at it, and a list one byte over the records ceiling and a list
   at it, apply a request for an empty place with each, and observe the first of each pair refused and
-  the second admitted. Lands with #677 Camping module, phase 3: implementation; activated and given a
-  references entry then.
+  the second admitted.
 verification-justification: |
   Settles that the shaping refuses from its header a photo whose decode would pass the bound and that
   the route refuses a photo or a list past its ceiling, each bound admitting an answer that sits on

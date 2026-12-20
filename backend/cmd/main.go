@@ -13,6 +13,7 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/headers"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/health"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/park_wait_times"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/weather"
@@ -84,6 +85,7 @@ func newServer(transport http.RoundTripper, static, seam http.Handler) http.Hand
 		weather.NewRoute(transport),
 		park_wait_times.NewRoute(transport),
 		crafting.NewRoute(transport),
+		camping.NewRoute(transport),
 	}
 	mux := http.NewServeMux()
 	boundary.HandlerFromMux(routes, mux)
@@ -103,6 +105,7 @@ type schemaRoutes struct {
 	weather.WeatherRoute
 	park_wait_times.ParkWaitTimesRoute
 	crafting.CraftingRoute
+	camping.CampingRoute
 }
 
 // The tie the composite exists for, asserted where it is read rather than at the

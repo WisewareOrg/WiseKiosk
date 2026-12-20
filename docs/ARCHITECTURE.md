@@ -313,6 +313,7 @@ graph TB
     WisekioskBackend.CraftingShaping@{ shape: rectangle, label: "Crafting shaping" }
     WisekioskBackend.CampingShaping@{ shape: rectangle, label: "Camping shaping" }
     WisekioskBackend.UpstreamClient@{ shape: rectangle, label: "Upstream client" }
+    WisekioskBackend.MoodBoard@{ shape: rectangle, label: "Mood-board machinery" }
     WisekioskBackend.SecretResolution@{ shape: rectangle, label: "Secret resolution" }
   end
   OpenMeteo@{ shape: rectangle, label: "Open-Meteo" }
@@ -344,6 +345,12 @@ names, for each place, mapped`" .-> WisekioskBackend.UpstreamClient
   WisekioskBackend.CampingShaping -. "`Gets the list, and the park and
 photos of the campground
 drawn, for each place, mapped`" .-> WisekioskBackend.UpstreamClient
+  WisekioskBackend.CraftingShaping -. "`Holds each place's card and
+the photos answered, and
+shapes a photo to its box`" .-> WisekioskBackend.MoodBoard
+  WisekioskBackend.CampingShaping -. "`Holds each place's card and
+the photos answered, and
+shapes a photo to its box`" .-> WisekioskBackend.MoodBoard
   WisekioskBackend.StaticServing -. "`Serves the single-page bundle`" .-> WisekioskFrontend
   WisekioskBackend.UpstreamClient -. "`Fetches the weather for the
 location a request names`" .-> OpenMeteo
@@ -355,8 +362,8 @@ and the photos they name`" .-> AllFree
 list and park records, and
 the photos they name`" .-> Nps
   classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.CampingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18 stroke:#8D8D8D,stroke-dasharray:8 4
+  class WisekioskFrontend,WisekioskBackend.StaticServing,WisekioskBackend.ApiRouting,WisekioskBackend.RouteHandler,WisekioskBackend.WeatherShaping,WisekioskBackend.WaitTimesShaping,WisekioskBackend.CraftingShaping,WisekioskBackend.CampingShaping,WisekioskBackend.UpstreamClient,WisekioskBackend.MoodBoard,WisekioskBackend.SecretResolution,OpenMeteo,ThemeParksWiki,AllFree,Nps primary
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 stroke:#8D8D8D,stroke-dasharray:8 4
 ```
 
 <!-- arch-export:end generated/backendComponents.mmd -->
@@ -398,7 +405,7 @@ the rate admits, not paid once. For a supplier whose module names few targets th
 but loose bound: the operative one is the number of distinct targets the module can name within one
 hold, times `MaxBytes`, because the cache keeps one entry per target. The crafting module's, however many placements there are, is:
 
-- the path, box and time of each photo answered within the photo hold, swept on each fill;
+- the path, box and time of each photo answered within the photo hold, swept on each fill (the photo record and the card hold are `moodboard.Board`'s, one for each mood board);
 - at most 48 cards, expired ones included until their place refills, each a JPEG no larger than its box
   or the pixel cap, which is the most RGBA a photo is drawn as while it is shaped (the figures are in
   [the module contract](contracts/module-contract.md)'s free-choice record);

@@ -1,0 +1,59 @@
+package camping
+
+import (
+	"encoding/json"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+)
+
+// TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute plants a known value through the
+// NPS_API_KEY_FILE delivery path and sweeps every response body, every response header value and the
+// captured log output for it, across the surfaces the route writes: a served card and the key
+// left unresolved (ADR 0023 rev 2).
+func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
+	logged := canarytest.CaptureLog(t)
+
+	t.Run("a served card", func(t *testing.T) {
+		w := newWorld(t)
+
+		a := w.ask(place(1, 2, own))
+
+		if a.Card == nil {
+			t.Fatalf("the request answered %q, want a card", a.Outcome)
+		}
+		got := w.keyTravel()
+		if got.records == 0 || got.recordsWithKey != got.records {
+			t.Errorf("%d of %d records requests carried the planted value as X-Api-Key, want every one: the sweep is meaningless otherwise", got.recordsWithKey, got.records)
+		}
+		if got.keyInAddress != 0 {
+			t.Errorf("%d requests carried the planted value in their address, want none", got.keyInAddress)
+		}
+		if got.image == 0 || got.imageKeyInHeader != 0 {
+			t.Errorf("%d of %d image-host requests carried the planted value in a header, want none of at least one", got.imageKeyInHeader, got.image)
+		}
+		canarytest.AssertClean(t, "the served card", a.Recorder, logged)
+	})
+
+	t.Run("the key file unset", func(t *testing.T) {
+		w := newWorld(t)
+		t.Setenv(keyName+"_FILE", "")
+
+		a := w.ask(place(1, 2, own))
+
+		var failure struct{ Cause, Module, Message string }
+		_ = json.Unmarshal(a.Recorder.Body.Bytes(), &failure)
+		if a.Status != http.StatusBadGateway || failure.Cause != "secret-unresolvable" || failure.Module != "camping" {
+			t.Errorf("the request answered %d %+v, want 502, camping's secret-unresolvable", a.Status, failure)
+		}
+		if !strings.Contains(failure.Message, keyName) {
+			t.Errorf("message = %q, want the secret named", failure.Message)
+		}
+		if asked := w.Asked(""); asked != 0 {
+			t.Errorf("the hosts were asked %d times, want no request at all", asked)
+		}
+		canarytest.AssertClean(t, "the unresolvable key", a.Recorder, logged)
+	})
+}

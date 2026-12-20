@@ -1,24 +1,40 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: every camping place with no campground is asked for on each read, and only a place that comes back with a campground is handed on
-level: 146
+  every camping place with no campground is asked for on each read, and only a place that comes back with a campground is handed on
+level: 173
 links:
 - SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
 normative: true
 rationale: ''
 ref: ''
-reviewed: WMC6GzmD_gWki9vH8VgsrxthTVqd4xUUvNoourZSmJ0=
+references:
+- keyword: 'it(''TST124: hands on only'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
+  type: file
+- keyword: 'it(''SRS102: asks one place at a time'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+  type: file
+- keyword: 'it(''SRS118: a read begun after the pass ended'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+  type: file
+- keyword: 'TST123: asks for the configured'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
+  type: file
+reviewed: WLjB0WFIdYfkRegkRWZKJP-CG3IIZFJf3hWWUgCOSXI=
 status: proposed
 text: |
-  Pending: Given a configuration naming a count of places, apply one read, and observe at the stubbed
+  Given a configuration naming a count of places, apply one read, and observe at the stubbed
   route that every place with no campground is asked for ("drawn at random from those it may show",
   each place with none asked for its draw). Given, in the page's read against a stubbed route and
   without a network, places answered with a failure, as having no campground, or not at all, beside a
   place answered with a campground, apply one read, and observe that only the place answered with a
   campground is handed on, as its name, park and state, descriptions and photos ("The campgrounds the
-  camping module shows"). Lands with #677 Camping module, phase 3: implementation; activated and given
-  a references entry then.
+  camping module shows").
 verification-justification: |
   Settles that every place without a campground is asked on each read, and that only a place that
   comes back with a campground is handed on, for each way staged. Leaves unproven the whole chain from

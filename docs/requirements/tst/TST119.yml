@@ -1,17 +1,30 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a camping photo is fetched only from the source's image host over https, and only for the campground drawn
+  a camping photo is fetched only from the source's image host over https, and only for the campground drawn
 level: 141
 links:
 - SRS090: OMrCWIZn9Oa5z54x71JdW_pO8AdURlihWCltNZWRm9I=
 normative: true
 rationale: ''
 ref: ''
-reviewed: NCuGLgvu_940TSTcVPQ_3sDB5Va7O_GxQN5c6r7Nf74=
+references:
+- keyword: func TestTST119_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
+  type: file
+- keyword: func TestHostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort
+  path: backend/internal/photo/photo_test.go
+  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
+  type: file
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  type: file
+reviewed: taZAR0j08ZZ6DW1HJwv-co4QTIDN9uyGWMLIU-fwOKM=
 status: proposed
 text: |
-  Pending: Given photo addresses in the module's shaping, without a network, apply an http scheme, a
+  Given photo addresses in the module's shaping, without a network, apply an http scheme, a
   loopback or internal address, the image host before an at-sign with another host after it, the image
   host followed by another domain, a different port, and an unrelated host by name and as a public IP
   literal, and observe each refused, and the image host in another letter case admitted ("only from
@@ -22,8 +35,7 @@ text: |
   fetched, the first that many the list names at an https address on the image host, in the list's
   order, none at a refused address ("only for the campgrounds it draws to show, no more of each than
   its configuration names", the order being the one the module's UI design spec states, The rulings
-  this composition rests on). Lands with #677 Camping module, phase 3: implementation; activated and
-  given a references entry then.
+  this composition rests on).
 verification-justification: |
   Settles the fetchable set across the hostile spellings staged, the drawn campground and the edge of
   the photo number. Leaves unproven a hostile spelling the checks do not stage.

@@ -177,6 +177,13 @@ right-edge region reading right, one in a left-edge region reading left — the 
 frame and exposed as a value a module consumes, never recomputed per module. A module is not required
 to use either.
 
+`--content-min-height` is a separate placement fact, about height rather than the anchor: one value
+set by `RegionFrame` alongside the region's own declarations, `0` for the three centre bands
+(`upper_third`, `middle_center`, `lower_third`), whose height the frame sets, and `auto` for every
+other region, whose height its content sets. A module whose card gives height up in a band reads it
+as `min-height: var(--content-min-height, auto)` on its root; `auto` is the documented default for
+content rendered outside a region context where none is set.
+
 `--frame-column-width` is the same kind of value: one frame column's width, computed once by the frame
 (`FRAME_COLUMN_WIDTH` in `frontend/src/lib/regions.ts`, which holds its formula) and inherited by every
 region. A module that sizes itself to a column

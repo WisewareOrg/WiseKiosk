@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: '])(''TST095: admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 2a3c9a48ace4c7cf7c19a0f90364044849be0064dbd478a190579d29693fa926
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
 - keyword: '])(''TST095: refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 2a3c9a48ace4c7cf7c19a0f90364044849be0064dbd478a190579d29693fa926
+  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
   type: file
-reviewed: 9Lt3wwxUfPOUzAfwm1FpQWAZkuurKzTqRNXWhlGJL8Q=
+reviewed: WwFopYFcXxy6Nx_wjV1LODVDZEvTVvRrDbaP9tpBwTA=
 status: accepted
 text: |
   Given a configuration naming one craft's count and recent window, apply the configuration's

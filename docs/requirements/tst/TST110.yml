@@ -11,21 +11,34 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
-- keyword: func TestTST110_RequestsAtOnceForOnePlaceFetchItsPhotoOnceThoughTheFirstGivesUp
-  path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+- keyword: func TestASecondConcurrentServeReachesFillOnlyAfterTheFirstReturns
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
   type: file
-reviewed: 4hiOIvXpSHKx6z07AHvfaH3GtiSf6ZXl0ClyAmN76mM=
+- keyword: func TestAFillRunsUnderAContextTheRequestsCancellationDoesNotReachAndItsCardIsHeld
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+- keyword: func TestDoneIsTrueForAPathRecordedAtThisBoxWithinTheHoldAndFalseForAnotherBoxAndAtTheHold
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+- keyword: func TestRecordNotesAPhotoAnsweredForABodyOrARefusal
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+reviewed: uDoQPsthO-LTHuXoMdHMmVl1gs2y9V-E96tv-Xn1uoc=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock against a staged source, a photo fetched
-  for a place at a box, apply, up to just short of twenty-four hours after the fetch and at that box,
-  a later request for its place under another window, requests for that place at once, and a request
-  for a place of another craft whose feed names the same post, and observe the photo
-  not fetched again; and, given a photo that answers but will not decode, its place asked for twice,
-  observe it fetched once.
+  Given, at the module's route against a staged source, a photo fetched for a place at a box, apply,
+  at that box, a later request for its place under another window and a request for a place of
+  another craft whose feed names the same post, and observe the photo not fetched again; given, in
+  the framework's tests under their own clock, a photo fetched for a place at a box, apply, up to
+  just short of twenty-four hours after the fetch and at that box, a later request and requests for
+  that place at once, and observe the photo not fetched again; and, given a photo that answers but
+  will not decode, its place asked for twice, observe it fetched once.
 verification-justification: |
   Settles the once-a-day ceiling for one box whatever asks, a refused photo included, at the edge of
   its day. Leaves unproven the bound across a backend restart, the photo record being in memory.

@@ -138,8 +138,8 @@ each other.
     SRS031<!-- Content too large for its region overflows --> has content do. No overflow mechanism
     is drawn and no region is ruled out: a placement that leaves the text turn room is the
     configuration's (*The rulings this composition rests on*).
-- **A region shared with other modules.** The card takes the height the other modules leave, and the
-  body takes what the header and bar leave of it, as in a third.
+- **Elsewhere than a third**, the card keeps its own height, whatever the other modules in the frame
+  leave.
 
 ### The worst text turn
 

@@ -118,11 +118,16 @@ themeparks.wiki — and a new module joins it the same way.
    figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
    still names its timeout, normally that default, and a module may refine it against its source. A
    module that must hold a processed value, not the source's answer, holds it in its own route; that
-   hold's figure is a constant beside the `Config`, read out of a requirement as a TTL is
-   (crafting's one hold, `photoHold`, is twenty-four hours from the moment a photo answered: the card's
-   hold, kept for the box it was made for, is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
+   hold's figure is read out of a requirement as a TTL is, and is a constant beside the `Config` until a
+   second module arrives at the same figure for the same reason, when it is held centrally as the timeout
+   is. The mood-board hold is that second case: crafting and camping hold their cards and photo records
+   for the same twenty-four hours, so the figure is `moodboard.Hold`, in the mood board both routes are
+   built on. (Crafting's hold is twenty-four hours from the moment a photo answered: the card's hold,
+   kept for the box it was made for, is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
    and the photo record's, kept per photo and box, is
-   SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s).
+   SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s; camping's card hold is
+   SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->'s, and its list and photo holds are
+   SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s.)
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
@@ -488,24 +493,24 @@ its place to the next read.
 against, its source's whole list in one answer (4,438,207 B, 665 campgrounds, as read on
 2026-12-17). A park's record is two orders of magnitude smaller and shares the cap, the supplier
 holding no answer, so the raw list lingers at most until the next write. The photo ceiling is 1 MiB,
-a transient download bound set above the largest resized photo sampled from the image host (440,146
-B, the largest of 38 sampled on 2026-12-17, whose median was 160,440 B), which is crafting's rule
-for its own, and it is re-read against the width the route asks for once that is set (below). A
+a transient download bound set above the largest resized photo sampled from the image host at the
+width the route asks for, 1000 px (712,772 B, the largest of 60 sampled on 2026-12-19, whose median
+was 242,634 B), which is crafting's rule for its own. A
 decoded photo is bounded besides at 2,000,000 px, crafting's figure, below most originals the host
-publishes (34 of the same 38, a median of 12 Mpx), which are refused from their headers.
+publishes (34 of 38 sampled on 2026-12-17, a median of 12 Mpx), which are refused from their headers.
 
 *Its holds.* Which success and failure each supplier holds, and what the route holds itself, are the
 design's; how long each is held is a requirement's. The records supplier holds no success and holds
 a failure for
 SRS106<!-- While its source is failing, the camping module asks it for the list or any one park at most once in five minutes -->'s
-span. The photos supplier holds no failure: the route's record of each photo that answered, kept for
+span. The photos supplier holds no failure: the mood board's record of each photo that answered, kept for
 its box for
 SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s
 span, decides which photo is asked for again. The route holds the eligible campgrounds of one list
 answer, the list being several megabytes, for the span
 SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->
-allows, as crafting's route holds a card; and it holds each place's campground for the box it was
-made for until its reselection
+allows; the mood board holds each place's campground for the box it was
+made for until its reselection, as it holds crafting's card
 (SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->).
 The page reads the module every five minutes, as it reads crafting, a free choice: it is how soon a
 reselected or refilled place reaches the screen, which nothing in the specification bounds. The
@@ -514,16 +519,21 @@ defaults for the count of places and the photos per campground are the module's 
 SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->'s,
 its floor rule needing one.
 
-*Its remaining free choices.* The route serves one request at a time, holding its lock across the
+*Its remaining free choices.* The mood board serves one request at a time, holding its lock across the
 list, park and photo requests, so at most one outbound request is in flight. It fills an empty place
 with a campground drawn at random from the eligible ones no place holds, which is how it gives each
 the chance
 SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->
 obliges, and asks for that campground's first photos on its image host, in the order its list names
-them, as many as the request names. A photo that answers over a ceiling, or does not decode as a
-JPEG or a PNG image, the decoders the backend registers, is left out of its campground's photos; a
-place whose campground has a photo that does not answer, or none admitted, is answered with a
-failure by its cause and chosen for afresh on the next read. Each photo is shaped as crafting's is:
+them, as many as the request names. A photo that fails without timing out, whether refused by the host, over a ceiling, or not decoding
+as a JPEG or a PNG image, the decoders the backend registers, is left out of its campground's photos
+and the next is asked for; a photo that times out ends the asking, keeping the photos that have
+already landed. A kept campground's card is not frozen: each later request for its place asks again,
+on the same terms and in list order, for each photo the request names that has not landed and that
+the mood board's record does not hold, adding each that lands in its list position; a landed photo is
+not asked for again, and the card's reselection stays a day from its draw. A place none of whose
+campground's photos is admitted is answered with the first failure met, by its cause, and chosen for
+afresh on the next read. Each photo is shaped as crafting's is:
 cut about its centre to the box's proportions, scaled down and never up, and encoded as a JPEG at
 quality 85, with a transparent area left black. The key travels as a request header;
 SRS091<!-- The deployer's key reaches only the camping source's records host, and never in a request's address -->
@@ -539,10 +549,9 @@ carries the whole list; were the source to publish more than the limit, the modu
 what came back, and were the list to outgrow the records cap, every empty place would fail until the
 cap is raised. And it asks the image host for each photo resized, because the host publishes most of
 its photos larger than the decode bound and would otherwise have them refused. The width it asks for
-is set where the route is built (#677 Camping module, phase 3: implementation), so that the photo
-covers its box in device pixels, as
+is 1000 pixels, so that the photo covers its box in device pixels, as
 SRS119<!-- The camping module brings each photo to the browser driving the display at the size of its box, with no visible loss and no more bytes than that needs -->
-obliges, and stays within the decode bound; this record carries no figure for it until then.
+obliges, and stays within the decode bound.
 
 Four of [`TESTING.md`](../TESTING.md)'s tiers bear on a module's decomposition, and one of them
 bears on every module's. The Render tier reads the component of part 1, which is what that document

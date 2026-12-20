@@ -1,4 +1,5 @@
-package crafting
+// Package photo shapes a photograph for a mood board: the box cut and scale, and the address check.
+package photo
 
 import (
 	"bytes"
@@ -10,6 +11,8 @@ import (
 	// docs/contracts/module-contract.md § Writing the module's requirements.
 	_ "image/png"
 	"math/bits"
+	"net/url"
+	"strings"
 
 	"golang.org/x/image/draw"
 )
@@ -29,15 +32,14 @@ var errPixelBound = errors.New("the photo declares more pixels than the module d
 // by signature, so it cannot wrap on a 32-bit host.
 func overPixelBound(width, height int64) bool { return width*height > maxPixels }
 
-// processPhoto admits body as an image the registered decoders read, a JPEG or a PNG, that decodes
+// Process admits body as an image the registered decoders read, a JPEG or a PNG, that decodes
 // in full within maxPixels, cuts the largest centred part with the box's proportions, scales it
 // down to the box, and returns it as a JPEG. A photo is never enlarged: a cut smaller than the box
-// is served at its own size. Both sides of the box must be at least 1, which validatePlace has
-// already checked.
+// is served at its own size. The caller guarantees both sides of the box are at least 1.
 //
 // The scaled image holds colour premultiplied by alpha, which is the photo composited over black, and
 // a JPEG keeps no alpha, so a transparent area is served black.
-func processPhoto(body []byte, boxWidth, boxHeight int) ([]byte, error) {
+func Process(body []byte, boxWidth, boxHeight int) ([]byte, error) {
 	config, _, err := image.DecodeConfig(bytes.NewReader(body))
 	if err != nil {
 		return nil, fmt.Errorf("the photo's header cannot be read: %w", err)
@@ -82,4 +84,15 @@ func processPhoto(body []byte, boxWidth, boxHeight int) ([]byte, error) {
 		return nil, fmt.Errorf("the scaled photo cannot be encoded: %w", err)
 	}
 	return encoded.Bytes(), nil
+}
+
+// HostPath is the path, with any query, of an https address on host with no userinfo and no
+// explicit port; it reports false for any other address.
+func HostPath(raw, host string) (string, bool) {
+	address, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || address.Scheme != "https" || address.User != nil || address.Port() != "" ||
+		!strings.EqualFold(address.Hostname(), host) {
+		return "", false
+	}
+	return address.RequestURI(), true
 }

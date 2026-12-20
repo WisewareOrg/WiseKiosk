@@ -22,6 +22,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -76,12 +77,54 @@ var requests = []struct {
 	{method: http.MethodPost, target: "/api/unknown", body: station("one"), want: http.StatusNotFound},
 	{method: http.MethodPost, target: "/api/keyed", want: http.StatusBadRequest},
 	{method: http.MethodPost, target: "/api/crafting", body: craftingPlace, want: http.StatusOK, vary: true},
+	{method: http.MethodPost, target: "/api/camping", body: campingPlace, want: http.StatusOK, vary: true},
 }
 
 // craftingPlace names the place of crafting's largest count that suffix numbers, every one at a box.
 func craftingPlace(suffix string) string {
 	n, _ := strconv.Atoi(suffix)
 	return fmt.Sprintf(`{"craft":%q,"position":%d,"fromNewest":16,"width":300,"height":200}`, []string{"knitting", "sewing", "quilting"}[n/16%3], n%16+1)
+}
+
+// campingPlace names the place of camping's largest count that suffix numbers, asking its largest photo number.
+func campingPlace(suffix string) string {
+	n, _ := strconv.Atoi(suffix)
+	return fmt.Sprintf(`{"position":%d,"photos":14,"width":300,"height":200}`, n%24+1)
+}
+
+// campingHosts answers camping's list with thirty eligible campgrounds of fourteen photos each, its parks with a
+// one-state record and its photos with a small JPEG, and passes every other request on.
+func campingHosts(next http.RoundTripper) roundTripFunc {
+	var photo bytes.Buffer
+	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
+	var campgrounds strings.Builder
+	for c := range 30 {
+		var images []string
+		for p := range 14 {
+			images = append(images, fmt.Sprintf(`{"url":"https://www.nps.gov/c%d/p%d.jpg"}`, c, p))
+		}
+		if c > 0 {
+			campgrounds.WriteString(",")
+		}
+		fmt.Fprintf(&campgrounds, `{"id":"c%d","name":"Campground %d","parkCode":"p%d","description":"A place to camp.","accessibility":{"rvAllowed":"1","trailerAllowed":"0"},"addresses":[{"type":"Physical","stateCode":"UT"}],"images":[%s]}`,
+			c, c, c%5, strings.Join(images, ","))
+	}
+	list := []byte(`{"data":[` + campgrounds.String() + `]}`)
+	park := []byte(`{"data":[{"fullName":"A Park","description":"A park.","states":"UT"}]}`)
+	return func(r *http.Request) (*http.Response, error) {
+		var body []byte
+		switch {
+		case r.URL.Host == "developer.nps.gov" && r.URL.Path == "/api/v1/campgrounds":
+			body = list
+		case r.URL.Host == "developer.nps.gov" && r.URL.Path == "/api/v1/parks":
+			body = park
+		case r.URL.Host == "www.nps.gov":
+			body = photo.Bytes()
+		default:
+			return next.RoundTrip(r)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(body))}, nil
+	}
 }
 
 // craftingHosts answers crafting's feeds with sixteen posts and its photos with a small JPEG.
@@ -130,11 +173,12 @@ func issue(server http.Handler, index int, suffix string) *httptest.ResponseReco
 // the descriptor margin is measured against.
 // TST004, TST043, TST044
 func TestRunningFootprintStaysBounded(t *testing.T) {
-	plant(t)
+	canarytest.Plant(t, canarySecret)
+	t.Setenv("NPS_API_KEY_FILE", os.Getenv(canarySecret+"_FILE"))
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()
 	t.Cleanup(transport.CloseIdleConnections)
-	server := newServer(craftingHosts(transport), staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
+	server := newServer(campingHosts(craftingHosts(transport)), staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
 	// Before preflight, not after: preflight's two upstream calls leave pooled
 	// sockets behind, and a baseline holding them counts them into itself
@@ -193,7 +237,7 @@ func TestRunningFootprintStaysBounded(t *testing.T) {
 // preflight issues one of every request in the mix and asserts the status it
 // declares, so a mix that stopped reaching the paths it names fails here rather
 // than passing the whole run against a server answering nothing. It then fills
-// each of crafting's 48 places, so the run reads the largest count kept.
+// each of crafting's 48 places and camping's 24, so the run reads the largest count kept.
 func preflight(t *testing.T, server http.Handler) {
 	t.Helper()
 
@@ -205,6 +249,11 @@ func preflight(t *testing.T, server http.Handler) {
 	for place := range 48 {
 		if recorder := sendJSON(server, http.MethodPost, "/api/crafting", craftingPlace(strconv.Itoa(place))); recorder.Code != http.StatusOK {
 			t.Fatalf("crafting's place %d: status = %d, want 200 (%s)", place, recorder.Code, recorder.Body)
+		}
+	}
+	for place := range 24 {
+		if recorder := sendJSON(server, http.MethodPost, "/api/camping", campingPlace(strconv.Itoa(place))); recorder.Code != http.StatusOK {
+			t.Fatalf("camping's place %d: status = %d, want 200 (%s)", place, recorder.Code, recorder.Body)
 		}
 	}
 }

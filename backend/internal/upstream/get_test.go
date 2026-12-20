@@ -16,6 +16,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 )
 
 // The standing liveness canary: an identical request inside the TTL costs
@@ -610,7 +612,7 @@ func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 }
 
 func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
-	plant(t)
+	canarytest.Plant(t, secretName)
 
 	fake := newFakeSource()
 	s := newSupplier(keyedConfig(), fake, newFakeClock().now)
@@ -628,7 +630,7 @@ func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
 }
 
 func TestASecretDoesNotFollowARedirect(t *testing.T) {
-	plant(t)
+	canarytest.Plant(t, secretName)
 
 	var mu sync.Mutex
 	var hosts []string

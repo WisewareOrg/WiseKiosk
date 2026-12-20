@@ -1,22 +1,30 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a camping header line wider than the card is brought into view
+  a camping header line wider than the card is brought into view
 level: 166
 links:
 - SRS107: AAaPm5ICskwEjs7KrobxqGJwv4tZrxNjsDdSKnpBio0=
 normative: true
 rationale: ''
 ref: ''
-reviewed: j_71u8SGHmU6y6YeHnCJWDIlriwYtX-g_RTnu2C0dwM=
+references:
+- keyword: 'test(''TST144: hands a campground name'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  type: file
+- keyword: it('runs one column through the whole cycle
+  path: frontend/src/lib/marquee/marquee-clock.test.ts
+  sha: 5cc84d8d78c8cc50a2f754acc480118cbdfd682c25f3a5a375adfaa0dab7ad50
+  type: file
+reviewed: HWmb1PqM2T_qbYthIWMwryP2DGJzQZzu45BWs73HqDI=
 status: proposed
 text: |
-  Pending: Given a rendered page under a driven clock with a campground name and a park line each
+  Given a rendered page under a driven clock with a campground name and a park line each
   wider than the card, apply a turn, and observe each line moved off its start once the opening hold
   is over; and, in the shared reveal's own tests, observe an overflowing line carried to the end of
   what it hides and returned ("read … its whole name", by the reveal the module's UI design spec
-  states, Header). Lands with #677 Camping module, phase 3: implementation; activated and given a
-  references entry then.
+  states, Header).
 verification-justification: |
   Settles that each line wider than the card moves once the opening hold is over and, by the shared
   reveal's own tests, the whole reveal. Leaves unproven how far a turn carries a long line, and names

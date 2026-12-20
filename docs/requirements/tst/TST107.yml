@@ -11,21 +11,25 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
   type: file
-reviewed: CnDIBRP32mTqcFKAvax7mJSjqrVi8GNLF8PrIMQcj1I=
+- keyword: func TestAHeldCardIsFilledAgainAtTheHoldAndNotOneSecondBefore
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+reviewed: rWXiMJydjGBTs7GzhGVyvySd9BEncI3mO3Dn0K04law=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock, a project kept in its place, apply a
-  request for that place just short of twenty-four hours after its photo loaded and another once they
-  have passed, and observe the kept project answered for the first and the place chosen for afresh
-  from the window's newest for the second. Given, on the rendered page, a staged answer for a place
-  that changes between reads, apply the next read, and observe the changed answer shown without a
-  reload.
+  Given, in the framework's tests under their own clock, a project kept in its place, apply a
+  request for that place just short of twenty-four hours after its photo loaded and another once
+  they have passed, and observe the kept project answered for the first and the place chosen for
+  afresh from the window's newest for the second. Given, on the rendered page, a staged answer for a
+  place that changes between reads, apply the next read, and observe the changed answer shown
+  without a reload.
 verification-justification: |
   Settles the reselection on each side of its twenty-four hours, and that a read's new answer for a
   place reaches the screen without a reload. Leaves unproven the reselection across a real day.

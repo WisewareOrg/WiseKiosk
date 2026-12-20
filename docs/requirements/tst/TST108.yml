@@ -11,9 +11,13 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
   type: file
-reviewed: vvm2BTHjQEprByGHPIj1OqDdSYOv2946uuDqcbHQjCQ=
+- keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+reviewed: iX8zJGxB1CHmJNlwpKx25jJbdjg6Cdej8TygND_p1Yo=
 status: accepted
 text: |
   Given, at the module's route under the module's own clock against a staged source that counts the

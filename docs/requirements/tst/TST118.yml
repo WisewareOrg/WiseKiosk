@@ -9,29 +9,47 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST118: answers the display'
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
-  type: file
-- keyword: 'it(''TST118: holds no more photos'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
-  type: file
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
-  sha: 412b0bfa9827558629dfcb6f392e9d97e3102da08ddc446dcdc4adce0a1996fd
+  sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
   type: file
-reviewed: OUSag05-kv4STHzk102iwnH33x6qapMPQR8rXXXtvsU=
+- keyword: 'it(''TST118: revokes'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
+  type: file
+- keyword: 'it(''SRS102: asks one place at a time'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+  type: file
+- keyword: 'it(''SRS118: releases a place’s card'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+  type: file
+- keyword: 'test(''TST118: answers the display’s liveness'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
+  type: file
+- keyword: 'it(''SRS118: holds no more photos after the last of many reads'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+  type: file
+- keyword: 'TST096: asks for each craft'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
+  type: file
+reviewed: WxCXNrtSmzvIP3PeiFgjz5vJhMNQMW9tQ5duwl4Hgik=
 status: accepted
 text: |
   Given a rendered page placing the module at its largest count, the backend holding each of its
-  route's answers open on its connection, apply a read, and observe the display's own requests to the
-  backend answered within their deadlines while crafting's are outstanding. Given the page's read
-  under a driven clock against a stubbed route at the largest count, apply reads in which every place
-  is answered with a new photo, over the check's run, and observe the photos the page holds after the
-  last read no more than after the first, within the check's tolerance. Given the backend's footprint
-  run with the crafting module placed at its largest count, apply its reads over the run, and observe
-  no resource the backend holds growing across them.
+  route's answers open on its connection, apply a read, and observe the display's own requests to
+  the backend answered within their deadlines while crafting's are outstanding. Given, in the
+  framework's tests, the page's read under a driven clock against a stubbed route, apply reads in
+  which every place is answered with a new photo, over the check's run, and observe the photos the
+  page holds after the last read no more than after the first, within the check's tolerance; and,
+  given the module's configuration at its largest count, apply a read, and observe every place asked
+  for and a place's photo released once its next answer replaces it. Given the backend's footprint
+  run with the crafting module placed at its largest count, apply its reads over the run, and
+  observe no resource the backend holds growing across them.
 verification-justification: |
   Settles, on a rendered page at the largest count with crafting's answers held open, that the
   display's own requests to the backend are answered within their deadlines, and, in the page's read

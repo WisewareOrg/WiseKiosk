@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 )
 
 // noPhoto marks a feed item written without an enclosure.
@@ -73,13 +74,20 @@ func titlesOf(projects []project) []string {
 
 // TST093<!-- A photo is fetched only for a post in its craft's window, at an https address on the source's image host -->
 func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
-	for _, address := range append(slices.Clone(hostileAddresses), "") {
-		if path, admitted := photoPath(address); admitted {
-			t.Errorf("photoPath(%q) admitted %q, want it refused", address, path)
-		}
+	candidates, err := parseFeed(feed(
+		feedItem{title: "k1"},
+		feedItem{title: "plain", photo: "http://" + imageHost + "/a.jpg"},
+		feedItem{title: "elsewhere", photo: "https://example.com/a.jpg"},
+	))
+
+	if err != nil || !slices.Equal(titlesOf(candidates), []string{"k1"}) || candidates[0].photo != "/k1.jpg" {
+		t.Errorf("the candidates = %+v (%v), want k1 alone, at /k1.jpg", candidates, err)
 	}
-	if path, admitted := photoPath("https://IREPO.PrimeCP.com/a.jpg?w=1"); !admitted || path != "/a.jpg?w=1" {
-		t.Errorf("the image host in another case: photoPath = %q, %t, want /a.jpg?w=1 admitted", path, admitted)
+}
+
+func TestParseFeedRefusesABodyThatIsNotAFeed(t *testing.T) {
+	if candidates, err := parseFeed([]byte("not a feed")); err == nil {
+		t.Errorf("parseFeed read %+v from a body that is not a feed, want an error", candidates)
 	}
 }
 
@@ -171,7 +179,7 @@ func FuzzParseFeed(f *testing.F) {
 				return fmt.Errorf("parseFeed is not deterministic: %v, %v then %v, %v", first, firstErr, second, secondErr)
 			}
 			for _, p := range first {
-				if path, admitted := photoPath("https://" + imageHost + p.photo); !strings.HasPrefix(p.photo, "/") || !admitted || path != p.photo {
+				if path, admitted := photo.HostPath("https://"+imageHost+p.photo, imageHost); !strings.HasPrefix(p.photo, "/") || !admitted || path != p.photo {
 					return fmt.Errorf("the candidate %q carries %q, not a path on the image host", p.title, p.photo)
 				}
 			}
@@ -180,33 +188,28 @@ func FuzzParseFeed(f *testing.F) {
 	})
 }
 
-// hostileAddresses are the photo addresses a feed can name that the module must never fetch.
-// "" is not among them: feed() cannot write it.
-var hostileAddresses = []string{
-	"http://irepo.primecp.com/a.jpg",
-	"https://127.0.0.1/a.jpg",
-	"https://10.0.0.5/a.jpg",
-	"https://irepo.primecp.com@evil.example/a.jpg",
-	"https://irepo.primecp.com.evil.example/a.jpg",
-	"https://irepo.primecp.com:8443/a.jpg",
-	"https://irepo.primecp.com:443/a.jpg",
-	"https://example.com/a.jpg",
-	"https://93.184.216.34/a.jpg",
+func TestTST109_TheShippedFeedsPolicyHoldsAFailureAtLeastFiveMinutes(t *testing.T) {
+	if got := Config().NegativeTTL; got < 5*time.Minute {
+		t.Errorf("the feeds hold a failure %s, want at least 5m", got)
+	}
 }
 
-func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes(t *testing.T) {
+func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndNoFailureOnThePhotos(t *testing.T) {
 	feeds, photos := Config(), photoConfig()
 
 	if feeds.SuccessTTL != 0 || photos.SuccessTTL != 0 {
 		t.Errorf("success holds = feeds %s, photos %s, want neither supplier to hold a success", feeds.SuccessTTL, photos.SuccessTTL)
-	}
-	if feeds.NegativeTTL < 5*time.Minute {
-		t.Errorf("the feeds hold a failure %s, want at least 5m", feeds.NegativeTTL)
 	}
 	if photos.NegativeTTL != 0 {
 		t.Errorf("the photos hold a failure %s, want none", photos.NegativeTTL)
 	}
 	if feeds.Burst != 48 {
 		t.Errorf("Burst = %d, want 48: the largest cold reading, 3 crafts of 16 places", feeds.Burst)
+	}
+}
+
+func TestTST155_ThePhotosDownloadCeilingIs2359296Bytes(t *testing.T) {
+	if got := photoConfig().MaxBytes; got != 2_359_296 {
+		t.Errorf("the photos' download ceiling = %d, want 2359296", got)
 	}
 }

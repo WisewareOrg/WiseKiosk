@@ -6,13 +6,13 @@ package crafting
 import (
 	"encoding/xml"
 	"fmt"
-	"net/url"
 	"slices"
 	"strings"
 	"time"
 	"unicode"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -96,25 +96,14 @@ func parseFeed(body []byte) ([]project, error) {
 
 	var projects []project
 	for _, item := range feed.Items {
-		photo, admitted := photoPath(item.Enclosure.URL)
+		path, admitted := photo.HostPath(item.Enclosure.URL, imageHost)
 		if !admitted || excludedTitle(item.Title) ||
 			slices.ContainsFunc(item.Categories, func(c string) bool { return listed(excludedCategories, strings.TrimSpace(c)) }) {
 			continue
 		}
-		projects = append(projects, project{title: item.Title, photo: photo})
+		projects = append(projects, project{title: item.Title, photo: path})
 	}
 	return projects, nil
-}
-
-// photoPath is the path, with any query, of an https address on the image host with no userinfo
-// and no explicit port; it reports false for any other address.
-func photoPath(raw string) (string, bool) {
-	address, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || address.Scheme != "https" || address.User != nil || address.Port() != "" ||
-		!strings.EqualFold(address.Hostname(), imageHost) {
-		return "", false
-	}
-	return address.RequestURI(), true
 }
 
 // The bounds a request is judged against.
@@ -125,7 +114,7 @@ const (
 
 // Config is the policy this module's feed supplier runs under.
 //
-// SuccessTTL is 0: the module holds each place's card itself (photoHold), so a feed is asked only to
+// SuccessTTL is 0: the module holds each place's card itself (moodboard.Hold), so a feed is asked only to
 // fill a place no held card fills
 // (SRS083<!-- The crafting module asks a craft's feed no more than once in a read for each of its places with none -->).
 // NegativeTTL is a failing feed's own bound
@@ -156,10 +145,6 @@ func photoConfig() upstream.Config {
 // photoCeiling is the most bytes a photo's download may carry, a free choice recorded in
 // docs/contracts/module-contract.md § Writing the module's requirements.
 const photoCeiling = 2304 << 10
-
-// photoHold is how long a held card is served and how long a photo that answered is not asked for
-// again for its box, both from the moment the photo answered (SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->, SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->).
-const photoHold = 24 * time.Hour
 
 // validatePlace refuses a card request outside its bounds and returns the craft's index. The text
 // says what is accepted and never echoes what was sent.

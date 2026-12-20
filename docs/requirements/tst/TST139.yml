@@ -1,24 +1,36 @@
-active: false
+active: true
 derived: false
 header: |
-  Pending: a failing camping list or park is asked once within its five-minute failure window
+  a failing camping list or park is asked once within its five-minute failure window
 level: 161
 links:
 - SRS106: bmGEidxZEt3EWQEXJFGdc1auR45QlGyeEiZOBRnLKus=
 normative: true
 rationale: ''
 ref: ''
-reviewed: 72A-h2Cny4yEPtqdYz4auGFZWnhDAkhgKud6KA7cJ9c=
+references:
+- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  type: file
+- keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
+  path: backend/internal/upstream/get_test.go
+  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
+  type: file
+- keyword: func TestTST139_TheShippedRecordsPolicyHoldsAFailureAtLeastFiveMinutes
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
+  type: file
+reviewed: QYMaS7MoCpCkKO_JQXdAmDn-3DLGDEMfdDXqzkstAXk=
 status: proposed
 text: |
-  Pending: Given the policy the module's route declares for its list and parks, observe its hold for a
-  failure no shorter than five minutes. Given, at the module's route under the module's own clock, the
-  list refused, apply a request for an empty place and another just short of five minutes later, and
-  observe the list asked once; and, with every campground of the list in one park whose record is
-  refused, apply the same two requests, and observe that park asked once. And, in the framework's
-  tests, observe a failure asked for again within its hold answered without a request ("no more than
-  once in five minutes"). Lands with #677 Camping module, phase 3: implementation; activated and given
-  a references entry then.
+  Given the policy the module's route declares for its list and parks, observe its hold for a
+  failure no shorter than five minutes. Given, at the module's route, the list refused, apply a
+  request for an empty place and another, and observe the list asked once; and, with every
+  campground of the list in one park whose record is refused, apply the same two requests, and
+  observe that park asked once. And, in the framework's tests under their own clock, observe a
+  failure asked for again just short of its hold answered without a request ("no more than once in
+  five minutes").
 verification-justification: |
   Settles the declared figure and one request per failing list or park short of its five minutes, the
   only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound
