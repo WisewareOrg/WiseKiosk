@@ -15,11 +15,16 @@ rationale: |
   showing weather from whenever it started.
 ref: ''
 references:
+- keyword: 'test(''TST061: follows its source to a new reading inside the freshness
+    bound, without reloading'', async ({'
+  path: frontend/src/modules/weather/weather.spec.ts
+  sha: ede1a26a31997070c8c8df0a1f166cf6bf77cd34697e4bd8e9c4b7e3c97020fc
+  type: file
 - keyword: func TestTST061_TheCacheIntervalHoldsAnAnswerNoLongerThanTheFreshnessBound
   path: backend/internal/modules/weather/weather_test.go
   sha: da918347b9acf5456e702e8fac6350d5fd16242644c81277fab74e46d1fc5be9
   type: file
-reviewed: YuSJdO16v6-qJ3CgF0YEznxwI6y97b2x5VSQMw9UsGs=
+reviewed: TGlwfPVYvGCa_ri-RFEFrFE52kn3oYAkMByjzRPlS-s=
 status: proposed
 text: |
   Two checks, one per half of what the bound is met between. A unit test over the module's registered

@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestTST119_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS
   path: backend/internal/modules/camping/camping_test.go
-  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
+  sha: b35bea2cdc0e2c4d022a01cd72a975eb1fdbb2f5567259af1d821895d6a7d3c5
   type: file
 - keyword: func TestHostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort
   path: backend/internal/photo/photo_test.go
@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
+  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
   type: file
-reviewed: OmIQmkDsk1uAA-qwNoSxwF7B5hR1G1y37fY3WoteoUM=
+reviewed: RV2PD0vY88r6CrhztPcB_ycgbTycDGnZaSCEpruVbxA=
 status: proposed
 text: |
   Given photo addresses in the module's shaping, without a network, apply an http scheme, a

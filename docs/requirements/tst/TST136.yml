@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
+  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
   type: file
 - keyword: func TestASecondConcurrentServeReachesFillOnlyAfterTheFirstReturns
   path: backend/internal/moodboard/board_test.go
@@ -29,7 +29,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
   type: file
-reviewed: 3CByPC6LAaFsFkJ7DuqmGmHFXL2_OyHnW8h9lNfDMp4=
+reviewed: awsV93RY8TLQa1eQE7IR5w3yj92F92iqBFWwVvy2QUY=
 status: proposed
 text: |
   Given, at the module's route under the module's own clock against a staged source, a

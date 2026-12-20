@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
+  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestTST139_TheShippedRecordsPolicyHoldsAFailureFiveMinutes
   path: backend/internal/modules/camping/camping_test.go
-  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
+  sha: b35bea2cdc0e2c4d022a01cd72a975eb1fdbb2f5567259af1d821895d6a7d3c5
   type: file
-reviewed: Uh9lGuUVz4dgYB4_CBmdNsZgWc55a96HQV-fFE1M1eQ=
+reviewed: r7IFYW4xeb4sl0zrhqegWPXuVymh9Ze92rKwKHoUtpM=
 status: proposed
 text: |
   Given the policy the module's route declares for its list and parks, observe its hold for a

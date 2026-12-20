@@ -1,6 +1,7 @@
-// Package hosttest is the staged transport the module route tests share: every
-// host a module may call, as one http.RoundTripper that answers what a test
-// staged, counts what was asked and can hold a request until released. It is
+// Package hosttest is what the module route tests share: the staged transport, every
+// host a module may call as one http.RoundTripper that answers what a test
+// staged, counts what was asked, and the
+// reading of a route's answer. It is
 // test plumbing (docs/TESTING.md, a non-test package named <thing>test).
 package hosttest
 
@@ -27,20 +28,12 @@ type Request struct {
 	Header http.Header
 }
 
-// World is the staged hosts. Held and HeldPrefix are set by a test before its
-// first request: the first request whose address begins with HeldPrefix sends
-// on Held to say it has begun, then blocks receiving from Held until the test
-// sends to it (or closes it) to release it. Held is unbuffered, so the send
-// is a rendezvous.
+// World is the staged hosts.
 type World struct {
-	Held       chan struct{}
-	HeldPrefix string
-
 	mu       sync.Mutex
 	answers  map[string]Served
 	asks     map[string]int
 	requests []Request
-	gated    bool
 }
 
 // New returns a World with nothing staged.
@@ -62,16 +55,8 @@ func (w *World) RoundTrip(r *http.Request) (*http.Response, error) {
 	w.asks[address]++
 	w.requests = append(w.requests, Request{URL: address, Header: r.Header.Clone()})
 	answer, staged := w.answers[address]
-	hold := w.Held != nil && !w.gated && strings.HasPrefix(address, w.HeldPrefix)
-	if hold {
-		w.gated = true
-	}
 	w.mu.Unlock()
 
-	if hold {
-		w.Held <- struct{}{}
-		<-w.Held
-	}
 	status := http.StatusNotFound
 	if staged {
 		status = cmp.Or(answer.Status, http.StatusOK)

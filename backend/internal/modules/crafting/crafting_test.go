@@ -188,22 +188,28 @@ func FuzzParseFeed(f *testing.F) {
 	})
 }
 
-func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes(t *testing.T) {
+func TestTST109_TheShippedFeedsPolicyHoldsAFailureAtLeastFiveMinutes(t *testing.T) {
+	if got := Config().NegativeTTL; got < 5*time.Minute {
+		t.Errorf("the feeds hold a failure %s, want at least 5m", got)
+	}
+}
+
+func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndNoFailureOnThePhotos(t *testing.T) {
 	feeds, photos := Config(), photoConfig()
 
 	if feeds.SuccessTTL != 0 || photos.SuccessTTL != 0 {
 		t.Errorf("success holds = feeds %s, photos %s, want neither supplier to hold a success", feeds.SuccessTTL, photos.SuccessTTL)
 	}
-	if feeds.NegativeTTL < 5*time.Minute {
-		t.Errorf("the feeds hold a failure %s, want at least 5m", feeds.NegativeTTL)
-	}
 	if photos.NegativeTTL != 0 {
 		t.Errorf("the photos hold a failure %s, want none", photos.NegativeTTL)
 	}
-	if photos.MaxBytes != 2_359_296 {
-		t.Errorf("the photos' download ceiling = %d, want 2359296", photos.MaxBytes)
-	}
 	if feeds.Burst != 48 {
 		t.Errorf("Burst = %d, want 48: the largest cold reading, 3 crafts of 16 places", feeds.Burst)
+	}
+}
+
+func TestTST155_ThePhotosDownloadCeilingIs2359296Bytes(t *testing.T) {
+	if got := photoConfig().MaxBytes; got != 2_359_296 {
+		t.Errorf("the photos' download ceiling = %d, want 2359296", got)
 	}
 }

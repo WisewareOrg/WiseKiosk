@@ -13,6 +13,11 @@ references:
   path: frontend/tests/render/region-layout.spec.ts
   sha: 7f8b77d1c26330bf5e4fe98071fa2de46bd7514ae5605e7c990f5e36988e1235
   type: file
+- keyword: test('renders each module in the region named for it, and nothing a region
+    was not given'
+  path: frontend/tests/render/region-layout.spec.ts
+  sha: 7f8b77d1c26330bf5e4fe98071fa2de46bd7514ae5605e7c990f5e36988e1235
+  type: file
 - keyword: test('draws each module inside the box of the region it was given'
   path: frontend/tests/render/region-layout.spec.ts
   sha: 7f8b77d1c26330bf5e4fe98071fa2de46bd7514ae5605e7c990f5e36988e1235
@@ -29,7 +34,7 @@ references:
   path: frontend/tests/render/region-layout.spec.ts
   sha: 7f8b77d1c26330bf5e4fe98071fa2de46bd7514ae5605e7c990f5e36988e1235
   type: file
-reviewed: sA82ffQPzRybVCXZyywA8RKoC-29DPVeq0FNpYGrAZ8=
+reviewed: 4j85JsIHD-Ye34VSiVk9DIZyM7TDBCjJ7WmgJsoaK7I=
 status: accepted
 text: |
   Viewport-driven render test asserting that every module the fixture configuration names renders

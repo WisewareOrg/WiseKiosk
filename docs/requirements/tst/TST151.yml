@@ -17,15 +17,15 @@ references:
   path: backend/internal/photo/photo_test.go
   sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
   type: file
-- keyword: func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndTheKeyInAHeader
+- keyword: func TestTST151_TheShippedDownloadCeilingsAre8MiBForTheRecordsAnd1MiBForThePhotos
   path: backend/internal/modules/camping/camping_test.go
-  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
+  sha: b35bea2cdc0e2c4d022a01cd72a975eb1fdbb2f5567259af1d821895d6a7d3c5
   type: file
 - keyword: func TestBodyOverTheSizeBoundFails
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: AC_JCHY3bSNoYDmDr7R2ZyeFqmRYkCcNopRM0akhCKI=
+reviewed: N-ZzkaiCVvEKC4-LqHcykYpbFltVzu1Luh_Iru0XcV8=
 status: proposed
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels

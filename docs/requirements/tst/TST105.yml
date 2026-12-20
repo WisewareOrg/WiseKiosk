@@ -31,7 +31,7 @@ references:
   type: file
 - keyword: func TestParseFeedRefusesABodyThatIsNotAFeed
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: af488d0262a1487e5d29ece8398b567e711edf4db0a659ec4b113537c404bc09
+  sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
@@ -41,7 +41,7 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 9c7db7e9f4497229c6e1ca00190d7ec9f8e9f8043f7e445e03cd8869af2e6263
   type: file
-reviewed: YBIwccDdHnwaB_fphQrPLlPW5l5LuMwpZG9RXx5Ha4Q=
+reviewed: EQuZC7kGdstF1p4Ki14N0q4eyyDbfxg6UfCWdhG4QjQ=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's

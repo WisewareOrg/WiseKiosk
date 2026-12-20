@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestTST129_ANameIsTrimmedOfItsAdministrativeTails
   path: backend/internal/modules/camping/camping_test.go
-  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
+  sha: b35bea2cdc0e2c4d022a01cd72a975eb1fdbb2f5567259af1d821895d6a7d3c5
   type: file
 - keyword: func TestTST129_TheStateIsTheCampgroundsPhysicalAddressesElseTheParksSoleState
   path: backend/internal/modules/camping/camping_test.go
-  sha: cd1c82e88cd73cea1cd5a7de7c0e90038ec8247bce2a8f40aa62a1e21e442055
+  sha: b35bea2cdc0e2c4d022a01cd72a975eb1fdbb2f5567259af1d821895d6a7d3c5
   type: file
 - keyword: 'it(''TST124: hands on only'
   path: frontend/src/modules/camping/camping.test.ts
@@ -37,7 +37,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
   type: file
-reviewed: X-vSpM9xWis8xCbONGfgX8T9sk_w9KY4EXUXMzqjj8k=
+reviewed: SN3f1hK9V8SZQ9ZzUo-vVW5X8BNc76oVHOHs7pwPix4=
 status: proposed
 text: |
   Given captured names and constructed cases in the module's shaping, without a network,

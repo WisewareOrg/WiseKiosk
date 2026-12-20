@@ -9,6 +9,11 @@ normative: true
 rationale: ''
 ref: ''
 references:
+- keyword: test('content larger than its region exceeds the region rather than fitting
+    inside it'
+  path: frontend/tests/render/region-overflow.spec.ts
+  sha: 2a8febf87470ab98705c3ec1a3f53f016500c739b685e13c811ef2403fa1cbc8
+  type: file
 - keyword: test('content that fits its region is not reported as overflowing'
   path: frontend/tests/render/region-overflow.spec.ts
   sha: 2a8febf87470ab98705c3ec1a3f53f016500c739b685e13c811ef2403fa1cbc8
@@ -17,7 +22,7 @@ references:
   path: frontend/tests/render/region-overflow.spec.ts
   sha: 2a8febf87470ab98705c3ec1a3f53f016500c739b685e13c811ef2403fa1cbc8
   type: file
-reviewed: 8F08Nlt4YrjYktPkT9SjAG70nY0xkkaLQgTagXt9oGs=
+reviewed: pyzd5g_wz7ulTNYyl2Gaumjs2SfsU3bTtGX8QOdulq4=
 status: accepted
 text: |
   Render a fixture whose content exceeds the region it is given, at the kiosk viewport (1920x1080)

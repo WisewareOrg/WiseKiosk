@@ -378,7 +378,7 @@ func TestTST121_TheShippedPhotosPolicyNamesNoSecretAndNoInjector(t *testing.T) {
 	}
 }
 
-func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndTheKeyInAHeader(t *testing.T) {
+func TestTheShippedPolicyFiguresHoldNoSuccessBurstsAndOneColdReading(t *testing.T) {
 	records, photos := Config(), photoConfig()
 
 	if records.SuccessTTL != 0 || photos.SuccessTTL != 0 {
@@ -387,18 +387,16 @@ func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndTheKeyInAHea
 	if photos.NegativeTTL != 0 {
 		t.Errorf("the photos hold a failure %s, want none", photos.NegativeTTL)
 	}
-	if records.MaxBytes != 8<<20 {
-		t.Errorf("the records' download ceiling = %d, want %d", records.MaxBytes, 8<<20)
-	}
-	if photos.MaxBytes != 1<<20 {
-		t.Errorf("the photos' download ceiling = %d, want %d", photos.MaxBytes, 1<<20)
-	}
 	if records.Burst != 25 {
 		t.Errorf("the records' Burst = %d, want 25: the list and a park for each of 24 places", records.Burst)
 	}
 	if photos.Burst != 336 {
 		t.Errorf("the photos' Burst = %d, want 336: 14 photos for each of 24 places", photos.Burst)
 	}
+}
+
+func TestTST121_TheShippedRecordsPolicyPlacesTheKeyInAHeaderAlone(t *testing.T) {
+	records := Config()
 
 	if records.Secret != "NPS_API_KEY" {
 		t.Errorf("the records' secret = %q, want NPS_API_KEY", records.Secret)
@@ -414,6 +412,15 @@ func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndTheKeyInAHea
 	}
 	if request.URL.String() != before {
 		t.Errorf("the records' secret changed the address: %s to %s, want it in the header alone", before, request.URL)
+	}
+}
+
+func TestTST151_TheShippedDownloadCeilingsAre8MiBForTheRecordsAnd1MiBForThePhotos(t *testing.T) {
+	if got := Config().MaxBytes; got != 8<<20 {
+		t.Errorf("the records' download ceiling = %d, want %d", got, 8<<20)
+	}
+	if got := photoConfig().MaxBytes; got != 1<<20 {
+		t.Errorf("the photos' download ceiling = %d, want %d", got, 1<<20)
 	}
 }
 

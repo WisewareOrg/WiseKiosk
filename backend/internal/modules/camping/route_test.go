@@ -431,36 +431,19 @@ func TestTST125_AnUndrivenDrawChoosesEveryEligibleCampgroundGivenManyFills(t *te
 	})
 }
 
-// travel is where the key went over the requests the staged reads caused.
-type travel struct {
-	records, image   int      // requests to each host
-	recordsWithKey   int      // records requests carrying the key in X-Api-Key
-	keyInAddress     []string // addresses carrying the key, to either host
-	imageKeyInHeader int      // image requests carrying the key in any header
-}
+// travel is how many requests went to the records host and how many of them carried the key in
+// X-Api-Key.
+type travel struct{ records, recordsWithKey int }
 
 func (w *world) keyTravel() travel {
 	var got travel
 	for _, request := range w.Seen() {
-		address, _ := url.Parse(request.URL)
-		if strings.Contains(request.URL, canarytest.Value) {
-			got.keyInAddress = append(got.keyInAddress, request.URL)
+		if address, _ := url.Parse(request.URL); address.Host != "developer.nps.gov" {
+			continue
 		}
-		switch address.Host {
-		case "developer.nps.gov":
-			got.records++
-			if request.Header.Get("X-Api-Key") == canarytest.Value {
-				got.recordsWithKey++
-			}
-		case "www.nps.gov":
-			got.image++
-			for _, values := range request.Header {
-				for _, value := range values {
-					if strings.Contains(value, canarytest.Value) {
-						got.imageKeyInHeader++
-					}
-				}
-			}
+		got.records++
+		if request.Header.Get("X-Api-Key") == canarytest.Value {
+			got.recordsWithKey++
 		}
 	}
 	return got

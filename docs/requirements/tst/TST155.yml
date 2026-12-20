@@ -17,15 +17,15 @@ references:
   path: backend/internal/photo/photo_test.go
   sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
   type: file
-- keyword: func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
+- keyword: func TestTST155_ThePhotosDownloadCeilingIs2359296Bytes
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: af488d0262a1487e5d29ece8398b567e711edf4db0a659ec4b113537c404bc09
+  sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
   type: file
 - keyword: func TestBodyOverTheSizeBoundFails
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: RlfgZd2OF68iCcjlybPqIvmRA1mGtbeUvGt4iJW4S0M=
+reviewed: Gp7Rmq_B7W0P3T39JkxLwt0WeahkWNr-Sh8Wv4jd2c8=
 status: accepted
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the

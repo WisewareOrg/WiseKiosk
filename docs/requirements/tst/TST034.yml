@@ -13,7 +13,10 @@ references:
   path: backend/cmd/main.go
   sha: db8d4d950c61414e354a216c7397f27c6c872a5584769cb46860df553fa22d2a
   type: file
-reviewed: FZ-sSIZ7QACspCKM1yJpM8fJINWi8B1VeefgdxQiy5w=
+- path: frontend/src/modules/weather/props.ts
+  sha: 337785997e385aa06eb6cc24ceef36e963ec778e59c0da8b28047eba5c8c1df5
+  type: file
+reviewed: 5ymO7y1ya_RDmqNs5ImkhQBp68ANrYkZ1grqr2E4y8U=
 status: proposed
 text: |
   Test asserting that for every route the backend serves through the generated server interface the

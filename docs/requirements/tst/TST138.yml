@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST138_TheListIsAskedOnceADayForAnyNumberOfEmptyPlaces
   path: backend/internal/modules/camping/route_test.go
-  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
+  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: c0abea7504d2366f339fff824923cbb92531a584d851c068a0061ec313ba5509
+  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
   path: backend/internal/moodboard/board_test.go
   sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
   type: file
-reviewed: TQJIAE-rit_PDVCym89OElwHGvEabqKap788ZcIlLHs=
+reviewed: pjJJhXrv2ZKnBo4ZUOXLsFAc5A83AMLca1x2G4kd_Dk=
 status: proposed
 text: |
   Given, at the module's route under the module's own clock against a staged source that

@@ -9,6 +9,16 @@ normative: true
 rationale: ''
 ref: ''
 references:
+- keyword: test('nothing the page draws clears the ceiling, over the design as it
+    is stated'
+  path: frontend/tests/render/emitting-surfaces.spec.ts
+  sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
+  type: file
+- keyword: test('nothing clears the ceiling on the page raising the outage report
+    either'
+  path: frontend/tests/render/emitting-surfaces.spec.ts
+  sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
+  type: file
 - keyword: test('the page still draws the two things the exemption is for'
   path: frontend/tests/render/emitting-surfaces.spec.ts
   sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
@@ -17,7 +27,7 @@ references:
   path: frontend/tests/render/emitting-surfaces.spec.ts
   sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
   type: file
-reviewed: nyE4CrGPjGx8Xhk0epU0Dz-IXvDfYi8JuHkUSUrPV1g=
+reviewed: 0ljpDn7RUF8lbYvef9iKJa_HkNReGLneMBtyrg5sAA0=
 status: accepted
 text: |
   Render a fixture configuration and read every emitting surface of every element the page draws -

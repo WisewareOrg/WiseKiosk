@@ -31,7 +31,17 @@ references:
   path: frontend/tests/render/backend-unreachable.spec.ts
   sha: 9d0b12bd6f9dc82b8ad7711c775b05a8c619b55a647a6ac2ecdce51a7d25d684
   type: file
-reviewed: -ziquFdZ8UqQ5zrjpKsC2D_MGUqH2kuCozTcslEHdFg=
+- keyword: test('goes on reporting the outage it is in, and stops reporting it on
+    recovery'
+  path: frontend/tests/render/fault-containment.spec.ts
+  sha: a3422659b1e16032a878c3be87a35a099e153f01865e9ec27bfb79dafee981a3
+  type: file
+- keyword: test('draws the module again once the fault clears, and takes the marker
+    away with it'
+  path: frontend/tests/render/fault-containment.spec.ts
+  sha: a3422659b1e16032a878c3be87a35a099e153f01865e9ec27bfb79dafee981a3
+  type: file
+reviewed: jtwU1EcKAmH-z663fP7GHYKDR3yOayrvcP_37N1n5U4=
 status: accepted
 text: |
   Render tests driving a display through an outage and out of it again on one loaded page - one with a
