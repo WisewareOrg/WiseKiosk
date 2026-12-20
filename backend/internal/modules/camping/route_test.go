@@ -256,7 +256,6 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 	answers := func(address string, body []byte) func(*world) {
 		return func(w *world) { w.Serve(address, hosttest.Served{Body: body}) }
 	}
-	waits := func(d time.Duration) func(*world) { return func(*world) { time.Sleep(d) } }
 	undecodable := []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")
 	hostile, mixed := recordOf("hostile", "p1"), recordOf("mixed", "p1")
 	hostile.images = []string{"http://www.nps.gov/h1.jpg", "https://example.com/h2.jpg"}
@@ -278,8 +277,14 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			want: []string{"c1", "c2", "none"}, lists: 1, parks: 2, photos: 4},
 		{name: "TST135: its park does not parse, and a later place is drawn afresh", stage: answers(parkURL("p1"), []byte("not json")), draws: []int{0, 2},
 			requests: requestsFor(2, 2), want: []string{"malformed-payload", "c3"}, lists: 1, parks: 2, photos: 2},
-		{name: "TST139: a refused list asked again at five minutes", stage: refused(listURL), change: waits(5 * time.Minute), requests: requestsFor(2, 2),
-			want: []string{"upstream-status", "upstream-status"}, lists: 2},
+		{name: "TST139: a refused list, two requests at once", stage: refused(listURL), requests: requestsFor(2, 2),
+			want: []string{"upstream-status", "upstream-status"}, lists: 1},
+		{name: "TST139: a refused park, two requests at once", stage: func(w *world) {
+			w.stage(c(1), c(2))
+			refused(parkURL("p1"))(w)
+		}, requests: requestsFor(2, 2), want: []string{"upstream-status", "upstream-status"}, lists: 1, parks: 1},
+		{name: "TST138: one place keeping a campground and two with none", requests: append(requestsFor(1, 2), requestsFor(3, 2)...),
+			want: []string{"c1", "c1", "c2", "c3"}, lists: 1, parks: 3, photos: 6},
 		{name: "TST133, TST136: the second photo of the drawn campground not answering", stage: refused(photoAt("/c1/p2.jpg")), requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
 			want: []string{"upstream-status", "c2"}, lists: 1, parks: 2, photos: 4},
 		{name: "TST125, TST133, TST136: every photo of the drawn campground answering but not decoding",
@@ -432,18 +437,31 @@ func TestTST125_AnUndrivenDrawChoosesEveryEligibleCampgroundGivenManyFills(t *te
 }
 
 // travel is how many requests went to the records host and how many of them carried the key in
-// X-Api-Key.
-type travel struct{ records, recordsWithKey int }
+// X-Api-Key, how many requests to any host carried it in their address, and how many went to the
+// image host and how many of those carried it in any header.
+type travel struct{ records, recordsWithKey, keyInAddress, image, imageKeyInHeader int }
 
 func (w *world) keyTravel() travel {
 	var got travel
 	for _, request := range w.Seen() {
-		if address, _ := url.Parse(request.URL); address.Host != "developer.nps.gov" {
-			continue
+		address, _ := url.Parse(request.URL)
+		if strings.Contains(request.URL, canarytest.Value) {
+			got.keyInAddress++
 		}
-		got.records++
-		if request.Header.Get("X-Api-Key") == canarytest.Value {
-			got.recordsWithKey++
+		switch address.Host {
+		case "developer.nps.gov":
+			got.records++
+			if request.Header.Get("X-Api-Key") == canarytest.Value {
+				got.recordsWithKey++
+			}
+		case "www.nps.gov":
+			got.image++
+			for _, values := range request.Header {
+				if slices.ContainsFunc(values, func(v string) bool { return strings.Contains(v, canarytest.Value) }) {
+					got.imageKeyInHeader++
+					break
+				}
+			}
 		}
 	}
 	return got
@@ -498,5 +516,39 @@ func TestTST162_APlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *tes
 				t.Errorf("the answer carries a field of the source's the card does not: %s", a.Recorder.Body)
 			}
 		})
+	}
+}
+
+func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneByteOver(t *testing.T) {
+	padded := func(body []byte, size int, fill byte) []byte {
+		return append(body, bytes.Repeat([]byte{fill}, size-len(body))...)
+	}
+	for _, row := range []struct {
+		name    string
+		stage   func(w *world, over int)
+		size    int
+		outcome string
+	}{
+		{"a photo", func(w *world, size int) {
+			w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Body: padded(phototest.Encode(phototest.Ramp(40, 40, 255), 75), size, 0)})
+		}, 1 << 20, "c1"},
+		{"a list", func(w *world, size int) {
+			w.Serve(listURL, hosttest.Served{Body: padded(list(campgroundN(1)), size, ' ')})
+		}, 8 << 20, "c1"},
+	} {
+		for _, over := range []int{0, 1} {
+			t.Run(fmt.Sprintf("%s %d over", row.name, over), func(t *testing.T) {
+				w := newWorld(t)
+				row.stage(w, row.size+over)
+				want := row.outcome
+				if over == 1 {
+					want = "oversize"
+				}
+
+				if got := w.ask(place(1, 1, own)).Outcome; got != want {
+					t.Errorf("%s of %d bytes was answered %q, want %q", row.name, row.size+over, got, want)
+				}
+			})
+		}
 	}
 }

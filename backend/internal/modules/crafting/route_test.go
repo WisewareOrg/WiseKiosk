@@ -165,6 +165,10 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 		}, nil, []boundary.CraftingRequest{k1, place(s, 1, 1, own)}, []string{"k1", "none"}, 1, 1},
 		{"TST105, TST116: its feed refused", feedAnswers(hosttest.Served{Status: http.StatusInternalServerError}), nil,
 			everyCraft, []string{"s1", "s2", "q1", "q2", "upstream-status", "upstream-status"}, 1, 4},
+		{"TST105: its feed not parsing", feedAnswers(hosttest.Served{Body: []byte("not a feed")}), nil,
+			everyCraft, []string{"s1", "s2", "q1", "q2", "malformed-payload", "malformed-payload"}, 2, 4},
+		{"TST105: its feed read empty", feedAnswers(hosttest.Served{Body: feed()}), nil,
+			everyCraft, []string{"s1", "s2", "q1", "q2", "none", "none"}, 2, 4},
 		{"TST098, TST110: a photo that answers but will not decode", photoAnswers(hosttest.Served{Body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")}), nil,
 			[]boundary.CraftingRequest{k1, k1}, []string{"malformed-payload", "none"}, 2, 1},
 		{"TST156, TST110: under another window", nil, nil, []boundary.CraftingRequest{k1, place(k, 1, 6, own)}, []string{"k1", "k1"}, 1, 1},
@@ -215,6 +219,27 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 					t.Errorf("the hosts were asked %d times for anything but a feed, want %d photos", notFeeds, row.photos)
 				}
 			})
+		})
+	}
+}
+
+func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver(t *testing.T) {
+	for _, row := range []struct {
+		name    string
+		size    int
+		outcome string
+	}{
+		{"at the ceiling", 2359296, "k1"},
+		{"one byte over", 2359296 + 1, "oversize"},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			w := newWorld()
+			body := phototest.Encode(phototest.Ramp(40, 40, 255), 75)
+			w.Serve(photoURL("k1"), hosttest.Served{Body: append(body, make([]byte, row.size-len(body))...)})
+
+			if got := w.ask(place(boundary.Knitting, 1, 1, own)).Outcome; got != row.outcome {
+				t.Errorf("a photo of %d bytes was answered %q, want %q", row.size, got, row.outcome)
+			}
 		})
 	}
 }

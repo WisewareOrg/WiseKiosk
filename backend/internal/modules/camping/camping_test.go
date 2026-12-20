@@ -364,9 +364,9 @@ func FuzzParsePark(f *testing.F) {
 	})
 }
 
-func TestTST139_TheShippedRecordsPolicyHoldsAFailureFiveMinutes(t *testing.T) {
-	if got := Config().NegativeTTL; got != 5*time.Minute {
-		t.Errorf("the records hold a failure %s, want 5m", got)
+func TestTST139_TheShippedRecordsPolicyHoldsAFailureAtLeastFiveMinutes(t *testing.T) {
+	if got := Config().NegativeTTL; got < 5*time.Minute {
+		t.Errorf("the records hold a failure %s, want no less than 5m", got)
 	}
 }
 

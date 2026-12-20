@@ -463,6 +463,7 @@ describe('the camping section of the configuration validator', () => {
   it.each([
     { photos: 1, interval: 45 },
     { photos: 6, interval: 45 },
+    { photos: 7, interval: 45 },
     { photos: 8, interval: 48 },
     { photos: 14, interval: 84 },
   ])('TST123: admits $photos photos a campground, leaving an omitted interval at $interval s', ({ photos, interval }) => {
@@ -476,10 +477,23 @@ describe('the camping section of the configuration validator', () => {
     expect(result.valid ? [] : result.faults).toContainEqual(expect.objectContaining({ where: '/modules/0/options/photos_per_campground' }));
   });
 
-  // The floor is the longer of 12.21 s and 6 s a photo; each row spells it out, so a drifting constant fails.
+  // The floor is the longer of 12.21 s and 6 s a photo, written out for each photo number so a drifting constant fails.
+  // `below` is the next smaller interval the key admits (a hundredth under, to the floor's own precision).
   it.each([
     { photos: 1, floor: 12.21, below: 12.2 },
-    { photos: 3, floor: 18, below: 17.9 },
+    { photos: 2, floor: 12.21, below: 12.2 },
+    { photos: 3, floor: 18, below: 17.99 },
+    { photos: 4, floor: 24, below: 23.99 },
+    { photos: 5, floor: 30, below: 29.99 },
+    { photos: 6, floor: 36, below: 35.99 },
+    { photos: 7, floor: 42, below: 41.99 },
+    { photos: 8, floor: 48, below: 47.99 },
+    { photos: 9, floor: 54, below: 53.99 },
+    { photos: 10, floor: 60, below: 59.99 },
+    { photos: 11, floor: 66, below: 65.99 },
+    { photos: 12, floor: 72, below: 71.99 },
+    { photos: 13, floor: 78, below: 77.99 },
+    { photos: 14, floor: 84, below: 83.99 },
   ])('TST123: at $photos photos admits an interval of $floor and refuses $below with one fault', ({ photos, floor, below }) => {
     const admitted = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: floor });
     const refused = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: below });

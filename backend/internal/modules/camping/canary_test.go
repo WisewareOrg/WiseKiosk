@@ -28,6 +28,12 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 		if got.records == 0 || got.recordsWithKey != got.records {
 			t.Errorf("%d of %d records requests carried the planted value as X-Api-Key, want every one: the sweep is meaningless otherwise", got.recordsWithKey, got.records)
 		}
+		if got.keyInAddress != 0 {
+			t.Errorf("%d requests carried the planted value in their address, want none", got.keyInAddress)
+		}
+		if got.image == 0 || got.imageKeyInHeader != 0 {
+			t.Errorf("%d of %d image-host requests carried the planted value in a header, want none of at least one", got.imageKeyInHeader, got.image)
+		}
 		canarytest.AssertClean(t, "the served card", a.Recorder, logged)
 	})
 
