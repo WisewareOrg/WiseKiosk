@@ -25,7 +25,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
   type: file
-- keyword: test(`after ${row.intervals} intervals shows turn
+- keyword: 'test(`turns ${JSON.stringify(row.turns)}: after'
   path: frontend/src/lib/moodboard/carousel.spec.ts
   sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
   type: file
