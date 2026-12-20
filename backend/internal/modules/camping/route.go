@@ -99,6 +99,7 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request bo
 			return nil, err
 		}
 	} else {
+		// Answers already handed out read the held slice outside the board's lock.
 		h.shaped = slices.Clone(h.shaped)
 	}
 
