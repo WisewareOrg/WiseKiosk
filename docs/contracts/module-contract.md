@@ -496,7 +496,7 @@ a transient download bound set above the largest resized photo sampled from the 
 width the route asks for, 1000 px (712,772 B, the largest of 60 sampled on 2026-12-19, whose median
 was 242,634 B), which is crafting's rule for its own. A
 decoded photo is bounded besides at 2,000,000 px, crafting's figure, below most originals the host
-publishes (34 of the same 38, a median of 12 Mpx), which are refused from their headers.
+publishes (34 of 38 sampled on 2026-12-17, a median of 12 Mpx), which are refused from their headers.
 
 *Its holds.* Which success and failure each supplier holds, and what the route holds itself, are the
 design's; how long each is held is a requirement's. The records supplier holds no success and holds
