@@ -49,15 +49,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
-- keyword: 'TST133: a refused photo of a kept campground answering on a later request'
-  path: backend/internal/modules/camping/route_test.go
-  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
-  type: file
-- keyword: 'TST133: a later photo of a kept campground timing out, then answering'
-  path: backend/internal/modules/camping/route_test.go
-  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
-  type: file
-reviewed: 0V-JTPnHpFxajtmeXq_TwzQxYMo0Sin6qO8Amgg6xWU=
+reviewed: 1UzglMrNv4nNbjmtYISxuA9f7Gg9inhg2A6iA7TNr6w=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,
@@ -68,11 +60,7 @@ text: |
   and observe it answered with the photos that answered and without that one; given a drawn
   campground one of whose photos does not answer in time after others have answered, observe it
   answered with the photos that answered before it and no later photo asked for; given a drawn
-  campground whose first photo does not answer in time, observe the place's failure. Given a kept
-  campground one of whose photos was refused, or not asked because an earlier photo timed out, apply
-  a later request for its place, and observe that photo asked for again and added in its list
-  position, the photos that had landed not asked for again and the campground kept, not drawn
-  afresh. Given, in the
+  campground whose first photo does not answer in time, observe the place's failure. Given, in the
   page's read against a
   stubbed route, a read in which some place comes back, one answered as having none while every other
   fails included, apply it, and observe a read none of whose places comes back with a campground, by a
@@ -86,10 +74,9 @@ text: |
   the turn the module's UI design spec states, States).
 verification-justification: |
   Settles each way staged that a place is left without a campground at the route, that one photo
-  refused costs only that photo, that one photo timing out ends only that campground's fill, that a
-  photo refused or not asked is asked again on a later request for its place and a landed one is not,
-  that a read left with none is the card's one turn while a read with one is not, and its wording by
-  each cause, a park failing to parse being
+  refused costs only that photo, that one photo timing out ends only that campground's fill, that a read
+  left with none is the card's one turn while a read with one is not, and its wording by each cause,
+  a park failing to parse being
   TST135<!-- every camping place answered in time is shown, whatever happens to the others -->'s.
   Leaves unproven a failure the staged source does not produce, which the framework's classification
   covers, and whether a viewer across a room reads the turn as a failure.
