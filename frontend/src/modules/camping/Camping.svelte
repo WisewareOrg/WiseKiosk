@@ -50,9 +50,9 @@
   const current = $derived(carousel.current);
   const campground = $derived(current?.kind === 'closed' ? undefined : current?.entry);
   const closed = $derived(current?.kind === 'closed' ? current.message : undefined);
-  const name = $derived(campground?.name ?? ' ');
+  const name = $derived(campground?.name ?? '\u00a0');
   const parkLine = $derived(
-    campground === undefined ? ' ' : campground.state === '' ? campground.park : `${campground.park} · ${campground.state}`,
+    campground === undefined ? '\u00a0' : campground.state === '' ? campground.park : `${campground.park} · ${campground.state}`,
   );
 
   /** Which of the current campground's photos the photo turn shows; one image element whatever their number. */

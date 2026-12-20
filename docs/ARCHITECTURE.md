@@ -421,7 +421,7 @@ The camping module's, however many placements there are, is:
 - the eligible campgrounds of one list answer, held for twenty-four hours from that answer, each its
   identifier, name, park code, own description, physical state and photo addresses, about 0.35 MB
   for the 326 its source's list carried as read on 2026-12-17;
-- the path, box and time of each photo answered within the photo hold, swept on each fill (the photo record and the card hold are `moodboard.Board`'s, one for each mood board);
+- the path, box and time of each photo answered within the photo hold, swept on each fill;
 - at most 24 cards, expired ones included until their place refills, each a campground's text with up
   to 14 photos, each photo a JPEG no larger than its box or the pixel cap (the figures are in
   [the module contract](contracts/module-contract.md)'s camping record);

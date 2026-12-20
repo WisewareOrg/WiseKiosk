@@ -59,7 +59,7 @@ The backend serves the page, `/api/*` and `/healthz` from one origin. These reci
 app against the working tree — no configuration authored by hand, no edit to the shipped recipe. The
 local display configuration is seeded from `deploy/config.example.json` into the gitignored
 `frontend/public/config.json` on first run, and edited there; weather is keyless (Open-Meteo), so it is live with no secrets to supply;
-camping needs `NPS_API_KEY_FILE` and is empty-failing without it.
+camping needs a key file named by `NPS_API_KEY_FILE` and shows its failure without one.
 
 ```sh
 just serve          # terminal 1: the backend, reloading on change

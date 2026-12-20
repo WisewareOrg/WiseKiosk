@@ -46,7 +46,7 @@ function asksOf(crafts: Required<CraftingOptions>) {
 }
 
 type Ask = { craft: CraftingCraft; position: number; fromNewest: number };
-type Available = Extract<CraftingEntry, { available: true }>;
+type Available = Omit<Extract<CraftingEntry, { available: true }>, 'place'>;
 
 /**
  * The crafting reading: each card asked for in turn, one request at a time, each with the
@@ -70,7 +70,7 @@ export const readCrafting: (config: ModuleOptions) => Promise<CraftingReading> =
     const answer = await postApiCrafting({ craft, position, fromNewest, width, height }, { signal });
     if (answer.status === 200) {
       const [photo] = objectUrls([answer.data.photo], answer.data.mediaType);
-      return { kind: 'card', card: { available: true, place: -1, craft, title: answer.data.title, photo } };
+      return { kind: 'card', card: { available: true, craft, title: answer.data.title, photo } };
     }
     return answer.status === 204 ? { kind: 'none' } : { kind: 'failed', failure: answer };
   },

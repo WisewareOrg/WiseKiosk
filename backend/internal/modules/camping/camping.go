@@ -118,7 +118,7 @@ func parseCampgrounds(body []byte) ([]campground, error) {
 var (
 	finalParenthetical = regexp.MustCompile(`\s*\([^()]*\)$`)
 	dashTail           = regexp.MustCompile(`\s[-–—]+\s.*$`)
-	mileposTail        = regexp.MustCompile(`(?i),\s*milepost.*$`)
+	milepostTail        = regexp.MustCompile(`(?i),\s*milepost.*$`)
 )
 
 // trimName is name without its surrounding whitespace and, repeatedly, a final parenthetical, a tail after a
@@ -126,8 +126,8 @@ var (
 func trimName(name string) string {
 	trimmed := strings.TrimSpace(name)
 	for {
-		next := strings.TrimSpace(trimmed)
-		for _, tail := range []*regexp.Regexp{finalParenthetical, dashTail, mileposTail} {
+		next := trimmed
+		for _, tail := range []*regexp.Regexp{finalParenthetical, dashTail, milepostTail} {
 			next = strings.TrimSpace(tail.ReplaceAllString(next, ""))
 		}
 		if next == trimmed {
@@ -203,7 +203,7 @@ func candidates(eligible []campground, photos int, excluded func(path string) bo
 	return out
 }
 
-// listHold is how long the eligible campgrounds of one list answer are kept (SRS103), the span a held card is served.
+// listHold is how long the eligible campgrounds of one list answer are kept (SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->), the span a held card is served.
 const listHold = moodboard.Hold
 
 // photoCeiling is the most bytes a photo's download may carry.

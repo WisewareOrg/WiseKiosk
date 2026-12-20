@@ -160,7 +160,7 @@ dev: config-seed _boundary-node-gen
     frontend/node_modules/.bin/vite frontend
 
 [group('run')]
-[doc('Run the backend with reload on change, serving /api and /healthz for `just dev` to proxy to; weather is keyless (Open-Meteo), so it is live with no secret plumbing; camping needs NPS_API_KEY_FILE and is empty-failing without it')]
+[doc('Run the backend with reload on change, serving /api and /healthz for `just dev` to proxy to; weather is keyless (Open-Meteo), so it is live with no secret plumbing; camping needs a key file named by NPS_API_KEY_FILE and shows its failure without one')]
 serve: _boundary-go-gen
     go -C backend run github.com/bokwoon95/wgo@v0.7.1 run ./cmd -static-root ../frontend/dist
 

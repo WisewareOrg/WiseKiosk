@@ -62,7 +62,7 @@ The canary tier is deliberately in three of those places at once, `internal/upst
 keyed module's own package, because the surfaces it sweeps are different: one is what the shared route
 returns, one is what the assembled process emits, and one is where a key is placed on a request and so
 where its absence from the other hosts is shown. Their shared vocabulary — the planted value itself — is one exported
-constant rather than a literal in each, so the two tiers cannot drift into sweeping for different
+constant rather than a literal in each, so the sweeps cannot drift into sweeping for different
 things while reading as one mechanism. The same holds for any test plumbing more than one package's
 tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test` and
 tested beside itself, as `canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline.

@@ -35,8 +35,7 @@ func overPixelBound(width, height int64) bool { return width*height > maxPixels 
 // Process admits body as an image the registered decoders read, a JPEG or a PNG, that decodes
 // in full within maxPixels, cuts the largest centred part with the box's proportions, scales it
 // down to the box, and returns it as a JPEG. A photo is never enlarged: a cut smaller than the box
-// is served at its own size. Both sides of the box must be at least 1, which validatePlace has
-// already checked.
+// is served at its own size. The caller guarantees both sides of the box are at least 1.
 //
 // The scaled image holds colour premultiplied by alpha, which is the photo composited over black, and
 // a JPEG keeps no alpha, so a transparent area is served black.

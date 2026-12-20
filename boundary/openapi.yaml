@@ -626,10 +626,16 @@ components:
       properties:
         position:
           type: integer
-          description: The card's place among the module's cards, counted from 1.
+          description: >-
+            The card's place among the module's cards, counted from 1, within the bound
+            SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->
+            states.
         photos:
           type: integer
-          description: How many of the campground's photos the card carries.
+          description: >-
+            How many of the campground's photos the card carries, within the bound
+            SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->
+            states.
         width:
           type: integer
           minimum: 1
