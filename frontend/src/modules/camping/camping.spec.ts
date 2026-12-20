@@ -610,6 +610,25 @@ test('keeps the card its own column height under a taller module in the row abov
   expect(underTall.bodyHeight, "the body is the height it has with no module above it, not the row's squeezed share").toBeCloseTo(alone.bodyHeight, 0);
 });
 
+test('draws the column card the size of a crafting card, 618.4 by 665.6 px, under a taller module at the kiosk viewport', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'kiosk', 'the figure is the kiosk viewport’s');
+  const long = 'Words of a long campground description set at the prose step. '.repeat(14);
+  await holdHostClock(page, HOST_TIME);
+  const rotation = await staging(page, [named('Alpine', { description: long, parkDescription: long })], { intervalS: 20 });
+  await render(page, {
+    edge_band: 3,
+    modules: [
+      { region: 'top_right', module: 'tall' },
+      { region: 'bottom_left', module: 'camping', options: rotation.options },
+    ],
+  });
+  await expect(page.locator(CARD)).toBeVisible();
+  const card = (await page.locator(CARD).boundingBox())!;
+
+  expect(card.width, 'one frame column wide').toBeCloseTo(618.4, 0);
+  expect(card.height, 'the height the header’s second line takes from the body, as a crafting card has').toBeCloseTo(665.6, 0);
+});
+
 test('shows that it is reading until its route answers', async ({ page }) => {
   const rotation = await staging(page, [named('Alpine')]);
 
