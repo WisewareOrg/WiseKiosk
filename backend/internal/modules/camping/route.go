@@ -86,7 +86,7 @@ func (p *places) serve(ctx context.Context, request boundary.CampingRequest) (*b
 			card.Photos = append(card.Photos, body)
 		}
 	}
-	return &card, err
+	return &card, nil
 }
 
 // fill draws a campground no place holds when h is nil, and otherwise takes h; then asks, in list
