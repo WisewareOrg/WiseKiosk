@@ -21,7 +21,7 @@ for (const row of [
   { turns: [1, 2, 3], intervals: 2, turn: '3', index: '2', ticks: '3' },
   { turns: [1, 2, 3], intervals: 3, turn: '1', index: '0', ticks: '4' },
 ]) {
-  test(`turns ${JSON.stringify(row.turns)}: after ${row.intervals} intervals shows turn '${row.turn}' at index ${row.index}, having run onTurn ${row.ticks} times`, async ({ page }) => {
+  test(`after ${row.intervals} intervals shows turn '${row.turn}' at index ${row.index}, having run onTurn ${row.ticks} times, of turns ${JSON.stringify(row.turns)}`, async ({ page }) => {
     await carousel(page, { turns: row.turns });
 
     await advanceHostClock(page, row.intervals * SECONDS * 1000);
