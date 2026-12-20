@@ -283,3 +283,99 @@ func TestDoneIsTrueForAPathRecordedAtThisBoxWithinTheHoldAndFalseForAnotherBoxAn
 		}
 	})
 }
+
+// amendFrom fills a place at 10x20 with title, for the Amend tests that need a card held first.
+func amendFrom(board *Board[card], title string) {
+	_, _ = board.Amend(context.Background(), 0, 10, 20, func(context.Context, Fill, *card) (*card, error) { return &card{Title: title}, nil })
+}
+
+func TestAmendHandsFillTheHeldCardOnlyForTheSamePlaceAndBoxWithinTheHold(t *testing.T) {
+	for _, row := range []struct {
+		name                 string
+		place, width, height int
+		after                time.Duration
+		want                 string // the held card's title, or "" for none
+	}{
+		{"the same place and box within the hold", 0, 10, 20, 24*time.Hour - time.Second, "held"},
+		{"an empty place", 1, 10, 20, 0, ""},
+		{"another width", 0, 11, 20, 0, ""},
+		{"another height", 0, 10, 21, 0, ""},
+		{"the hold reached", 0, 10, 20, 24 * time.Hour, ""},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				board := New[card](2)
+				amendFrom(board, "held")
+				time.Sleep(row.after)
+				got, handed := "", false
+
+				_, _ = board.Amend(context.Background(), row.place, row.width, row.height, func(_ context.Context, _ Fill, held *card) (*card, error) {
+					handed = held != nil
+					if held != nil {
+						got = held.Title
+					}
+					return nil, nil
+				})
+
+				if got != row.want || handed != (row.want != "") {
+					t.Errorf("fill was handed %q (held card: %t) at %s, want %q", got, handed, row.name, row.want)
+				}
+			})
+		})
+	}
+}
+
+func TestACardAmendReturnsForAHeldOneKeepsTheHeldMomentAndReplacesTheCard(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		board := New[card](2)
+		amendFrom(board, "first")
+		time.Sleep(23 * time.Hour)
+		amended, err := board.Amend(context.Background(), 0, 10, 20, func(context.Context, Fill, *card) (*card, error) { return &card{Title: "amended"}, nil })
+		time.Sleep(time.Hour)
+		var handed *card
+
+		_, _ = board.Amend(context.Background(), 0, 10, 20, func(_ context.Context, _ Fill, held *card) (*card, error) {
+			handed = held
+			return nil, nil
+		})
+
+		if err != nil || amended == nil || amended.Title != "amended" {
+			t.Fatalf("Amend = %v, %v, want the card fill returned", amended, err)
+		}
+		if handed != nil {
+			t.Errorf("fill was handed %v at 24 hours after the first fill, want none: the amended card keeps the first fill's moment", handed)
+		}
+	})
+}
+
+func TestACardAmendReturnsNoneOrAnErrorForLeavesTheHeldCardAsItWas(t *testing.T) {
+	for _, row := range []struct {
+		name string
+		card *card
+		err  error
+	}{
+		{"none", nil, nil},
+		{"an error", nil, errors.New("fill failed")},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				board := New[card](2)
+				amendFrom(board, "held")
+				_, err := board.Amend(context.Background(), 0, 10, 20, func(context.Context, Fill, *card) (*card, error) { return row.card, row.err })
+				var handed *card
+
+				_, _ = board.Amend(context.Background(), 0, 10, 20, func(_ context.Context, _ Fill, held *card) (*card, error) {
+					handed = held
+					return nil, nil
+				})
+
+				if !errors.Is(err, row.err) {
+					t.Errorf("Amend's error = %v, want %v as fill returned it", err, row.err)
+				}
+				if handed == nil || handed.Title != "held" {
+					t.Errorf("the next Amend was handed %v, want the held card after fill returned %s", handed, row.name)
+				}
+			})
+		})
+	}
+}

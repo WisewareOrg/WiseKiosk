@@ -271,6 +271,7 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 	for _, row := range []struct {
 		name         string
 		stage        func(w *world) // before the first request; nil for none
+		then         func(w *world) // after the first request, before the next; nil for none
 		draws        []int
 		requests     []boundary.CampingRequest
 		want         []string    // the outcomes, in any order
@@ -294,11 +295,20 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			want: []string{"c1", "c1", "c2", "c3", "c1", "c2", "c3"}, lists: 1, parks: 3, photos: 6},
 		{name: "TST133, TST136: the second photo of the drawn campground refused, and a place asked again", stage: refused(photoAt("/c1/p2.jpg")),
 			requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
-			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, lists: 1, parks: 1, photos: 2},
+			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, lists: 1, parks: 1, photos: 3},
 		{name: "TST133: the first photo of the drawn campground timing out ends its fill and fails the place", stage: hangs(photoAt("/c1/p1.jpg")), requests: requestsFor(1, 2),
 			want: []string{"timeout"}, never: []string{photoAt("/c1/p2.jpg")}, lists: 1, parks: 1, photos: 1},
-		{name: "TST133: a later photo of the drawn campground timing out ends its fill and keeps the photo that landed", stage: hangs(photoAt("/c1/p2.jpg")), requests: requestsFor(1, 3),
-			want: []string{"c1"}, counts: map[int]int{0: 1}, never: []string{photoAt("/c1/p3.jpg")}, lists: 1, parks: 1, photos: 2},
+		{name: "TST133: a later photo of the drawn campground timing out ends its fill and keeps the photo that landed, and a place asked again asks that photo again and no other",
+			stage: hangs(photoAt("/c1/p2.jpg")), requests: []boundary.CampingRequest{place(1, 3, own), place(1, 3, own)},
+			want: []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, never: []string{photoAt("/c1/p3.jpg")}, lists: 1, parks: 1, photos: 3},
+		{name: "TST133: a refused photo of a kept campground answering on a later request is added in its list position",
+			stage: refused(photoAt("/c1/p2.jpg")), then: func(w *world) { w.stage(c(1), c(2), c(3), c(4), c(5), c(6)) },
+			requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
+			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 2}, lists: 1, parks: 1, photos: 3},
+		{name: "TST133: a later photo of a kept campground timing out, then answering, is added in its list position after the photo that landed",
+			stage: hangs(photoAt("/c1/p2.jpg")), then: func(w *world) { w.stage(c(1), c(2), c(3), c(4), c(5), c(6)) },
+			requests: []boundary.CampingRequest{place(1, 3, own), place(1, 3, own)},
+			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 3}, lists: 1, parks: 1, photos: 4},
 		{name: "TST133: every photo of the drawn campground refused", stage: refused(photoAt("/c1/p1.jpg"), photoAt("/c1/p2.jpg")),
 			requests: requestsFor(1, 2), want: []string{"upstream-status"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST125, TST133, TST136: every photo of the drawn campground answering but not decoding",
@@ -309,12 +319,14 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)}, want: []string{"malformed-payload", "c2"}, lists: 1, parks: 2, photos: 4},
 		{name: "TST125: one photo among several not decoding", stage: answers(photoAt("/c1/p1.jpg"), undecodable), requests: requestsFor(1, 2),
 			want: []string{"c1"}, counts: map[int]int{0: 1}, lists: 1, parks: 1, photos: 2},
+		{name: "TST136: one photo of a kept campground not decoding, and a place asked again", stage: answers(photoAt("/c1/p1.jpg"), undecodable),
+			requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)}, want: []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, lists: 1, parks: 1, photos: 2},
 		{name: "TST119: a campground naming an http address and another host among valid photos", stage: func(w *world) { w.stage(hostile, mixed) }, requests: requestsFor(2, 2),
 			want: []string{"mixed", "none"}, counts: map[int]int{0: 2}, never: []string{"http://", "https://example.com"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST137, TST136: every place at another box", requests: append(requestsFor(2, 2), place(1, 2, box), place(2, 2, box)),
 			want: []string{"c1", "c2", "c1", "c2"}, lists: 1, parks: 4, photos: 8},
 		{name: "TST137, TST136: a kept campground asked for fewer photos, then for more", requests: []boundary.CampingRequest{place(1, 6, own), place(1, 3, own), place(1, 8, own)},
-			want: []string{"c1", "c1", "c1"}, counts: map[int]int{0: 6, 1: 3, 2: 6}, lists: 1, parks: 1, photos: 6},
+			want: []string{"c1", "c1", "c1"}, counts: map[int]int{0: 6, 1: 3, 2: 8}, lists: 1, parks: 1, photos: 8},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -326,7 +338,10 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 
 				var got []answered
 				staged := w.extents()
-				for _, request := range row.requests {
+				for i, request := range row.requests {
+					if i == 1 && row.then != nil {
+						row.then(w)
+					}
 					got = append(got, w.ask(request))
 				}
 
