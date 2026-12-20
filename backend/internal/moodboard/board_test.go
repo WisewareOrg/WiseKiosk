@@ -292,3 +292,177 @@ func TestDoneIsTrueForAPathRecordedAtThisBoxWithinTheHoldAndFalseForAnotherBoxAn
 		}
 	})
 }
+
+// amending counts the fills it is handed, records the held card each was handed (nil where none),
+// and answers each with the card it names.
+type amending struct {
+	calls int
+	held  []*card
+	title string
+}
+
+func (a *amending) fill(_ context.Context, _ Fill, held *card) (*card, error) {
+	a.calls++
+	if held == nil {
+		a.held = append(a.held, nil)
+	} else {
+		copied := *held
+		a.held = append(a.held, &copied)
+	}
+	return &card{Title: a.title}, nil
+}
+
+func TestAmendHandsFillTheHeldCardOnlyForItsBoxWithinTheHold(t *testing.T) {
+	for _, row := range []struct {
+		name                 string
+		place, width, height int
+		after                time.Duration
+		wantHeld             bool
+	}{
+		{"the same box at once", 0, 10, 20, 0, true},
+		{"the same box 1 s short of the hold", 0, 10, 20, 24*time.Hour - time.Second, true},
+		{"the same box at the hold", 0, 10, 20, 24 * time.Hour, false},
+		{"the width changed", 0, 11, 20, 0, false},
+		{"the height changed", 0, 10, 21, 0, false},
+		{"another place", 1, 10, 20, 0, false},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				board, filler := New[card](2), &amending{title: "first"}
+				_, _ = board.Amend(context.Background(), 0, 10, 20, filler.fill)
+				time.Sleep(row.after)
+
+				_, _ = board.Amend(context.Background(), row.place, row.width, row.height, filler.fill)
+
+				if filler.held[0] != nil {
+					t.Errorf("the first fill was handed %v on an empty place, want none", filler.held[0])
+				}
+				got := filler.held[1]
+				if row.wantHeld && (got == nil || got.Title != "first") {
+					t.Errorf("the second fill was handed %v, want the held card %q", got, "first")
+				}
+				if !row.wantHeld && got != nil {
+					t.Errorf("the second fill was handed %v, want none", got)
+				}
+			})
+		})
+	}
+}
+
+func TestACardAmendReturnsForAHeldCardKeepsTheHeldMomentAndAnyOtherCardIsHeldFromNow(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		board, filler := New[card](1), &amending{title: "first"}
+		_, _ = board.Amend(context.Background(), 0, 10, 20, filler.fill)
+		time.Sleep(12 * time.Hour)
+		filler.title = "amended"
+		amended, _ := board.Amend(context.Background(), 0, 10, 20, filler.fill)
+		time.Sleep(12*time.Hour - time.Second)
+		before, _ := board.Serve(context.Background(), 0, 10, 20, func(context.Context, Fill) (*card, error) { return &card{Title: "refilled"}, nil })
+		time.Sleep(time.Second)
+		filler.title = "second"
+		_, _ = board.Amend(context.Background(), 0, 10, 20, filler.fill)
+		time.Sleep(24*time.Hour - time.Second)
+		after, _ := board.Serve(context.Background(), 0, 10, 20, func(context.Context, Fill) (*card, error) { return &card{Title: "refilled"}, nil })
+
+		if amended == nil || amended.Title != "amended" {
+			t.Errorf("Amend = %v, want the card fill returned", amended)
+		}
+		if before == nil || before.Title != "amended" {
+			t.Errorf("Serve 1 s short of the hold from the first fill = %v, want the amended card", before)
+		}
+		if got := filler.held[2]; got != nil {
+			t.Errorf("the amend at the hold from the first fill was handed %v, want none: the amended card kept the first moment", got)
+		}
+		if after == nil || after.Title != "second" {
+			t.Errorf("Serve 1 s short of the hold from the card held at the hold = %v, want that card %q", after, "second")
+		}
+	})
+}
+
+func TestAnAmendWhoseFillReturnsNoneOrAnErrorLeavesTheHeldCardAsItWasWhateverFillDidToIt(t *testing.T) {
+	failed := errors.New("the fill failed")
+	for _, row := range []struct {
+		name string
+		fill func(context.Context, Fill, *card) (*card, error)
+		err  error
+	}{
+		{"no card", func(_ context.Context, _ Fill, held *card) (*card, error) { held.Title = "changed"; return nil, nil }, nil},
+		{"an error", func(_ context.Context, _ Fill, held *card) (*card, error) { held.Title = "changed"; return nil, failed }, failed},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				board, filler := New[card](1), &amending{title: "first"}
+				_, _ = board.Amend(context.Background(), 0, 10, 20, filler.fill)
+
+				_, err := board.Amend(context.Background(), 0, 10, 20, row.fill)
+				_, _ = board.Amend(context.Background(), 0, 10, 20, filler.fill)
+
+				if !errors.Is(err, row.err) {
+					t.Errorf("Amend error = %v, want %v", err, row.err)
+				}
+				if got := filler.held[1]; got == nil || got.Title != "first" {
+					t.Errorf("the next fill was handed %v, want the card held as it was, %q", got, "first")
+				}
+			})
+		})
+	}
+}
+
+func TestAnAmendRunsUnderAContextTheRequestsCancellationDoesNotReachAndAfterTheSweepOfAnswersPastTheHold(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		board := New[card](1)
+		_, _ = board.Amend(context.Background(), 0, 10, 10, func(_ context.Context, f Fill, _ *card) (*card, error) {
+			f.Record("/a.jpg", nil)
+			return nil, nil
+		})
+		time.Sleep(24 * time.Hour)
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		var seen error
+		var done bool
+
+		_, _ = board.Amend(ctx, 0, 10, 10, func(ctx context.Context, f Fill, _ *card) (*card, error) {
+			seen, done = ctx.Err(), f.Done("/a.jpg")
+			return nil, nil
+		})
+
+		if seen != nil {
+			t.Errorf("the fill's context err = %v under a cancelled request, want none", seen)
+		}
+		if done {
+			t.Error("Done = true for a photo recorded 24 hours before, want false: the sweep ran")
+		}
+	})
+}
+
+func TestASecondConcurrentAmendReachesFillOnlyAfterAServeReturns(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		board := New[card](2)
+		release, amendIn := make(chan struct{}), false
+		go func() {
+			_, _ = board.Serve(context.Background(), 0, 10, 10, func(context.Context, Fill) (*card, error) {
+				<-release
+				return nil, nil
+			})
+		}()
+		synctest.Wait()
+		go func() {
+			_, _ = board.Amend(context.Background(), 1, 10, 10, func(context.Context, Fill, *card) (*card, error) {
+				amendIn = true
+				return nil, nil
+			})
+		}()
+
+		synctest.Wait()
+		whileServing := amendIn
+		close(release)
+		synctest.Wait()
+
+		if whileServing {
+			t.Error("the Amend reached its fill while a Serve was in its own, want it to wait")
+		}
+		if !amendIn {
+			t.Error("the Amend never reached its fill after the Serve returned")
+		}
+	})
+}

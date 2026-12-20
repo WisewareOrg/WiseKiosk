@@ -391,8 +391,8 @@ func TestTheShippedPolicyFiguresHoldNoSuccessBurstsAndOneColdReading(t *testing.
 	if records.Burst != 25 {
 		t.Errorf("the records' Burst = %d, want 25: the list and a park for each of 24 places", records.Burst)
 	}
-	if photos.Burst != 336 {
-		t.Errorf("the photos' Burst = %d, want 336: 14 photos for each of 24 places", photos.Burst)
+	if photos.Burst != 24 {
+		t.Errorf("the photos' Burst = %d, want 24: one photo for each of 24 places", photos.Burst)
 	}
 }
 
@@ -446,7 +446,7 @@ func TestParkURLEscapesItsParkCode(t *testing.T) {
 	}
 }
 
-func TestCandidatesLeaveOutACampgroundAnyOfWhoseFirstPhotosWasAnswered(t *testing.T) {
+func TestCandidatesLeaveOutACampgroundAnyOfWhosePhotosWasAnswered(t *testing.T) {
 	campgrounds := []campground{
 		{name: "a", photos: []string{"/a1", "/a2", "/a3"}},
 		{name: "b", photos: []string{"/b1", "/b2", "/b3"}},
@@ -458,11 +458,11 @@ func TestCandidatesLeaveOutACampgroundAnyOfWhoseFirstPhotosWasAnswered(t *testin
 		want     []string
 	}{
 		{"the second of b's first two answered", []string{"/b2"}, []string{"a", "c"}},
-		{"b's third answered, beyond the two asked for", []string{"/b3"}, []string{"a", "b", "c"}},
+		{"the last of b's photos answered", []string{"/b3"}, []string{"a", "c"}},
 		{"every campground partly answered", []string{"/a1", "/b1", "/c2"}, []string{}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			got := namesOf(candidates(campgrounds, 2, func(path string) bool { return slices.Contains(row.answered, path) }))
+			got := namesOf(candidates(campgrounds, func(path string) bool { return slices.Contains(row.answered, path) }))
 
 			if !slices.Equal(got, row.want) {
 				t.Errorf("candidates = %q, want %q", got, row.want)
@@ -471,11 +471,11 @@ func TestCandidatesLeaveOutACampgroundAnyOfWhoseFirstPhotosWasAnswered(t *testin
 	}
 }
 
-func TestTST133_TheShippedPhotosPolicyWaitsSixtySecondsAndTheRecordsKeepTheDefault(t *testing.T) {
-	if got := photoConfig().Timeout; got != 60*time.Second {
-		t.Errorf("the photos' timeout = %s, want 60s: the image host's first resize of a photo takes up to 40.2s", got)
-	}
+func TestTST133_TheShippedPoliciesGiveBothSuppliersTheDefaultTimeoutAndThePhotosOneAskForEachPlace(t *testing.T) {
 	if got := Config().Timeout; got != upstream.DefaultTimeout {
 		t.Errorf("the records' timeout = %s, want the default %s", got, upstream.DefaultTimeout)
+	}
+	if got := photoConfig().Timeout; got != upstream.DefaultTimeout {
+		t.Errorf("the photos' timeout = %s, want the default %s: a cold place asks one photo", got, upstream.DefaultTimeout)
 	}
 }
