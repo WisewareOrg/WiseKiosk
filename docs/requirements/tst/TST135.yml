@@ -35,21 +35,21 @@ references:
   type: file
 - keyword: 'test(''TST137:'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
+  sha: 475ce3ceb22ae60183bd8777223125542b665f9b67071760ff7c59163a7b5ce2
   type: file
 - keyword: test('shows that it is reading until its route answers
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
+  sha: 475ce3ceb22ae60183bd8777223125542b665f9b67071760ff7c59163a7b5ce2
   type: file
 - keyword: 'test(''TST135: shows each campground'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
+  sha: 475ce3ceb22ae60183bd8777223125542b665f9b67071760ff7c59163a7b5ce2
   type: file
 - keyword: 'TST123: asks for the configured'
   path: frontend/src/modules/camping/camping.test.ts
   sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
   type: file
-reviewed: F2G4ry7X6_yoNNreJS8Hm-SrebEjSo658B7rKOLfG7c=
+reviewed: fy0AuIBGgzRXOOzeJphyt7JHtSv5SyaYfTvrWpcOKHw=
 status: proposed
 text: |
   Given, at the module's route through its own suppliers against a staged source whose campgrounds
