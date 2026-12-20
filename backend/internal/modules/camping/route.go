@@ -1,6 +1,7 @@
 package camping
 
 import (
+	"cmp"
 	"context"
 	"math/rand/v2"
 	"net/http"
@@ -93,7 +94,7 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, request boundary.Ca
 	}
 
 	var shaped [][]byte
-	var refusal error
+	var refusal, failure error
 	for _, path := range chosen.photos[:min(request.Photos, len(chosen.photos))] {
 		body, err := upstream.Get(ctx, p.photos, photoTarget(path, photoWidth), func(body []byte) ([]byte, error) {
 			return photo.Process(body, request.Width, request.Height)
@@ -103,12 +104,13 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, request boundary.Ca
 			continue
 		}
 		if err != nil {
-			return nil, err
+			failure = cmp.Or(failure, err)
+			continue
 		}
 		shaped = append(shaped, body)
 	}
 	if len(shaped) == 0 {
-		return nil, refusal
+		return nil, cmp.Or(failure, refusal)
 	}
 	return &boundary.CampingPayload{
 		Name: trimName(chosen.name), Park: about.name, State: stateOf(chosen, about),
