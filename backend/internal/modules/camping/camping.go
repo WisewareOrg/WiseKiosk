@@ -209,11 +209,6 @@ const listHold = moodboard.Hold
 // photoCeiling is the most bytes a photo's download may carry.
 const photoCeiling = 1 << 20
 
-// photoTimeout is the longest one photo download is given: the image host resizes a photo on its first
-// request and answers that first byte in up to 40.2 s, so the framework default abandons photos it
-// would have delivered.
-const photoTimeout = 60 * time.Second
-
 // Config is the policy the supplier of the list and the parks runs under. SuccessTTL is 0: the module
 // holds the list and each place's card itself. The key is placed in a header and goes to this host alone.
 func Config() upstream.Config {
@@ -237,7 +232,7 @@ func photoConfig() upstream.Config {
 		NegativeTTL:       0,
 		RequestsPerMinute: 10,
 		Burst:             maxCount * maxPhotos,
-		Timeout:           photoTimeout,
+		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          photoCeiling,
 	}
 }

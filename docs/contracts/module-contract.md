@@ -466,18 +466,15 @@ does, each figure below being crafting's rule applied to camping's data. Nothing
 specification could be read to produce any of them, so this section is their record; where a
 requirement owns a figure, the record names the requirement rather than the figure.
 
-*How long it waits, and what one request costs.* Camping keeps `DefaultTimeout` for its records
-supplier and gives its photos supplier 60 s. The image host resizes a photo on its first request:
-sampled on 2026-12-19, a cold resize took 0.3 to 40.2 s to the first byte and a cache hit about
-0.2 s, so 15 s abandoned photos the host would have delivered and 60 s clears the slowest sampled
-with margin. The page asks for one place at a time, a free choice that meets
+*How long it waits, and what one request costs.* Camping keeps `DefaultTimeout` for both its
+suppliers, and the page asks for one place at a time, a free choice that meets
 SRS118<!-- The camping module's reads neither hold up the display nor grow the module's memory, however many places they fill -->,
 each request with the deadline to itself and no read signal
 (SRS102<!-- A failure costs the camping card only what failed, and only when no campground is answered in time does the card say why -->),
 the stated exception to the deadline the page gives one read that crafting takes. A cold place
 request's worst case is its source's list where none is held, then the drawn campground's park and
-each of its photos asked one after another, as many as the request names, the park and list at
-`DefaultTimeout` and each photo at 60 s, plus judging the list and shaping the photos, whose cost on the display's `armv6l`
+each of its photos asked one after another, as many as the request names, every call at
+`DefaultTimeout`, plus judging the list and shaping the photos, whose cost on the display's `armv6l`
 host is the on-device check's to measure, plus any wait behind a fill an earlier request left
 running. The list is asked only as
 SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->

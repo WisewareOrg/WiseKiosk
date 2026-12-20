@@ -383,8 +383,7 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
   read deadline. Crafting keeps `DefaultTimeout`; its cold card request's worst case, which can run past the read's
   deadline, is stated in [the module contract](contracts/module-contract.md), the free-choice
-  record's outbound-timeout paragraph. Camping keeps it for its records supplier and gives its photos supplier 60 s, because the image host's
-  first request for a photo can take 40.2 s to answer (the module contract's camping record), and its cold place
+  record's outbound-timeout paragraph. Camping keeps it for both its suppliers, and its cold place
   request's worst case, which can run past the read's deadline too, is stated in that contract's
   camping record.
 
