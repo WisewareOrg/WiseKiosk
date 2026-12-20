@@ -25,25 +25,31 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
   type: file
-- keyword: 'it(''TST118: holds no more photos'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 446af9118ada2bd90cd6bbe4a8ff2f8425a1d173e2ab1221f9504b9341df0ca5
-  type: file
 - keyword: 'test(''TST118: answers the display’s liveness'
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  type: file
+- keyword: 'it(''SRS118: holds no more photos after the last of many reads'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+  type: file
+- keyword: 'it(''TST096: asks for each craft'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 8a6c05bf5785ffd142f70a7a9f19c7107208ddda79d737e7feb87fb0ba674d75
   type: file
 reviewed: nhXsUQ-2QfgZyz28bFrL1yGPKgYnyRiXKezPrWRT1JA=
 status: accepted
 text: |
   Given a rendered page placing the module at its largest count, the backend holding each of its
-  route's answers open on its connection, apply a read, and observe the display's own requests to the
-  backend answered within their deadlines while crafting's are outstanding. Given the page's read
-  under a driven clock against a stubbed route at the largest count, apply reads in which every place
-  is answered with a new photo, over the check's run, and observe the photos the page holds after the
-  last read no more than after the first, within the check's tolerance. Given the backend's footprint
-  run with the crafting module placed at its largest count, apply its reads over the run, and observe
-  no resource the backend holds growing across them.
+  route's answers open on its connection, apply a read, and observe the display's own requests to
+  the backend answered within their deadlines while crafting's are outstanding. Given, in the
+  framework's tests, the page's read under a driven clock against a stubbed route, apply reads in
+  which every place is answered with a new photo, over the check's run, and observe the photos the
+  page holds after the last read no more than after the first, within the check's tolerance; and,
+  given the module's configuration at its largest count, apply a read, and observe every place asked
+  for and a place's photo released once its next answer replaces it. Given the backend's footprint
+  run with the crafting module placed at its largest count, apply its reads over the run, and
+  observe no resource the backend holds growing across them.
 verification-justification: |
   Settles, on a rendered page at the largest count with crafting's answers held open, that the
   display's own requests to the backend are answered within their deadlines, and, in the page's read
