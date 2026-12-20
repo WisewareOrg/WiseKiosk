@@ -14,17 +14,17 @@
   let landed = $state(false);
   let faster = $state(false);
   let ticks = $state(0);
-  const turns = $derived(landed && options.turnsAfter ? options.turnsAfter : options.turns);
+  const turns = $derived((landed && options.turnsAfter ? options.turnsAfter : options.turns).map((at) => ({ at })));
 
   const carousel = createCarousel({
     turns: () => turns,
-    key: (turn: number) => turn,
+    key: (turn) => turn.at,
     seconds: () => (faster && options.secondsAfter ? options.secondsAfter : options.seconds),
     onTurn: () => (ticks += 1),
   });
 </script>
 
-<p data-host-turn>{carousel.current ?? ''}</p>
+<p data-host-turn>{carousel.current?.at ?? ''}</p>
 <p data-host-index>{carousel.index}</p>
 <p data-host-ticks>{ticks}</p>
 <button data-host-land onclick={() => (landed = true)}>land</button>
