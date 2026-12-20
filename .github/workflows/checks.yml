@@ -48,7 +48,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -99,7 +99,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -124,7 +124,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -157,7 +157,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install LikeC4 into the silo (docs/architecture/), locked
@@ -190,7 +190,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
@@ -225,7 +225,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
@@ -266,7 +266,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Go module's dependencies into the silo (backend/), locked
@@ -309,7 +309,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Go module's dependencies into the silo (backend/), locked
@@ -352,7 +352,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: The image runs non-root, serves only a mounted configuration, carries no deployment content or secret material, keeps two instances independent, and reports its health in both directions
@@ -386,7 +386,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: The image builds for this leg's platform and comes up serving on it
@@ -410,7 +410,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
