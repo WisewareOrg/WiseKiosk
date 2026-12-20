@@ -14,7 +14,7 @@ import (
 )
 
 // Hold is how long a held card is served and how long an answered photo is not asked for again for its
-// box (SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->, SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers --> for crafting; SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->, SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day --> for camping).
+// box; the requirements that set it are named in docs/contracts/module-contract.md.
 const Hold = 24 * time.Hour
 
 // photoKey is a photo path with the box it was asked for.
@@ -63,8 +63,8 @@ func (f Fill) Done(path string) bool {
 	return ok && time.Since(at) < Hold
 }
 
-// Record notes the photo at path as answered, now, when err is nil or a refusal (Malformed or Oversize:
-// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->), and reports whether err was a refusal. The result is the refusal classification, so a caller that needs it reads it here rather than re-classifying err.
+// Record notes the photo at path as answered when err is nil or a refusal (Malformed or Oversize:
+// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->), and reports whether err was a refusal.
 func (f Fill) Record(path string, err error) (refused bool) {
 	var failure *upstream.Error
 	refused = errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize)
@@ -77,8 +77,10 @@ func (f Fill) Record(path string, err error) (refused bool) {
 // Serve answers place from its held card when the box matches and Hold has not passed; otherwise it runs
 // fill exclusively (no other Serve is in fill, or reads the board, until it returns) under a context
 // detached from the request (a fill the page gives up on finishes), holds the card fill returns for the
-// box, and returns a shallow copy: its slices are the held card's and must not be written. A nil card from fill means the place has none, and is not held. The caller
-// validates place (0 <= place < the count given to New) and the box (each side at least 1); Serve does not.
+// box, and returns a shallow copy: its slices are the held card's and must not be written.
+// A nil card from fill means the place has none, and is not held.
+// The caller validates place (0 <= place < the count given to New) and the box (each side at least 1);
+// Serve does not.
 func (b *Board[Card]) Serve(ctx context.Context, place, width, height int,
 	fill func(ctx context.Context, f Fill) (*Card, error)) (*Card, error) {
 	b.lock <- struct{}{}

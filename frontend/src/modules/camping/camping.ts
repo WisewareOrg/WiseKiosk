@@ -22,7 +22,7 @@ export type CampingEntry =
 /** The reading the component draws: the entries in rotation order, computed on each access. */
 export type CampingEntries = Entries<CampingEntry>;
 
-/** What the read hands the host: the reading the component draws, or the route's failure. */
+/** Camping's `Reading`. */
 export type CampingReading = Reading<CampingEntry, postApiCampingResponseError>;
 
 /** The failure wording by why the first place has no campground. */
@@ -36,12 +36,9 @@ type Ask = { position: number; photos: number };
 type Available = Omit<Extract<CampingEntry, { available: true }>, 'place'>;
 
 /**
- * The camping reading: each place asked for in turn, one request at a time, each with the
- * framework's read time to itself, at the box the page draws its photos in, with each photo as an
- * object URL the component draws. The reading handed over is one object whose entries follow the
- * places as they answer, so a campground is drawn the moment it arrives. A read none of whose
- * places returns a campground, and every place answered, is one failure entry worded by the cause
- * the first place met. A read begun while a pass runs joins it.
+ * The camping reading, over `createPlaceReader`, with each photo an object URL the component draws.
+ * A read none of whose places returns a campground, and every place answered, is one failure entry
+ * worded by the cause the first place met.
  */
 export const readCamping: (config: ModuleOptions) => Promise<CampingReading> = createPlaceReader<
   Ask,

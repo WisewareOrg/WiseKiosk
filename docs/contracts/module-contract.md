@@ -503,14 +503,14 @@ publishes (34 of 38 sampled on 2026-12-17, a median of 12 Mpx), which are refuse
 design's; how long each is held is a requirement's. The records supplier holds no success and holds
 a failure for
 SRS106<!-- While its source is failing, the camping module asks it for the list or any one park at most once in five minutes -->'s
-span. The photos supplier holds no failure: the route's record of each photo that answered, kept for
+span. The photos supplier holds no failure: the mood board's record of each photo that answered, kept for
 its box for
 SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s
 span, decides which photo is asked for again. The route holds the eligible campgrounds of one list
 answer, the list being several megabytes, for the span
 SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->
-allows, as crafting's route holds a card; and it holds each place's campground for the box it was
-made for until its reselection
+allows; the mood board holds each place's campground for the box it was
+made for until its reselection, as it holds crafting's card
 (SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->).
 The page reads the module every five minutes, as it reads crafting, a free choice: it is how soon a
 reselected or refilled place reaches the screen, which nothing in the specification bounds. The
@@ -519,7 +519,7 @@ defaults for the count of places and the photos per campground are the module's 
 SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->'s,
 its floor rule needing one.
 
-*Its remaining free choices.* The route serves one request at a time, holding its lock across the
+*Its remaining free choices.* The mood board serves one request at a time, holding its lock across the
 list, park and photo requests, so at most one outbound request is in flight. It fills an empty place
 with a campground drawn at random from the eligible ones no place holds, which is how it gives each
 the chance

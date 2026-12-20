@@ -23,7 +23,7 @@
   const cfg = $derived(config as Required<CampingOptions>);
   const reading = $derived(payload as CampingProps['payload']);
 
-  /** Schema default filled by ajv's `useDefaults` (vite-plugin-config-validator.ts). */
+  /** The interval's default is filled by `checkCampingInterval` (config/validate.ts), since it depends on the photo count. */
   const rotationSeconds = $derived(cfg.rotation_interval_seconds as number);
 
   const turns: Turn[] = $derived.by(() => {

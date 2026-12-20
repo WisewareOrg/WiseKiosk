@@ -21,7 +21,7 @@ export type CraftingEntry =
 /** The reading the component draws: the entries in rotation order, computed on each access. */
 export type CraftingEntries = { readonly entries: readonly CraftingEntry[] };
 
-/** What the read hands the host: the reading the component draws, or the route's failure. */
+/** Crafting's `Reading`. */
 export type CraftingReading = { readonly status: 200; readonly data: CraftingEntries } | postApiCraftingResponseError;
 
 /** Each craft's failure wording by cause; its keys are the crafts in the order the rotation takes them. */
@@ -49,11 +49,8 @@ type Ask = { craft: CraftingCraft; position: number; fromNewest: number };
 type Available = Omit<Extract<CraftingEntry, { available: true }>, 'place'>;
 
 /**
- * The crafting reading: each card asked for in turn, one request at a time, each with the
- * framework's read time to itself, at the box the page draws its photo in, with the photo as an
- * object URL the component draws. The reading handed over is one object whose entries follow the
- * places as they answer, so a card is drawn the moment it arrives. A craft none of whose places
- * comes back is its failure in its first place. A read begun while a pass runs joins it.
+ * The crafting reading, over `createPlaceReader`, with the photo an object URL the component draws.
+ * A craft none of whose places comes back is its failure in its first place.
  */
 export const readCrafting: (config: ModuleOptions) => Promise<CraftingReading> = createPlaceReader<
   Ask,

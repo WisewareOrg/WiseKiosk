@@ -70,8 +70,6 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 			shaped, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) ([]byte, error) {
 				return photo.Process(body, request.Width, request.Height)
 			})
-			// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->:
-			// the image host answered for this box with a body, a refused body, or one over the ceiling.
 			f.Record(chosen.photo, err)
 			if err != nil {
 				return nil, err
