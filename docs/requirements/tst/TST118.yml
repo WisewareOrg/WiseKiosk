@@ -27,7 +27,7 @@ references:
   type: file
 - keyword: 'test(''TST118: answers the display’s liveness'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 556db00ea71cb64eb433cac0ee7107f35d1e663dfb2dd2c49c0e8d9df51933ea
+  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
   type: file
 - keyword: 'it(''SRS118: holds no more photos after the last of many reads'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -37,7 +37,7 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
   type: file
-reviewed: pPnZ5TjrHbGiFrxIypqaNmfK3EfsLOAKmSOJDzrY3qk=
+reviewed: WxCXNrtSmzvIP3PeiFgjz5vJhMNQMW9tQ5duwl4Hgik=
 status: accepted
 text: |
   Given a rendered page placing the module at its largest count, the backend holding each of its

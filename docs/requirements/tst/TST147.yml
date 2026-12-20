@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: 'test(`TST147: asks for the box'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
+  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
@@ -25,7 +25,7 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
-reviewed: pgV4IGRAvPpsfm5RYqtHoYPqfAuWahsgb3wczmXIl2E=
+reviewed: lTe6LhRBPqvvHscktZVJLwRYMoPgAxo8uRFAptndnl4=
 status: proposed
 text: |
   Given, at the module's route against a staged source, boxes of two shapes in whole device

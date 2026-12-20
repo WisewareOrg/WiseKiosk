@@ -27,7 +27,7 @@ references:
   type: file
 - keyword: 'test(''TST150: answers the display’s liveness'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
+  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
   type: file
 - keyword: 'it(''SRS118: holds no more photos after the last of many reads'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -37,7 +37,7 @@ references:
   path: frontend/src/modules/camping/camping.test.ts
   sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
   type: file
-reviewed: 4KHlOxOLeyfO55-aMXtzMyioET0jhWeL7IJQM6KgD4A=
+reviewed: KapztsP9tTEYrvvHgyQBMp5VNZlrAS-rjAHrPXWiNkI=
 status: proposed
 text: |
   Given a rendered page placing the camping module at its largest count and photo number, the
