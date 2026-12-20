@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 32f339a28587427377b6743168ce92e188ce0516db3a0bd7b4b2f55e29eadcd3
+  sha: 7039a8bddd0344da461004918e2d0719882dff5df5244aa9af3262acc29d7253
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -49,7 +49,7 @@ references:
   path: frontend/src/modules/camping/camping.test.ts
   sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
   type: file
-reviewed: llUMpn1jCtga_cE9QNLYwwJ_7-XyNI9gJdrlaLrZgJY=
+reviewed: 6GIbG2G9epg4rJC_Jp_G_I66ynJw41VUwasBXDh6sD8=
 status: proposed
 text: |
   Given, at the module's route through its own suppliers against a staged source whose campgrounds
