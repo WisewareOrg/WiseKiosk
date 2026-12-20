@@ -167,7 +167,8 @@ func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy(t *test
 // heldBoard is a board of two places and a filler whose card is titled "held".
 func heldBoard() (*Board[card], *filling) { return New[card](2), &filling{title: "held"} }
 
-func TestAHeldCardIsFilledAgainWhenItsPlaceOrBoxChanges(t *testing.T) {
+// A place is part of the box here: another place at the same box is filled on its own.
+func TestAHeldCardIsFilledAgainWhenTheBoxChanges(t *testing.T) {
 	for _, row := range []struct {
 		name                 string
 		place, width, height int
