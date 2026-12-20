@@ -35,11 +35,11 @@ references:
   type: file
 - keyword: 'test(''TST133: draws a read with no campground'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
+  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
   type: file
 - keyword: 'test(''TST133: draws a read no place answered'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f1f59d70c59553141c86e80daef810735c9ec7659df2d73faa2fe76613fd01cd
+  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
   type: file
 - keyword: 'it(''TST124: hands on only'
   path: frontend/src/modules/camping/camping.test.ts
@@ -49,7 +49,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
-reviewed: WEz-1AYHCTVu3wqAk__zopGepsoYgb74WGF1OLaLkk4=
+reviewed: sn2d-NQ0C5yCVUSwmzYH6Jhb75gy-h-EfhDIbo5r_80=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,
