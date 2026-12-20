@@ -153,11 +153,6 @@ func TestTST128_CampgroundsThatTakeNeitherTrailersNorRVsOrLackAFetchablePhotoOrA
 		})
 	}
 
-	captured, err := parseCampgrounds(capture(t, "campgrounds.json"))
-
-	if want := []string{"Rainbow Park Campground"}; err != nil || !slices.Equal(namesOf(captured), want) {
-		t.Errorf("the captured list's eligible campgrounds = %q (%v), want %q: Rainbow Park takes an RV, Echo Park takes neither", namesOf(captured), err, want)
-	}
 }
 
 func TestTST129_ANameIsTrimmedOfItsAdministrativeTails(t *testing.T) {
@@ -216,7 +211,7 @@ func TestTST129_TheStateIsTheCampgroundsPhysicalAddressesElseTheParksSoleState(t
 			if err != nil || len(campgrounds) != 1 {
 				t.Fatalf("parseCampgrounds = %v, %v, want the one campground", campgrounds, err)
 			}
-			p, err := parsePark(parkRecord("dino", "Dinosaur National Monument", "A park.", row.states))
+			p, err := parsePark(parkRecord("dino", "A Park", "A park.", row.states))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -224,47 +219,73 @@ func TestTST129_TheStateIsTheCampgroundsPhysicalAddressesElseTheParksSoleState(t
 			if got := stateOf(campgrounds[0], p); got != row.want {
 				t.Errorf("the state = %q, want %q", got, row.want)
 			}
-			if p.name != "Dinosaur National Monument" {
-				t.Errorf("the park's name = %q, want its full name", p.name)
-			}
 		})
 	}
 }
 
-func TestParseCampgroundsReadsTheCapturedAnswerAndParkDecodesItsRecord(t *testing.T) {
+func TestParseCampgroundsReadsTheCapturedAnswer(t *testing.T) {
 	campgrounds, err := parseCampgrounds(capture(t, "campgrounds.json"))
-	if err != nil || len(campgrounds) != 1 {
-		t.Fatalf("parseCampgrounds = %d campgrounds, %v, want Rainbow Park alone", len(campgrounds), err)
+	if err != nil {
+		t.Fatalf("parseCampgrounds err = %v, want none", err)
+	}
+	if want := []string{"Rainbow Park Campground"}; !slices.Equal(namesOf(campgrounds), want) {
+		t.Fatalf("the eligible campgrounds = %q, want %q: Rainbow Park takes an RV, Echo Park takes neither", namesOf(campgrounds), want)
 	}
 	rainbow := campgrounds[0]
-	if rainbow.id != "7AFE0D29-866B-4025-A403-3BCE20E4CF32" || rainbow.parkCode != "dino" || rainbow.name != "Rainbow Park Campground" || rainbow.state != "UT" {
-		t.Errorf("the campground = %+v, want Rainbow Park's id, park code dino, name and state UT", rainbow)
+	if rainbow.id != "7AFE0D29-866B-4025-A403-3BCE20E4CF32" {
+		t.Errorf("the id = %q, want the record's own", rainbow.id)
+	}
+	if rainbow.parkCode != "dino" {
+		t.Errorf("the park code = %q, want dino", rainbow.parkCode)
+	}
+	if rainbow.state != "UT" {
+		t.Errorf("the state = %q, want UT", rainbow.state)
 	}
 	if !strings.HasPrefix(rainbow.description, "Rainbow Park Campground is closed due to significant storm damage") {
 		t.Errorf("the description = %q, want the record's own", rainbow.description)
 	}
-	wantFirst := "/common/uploads/structured_data/54B8CECA-DCFA-EBF4-4F09966ACD493402.jpg"
-	if len(rainbow.photos) != 4 || rainbow.photos[0] != wantFirst {
-		t.Errorf("the photos = %q, want the record's four image paths in list order, the first %q", rainbow.photos, wantFirst)
+	if len(rainbow.photos) != 4 {
+		t.Errorf("the photos = %q, want the record's four image paths", rainbow.photos)
 	}
+	if wantFirst := "/common/uploads/structured_data/54B8CECA-DCFA-EBF4-4F09966ACD493402.jpg"; rainbow.photos[0] != wantFirst {
+		t.Errorf("the first photo = %q, want %q: list order", rainbow.photos[0], wantFirst)
+	}
+}
 
+func TestParseCampgroundsKeepsTheFirstFourteenPhotosOfARecordInOrder(t *testing.T) {
 	many := recordOf("many", "dino")
 	many.images = nil
 	for i := range 15 {
 		many.images = append(many.images, photoAddress(fmt.Sprintf("/many/%d.jpg", i+1)))
 	}
-	got, err := parseCampgrounds(list(many))
-	if err != nil || len(got) != 1 || len(got[0].photos) != 14 || got[0].photos[13] != "/many/14.jpg" {
-		t.Errorf("a record of 15 images keeps %v (%v), want the first 14 in order", got, err)
-	}
 
-	dino, err := parsePark(capture(t, "park.json"))
-	if err != nil || dino.name != "Dinosaur National Monument" || !strings.HasPrefix(dino.description, "150 million years ago") || dino.state != "" {
-		t.Errorf("parsePark(captured) = %+v, %v, want the full name, the description and no state for CO,UT", dino, err)
+	got, err := parseCampgrounds(list(many))
+
+	if err != nil || len(got) != 1 {
+		t.Fatalf("parseCampgrounds = %v, %v, want the one campground", got, err)
 	}
-	one, err := parsePark(parkRecord("zion", "Zion National Park", "Canyons.", "UT"))
-	if err != nil || one.state != "UT" {
-		t.Errorf("parsePark(one state) = %+v, %v, want the state UT", one, err)
+	if len(got[0].photos) != 14 {
+		t.Errorf("a record of 15 images keeps %d, want 14", len(got[0].photos))
+	}
+	if got[0].photos[len(got[0].photos)-1] != "/many/14.jpg" {
+		t.Errorf("the last photo kept = %q, want /many/14.jpg: the first 14 in order", got[0].photos[len(got[0].photos)-1])
+	}
+}
+
+func TestParkDecodesTheCapturedRecord(t *testing.T) {
+	dino, err := parsePark(capture(t, "park.json"))
+
+	if err != nil {
+		t.Fatalf("parsePark err = %v, want none", err)
+	}
+	if dino.name != "Dinosaur National Monument" {
+		t.Errorf("the name = %q, want the full name", dino.name)
+	}
+	if !strings.HasPrefix(dino.description, "150 million years ago") {
+		t.Errorf("the description = %q, want the record's own", dino.description)
+	}
+	if dino.state != "" {
+		t.Errorf("the state = %q, want none for CO,UT", dino.state)
 	}
 }
 
@@ -411,17 +432,21 @@ func TestCandidatesLeaveOutACampgroundAnyOfWhoseFirstPhotosWasAnswered(t *testin
 		{name: "b", photos: []string{"/b1", "/b2", "/b3"}},
 		{name: "c", photos: []string{"/c1", "/c2", "/c3"}},
 	}
-	answered := func(paths ...string) func(string) bool {
-		return func(path string) bool { return slices.Contains(paths, path) }
-	}
+	for _, row := range []struct {
+		name     string
+		answered []string
+		want     []string
+	}{
+		{"the second of b's first two answered", []string{"/b2"}, []string{"a", "c"}},
+		{"b's third answered, beyond the two asked for", []string{"/b3"}, []string{"a", "b", "c"}},
+		{"every campground partly answered", []string{"/a1", "/b1", "/c2"}, []string{}},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			got := namesOf(candidates(campgrounds, 2, func(path string) bool { return slices.Contains(row.answered, path) }))
 
-	if got := namesOf(candidates(campgrounds, 2, answered("/b2"))); !slices.Equal(got, []string{"a", "c"}) {
-		t.Errorf("with the second of b's first two answered: %q, want a and c", got)
-	}
-	if got := namesOf(candidates(campgrounds, 2, answered("/b3"))); !slices.Equal(got, []string{"a", "b", "c"}) {
-		t.Errorf("with b's third answered, beyond the two asked for: %q, want all three", got)
-	}
-	if got := candidates(campgrounds, 2, answered("/a1", "/b1", "/c2")); len(got) != 0 {
-		t.Errorf("with every campground partly answered: %q, want none", namesOf(got))
+			if !slices.Equal(got, row.want) {
+				t.Errorf("candidates = %q, want %q", got, row.want)
+			}
+		})
 	}
 }

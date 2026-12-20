@@ -8,31 +8,28 @@ const INDEX = '[data-host-index]';
 const TICKS = '[data-host-ticks]';
 const SECONDS = 10;
 
-async function carousel(page: Parameters<typeof render>[0], options: { turns: number[]; turnsAfter?: number[] }) {
+async function carousel(page: Parameters<typeof render>[0], options: { turns: number[]; turnsAfter?: number[]; seconds?: number; secondsAfter?: number }) {
   await holdHostClock(page, HOST_TIME);
   await render(page, { modules: [{ region: 'middle_center', module: 'lib-carousel', options: { seconds: SECONDS, ...options } }] });
   await expect(page.locator(TURN)).toHaveText(String(options.turns[0]));
 }
 
-test('advances to the next turn each interval', async ({ page }) => {
-  await carousel(page, { turns: [1, 2, 3] });
+for (const row of [
+  { intervals: 0, turn: '1', index: '0', ticks: '1' },
+  { intervals: 1, turn: '2', index: '1', ticks: '2' },
+  { intervals: 2, turn: '3', index: '2', ticks: '3' },
+  { intervals: 3, turn: '1', index: '0', ticks: '4' },
+]) {
+  test(`after ${row.intervals} intervals shows turn ${row.turn} at index ${row.index}, having run onTurn ${row.ticks} times`, async ({ page }) => {
+    await carousel(page, { turns: [1, 2, 3] });
 
-  await advanceHostClock(page, SECONDS * 1000);
-  await expect(page.locator(TURN), 'one interval on').toHaveText('2');
-  await advanceHostClock(page, SECONDS * 1000);
+    await advanceHostClock(page, row.intervals * SECONDS * 1000);
 
-  await expect(page.locator(TURN), 'two intervals on').toHaveText('3');
-  await expect(page.locator(INDEX), 'the index follows the turn').toHaveText('2');
-});
-
-test('wraps from the last turn to the first', async ({ page }) => {
-  await carousel(page, { turns: [1, 2, 3] });
-
-  await advanceHostClock(page, 3 * SECONDS * 1000);
-
-  await expect(page.locator(TURN)).toHaveText('1');
-  await expect(page.locator(INDEX)).toHaveText('0');
-});
+    await expect(page.locator(TURN)).toHaveText(row.turn);
+    await expect(page.locator(INDEX)).toHaveText(row.index);
+    await expect(page.locator(TICKS)).toHaveText(row.ticks);
+  });
+}
 
 test('TST112: a landing change of the turns neither restarts the rotation nor holds it', async ({ page }) => {
   await carousel(page, { turns: [1, 2, 3, 4, 5], turnsAfter: [1, 2, 4, 5] });
@@ -59,17 +56,6 @@ test('restart() returns the rotation to its first turn', async ({ page }) => {
   await expect(page.locator(INDEX)).toHaveText('0');
 });
 
-test('runs onTurn on mount and on each advance', async ({ page }) => {
-  await carousel(page, { turns: [1, 2, 3] });
-  await expect(page.locator(TICKS), 'once on mount').toHaveText('1');
-
-  await advanceHostClock(page, SECONDS * 1000);
-  await expect(page.locator(TICKS), 'again on the first advance').toHaveText('2');
-  await advanceHostClock(page, SECONDS * 1000);
-
-  await expect(page.locator(TICKS), 'and on the second').toHaveText('3');
-});
-
 test('an onTurn that reads and writes state neither re-arms the rotation nor runs twice for one advance', async ({ page }) => {
   await carousel(page, { turns: [1, 2, 3] });
   await expect(page.locator(TICKS), 'once on mount').toHaveText('1');
@@ -79,4 +65,18 @@ test('an onTurn that reads and writes state neither re-arms the rotation nor run
 
   await expect(page.locator(TURN), 'advanced once, on the interval from mount').toHaveText('2');
   await expect(page.locator(TICKS), 'onTurn ran once for the advance').toHaveText('2');
+});
+
+test('a change of seconds mid-rotation leaves the new period alone', async ({ page }) => {
+  await carousel(page, { turns: [1, 2, 3, 4, 5], seconds: 10, secondsAfter: 4 });
+  await advanceHostClock(page, 5_000);
+
+  await page.locator('[data-host-faster]').click();
+  await advanceHostClock(page, 4_000);
+  await expect(page.locator(TURN), 'one new period after the change').toHaveText('2');
+  await advanceHostClock(page, 1_000);
+  await expect(page.locator(TURN), 'the period the change replaced fires no turn of its own').toHaveText('2');
+  await advanceHostClock(page, 3_000);
+
+  await expect(page.locator(TURN), 'a second new period on').toHaveText('3');
 });

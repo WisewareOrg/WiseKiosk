@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -64,20 +66,79 @@ func TestASecondConcurrentServeReachesFillOnlyAfterTheFirstReturns(t *testing.T)
 	})
 }
 
-func TestACardFillReturnsNoneForIsNotHeldAndThePlaceIsFilledAgainOnTheNextServe(t *testing.T) {
+func TestACardFillReturnsNoneOrAnErrorForIsNotHeldAndThePlaceIsFilledAgainOnTheNextServe(t *testing.T) {
+	failed := errors.New("the fill failed")
+	for _, row := range []struct {
+		name string
+		fill func(context.Context, Fill) (*card, error)
+		err  error
+	}{
+		{"no card", func(context.Context, Fill) (*card, error) { return nil, nil }, nil},
+		{"an error", func(context.Context, Fill) (*card, error) { return nil, failed }, failed},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				board, calls := New[card](1), 0
+				fill := func(ctx context.Context, f Fill) (*card, error) {
+					calls++
+					return row.fill(ctx, f)
+				}
+
+				first, firstErr := board.Serve(context.Background(), 0, 10, 10, fill)
+				second, secondErr := board.Serve(context.Background(), 0, 10, 10, fill)
+
+				if first != nil || second != nil {
+					t.Errorf("Serve = %v then %v, want no card each time", first, second)
+				}
+				if !errors.Is(firstErr, row.err) || !errors.Is(secondErr, row.err) {
+					t.Errorf("Serve errors = %v then %v, want %v each time", firstErr, secondErr, row.err)
+				}
+				if calls != 2 {
+					t.Errorf("fill ran %d times over two Serves, want 2: nothing was held", calls)
+				}
+			})
+		})
+	}
+}
+
+func TestAFillRunsUnderAContextTheRequestsCancellationDoesNotReachAndItsCardIsHeld(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		board, filler := New[card](1), &filling{}
-
-		first, firstErr := board.Serve(context.Background(), 0, 10, 10, filler.fill)
-		second, secondErr := board.Serve(context.Background(), 0, 10, 10, filler.fill)
-
-		if first != nil || second != nil || firstErr != nil || secondErr != nil {
-			t.Errorf("Serve = %v, %v then %v, %v, want no card and no error each time", first, firstErr, second, secondErr)
+		board, filler := New[card](1), &filling{title: "held"}
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		var seen error
+		fill := func(ctx context.Context, f Fill) (*card, error) {
+			seen = ctx.Err()
+			return filler.fill(ctx, f)
 		}
-		if filler.calls != 2 {
-			t.Errorf("fill ran %d times over two Serves of an empty place, want 2", filler.calls)
+
+		_, _ = board.Serve(ctx, 0, 10, 10, fill)
+		held, _ := board.Serve(context.Background(), 0, 10, 10, filler.fill)
+
+		if seen != nil {
+			t.Errorf("the fill's context err = %v under a cancelled request, want none", seen)
+		}
+		if held == nil || held.Title != "held" || filler.calls != 1 {
+			t.Errorf("the next Serve = %v after %d fills, want the held card from the one fill", held, filler.calls)
 		}
 	})
+}
+
+func TestWriteAnswers204ForNoCardAndJSON200ForACard(t *testing.T) {
+	none := httptest.NewRecorder()
+	Write[card](none, nil)
+	held := httptest.NewRecorder()
+	Write(held, &card{Title: "held"})
+
+	if none.Code != http.StatusNoContent || none.Body.Len() != 0 {
+		t.Errorf("no card answered %d with %q, want 204 and no body", none.Code, none.Body)
+	}
+	if held.Code != http.StatusOK || held.Header().Get("Content-Type") != "application/json" {
+		t.Errorf("a card answered %d as %q, want 200 as application/json", held.Code, held.Header().Get("Content-Type"))
+	}
+	if strings.TrimSpace(held.Body.String()) != `{"Title":"held"}` {
+		t.Errorf("a card's body = %q, want its JSON", held.Body)
+	}
 }
 
 func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy(t *testing.T) {

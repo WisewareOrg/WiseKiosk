@@ -430,8 +430,6 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 		}, requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)}, want: []string{"c1", "c1"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST137, TST136: every place at another box", requests: append(requestsFor(2, 2), place(1, 2, box), place(2, 2, box)),
 			want: []string{"c1", "c2", "c1", "c2"}, lists: 1, parks: 4, photos: 8},
-		{name: "TST139: a refused list asked again 1 s short of five minutes later", stage: refused(listURL), change: waits(5*time.Minute - time.Second),
-			requests: twice(2), want: []string{"upstream-status", "upstream-status"}, lists: 1},
 		{name: "TST137, TST136: a kept campground asked for fewer photos", requests: []boundary.CampingRequest{place(1, 6, own), place(1, 3, own)},
 			want: []string{"c1", "c1"}, counts: map[int]int{0: 6, 1: 3}, lists: 1, parks: 1, photos: 6},
 		{name: "TST137, TST136: a kept campground asked for fewer photos, then for more", requests: []boundary.CampingRequest{place(1, 6, own), place(1, 3, own), place(1, 8, own)},
@@ -498,37 +496,30 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 		})
 	}
 
-	t.Run("TST139: a refused list asked again at five minutes", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			w := newWorld(t)
-			refused(listURL)(w)
-
-			w.ask(place(1, 2, own))
-			time.Sleep(5 * time.Minute)
-			w.ask(place(1, 2, own))
-
-			if got := w.Asked(listURL); got != 2 {
-				t.Errorf("the list was asked %d times, want it asked again at five minutes", got)
-			}
-		})
-	})
-	for _, wait := range []struct {
-		name  string
-		after time.Duration
-		asked int
-	}{{"1 s short of five minutes", 5*time.Minute - time.Second, 1}, {"at five minutes", 5 * time.Minute, 2}} {
-		t.Run("TST139: a refused park, every campground of the list in it, asked again "+wait.name, func(t *testing.T) {
+	for _, row := range []struct {
+		name    string
+		refused string
+		prefix  string
+		after   time.Duration
+		asked   int
+	}{
+		{"a refused list asked again 1 s short of five minutes", listURL, listURL, 5*time.Minute - time.Second, 1},
+		{"a refused list asked again at five minutes", listURL, listURL, 5 * time.Minute, 2},
+		{"a refused park, every campground of the list in it, asked again 1 s short of five minutes", parkURL("p1"), parksPrefix, 5*time.Minute - time.Second, 1},
+		{"a refused park, every campground of the list in it, asked again at five minutes", parkURL("p1"), parksPrefix, 5 * time.Minute, 2},
+	} {
+		t.Run("TST139: "+row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				w := newWorld(t)
 				oneParkOnly(w)
-				refused(parkURL("p1"))(w)
+				refused(row.refused)(w)
 
 				w.ask(place(1, 2, own))
-				time.Sleep(wait.after)
+				time.Sleep(row.after)
 				w.ask(place(1, 2, own))
 
-				if got := w.Asked(parksPrefix); got != wait.asked {
-					t.Errorf("the park was asked %d times, want %d", got, wait.asked)
+				if got := w.Asked(row.prefix); got != row.asked {
+					t.Errorf("%s was asked %d times, want %d", row.prefix, got, row.asked)
 				}
 			})
 		})
@@ -556,8 +547,8 @@ func TestTST136_RequestsAtOnceForOnePlaceFetchItsPhotosOnceThoughTheFirstGivesUp
 		if second.outcome != "c1" {
 			t.Errorf("the second request answered %q, want c1", second.outcome)
 		}
-		if got := w.Asked(listURL); got != 1 {
-			t.Errorf("the list was asked %d times, want once: the fill given up on was not finished", got)
+		if got := w.Asked(parksPrefix); got != 1 {
+			t.Errorf("the park was asked %d times, want once: the fill given up on was not finished", got)
 		}
 		if got := w.Asked(photoHost); got != 1 {
 			t.Errorf("c1's photo was fetched %d times, want once", got)
@@ -602,22 +593,26 @@ func TestTST138_TheListIsAskedOnceADayForAnyNumberOfEmptyPlaces(t *testing.T) {
 		for _, request := range requestsFor(3, 1) {
 			w.ask(request)
 		}
-		if got := w.Asked(listURL); got != 1 {
-			t.Errorf("one card and two places with none asked the list %d times, want once", got)
-		}
+		askedAfterThreePlaces := w.Asked(listURL)
 
 		time.Sleep(24*time.Hour - time.Second)
 		w.ask(place(2, 1, own))
 		w.ask(place(3, 1, own))
-		if got := w.Asked(listURL); got != 1 {
-			t.Errorf("1 s short of 24 h later the list was asked %d times in all, want still once", got)
-		}
+		askedJustShortOfADay := w.Asked(listURL)
 
 		time.Sleep(time.Second)
 		w.ask(place(2, 1, own))
 		w.ask(place(3, 1, own))
-		if got := w.Asked(listURL); got != 2 {
-			t.Errorf("at 24 h the list was asked %d times in all, want twice", got)
+		askedAtADay := w.Asked(listURL)
+
+		if askedAfterThreePlaces != 1 {
+			t.Errorf("one card and two places with none asked the list %d times, want once", askedAfterThreePlaces)
+		}
+		if askedJustShortOfADay != 1 {
+			t.Errorf("1 s short of 24 h later the list was asked %d times in all, want still once", askedJustShortOfADay)
+		}
+		if askedAtADay != 2 {
+			t.Errorf("at 24 h the list was asked %d times in all, want twice", askedAtADay)
 		}
 	})
 }
@@ -629,23 +624,27 @@ func TestTST138_ParksAreAskedOnlyForPlacesWithNoCampgroundKept(t *testing.T) {
 		for _, request := range requestsFor(4, 1) {
 			w.ask(request)
 		}
-		if got := w.Asked(parksPrefix); got != 4 {
-			t.Errorf("a read of four empty places asked %d parks, want four", got)
-		}
+		askedForFourEmptyPlaces := w.Asked(parksPrefix)
 
 		time.Sleep(24*time.Hour - time.Second)
 		for _, request := range requestsFor(4, 1) {
 			w.ask(request)
 		}
-		if got := w.Asked(parksPrefix); got != 4 {
-			t.Errorf("the same read 1 s short of 24 h asked %d parks in all, want none more", got)
-		}
+		askedAfterTheSameReadJustShortOfADay := w.Asked(parksPrefix)
 
 		for _, request := range requestsFor(6, 1) {
 			w.ask(request)
 		}
-		if got := w.Asked(parksPrefix); got != 6 {
-			t.Errorf("a read of four kept places and two empty asked %d parks in all, want two more", got)
+		askedAfterFourKeptAndTwoEmpty := w.Asked(parksPrefix)
+
+		if askedForFourEmptyPlaces != 4 {
+			t.Errorf("a read of four empty places asked %d parks, want four", askedForFourEmptyPlaces)
+		}
+		if askedAfterTheSameReadJustShortOfADay != 4 {
+			t.Errorf("the same read 1 s short of 24 h asked %d parks in all, want none more", askedAfterTheSameReadJustShortOfADay)
+		}
+		if askedAfterFourKeptAndTwoEmpty != 6 {
+			t.Errorf("a read of four kept places and two empty asked %d parks in all, want two more", askedAfterFourKeptAndTwoEmpty)
 		}
 	})
 }
@@ -742,38 +741,53 @@ func TestTST121_TheKeyReachesOnlyTheRecordsHostAndNeverInAnAddress(t *testing.T)
 
 func TestTST162_APlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *testing.T) {
 	w := newWorld(t)
-	parks := map[string]string{"c1": "p1", "c2": "p1", "c3": "p2"}
+	var records []record
+	for _, row := range []struct {
+		n     int
+		state string
+	}{{1, "CO"}, {3, "NM"}, {5, "WY"}} {
+		r := campgroundN(row.n)
+		r.addresses = []address{{"Physical", row.state}, {"Mailing", "UT"}}
+		records = append(records, r)
+	}
+	w.stage(records...)
 
 	for i, request := range requestsFor(3, 3) {
-		a := w.ask(request)
+		place := records[i]
+		t.Run(place.name, func(t *testing.T) {
+			a := w.ask(request)
 
-		if a.card == nil {
-			t.Fatalf("place %d answered %q, want a card read strictly, with no field beyond the card's", i+1, a.outcome)
-		}
-		name := fmt.Sprintf("c%d", i+1)
-		for field, pair := range map[string][2]string{
-			"name":            {a.card.Name, name},
-			"park":            {a.card.Park, "Park " + parks[name]},
-			"state":           {a.card.State, "UT"},
-			"parkDescription": {a.card.ParkDescription, "About " + parks[name] + "."},
-			"description":     {a.card.Description, "A place to camp called " + name + "."},
-		} {
-			if pair[0] != pair[1] {
-				t.Errorf("place %d: %s = %q, want %q", i+1, field, pair[0], pair[1])
+			if a.card == nil {
+				t.Fatalf("answered %q, want a card read strictly, with no field beyond the card's", a.outcome)
 			}
-		}
-		if a.card.MediaType != "image/jpeg" {
-			t.Errorf("place %d: the media type = %q, want image/jpeg", i+1, a.card.MediaType)
-		}
-		if n := len(a.card.Photos); n < 1 || n > 3 {
-			t.Errorf("place %d carries %d photos, want from 1 to the 3 asked for", i+1, n)
-		}
-		if fault := w.photosInListOrder(a.card, w.extents()); fault != "" {
-			t.Errorf("place %d: %s", i+1, fault)
-		}
-		if strings.Contains(a.recorder.Body.String(), "SENTINEL") {
-			t.Errorf("place %d: the answer carries a field of the source's the card does not: %s", i+1, a.recorder.Body)
-		}
+			if a.card.Name != place.name {
+				t.Errorf("name = %q, want %q", a.card.Name, place.name)
+			}
+			if want := "Park " + place.parkCode; a.card.Park != want {
+				t.Errorf("park = %q, want %q", a.card.Park, want)
+			}
+			if want := place.addresses[0].state; a.card.State != want {
+				t.Errorf("state = %q, want %q, its physical address's", a.card.State, want)
+			}
+			if want := "About " + place.parkCode + "."; a.card.ParkDescription != want {
+				t.Errorf("park description = %q, want %q", a.card.ParkDescription, want)
+			}
+			if a.card.Description != place.description {
+				t.Errorf("description = %q, want %q", a.card.Description, place.description)
+			}
+			if a.card.MediaType != "image/jpeg" {
+				t.Errorf("media type = %q, want image/jpeg", a.card.MediaType)
+			}
+			if n := len(a.card.Photos); n < 1 || n > 3 {
+				t.Errorf("carries %d photos, want from 1 to the 3 asked for", n)
+			}
+			if fault := w.photosInListOrder(a.card, w.extents()); fault != "" {
+				t.Error(fault)
+			}
+			if strings.Contains(a.recorder.Body.String(), "SENTINEL") {
+				t.Errorf("the answer carries a field of the source's the card does not: %s", a.recorder.Body)
+			}
+		})
 	}
 }
 

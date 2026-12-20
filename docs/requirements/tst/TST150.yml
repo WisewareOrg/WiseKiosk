@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: 'test(''TST150: answers the display’s liveness'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
+  sha: c43afe571e679a170d3cf20260eca9826d4e2c09683266e24abce40c26921452
   type: file
 - keyword: 'it(''TST150: holds no more photos'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
+  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
   type: file
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
   sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
   type: file
-reviewed: CXxMdC0pADywag45CzY1En5-g6UvLAaKHM6H1I2rkr8=
+reviewed: 8OrPbdMcKIuy3LgG3imgr6lW44eQxB0jWGhDG-pGWVs=
 status: proposed
 text: |
   Given a rendered page placing the camping module at its largest count and photo number, the

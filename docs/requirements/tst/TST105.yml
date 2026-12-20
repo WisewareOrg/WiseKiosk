@@ -15,7 +15,7 @@ references:
   type: file
 - keyword: 'it(''TST105: hands on every place'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
+  sha: af094dbbedf8497ae18742f6ba5d7170e72cf6ebd94956e81fcaab21dbf05f70
   type: file
 - keyword: 'test(''TST105: shows each project'
   path: frontend/src/modules/crafting/crafting.spec.ts
@@ -29,7 +29,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: cPhMJKnHN6esjBGXwIys6oqeB27CzWtVZ_udZB8u_W4=
+reviewed: I7aMjggZFK8ntB2Zkz4LYwhX4yxfjhkwoxpwpCxWhlI=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's

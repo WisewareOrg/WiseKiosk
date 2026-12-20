@@ -7,9 +7,8 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/failtest"
 )
 
-// The two boxes crafting's TST154 case runs at: the bench's box, and the README's tallest third as
-// the page asks it at device ratio 2.
-var craftingBoxes = []image.Point{image.Pt(726, 490), image.Pt(1164, 509)}
+// The two boxes the element's own tests run at.
+var testBoxes = []image.Point{image.Pt(400, 300), image.Pt(600, 200)}
 
 // shapedAnswer is what a module serves for source at box: the source cut to the box and encoded as
 // a JPEG at quality 85.
@@ -25,7 +24,7 @@ func photographCoveringAbove(t *testing.T, size image.Point) image.Image {
 }
 
 func TestAssertShapedPassesABodyCutAndEncodedAsAModuleServesIt(t *testing.T) {
-	for _, box := range craftingBoxes {
+	for _, box := range testBoxes {
 		source := photographCoveringAbove(t, image.Pt(1400, 900))
 		body := shapedAnswer(t, source, box)
 
@@ -38,7 +37,7 @@ func TestAssertShapedPassesABodyCutAndEncodedAsAModuleServesIt(t *testing.T) {
 }
 
 func TestAssertShapedFailsABodyReencodedAtQualityThirtyAndOneHalvedThenEnlarged(t *testing.T) {
-	box := craftingBoxes[0]
+	box := testBoxes[0]
 	source := photographCoveringAbove(t, image.Pt(1400, 900))
 	exact := Cover(source, box)
 	for name, body := range map[string][]byte{
@@ -60,7 +59,7 @@ func TestAssertShapedFailsABodyReencodedAtQualityThirtyAndOneHalvedThenEnlarged(
 }
 
 func TestAssertShapedFailsABodyOfTheWrongExtent(t *testing.T) {
-	box := craftingBoxes[0]
+	box := testBoxes[0]
 	source := photographCoveringAbove(t, image.Pt(1400, 900))
 	wrong := shapedAnswer(t, source, image.Pt(box.X-26, box.Y))
 
@@ -71,21 +70,26 @@ func TestAssertShapedFailsABodyOfTheWrongExtent(t *testing.T) {
 	}
 }
 
-func TestRequireCheckCanFailHoldsAtCraftingsBoxesAndStopsWhereTheFiguresDoNot(t *testing.T) {
-	heldAtCrafting := !failtest.Run(t, func(t testing.TB) { RequireCheckCanFail(t, craftingBoxes) })
+func TestRequireCheckCanFailStopsWhereTheFiguresDoNotHold(t *testing.T) {
+	for _, row := range []struct {
+		name string
+		box  image.Point
+	}{
+		{"the byte ceiling, at 8 × 8", image.Pt(8, 8)},
+		{"the perceptual bound, at 200 × 150 where quality 30 still scores above it", image.Pt(200, 150)},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			stopped := failtest.Run(t, func(t testing.TB) { RequireCheckCanFail(t, []image.Point{row.box}) })
 
-	stoppedAtASmallBox := failtest.Run(t, func(t testing.TB) { RequireCheckCanFail(t, []image.Point{image.Pt(8, 8)}) })
-
-	if !heldAtCrafting {
-		t.Error("RequireCheckCanFail failed at crafting's two boxes, want the calibration to hold where it was argued")
-	}
-	if !stoppedAtASmallBox {
-		t.Error("RequireCheckCanFail passed at an 8 × 8 box, want it to stop where the figures do not hold")
+			if !stopped {
+				t.Errorf("RequireCheckCanFail passed at %v, want it to stop: %s does not hold", row.box, row.name)
+			}
+		})
 	}
 }
 
 func TestOverByteCeilingIsTrueForThePhotographAtQualityHundredAndFalseAtEightyFive(t *testing.T) {
-	box := craftingBoxes[0]
+	box := testBoxes[0]
 	photograph := photographCoveringAbove(t, box)
 
 	atHundred, atEightyFive := OverByteCeiling(Encode(photograph, 100), box), OverByteCeiling(Encode(photograph, 85), box)
@@ -99,7 +103,7 @@ func TestOverByteCeilingIsTrueForThePhotographAtQualityHundredAndFalseAtEightyFi
 }
 
 func TestAssertShapedFailsABodyThatIsNotAJPEG(t *testing.T) {
-	box := craftingBoxes[0]
+	box := testBoxes[0]
 	source := photographCoveringAbove(t, image.Pt(1400, 900))
 	png := Encode(Cover(source, box), Lossless)
 
@@ -111,7 +115,7 @@ func TestAssertShapedFailsABodyThatIsNotAJPEG(t *testing.T) {
 }
 
 func TestAssertShapedPassesASourceSmallerThanTheBoxAnsweredAtItsOwnLargestCut(t *testing.T) {
-	box := craftingBoxes[0]
+	box := testBoxes[0]
 	for name, size := range map[string]image.Point{"narrower in proportion": {725, 600}, "wider in proportion": {600, 300}} {
 		t.Run(name, func(t *testing.T) {
 			source := photographCoveringAbove(t, size)

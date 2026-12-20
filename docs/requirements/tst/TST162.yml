@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestTST162_APlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse
   path: backend/internal/modules/camping/route_test.go
-  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
+  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
   type: file
-reviewed: GGuZMiX6kOT5fSnPfwAe3HMo2l6XQaB48Pq495vYt3A=
+reviewed: quqq1f4xFxAePfS4czq_SgqurETRghDN0V_c0AABOdk=
 status: proposed
 text: |
   Given, at the module's route against a staged source whose campgrounds each carry a

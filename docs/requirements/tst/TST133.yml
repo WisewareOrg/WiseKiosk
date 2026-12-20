@@ -11,29 +11,25 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
+  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
   type: file
 - keyword: 'TST133: words a read none of whose places'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
-  type: file
-- keyword: 'it(''TST133: words a read by the cause'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
+  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
   type: file
 - keyword: 'it(''TST133: a read one of whose places'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
+  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
   type: file
 - keyword: 'test(''TST133: draws a read with no campground'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
+  sha: c43afe571e679a170d3cf20260eca9826d4e2c09683266e24abce40c26921452
   type: file
 - keyword: 'test(''TST133: draws a read no place answered'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 5fd22d6984549da9467aca97d9e5f0d23ceafbfdbb7f1234b991dafa68370508
+  sha: c43afe571e679a170d3cf20260eca9826d4e2c09683266e24abce40c26921452
   type: file
-reviewed: vSOsQ9V_EamNmNJz2wXVtrfrDAjPUGAZL89nQjRRQ7s=
+reviewed: xvexewi7RXLRKQ1i1zkZP2SWA97fTRav5pvabSYnn7U=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,

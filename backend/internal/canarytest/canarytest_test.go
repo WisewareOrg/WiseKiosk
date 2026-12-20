@@ -38,40 +38,32 @@ func TestPlantWritesTheValueToAFileOnlyTheOwnerReadsPointsTheDeliveryVariableAtI
 	}
 }
 
-func TestAssertCleanFailsWhereTheValueIsInTheBody(t *testing.T) {
-	logged := CaptureLog(t)
-	recorder := httptest.NewRecorder()
-	_, _ = recorder.WriteString(`{"error":"key ` + Value + ` is not valid"}`)
+func TestAssertCleanFailsWhereverTheValueSits(t *testing.T) {
+	for _, row := range []struct {
+		name  string
+		place func(recorder *httptest.ResponseRecorder)
+	}{
+		{"the body", func(r *httptest.ResponseRecorder) { _, _ = r.WriteString(`{"error":"key ` + Value + ` is not valid"}`) }},
+		{"a response header", func(r *httptest.ResponseRecorder) { r.Header().Set("X-Echo", "key="+Value) }},
+		{"the log", func(*httptest.ResponseRecorder) { log.Print("the module failed with key " + Value) }},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			logged := CaptureLog(t)
+			recorder := httptest.NewRecorder()
+			row.place(recorder)
 
-	if !sweptFor(t, recorder, logged) {
-		t.Error("AssertClean passed a body carrying the value, want it failed")
+			if !sweptFor(t, recorder, logged) {
+				t.Errorf("AssertClean passed with the value in %s, want it failed", row.name)
+			}
+		})
 	}
 }
 
-func TestAssertCleanFailsWhereTheValueIsInAResponseHeader(t *testing.T) {
-	logged := CaptureLog(t)
-	recorder := httptest.NewRecorder()
-	recorder.Header().Set("X-Echo", "key="+Value)
-
-	if !sweptFor(t, recorder, logged) {
-		t.Error("AssertClean passed a header carrying the value, want it failed")
-	}
-}
-
-func TestCaptureLogCapturesTheStandardLoggerUntilCleanupAndAssertCleanFailsWhereTheValueWasLogged(t *testing.T) {
+func TestCaptureLogRestoresTheStandardLoggerWhenTheTestEnds(t *testing.T) {
 	writer := log.Writer()
-	var failedWhereLogged bool
 
-	t.Run("the capture", func(t *testing.T) {
-		logged := CaptureLog(t)
-		log.Print("the module failed with key " + Value)
+	t.Run("the capture", func(t *testing.T) { CaptureLog(t) })
 
-		failedWhereLogged = sweptFor(t, httptest.NewRecorder(), logged)
-	})
-
-	if !failedWhereLogged {
-		t.Error("AssertClean passed a log carrying the value, want it failed")
-	}
 	if log.Writer() != writer {
 		t.Error("the standard logger still writes to the capture after the test ended, want the writer it replaced")
 	}

@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../src/config/types';
 import { REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
@@ -11,11 +11,13 @@ export const timedOut = () => new DOMException('the request’s deadline', 'Time
 /** A module's read as the host calls it. */
 type Read = (config: ModuleOptions, options?: RequestInit) => Promise<unknown>;
 
-/** What a module gives its stand: the element whose box is measured, how a request names its place, and the card a place answers unless told otherwise. */
+/** What a module gives its stand: its read, the element whose box is measured, how a request names its place, and the card a place answers unless told otherwise. */
 export interface StandOptions<Body> {
+  /** The module's read, as the host calls it. */
+  read: Read;
   selector: string;
   keyOf(body: Body): string;
-  defaultReply(key: string, pass: number): Response;
+  defaultReply(key: string, pass: number, body: Body): Response;
 }
 
 /** The page's surroundings for one case: a fake clock, its photo box, its route, its object URLs. */
@@ -35,7 +37,13 @@ export class Stand<Body> {
 
   constructor(private readonly options: StandOptions<Body>) {}
 
+  /** Installs the surroundings and registers their teardown for the end of the running test. */
   install() {
+    onTestFinished(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal('document', {
       fonts: this.fonts,
@@ -53,7 +61,7 @@ export class Stand<Body> {
       this.peakOutstanding = Math.max(this.peakOutstanding, ++this.outstanding);
       const key = this.options.keyOf(asked);
       const pass = this.passes;
-      const answer = this.answers.get(key) ?? { afterMs: this.afterMs, reply: () => this.options.defaultReply(key, pass) };
+      const answer = this.answers.get(key) ?? { afterMs: this.afterMs, reply: () => this.options.defaultReply(key, pass, asked) };
       await new Promise((resolve, reject) => {
         if (answer.reply) setTimeout(resolve, answer.afterMs ?? 0);
         init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
@@ -69,12 +77,12 @@ export class Stand<Body> {
     this.answers.set(key, answer);
   }
 
-  /** Runs one whole read of `config` as the host calls it, under a host signal its deadline aborts, and returns what it settled with or threw. */
-  async pass(read: Read, config: ModuleOptions): Promise<unknown> {
+  /** Runs one whole read of `config` through the module's read as the host calls it, under a host signal its deadline aborts, and returns what it settled with or threw. */
+  async pass(config: ModuleOptions): Promise<unknown> {
     this.passes++;
     const host = new AbortController();
     setTimeout(() => host.abort(), REQUEST_TIMEOUT_MS);
-    const settled = read(config, { signal: host.signal }).catch((error: unknown) => error);
+    const settled = this.options.read(config, { signal: host.signal }).catch((error: unknown) => error);
     await vi.runAllTimersAsync();
     return settled;
   }

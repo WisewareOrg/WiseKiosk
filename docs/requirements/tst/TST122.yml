@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST122_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswered
   path: backend/internal/modules/camping/route_test.go
-  sha: 1b071037d44dc39b4956e1c71b07e3875223f87b20acf8c56bbb2a1b6eefa365
+  sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
   type: file
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
   path: backend/internal/upstream/serve_test.go
   sha: a3270d13f3267f55b305a2f7aae4cc774307e02f51994a882b7f1a08f892891f
   type: file
-reviewed: F1BLyoRNkXaJLpfa8i3xDCvS35HepkrIkO9lqaUk2b0=
+reviewed: HOIHtr7KBUH3tLzE2ByQFmsns2LrIPDkvgLjpsUjpgQ=
 status: proposed
 text: |
   Given camping's route against a staged source, apply requests whose parameters sit at each

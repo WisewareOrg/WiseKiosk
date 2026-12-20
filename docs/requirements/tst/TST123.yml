@@ -11,37 +11,33 @@ ref: ''
 references:
 - keyword: 'TST123: admits a count of'
   path: frontend/src/config/validate.test.ts
-  sha: afb9d6731c6da4aa7ad82910d88e38f0ef1176d10a54949678b9b9da84275b77
+  sha: f1ad134b60ade7a0896958f8f8eb608390953d5aa2eef5606019612b0b827049
   type: file
 - keyword: 'TST123: refuses a count of'
   path: frontend/src/config/validate.test.ts
-  sha: afb9d6731c6da4aa7ad82910d88e38f0ef1176d10a54949678b9b9da84275b77
+  sha: f1ad134b60ade7a0896958f8f8eb608390953d5aa2eef5606019612b0b827049
   type: file
 - keyword: 'TST123: admits $photos photos'
   path: frontend/src/config/validate.test.ts
-  sha: afb9d6731c6da4aa7ad82910d88e38f0ef1176d10a54949678b9b9da84275b77
+  sha: f1ad134b60ade7a0896958f8f8eb608390953d5aa2eef5606019612b0b827049
   type: file
 - keyword: 'TST123: refuses %s photos'
   path: frontend/src/config/validate.test.ts
-  sha: afb9d6731c6da4aa7ad82910d88e38f0ef1176d10a54949678b9b9da84275b77
+  sha: f1ad134b60ade7a0896958f8f8eb608390953d5aa2eef5606019612b0b827049
   type: file
 - keyword: 'TST123: at $photos photos admits'
   path: frontend/src/config/validate.test.ts
-  sha: afb9d6731c6da4aa7ad82910d88e38f0ef1176d10a54949678b9b9da84275b77
-  type: file
-- keyword: 'TST123: leaves an omitted interval'
-  path: frontend/src/config/validate.test.ts
-  sha: afb9d6731c6da4aa7ad82910d88e38f0ef1176d10a54949678b9b9da84275b77
+  sha: f1ad134b60ade7a0896958f8f8eb608390953d5aa2eef5606019612b0b827049
   type: file
 - keyword: 'TST123: takes every default'
   path: frontend/src/config/validate.test.ts
-  sha: afb9d6731c6da4aa7ad82910d88e38f0ef1176d10a54949678b9b9da84275b77
+  sha: f1ad134b60ade7a0896958f8f8eb608390953d5aa2eef5606019612b0b827049
   type: file
-- keyword: 'it(''TST123: asks for the configured'
+- keyword: 'TST123: asks for the configured'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: bcc34b84f2bfbea96df8bacb32be934d15cc56f086adbb8e8eec2a674f27a63b
+  sha: 208ebdc9e847b1bd2502be2964ec96c1fc8d375f680ad8fe1e99b3e06ded8986
   type: file
-reviewed: 8iExjj-6VFpZtBmJEK7rd0zeBfEpg0mWwfwEu_5eHNc=
+reviewed: z3-5fGLa0J74gF3bR4LViAeqsYDeO8P_NthiP7T42qc=
 status: proposed
 text: |
   Given a configuration naming the camping module's count of places and number of photos per

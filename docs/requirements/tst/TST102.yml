@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'it(''TST116: shows a craft none of whose places comes back'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
+  sha: af094dbbedf8497ae18742f6ba5d7170e72cf6ebd94956e81fcaab21dbf05f70
   type: file
-reviewed: 0aZubtIXXQtvuq7SFPhc9XIYrxX9IxAlDC72ujCgKqE=
+reviewed: hbsCQPycPQivpFQeIkRFbGuMCGQx60n_WoJQZ-M66xU=
 status: accepted
 text: |
   Given, in the page's read against a stubbed route, crafts of different counts, one of which comes

@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: 'it(''TST118: holds no more photos'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: b75b7c22562592999c143b47f7a12d7aa05b44d2db7cea340ffc882b086941ee
+  sha: af094dbbedf8497ae18742f6ba5d7170e72cf6ebd94956e81fcaab21dbf05f70
   type: file
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
   sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
   type: file
-reviewed: 1aGauToHzn2R0j3k4GK-afMrerTeNq6UBpEwRrtPixg=
+reviewed: GC8tJj-8V0VblY_OJ8ZVZBHaCfJMmuA2qwFNIblZtVs=
 status: accepted
 text: |
   Given a rendered page placing the module at its largest count, the backend holding each of its

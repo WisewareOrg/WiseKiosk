@@ -218,13 +218,20 @@ const standing = (turn: Turn, at?: number, photos?: number) => {
 
 test('TST120: draws what its own route answered, and asks nothing else of anyone', async ({ page, baseURL }) => {
   const traffic = watchTraffic(page);
-  const rotation = await staging(page, [named('Split Mountain'), named('Green River')]);
-  await render(page, placed(SURFACE, rotation.options));
+  const rotation = await rotating(page, SURFACE, () =>
+    staging(page, [named('Split Mountain', { photos: 2 }), named('Green River', { photos: 2 })], { intervalS: 20 }),
+  );
+  const clock = timeline(page);
 
   await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Split Mountain');
   const first = await turnShown(page);
   expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
   expect(first.pixel, 'and they are the photo the answer carries').toEqual(pixelOf(0, 0));
+  const secondPhoto = await clock.to(12_000);
+  expect(secondPhoto.pixel, 'the photo step reaches the second photo of the answer').toEqual(pixelOf(0, 1));
+  expect((await clock.to(25_000)).kind, 'the turn changes to the text turn').toBe('text');
+  await clock.to(READ_INTERVAL_MS + 1_500);
+  expect(rotation.bodies.length, 'a second read has asked every place again').toBeGreaterThanOrEqual(4);
 
   expect([...new Set(asksBeyondTheShell(traffic))].sort(), 'the asks beyond the shell are the one route of the module').toEqual(['/api/camping']);
   const reached = traffic.requests
@@ -425,10 +432,8 @@ test('TST144: hands a campground name and a park line each wider than the card t
   for (const column of columns) expect(await column.evaluate((el) => el.scrollLeft), 'and stay at their start').toBe(0);
 });
 
-const WORDING = {
-  none: 'No campgrounds right now',
-  failed: 'Campgrounds unavailable',
-} as const;
+/** A literal on purpose: the unit test states the wordings, and a spec that derived this one from the code would pass on any wording. */
+const WORDING = { none: 'No campgrounds right now' } as const;
 
 test('TST133: draws a read with no campground as one closed turn', async ({ page }) => {
   const rotation = await staging(page, [NO_CAMPGROUND, NO_CAMPGROUND]);

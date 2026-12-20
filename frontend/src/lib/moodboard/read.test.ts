@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
 import { Stand } from '../../../tests/unit/read-stand';
@@ -20,6 +20,7 @@ const standOptions = {
   defaultReply: (key: string, pass: number) => Response.json({ photo: Buffer.from(`${key}/${pass}`).toString('base64') }),
 };
 let stand: Stand<Ask>;
+let read: (config: ModuleOptions) => Promise<unknown>;
 
 /** The places the reader last handed `entries`, so a test reads how it classified each. */
 let lastPlaces: ReadonlyMap<number, Place<Card, Failure>>;
@@ -55,24 +56,19 @@ const throws = {
 const never = {};
 
 beforeEach(() => {
-  stand = new Stand(standOptions);
+  read = createPlaceReader(spec());
+  stand = new Stand({ ...standOptions, read });
   stand.install();
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 
 describe('the place reader', () => {
   it('SRS102: asks one place at a time, each with its own deadline, so a place that never answers does not cut the ones after it', async () => {
     stand.answer('a', never);
-    const read = createPlaceReader(spec());
 
-    const answer = await stand.pass(read, config());
+    const answer = await stand.pass(config());
 
     expect(stand.asked, 'every place was asked').toHaveLength(3);
+    expect(stand.asked[0], 'at the photo’s box, floored to whole device pixels').toMatchObject({ width: 300, height: 200 });
     expect(stand.peakOutstanding, 'requests outstanding at once, the one its deadline cut included').toBe(1);
     expect(answer).toEqual({ status: 200, data: { entries: [expect.objectContaining({ place: 1, name: 'b' }), expect.objectContaining({ place: 2, name: 'c' })] } });
   });
@@ -80,9 +76,8 @@ describe('the place reader', () => {
   it('SRS102: a fetch that throws is that place’s unread, and the places after it are still asked', async () => {
     stand.answer('a', throws);
     stand.answer('b', never);
-    const read = createPlaceReader(spec());
 
-    await stand.pass(read, config());
+    await stand.pass(config());
 
     expect(lastPlaces.get(0), 'a place whose fetch threw').toEqual({ kind: 'unread' });
     expect(lastPlaces.get(1), 'a place whose fetch was cut by its deadline').toEqual({ kind: 'unread' });
@@ -91,12 +86,11 @@ describe('the place reader', () => {
   });
 
   it('SRS118: releases a place’s card once its next answer replaces it, a failure included', async () => {
-    const read = createPlaceReader(spec());
     const same = config();
-    await stand.pass(read, same);
+    await stand.pass(same);
     for (const name of NAMES) stand.answer(name, failing());
 
-    await stand.pass(read, same);
+    await stand.pass(same);
 
     expect(stand.revoked, 'the first pass’s object URLs, each replaced by a failure').toEqual(stand.created.slice(0, 3));
   });
@@ -104,7 +98,6 @@ describe('the place reader', () => {
   it('SRS102: hands the reading over once something is drawable and a place has come back, not before', async () => {
     stand.answer('a', none);
     stand.answer('b', { ...failing(), afterMs: 1000 });
-    const read = createPlaceReader(spec());
     let settled = false;
     void read(config()).then(() => (settled = true));
 
@@ -121,22 +114,21 @@ describe('the place reader', () => {
     stand.answer('b', failing(502));
     stand.answer('c', failing(503));
 
-    const answer = await stand.pass(createPlaceReader(spec()), config());
+    const answer = await stand.pass(config());
 
     expect(answer).toEqual({ status: 502, message: 'b' });
   });
 
-  it('SRS102: rejects with the crafting read’s message when every ask threw', async () => {
+  it('SRS102: rejects with “no card request was answered” when every ask threw', async () => {
     for (const name of NAMES) stand.answer(name, throws);
 
-    const answer = await stand.pass(createPlaceReader(spec()), config());
+    const answer = await stand.pass(config());
 
     expect(answer).toEqual(new Error('no card request was answered'));
     expect(stand.created, 'no object URL was made').toEqual([]);
   });
 
   it('SRS118: a read begun while the placement’s pass is running sends nothing and settles with that pass’s reading', async () => {
-    const read = createPlaceReader(spec());
     const same = config();
 
     const [first, joined] = [read(same), read(same)];
@@ -145,8 +137,28 @@ describe('the place reader', () => {
 
     expect(await joined, 'the joined read settles with the running pass’s reading').toBe(await first);
     expect(askedByTheTwo, 'the three places asked once, and the joined read none').toBe(3);
-    await stand.pass(read, same);
-    expect(stand.asked, 'a read begun after the pass ended sends its own requests').toHaveLength(6);
+  });
+
+  it('SRS118: a read begun after the pass ended sends its own requests', async () => {
+    const same = config();
+    await stand.pass(same);
+
+    await stand.pass(same);
+
+    expect(stand.asked, 'three places on each of two passes').toHaveLength(6);
+  });
+
+  it('SRS102: rejects when the fonts fail to load, and the next read is not joined to the failed pass', async () => {
+    const same = config();
+    stand.fonts.ready = Promise.reject(new Error('fonts failed'));
+    const failed = await stand.pass(same);
+    stand.fonts.ready = Promise.resolve();
+
+    const next = await stand.pass(same);
+
+    expect(failed, 'the read rejects with the fonts’ failure').toEqual(new Error('fonts failed'));
+    expect(stand.asked, 'the failed pass asked nothing and the next read asked its three places').toHaveLength(3);
+    expect(next, 'and the next read settles with a reading').toMatchObject({ status: 200 });
   });
 });
 
