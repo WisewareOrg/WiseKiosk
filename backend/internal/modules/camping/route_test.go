@@ -295,12 +295,12 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 		{name: "TST133, TST136: the second photo of the drawn campground refused, and a place asked again", stage: refused(photoAt("/c1/p2.jpg")),
 			requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
 			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, lists: 1, parks: 1, photos: 2},
-		{name: "TST133: the first photo of the drawn campground timing out", stage: hangs(photoAt("/c1/p1.jpg")), requests: requestsFor(1, 2),
-			want: []string{"c1"}, counts: map[int]int{0: 1}, lists: 1, parks: 1, photos: 2},
+		{name: "TST133: the first photo of the drawn campground timing out ends its fill and fails the place", stage: hangs(photoAt("/c1/p1.jpg")), requests: requestsFor(1, 2),
+			want: []string{"timeout"}, never: []string{photoAt("/c1/p2.jpg")}, lists: 1, parks: 1, photos: 1},
+		{name: "TST133: a later photo of the drawn campground timing out ends its fill and keeps the photo that landed", stage: hangs(photoAt("/c1/p2.jpg")), requests: requestsFor(1, 3),
+			want: []string{"c1"}, counts: map[int]int{0: 1}, never: []string{photoAt("/c1/p3.jpg")}, lists: 1, parks: 1, photos: 2},
 		{name: "TST133: every photo of the drawn campground refused", stage: refused(photoAt("/c1/p1.jpg"), photoAt("/c1/p2.jpg")),
 			requests: requestsFor(1, 2), want: []string{"upstream-status"}, lists: 1, parks: 1, photos: 2},
-		{name: "TST133: every photo of the drawn campground timing out", stage: hangs(photoAt("/c1/p1.jpg"), photoAt("/c1/p2.jpg")),
-			requests: requestsFor(1, 2), want: []string{"timeout"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST125, TST133, TST136: every photo of the drawn campground answering but not decoding",
 			stage: func(w *world) {
 				answers(photoAt("/c1/p1.jpg"), undecodable)(w)
