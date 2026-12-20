@@ -11,23 +11,23 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
+  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
   type: file
 - keyword: 'TST133, TST136: the second photo of the drawn campground refused'
   path: backend/internal/modules/camping/route_test.go
-  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
+  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
   type: file
 - keyword: 'TST133: the first photo of the drawn campground timing out'
   path: backend/internal/modules/camping/route_test.go
-  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
+  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
   type: file
 - keyword: 'TST133: every photo of the drawn campground refused'
   path: backend/internal/modules/camping/route_test.go
-  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
+  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
   type: file
 - keyword: 'TST133: a later photo of the drawn campground timing out'
   path: backend/internal/modules/camping/route_test.go
-  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
+  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
   type: file
 - keyword: 'TST133: words a read none of whose places'
   path: frontend/src/modules/camping/camping.test.ts
@@ -51,13 +51,21 @@ references:
   type: file
 - keyword: 'TST133: a refused photo of a kept campground answering on a later request'
   path: backend/internal/modules/camping/route_test.go
-  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
+  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
   type: file
 - keyword: 'TST133: a later photo of a kept campground timing out, then answering'
   path: backend/internal/modules/camping/route_test.go
-  sha: 0f7c35446407c056a2e24ea96fc62f31c9383a44eec583d265cb13befedcaa1b
+  sha: 83b95ac98663cd4cb257faac13ab6ba408ec87e18b5cfafc21f3d04e40064f52
   type: file
-reviewed: 7A_9n89iR1pwhfySuwnaHVqjyq0AwIREYkdL4arPQ-8=
+- keyword: func TestAmendHandsFillTheHeldCardOnlyForTheSamePlaceAndBoxWithinTheHold
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+- keyword: func TestACardAmendReturnsNoneOrAnErrorForLeavesTheHeldCardAsItWas
+  path: backend/internal/moodboard/board_test.go
+  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
+  type: file
+reviewed: xa5gWD0PHN5rHsAly_8aN2r1zhoSDO8S-oehFXYBIW0=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,
