@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: c2b7bf75f4f08572cbd94ca18a9f83619597eedc055f806ba0ec458dded64cc7
+  sha: 32f339a28587427377b6743168ce92e188ce0516db3a0bd7b4b2f55e29eadcd3
   type: file
 - keyword: 'test(''TST137: shows a changed answer'
   path: frontend/src/modules/camping/camping.spec.ts
@@ -29,7 +29,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: f0f33d1f32e3dfb3642fcff9b87194e46c7b4f73ad5116e69e400bbc826d894c
   type: file
-reviewed: 0HSL3BO6vVY6n5vEnj3h_qMwdkE0vjqXioBbqyVbpK0=
+reviewed: f_g6lZjhuZPJP9cnMO6HwEG5OjPnyoATt3UVWQnKSEE=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground kept in a place, apply a

@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: c2b7bf75f4f08572cbd94ca18a9f83619597eedc055f806ba0ec458dded64cc7
+  sha: 32f339a28587427377b6743168ce92e188ce0516db3a0bd7b4b2f55e29eadcd3
   type: file
 - keyword: func TestASecondConcurrentServeReachesFillOnlyAfterTheFirstReturns
   path: backend/internal/moodboard/board_test.go
@@ -29,7 +29,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: f0f33d1f32e3dfb3642fcff9b87194e46c7b4f73ad5116e69e400bbc826d894c
   type: file
-reviewed: jRIi_p5z55127-l_T_EwbwQ7U5mCJPJcafCkXNT7QHo=
+reviewed: Jao5KYxU9hbJ5xw-UbNPYaBA-3N8DmxBd30Irw2IiXg=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground's photos fetched for a place at
