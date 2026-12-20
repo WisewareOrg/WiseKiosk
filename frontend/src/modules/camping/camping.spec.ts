@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import type { CampingPayload, CampingRequest, UpstreamFailure } from '../../lib/boundary/client';
-import { LIVENESS_INTERVAL_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
+import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
 import {
@@ -16,7 +16,7 @@ import {
   test,
   watchTraffic,
 } from '../../../tests/render/harness';
-import { bmpAt, heldReplies, HOST_TIME, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
+import { bmpAt, heldReplies, HOST_TIME, livenessWhileAsksAreHeld, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'camping' };
 const MODULE = '[data-camping]';
@@ -330,6 +330,25 @@ test('TST140: a read landing mid-rotation neither restarts the rotation nor its 
   expect(later, 'and the next photo step is the third').toBe('Alpine/photo2');
 });
 
+test('TST140: a read left outstanding does not hold the rotation', async ({ page }) => {
+  // The turns are 12.5 s and every measure falls inside the 35 s the framework gives the held ask.
+  const rotation = await rotating(page, SURFACE, () => staging(page, [named('Alpine'), named('Bog')], { intervalS: 12.5 }));
+  const clock = timeline(page);
+
+  await clock.to(READ_INTERVAL_MS - ALMOST);
+  rotation.heldReply();
+  const first = await clock.to(READ_INTERVAL_MS + 2_000);
+  const second = await clock.to(READ_INTERVAL_MS + 14_500);
+  const third = await clock.to(READ_INTERVAL_MS + 27_000);
+
+  const turns = ['Alpine/photo', 'Alpine/text', 'Bog/photo', 'Bog/text'];
+  const at = turns.indexOf(`${first.name}/${first.kind}`);
+  expect([second, third].map((turn) => `${turn.name}/${turn.kind}`), 'with the read still outstanding, each interval moves one turn on').toEqual([
+    turns[(at + 1) % 4],
+    turns[(at + 2) % 4],
+  ]);
+});
+
 test('TST140: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
   const cold = await rotating(page, SURFACE, () =>
     staging(page, [named('A'), FAILED_SOURCE, named('C'), named('D')], { intervalS: 120 }),
@@ -449,6 +468,28 @@ test('TST137: shows a changed answer within one read interval, without a reload'
   ).toBe(true);
 });
 
+test('TST135: shows each campground as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  const rotation = await staging(page, [named('A'), FAILED_SOURCE, NO_CAMPGROUND, named('B'), named('C')], { intervalS: 20 });
+  const release = [0, 1, 2, 3, 4].map((at) => rotation.heldReply(at));
+  await render(page, placed(SURFACE, rotation.options));
+  const loading = page.locator(`${MODULE} ${LOADING}`);
+  await expect(loading, 'loading while no place has come back').toBeVisible();
+
+  await advanceHostClock(page, REQUEST_TIMEOUT_MS);
+  release.slice(1, 4).forEach((released) => released());
+  const seen = async (name: string) => {
+    await advanceHostClock(page, 20_000);
+    return (await turnShown(page)).name === name;
+  };
+
+  await expect.poll(() => seen('B'), 'B is shown while C is still to answer').toBe(true);
+  await expect(loading, 'and the loading line is gone').toHaveCount(0);
+  release[4]();
+  await expect.poll(() => seen('C'), 'C is shown once it answers').toBe(true);
+  await expect(page.locator(MODULE_UNAVAILABLE), 'and the module is never unavailable').toHaveCount(0);
+});
+
 test('reopens on a campground’s photo turn after the first reading, and after a failed read recovers', async ({ page }) => {
   // The first place answers only after the page has been idle, so the first reading lands late.
   await holdHostClock(page, HOST_TIME);
@@ -534,6 +575,18 @@ test.describe('the box asked, in device pixels', () => {
       expect(body.height, `height ${body.height} against the drawn ${photo.height * 2}, rounded down to a whole pixel`).toBe(Math.floor(photo.height * 2));
     }
   });
+});
+
+test('TST150: answers the display’s liveness asks in time while camping’s asks are held open at the largest count and photo number', async ({ page }) => {
+  const watched = await livenessWhileAsksAreHeld(page, SURFACE, { count: 24, photos_per_campground: 14 });
+
+  expect(watched.settled.length, 'liveness asks were made across three intervals while camping’s are held').toBeGreaterThanOrEqual(2);
+  for (const ask of watched.settled) {
+    expect(ask.failure, 'the ask was not cut off or refused').toBeNull();
+    expect(ask.answered, 'the ask was answered').toBe(true);
+    expect(ask.took, 'the ask was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
+  }
+  expect(watched.unreachableDrawn, 'the display judged the backend there throughout').toBe(0);
 });
 
 test('fits the card to the frame column in a column, a bar and a third', async ({ page }) => {

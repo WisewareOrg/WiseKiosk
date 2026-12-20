@@ -137,4 +137,27 @@ describe('the crafting reading', () => {
 
     expect(stand.revoked, 'the first pass’s URLs, each replaced by a failure').toEqual(stand.created.slice(0, 3));
   });
+
+  it('TST105: hands on every place of a cold read at the largest count, each answered just inside the time one read is given', async () => {
+    stand.afterMs = REQUEST_TIMEOUT_MS - 1;
+
+    const answer = (await stand.pass(configuration({ knitting: 16, sewing: 16, quilting: 16 }))) as ReturnType<typeof reading>;
+
+    const entries = answer.data.entries as { available: boolean; title: string }[];
+    expect(entries.map((entry) => entry.available)).toEqual(Array(48).fill(true));
+    expect(entries.map((entry) => entry.title).sort()).toEqual(
+      CRAFTS.flatMap((craft) => Array.from({ length: 16 }, (_, at) => `${craft}-${at + 1}`)).sort(),
+    );
+  });
+
+  it('TST118: holds no more photos after the last of many reads of every place at the largest count than after the first', async () => {
+    const config = configuration({ knitting: 16, sewing: 16, quilting: 16 });
+    await stand.pass(config);
+    const afterFirst = stand.created.length - stand.revoked.length;
+
+    for (let reads = 1; reads < 6; reads++) await stand.pass(config);
+
+    expect(afterFirst, 'a photo held for each of the 48 places').toBe(48);
+    expect(stand.created.length - stand.revoked.length, 'after six reads, each answered with new photos').toBe(afterFirst);
+  });
 });

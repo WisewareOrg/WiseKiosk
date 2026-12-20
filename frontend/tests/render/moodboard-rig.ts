@@ -1,6 +1,10 @@
-import type { Page } from '@playwright/test';
+import { createServer, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
 
-import { holdHostClock, render, type Fixture } from './harness';
+import type { Page, Request } from '@playwright/test';
+
+import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS } from '../../src/lib/liveness';
+import { expect, holdHostClock, render, type Fixture } from './harness';
 
 /** The module a rig function addresses: its root and its title carry `data-<module>` attributes. */
 export type Surface = { module: string };
@@ -84,4 +88,46 @@ export async function pixelShown(page: Page, surface: Surface): Promise<number[]
     }
     throw new Error('the photo’s source changed on each of 3 decodes');
   }, surface.module);
+}
+
+/**
+ * Renders the module at `options` against a backend that answers the liveness ask and holds every
+ * other ask open, lets three liveness intervals pass, and reports how the liveness asks that had
+ * their whole deadline went and whether the unreachable state was ever drawn.
+ */
+export async function livenessWhileAsksAreHeld(page: Page, surface: Surface, options: Record<string, unknown>) {
+  const held: ServerResponse[] = [];
+  const asks = new Map<Request, { started: number; ended?: number; failure?: string | null }>();
+  const isLiveness = (request: Request) => new URL(request.url()).pathname === '/healthz';
+  page.on('request', (request) => isLiveness(request) && asks.set(request, { started: Date.now() }));
+  page.on('requestfinished', (request) => {
+    const ask = asks.get(request);
+    if (ask) ask.ended = Date.now();
+  });
+  page.on('requestfailed', (request) => {
+    const ask = asks.get(request);
+    if (ask) ask.failure = request.failure()?.errorText ?? 'failed';
+  });
+  const backend = createServer((request, response) => {
+    if (request.url !== '/healthz') return void held.push(response);
+    response.end();
+  });
+  await new Promise<void>((listening) => backend.listen(0, '127.0.0.1', listening));
+  page.once('close', () => {
+    backend.closeAllConnections();
+    backend.close();
+  });
+  const origin = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
+  await page.route(new RegExp(`/(healthz|api/${surface.module})$`), (route) => route.continue({ url: origin + new URL(route.request().url()).pathname }));
+  await render(page, placed(surface, options), 'frame', { healthz: 'network' });
+  await expect.poll(() => held.length, `${surface.module}’s asks reach the backend and are held open`).toBeGreaterThan(0);
+  const watchedFrom = Date.now();
+
+  await page.waitForTimeout(3 * LIVENESS_INTERVAL_MS);
+  const watched = [...asks.values()].filter((ask) => ask.started >= watchedFrom);
+  const settled = watched.filter((ask) => ask.started + LIVENESS_TIMEOUT_MS <= Date.now());
+  return {
+    settled: settled.map((ask) => ({ failure: ask.failure ?? null, answered: ask.ended !== undefined, took: ask.ended === undefined ? Infinity : ask.ended - ask.started })),
+    unreachableDrawn: await page.locator('[data-backend-unreachable]').count(),
+  };
 }

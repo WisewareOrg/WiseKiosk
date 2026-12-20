@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import type { CraftingCraft, CraftingPayload, CraftingRequest, UpstreamFailure } from '../../lib/boundary/client';
-import { LIVENESS_INTERVAL_MS } from '../../lib/liveness';
+import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
 import {
@@ -16,7 +16,7 @@ import {
   test,
   watchTraffic,
 } from '../../../tests/render/harness';
-import { bmpAt, heldReplies, HOST_TIME, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
+import { bmpAt, heldReplies, HOST_TIME, livenessWhileAsksAreHeld, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'crafting' };
 const MODULE = '[data-crafting]';
@@ -115,6 +115,17 @@ async function turnShown(page: Page) {
 
 type Turn = Awaited<ReturnType<typeof turnShown>>;
 
+/** The index in a `prefix-N` title: where the rotation stands. */
+async function turnIndex(page: Page): Promise<number> {
+  return Number((await turnShown(page)).title.split('-')[1]);
+}
+
+/** The title of the next turn, the rotation advanced to it. */
+async function nextTitle(page: Page): Promise<string> {
+  await advanceHostClock(page, 11_000);
+  return (await turnShown(page)).title;
+}
+
 /**
  * The turn shown at `n` points in the rotation: half an interval in, then a whole interval apart, so
  * every sample sits mid-interval and none depends on a timer firing at or just after a boundary.
@@ -200,6 +211,27 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
   });
 });
 
+/** Five turns, which the three crafts hold as counts 2, 2 and 1. */
+const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => `${prefix}-${index}`);
+
+test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
+  const rotation = await rotating(page, SURFACE, () => staging(page, titled('turn')));
+
+  await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
+  rotation.heldReply();
+  await advanceHostClock(page, ALMOST + 1500);
+  const first = await turnIndex(page);
+  await advanceHostClock(page, 11_000);
+  const second = await turnIndex(page);
+  await advanceHostClock(page, 11_000);
+  const third = await turnIndex(page);
+
+  expect([second, third], 'with the reply still outstanding, each interval moves one turn on').toEqual([
+    (first + 1) % 5,
+    (first + 2) % 5,
+  ]);
+});
+
 test('TST112: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
   const cold = await rotating(page, SURFACE, () => staging(page, ['k1', FAILED_FEED, 'q1', 'k2', 's2', 'q2'], { intervalS: 120 }));
   await expect.poll(() => cold.bodies.length, 'the first read asked every place').toBe(6);
@@ -264,6 +296,37 @@ for (const [name, turns] of [
     expect(shown[turns.length].status, 'and none is invented').toBe(shown[0].status);
   });
 }
+
+test('TST105: shows each project as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  const rotation = await staging(page, ['k1', FAILED_FEED, NO_PROJECT, 'k2', 's2']);
+  const release = [0, 1, 2, 3, 4].map((at) => rotation.heldReply(at));
+  await render(page, placed(SURFACE, rotation.options));
+  const loading = page.locator(`${MODULE} ${LOADING}`);
+  await expect(loading, 'loading while no place has come back').toBeVisible();
+
+  await advanceHostClock(page, REQUEST_TIMEOUT_MS);
+  release.slice(1, 4).forEach((released) => released());
+
+  await expect.poll(() => nextTitle(page), 'k2 is shown while s2 is still to answer').toBe('k2');
+  await expect(loading, 'and the loading marker is gone').toHaveCount(0);
+  release[4]();
+  await expect.poll(() => nextTitle(page), 's2 is shown once it answers').toBe('s2');
+  await expect(page.locator(MODULE_UNAVAILABLE), 'and the module is never unavailable').toHaveCount(0);
+});
+
+test('TST118: answers the display’s liveness asks in time while crafting’s asks are held open at the largest count', async ({ page }) => {
+  const sixteen = { count: 16, from_newest: 16 };
+  const watched = await livenessWhileAsksAreHeld(page, SURFACE, { knitting: sixteen, sewing: sixteen, quilting: sixteen });
+
+  expect(watched.settled.length, 'liveness asks were made across three intervals while crafting’s are held').toBeGreaterThanOrEqual(2);
+  for (const ask of watched.settled) {
+    expect(ask.failure, 'the ask was not cut off or refused').toBeNull();
+    expect(ask.answered, 'the ask was answered').toBe(true);
+    expect(ask.took, 'the ask was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
+  }
+  expect(watched.unreachableDrawn, 'the display judged the backend there throughout').toBe(0);
+});
 
 test('wires its card to the frame column and its bar to the turn shown, the bar drawn on a failed turn', async ({
   page,
