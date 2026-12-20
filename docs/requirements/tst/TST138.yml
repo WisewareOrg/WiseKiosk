@@ -21,7 +21,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
   type: file
-reviewed: YWflCbmHikV_4_CCAje83OETzGoE1MZr1jxLCrvba8s=
+reviewed: NBo216f0J2QYAVYKCdZCpvBY4Z1exMgotmF4GmgSuE4=
 status: proposed
 text: |
   Given, at the module's route against a staged source that counts its requests for parks, some
@@ -29,7 +29,7 @@ text: |
   then a read in which every place keeps a campground, and observe parks asked no more times in the
   first read than the places with none, and not at all in the second ("nothing a campground it draws
   to show does not need"); and, given, in the framework's tests under their own clock, a held card,
-  observe it answered, up to just short of its reselection, without its fill run. Given, at the
+  observe it answered, up to just short of its reselection, without its campground drawn afresh. Given, at the
   module's route under the module's own clock against a staged source that counts its requests for
   the list, no list held, apply requests for several empty places, then a request for an empty place
   just short of twenty-four hours after the list answered, and then one once they have passed, and

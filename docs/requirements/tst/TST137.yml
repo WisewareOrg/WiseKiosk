@@ -29,7 +29,15 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
   type: file
-reviewed: DXlviYf4iQu6zss2gpv54eIkFNBljDaZLOK-VH6sjU8=
+- keyword: func TestACardAmendReturnsForAHeldOneKeepsTheHeldMomentAndReplacesTheCard
+  path: backend/internal/moodboard/board_test.go
+  sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
+  type: file
+- keyword: func TestACardAmendReturnsNoneOrAnErrorForLeavesTheHeldCardAsItWas
+  path: backend/internal/moodboard/board_test.go
+  sha: 208194e0ac052b09a133d916828ebaa019633a9d901da3719cbe39f262d50aed
+  type: file
+reviewed: hIMzCQHNkZHoBv98lQCFreSCRMe1Mk8T-4DjMtv-C7U=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground kept in a place, apply a
@@ -39,7 +47,7 @@ text: |
   the framework's tests under their own clock, a card held for a place, apply, before twenty-four
   hours have passed since it was filled, a request for that place however the list or the source has
   since dropped, changed or begun to fail what it was filled from, and observe the held card
-  answered without its fill run. Given, at the module's route, every place filled, apply, before
+  answered without its campground drawn afresh. Given, at the module's route, every place filled, apply, before
   twenty-four hours have passed, a request for each place at another box, and observe each place
   drawn for afresh and answered with a campground ("until its box changes"). Given, in the
   framework's tests under their own clock, a card held in its place, apply a request for that place
