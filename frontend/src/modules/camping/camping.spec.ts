@@ -568,19 +568,17 @@ test('fits the card to a third-height region, the photo giving height up and the
   expect(body.overflow, 'and is not clipped by it').toBe('visible');
 });
 
+/** The longest record the module's README measures. */
+const LONGEST_RECORD = named('McBride Canyon and Mullinaw Creek Campgrounds', {
+  park: 'Lake Meredith National Recreation Area',
+  parkDescription:
+    'Set within the wide\u2011open Texas Plains, Lake Meredith National Recreation Area offers a peaceful retreat in the heart of rugged grasslands. Over thousands of years, the Canadian River carved dramatic 200\u2011foot canyons\u2014known as breaks\u2014that now frame the lake in striking layers of color and texture. These quiet coves sustain an unexpectedly rich array of life, providing seven distinct habitats.',
+  description:
+    'These areas are located south of the lake off of State Highway 136. There are large cottonwood trees that provide shade. The Mullinaw Creek area features the expanded Mullinaw Trails System . This trail system is open to hiking, biking, and horseback riding. NO OFF ROAD VEHICLES ALLOWED. No drinking water or flush toilets; vault-evaporator toilets only. Picnic tables, shade shelters, and grills. Horse corrals are located at Mullinaw Campground. The dirt roads can become impassable after rain.',
+});
+
 test('keeps the card its own column height under a taller module in the row above, its text turn inside the body above the bar', async ({ page }) => {
-  // The longest record the module's README measures.
-  const park =
-    'Set within the wide\u2011open Texas Plains, Lake Meredith National Recreation Area offers a peaceful retreat in the heart of rugged grasslands. Over thousands of years, the Canadian River carved dramatic 200\u2011foot canyons\u2014known as breaks\u2014that now frame the lake in striking layers of color and texture. These quiet coves sustain an unexpectedly rich array of life, providing seven distinct habitats.';
-  const description =
-    'These areas are located south of the lake off of State Highway 136. There are large cottonwood trees that provide shade. The Mullinaw Creek area features the expanded Mullinaw Trails System . This trail system is open to hiking, biking, and horseback riding. NO OFF ROAD VEHICLES ALLOWED. No drinking water or flush toilets; vault-evaporator toilets only. Picnic tables, shade shelters, and grills. Horse corrals are located at Mullinaw Campground. The dirt roads can become impassable after rain.';
-  const places = [
-    named('McBride Canyon and Mullinaw Creek Campgrounds', {
-      park: 'Lake Meredith National Recreation Area',
-      parkDescription: park,
-      description,
-    }),
-  ];
+  const places = [LONGEST_RECORD];
   await holdHostClock(page, HOST_TIME);
   const rotation = await staging(page, places, { intervalS: 20 });
   const measure = async () => {
@@ -612,9 +610,8 @@ test('keeps the card its own column height under a taller module in the row abov
 
 test('draws the column card the size of a crafting card, 618.4 by 665.6 px, under a taller module at the kiosk viewport', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'kiosk', 'the figure is the kiosk viewport’s');
-  const long = 'Words of a long campground description set at the prose step. '.repeat(14);
   await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, [named('Alpine', { description: long, parkDescription: long })], { intervalS: 20 });
+  const rotation = await staging(page, [LONGEST_RECORD], { intervalS: 20 });
   await render(page, {
     edge_band: 3,
     modules: [
