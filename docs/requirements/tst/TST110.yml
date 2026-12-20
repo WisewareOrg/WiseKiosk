@@ -25,15 +25,20 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
   type: file
+- keyword: func TestRecordNotesAPhotoAnsweredForABodyOrARefusalAndReportsOnlyARefusal
+  path: backend/internal/moodboard/board_test.go
+  sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
+  type: file
 reviewed: mnF-TXgMiMO9oqJRJp82cb0FcTWTnpDEvGAALgWe2W4=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock against a staged source, a photo fetched
-  for a place at a box, apply, up to just short of twenty-four hours after the fetch and at that box,
-  a later request for its place under another window, requests for that place at once, and a request
-  for a place of another craft whose feed names the same post, and observe the photo
-  not fetched again; and, given a photo that answers but will not decode, its place asked for twice,
-  observe it fetched once.
+  Given, at the module's route against a staged source, a photo fetched for a place at a box, apply,
+  at that box, a later request for its place under another window and a request for a place of
+  another craft whose feed names the same post, and observe the photo not fetched again; given, in
+  the framework's tests under their own clock, a photo fetched for a place at a box, apply, up to
+  just short of twenty-four hours after the fetch and at that box, a later request and requests for
+  that place at once, and observe the photo not fetched again; and, given a photo that answers but
+  will not decode, its place asked for twice, observe it fetched once.
 verification-justification: |
   Settles the once-a-day ceiling for one box whatever asks, a refused photo included, at the edge of
   its day. Leaves unproven the bound across a backend restart, the photo record being in memory.

@@ -28,13 +28,14 @@ references:
 reviewed: jouwx2se-1q5guVlTsiTxgJEDcYR8qWgvx7dC3YsjA0=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock against a staged source, a project kept
-  in a place, apply, before twenty-four hours have passed since its photo loaded, requests for that
-  place after its post has left the window, after its feed has changed, after its feed has begun to
-  fail, and under another window, and observe each answered with that project, its own title and
-  photo. Given a craft whose recent window equals its count with every place filled, apply, before
-  twenty-four hours have passed, a request for each place at another box, and observe each place
-  chosen for afresh and answered with a project.
+  Given, at the module's route against a staged source, a project kept in a place, apply a request
+  for that place under another window, and observe it answered with that project, its own title and
+  photo. Given, in the framework's tests under their own clock, a card held for a place, apply,
+  before twenty-four hours have passed since it was filled, a request for that place however its
+  post, its feed or its window has since changed or failed, and observe the held card answered
+  without its fill run. Given a craft whose recent window equals its count with every place filled,
+  apply, before twenty-four hours have passed, a request for each place at another box, and observe
+  each place chosen for afresh and answered with a project.
 verification-justification: |
   Settles that a kept project's place outlasts its post leaving the window, the feed changing, the
   feed failing and another window, and that a box change refills every place even when the window

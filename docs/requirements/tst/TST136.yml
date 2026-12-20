@@ -32,12 +32,13 @@ references:
 reviewed: awsV93RY8TLQa1eQE7IR5w3yj92F92iqBFWwVvy2QUY=
 status: proposed
 text: |
-  Given, at the module's route under the module's own clock against a staged source, a
-  campground's photos fetched for a place at a box, apply, up to just short of twenty-four hours after
-  the fetch and at that box, a later request for its place with another number of photos and requests
-  for that place at once, and observe none of those photos fetched again; and, given a photo that
-  answers but will not decode, its place asked for twice, observe it fetched once ("for a photo for
-  one box, no more than once in twenty-four hours").
+  Given, at the module's route against a staged source, a campground's photos fetched for a place at
+  a box, apply, at that box, a later request for its place with another number of photos, and
+  observe none of those photos fetched again; given, in the framework's tests under their own clock,
+  a photo fetched for a place at a box, apply, up to just short of twenty-four hours after the fetch
+  and at that box, a later request and requests for that place at once, and observe the photo not
+  fetched again; and, given a photo that answers but will not decode, its place asked for twice,
+  observe it fetched once ("for a photo for one box, no more than once in twenty-four hours").
 verification-justification: |
   Settles the once-a-day ceiling for one photo at one box whatever asks, a photo that will not decode
   included, at the edge of its day. Leaves unproven the bound across a backend restart, the photo

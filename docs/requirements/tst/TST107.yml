@@ -24,12 +24,12 @@ references:
 reviewed: W8tZ_LRGl3RINTFR9xgHVucEsHB3NqSm0Bjy0QJd8BI=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock, a project kept in its place, apply a
-  request for that place just short of twenty-four hours after its photo loaded and another once they
-  have passed, and observe the kept project answered for the first and the place chosen for afresh
-  from the window's newest for the second. Given, on the rendered page, a staged answer for a place
-  that changes between reads, apply the next read, and observe the changed answer shown without a
-  reload.
+  Given, in the framework's tests under their own clock, a project kept in its place, apply a
+  request for that place just short of twenty-four hours after its photo loaded and another once
+  they have passed, and observe the kept project answered for the first and the place chosen for
+  afresh from the window's newest for the second. Given, on the rendered page, a staged answer for a
+  place that changes between reads, apply the next read, and observe the changed answer shown
+  without a reload.
 verification-justification: |
   Settles the reselection on each side of its twenty-four hours, and that a read's new answer for a
   place reaches the screen without a reload. Leaves unproven the reselection across a real day.

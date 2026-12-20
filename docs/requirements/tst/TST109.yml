@@ -17,14 +17,18 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
   type: file
+- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 640db59c7f4ec20c57091db777b307fdbedb64a27a1938ca8289535c2eac799d
+  type: file
 reviewed: 8oD8sFk5y161E8CbzZfy-iPoCFOWuOezzMR2WYkpcNE=
 status: accepted
 text: |
   Given the policy the module's route declares, observe its hold for a failure no shorter than five
-  minutes. Given, at the module's route under the module's own clock, a craft's feed refused, apply a
-  request for an empty place of that craft and another just short of five minutes later, and observe
-  the feed asked once. And, in the framework's tests, observe a failure asked for again within its
-  hold answered without a request.
+  minutes. Given, at the module's route, a craft's feed refused, apply a request for an empty place
+  of that craft and another, and observe the feed asked once. And, in the framework's tests under
+  their own clock, observe a failure asked for again just short of its hold answered without a
+  request.
 verification-justification: |
   Settles the declared figure and one request per failing feed short of its five minutes, the only
   side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound across
