@@ -159,7 +159,7 @@ it is behind an object rather than dim, which a failure state cannot afford
 Each region's horizontal anchor — the same `start`/`center`/`end` the frame itself places the region
 by — is handed down to the region's own content, so a module can justify what it draws inward from
 the edge or side its region sits against without knowing its own placement. `RegionFrame` carries it
-three ways, set alongside the region's own `grid-column`/`grid-row`/`justify-content`/`align-items`
+two ways, both set alongside the region's own `grid-column`/`grid-row`/`justify-content`/`align-items`
 declarations (`frontend/src/lib/regions.ts`, `placementStyle()`):
 
 - **`text-align`**, set to `left` / `center` / `right` for a `start` / `center` / `end` anchor. Every
@@ -170,17 +170,19 @@ declarations (`frontend/src/lib/regions.ts`, `placementStyle()`):
   `align-items: var(--content-anchor, flex-start)` on whichever axis carries its layout; `flex-start`
   is the documented default, read the same way by every consumer, for a flex container rendered
   outside a region context (a standalone story or test harness) where no `--content-anchor` is set.
-- **`--content-min-height`**, a CSS custom property set to `0` for the three centre bands
-  (`upper_third`, `middle_center`, `lower_third`), whose height the frame sets, and to `auto` for every
-  other region, whose height its content sets. A module whose card gives height up in a band reads it
-  as `min-height: var(--content-min-height, auto)` on its root; `auto` is the documented default for
-  content rendered outside a region context where none is set.
 
-`text-align` and `--content-anchor` exist so a module's own content hugs the edge its region sits against — a module in a
+Both values exist so a module's own content hugs the edge its region sits against — a module in a
 right-edge region reading right, one in a left-edge region reading left — the same shape as
 `--edge-band` (**Spacing scale and the edge band**, above): a placement fact computed once by the
 frame and exposed as a value a module consumes, never recomputed per module. A module is not required
-to use any of them.
+to use either.
+
+`--content-min-height` is a separate placement fact, about height rather than the anchor: one value
+set by `RegionFrame` alongside the region's own declarations, `0` for the three centre bands
+(`upper_third`, `middle_center`, `lower_third`), whose height the frame sets, and `auto` for every
+other region, whose height its content sets. A module whose card gives height up in a band reads it
+as `min-height: var(--content-min-height, auto)` on its root; `auto` is the documented default for
+content rendered outside a region context where none is set.
 
 `--frame-column-width` is the same kind of value: one frame column's width, computed once by the frame
 (`FRAME_COLUMN_WIDTH` in `frontend/src/lib/regions.ts`, which holds its formula) and inherited by every
