@@ -116,11 +116,16 @@ func (w *world) stage(records ...record) {
 				continue
 			}
 			path, _, _ = strings.Cut(path, "?")
-			side := 30 + w.Len()
-			w.Serve(photoAt(path), hosttest.Served{Body: phototest.Encode(phototest.Ramp(side, side, 255), 75)})
+			w.servePhoto(photoAt(path))
 			w.photos[r.name] = append(w.photos[r.name], photoAt(path))
 		}
 	}
+}
+
+// servePhoto answers address with a square JPEG whose side, at least 30, no other staged address has.
+func (w *world) servePhoto(address string) {
+	side := 30 + w.Len()
+	w.Serve(address, hosttest.Served{Body: phototest.Encode(phototest.Ramp(side, side, 255), 75)})
 }
 
 type answered = hosttest.Answered[boundary.CampingPayload]
@@ -302,11 +307,11 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			stage: hangs(photoAt("/c1/p2.jpg")), requests: []boundary.CampingRequest{place(1, 3, own), place(1, 3, own)},
 			want: []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, never: []string{photoAt("/c1/p3.jpg")}, lists: 1, parks: 1, photos: 3},
 		{name: "TST133: a refused photo of a kept campground answering on a later request is added in its list position",
-			stage: refused(photoAt("/c1/p2.jpg")), then: func(w *world) { w.stage(c(1), c(2), c(3), c(4), c(5), c(6)) },
+			stage: refused(photoAt("/c1/p2.jpg")), then: func(w *world) { w.servePhoto(photoAt("/c1/p2.jpg")) },
 			requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
 			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 2}, lists: 1, parks: 1, photos: 3},
 		{name: "TST133: a later photo of a kept campground timing out, then answering, is added in its list position after the photo that landed",
-			stage: hangs(photoAt("/c1/p2.jpg")), then: func(w *world) { w.stage(c(1), c(2), c(3), c(4), c(5), c(6)) },
+			stage: hangs(photoAt("/c1/p2.jpg")), then: func(w *world) { w.servePhoto(photoAt("/c1/p2.jpg")) },
 			requests: []boundary.CampingRequest{place(1, 3, own), place(1, 3, own)},
 			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 3}, lists: 1, parks: 1, photos: 4},
 		{name: "TST133: every photo of the drawn campground refused", stage: refused(photoAt("/c1/p1.jpg"), photoAt("/c1/p2.jpg")),
@@ -341,6 +346,7 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 				for i, request := range row.requests {
 					if i == 1 && row.then != nil {
 						row.then(w)
+						staged = w.extents()
 					}
 					got = append(got, w.ask(request))
 				}
