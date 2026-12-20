@@ -29,11 +29,7 @@ references:
   path: frontend/src/lib/moodboard/carousel.spec.ts
   sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
   type: file
-- keyword: 'test(''TST112: a landing change'
-  path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
-  type: file
-- keyword: test('a turn keyed before the one shown
+- keyword: 'test(`TST112: '
   path: frontend/src/lib/moodboard/carousel.spec.ts
   sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
   type: file

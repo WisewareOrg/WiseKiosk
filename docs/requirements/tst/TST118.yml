@@ -33,7 +33,7 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
-- keyword: 'it(''TST096: asks for each craft'
+- keyword: 'TST096: asks for each craft'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 8a6c05bf5785ffd142f70a7a9f19c7107208ddda79d737e7feb87fb0ba674d75
   type: file

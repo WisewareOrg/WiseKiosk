@@ -9,7 +9,7 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST096: asks for each craft'
+- keyword: 'TST096: asks for each craft'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 446af9118ada2bd90cd6bbe4a8ff2f8425a1d173e2ab1221f9504b9341df0ca5
   type: file

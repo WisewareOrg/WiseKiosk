@@ -17,15 +17,11 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
   type: file
-- keyword: 'test(''TST112: a landing change'
+- keyword: 'test(`TST112: '
   path: frontend/src/lib/moodboard/carousel.spec.ts
   sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
   type: file
 - keyword: test(`after ${row.intervals} intervals shows turn
-  path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
-  type: file
-- keyword: test('a turn keyed before the one shown
   path: frontend/src/lib/moodboard/carousel.spec.ts
   sha: 244a6ea042e729f008531a4b2ebaa0e98a9368648d6954189727d535d21a7ea8
   type: file

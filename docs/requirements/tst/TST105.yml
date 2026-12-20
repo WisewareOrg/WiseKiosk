@@ -45,7 +45,7 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
   type: file
-- keyword: 'it(''TST096: asks for each craft'
+- keyword: 'TST096: asks for each craft'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 8a6c05bf5785ffd142f70a7a9f19c7107208ddda79d737e7feb87fb0ba674d75
   type: file
