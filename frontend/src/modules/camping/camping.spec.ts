@@ -19,7 +19,7 @@ import {
   test,
   watchTraffic,
 } from '../../../tests/render/harness';
-import { bmpAt, heldReplies, HOST_TIME, pixelAt, placed, rotating } from '../../../tests/render/moodboard-rig';
+import { bmpAt, heldReplies, HOST_TIME, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'camping' };
 const MODULE = '[data-camping]';
@@ -111,7 +111,7 @@ async function staging(page: Page, places: readonly Staged[], { intervalS = 45 }
 }
 
 /** The turn the card shows: its header lines, which body is drawn, its photo, its paragraphs and its bar. */
-async function turnShown(page: Page) {
+async function turnDrawn(page: Page) {
   // A campground's photo is drawn from its card after the turn changes; a closed card has none.
   await page.waitForFunction(
     () =>
@@ -135,32 +135,10 @@ async function turnShown(page: Page) {
         bottom: box?.bottom ?? 0,
       };
     };
-    const photo = module.querySelector('[data-camping-photo]');
     const bar = card.querySelector('[data-progress]');
     const segments = [...card.querySelectorAll('[data-progress-segment]')].filter(
       (segment) => getComputedStyle(segment).display !== 'none',
     );
-    // The one pixel of the photo drawn, or null where none is.
-    let pixel: number[] | null = null;
-    if (photo instanceof HTMLImageElement && photo.getAttribute('src')) {
-      // A landed read replaces the photo's object URL and revokes the old one: decode the source that stays.
-      for (;;) {
-        const source = photo.getAttribute('src');
-        const failure = await photo.decode().then(
-          () => null,
-          (error: unknown) => error,
-        );
-        if (photo.getAttribute('src') === source) {
-          if (failure) throw failure;
-          break;
-        }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 1;
-      const context = canvas.getContext('2d')!;
-      context.drawImage(photo, 0, 0, 1, 1);
-      pixel = [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-    }
     const status = card.querySelector('[data-card-status-label]')?.textContent ?? '';
     const texts: string[] = [];
     const walker = document.createTreeWalker(module, NodeFilter.SHOW_TEXT);
@@ -171,7 +149,6 @@ async function turnShown(page: Page) {
     const cardBox = card.getBoundingClientRect();
     return {
       kind: status !== '' ? ('closed' as const) : drawn('[data-camping-photos]') ? ('photo' as const) : ('text' as const),
-      pixel,
       name: module.querySelector('[data-camping-title]')?.textContent ?? '',
       park: module.querySelector('[data-camping-park]')?.textContent ?? '',
       status,
@@ -188,6 +165,12 @@ async function turnShown(page: Page) {
       cardSize: { width: cardBox.width, height: cardBox.height },
     };
   });
+}
+
+/** The turn the card shows, and the pixel of the photo it draws. */
+async function turnShown(page: Page) {
+  const turn = await turnDrawn(page);
+  return { ...turn, pixel: await pixelShown(page, SURFACE) };
 }
 
 type Turn = Awaited<ReturnType<typeof turnShown>>;

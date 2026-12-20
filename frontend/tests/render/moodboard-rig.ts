@@ -58,3 +58,30 @@ export async function rotating<Rotation extends { options: Record<string, unknow
   await page.locator(`[data-${surface.module}] [data-${surface.module}-title]`).first().waitFor({ state: 'attached' });
   return rotation;
 }
+
+/**
+ * The one pixel the module's photo draws, or null where it has no source. A landed read replaces the
+ * photo's object URL and revokes the old one, so a decode of a source that changed is repeated, at
+ * most three times in all.
+ */
+export async function pixelShown(page: Page, surface: Surface): Promise<number[] | null> {
+  return page.evaluate(async (module) => {
+    const photo = document.querySelector(`[data-${module}] [data-${module}-photo]`);
+    if (!(photo instanceof HTMLImageElement) || !photo.getAttribute('src')) return null;
+    for (let decodes = 0; decodes < 3; decodes += 1) {
+      const source = photo.getAttribute('src');
+      const failure = await photo.decode().then(
+        () => null,
+        (error: unknown) => error,
+      );
+      if (photo.getAttribute('src') !== source) continue;
+      if (failure) throw failure;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(photo, 0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    }
+    throw new Error('the photo’s source changed on each of 3 decodes');
+  }, surface.module);
+}

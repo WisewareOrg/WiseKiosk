@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: fe1e8a94ff5317b47d0ccc5e76076ab224c17216ed8f8224823f9bd78caa28fd
+  sha: 8a7b23ce63acc47902b5ad1be1bc996f587b212234730de16aba37f9dd0a89b4
   type: file
-reviewed: VJx5hPjuBEt5N_tJJYyzkDQehD8baRXiHGXeucLRTMQ=
+reviewed: ecpuzBBEGuwMgLPIFYi-sGzFuAmFnVCVk38XPFq6Yfs=
 status: accepted
 text: |
   Given, at the module's route under the module's own clock, a project kept in its place, apply a

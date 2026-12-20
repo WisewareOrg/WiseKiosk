@@ -80,3 +80,17 @@ test('a change of seconds mid-rotation leaves the new period alone', async ({ pa
 
   await expect(page.locator(TURN), 'a second new period on').toHaveText('3');
 });
+
+test('a turn keyed before the one shown neither moves the turn shown nor is shown until the rotation wraps to it', async ({ page }) => {
+  await carousel(page, { turns: [2, 3, 4], turnsAfter: [1, 2, 3, 4] });
+  await advanceHostClock(page, SECONDS * 1000);
+  await expect(page.locator(TURN), 'on the second turn before the landing').toHaveText('3');
+
+  await page.locator('[data-host-land]').click();
+
+  await expect(page.locator(TURN), 'the turn shown stays').toHaveText('3');
+  await advanceHostClock(page, SECONDS * 1000);
+  await expect(page.locator(TURN), 'the next interval moves on to the last').toHaveText('4');
+  await advanceHostClock(page, SECONDS * 1000);
+  await expect(page.locator(TURN), 'and the one after wraps to the turn keyed before').toHaveText('1');
+});

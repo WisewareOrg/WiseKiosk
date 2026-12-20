@@ -19,7 +19,7 @@ import {
   test,
   watchTraffic,
 } from '../../../tests/render/harness';
-import { bmpAt, heldReplies, HOST_TIME, pixelAt, placed, rotating } from '../../../tests/render/moodboard-rig';
+import { bmpAt, heldReplies, HOST_TIME, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'crafting' };
 const MODULE = '[data-crafting]';
@@ -81,7 +81,7 @@ async function staging(page: Page, turns: readonly Staged[], { intervalS = 11 }:
 }
 
 /** The turn the card shows: its title, failure status, photo and bar, and where the title and photo sit. */
-async function turnShown(page: Page) {
+async function turnDrawn(page: Page) {
   // A project's photo is drawn from its card after the turn changes; a failed turn has none.
   await page.waitForFunction(
     () =>
@@ -96,18 +96,7 @@ async function turnShown(page: Page) {
     const segments = [...card.querySelectorAll('[data-progress-segment]')].filter(
       (segment) => getComputedStyle(segment).display !== 'none',
     );
-    // The one pixel of the photo drawn, or null where none is.
-    let pixel: number[] | null = null;
-    if (photo instanceof HTMLImageElement && photo.getAttribute('src')) {
-      await photo.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 1;
-      const context = canvas.getContext('2d')!;
-      context.drawImage(photo, 0, 0, 1, 1);
-      pixel = [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-    }
     return {
-      pixel,
       title: title.textContent ?? '',
       status: card.querySelector('[data-card-status-label]')?.textContent ?? '',
       srcs: [...document.querySelectorAll('[data-crafting] img')].flatMap((img) => img.getAttribute('src') ?? []),
@@ -119,6 +108,12 @@ async function turnShown(page: Page) {
       photoTop: photo?.getBoundingClientRect().top ?? null,
     };
   });
+}
+
+/** The turn the card shows, and the pixel of the photo it draws. */
+async function turnShown(page: Page) {
+  const turn = await turnDrawn(page);
+  return { ...turn, pixel: await pixelShown(page, SURFACE) };
 }
 
 type Turn = Awaited<ReturnType<typeof turnShown>>;

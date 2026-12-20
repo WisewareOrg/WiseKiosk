@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
   path: backend/internal/photo/photo_test.go
-  sha: ec6c0b7a1e5f6a4f724151e454990149b439b61e886dc6a0f40030aa5baea392
+  sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
   type: file
 - keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
   path: backend/internal/photo/photo_test.go
-  sha: ec6c0b7a1e5f6a4f724151e454990149b439b61e886dc6a0f40030aa5baea392
+  sha: 4fcc2e49b6fb1148a52afaebbc3c93e9c24f82bb961aa305585120b66f8352d7
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
   sha: bca6cd6863909a31e0b98df0b0920b57f77f548e4687ed67d90c81d28e6464cb
   type: file
-reviewed: ljlZVImx9tthu3iujDqb7bpVFFnwHCppmClgxXXt_eo=
+reviewed: pD0UQzVB9nR6TabiSi9yGUtBA3rvXyY17TCpZf7XhyA=
 status: proposed
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
 import { Stand } from '../../../tests/unit/read-stand';
+import { REQUEST_TIMEOUT_MS } from '../liveness';
 import { createPlaceReader, objectUrls, type Place } from './read';
 
 /** The shared place reader against itself, over a fake module: its asks are named places, its card is the object URL of the photo the route answered. */
@@ -68,7 +69,6 @@ describe('the place reader', () => {
     const answer = await stand.pass(config());
 
     expect(stand.asked, 'every place was asked').toHaveLength(3);
-    expect(stand.asked[0], 'at the photo’s box, floored to whole device pixels').toMatchObject({ width: 300, height: 200 });
     expect(stand.peakOutstanding, 'requests outstanding at once, the one its deadline cut included').toBe(1);
     expect(answer).toEqual({ status: 200, data: { entries: [expect.objectContaining({ place: 1, name: 'b' }), expect.objectContaining({ place: 2, name: 'c' })] } });
   });
@@ -126,6 +126,39 @@ describe('the place reader', () => {
 
     expect(answer).toEqual(new Error('no card request was answered'));
     expect(stand.created, 'no object URL was made').toEqual([]);
+  });
+
+  it('SRS081, SRS102: hands on a place answered just inside its own deadline, however long the places before it took', async () => {
+    stand.afterMs = REQUEST_TIMEOUT_MS - 1;
+
+    const answer = await stand.pass(config());
+
+    expect(answer).toEqual({ status: 200, data: { entries: NAMES.map((name, place) => expect.objectContaining({ place, name })) } });
+  });
+
+  it('SRS081, SRS102: a place answering after the reading was handed over appears in that same reading', async () => {
+    stand.answer('c', { afterMs: 1000, reply: () => Response.json({ photo: Buffer.from('c').toString('base64') }) });
+    let handed: { data: { entries: readonly Entry[] } } | undefined;
+    void read(config()).then((reading) => (handed = reading as typeof handed));
+
+    await vi.advanceTimersByTimeAsync(999);
+    const namesAtHandOver = handed?.data.entries.map((entry) => entry.name);
+    await vi.runAllTimersAsync();
+
+    expect(namesAtHandOver, 'the reading settled with the two places that had answered').toEqual(['a', 'b']);
+    expect(handed?.data.entries.map((entry) => entry.name), 'and the same object follows the third once it answers').toEqual(['a', 'b', 'c']);
+  });
+
+  it('asks at the photo’s box in device pixels, each side floored on its own', async () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    vi.stubGlobal('document', {
+      fonts: stand.fonts,
+      querySelector: () => ({ getBoundingClientRect: () => ({ width: 300.25, height: 200.75 }) }),
+    });
+
+    await stand.pass(config());
+
+    expect(stand.asked[0]).toMatchObject({ width: 600, height: 401 });
   });
 
   it('SRS118: a read begun while the placement’s pass is running sends nothing and settles with that pass’s reading', async () => {

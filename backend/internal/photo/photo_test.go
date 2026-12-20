@@ -3,6 +3,7 @@ package photo
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -141,10 +142,10 @@ func TestProcessPhotoServesTheBoxCutFromTheCentreAtTheExtremesAsAJPEGAtQuality85
 }
 
 // host is the image host the HostPath table is run against.
-const host = "irepo.primecp.com"
+const host = "images.example"
 
 // TST093<!-- A photo is fetched only for a post in its craft's window, at an https address on the source's image host -->
-func TestTST093_HostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort(t *testing.T) {
+func TestHostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort(t *testing.T) {
 	for _, address := range []string{
 		"http://" + host + "/a.jpg",
 		"https://127.0.0.1/a.jpg",
@@ -162,9 +163,46 @@ func TestTST093_HostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort(t 
 		}
 	}
 
-	path, admitted := HostPath("https://IREPO.PrimeCP.com/a.jpg?w=1", host)
+	path, admitted := HostPath("https://IMAGES.Example/a.jpg?w=1", host)
 
 	if !admitted || path != "/a.jpg?w=1" {
 		t.Errorf("the host in another letter case: HostPath = %q, %t, want /a.jpg?w=1 admitted, its query kept", path, admitted)
+	}
+}
+
+// TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
+// runs Process at two boxes of unlike shape, each over a photograph larger than the box on both sides,
+// on one side only, one pixel larger, exactly its size and one pixel smaller on a side, as a lossless
+// image and as a JPEG over the byte ceiling.
+func TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling(t *testing.T) {
+	photograph, _ := phototest.Decoded(phototest.Photograph(t))
+	a, b := image.Pt(400, 300), image.Pt(600, 200)
+	phototest.RequireCheckCanFail(t, []image.Point{a, b})
+	for _, box := range []struct {
+		at      image.Point
+		sources map[string]image.Point
+	}{
+		{a, map[string]image.Point{"larger on both sides": {600, 450}, "larger on one side only": {400, 500},
+			"one pixel larger on one side": {401, 300}, "exactly its size": a, "one pixel smaller on one side": {399, 300}}},
+		{b, map[string]image.Point{"larger on both sides": {900, 300}, "larger on one side only": {600, 400},
+			"one pixel larger on one side": {601, 200}, "exactly its size": b, "one pixel smaller on one side": {599, 200}}},
+	} {
+		for class, size := range box.sources {
+			source := phototest.Cover(photograph, size)
+			for encoding, body := range map[string][]byte{"lossless": phototest.Encode(source, phototest.Lossless), "a JPEG over the ceiling": phototest.Encode(source, 100)} {
+				t.Run(fmt.Sprintf("%v, %s, %s", box.at, class, encoding), func(t *testing.T) {
+					if encoding != "lossless" && !phototest.OverByteCeiling(body, size) {
+						t.Fatal("the source at quality 100 is not over the ceiling")
+					}
+
+					served, err := Process(body, box.at.X, box.at.Y)
+
+					if err != nil {
+						t.Fatalf("Process err = %v, want none", err)
+					}
+					phototest.AssertShaped(t, served, source, box.at)
+				})
+			}
+		}
 	}
 }
