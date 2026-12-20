@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: 'test(`TST154: asks for the box it draws each photo in'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 9c7db7e9f4497229c6e1ca00190d7ec9f8e9f8043f7e445e03cd8869af2e6263
+  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
   type: file
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
+  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
   type: file
 - keyword: func TestEachPhotoIsServedAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
   path: backend/internal/photo/photo_test.go
@@ -25,7 +25,7 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
   type: file
-reviewed: wheCbrnKM0jKujjdWYtC-6IPSD04ulVBV5zmQ0r2Hec=
+reviewed: 80_hMprML_a-x9rtjwQOdyRMHUzdoSzdPoX0_1qCiiY=
 status: accepted
 text: |
   Given, at the module's route against a staged source, boxes of two shapes in whole device pixels,

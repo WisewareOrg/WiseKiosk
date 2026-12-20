@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: func TestTST094_ValidatePlaceAdmitsEachBoundAndRefusesJustPast
   path: backend/internal/modules/crafting/route_test.go
-  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
+  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
   type: file
 - keyword: func TestTST094_AnInvalidRequestIsRefusedBeforeItsKeptPlaceIsAnsweredOrAnythingAsked
   path: backend/internal/modules/crafting/route_test.go
-  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
+  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
   type: file
-reviewed: YvW-F9KV-RXhhUT7jZfONORfe9mthapXDyK5xomVJ-E=
+reviewed: b04M1ei4_uGruBJwh5Tfeb63KWXT5b0kPbpoNfwH4TM=
 status: accepted
 text: |
   Given crafting's route against a staged source, apply for each craft requests whose parameters sit

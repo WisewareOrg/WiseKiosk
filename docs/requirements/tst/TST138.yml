@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestTST138_TheListIsAskedOnceADayForAnyNumberOfEmptyPlaces
   path: backend/internal/modules/camping/route_test.go
-  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
+  sha: dd0234014e31adc91c62d040a66e83551a0083837d41e6100ca45ff6db08df1a
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
+  sha: dd0234014e31adc91c62d040a66e83551a0083837d41e6100ca45ff6db08df1a
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
   path: backend/internal/moodboard/board_test.go
   sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
   type: file
-reviewed: pjJJhXrv2ZKnBo4ZUOXLsFAc5A83AMLca1x2G4kd_Dk=
+reviewed: T9tmyK-cs_V_GBg8ZZyeRwC4rvHcldUD95LRi_BG6sE=
 status: proposed
 text: |
   Given, at the module's route against a staged source that counts its requests for parks, some

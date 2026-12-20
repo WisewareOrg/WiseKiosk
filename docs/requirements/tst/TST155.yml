@@ -25,7 +25,11 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: Gp7Rmq_B7W0P3T39JkxLwt0WeahkWNr-Sh8Wv4jd2c8=
+- keyword: func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver
+  path: backend/internal/modules/crafting/route_test.go
+  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
+  type: file
+reviewed: T8UrlFZu9WsCRY_eMf0OFaG-6I4E1cDK8zdtcjR7nvo=
 status: accepted
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the

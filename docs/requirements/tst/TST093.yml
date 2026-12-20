@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
+  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
   type: file
-reviewed: TUsO809jq8y81UlKedLyqQFPpYRpTDyKW74yHNJC8vY=
+reviewed: gnDOerMqJoqW75z3YAzvEES5dE1jK79YCLSndsRjCtc=
 status: accepted
 text: |
   Given photo addresses in the module's shaping, without a network, apply an http scheme, a loopback

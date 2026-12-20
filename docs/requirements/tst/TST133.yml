@@ -11,29 +11,29 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
+  sha: dd0234014e31adc91c62d040a66e83551a0083837d41e6100ca45ff6db08df1a
   type: file
 - keyword: 'TST133: words a read none of whose places'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 74719cb6a5c67bbc29c6f25527071f60a301059d8bd817f6c179d2ca5e1bd95a
+  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
   type: file
 - keyword: 'test(''TST133: draws a read with no campground'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
   type: file
 - keyword: 'test(''TST133: draws a read no place answered'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
   type: file
 - keyword: 'it(''TST124: hands on only'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 74719cb6a5c67bbc29c6f25527071f60a301059d8bd817f6c179d2ca5e1bd95a
+  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
   sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
   type: file
-reviewed: GBXcTiuyyGnzAT6qtffyt3rOmYEjQPRNxQNUeyJ1fyM=
+reviewed: xihDPthxoKpFbKia4gCUkS8t2p3p9-fVRWVgBg0S7s0=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a list naming no eligible campground,

@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
+  sha: dd0234014e31adc91c62d040a66e83551a0083837d41e6100ca45ff6db08df1a
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -35,13 +35,21 @@ references:
   type: file
 - keyword: 'test(''TST137:'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
   type: file
 - keyword: test('shows that it is reading until its route answers
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
   type: file
-reviewed: RtEVs_EU72CeGO_jtxkf54PHqptFwS2LYZ2JMe00ZMs=
+- keyword: 'it(''TST135: hands on every place'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
+  type: file
+- keyword: 'test(''TST135: shows each campground'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
+  type: file
+reviewed: zKGIDedjra9ihNbJobDff-oHB9NUwyuXa-aW4wELJQE=
 status: proposed
 text: |
   Given, at the module's route through its own suppliers against a staged source whose

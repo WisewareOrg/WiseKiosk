@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 4347f2bdd0953f1f4e0966d822f247fb72fbfe8689e84f523b3400bec58dd2b5
+  sha: dd0234014e31adc91c62d040a66e83551a0083837d41e6100ca45ff6db08df1a
   type: file
 - keyword: 'test(''TST137: shows a changed answer'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
   path: backend/internal/moodboard/board_test.go
@@ -29,7 +29,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 4058dc9fe18107a67ec356b80e82231815cd03950baf8c6e732215fba172337a
   type: file
-reviewed: Wywtrn-tHQ9qu_9GPJB_e__P2LktIog6aL3IvG5UpU0=
+reviewed: g_RI4M3u7AMX9e6BIu-tuEYRMQwChYVcMoFfdj02fZU=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground kept in a place, apply a

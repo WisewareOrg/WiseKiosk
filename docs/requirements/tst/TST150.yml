@@ -15,7 +15,7 @@ references:
   type: file
 - keyword: 'it(''TST150: revokes every photo'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 74719cb6a5c67bbc29c6f25527071f60a301059d8bd817f6c179d2ca5e1bd95a
+  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
   type: file
 - keyword: 'it(''SRS102: asks one place at a time'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -25,7 +25,15 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
   type: file
-reviewed: WsscKIOE9RugFpI2E2RSdvXCaBxEhX05DSviV4S6iB8=
+- keyword: 'it(''TST150: holds no more photos'
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 0f64373a310ba05e632e7257ee270f5b9a6b12e70ce984dfda6f087275cee262
+  type: file
+- keyword: 'test(''TST150: answers the display’s liveness'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
+  type: file
+reviewed: p9Hcu0IFSrxPYqdMs07MJbEc8JrPg6ESYpgBneUnA4Y=
 status: proposed
 text: |
   Given a rendered page placing the camping module at its largest count and photo number, the

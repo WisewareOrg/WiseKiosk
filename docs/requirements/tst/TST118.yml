@@ -15,7 +15,7 @@ references:
   type: file
 - keyword: 'it(''TST118: revokes'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 1169ab7c723c8f6617717c2e3b5f2c935309cd74f90da75ed2364826eee15209
+  sha: 446af9118ada2bd90cd6bbe4a8ff2f8425a1d173e2ab1221f9504b9341df0ca5
   type: file
 - keyword: 'it(''SRS102: asks one place at a time'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -25,7 +25,15 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 2ea4643f1ce3e08918b6d946e22f9462ed456a8d072d93f7b340d9cc164bf689
   type: file
-reviewed: kWY0Uhjphiy8_S1vI7R9ifaVgbahqwRpDj48ZyxJNgI=
+- keyword: 'it(''TST118: holds no more photos'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 446af9118ada2bd90cd6bbe4a8ff2f8425a1d173e2ab1221f9504b9341df0ca5
+  type: file
+- keyword: 'test(''TST118: answers the display’s liveness'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  type: file
+reviewed: nhXsUQ-2QfgZyz28bFrL1yGPKgYnyRiXKezPrWRT1JA=
 status: accepted
 text: |
   Given a rendered page placing the module at its largest count, the backend holding each of its

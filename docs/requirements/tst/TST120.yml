@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'test(''TST120: draws what its own route answered'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 63d8691de6c88c7008acddf3f18fab3d345225ade0bfab122e26b85bc71b681d
+  sha: 34a4a54d39590231533a5fa5634189d4ff58a45c5a4aac37caef49d0666a1f79
   type: file
-reviewed: JXYpT52D67r3UW6LFsvOJQ9FPYrGqIXI3W-NYecRSwQ=
+reviewed: rGh6FaWK-xCQRsYxSuXztak1zeYTbNq7wMr7CA9xpgw=
 status: proposed
 text: |
   Given a rendered page placing the camping module with its route staged, apply the module's

@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 3ff61966c99bc0455655f16cee276b0f23acca0bd4f3281ed688df50ddd9a284
+  sha: f5f862c344759b8b279481ea70d2643f282df9a7fbd4362c8be195c1b182d71c
   type: file
 - keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
   path: backend/internal/upstream/get_test.go
@@ -35,13 +35,21 @@ references:
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 9c7db7e9f4497229c6e1ca00190d7ec9f8e9f8043f7e445e03cd8869af2e6263
+  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
   type: file
 - keyword: test('shows that it is reading until its route answers
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 9c7db7e9f4497229c6e1ca00190d7ec9f8e9f8043f7e445e03cd8869af2e6263
+  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
   type: file
-reviewed: EQuZC7kGdstF1p4Ki14N0q4eyyDbfxg6UfCWdhG4QjQ=
+- keyword: 'it(''TST105: hands on every place'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 446af9118ada2bd90cd6bbe4a8ff2f8425a1d173e2ab1221f9504b9341df0ca5
+  type: file
+- keyword: 'test(''TST105: shows each project'
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: b126252db71c38befdabd25c910acb7f35ef45dcb585dd435a522fbcd3015666
+  type: file
+reviewed: MX-OBRoep7ea8rfN4yLqudELw0adUY55im0kYpOhX0I=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's
