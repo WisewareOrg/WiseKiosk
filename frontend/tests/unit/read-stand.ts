@@ -6,6 +6,22 @@ import { REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 /** One place's answer, given `afterMs` into its request on the fake clock; with no reply, it is held until its deadline cuts it. */
 export type Answer = { reply?: () => Response; afterMs?: number };
 
+/** A place answered with no card. */
+export const none: Answer = { reply: () => new Response(null, { status: 204 }) };
+/** A place whose request is held until its deadline cuts it. */
+export const never: Answer = {};
+/** A place answered with `module`'s failure body at `status`. */
+export const failing = (module: string, status = 502, message = 'down'): Answer => ({
+  reply: () => Response.json({ module, cause: 'upstream-status', message }, { status }),
+});
+/** A place whose request throws what `reason` makes, as a network failure does. */
+export const rejected = (reason: () => unknown): Answer => ({
+  reply: () => {
+    throw reason();
+  },
+});
+export const network = () => new TypeError('network');
+
 const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
 
 /** A module's read as the host calls it. */

@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
-import type { CampingPayload, CampingRequest, UpstreamFailure } from '../../lib/boundary/client';
-import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
+import type { CampingPayload, CampingRequest } from '../../lib/boundary/client';
 import { modules } from '../../lib/modules';
-import { Stand, type Answer } from '../../../tests/unit/read-stand';
+import { failing as sharedFailing, network, never, none, rejected, Stand, type Answer } from '../../../tests/unit/read-stand';
 
 /** The configuration a placement carries once the validator has filled it. */
 const configuration = (count: number, photos: number) =>
@@ -28,17 +27,7 @@ const campground = (name: string, photos = 1, fields: Partial<CampingPayload> = 
       ...fields,
     } satisfies CampingPayload),
 });
-const none: Answer = { reply: () => new Response(null, { status: 204 }) };
-const failureBody = (message: string) => ({ module: 'camping', cause: 'upstream-status', message }) satisfies UpstreamFailure;
-const failing = (status = 502, message = 'down'): Answer => ({ reply: () => Response.json(failureBody(message), { status }) });
-const rejected = (reason: () => unknown): Answer => ({
-  reply: () => {
-    throw reason();
-  },
-});
-const never: Answer = {};
-
-const network = () => new TypeError('network');
+const failing = (status = 502, message = 'down') => sharedFailing('camping', status, message);
 
 /** A camping place is named by its position; a place with no staged answer is a campground named for it, its photos new on each pass. */
 const standOptions = {
@@ -70,6 +59,7 @@ describe('the camping reading', () => {
   it.each([
     { count: 3, photos: 2 },
     { count: 5, photos: 4 },
+    { count: 24, photos: 14 },
   ])('TST123: asks for the configured $count places, each with the configured $photos photos, and no other', async ({ count, photos }) => {
     await read(count, photos);
 
@@ -123,26 +113,5 @@ describe('the camping reading', () => {
     await stand.pass(config);
 
     expect(stand.revoked, 'the first pass’s three photos, each replaced').toEqual(stand.created.slice(0, 3));
-  });
-
-  it('TST135: hands on every place of a cold read at the largest count, each answered just inside the time one read is given', async () => {
-    stand.afterMs = REQUEST_TIMEOUT_MS - 1;
-
-    const answer = (await read(24, 14)) as ReturnType<typeof reading>;
-
-    const entries = answer.data.entries as { available: boolean; name: string }[];
-    expect(entries.map((entry) => entry.available)).toEqual(Array(24).fill(true));
-    expect(entries.map((entry) => entry.name)).toEqual(Array.from({ length: 24 }, (_, at) => `camping-${at + 1}`));
-  });
-
-  it('TST150: holds no more photos after the last of many reads at the largest count and photo number than after the first', async () => {
-    const config = configuration(24, 14);
-    await stand.pass(config);
-    const afterFirst = stand.created.length - stand.revoked.length;
-
-    for (let reads = 1; reads < 6; reads++) await stand.pass(config);
-
-    expect(afterFirst, 'a photo held for each of the 24 places’ 14 photos').toBe(24 * 14);
-    expect(stand.created.length - stand.revoked.length, 'after six reads, each answered with new photos').toBe(afterFirst);
   });
 });

@@ -505,6 +505,17 @@ describe('the camping section of the configuration validator', () => {
     });
   });
 
+  it('TST123: names the module’s own position in the interval fault when camping is not first', () => {
+    const result = validateConfiguration({
+      modules: [
+        { region: 'top_left', module: 'clock' },
+        { region: 'middle_center', module: 'camping', options: { photos_per_campground: 3, rotation_interval_seconds: 17.99 } },
+      ],
+    });
+
+    expect(result.valid ? [] : result.faults).toEqual([{ where: '/modules/1/options/rotation_interval_seconds', what: 'must be >= 18' }]);
+  });
+
   it('TST123: fills every default when the placement omits its options', () => {
     expect(optionsOf()).toEqual({ valid: true, options: { count: 8, photos_per_campground: 6, rotation_interval_seconds: 45 } });
   });

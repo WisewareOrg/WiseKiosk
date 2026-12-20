@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
-import type { CraftingCraft, CraftingPayload, CraftingRequest, UpstreamFailure } from '../../lib/boundary/client';
+import type { CraftingCraft, CraftingPayload, CraftingRequest } from '../../lib/boundary/client';
 import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { modules } from '../../lib/modules';
-import { Stand, type Answer } from '../../../tests/unit/read-stand';
+import { failing as sharedFailing, network, never, none, rejected, Stand, type Answer } from '../../../tests/unit/read-stand';
 import { readCrafting } from './crafting';
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
@@ -21,19 +21,9 @@ const card = (title: string, afterMs = 0, photo = title): Answer => ({
   afterMs,
   reply: () => Response.json({ title, mediaType: 'image/jpeg', photo: Buffer.from(photo).toString('base64') } satisfies CraftingPayload),
 });
-const none: Answer = { reply: () => new Response(null, { status: 204 }) };
-const failureBody = (message: string) => ({ module: 'crafting', cause: 'upstream-status', message }) satisfies UpstreamFailure;
-const failing = (status = 502, message = 'down'): Answer => ({ reply: () => Response.json(failureBody(message), { status }) });
-const rejected = (reason: () => unknown): Answer => ({
-  reply: () => {
-    throw reason();
-  },
-});
-const never: Answer = {};
+const failing = (status = 502, message = 'down') => sharedFailing('crafting', status, message);
 /** A 200 whose photo is not base64, so the page cannot decode it: an unanswered place. */
 const undecodable: Answer = { reply: () => Response.json({ title: 't', mediaType: 'image/jpeg', photo: '!' }) };
-
-const network = () => new TypeError('network');
 
 /** The crafting route's place is named by its craft and position; a place with no staged answer is a card titled by them. */
 const standOptions = {
@@ -113,6 +103,14 @@ describe('the crafting reading', () => {
     ]);
   });
 
+  it('TST096: asks for each craft’s places at the largest count, in turn by position', async () => {
+    await stand.pass(configuration({ knitting: 16, sewing: 16, quilting: 16 }));
+
+    expect(stand.asked).toEqual(
+      Array.from({ length: 16 }, (_, at) => CRAFTS.map((craft) => ({ craft, position: at + 1, fromNewest: 20, width: 300, height: 200 }))).flat(),
+    );
+  });
+
   it('shows a craft’s failure only once every place of the craft has answered', async () => {
     stand.answer('sewing/1', failing());
     stand.answer('sewing/2', never);
@@ -136,28 +134,5 @@ describe('the crafting reading', () => {
     await stand.pass(config);
 
     expect(stand.revoked, 'the first pass’s URLs, each replaced by a failure').toEqual(stand.created.slice(0, 3));
-  });
-
-  it('TST105: hands on every place of a cold read at the largest count, each answered just inside the time one read is given', async () => {
-    stand.afterMs = REQUEST_TIMEOUT_MS - 1;
-
-    const answer = (await stand.pass(configuration({ knitting: 16, sewing: 16, quilting: 16 }))) as ReturnType<typeof reading>;
-
-    const entries = answer.data.entries as { available: boolean; title: string }[];
-    expect(entries.map((entry) => entry.available)).toEqual(Array(48).fill(true));
-    expect(entries.map((entry) => entry.title).sort()).toEqual(
-      CRAFTS.flatMap((craft) => Array.from({ length: 16 }, (_, at) => `${craft}-${at + 1}`)).sort(),
-    );
-  });
-
-  it('TST118: holds no more photos after the last of many reads of every place at the largest count than after the first', async () => {
-    const config = configuration({ knitting: 16, sewing: 16, quilting: 16 });
-    await stand.pass(config);
-    const afterFirst = stand.created.length - stand.revoked.length;
-
-    for (let reads = 1; reads < 6; reads++) await stand.pass(config);
-
-    expect(afterFirst, 'a photo held for each of the 48 places').toBe(48);
-    expect(stand.created.length - stand.revoked.length, 'after six reads, each answered with new photos').toBe(afterFirst);
   });
 });

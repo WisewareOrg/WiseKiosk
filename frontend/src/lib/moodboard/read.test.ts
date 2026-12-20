@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
-import { Stand } from '../../../tests/unit/read-stand';
+import { failing as sharedFailing, never, none, rejected, network, Stand } from '../../../tests/unit/read-stand';
 import { REQUEST_TIMEOUT_MS } from '../liveness';
 import { createPlaceReader, objectUrls, type Place } from './read';
 
@@ -42,19 +42,14 @@ const spec = (names: readonly string[] = NAMES) => ({
     lastPlaces = places;
     return asks.flatMap((ask, place) => {
       const answer = places.get(place);
+      if (answer?.kind === 'failed') return [{ place, name: ask.name, url: '' }];
       return answer?.kind === 'card' ? [{ place, name: ask.name, url: answer.card.url }] : [];
     });
   },
 });
 
-const failing = (status = 502) => ({ reply: () => new Response(null, { status }) });
-const none = { reply: () => new Response(null, { status: 204 }) };
-const throws = {
-  reply: (): Response => {
-    throw new TypeError('network');
-  },
-};
-const never = {};
+const failing = (status = 502) => sharedFailing('fake', status);
+const throws = rejected(network);
 
 beforeEach(() => {
   read = createPlaceReader(spec());
@@ -106,10 +101,10 @@ describe('the place reader', () => {
     await vi.runAllTimersAsync();
 
     expect(settledWithNothingDrawable, 'a place back as having none and one still asked: nothing to draw').toBe(false);
-    expect(settled, 'settled once the third place’s card could be drawn').toBe(true);
+    expect(settled, 'settled once the second place’s failure could be drawn').toBe(true);
   });
 
-  it('SRS102: settles with the first failure, as the module’s fetch reported it, when no place came back with a card or as having none', async () => {
+  it('SRS102: settles with the first failure, as the module’s fetch reported it, when no place came back with a card or as having none, though a failure is drawable', async () => {
     stand.answer('a', throws);
     stand.answer('b', failing(502));
     stand.answer('c', failing(503));
@@ -117,6 +112,17 @@ describe('the place reader', () => {
     const answer = await stand.pass(config());
 
     expect(answer).toEqual({ status: 502, message: 'b' });
+  });
+
+  it('SRS118: holds no more photos after the last of many reads than after the first', async () => {
+    const same = config();
+    await stand.pass(same);
+    const afterFirst = stand.created.length - stand.revoked.length;
+
+    for (let reads = 1; reads < 6; reads++) await stand.pass(same);
+
+    expect(afterFirst, 'a photo held for each place').toBe(NAMES.length);
+    expect(stand.created.length - stand.revoked.length, 'after six reads, each answered with a new photo').toBe(afterFirst);
   });
 
   it('SRS102: rejects with “no card request was answered” when every ask threw', async () => {
