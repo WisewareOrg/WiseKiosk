@@ -16,10 +16,13 @@ import (
 	"sync"
 )
 
-// Served is one staged answer. A zero Status means 200.
+// Served is one staged answer. A zero Status means 200. A Hang answers nothing: the exchange
+// stays open until the request's context ends, then fails with the context's error, as a host
+// that never replies does.
 type Served struct {
 	Body   []byte
 	Status int
+	Hang   bool
 }
 
 // Request is one request the World received: its address and a clone of its headers.
@@ -56,6 +59,11 @@ func (w *World) RoundTrip(r *http.Request) (*http.Response, error) {
 	w.requests = append(w.requests, Request{URL: address, Header: r.Header.Clone()})
 	answer, staged := w.answers[address]
 	w.mu.Unlock()
+
+	if staged && answer.Hang {
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	}
 
 	status := http.StatusNotFound
 	if staged {

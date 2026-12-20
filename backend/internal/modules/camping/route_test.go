@@ -252,6 +252,9 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 	refused := func(address string) func(*world) {
 		return func(w *world) { w.Serve(address, hosttest.Served{Status: http.StatusInternalServerError}) }
 	}
+	hangs := func(address string) func(*world) {
+		return func(w *world) { w.Serve(address, hosttest.Served{Hang: true}) }
+	}
 	answers := func(address string, body []byte) func(*world) {
 		return func(w *world) { w.Serve(address, hosttest.Served{Body: body}) }
 	}
@@ -284,8 +287,19 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 		}, requests: requestsFor(2, 2), want: []string{"upstream-status", "upstream-status"}, lists: 1, parks: 1},
 		{name: "TST138: one place keeping a campground and two with none", requests: slices.Concat(requestsFor(1, 2), requestsFor(3, 2), requestsFor(3, 2)),
 			want: []string{"c1", "c1", "c2", "c3", "c1", "c2", "c3"}, lists: 1, parks: 3, photos: 6},
-		{name: "TST133, TST136: the second photo of the drawn campground not answering", stage: refused(photoAt("/c1/p2.jpg")), requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
-			want: []string{"upstream-status", "c2"}, lists: 1, parks: 2, photos: 4},
+		{name: "TST133, TST136: the second photo of the drawn campground refused, and a place asked again", stage: refused(photoAt("/c1/p2.jpg")),
+			requests: []boundary.CampingRequest{place(1, 2, own), place(1, 2, own)},
+			want:     []string{"c1", "c1"}, counts: map[int]int{0: 1, 1: 1}, lists: 1, parks: 1, photos: 2},
+		{name: "TST133: the first photo of the drawn campground timing out", stage: hangs(photoAt("/c1/p1.jpg")), requests: requestsFor(1, 2),
+			want: []string{"c1"}, counts: map[int]int{0: 1}, lists: 1, parks: 1, photos: 2},
+		{name: "TST133: every photo of the drawn campground refused", stage: func(w *world) {
+			refused(photoAt("/c1/p1.jpg"))(w)
+			refused(photoAt("/c1/p2.jpg"))(w)
+		}, requests: requestsFor(1, 2), want: []string{"upstream-status"}, lists: 1, parks: 1, photos: 2},
+		{name: "TST133: every photo of the drawn campground timing out", stage: func(w *world) {
+			hangs(photoAt("/c1/p1.jpg"))(w)
+			hangs(photoAt("/c1/p2.jpg"))(w)
+		}, requests: requestsFor(1, 2), want: []string{"timeout"}, lists: 1, parks: 1, photos: 2},
 		{name: "TST125, TST133, TST136: every photo of the drawn campground answering but not decoding",
 			stage: func(w *world) {
 				answers(photoAt("/c1/p1.jpg"), undecodable)(w)

@@ -1,12 +1,16 @@
 package hosttest
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
 )
 
 func request(t *testing.T, address string, header http.Header) *http.Request {
@@ -83,4 +87,27 @@ func TestPositionsBuildsOneRequestForEachPositionFromOne(t *testing.T) {
 	if want := []int{10, 20, 30}; !slices.Equal(got, want) {
 		t.Errorf("Positions = %v, want %v", got, want)
 	}
+}
+
+func TestAHangingAnswerEndsWithTheRequestsDeadlineAndNotBefore(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := New()
+		w.Serve("https://a.example/slow", Served{Hang: true})
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		r := request(t, "https://a.example/slow", http.Header{}).WithContext(ctx)
+
+		start := time.Now()
+		response, err := w.RoundTrip(r)
+
+		if response != nil || !errors.Is(err, context.DeadlineExceeded) {
+			t.Errorf("RoundTrip = %v, %v, want no response and the deadline's error", response, err)
+		}
+		if waited := time.Since(start); waited != 15*time.Second {
+			t.Errorf("the exchange ended after %v, want the 15s the request's deadline allowed", waited)
+		}
+		if got := w.Asked("https://a.example/slow"); got != 1 {
+			t.Errorf("the address was asked %d times, want 1", got)
+		}
+	})
 }
