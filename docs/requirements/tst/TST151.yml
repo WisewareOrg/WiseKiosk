@@ -19,7 +19,7 @@ references:
   type: file
 - keyword: func TestTST151_TheShippedDownloadCeilingsAre8MiBForTheRecordsAnd1MiBForThePhotos
   path: backend/internal/modules/camping/camping_test.go
-  sha: 955bc578c785b266de86abd33231f4eaec45af805d6cc28ffd4da2b1ede0db8b
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
   type: file
 - keyword: func TestBodyOverTheSizeBoundFails
   path: backend/internal/upstream/get_test.go
@@ -27,9 +27,9 @@ references:
   type: file
 - keyword: func TestTST151_ARouteAnswersAPhotoAndAListAtTheirDownloadCeilingsAndRefusesOneByteOver
   path: backend/internal/modules/camping/route_test.go
-  sha: 840e136342fd639289847f80a451bc4b1494cc74753f50e699dbcad5c4baf00d
+  sha: 66f2ef18076f78a27afbfdb7b18988d888ee9deb23650729ece04dab27a57ee2
   type: file
-reviewed: RCPbjoiBVRC05Qi3teBH1pAPVRtxaMK9JtFC-wWPl48=
+reviewed: 5T5ZIJuXX-nG8DDwrG4o6ukuo2lrC11QuFHrHTxHda4=
 status: proposed
 text: |
   Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels

@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestTST121_TheShippedPhotosPolicyNamesNoSecretAndNoInjector
   path: backend/internal/modules/camping/camping_test.go
-  sha: 955bc578c785b266de86abd33231f4eaec45af805d6cc28ffd4da2b1ede0db8b
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
   type: file
 - keyword: func TestTST121_TheShippedRecordsPolicyPlacesTheKeyInAHeaderAlone
   path: backend/internal/modules/camping/camping_test.go
-  sha: 955bc578c785b266de86abd33231f4eaec45af805d6cc28ffd4da2b1ede0db8b
+  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
   type: file
 - keyword: func TestAResolvedSecretReachesUpstreamAndNoResponse
   path: backend/internal/upstream/get_test.go
@@ -25,7 +25,7 @@ references:
   path: backend/internal/modules/camping/canary_test.go
   sha: 0dffa9be03a32c7f02906445f927c89762e90eab31452aa719cedaf8c8a6139e
   type: file
-reviewed: USTbvr-5C9K44TpxreSV4ydKJIXoLKb1EDtzp5PiWCE=
+reviewed: C7a4jivwN2qEDVfo_c25Yb8YhYsQV6WJAtjYnTpzT08=
 status: proposed
 text: |
   Given, at the module's route, a staged records host and a staged image host and the key
