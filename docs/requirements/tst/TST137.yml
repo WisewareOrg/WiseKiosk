@@ -15,7 +15,7 @@ references:
   type: file
 - keyword: 'test(''TST137: shows a changed answer'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
+  sha: 475ce3ceb22ae60183bd8777223125542b665f9b67071760ff7c59163a7b5ce2
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
   path: backend/internal/moodboard/board_test.go
@@ -29,7 +29,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 04d3db55a4b1b1898513e9b880fabd881502c391414c44ff47cdcc6d58eeb5b0
   type: file
-reviewed: rhanCwBC6hp7yseUCtM_PBlIP24Y2MUnRXYM_-oRwKI=
+reviewed: FAgzhHEJit2Itlx9ETUbnP_BN568yxY8QV1oEtLSi50=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground kept in a place, apply a

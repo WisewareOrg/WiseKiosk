@@ -73,9 +73,9 @@ references:
   type: file
 - keyword: 'test(''TST117: a turn change'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 1d8d66a26cebbb3cccb208fac9a42d74e2ac057d6b9aade65b29e49abd513df0
+  sha: 475ce3ceb22ae60183bd8777223125542b665f9b67071760ff7c59163a7b5ce2
   type: file
-reviewed: RfH5mH4yBDfcekfCud3k2iC8FLtzPzH5kwdv3356Gig=
+reviewed: N3oM9_C-cHSqVAnNYhH_mDNpmogy03m3WJl1EEDOu2E=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment
