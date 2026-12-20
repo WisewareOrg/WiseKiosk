@@ -492,9 +492,9 @@ its place to the next read.
 against, its source's whole list in one answer (4,438,207 B, 665 campgrounds, as read on
 2026-12-17). A park's record is two orders of magnitude smaller and shares the cap, the supplier
 holding no answer, so the raw list lingers at most until the next write. The photo ceiling is 1 MiB,
-a transient download bound set above the largest resized photo sampled from the image host (440,146
-B, the largest of 38 sampled on 2026-12-17, whose median was 160,440 B), which is crafting's rule
-for its own, and it is re-read against the width the route asks for once that is set (below). A
+a transient download bound set above the largest resized photo sampled from the image host at the
+width the route asks for, 1000 px (712,772 B, the largest of 60 sampled on 2026-12-19, whose median
+was 242,634 B), which is crafting's rule for its own. A
 decoded photo is bounded besides at 2,000,000 px, crafting's figure, below most originals the host
 publishes (34 of the same 38, a median of 12 Mpx), which are refused from their headers.
 
