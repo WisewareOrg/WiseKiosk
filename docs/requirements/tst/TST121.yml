@@ -19,13 +19,13 @@ references:
   type: file
 - keyword: func TestAResolvedSecretReachesUpstreamAndNoResponse
   path: backend/internal/upstream/get_test.go
-  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
 - keyword: func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute
   path: backend/internal/modules/camping/canary_test.go
   sha: 0dffa9be03a32c7f02906445f927c89762e90eab31452aa719cedaf8c8a6139e
   type: file
-reviewed: hOJZ87Umd-pve53RDfpaMCcRmws-hrOufFCoP1a1SXI=
+reviewed: C7a4jivwN2qEDVfo_c25Yb8YhYsQV6WJAtjYnTpzT08=
 status: proposed
 text: |
   Given, at the module's route, a staged records host and a staged image host and the key

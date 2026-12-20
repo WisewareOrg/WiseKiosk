@@ -439,7 +439,7 @@ describe('the crafting section of the configuration validator', () => {
 });
 
 // The camping module's section. The bounds, floors and defaults are SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->'s
-// literals, written out here rather than computed from the schema's own rungs, so a floor that drifts fails a row.
+// literals, written out here rather than computed from the constants in validate.ts, so a floor that drifts fails a row.
 describe('the camping section of the configuration validator', () => {
   const camping = (options?: unknown, module = 'camping') => ({
     modules: [{ region: 'middle_center', module, ...(options === undefined ? {} : { options }) }],
@@ -505,7 +505,7 @@ describe('the camping section of the configuration validator', () => {
     });
   });
 
-  it('TST123: takes every default from the schema when the placement omits its options', () => {
+  it('TST123: fills every default when the placement omits its options', () => {
     expect(optionsOf()).toEqual({ valid: true, options: { count: 8, photos_per_campground: 6, rotation_interval_seconds: 45 } });
   });
 

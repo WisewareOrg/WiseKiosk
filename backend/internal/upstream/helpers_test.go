@@ -411,14 +411,6 @@ func writeSecretFile(t *testing.T, name, contents string, mode os.FileMode) stri
 	return path
 }
 
-// plant writes the canary value to a file and points the delivery variable at
-// that file.
-func plant(t *testing.T) {
-	t.Helper()
-
-	t.Setenv(secretName+"_FILE", writeSecretFile(t, "source-key", canary+"\n", 0o600))
-}
-
 // logSink collects the standard logger's output behind a lock, so a reader of
 // the collected text takes the same one every Write takes.
 type logSink struct {

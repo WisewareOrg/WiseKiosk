@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
-  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
 - keyword: func TestTST139_TheShippedRecordsPolicyHoldsAFailureAtLeastFiveMinutes
   path: backend/internal/modules/camping/camping_test.go
   sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
   type: file
-reviewed: W77DQEsNB9yhRsvlXBJ7qu-MTk2xX8xXe5x9Zfjvw2c=
+reviewed: Xzwq07bEC4VNiP3ZBWgK_OqncwkG28CFLRSG8umO_UM=
 status: proposed
 text: |
   Given the policy the module's route declares for its list and parks, observe its hold for a
