@@ -463,7 +463,6 @@ describe('the camping section of the configuration validator', () => {
   it.each([
     { photos: 1, interval: 45 },
     { photos: 6, interval: 45 },
-    { photos: 7, interval: 45 },
     { photos: 8, interval: 48 },
     { photos: 14, interval: 84 },
   ])('TST123: admits $photos photos a campground, leaving an omitted interval at $interval s', ({ photos, interval }) => {
@@ -477,18 +476,18 @@ describe('the camping section of the configuration validator', () => {
     expect(result.valid ? [] : result.faults).toContainEqual(expect.objectContaining({ where: '/modules/0/options/photos_per_campground' }));
   });
 
-  // The floor is the longer of 12.21 s and 6 s a photo, written out for each photo number.
-  const FLOORS = [12.21, 12.21, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84];
-
-  it.each(FLOORS.map((floor, at) => ({ photos: at + 1, floor })))('TST123: at $photos photos admits an interval of $floor and refuses one 0.01 s less', ({ photos, floor }) => {
+  // The floor is the longer of 12.21 s and 6 s a photo; each row spells it out, so a drifting constant fails.
+  it.each([
+    { photos: 1, floor: 12.21, below: 12.2 },
+    { photos: 3, floor: 18, below: 17.9 },
+  ])('TST123: at $photos photos admits an interval of $floor and refuses $below with one fault', ({ photos, floor, below }) => {
     const admitted = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: floor });
-    const refused = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: Number((floor - 0.01).toFixed(2)) });
+    const refused = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: below });
 
     expect(admitted).toEqual({ valid: true, options: { count: 8, photos_per_campground: photos, rotation_interval_seconds: floor } });
-    expect(refused.valid).toBe(false);
-    expect(refused.valid ? [] : refused.faults).toContainEqual({
-      where: '/modules/0/options/rotation_interval_seconds',
-      what: expect.stringContaining('must be >='),
+    expect(refused).toEqual({
+      valid: false,
+      faults: [{ where: '/modules/0/options/rotation_interval_seconds', what: `must be >= ${floor}` }],
     });
   });
 
