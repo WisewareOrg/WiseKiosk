@@ -103,7 +103,7 @@ func TestACardFillReturnsNoneOrAnErrorForIsNotHeldAndThePlaceIsFilledAgainOnTheN
 
 func TestAFillRunsUnderAContextTheRequestsCancellationDoesNotReachAndItsCardIsHeld(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		board, filler := New[card](1), &filling{title: "held"}
+		board, filler := heldBoard()
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
 		var seen error
@@ -146,7 +146,7 @@ func TestWriteAnswers204ForNoCardAndJSON200ForACard(t *testing.T) {
 
 func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		board, filler := New[card](1), &filling{title: "held"}
+		board, filler := heldBoard()
 		first, _ := board.Serve(context.Background(), 0, 10, 20, filler.fill)
 		first.Title = "changed by the caller"
 		time.Sleep(24*time.Hour - time.Second)
@@ -164,23 +164,27 @@ func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy(t *test
 	})
 }
 
-func TestAHeldCardIsFilledAgainWhenTheBoxChanges(t *testing.T) {
+// heldBoard is a board of two places and a filler whose card is titled "held".
+func heldBoard() (*Board[card], *filling) { return New[card](2), &filling{title: "held"} }
+
+func TestAHeldCardIsFilledAgainWhenItsPlaceOrBoxChanges(t *testing.T) {
 	for _, row := range []struct {
-		name          string
-		width, height int
+		name                 string
+		place, width, height int
 	}{
-		{"the width changes", 11, 20},
-		{"the height changes", 10, 21},
+		{"the width changes", 0, 11, 20},
+		{"the height changes", 0, 10, 21},
+		{"the place changes", 1, 10, 20},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				board, filler := New[card](1), &filling{title: "held"}
+				board, filler := heldBoard()
 				_, _ = board.Serve(context.Background(), 0, 10, 20, filler.fill)
 
-				_, _ = board.Serve(context.Background(), 0, row.width, row.height, filler.fill)
+				_, _ = board.Serve(context.Background(), row.place, row.width, row.height, filler.fill)
 
 				if filler.calls != 2 {
-					t.Errorf("fill ran %d times over a box change, want 2", filler.calls)
+					t.Errorf("fill ran %d times over %s, want 2", filler.calls, row.name)
 				}
 			})
 		})
@@ -189,7 +193,7 @@ func TestAHeldCardIsFilledAgainWhenTheBoxChanges(t *testing.T) {
 
 func TestAHeldCardIsFilledAgainAtTheHoldAndNotOneSecondBefore(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		board, filler := New[card](1), &filling{title: "held"}
+		board, filler := heldBoard()
 		_, _ = board.Serve(context.Background(), 0, 10, 20, filler.fill)
 
 		time.Sleep(24*time.Hour - time.Second)
