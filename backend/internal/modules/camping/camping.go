@@ -118,7 +118,7 @@ func parseCampgrounds(body []byte) ([]campground, error) {
 var (
 	finalParenthetical = regexp.MustCompile(`\s*\([^()]*\)$`)
 	dashTail           = regexp.MustCompile(`\s[-–—]+\s.*$`)
-	milepostTail        = regexp.MustCompile(`(?i),\s*milepost.*$`)
+	milepostTail       = regexp.MustCompile(`(?i),\s*milepost.*$`)
 )
 
 // trimName is name without its surrounding whitespace and, repeatedly, a final parenthetical, a tail after a
