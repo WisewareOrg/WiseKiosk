@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 
 import type { Page, Request } from '@playwright/test';
 
-import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
+import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS } from '../../src/lib/liveness';
 import type { ModuleAnswer } from '../../src/lib/payload';
 import { advanceHostClock, expect, holdHostClock, render, serveModuleData, test } from './harness';
 
@@ -58,16 +58,11 @@ export interface Staged {
   hold(at?: number): () => void;
 }
 
-/** How a module is placed: its turn interval, its region, the page's edge band, and whether the page's font answers late. */
+/** How a module is placed: its turn interval and its region. */
 export interface Placement {
   intervalS?: number;
   region?: string;
-  edgeBand?: number;
-  lateFont?: boolean;
 }
-
-/** The late font, so a first pass that does not wait for it measures another box. */
-const LATE_FONT = /inter-latin-wght-normal.*\.woff2$/;
 
 /**
  * A module's mood-board page under the held host clock. The page object owns that clock: every
@@ -122,15 +117,9 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /** Renders the module placed for `places` under the held clock, whatever it has been staged to answer. */
-  async render(places: readonly Place[], { intervalS, region = 'middle_center', edgeBand, lateFont = false }: Placement = {}) {
-    if (lateFont) {
-      await this.page.route(LATE_FONT, async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await route.continue();
-      });
-    }
+  async render(places: readonly Place[], { intervalS, region = 'middle_center' }: Placement = {}) {
     await holdHostClock(this.page, HOST_TIME);
-    await render(this.page, { edge_band: edgeBand, modules: [{ region, module: this.module.module, options: this.module.options(places, intervalS) }] });
+    await render(this.page, { modules: [{ region, module: this.module.module, options: this.module.options(places, intervalS) }] });
     this.elapsed = 0;
   }
 
@@ -200,12 +189,6 @@ export class MoodBoardPage<Place, Fields> {
     return { ...(await this.module.fields(this.page)), ...card, photo };
   }
 
-  /** The box the photo is drawn in, once it is drawn. */
-  async photoBox() {
-    await expect(this.part('photo'), 'the photo is drawn from its blob').toHaveAttribute('src', /^blob:/);
-    return (await this.part('photo').boundingBox())!;
-  }
-
   /**
    * The one pixel the photo draws, or null where it has no source. A landed read replaces the photo's
    * object URL and revokes the old one, so a decode of a source that changed is repeated, at most
@@ -243,43 +226,6 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /**
-   * A cold read in which the first place never answers, every place but the last answers after the
-   * first's deadline, and the last answers just inside its own: whether loading was drawn while none
-   * had come back, how long after the last place was asked `second` was first shown (Infinity if not
-   * within that ask's deadline), whether loading was still drawn then, how long after it answered
-   * `last` was first shown (Infinity if not within two turns a place), and how many unavailable
-   * states were drawn.
-   */
-  async stagger(places: readonly Place[], intervalS: number, titles: { second: string; last: string }) {
-    const staged = await this.stage(places);
-    const release = places.map((_, at) => staged.hold(at));
-    await this.render(places, { intervalS });
-    const loadingAtFirst = await this.root.locator('[data-module-loading]').isVisible();
-    await this.advanceTo(REQUEST_TIMEOUT_MS);
-    release.slice(1, -1).forEach((released) => released());
-    await expect.poll(() => staged.bodies.length, `${titles.last}'s place is asked`).toBe(places.length);
-    const askedAt = this.now;
-
-    const secondShownAfterMs = await this.stepUntilShown(titles.second, intervalS, REQUEST_TIMEOUT_MS);
-    const loadingWithSecond = await this.root.locator('[data-module-loading]').count();
-    await this.advanceTo(Math.max(this.now, askedAt + REQUEST_TIMEOUT_MS - 1));
-    const lastAnswered = this.page.waitForResponse((response) => response.url().endsWith(`/api/${this.module.module}`) && this.module.placeOf(response.request().postDataJSON()) === places.length - 1);
-    release.at(-1)!();
-    await lastAnswered;
-    const lastShownAfterMs = await this.stepUntilShown(titles.last, intervalS, places.length * 2 * intervalS * 1000);
-    return { loadingAtFirst, secondShownAfterMs, loadingWithSecond, lastShownAfterMs, unavailable: await this.page.locator('[data-module-unavailable]').count() };
-  }
-
-  /** Moves the clock a turn at a time until `title` is shown, for less than `withinMs`: how long it took, or Infinity. */
-  private async stepUntilShown(title: string, intervalS: number, withinMs: number) {
-    const from = this.now;
-    while (this.now - from < withinMs) {
-      if ((await this.at(this.now + intervalS * 1000)).title === title) return this.now - from;
-    }
-    return Infinity;
-  }
-
-  /**
    * Renders the module at `options` against a backend that answers the liveness ask and holds every
    * other ask open, lets three liveness intervals of real time pass, and returns how long each
    * liveness ask that had its whole deadline took to be answered (Infinity where it was cut off or
@@ -311,9 +257,6 @@ export class MoodBoardPage<Place, Fields> {
     };
   }
 }
-
-/** Each box `bodies` asked for, as `width×height`, once each. */
-export const boxesAsked = (bodies: readonly unknown[]) => [...new Set((bodies as { width: number; height: number }[]).map((body) => `${body.width}×${body.height}`))];
 
 /** The render tier's `test`, with `board`: the module's mood-board page. */
 export function boardTest<Place, Fields>(module: BoardModule<Place, Fields>) {

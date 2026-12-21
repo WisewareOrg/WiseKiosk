@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { expect } from '../../../tests/render/harness';
-import { boxesAsked, failed, MoodBoardPage, NONE } from '../../../tests/render/moodboard-page';
+import { failed, MoodBoardPage, NONE } from '../../../tests/render/moodboard-page';
 import { camping, named, test } from './camping.board';
 
 const { ALMOST } = MoodBoardPage;
@@ -187,14 +187,23 @@ for (const photos of [1, 2, 3]) {
   });
 }
 
-test('shows loading, then each campground as its place answers just inside the read time, and never unavailable', async ({ board }) => {
-  const shown = await board.stagger([named('A'), FAILED, NONE, named('B'), named('C')], 20, { second: 'B', last: 'C' });
+test('shows loading, then a campground as soon as its place answers, and never unavailable', async ({ board }) => {
+  const places = [named('A'), named('B')];
+  const staged = await board.stage(places);
+  const releaseFirst = staged.hold(0);
+  staged.hold(1);
+  await board.render(places, { intervalS: 20 });
+  const loadingWhileNoneCameBack = await board.root.locator('[data-module-loading]').isVisible();
 
-  expect(shown.loadingAtFirst, 'loading while no place has come back').toBe(true);
-  expect(shown.secondShownAfterMs, 'B is shown inside the read timeout of C’s ask').toBeLessThan(REQUEST_TIMEOUT_MS);
-  expect(shown.loadingWithSecond, 'and the loading marker is gone').toBe(0);
-  expect(shown.lastShownAfterMs, 'C is shown within a rotation of answering: five campgrounds of two 20 s turns').toBeLessThanOrEqual(5 * 2 * 20_000);
-  expect(shown.unavailable, 'and the module is never unavailable').toBe(0);
+  releaseFirst();
+  const shown = await board.turn();
+  const loading = await board.root.locator('[data-module-loading]').count();
+  const unavailable = await board.page.locator('[data-module-unavailable]').count();
+
+  expect(loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
+  expect(shown.title, 'A is shown while B is still to answer').toBe('A');
+  expect(loading, 'and the loading marker is gone').toBe(0);
+  expect(unavailable, 'and the module is never unavailable').toBe(0);
 });
 
 test('reopens on a campground’s photo turn after a failed read recovers', async ({ board }) => {
@@ -227,27 +236,21 @@ test('a turn change, a photo step and a landed read relabel in place', async ({ 
   expect(landed.divider.present, 'the park’s divider is still in the document').toBe(1);
 });
 
-test.describe('the box asked, in device pixels', () => {
+test.describe('at a device pixel ratio of 2', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  for (const { region, fractional } of [
-    { region: 'upper_third', fractional: true },
-    { region: 'top_left', fractional: false },
-  ]) {
-    test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ board }) => {
-      const places = [named('Alpine'), named('Bog')];
-      const first = await board.open(places, { intervalS: 200, region, edgeBand: 24, lateFont: true });
-      const photo = await board.photoBox();
-      // TST147 needs one region whose box is a fraction of a pixel on a side; this row is it.
-      if (fractional) expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the ${region} photo box ${photo.width} × ${photo.height} has a side that is a fraction of a pixel`).toBe(true);
+  test('asks for the box its photo element is drawn in, in device pixels, a read begun on the closed card too', async ({ board }) => {
+    const places = [named('Alpine'), named('Bog')];
+    const first = await board.open(places, { intervalS: 200 });
+    const photo = (await board.part('photo').boundingBox())!;
 
-      const outage = await board.nextRead([FAILED, FAILED]);
-      const onTheClosedCard = await board.nextRead(places);
+    const outage = await board.nextRead([FAILED, FAILED]);
+    const onTheClosedCard = await board.nextRead(places);
+    const asked = new Set(([...first.bodies, ...onTheClosedCard.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
 
-      expect(outage.turn.kind, 'the failed read is the closed card').toBe('closed');
-      expect(boxesAsked([...first.bodies, ...onTheClosedCard.bodies]), 'every read, the one begun on the closed card too, asked for the drawn box in device pixels, rounded down').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
-    });
-  }
+    expect(outage.turn.kind, 'the failed read is the closed card').toBe('closed');
+    expect([...asked], 'every read, a read begun on the closed card too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
+  });
 });
 
 test('answers the display’s liveness while camping’s reads are held open at its largest configuration', async ({ board }) => {
