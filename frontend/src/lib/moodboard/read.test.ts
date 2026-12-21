@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
-import { failing as sharedFailing, rejected, network, Stand } from '../../../tests/unit/read-stand';
+import { failing as sharedFailing, rejected, network, ReadMock } from '../../../tests/unit/read-mock';
 import { createPlaceReader, objectUrls, type Place } from './read';
 
-/** The shared place reader against itself, over a fake module: its asks are named places, its card is the object URL of the photo the route answered. */
+/** The shared place reader against itself, over a mock module: its asks are named places, its card is the object URL of the photo the route answered. */
 
 type Ask = { name: string };
 type Card = { name: string; url: string };
@@ -18,7 +18,7 @@ const standOptions = {
   keyOf: (body: Ask) => body.name,
   defaultReply: (key: string, pass: number) => Response.json({ photo: Buffer.from(`${key}/${pass}`).toString('base64') }),
 };
-let stand: Stand<Ask>;
+let mock: ReadMock<Ask>;
 let read: (config: ModuleOptions) => Promise<unknown>;
 
 /** The places the reader last handed `entries`, so a test reads how it classified each. */
@@ -28,7 +28,7 @@ let lastPlaces: ReadonlyMap<number, Place<Card, Failure>>;
 const spec = (names: readonly string[] = NAMES, post: typeof fetch = (input, init) => fetch(input, init)) => ({
   asks: () => names.map((name) => ({ name })),
   async fetch(ask: Ask, box: { width: number; height: number }, signal: AbortSignal) {
-    const answer = await post('/api/fake', { method: 'POST', body: JSON.stringify({ ...ask, ...box }), signal });
+    const answer = await post('/api/mock', { method: 'POST', body: JSON.stringify({ ...ask, ...box }), signal });
     if (answer.status === 204) return { kind: 'none' } as const;
     if (answer.status !== 200) return { kind: 'failed', failure: { status: answer.status, message: ask.name } } as const;
     const [url] = objectUrls([((await answer.json()) as { photo: string }).photo], 'image/jpeg');
@@ -45,47 +45,47 @@ const spec = (names: readonly string[] = NAMES, post: typeof fetch = (input, ini
   },
 });
 
-const failing = (status = 502) => sharedFailing('fake', status);
+const failing = (status = 502) => sharedFailing('mock', status);
 
-/** A stand over a reader of `spec`'s places. */
-const standOf = (places = spec()) => {
+/** A mock over a reader of `spec`'s places. */
+const mockOf = (places = spec()) => {
   const reader = createPlaceReader(places);
   const { photoBox } = reader;
   read = reader.read;
-  stand = new Stand({ ...standOptions, read, photoBox });
-  stand.install();
+  mock = new ReadMock({ ...standOptions, read, photoBox });
+  mock.install();
 };
 
-beforeEach(() => standOf());
+beforeEach(() => mockOf());
 
 describe('the place reader', () => {
   it('a later pass on which every place fails hands on the first failure, not the earlier reading', async () => {
     const same = config();
-    await stand.pass(same);
-    stand.answer('a', failing(502));
-    stand.answer('b', failing(503));
-    stand.answer('c', failing(504));
+    await mock.pass(same);
+    mock.answer('a', failing(502));
+    mock.answer('b', failing(503));
+    mock.answer('c', failing(504));
 
-    const answer = await stand.pass(same);
+    const answer = await mock.pass(same);
 
     expect(answer, 'the first place’s failure').toEqual({ status: 502, message: 'a' });
   });
 
   it('a pass in which nothing comes back and nothing fails rejects, fonts failing included, and the next read starts afresh', async () => {
     const same = config();
-    for (const name of NAMES) stand.answer(name, rejected(network));
-    const unanswered = await stand.pass(same);
-    stand.answers.clear();
-    stand.fonts.ready = Promise.reject(new Error('fonts failed'));
-    const unfonted = await stand.pass(same);
-    stand.fonts.ready = Promise.resolve();
-    const asked = stand.asked.length;
+    for (const name of NAMES) mock.answer(name, rejected(network));
+    const unanswered = await mock.pass(same);
+    mock.answers.clear();
+    mock.fonts.ready = Promise.reject(new Error('fonts failed'));
+    const unfonted = await mock.pass(same);
+    mock.fonts.ready = Promise.resolve();
+    const asked = mock.asked.length;
 
-    const next = await stand.pass(same);
+    const next = await mock.pass(same);
 
     expect(unanswered, 'every ask threw').toEqual(new Error('no card request was answered'));
     expect(unfonted, 'the fonts failed').toEqual(new Error('fonts failed'));
-    expect(stand.asked.length - asked, 'the next read asked its three places').toBe(3);
+    expect(mock.asked.length - asked, 'the next read asked its three places').toBe(3);
     expect(next, 'and settled with a reading').toMatchObject({ status: 200 });
   });
 
@@ -93,7 +93,7 @@ describe('the place reader', () => {
     let holding = false;
     const signals: AbortSignal[] = [];
     const opens: (() => void)[] = [];
-    standOf(
+    mockOf(
       spec(NAMES, async (input, init) => {
         if (!holding) return JSON.parse(init?.body as string).name === 'b' ? new Response(null, { status: 204 }) : fetch(input, init);
         signals.push(init?.signal as AbortSignal);
@@ -102,13 +102,13 @@ describe('the place reader', () => {
       }),
     );
     const same = config();
-    const reading = (await stand.pass(same)) as { data: { entries: readonly Entry[] } };
+    const reading = (await mock.pass(same)) as { data: { entries: readonly Entry[] } };
     expect(reading.data.entries, 'two cards held after the first pass, place b answering none').toHaveLength(2);
     holding = true;
     const running = read(same).catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(10);
 
-    stand.standDown();
+    mock.standDown();
     const abortedAtStandDown = signals.length > 0 && signals.every((signal) => signal.aborted);
     for (const open of opens) open();
     await vi.runAllTimersAsync();
@@ -116,29 +116,29 @@ describe('the place reader', () => {
 
     expect(abortedAtStandDown, 'every request running when the placement stood down was aborted').toBe(true);
     expect(settled, 'the read rejects, for the torn-down host to discard').toBeInstanceOf(Error);
-    expect([...stand.revoked].sort(), 'every photo made was released, the one that arrived late included').toEqual([...stand.created].sort());
+    expect([...mock.revoked].sort(), 'every photo made was released, the one that arrived late included').toEqual([...mock.created].sort());
     expect(reading.data.entries, 'and the placement holds nothing').toEqual([]);
   });
 
   it('rejects a read while no photo element is registered', async () => {
-    const answer = await stand.pass(config(), { mounted: false });
+    const answer = await mock.pass(config(), { mounted: false });
 
     expect(answer, 'the read rejects').toBeInstanceOf(Error);
-    expect(stand.asked, 'nothing was asked').toEqual([]);
+    expect(mock.asked, 'nothing was asked').toEqual([]);
   });
 
   it('revokes the photos already made when one cannot be', () => {
     const made = () => objectUrls([Buffer.from('one').toString('base64'), Buffer.from('two').toString('base64'), '!'], 'image/jpeg');
 
     expect(made, 'a photo that cannot be made throws').toThrow();
-    expect(stand.created, 'two photos were made before the third failed').toHaveLength(2);
-    expect(stand.revoked, 'and both were revoked').toEqual(stand.created);
+    expect(mock.created, 'two photos were made before the third failed').toHaveLength(2);
+    expect(mock.revoked, 'and both were revoked').toEqual(mock.created);
   });
 
   it('reads a place whose photos cannot all be made as not answered', async () => {
-    standOf(spec(['a'], async () => Response.json({ photo: '!' })));
+    mockOf(spec(['a'], async () => Response.json({ photo: '!' })));
 
-    await stand.pass(config());
+    await mock.pass(config());
 
     expect(lastPlaces.get(0), 'a place whose photos could not all be made').toEqual({ kind: 'unread' });
   });

@@ -3,7 +3,7 @@ import { onTestFinished, test, vi } from 'vitest';
 import type { ModuleOptions } from '../../src/config/types';
 import { REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 
-/** One place's answer, given `afterMs` into its request on the fake clock; with no reply, it is held until its deadline cuts it. */
+/** One place's answer, given `afterMs` into its request on the mocked clock; with no reply, it is held until its deadline cuts it. */
 export type Answer = { reply?: () => Response; afterMs?: number };
 
 /** A place answered with no card. */
@@ -34,8 +34,8 @@ type Read = (config: ModuleOptions, options?: RequestInit) => Promise<unknown>;
 /** The module's `photoBox` action, as the component applies it to its photo element. */
 type PhotoBox = (element: HTMLElement, config: ModuleOptions) => { destroy?(): void } | void;
 
-/** What a module gives its stand: its read, its photo-box action, how a request names its place, and the card a place answers unless told otherwise. */
-export interface StandOptions<Body> {
+/** What a module gives its mock: its read, its photo-box action, how a request names its place, and the card a place answers unless told otherwise. */
+export interface ReadMockOptions<Body> {
   /** The module's read, as the host calls it. */
   read: Read;
   photoBox: PhotoBox;
@@ -43,8 +43,8 @@ export interface StandOptions<Body> {
   defaultReply(key: string, pass: number, body: Body): Response;
 }
 
-/** The page's surroundings for one case: a fake clock, its photo box, its route, its object URLs. */
-export class Stand<Body> {
+/** The page's surroundings for one case: a mocked clock, its photo box, its route, its object URLs. */
+export class ReadMock<Body> {
   /** Each place's answer, by key; a place with none answers `defaultReply` after `afterMs`, its photo new on each pass. */
   answers = new Map<string, Answer>();
   afterMs = 0;
@@ -61,7 +61,7 @@ export class Stand<Body> {
   private mounted: { destroy?(): void } | void = undefined;
   private isMounted = false;
 
-  constructor(private readonly options: StandOptions<Body>) {}
+  constructor(private readonly options: ReadMockOptions<Body>) {}
 
   /** Installs the surroundings and registers their teardown for the end of the running test. */
   install() {
@@ -124,14 +124,14 @@ export class Stand<Body> {
   }
 }
 
-/** Vitest's `it`, with `stand`: a Stand of `options`, installed for the test. */
-export function standTest<Body>(options: StandOptions<Body>) {
-  return test.extend<{ stand: Stand<Body> }>({
+/** Vitest's `it`, with `mock`: a ReadMock of `options`, installed for the test. */
+export function readMockTest<Body>(options: ReadMockOptions<Body>) {
+  return test.extend<{ mock: ReadMock<Body> }>({
     // eslint-disable-next-line no-empty-pattern -- Vitest requires the destructuring form even when a fixture depends on none of the others
-    stand: async ({}, use) => {
-      const stand = new Stand(options);
-      stand.install();
-      await use(stand);
+    mock: async ({}, use) => {
+      const mock = new ReadMock(options);
+      mock.install();
+      await use(mock);
     },
   });
 }

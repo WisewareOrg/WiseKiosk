@@ -4,7 +4,7 @@ import type { ModuleOptions } from '../../config/types';
 import type { CraftingCraft, CraftingPayload, CraftingRequest } from '../../lib/boundary/client';
 import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { modules } from '../../lib/modules';
-import { base64, failing as sharedFailing, network, never, none, reading, rejected, standTest, type Answer } from '../../../tests/unit/read-stand';
+import { base64, failing as sharedFailing, network, never, none, reading, rejected, readMockTest, type Answer } from '../../../tests/unit/read-mock';
 import { photoBox, readCrafting } from './crafting';
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
@@ -25,7 +25,7 @@ const failing = (status = 502, message = 'down') => sharedFailing('crafting', st
 const undecodable: Answer = { reply: () => Response.json({ title: 't', mediaType: 'image/jpeg', photo: '!' }) };
 
 /** The crafting route's place is named by its craft and position; a place with no staged answer is a card titled by them. */
-const it = standTest({
+const it = readMockTest({
   read: modules.crafting.read!,
   photoBox,
   keyOf: (body: CraftingRequest) => `${body.craft}/${body.position}`,
@@ -43,22 +43,22 @@ const failure = (place: number, craft: CraftingCraft, why: keyof (typeof WORDING
 const shown = (place: number, craft: CraftingCraft, position: number, url: string) => ({ available: true, place, craft, title: `${craft}-${position}`, photo: url });
 
 describe('the crafting reading', () => {
-  it('takes each craft’s first entry, then each second, a craft’s failure counting as its first', async ({ stand }) => {
-    stand.answer('knitting/1', rejected(network));
-    stand.answer('sewing/1', undecodable);
-    stand.answer('sewing/2', none);
-    stand.answer('sewing/3', failing());
-    stand.answer('quilting/2', failing());
-    stand.answer('quilting/3', none);
+  it('takes each craft’s first entry, then each second, a craft’s failure counting as its first', async ({ mock }) => {
+    mock.answer('knitting/1', rejected(network));
+    mock.answer('sewing/1', undecodable);
+    mock.answer('sewing/2', none);
+    mock.answer('sewing/3', failing());
+    mock.answer('quilting/2', failing());
+    mock.answer('quilting/3', none);
 
-    const answer = await stand.pass(configuration({ knitting: 4, sewing: 3, quilting: 3 }));
+    const answer = await mock.pass(configuration({ knitting: 4, sewing: 3, quilting: 3 }));
 
-    const [q1, k2, k3, k4] = stand.created;
+    const [q1, k2, k3, k4] = mock.created;
     expect(answer).toEqual(reading(failure(1, 'sewing', 'unread'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2), shown(6, 'knitting', 3, k3), shown(9, 'knitting', 4, k4)));
   });
 
   // Each craft's count and window are the places asked of it, and three crafts hold the same two
-  // numeric fields: a swap between them compiles clean, so each takes a distinct value. The Stand's
+  // numeric fields: a swap between them compiles clean, so each takes a distinct value. The ReadMock's
   // box is 300.5 × 200.5, so each side asked is floored on its own.
   const ask = (craft: CraftingCraft, position: number, fromNewest: number) => ({ craft, position, fromNewest, width: 300, height: 200 });
   it.for([
@@ -87,28 +87,28 @@ describe('the crafting reading', () => {
       config: configuration({ knitting: 16, sewing: 16, quilting: 16 }),
       asked: Array.from({ length: 16 }, (_, at) => CRAFTS.map((craft) => ask(craft, at + 1, 20))).flat(),
     },
-  ])('asks for each craft’s places by its own count and window, and for no other: $name', async ({ config, asked }, { stand }) => {
-    await stand.pass(config);
+  ])('asks for each craft’s places by its own count and window, and for no other: $name', async ({ config, asked }, { mock }) => {
+    await mock.pass(config);
 
-    expect(stand.asked, 'the places asked, in order').toEqual(asked);
+    expect(mock.asked, 'the places asked, in order').toEqual(asked);
   });
 
   describe('hands on only the places that came back with a project, and shows a craft with none as its failure by cause in its first place', () => {
-    it('when one place answers none while every other fails', async ({ stand }) => {
-      stand.answer('knitting/1', none);
-      stand.answer('sewing/1', failing(502, 'A'));
-      stand.answer('quilting/1', failing(502, 'B'));
+    it('when one place answers none while every other fails', async ({ mock }) => {
+      mock.answer('knitting/1', none);
+      mock.answer('sewing/1', failing(502, 'A'));
+      mock.answer('quilting/1', failing(502, 'B'));
 
-      const answer = await stand.pass(configuration(one));
+      const answer = await mock.pass(configuration(one));
 
       expect(answer, 'each craft’s first place is its failure by cause').toEqual(reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'failed')));
     });
 
-    it('a craft’s failure only once every place of the craft has answered', async ({ stand }) => {
-      stand.answer('sewing/1', failing());
-      stand.answer('sewing/2', never);
+    it('a craft’s failure only once every place of the craft has answered', async ({ mock }) => {
+      mock.answer('sewing/1', failing());
+      mock.answer('sewing/2', never);
       const config = configuration({ knitting: 1, sewing: 2, quilting: 1 });
-      stand.mount(config);
+      mock.mount(config);
       const read = readCrafting(config);
       const entries = async () => ((await read) as ReturnType<typeof reading>).data.entries;
 
@@ -117,20 +117,20 @@ describe('the crafting reading', () => {
       await vi.runAllTimersAsync();
       const settled = await entries();
 
-      const [k1, q1] = stand.created;
+      const [k1, q1] = mock.created;
       expect(whileItsSecondIsAsked, 'no sewing turn while its second place is asked').toEqual([shown(0, 'knitting', 1, k1), shown(2, 'quilting', 1, q1)]);
       expect(settled, 'sewing’s failure once its second place has answered').toEqual([shown(0, 'knitting', 1, k1), failure(1, 'sewing', 'failed'), shown(2, 'quilting', 1, q1)]);
     });
   });
 
-  it('holds no more photos after many reads than after the first', async ({ stand }) => {
+  it('holds no more photos after many reads than after the first', async ({ mock }) => {
     const config = configuration(one);
-    await stand.pass(config);
-    const afterFirst = stand.created.length - stand.revoked.length;
+    await mock.pass(config);
+    const afterFirst = mock.created.length - mock.revoked.length;
 
-    for (let reads = 1; reads < 6; reads++) await stand.pass(config);
+    for (let reads = 1; reads < 6; reads++) await mock.pass(config);
 
     expect(afterFirst, 'a photo for each of the three places').toBe(3);
-    expect(stand.created.length - stand.revoked.length, 'after six reads').toBe(afterFirst);
+    expect(mock.created.length - mock.revoked.length, 'after six reads').toBe(afterFirst);
   });
 });
