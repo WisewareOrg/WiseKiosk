@@ -57,6 +57,15 @@ describe('the crafting reading', () => {
     expect(answer, 'each craft’s first entries, then each second, in craft order').toEqual(reading(failure(1, 'sewing', 'unread'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2), shown(6, 'knitting', 3, k3), shown(9, 'knitting', 4, k4)));
   });
 
+  it('takes each craft’s later entries in order too, while more than one craft has them', async ({ mock }) => {
+    const answer = await mock.pass(configuration({ knitting: 3, sewing: 3, quilting: 2 }));
+
+    const [k1, s1, q1, k2, s2, q2, k3, s3] = mock.created;
+    expect(answer, 'every craft’s first, then every craft’s second, then the third of the crafts that have one').toEqual(
+      reading(shown(0, 'knitting', 1, k1), shown(1, 'sewing', 1, s1), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2), shown(4, 'sewing', 2, s2), shown(5, 'quilting', 2, q2), shown(6, 'knitting', 3, k3), shown(7, 'sewing', 3, s3)),
+    );
+  });
+
   // Each craft's count and window are the places asked of it, and three crafts hold the same two
   // numeric fields: a swap between them compiles clean, so each takes a distinct value. The ReadMock's
   // box is 300.5 × 200.5, so each side asked is floored on its own.

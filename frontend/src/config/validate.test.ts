@@ -405,7 +405,7 @@ describe('the crafting section of the configuration validator', () => {
   });
 
   it('refuses a key a feed does not offer', () => {
-    const result = optionsOf('crafting', { sewing: { per_week: 2 } });
+    const result = optionsOf('crafting', { sewing: { count: 3, from_newest: 10, per_week: 2 } });
 
     expect(result.valid, 'the feed is refused').toBe(false);
     expect(result.valid ? [] : result.faults, 'with a fault naming the key').toContainEqual({ where: '/modules/0/options/sewing', what: 'must NOT have additional properties: per_week' });
@@ -474,7 +474,7 @@ describe('the camping section of the configuration validator', () => {
   });
 
   it('refuses a key camping does not offer', () => {
-    const result = camping({ per_week: 2 });
+    const result = camping({ count: 8, photos_per_campground: 6, rotation_interval_seconds: 45, per_week: 2 });
 
     expect(result.valid, 'the key is refused').toBe(false);
     expect(result.valid ? [] : result.faults, 'with a fault naming it').toContainEqual({ where: '/modules/0/options', what: 'must NOT have additional properties: per_week' });

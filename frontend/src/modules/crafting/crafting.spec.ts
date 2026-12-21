@@ -1,3 +1,4 @@
+import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import { asksBeyondTheShell, channelsBeyondTheTier, expect, watchTraffic } from '../../../tests/render/harness';
 import { failed, MoodBoardPage, NONE } from '../../../tests/render/moodboard-page';
@@ -108,6 +109,22 @@ test('shows loading, then a project as soon as its place answers, and never unav
   expect(read.unavailable, 'and the module is never unavailable').toBe(0);
 });
 
+test('shows a project as its place answers behind a first place that never does, and never unavailable', async ({ board }) => {
+  const places = ['k1', 's1', NONE, 'k2', FAILED, 'q2'];
+  const staged = await board.stage(places);
+  staged.hold(0);
+  await board.render(places, { intervalS: 20 });
+  const loadingWhileNoneCameBack = await board.root.locator('[data-module-loading]').isVisible();
+
+  await board.advanceTo(REQUEST_TIMEOUT_MS + 5_000);
+  const turn = await board.turn();
+
+  expect(loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
+  expect(turn.title, 'a project whose place answered is shown, the first place cut at its deadline').toMatch(/^(s1|k2|q2)$/);
+  expect(await board.root.locator('[data-module-loading]').count(), 'the loading marker is gone').toBe(0);
+  expect(await board.page.locator('[data-module-unavailable]').count(), 'and the module is never unavailable').toBe(0);
+});
+
 test('shows why its route failed when no place answers', async ({ board }) => {
   const reason = 'The projects source did not answer.';
   const places = Array(3).fill(failed('crafting', 503, reason, 'upstream_unavailable'));
@@ -122,16 +139,22 @@ test('shows why its route failed when no place answers', async ({ board }) => {
 test.describe('at a device pixel ratio of 2', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  test('asks for the box its photo element is drawn in, in device pixels, a read begun on a failed feed’s turn too', async ({ board }) => {
-    const places = ['Cabled hat', FAILED, 'Nine patch'];
-    const first = await board.open(places, { intervalS: 200 });
-    const photo = (await board.part('photo').boundingBox())!;
+  for (const { region, fractional } of [
+    { region: 'upper_third', fractional: true },
+    { region: 'top_left', fractional: false },
+  ]) {
+    test(`asks for the box its photo element is drawn in, in device pixels, in ${region}, a read begun on a failed feed’s turn too`, async ({ board }) => {
+      const places = ['Cabled hat', FAILED, 'Nine patch'];
+      const first = await board.open(places, { intervalS: 200, region });
+      const photo = (await board.part('photo').boundingBox())!;
 
-    const onTheFailedTurn = await board.at(250_000);
-    const next = await board.nextRead(places);
-    const asked = new Set(([...first.bodies, ...next.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
+      const onTheFailedTurn = await board.at(250_000);
+      const next = await board.nextRead(places);
+      const asked = new Set(([...first.bodies, ...next.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
 
-    expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
-    expect([...asked], 'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
-  });
+if (fractional) expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the ${region} photo box ${photo.width} × ${photo.height} has a side that is not a whole pixel`).toBe(true);
+      expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
+      expect([...asked], 'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
+    });
+  }
 });
