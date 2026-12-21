@@ -201,7 +201,7 @@ const standing = (turn: Turn, at?: number, photos?: number) => {
   return `${turn.name}/photo${step ?? '?'}`;
 };
 
-test('TST120: draws what its own route answered, and asks nothing else of anyone', async ({ page, baseURL }) => {
+test('draws what its own route answered, and asks nothing else of anyone', async ({ page, baseURL }) => {
   const traffic = watchTraffic(page);
   const rotation = await rotating(page, SURFACE, () =>
     staging(page, [named('Split Mountain', { photos: 2 }), named('Green River', { photos: 2 })], { intervalS: 20 }),

@@ -66,7 +66,7 @@ describe('the camping reading', () => {
     expect(stand.asked).toEqual(Array.from({ length: count }, (_, at) => ({ position: at + 1, photos, width: 300, height: 200 })));
   });
 
-  it('TST124: hands on only the place answered with a campground, as its name, park, state, descriptions and photos', async () => {
+  it('hands on only the place answered with a campground, as its name, park, state, descriptions and photos', async () => {
     stand.answer('1', campground('first', 3, { state: '', parkDescription: '' }));
     stand.answer('2', failing());
     stand.answer('3', none);
