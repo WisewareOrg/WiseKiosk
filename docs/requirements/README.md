@@ -68,15 +68,14 @@ against test functions measures nothing.
 
 **A `TST` item's text is a test case in DO-178C's sense — conditions, inputs and expected results —
 read as: given a precondition, apply a stimulus, observe a response.** It names the classes of input
-and every boundary its parent states a figure for, and where the response is observed — at the route,
-the page, the configuration — which is what places the test at its level. A property of a mechanism
-several modules share is proven by that mechanism's own tests, which need no `TST` item; a module's
-item asks only that the module reaches it, observed at the module's own interface, and links only to
-that module's requirements. Nor does the text carry a copy of its parent's: which clause it
-discharges is read at review, and a quotation goes stale on the parent's first reword. Which file
-holds the test, its cases within a class, its parametrisation and where it reads its expected value
-are the test procedure's: the test's own, reached through `references`, and free to change without a
-specification change.
+and every boundary its parent states a figure for. A property of a mechanism several modules share
+is proven by that mechanism's own tests, which need no `TST` item of their own; a module's item that
+relies on it is discharged by those tests, which it cites, and by the module's own check that it is
+wired to the mechanism, and links only to that module's requirements. Nor does the text carry a
+copy of its parent's: which clause it discharges is read at review, and a quotation goes stale on
+the parent's first reword. Which file holds the test, its cases within a class, its parametrisation
+and where it reads its expected value are the test procedure's: the test's own, reached through
+`references`, and free to change without a specification change.
 
 **`header` is machine-read, so it is constrained.** Prose cites an item by identifier and header
 together, the header carried verbatim inside an HTML comment ([`../CI.md`](../CI.md) § Documentation
