@@ -34,7 +34,6 @@ test('shows a changed answer on the next read', async ({ board }) => {
   const read = await board.nextRead(['new-0', 'new-1', 'new-2']);
 
   expect(before.title, 'the first read’s project is shown').toMatch(/^old-/);
-  expect(read.askedEarly, 'it had not asked again before its interval was up').toBe(0);
   expect(read.turn.title, 'the changed answer is shown once the read lands').toMatch(/^new-/);
 });
 

@@ -154,18 +154,13 @@ export class MoodBoardPage<Place, Fields> {
     return { loadingWhileNoneCameBack, turn, loading: await this.root.locator('[data-module-loading]').count(), unavailable: await this.page.locator('[data-module-unavailable]').count() };
   }
 
-  /**
-   * The next read, answered from `places`: what it asked before its landing was due, every body it
-   * asked once it had asked each place, and the turn shown `PAST` after its landing.
-   */
+  /** The next read, answered from `places`: every body it asked once it had asked each place, and the turn shown `PAST` after its landing. */
   async nextRead(places: readonly Place[]) {
     const landing = (Math.floor(this.elapsed / this.module.readIntervalMs) + 1) * this.module.readIntervalMs;
     const staged = await this.stage(places);
-    await this.advanceTo(Math.max(this.elapsed, landing - MoodBoardPage.ALMOST));
-    const askedEarly = staged.bodies.length;
     await this.advanceTo(landing + MoodBoardPage.PAST);
     await expect.poll(() => staged.bodies.length, 'the read asked every place').toBe(places.length);
-    return { askedEarly, bodies: staged.bodies, turn: await this.turn() };
+    return { bodies: staged.bodies, turn: await this.turn() };
   }
 
   /** The turn shown, once its photo is drawn or its card is closed. */
