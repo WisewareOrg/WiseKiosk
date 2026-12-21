@@ -13,12 +13,12 @@ rationale: |
   rationale lists is shown. The name's tails, the state's sources, the photos' order and the text
   turn's layout are the module's UI design spec's (Header; Body).
 ref: ''
-reviewed: Ae0qb2DjHGmLX4bdTsPmqZWs35ywjM0NfJzDo8Wr3nE=
+reviewed: 01sVgSa2tYTfheaRqDk9vkDPTe64KzucPnEksdJDNLo=
 status: accepted
 text: |
   Each campground the camping module shows shall be shown as the place it is: its name as a person
-  would say it, the park it is in and the state the source establishes for the campground, its own
-  photos and descriptions, and nothing else.
+  would say it, the park it is in and, where known, the state it is in, its own photos and
+  descriptions, and nothing else.
 verification-justification: |
   Settles, in the shaping, each tail form and each source of the state staged; at the route, a place
   answered with its own campground's fields and photos and nothing else of the source's; and, on

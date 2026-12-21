@@ -11,19 +11,19 @@ ref: ''
 references:
 - keyword: 'test(''TST140: shows one campground at a time'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: 'test(''TST140: a read landing mid-rotation'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: 'test(''TST140: a place answering before'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: 'test(`TST140: shows each of'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: test(`after ${row.intervals} intervals shows turn
   path: frontend/src/lib/moodboard/carousel.spec.ts
@@ -35,9 +35,9 @@ references:
   type: file
 - keyword: 'test(''TST140: a read left outstanding'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-reviewed: xzc-Cmgdczwn_LR9sXuGtzSrckWkEFM0rmy3VHIjETE=
+reviewed: mdse00cnbZgeV7cEF7LN74pOxwOHVCvVzlFxqP3YGSE=
 status: proposed
 text: |
   Given a rendered page under a driven clock at a configured interval other than the schema

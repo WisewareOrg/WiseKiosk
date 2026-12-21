@@ -1,26 +1,24 @@
 active: true
 derived: false
 header: |
-  The camping module's reads neither hold up the display nor grow the module's memory, however many places they fill
+  The camping module leaves the display unhindered for as long as it runs, however many places it fills
 level: 120
 links:
 - SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
 normative: true
 rationale: |
-  The backend may run on its own display's Pi Zero-class host, a minimum
-  SYS007<!-- The declared minimum host, and staying within it --> obliges WiseKiosk to run on (README
-  § Minimum specs), and where it does a cold read at the largest configuration fills every place
-  beside drawing the display (#709 Crafting's photo swap stalls the Pi Zero W panel). It is the
-  crafting module's limit, written again here rather than promoted to the framework, every module
-  standing alone, how reads are paced being the design's, recorded in the module contract's camping
-  record.
+  The backend may share its display's Pi Zero-class host, a minimum
+  SYS007<!-- The declared minimum host, and staying within it --> obliges WiseKiosk to run on
+  (README § Minimum specs), where a cold read at the largest configuration once stalled the panel
+  (#709 Crafting's photo swap stalls the Pi Zero W panel), and growth across reads is the same limit
+  over time. It is stated per module (ADR 0012 rev 3); how reads are paced is the module contract's
+  camping record.
 ref: ''
-reviewed: a3NdEiH8WmOAbR_i0pv540aKTnGXCNVTM7HP5TvYQCs=
+reviewed: UQQeGonZTa9qUDB58bZSwJ8bpaFUxhmYnlF522u3VwU=
 status: accepted
 text: |
-  The camping module shall carry out its reads, however many places they fill and for as long as the
-  display runs, without holding up the display's frames or its requests to the backend and without
-  growing the memory the module holds from one read to the next.
+  The camping module shall, however many places it fills, leave the display drawing and updating
+  unhindered for as long as the display runs.
 verification-justification: |
   Settles, on a rendered page at the largest count and photo number with camping's answers held open,
   that the display's own requests to the backend are answered within their deadlines, and, in the

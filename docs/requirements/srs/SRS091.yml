@@ -1,25 +1,25 @@
 active: true
 derived: false
 header: |
-  The deployer's key reaches only the camping source's records host, and never in a request's address
+  The deployer's key for the camping module's source reaches no host but its records host
 level: 94
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A key sent to the image host hands a credential to a host the source never named as its recipient,
-  and a key in an address is held as the key of every cached answer and carried in any failure that
-  echoes it, the leak paths SRS008<!-- No secret value in any backend output --> names. The form the
-  key travels in is the design's, recorded in the module contract's camping record.
+  A key sent to any other host, the source's own image host included, hands a credential to a host
+  the source never named as its recipient. The form the key travels in is the design's, chosen in
+  the module contract's camping record to keep it off the leak paths
+  SRS008<!-- No secret value in any backend output --> names.
 ref: ''
-reviewed: KM-Mncy0ZFwYFhLa-1Vnp1Mb-sIbKd-Gs_FH9nJAlVc=
+reviewed: wjvN842OqARNSofkCS1d5nXU_LE_Zt1fyjbgfUGni_o=
 status: accepted
 text: |
-  The deployer's key for the camping module's source shall reach only that source's records host, and
-  never in a request's address.
+  The deployer's key for the camping module's source shall reach no host but that source's records
+  host.
 verification-justification: |
-  Settles, at the module's route over staged hosts, the key reaching the records host, never in an
-  address and never the image host. Leaves unproven requests the staged reads do not cause, and what
-  the records host does with the key, its absence from replies and logs being
-  SRS008<!-- No secret value in any backend output -->'s.
+  Settles, at the module's route over staged hosts, the key reaching the records host and no request
+  to the image host carrying it, in a header or in its address. Leaves unproven requests the staged
+  reads do not cause, and what the records host does with the key, its absence from replies and logs
+  being SRS008<!-- No secret value in any backend output -->'s.
 verification-method: test

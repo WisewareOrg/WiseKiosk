@@ -68,10 +68,15 @@ against test functions measures nothing.
 
 **A `TST` item's text is a test case in DO-178C's sense — conditions, inputs and expected results —
 read as: given a precondition, apply a stimulus, observe a response.** It names the classes of input
-and every boundary its parent states a figure for, and where the response is observed — at the route, the page, the configuration — which is
-what places the test at its level. Which file holds the test, its cases within a class and its
-parametrisation are the test procedure's: the test's own, reached through `references`, and free to
-change without a specification change.
+and every boundary its parent states a figure for, and where the response is observed — at the route,
+the page, the configuration — which is what places the test at its level. A property of a mechanism
+several modules share is proven by that mechanism's own tests, which need no `TST` item; a module's
+item asks only that the module reaches it, observed at the module's own interface, and links only to
+that module's requirements. Nor does the text carry a copy of its parent's: which clause it
+discharges is read at review, and a quotation goes stale on the parent's first reword. Which file
+holds the test, its cases within a class, its parametrisation and where it reads its expected value
+are the test procedure's: the test's own, reached through `references`, and free to change without a
+specification change.
 
 **`header` is machine-read, so it is constrained.** Prose cites an item by identifier and header
 together, the header carried verbatim inside an HTML comment ([`../CI.md`](../CI.md) § Documentation
@@ -193,25 +198,22 @@ TST00x` line during validation — Doorstop noting a stubbed verification, not a
 
 The same idiom extends upward: a `SYS` or `SRS` item whose decomposition round has not yet arrived is
 committed **`active: false`** with its full content and attributes. The strict gate errors on any *active* parent with no child links, so an item is
-activated in the same change that writes its first child. Elsewhere `active: false` means retirement
-(ADR 0005 rev 6); an item carrying a pending note is awaiting decomposition or its verifying
-artifact, not retired.
+activated in the same change that writes its first child. `active: false` means pending and nothing else: an item no longer needed is deleted (§ Deletion),
+never left inactive.
 
-### Retirement
+### Deletion
 
-A retired item keeps its ID and its file — an ID is permanent, and the item is the record of an
-obligation that existed. It is `active: false`, its `rationale` states the ground on which the
-obligation fell and names the ticket that withdrew it, and its `text` is rewritten to read as a
-record rather than a demand. A `TST` item marks it in the header as `Retired:`, where a pending one
-carries `Pending:`; a `SYS` or `SRS` item carries no prefix, that convention being the `TST` tier's
-alone.
+An item no longer needed is deleted: its file is removed, and every reference to it, whether a link,
+a citation in another item, a `references` keyword, a test title or a document, is fixed in the same
+change. It is never retired, kept inactive or given a `Retired:` prefix. The reason it fell goes in
+the commit that removes it, where `git log` keeps it.
 
-An **active** child left linked to a retired parent fails the gate: Doorstop reports `no item with
-UID` for the parent it can no longer resolve, and exits non-zero whether or not `--error-all` is
-passed. An unresolvable *child* reference from an active parent is only a warning, and the asymmetry
-is the point — a missing parent breaks the trace, a missing child is a decomposition not yet written.
-An **inactive** child is invisible to it, and that is the case needing the discipline: a child of a
-retired item is retired in the same change or re-parented in it, whichever its own content supports.
+A child of a deleted item is deleted or re-parented in the same change, whichever its own content
+supports. An **active** child left linked to a missing parent fails the gate: Doorstop reports `no
+item with UID` for the parent it can no longer resolve, and exits non-zero whether or not
+`--error-all` is passed. An unresolvable *child* reference from an active parent is only a warning,
+and the asymmetry is the point: a missing parent breaks the trace, a missing child is a
+decomposition not yet written.
 
 Rewriting the parent's `text` and `rationale` is what moves its fingerprint, and every link stamped
 against it goes suspect. Flipping `active` moves nothing: it is not among the values the stamp hashes.

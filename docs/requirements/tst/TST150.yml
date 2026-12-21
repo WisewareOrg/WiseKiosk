@@ -4,7 +4,7 @@ header: |
   the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads
 level: 171
 links:
-- SRS118: nnQhFvHI0O3ZqCqHvhucSrwpOaoPYPzp1nUKdS_aWwU=
+- SRS118: -N3yotlEjPtvPegNxofgoCAXt4aR3LsdgiEtnYLdNzM=
 normative: true
 rationale: ''
 ref: ''
@@ -12,10 +12,6 @@ references:
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
   sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
-  type: file
-- keyword: 'it(''TST150: revokes every photo'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
   type: file
 - keyword: 'it(''SRS102: asks one place at a time'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -27,17 +23,13 @@ references:
   type: file
 - keyword: 'test(''TST150: answers the display’s liveness'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: 'it(''SRS118: holds no more photos after the last of many reads'
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
   type: file
-- keyword: 'TST123: asks for the configured'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
-  type: file
-reviewed: CWx5BDjMUBlPnX3An425gf5GhCZXBcES8qHJcjwJzxc=
+reviewed: DMPmiZwozTK6UcMcy4Mpnve5mfOMl1LFKqFqYUYWd8M=
 status: proposed
 text: |
   Given a rendered page placing the camping module at its largest count and photo number, the

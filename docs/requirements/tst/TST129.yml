@@ -4,7 +4,7 @@ header: |
   a campground is shown by its trimmed name, its park and state and its own descriptions in order, with nothing else on the card
 level: 151
 links:
-- SRS097: EHoMcjKdUOC9lEaVMp4MW1_FlnrHrhbUb0Yqtkw4vmE=
+- SRS097: kTRxjIfF_rkkRly_HFSA1ExTmxnS5BuhtL-wcOyAh78=
 normative: true
 rationale: ''
 ref: ''
@@ -17,27 +17,19 @@ references:
   path: backend/internal/modules/camping/camping_test.go
   sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
   type: file
-- keyword: 'it(''TST124: hands on only'
+- keyword: it('hands on only
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
+  sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
   type: file
 - keyword: 'test(''TST129: draws the campground’s name'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: 'test(''TST129: draws the park’s full name'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-- keyword: 'test(''TST129: draws the park’s description'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
-  type: file
-- keyword: 'test(''TST129: carries no text'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
-  type: file
-reviewed: iYNMZ9t5YpjkbPPHbFu6_6yOgnuCZXPX3y_yte5fvTw=
+reviewed: 7K2r7U4JtQoX7gNqGHTYizqmDVNdcL9WzE1d0q_0lmk=
 status: proposed
 text: |
   Given captured names and constructed cases in the module's shaping, without a network,

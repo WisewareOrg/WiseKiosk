@@ -13,16 +13,14 @@ references:
   path: backend/internal/modules/camping/camping_test.go
   sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
   type: file
-reviewed: PGLjkM5cli2ouehV2z5xqIhfNFW0A8HniH_oM5LCtDQ=
+reviewed: jIwXq9nw_xygexRl-452xH5ibsnbWKn1h1fL8lwfGBM=
 status: proposed
 text: |
-  Given captured records in the module's shaping, without a network, apply the module's
-  judgement of its candidates to a campground allowing neither trailers nor RVs ("take travel trailers
-  or RVs"); to one whose only photos are off the image host or on it over http, which the module may
-  not fetch ("a photo … of its own to show"); to one with an empty description of its own and one
-  whose description is only whitespace ("a description of its own to show"); and to campgrounds
-  allowing trailers only, RVs only, or whose only photo is on the image host; and observe the first
-  four left out and the rest kept.
+  Given captured records, in the module's shaping, apply its judgement of the candidates to a
+  campground allowing neither trailers nor RVs; to one whose only photos are off the image host or
+  on it over http, which the module may not fetch; to one with an empty description of its own and
+  one whose description is only whitespace; and to campgrounds allowing trailers only, RVs only, or
+  whose only photo is on the image host; and observe the first four left out and the rest kept.
 verification-justification: |
   Settles each exclusion and its boundary cases on the records captured. Leaves unproven that the
   source's account of a campground is true of it.

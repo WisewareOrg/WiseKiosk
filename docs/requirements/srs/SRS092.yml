@@ -12,7 +12,7 @@ rationale: |
   in the module's UI design spec (Foot; The turn floor). An omitted interval rises to the floor so
   that raising the photo count never refuses a configuration that set no interval.
 ref: ''
-reviewed: hRt0MQMhJdtRjdKCMszz4QbkMrGY8IBTdhh7MhhZ9ZU=
+reviewed: K52jtd7UXeFE15aSCM7OELbnKxsBucO4VAXfus5-dIs=
 status: accepted
 text: |
   The camping module shall let a deployer set how many campgrounds the display shows (1 to 24), how
@@ -20,11 +20,11 @@ text: |
   need to reveal its name and hold each photo, an omitted interval taking the longer of 45 seconds and
   that floor, and any other value being refused.
 verification-justification: |
-  Settles, in the configuration's validation, each bound admitted at it and refused just past it, the
-  floor at every photo count and the omitted interval on each side of 45 seconds, its checks reading
-  the floor's figures from the module's UI design spec (The turn floor; Body, photo turn), and, in the
-  page's read, the configured count and photo number reaching the requests. Leaves unproven what the
-  largest reading costs the hosts, which
-  SRS118<!-- The camping module's reads neither hold up the display nor grow the module's memory, however many places they fill -->
+  Settles, in the configuration's validation, each bound admitted at it and refused just past it,
+  the floor at every photo count and the omitted interval on each side of 45 seconds, its checks
+  reading the floor's figures from the module's UI design spec (The turn floor; Body, photo turn),
+  and, in the page's read, the configured count and photo number reaching the requests. Leaves
+  unproven what the largest reading costs the hosts, which
+  SRS118<!-- The camping module leaves the display unhindered for as long as it runs, however many places it fills -->
   bounds, and that the floor's figures hold for a viewer and for names the source publishes later.
 verification-method: test

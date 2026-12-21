@@ -237,11 +237,10 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   the test ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)). **The citation is the trace and
   nothing reads a test's name**, so reading a test's obligation means reading the item that cites it.
 
-  **A module's cited tests carry the citing item's id in the name they declare as well** —
-  `TestTST0NN_…`, `test('TST0NN: …')` — so a run naming a failure names the obligation with it. That
-  is a reading aid local to a module's own test files rather than a rule of the tree, and it obliges
-  nothing: a cited test in a module's own files carries the id, a cited test in a framework file does
-  not, and the framework one carrying none is correctly named.
+  **A cited test's declared name carries no item id.** The trace runs one way, from the item outward: the item's
+  `references` entry names the test, and nothing reads a test's name ([`requirements/README.md`](requirements/README.md)
+  § The V&V model: "No test file names a requirement ID"). Ids still standing in older module test names are removed
+  when those files are next edited.
   What such an entry guarantees, and what editing a referenced test costs, is a property of the
   specification rather than of the suite, so it is stated where the specification is:
   [`requirements/README.md`](requirements/README.md) § The V&V model.

@@ -4,7 +4,7 @@ header: |
   the configuration admits a camping count, photo number and turn interval at their bounds and refuses them just past, and the configured count and photo number reach each read's requests
 level: 172
 links:
-- SRS092: 4WEV7TRmCN03EuIYmeeJ0HeOXTDQ7JU8f6bVLe1bGro=
+- SRS092: HeZfEoh5tE7b5OpC23Q4IeIxd_kbepNh4wkcj7Evk_w=
 normative: true
 rationale: ''
 ref: ''
@@ -35,9 +35,9 @@ references:
   type: file
 - keyword: 'TST123: asks for the configured'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
+  sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
   type: file
-reviewed: 2mednFwzecNnKQfZbM16i3cskoKJUMAmAEcsxmFAii4=
+reviewed: qsXH1EjmpaYDClM2nNBdvpbk9PdqJZrQFpyYieGBGQM=
 status: proposed
 text: |
   Given a configuration naming the camping module's count of places and number of photos per

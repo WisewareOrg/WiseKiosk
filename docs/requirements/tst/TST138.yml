@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  the camping list is asked at most once a day, and parks only for places with none
+  the camping source is asked only for what a drawn campground needs, and for the list at most once a day
 level: 160
 links:
 - SRS103: rqxmwGYbmS_oABXx5Ksbr2rjZnUWaSo2HYLcF54vOt0=
@@ -21,23 +21,19 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
   type: file
-reviewed: AhrNuIEak-FCVgQDKgFNREkOUGcESJmdMnwzcmedGkI=
+reviewed: Di1eWGUMTePZ20ekVqZkDJ5MOHg-jGn6gx7-9-qMB-Y=
 status: proposed
 text: |
-  Given, at the module's route against a staged source that counts its requests for parks, some
-  places keeping a campground and others with none, apply a read's requests for every place, and
-  then a read in which every place keeps a campground, and observe parks asked no more times in the
-  first read than the places with none, and not at all in the second ("nothing a campground it draws
-  to show does not need"); and, given, in the framework's tests under their own clock, a held card,
-  observe it answered, up to just short of its reselection, without its campground drawn afresh. Given, at the
-  module's route under the module's own clock against a staged source that counts its requests for
-  the list, no list held, apply requests for several empty places, then a request for an empty place
-  just short of twenty-four hours after the list answered, and then one once they have passed, and
-  observe the list asked once over the first requests, not at all for the second, and once more for
-  the third ("for the list … no more than once in twenty-four hours").
+  Given, at the module's route, places some of which keep a campground, apply a read's requests, and
+  observe parks asked no more times than the places with none, and none when every place keeps one.
+  Given, at the module's route, a drawn campground with more photos than a request asks, apply that
+  request, and observe only that campground's photos fetched and no more than the request asks.
+  Given, at the module's route, no list held, apply requests for several empty places and one just
+  short of twenty-four hours after the list answered, and observe the list asked once.
 verification-justification: |
-  Settles the park count at its edge, a read of kept places asking for no park, and the list's hold at
-  its edge with fills within it sharing one answer. Leaves unproven a path no staged request reaches,
-  what the source makes of a park asked once a read for a place that stays empty, the list's bound
-  across a backend restart, and what the source makes of the rate.
+  Settles parks asked no more often than a read has places with none, a drawn campground's photos
+  alone fetched and no more than asked, and the list asked once up to just short of its day whatever
+  asks. Leaves unproven a path no staged request reaches, what the source makes of a park asked once
+  a read for a place that stays empty, the list's bound across a backend restart, and what the
+  source makes of the rate.
 verification-method: test

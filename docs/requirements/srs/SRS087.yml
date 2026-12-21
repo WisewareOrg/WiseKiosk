@@ -11,15 +11,13 @@ rationale: |
   width whatever the region. How the hidden part comes into view, and the interval floor that lets
   the feeds' titles finish within a turn, are the module's UI design spec's.
 ref: ''
-reviewed: Zev5KmgpaCuTWk6P4vIbP-qf_qnTw_7gf4Fc71VYpDg=
+reviewed: h4bGzL64apIySO7Udrqf9Fsll_8ukHsHcBo5fxLhCyE=
 status: accepted
 text: |
   The crafting module shall bring into view, as far as each turn allows, the part of a project's
   title that the card cannot show at once.
 verification-justification: |
-  Settles, on a rendered page under a driven clock with a title wider than the card, that the title
-  moves off its start once the opening hold is over, and, by the shared reveal's own tests, that it is
-  carried to the end of what it hides and returned. Leaves unproven how far a turn of a given interval
-  carries a long title, which no check reads against a figure, and titles and viewports the suites do
-  not supply.
+  Settles, on a rendered page under a driven clock, a title wider than the card moved off its start
+  within its turn. Leaves unproven how far a turn of a given interval carries a long title, which no
+  check this item's children cite reads, and titles and viewports the suites do not supply.
 verification-method: test

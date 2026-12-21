@@ -4,7 +4,7 @@ header: |
   a kept campground holds its place whatever its source does until its box changes or its reselection a day after its photos loaded, and the next read shows the new one
 level: 159
 links:
-- SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
+- SRS095: sU6_qBDrjxeqsDJyx_pzzNnbaeJFk52Tde-9aMd6zAY=
 normative: true
 rationale: ''
 ref: ''
@@ -15,7 +15,7 @@ references:
   type: file
 - keyword: 'test(''TST137: shows a changed answer'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
   path: backend/internal/moodboard/board_test.go
@@ -33,7 +33,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
   type: file
-reviewed: TuYzuFqy_46o_DgpDeK6Yg14rxTmsExgi_-ZESwYvjw=
+reviewed: 4Q2ZQnEpC-Py3as0OE7nv77ge0K-RJrQrsdp1gMTwv0=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground kept in a place, apply a

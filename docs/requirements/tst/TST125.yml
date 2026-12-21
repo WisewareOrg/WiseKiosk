@@ -4,15 +4,11 @@ header: |
   an empty camping place is filled at random with a different campground of those the module may show
 level: 169
 links:
-- SRS095: RVBBrIPsrKm2O84tFRu6YPtzsvVk0dYquO0D_MVJz_E=
+- SRS095: sU6_qBDrjxeqsDJyx_pzzNnbaeJFk52Tde-9aMd6zAY=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST125_AnEmptyPlaceIsFilledWithTheCampgroundItsDrawSelects
-  path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
-  type: file
 - keyword: func TestTST125_AnUndrivenDrawChoosesEveryEligibleCampgroundGivenManyFills
   path: backend/internal/modules/camping/route_test.go
   sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
@@ -21,7 +17,7 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
   type: file
-reviewed: wKnrCtfQKaOsZl1w_rf-aG72X60NtHGmOvOt5vPeX_k=
+reviewed: 2tSNucKLTFkbJaCr_b_CtiE_tk1FXEX2P9gIpEXC5j0=
 status: proposed
 text: |
   Given, at the module's route against a staged source whose campgrounds each carry distinct

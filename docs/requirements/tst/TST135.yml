@@ -4,7 +4,7 @@ header: |
   every camping place answered in time is shown, whatever happens to the others
 level: 157
 links:
-- SRS102: lL-vMh8xG8dPU4J7eXYOxTvZlLIB0pmeRjRe6OEvTr4=
+- SRS102: 8xMxD4xMtmQhUi0aDTxz9YJ2Xll716OBPDAItzinUo0=
 normative: true
 rationale: ''
 ref: ''
@@ -12,14 +12,6 @@ references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
   sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
-  type: file
-- keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
-  path: backend/internal/upstream/get_test.go
-  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
-  type: file
-- keyword: func TestBodyOverTheSizeBoundFails
-  path: backend/internal/upstream/get_test.go
-  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
   type: file
 - keyword: 'it(''SRS102: asks one place at a time'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -35,42 +27,27 @@ references:
   type: file
 - keyword: 'test(''TST137:'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: test('shows that it is reading until its route answers
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: 'test(''TST135: shows each campground'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-- keyword: 'TST123: asks for the configured'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
-  type: file
-reviewed: JstbtEHbo3z_YVZVi_Fw2X1G9bnkO4vJHusTmOThMMY=
+reviewed: PJZA2gak6USoU71LVrq_BF7WY2FjbiWsuD0mKGMyL1w=
 status: proposed
 text: |
-  Given, at the module's route through its own suppliers against a staged source whose campgrounds
-  lie in different parks, one park staged in turn to be refused by its status or not to parse, and
-  one campground's photo not to answer, while the rest answer, apply a request for every place, and
-  observe every place whose campground's park and photos answered answered with its campground; and,
-  in the framework's tests, an answer refused by its status or over the size ceiling reaching the
-  module as a failure of its fetch ("A failure shall cost the camping module's card only what
-  failed"). Given, in the page's read, a place whose answer never comes, apply one read, and observe
-  every other place with no campground still asked for on that read. Given, in the framework's
-  tests, the page's read under a driven clock against a stubbed route, a cold read whose every place
-  is answered just inside the time the framework gives one read, apply the read, and observe every
-  place's campground handed on; and, given the module's configuration at its largest count and photo
-  number, apply a read, and observe every place asked for. Given a rendered page with the module's
-  route stubbed, the first place asked not answered at all, and the places after it answered slowly
-  in turn, one with a failure and one with none, apply a cold read, and observe the module's loading
-  state and then each campground shown as its place answers, the first before the last place
-  answers, and never the unavailable state ("every campground the backend answers within the time
-  the framework gives one read is shown").
+  Given, at the module's route, places whose campgrounds' parks are refused or will not parse, or
+  whose photos do not answer, while the rest answer, apply a request for each place, and observe
+  every place whose campground answered answered with it. Given, on a rendered page, a cold read in
+  which the first place never answers and the others answer just inside the time the framework gives
+  one read, some with a failure or none, apply it, and observe each answered campground shown as it
+  answers and the card never shown as unavailable.
 verification-justification: |
-  Settles confinement for each source failure staged, a place never answered holding up no other's
-  request, and every place of a cold read shown when each fills just inside the time one read is
-  given. Leaves unproven an oversized answer handled apart from a refused one.
+  Settles confinement for each failure staged, a place never answered holding up no other, and every
+  campground answered just inside the time one read is given shown. Leaves unproven an oversized
+  answer handled apart from a refused one, and how long a cold read takes on the device.
 verification-method: test

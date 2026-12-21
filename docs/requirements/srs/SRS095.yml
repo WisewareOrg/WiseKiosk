@@ -1,26 +1,29 @@
 active: true
 derived: false
 header: |
-  The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded
+  While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show
 level: 98
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A viewer sees a settled sample rather than one that reshuffles on every read, a new box starting a
-  fresh one, and the list carries no order a viewer is owed, so every campground the module may show
-  has a chance at each reselection. A campground's record changes over weeks, so a day in its place
-  costs a viewer nothing, and how the draw is made is the module contract's camping record.
+  A viewer sees every place filled where there are campgrounds enough, and a settled sample rather
+  than one that reshuffles on every read, in time the whole range rather than the same few, since
+  the list carries no order a viewer is owed. A campground's record changes over weeks, so a day in
+  its place costs a viewer nothing, and how places are drawn, and from which moment the day runs, is
+  the module contract's camping record.
 ref: ''
-reviewed: gj_q_1x-nfPxzH04fUVLVumcvWqH7kuduUC7TeW-wn8=
+reviewed: hWQm-XHmqRCKTTzQtk4BscsXz9kh7hAQBErqpT2o0vk=
 status: accepted
 text: |
-  The campgrounds the camping module shows shall be different ones, drawn at random from those it may
-  show, each kept in its place until its box changes or its reselection a day after its photos loaded.
+  While its source answers, the camping module shall show as many different campgrounds as it has
+  places, or every one it may show where fewer, each for a day before its place is drawn afresh, or
+  less where its place's box changes, and in time every campground it may show.
 verification-justification: |
-  Settles, at the module's route under a driven clock and a driven draw, different campgrounds in
-  different places, each fill taking what its draw selects, every campground of a short list chosen
-  over many fills, and a kept campground holding its place whatever its source does until its box
-  changes or its reselection, and, on a rendered page, a reselected campground shown without a reload.
-  Leaves unproven that the draw is fair, and the reselection across a real day on a running backend.
+  Settles, at the module's route under a driven clock with its source answering, a different
+  campground in every place, a list shorter than the places shown whole with the rest left with
+  none, every campground of a short list chosen over many fills, a kept campground holding its place
+  through the list dropping or changing it until its day is out, and, on a rendered page, a
+  reselected campground shown without a reload. Leaves unproven "in time" beyond the short list a
+  check draws from, and the day across a real day on a running backend.
 verification-method: test

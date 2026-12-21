@@ -1,26 +1,25 @@
 active: true
 derived: false
 header: |
-  The camping module fetches photos only from its source's own image host, over https, and only for the campgrounds it draws to show, no more of each than configured
+  The camping module fetches photos only from its source's own image host, over https
 level: 93
 links:
 - SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
 normative: true
 rationale: |
-  A photo's address is third-party record content, so the module fetches only the photos its
-  configuration calls for, of the campgrounds it draws, from the one publisher it reads
-  (SYS004<!-- Upstream data reaches the display only through the backend -->; the module contract,
-  part 5). It is the crafting module's bound on its photos, written again here rather than promoted to
+  A photo's address is third-party record content, so the module fetches photos only from the one
+  publisher it reads (SYS004<!-- Upstream data reaches the display only through the backend -->; the
+  module contract, part 5), which photos of a campground it asks for being
+  SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s.
+  It is the crafting module's bound on its photos' host, written again here rather than promoted to
   the framework, every module standing alone.
 ref: ''
-reviewed: ivgbc2RRuctWSDzJTmiSnykaMGSJSm-imN81kZ3bl7A=
+reviewed: ed3oK5ZH2mrJI2lgADnfOBDIdYMreLYM5Funh1Rx3Dg=
 status: accepted
 text: |
-  The camping module shall fetch photos only from its source's own image host, over https, and only
-  for the campgrounds it draws to show, no more of each than its configuration names.
+  The camping module shall fetch photos only from its source's own image host, over https.
 verification-justification: |
-  Settles, in the module's shaping, each hostile address staged refused, and, at its route, only the
-  drawn campground's photos fetched, no more than a request's number, its checks reading which photos
-  come first from the module's UI design spec (The rulings this composition rests on). Leaves unproven
-  a hostile spelling the checks do not stage.
+  Settles, at the module's route, no request leaving for an address of each refused class a drawn
+  campground names among fetchable ones, and the image host fetched in any letter case. Leaves
+  unproven a hostile spelling the checks do not stage.
 verification-method: test

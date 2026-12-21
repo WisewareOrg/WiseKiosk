@@ -13,20 +13,15 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
   type: file
-- keyword: 'it(''SRS102: asks one place at a time'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-reviewed: TaX6kJ8_fydEcm4330StjQ5bsTZ0MGGx9bfRyEzI-1g=
+reviewed: GGs5l4kQLwbnqRgWxbdrME2i3ziUmFL9PK8XPJkqNt0=
 status: accepted
 text: |
-  Given a configuration naming for each craft a count and recent window that differ from each other
-  craft's and from the schema defaults, apply one read, and observe at the stubbed route that each
-  craft is asked for no more places than its count, each under its own craft's window, and that every
-  place with no project is asked for. Given a place whose answer never comes, apply one read, and
-  observe every other place with no project still asked for on that read.
+  Given, in the module's page read, a configuration naming for each craft a count and recent window
+  that differ from each other craft's and from the schema defaults, apply one read, and observe each
+  craft asked for no more places than its count, each under its own craft's window, and every place
+  with no project asked for.
 verification-justification: |
-  Settles that the configured count and window reach the requests, and that every place without a
-  project is asked on each read whatever another place's answer does. Leaves unproven the whole chain
-  from a request to the fill, which the route's checks hold.
+  Settles the configured count and window reaching each read's requests, and every place without a
+  project asked for. Leaves unproven the whole chain from a request to the fill, which the route's
+  checks hold.
 verification-method: test

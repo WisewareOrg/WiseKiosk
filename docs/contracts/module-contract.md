@@ -126,7 +126,7 @@ themeparks.wiki — and a new module joins it the same way.
    kept for the box it was made for, is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
    and the photo record's, kept per photo and box, is
    SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s; camping's card hold is
-   SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->'s, and its list and photo holds are
+   SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->'s, and its list and photo holds are
    SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s.)
 
    The module provides, in that same package, **the route's schema handler**: the method the
@@ -377,7 +377,7 @@ its route's worst case, its sequential outbound calls at that timeout or the bud
 sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
 keeps the default and the page asks for one card per place, one at a time, a free choice that meets
-SRS089<!-- The crafting module's reads neither hold up the display nor grow the module's memory, however many places they fill -->,
+SRS089<!-- The crafting module leaves the display unhindered for as long as it runs, however many places it fills -->,
 a read begun during a pass joining it. Each request has the deadline to itself and carries no read
 signal
 (SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). That is a stated exception to the
@@ -468,7 +468,7 @@ requirement owns a figure, the record names the requirement rather than the figu
 
 *How long it waits, and what one request costs.* Camping keeps `DefaultTimeout` for both its
 suppliers, and the page asks for one place at a time, a free choice that meets
-SRS118<!-- The camping module's reads neither hold up the display nor grow the module's memory, however many places they fill -->,
+SRS118<!-- The camping module leaves the display unhindered for as long as it runs, however many places it fills -->,
 each request with the deadline to itself and no read signal
 (SRS102<!-- A failure costs the camping card only what failed, and only when no campground is answered in time does the card say why -->),
 the stated exception to the deadline the page gives one read that crafting takes. A cold place
@@ -511,7 +511,7 @@ answer, the list being several megabytes, for the span
 SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->
 allows; the mood board holds each place's campground for the box it was
 made for until its reselection, as it holds crafting's card
-(SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->).
+(SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->).
 The page reads the module every five minutes, as it reads crafting, a free choice: it is how soon a
 reselected or refilled place reaches the screen, which nothing in the specification bounds. The
 defaults for the count of places and the photos per campground are the module's UI design spec's
@@ -521,9 +521,8 @@ its floor rule needing one.
 
 *Its remaining free choices.* The mood board serves one request at a time, holding its lock across the
 list, park and photo requests, so at most one outbound request is in flight. It fills an empty place
-with a campground drawn at random from the eligible ones no place holds, which is how it gives each
-the chance
-SRS095<!-- The camping module shows different campgrounds, drawn at random from those it may show, each kept in its place until its box changes or its reselection a day after its photos loaded -->
+with a campground drawn at random from the eligible ones no place holds, which is how it comes in time to show every campground, as
+SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->
 obliges, and asks for that campground's first photos on its image host, in the order its list names
 them, as many as the request names. A photo that fails without timing out, whether refused by the host, over a ceiling, or not decoding
 as a JPEG or a PNG image, the decoders the backend registers, is left out of its campground's photos
@@ -535,9 +534,10 @@ not asked for again, and the card's reselection stays a day from its draw. A pla
 campground's photos is admitted is answered with the first failure met, by its cause, and chosen for
 afresh on the next read. Each photo is shaped as crafting's is:
 cut about its centre to the box's proportions, scaled down and never up, and encoded as a JPEG at
-quality 85, with a transparent area left black. The key travels as a request header;
-SRS091<!-- The deployer's key reaches only the camping source's records host, and never in a request's address -->
-obliges only that it stays out of the address. A request names a place and a number of photos within
+quality 85, with a transparent area left black. The key travels as a request header, which keeps it out of every cached answer's key and out of any failure that echoes an address, the leak paths
+SRS008<!-- No secret value in any backend output -->
+names; SRS091<!-- The deployer's key for the camping module's source reaches no host but its records host -->
+obliges only that it reaches no host but the records host. A request names a place and a number of photos within
 the configuration's bounds
 (SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->),
 and a box whose width and height are each at least 1, with no upper bound: the photo is never

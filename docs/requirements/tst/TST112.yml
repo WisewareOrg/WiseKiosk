@@ -17,19 +17,11 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
   type: file
-- keyword: 'test(`TST112: '
-  path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
-  type: file
-- keyword: test(`after ${row.intervals} intervals shows turn
-  path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
-  type: file
 - keyword: 'test(''TST112: a reply outstanding'
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
   type: file
-reviewed: pmcmAYWMp75nGjIXUy24LepvINuKKOuqSmOcIfSQJf4=
+reviewed: eLU7b1vB6ZAgJaF5wWISdz1DUrcnhBej05pWcg_V-AI=
 status: accepted
 text: |
   Given a rendered page under a driven clock at a configured interval other than the schema default,

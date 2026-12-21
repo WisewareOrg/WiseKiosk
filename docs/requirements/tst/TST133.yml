@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  a camping read none of whose places comes back with a campground is the card's one turn, worded by its cause
+  a camping read none of whose places comes back with a campground says why, by its cause
 level: 155
 links:
-- SRS102: lL-vMh8xG8dPU4J7eXYOxTvZlLIB0pmeRjRe6OEvTr4=
+- SRS102: 8xMxD4xMtmQhUi0aDTxz9YJ2Xll716OBPDAItzinUo0=
 normative: true
 rationale: ''
 ref: ''
@@ -13,71 +13,39 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
   type: file
-- keyword: 'TST133, TST136: the second photo of the drawn campground refused'
-  path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
-  type: file
-- keyword: 'TST133: the first photo of the drawn campground timing out'
-  path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
-  type: file
 - keyword: 'TST133: every photo of the drawn campground refused'
-  path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
-  type: file
-- keyword: 'TST133: a later photo of the drawn campground timing out'
   path: backend/internal/modules/camping/route_test.go
   sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
   type: file
 - keyword: 'TST133: words a read none of whose places'
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
+  sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
   type: file
 - keyword: 'test(''TST133: draws a read with no campground'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
 - keyword: 'test(''TST133: draws a read no place answered'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: d5d781fb6bb5d2c7b2d15648f31e58313d43add999f19ae626f9deba13cb4080
+  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-- keyword: 'it(''TST124: hands on only'
+- keyword: it('hands on only
   path: frontend/src/modules/camping/camping.test.ts
-  sha: 9ef1e15f33c74377a7c87adae2469e0c11e58ef1ed5abb133e1ed50627b7991d
+  sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
   type: file
-- keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
-  path: backend/internal/upstream/get_test.go
-  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
-  type: file
-reviewed: xgIP7YZbEuHvSGI2vAqQbI3vP_QLv19a9kxG35MdCVg=
+reviewed: 8P6HYUpJ0mRwzRPQqZ7OURROrtMUwnK_VLZAjAOGHlY=
 status: proposed
 text: |
-  Given, at the module's route against a staged source, a list naming no eligible campground,
-  every eligible campground kept in another place, the list refused, the drawn campground's park
-  refused, and none of its photos answered, apply a request for a place, and observe it answered as
-  having no campground in the first two and with a failure in the rest. Given a drawn campground one
-  of whose photos is refused or undecodable while its others answer, apply a request for its place,
-  and observe it answered with the photos that answered and without that one; given a drawn
-  campground one of whose photos does not answer in time after others have answered, observe it
-  answered with the photos that answered before it and no later photo asked for; given a drawn
-  campground whose first photo does not answer in time, observe the place's failure. Given, in the
-  page's read against a
-  stubbed route, a read in which some place comes back, one answered as having none while every other
-  fails included, apply it, and observe a read none of whose places comes back with a campground, by a
-  failure, by none or by no answer, shown as the module's failure, one turn, and a read one of whose
-  places comes back with a campground shown by its campgrounds alone. Given a rendered page with the
-  module's route stubbed, apply a read in which no place comes back with a campground, one answered as
-  having none, and observe the card drawn as one turn, its rotation's only, with no campground turn.
-  Given, in the page's read against a stubbed route, the module's places left without a campground by
-  a failure, by answering as having none, or by not being answered, apply a read, and observe its
-  failure worded by that cause ("only when none is does the card's one turn say why", the wording and
-  the turn the module's UI design spec states, States).
+  Given, in the page's read, a read of the module's route in which no place comes back with a
+  campground, for each kind of cause, a place having none to show, the source failing and no answer
+  within the time the framework gives one read, apply it, and observe the reading say why by that
+  cause. Given, in the page's read, a read in which one place comes back with a campground while
+  every other fails or has none, apply it, and observe that campground handed on and no reason
+  given. Given, on a rendered page, a read in which no place comes back with a campground, because
+  none has one to show or because the source fails, apply it, and observe the card say why.
 verification-justification: |
-  Settles each way staged that a place is left without a campground at the route, that one photo
-  refused costs only that photo, that one photo timing out ends only that campground's fill, that a read
-  left with none is the card's one turn while a read with one is not, and its wording by each cause,
-  a park failing to parse being
-  TST135<!-- every camping place answered in time is shown, whatever happens to the others -->'s.
-  Leaves unproven a failure the staged source does not produce, which the framework's classification
-  covers, and whether a viewer across a room reads the turn as a failure.
+  Settles the reading saying why by each cause staged exactly when no place comes back with a
+  campground, and the rendered card saying why when none has one to show and when the source fails.
+  Leaves unproven the rendered card for a read with no answer in time, a failure the staged source
+  does not produce, and whether a viewer across a room reads the card as a failure.
 verification-method: test
