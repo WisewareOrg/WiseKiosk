@@ -324,17 +324,22 @@ test('shows why its route failed when no place answers', async ({ page }) => {
 test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  const region = 'upper_third';
-  test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ page }) => {
-    await holdHostClock(page, HOST_TIME);
-    const rotation = await staging(page, ['Cabled hat', FAILED_FEED, 'Nine patch'], { intervalS: 200 });
-    const photo = await rigOf(page).renderedWithALateFont(rotation.options, region);
-    await advanceHostClock(page, 250_000);
-    await expect(page.locator(`${MODULE} [data-card-status-label]`), 'sewing’s failed feed is the turn shown').toBeVisible();
+  for (const { region, fractional } of [
+    { region: 'upper_third', fractional: true },
+    { region: 'top_left', fractional: false },
+  ]) {
+    test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ page }) => {
+      await holdHostClock(page, HOST_TIME);
+      const rotation = await staging(page, ['Cabled hat', FAILED_FEED, 'Nine patch'], { intervalS: 200 });
+      const photo = await rigOf(page).renderedWithALateFont(rotation.options, region);
+      await advanceHostClock(page, 250_000);
+      await expect(page.locator(`${MODULE} [data-card-status-label]`), 'sewing’s failed feed is the turn shown').toBeVisible();
 
-    await advanceHostClock(page, READ_INTERVAL_MS - 250_000);
-    await expect.poll(() => rotation.bodies.length, 'a second read, begun on the failed feed’s turn, asked').toBe(6);
+      await advanceHostClock(page, READ_INTERVAL_MS - 250_000);
+      await expect.poll(() => rotation.bodies.length, 'a second read, begun on the failed feed’s turn, asked').toBe(6);
 
-    MoodBoardRig.assertBoxes(rotation.bodies, photo);
-  });
+      if (fractional) expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the ${region} photo box ${photo.width} × ${photo.height} has a side that is not a whole pixel`).toBe(true);
+      MoodBoardRig.assertBoxes(rotation.bodies, photo);
+    });
+  }
 });

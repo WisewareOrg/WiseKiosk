@@ -439,22 +439,27 @@ test('a turn change, a photo step and a landed read relabel in place', async ({ 
 test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  const region = 'upper_third';
-  test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ page }) => {
-    await holdHostClock(page, HOST_TIME);
-    const rotation = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
-    const photo = await rigOf(page).renderedWithALateFont(rotation.options, region);
+  for (const { region, fractional } of [
+    { region: 'upper_third', fractional: true },
+    { region: 'top_left', fractional: false },
+  ]) {
+    test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ page }) => {
+      await holdHostClock(page, HOST_TIME);
+      const rotation = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
+      const photo = await rigOf(page).renderedWithALateFont(rotation.options, region);
 
-    await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
-    await staging(page, [FAILED_SOURCE, FAILED_SOURCE], { intervalS: 200 });
-    await advanceHostClock(page, ALMOST + 1_500);
-    await expect(page.locator(`${MODULE} [data-card-status-label]`), 'the failed read is the closed card').toBeVisible();
-    const closed = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
-    await advanceHostClock(page, READ_INTERVAL_MS - 1_500);
-    await expect.poll(() => closed.bodies.length, 'a read begun on the closed card asked').toBe(2);
+      await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
+      await staging(page, [FAILED_SOURCE, FAILED_SOURCE], { intervalS: 200 });
+      await advanceHostClock(page, ALMOST + 1_500);
+      await expect(page.locator(`${MODULE} [data-card-status-label]`), 'the failed read is the closed card').toBeVisible();
+      const closed = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
+      await advanceHostClock(page, READ_INTERVAL_MS - 1_500);
+      await expect.poll(() => closed.bodies.length, 'a read begun on the closed card asked').toBe(2);
 
-    MoodBoardRig.assertBoxes([...rotation.bodies, ...closed.bodies], photo);
-  });
+      if (fractional) expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the ${region} photo box ${photo.width} × ${photo.height} has a side that is not a whole pixel`).toBe(true);
+      MoodBoardRig.assertBoxes([...rotation.bodies, ...closed.bodies], photo);
+    });
+  }
 });
 
 test('answers the display’s liveness while camping’s reads are held open at its largest configuration', async ({ page }) => {
