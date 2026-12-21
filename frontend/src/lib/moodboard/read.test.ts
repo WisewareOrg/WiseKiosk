@@ -116,9 +116,13 @@ describe('the place reader', () => {
     expect(places()?.get(4)?.kind, 'e, answering at its deadline, is cut').toBe('unread');
   });
 
-  it('asks for the box its photo element is drawn in, in device pixels rounded down, once the fonts are in', async ({ reader }) => {
+  it.for([
+    { shape: 'wide', box: { width: 300.5, height: 200.5 }, asked: '450×300' },
+    { shape: 'tall', box: { width: 120.5, height: 400.25 }, asked: '180×600' },
+  ])('asks for the box its photo element is drawn in, in device pixels rounded down, once the fonts are in: $shape', async ({ box, asked }, { reader }) => {
     const { mock, read } = reader();
     vi.stubGlobal('devicePixelRatio', 1.5);
+    mock.box = box;
     let fontsIn!: (value: unknown) => void;
     mock.fonts.ready = new Promise((resolve) => (fontsIn = resolve));
     const same = config();
@@ -134,8 +138,8 @@ describe('the place reader', () => {
     expect(askedBeforeTheFonts, 'nothing is asked while the fonts are loading').toBe(0);
     expect(
       (mock.asked as (Ask & { width: number; height: number })[]).map(({ width, height }) => `${width}×${height}`),
-      'each place at 300.5 × 200.5 drawn at a ratio of 1.5, 450.75 × 300.75, rounded down',
-    ).toEqual(Array(3).fill('450×300'));
+      `each place at ${box.width} × ${box.height} drawn at a ratio of 1.5, rounded down`,
+    ).toEqual(Array(3).fill(asked));
   });
 
   it('releases a place’s card when the next pass replaces it', async ({ reader }) => {

@@ -53,7 +53,9 @@ export class ReadMock<Body> {
   asked: Body[] = [];
   created: string[] = [];
   revoked: string[] = [];
-  private element = { getBoundingClientRect: () => ({ width: 300.5, height: 200.5 }) } as HTMLElement;
+  /** The box the photo element is drawn in, as the page measures it. */
+  box = { width: 300.5, height: 200.5 };
+  private element = { getBoundingClientRect: () => this.box } as HTMLElement;
   private mounted: { destroy?(): void } | void = undefined;
   private isMounted = false;
 
