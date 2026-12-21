@@ -90,31 +90,31 @@ describe('the place reader', () => {
   });
 
   it('standing down aborts the running pass, releases every card it holds, and writes no answer that arrives after', async () => {
-    let gate: (() => void) | undefined;
-    let signal: AbortSignal | undefined;
+    let holding = false;
+    const signals: AbortSignal[] = [];
+    const opens: (() => void)[] = [];
     standOf(
       spec(NAMES, async (input, init) => {
-        const { name } = JSON.parse(String(init?.body)) as Ask;
-        if (!gate || name !== 'b') return fetch(input, init);
-        signal = init?.signal ?? undefined;
-        await new Promise<void>((resolve) => (gate = resolve));
+        if (!holding) return fetch(input, init);
+        signals.push(init?.signal as AbortSignal);
+        await new Promise<void>((resolve) => opens.push(resolve));
         return Response.json({ photo: Buffer.from('late').toString('base64') });
       }),
     );
     const same = config();
     const reading = (await stand.pass(same)) as { data: { entries: readonly Entry[] } };
     expect(reading.data.entries, 'three cards held after the first pass').toHaveLength(3);
-    gate = () => {};
+    holding = true;
     const running = read(same).catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(10);
 
     stand.standDown();
-    const abortedAtStandDown = signal?.aborted;
-    gate();
+    const abortedAtStandDown = signals.length > 0 && signals.every((signal) => signal.aborted);
+    for (const open of opens) open();
     await vi.runAllTimersAsync();
     const settled = await running;
 
-    expect(abortedAtStandDown, 'the request running when the placement stood down was aborted').toBe(true);
+    expect(abortedAtStandDown, 'every request running when the placement stood down was aborted').toBe(true);
     expect(settled, 'the read rejects, for the torn-down host to discard').toBeInstanceOf(Error);
     expect([...stand.revoked].sort(), 'every photo made was released, the one that arrived late included').toEqual([...stand.created].sort());
     expect(reading.data.entries, 'and the placement holds nothing').toEqual([]);
