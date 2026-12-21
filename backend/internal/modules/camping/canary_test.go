@@ -42,7 +42,9 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 		if got.imageKeyInHeader != 0 {
 			t.Errorf("%d of %d image-host requests carried the planted value in a header, want none", got.imageKeyInHeader, got.image)
 		}
-		canarytest.AssertClean(t, "the served card", a.Recorder, logged)
+		if leaks := canarytest.Leaks(a.Recorder); len(leaks) != 0 {
+			t.Errorf("the served card: the planted value is in %v, want it nowhere", leaks)
+		}
 	})
 
 	t.Run("the key file unset", func(t *testing.T) {
@@ -62,8 +64,14 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 		if asked := w.Asked(""); asked != 0 {
 			t.Errorf("the hosts were asked %d times, want no request at all", asked)
 		}
-		canarytest.AssertClean(t, "the unresolvable key", a.Recorder, logged)
+		if leaks := canarytest.Leaks(a.Recorder); len(leaks) != 0 {
+			t.Errorf("the unresolvable key: the planted value is in %v, want it nowhere", leaks)
+		}
 	})
+
+	if strings.Contains(logged.String(), canarytest.Value) {
+		t.Errorf("the captured log carries the planted value: %q", logged)
+	}
 }
 
 // travel is how many requests went to the records host and how many of them carried the key in

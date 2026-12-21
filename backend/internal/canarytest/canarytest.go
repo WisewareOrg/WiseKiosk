@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -62,21 +63,17 @@ func CaptureLog(t testing.TB) *Log {
 	return captured
 }
 
-// AssertClean reports, for each place Value appears in the surface's response (its body, any header
-// value, and the captured log), an error naming the surface and the place.
-func AssertClean(t testing.TB, surface string, recorder *httptest.ResponseRecorder, logged *Log) {
-	t.Helper()
+// Leaks is every place Value appears in a response: "the body", and "the <name> header" for each
+// header value carrying it. It measures; the sweep that cites it judges.
+func Leaks(recorder *httptest.ResponseRecorder) []string {
+	var places []string
 	if strings.Contains(recorder.Body.String(), Value) {
-		t.Errorf("%s: the planted value is in the response body", surface)
+		places = append(places, "the body")
 	}
 	for name, values := range recorder.Header() {
-		for _, value := range values {
-			if strings.Contains(value, Value) {
-				t.Errorf("%s: the planted value is in the %s response header", surface, name)
-			}
+		if slices.ContainsFunc(values, func(value string) bool { return strings.Contains(value, Value) }) {
+			places = append(places, "the "+name+" header")
 		}
 	}
-	if strings.Contains(logged.String(), Value) {
-		t.Errorf("%s: the planted value is in the log", surface)
-	}
+	return places
 }

@@ -207,7 +207,12 @@ func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
 		if swept.recorder.Code != swept.status {
 			t.Errorf("%s: status = %d, want %d", swept.surface, swept.recorder.Code, swept.status)
 		}
-		canarytest.AssertClean(t, swept.surface, swept.recorder, logged)
+		if leaks := canarytest.Leaks(swept.recorder); len(leaks) != 0 {
+			t.Errorf("%s: the planted value is in %v, want it nowhere", swept.surface, leaks)
+		}
+	}
+	if strings.Contains(logged.String(), canarytest.Value) {
+		t.Errorf("the captured log carries the planted value: %q", logged)
 	}
 
 }

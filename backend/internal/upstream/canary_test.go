@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -14,6 +15,15 @@ import (
 // canaryQuery is the second outbound placement the canary supplier puts the
 // secret in, beside secretHeader.
 const canaryQuery = "apikey"
+
+// sweep fails where the planted value appears in a response's body or in any of its header values,
+// naming the surface that carried it.
+func sweep(t *testing.T, surface string, recorder *httptest.ResponseRecorder) {
+	t.Helper()
+	if leaks := canarytest.Leaks(recorder); len(leaks) != 0 {
+		t.Errorf("%s: the planted value is in %v, want it nowhere", surface, leaks)
+	}
+}
 
 // canaryConfig is the policy of a source needing secretName and placing it in
 // both an outbound header and an outbound query parameter.
@@ -63,7 +73,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 			t.Errorf("upstream saw parameter %s = %q, want the planted value", canaryQuery, query)
 		}
 
-		canarytest.AssertClean(t, "the served response", recorder, logged)
+		sweep(t, "the served response", recorder)
 	})
 
 	t.Run("an upstream echoing the secret in its error is not echoed on", func(t *testing.T) {
@@ -80,7 +90,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 				if header := fake.headerOf(secretHeader); header != canary {
 					t.Errorf("upstream saw header %s = %q, want the planted value", secretHeader, header)
 				}
-				canarytest.AssertClean(t, "the echoed upstream error", recorder, logged)
+				sweep(t, "the echoed upstream error", recorder)
 			})
 		}
 	})
@@ -115,7 +125,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 
 		recorder := askStation(handler, "keyed", "three")
 		wantFailure(t, recorder, http.StatusBadGateway, "keyed", "unreachable")
-		canarytest.AssertClean(t, "the transport failure", recorder, logged)
+		sweep(t, "the transport failure", recorder)
 	})
 
 	t.Run("an unresolvable secret is named and never shown", func(t *testing.T) {
@@ -135,7 +145,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 		if calls := fake.count(); calls != 0 {
 			t.Errorf("upstream saw %d calls, want no call at all", calls)
 		}
-		canarytest.AssertClean(t, "the unresolvable-secret failure", recorder, logged)
+		sweep(t, "the unresolvable-secret failure", recorder)
 	})
 
 	t.Run("the API paths no route serves", func(t *testing.T) {
@@ -152,7 +162,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 		}
 		for _, request := range requests {
 			recorder := ask(handler, request.method, request.target, "")
-			canarytest.AssertClean(t, request.method+" "+request.target, recorder, logged)
+			sweep(t, request.method+" "+request.target, recorder)
 		}
 	})
 
@@ -164,7 +174,10 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 		// A secret hashed, truncated or prefixed in the text is not caught.
 		recorder := answered(failingWith("keyed", errors.New("no row names this "+canary)))
 
-		canarytest.AssertClean(t, "the undistinguished failure", recorder, logged)
+		sweep(t, "the undistinguished failure", recorder)
 	})
 
+	if strings.Contains(logged.String(), canary) {
+		t.Errorf("the captured log output carries the secret value: %q", logged)
+	}
 }
