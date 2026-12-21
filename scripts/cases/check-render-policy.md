@@ -7,8 +7,8 @@ The recipe builds the render tier's production configuration
 (`frontend/vite.config.render.ts`) and previews it under `preview.headers` — the backend's tracked
 `csp.txt` and `permissions-policy.txt`, read by `frontend/vite.config.ts` — then runs the
 example-configuration and emission specs and the image-policy spec, an image drawn from a `blob:`
-URL as the mood boards draw their photos (cited by crafting's TST113<!-- A project's photo decodes and displays on the served page under its shipped policy --> and camping's
-TST142<!-- A photo carried in the camping answer decodes and displays on the served page under its shipped policy -->), at each of the three supported viewports.
+URL as the mood boards draw their photos (cited by crafting's TST113<!-- A project's photo decodes and displays under the display's shipped policy --> and camping's
+TST142<!-- A photo carried in the camping answer decodes and displays under the display's shipped policy -->), at each of the three supported viewports.
 `frontend/tests/render/harness.ts`'s `render()` collects every console message under this project
 and asserts none matches `Content Security Policy`, `Permissions-Policy` or `Unrecognized feature`.
 

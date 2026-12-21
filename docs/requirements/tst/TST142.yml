@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  a photo carried in the camping answer decodes and displays on the served page under its shipped policy
+  a photo carried in the camping answer decodes and displays under the display's shipped policy
 level: 164
 links:
-- SRS097: YHi07NQpmUzacEGCRlBGx-HyE-jcHgHEYWhM6TlS2ks=
+- SRS097: 0NGOJO_Fw44WEyWkgmSNrIU9CLUhxBpCmBb2z82rcfk=
 normative: true
 rationale: ''
 ref: ''
@@ -21,12 +21,12 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
   type: file
-reviewed: sQuvsE71KOk5Vc8jEHjrH_1SOM4TDpY_j4R-XLD5ZEU=
+reviewed: TY5nWZ6dmCB2X1Mk2yLF2_47RPD8_sOA0zs1qEmhQVQ=
 status: accepted
 text: |
-  Given the served page under the policy it ships with, its route stubbed to answer a place with a
-  campground and its photos, apply one read and a photo turn, and observe each photo decoded and
-  displayed, its natural width above zero.
+  Given the policy the display ships with and a place answered with a campground and its photos, apply
+  one read and a photo turn, and observe each photo decoded and displayed, its natural width above
+  zero.
 verification-justification: |
   Settles that the shipped page admits and decodes an image drawn from a blob: URL, and that camping
   draws each photo from a blob: URL of the media type its answer names. Leaves unproven that they

@@ -13,18 +13,18 @@ rationale: |
   rationale lists is shown. The name's tails, the state's sources, the photos' order and the text
   turn's layout are the module's UI design spec's (Header; Body).
 ref: ''
-reviewed: j6rF60I9iJ3hqplTQWxb1PmaTvSbKsA4tZISBAkbszQ=
+reviewed: Hanl21wrzI1__7HSHMbrjL0JHAIrUxoTBOY450I2gNk=
 status: accepted
 text: |
-  Each campground the camping module shows shall be shown as the place it is: its name as a person
-  would say it, the park it is in and, where known, the state it is in, its own photos and
-  descriptions, and nothing else.
+  Each campground the camping module shows shall be shown as the place it is: its name without the
+  administrative tails its source appends to it, the park it is in and, where known, the state it is
+  in, its own photos and descriptions, and nothing else.
 verification-justification: |
   Settles the name rule over each tail form staged, the state from each source staged and the cases
   where none is known, a place answered with its own campground's fields and photos and nothing else
   its records carry, the rendered card carrying the answered name, park, state and descriptions and
   no other text, image or link, a park's name wider than the card brought wholly into view within
   its campground's interval at the shortest interval admitted, and a photo decoding on the served
-  page. Leaves unproven whether a trimmed name reads as a person would say it, a tail of a kind the
-  checks do not stage, and that the source's records are right.
+  page. Leaves unproven a tail of a kind the checks do not stage, and that the source's records are
+  right.
 verification-method: test

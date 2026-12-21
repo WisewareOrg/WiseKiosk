@@ -127,7 +127,7 @@ themeparks.wiki — and a new module joins it the same way.
    and the photo record, kept per photo and box from the moment that photo answered, is
    SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s; camping's card hold is
    SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->'s, and its list and photo holds are
-   SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s.)
+   SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->'s.)
    The frontend shares the same way: the place reader, the rotation and the shell the two mood-board
    modules draw live in `frontend/src/lib/moodboard`.
 
@@ -321,7 +321,7 @@ parts of its response
 crafting for its crafts and places
 (SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->),
 and camping for its places
-(SRS102<!-- A failure costs the camping card only what failed, and only when no campground is answered in time does the card say why -->). Why it is not a
+(SRS102<!-- A failure costs the camping card only what failed, and the card says why if and only if no campground is answered in time -->). Why it is not a
 framework item, and what reopens that, is
 [ADR 0012 rev 4](../decisions/0012-module-requirements-in-tree.md)'s.
 
@@ -472,14 +472,14 @@ requirement owns a figure, the record names the requirement rather than the figu
 suppliers, and the page asks for one place at a time, a free choice that meets
 SRS118<!-- The camping module leaves the display unhindered for as long as it runs, however many places it fills -->,
 each request with the deadline to itself and no read signal
-(SRS102<!-- A failure costs the camping card only what failed, and only when no campground is answered in time does the card say why -->),
+(SRS102<!-- A failure costs the camping card only what failed, and the card says why if and only if no campground is answered in time -->),
 the stated exception to the deadline the page gives one read that crafting takes. A cold place
 request's worst case is its source's list where none is held, then the drawn campground's park and
 each of its photos asked one after another, as many as the request names, every call at
 `DefaultTimeout`, plus judging the list and shaping the photos, whose cost on the display's `armv6l`
 host is the on-device check's to measure, plus any wait behind a fill an earlier request left
 running. The list is asked only as
-SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->
+SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->
 allows, so only the first cold place after the held list lapses carries it. A request the page gives
 up on leaves its fill running and the campground kept, so the next request for that place gets it.
 
@@ -507,10 +507,10 @@ a failure for
 SRS106<!-- While its source is failing, the camping module asks it for the list or any one park at most once in five minutes -->'s
 span. The photos supplier holds no failure: the mood board's record of each photo that answered, kept for
 its box for
-SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s
+SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->'s
 span, decides which photo is asked for again. The route holds the eligible campgrounds of one list
 answer, the list being several megabytes, for the span
-SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->
+SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->
 allows; the mood board holds each place's campground for the box it was
 made for until its reselection, as it holds crafting's card
 (SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->).

@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A failing feed is asked once within its five-minute failure window
+  A failing feed is asked once within its parent's failure interval
 level: 131
 links:
 - SRS084: gH5hPXZwB50XFf17fgo7yB3RFko5t31naBDfzYXT4MM=
@@ -21,13 +21,13 @@ references:
   path: backend/internal/upstream/rate_test.go
   sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
   type: file
-reviewed: HFpnrj3CV4B-jMjtxIaHyTPQmVmn0tX2zR1qjoJGncg=
+reviewed: SFZ2PNTAIQaAxMFm69guxLwGAOfBofAgJ-zMqPMv3rg=
 status: accepted
 text: |
   Given a craft's feed refused, apply a request for an empty place of that craft and another just
-  short of five minutes later, and observe the feed asked once.
+  short of its parent's interval later, and observe the feed asked once.
 verification-justification: |
-  Settles one request for a failing feed over two requests just short of five minutes apart, the
-  only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound
-  across a backend restart.
+  Settles one request for a failing feed over two requests just short of its parent's interval
+  apart, the only side a ceiling obliges. Leaves unproven what the source makes of being retried,
+  and the bound across a backend restart.
 verification-method: test

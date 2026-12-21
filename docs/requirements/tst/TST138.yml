@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  the camping source is asked only for what a drawn campground needs, and for the list at most once a day
+  the camping source is asked only for what a drawn campground needs, and for the list at most once in its parent's interval
 level: 160
 links:
-- SRS103: X2lKiDsoxlC22RhS5uJ1arL_YhS9sqxao2-Z0l6uzHk=
+- SRS103: TyZA46DET5oNJjPXz98Z8UaobseT5Gd046Z9CFjOw4I=
 normative: true
 rationale: ''
 ref: ''
@@ -17,19 +17,19 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
   type: file
-reviewed: y7Mn6ADwRxLsKC5PgWhBjJjL5m2mKmqwdD_JoZu2KXE=
+reviewed: a-XNuA5t9vTpcvTFXmIDBHtfqedhFVFHmIBZrwS0W78=
 status: accepted
 text: |
   Given places some of which keep a campground, apply a read's requests, and observe parks asked no
   more times than the places with none, and none when every place keeps one. Given a drawn
   campground with more photos than a request asks, apply that request, and observe only that
   campground's photos fetched and no more than the request asks. Given no list held, apply requests
-  for several empty places and one just short of twenty-four hours after the list answered, and
-  observe the list asked once.
+  for several empty places and one just short of its parent's interval after the list answered,
+  and observe the list asked once.
 verification-justification: |
   Settles parks asked no more often than a read has places with none, a drawn campground's photos
-  alone fetched and no more than asked, and the list asked once up to just short of its day whatever
-  asks. Leaves unproven a path no staged request reaches, what the source makes of a park asked once
-  a read for a place that stays empty, the list's bound across a backend restart, and what the
-  source makes of the rate.
+  alone fetched and no more than asked, and the list asked once up to just short of its parent's
+  interval whatever asks. Leaves unproven a path no staged request reaches, what the source makes of
+  a park asked once a read for a place that stays empty, the list's bound across a backend restart,
+  and what the source makes of the rate.
 verification-method: test

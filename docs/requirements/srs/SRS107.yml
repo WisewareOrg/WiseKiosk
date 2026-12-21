@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The camping module shows its campgrounds one at a time at the configured interval, each long enough to see its photos and read its descriptions and whole name, a read neither restarting nor holding the rotation
+  The camping module shows its campgrounds one at a time at the configured interval, each with its photos, descriptions and whole name brought into view within it, a read neither restarting nor holding the rotation
 level: 110
 links:
 - SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
@@ -13,12 +13,12 @@ rationale: |
   spec's (Body; Header; The turn floor), the rotation being crafting's, written again here rather than
   promoted to the framework, every module standing alone.
 ref: ''
-reviewed: kKjXE5jicW74gk9Z7uy-IeWi1T14bZanTffArAq7Wgc=
+reviewed: GyRgOK58GPu2og05CDDapZgXYDuurfi542WzuuYlNU0=
 status: accepted
 text: |
   The camping module shall show its campgrounds one at a time, advancing at the configured interval,
-  each shown long enough for a viewer to see each of its photos, read its descriptions and its whole
-  name, without a read restarting or holding the rotation.
+  each of a campground's photos, its descriptions and the whole of its name brought into view within
+  its interval, without a read restarting or holding the rotation.
 verification-justification: |
   Settles, on a rendered page under a driven clock, one campground at a time in the order handed
   advancing at each interval, a read landing mid-turn or left outstanding neither restarting nor

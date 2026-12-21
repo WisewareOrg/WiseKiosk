@@ -10,11 +10,11 @@ rationale: |
   A photo's address is third-party record content, so the module fetches photos only from the one
   publisher it reads (SYS004<!-- Upstream data reaches the display only through the backend -->; the
   module contract, part 5), which photos of a campground it asks for being
-  SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s.
+  SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->'s.
   It is the crafting module's bound on its photos' host, written again here rather than promoted to
   the framework, every module standing alone.
 ref: ''
-reviewed: ed3oK5ZH2mrJI2lgADnfOBDIdYMreLYM5Funh1Rx3Dg=
+reviewed: 0JDpLV9RM5nC2L7KkwYT5AdESxKf9ZgJsu2z1yzaHus=
 status: accepted
 text: |
   The camping module shall fetch photos only from its source's own image host, over https.

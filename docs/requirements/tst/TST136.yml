@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  a camping photo that answers is fetched at most once in twenty-four hours for one box, whatever asks for it
+  a camping photo that answers is fetched at most once in its parent's interval for one box, whatever asks for it
 level: 158
 links:
-- SRS103: X2lKiDsoxlC22RhS5uJ1arL_YhS9sqxao2-Z0l6uzHk=
+- SRS103: TyZA46DET5oNJjPXz98Z8UaobseT5Gd046Z9CFjOw4I=
 normative: true
 rationale: ''
 ref: ''
@@ -25,15 +25,15 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
   type: file
-reviewed: UOkjNTIpQAtfJGNrY10ZPsueAPUxSeRTlXBKM8_cHzs=
+reviewed: 5kTb2vrVOgsSmwDZoCvGXoeLsq65bKVSe4tVcx8ly9M=
 status: accepted
 text: |
   Given, under a driven clock, a campground's photo fetched for a place at a box, apply a request
-  for that place at that box, and one asking another number of photos, up to just short of
-  twenty-four hours later, and observe the photo not fetched again; given a photo that answers but
+  for that place at that box, and one asking another number of photos, up to just short of its
+  parent's interval later, and observe the photo not fetched again; given a photo that answers but
   will not decode, apply two requests for its place, and observe it fetched once.
 verification-justification: |
-  Settles, at the module's route, one photo at one box not fetched again up to just short of its day
-  whatever camping's requests ask, a photo that will not decode included. Leaves unproven the bound
-  across a backend restart, the photo record being in memory.
+  Settles, at the module's route, one photo at one box not fetched again up to just short of its
+  parent's interval whatever camping's requests ask, a photo that will not decode included. Leaves
+  unproven the bound across a backend restart, the photo record being in memory.
 verification-method: test

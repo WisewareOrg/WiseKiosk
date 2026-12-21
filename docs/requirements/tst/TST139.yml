@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  a failing camping list or park is asked once within its five-minute failure window
+  a failing camping list or park is asked once within its parent's failure interval
 level: 161
 links:
 - SRS106: o5lrVKcQHgPE_YkjRcmKyGVPQW1PF_u0VxzjLeh2xxk=
@@ -21,13 +21,14 @@ references:
   path: backend/internal/upstream/rate_test.go
   sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
   type: file
-reviewed: ZnkXig89sSPs084e2zaZxGPIU_ibUYgXGGz0dZ66cAQ=
+reviewed: uP5UgkviMWon-NyBxIjBA_M0EWbFA1MfjEs5VVgutmk=
 status: accepted
 text: |
   Given the list refused, and separately one park refused, apply a request for an empty place and
-  another just short of five minutes later, and observe each asked once.
+  another just short of its parent's interval later, and observe each asked once.
 verification-justification: |
-  Settles one request for a failing list or park over two requests just short of five minutes apart,
+  Settles one request for a failing list or park over two requests just short of its parent's
+  interval apart,
   the only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the
   bound across a backend restart.
 verification-method: test

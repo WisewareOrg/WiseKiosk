@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A photo that answers is fetched at most once in twenty-four hours for one box, whatever asks for it
+  A photo that answers is fetched at most once in its parent's interval for one box, whatever asks for it
 level: 132
 links:
 - SRS085: EIc3DjCYTeCIY9po48C0wgWJSQ5svwo_P97CvIZfStw=
@@ -33,16 +33,16 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
   type: file
-reviewed: uzcc_ypWyAidRkfiU7rZaqE00xq0VvwO9U0sR3JfUK0=
+reviewed: jj6DKBVc599oGf8MsxwAoglnZ1AOcBxT0raJaMPgMjA=
 status: accepted
 text: |
   Given, under a driven clock, a project's photo fetched for a place at a box, apply, at that box, a
   request for that place under another window, a request for a place of another craft whose feed
-  names the same post, and a request for that place just short of twenty-four hours later, and
+  names the same post, and a request for that place just short of its parent's interval later, and
   observe the photo not fetched again; given a photo that answers but will not decode, apply two
   requests for its place, and observe it fetched once.
 verification-justification: |
-  Settles, at the module's route, one photo at one box not fetched again up to just short of its day
-  whatever asks for it, a photo that will not decode included. Leaves unproven the bound across a
-  backend restart, the photo record being in memory.
+  Settles, at the module's route, one photo at one box not fetched again up to just short of its
+  parent's interval whatever asks for it, a photo that will not decode included. Leaves unproven the
+  bound across a backend restart, the photo record being in memory.
 verification-method: test

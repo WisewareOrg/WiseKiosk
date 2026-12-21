@@ -4,7 +4,7 @@ header: |
   The deployer's key for the camping module's source reaches no host but its records host
 level: 94
 links:
-- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+- SYS003: x73sA6VMR9aDga-PqTW6L49gj-iwZdgTOg5xG8VhAwM=
 normative: true
 rationale: |
   A key sent to any other host, the source's own image host included, hands a credential to a host
@@ -12,7 +12,7 @@ rationale: |
   the module contract's camping record to keep it off the leak paths
   SRS008<!-- No secret value in any backend output --> names.
 ref: ''
-reviewed: wjvN842OqARNSofkCS1d5nXU_LE_Zt1fyjbgfUGni_o=
+reviewed: 2VHljTlUR6EaYYhQz4YLwq263wZ5XZ0MsaiJbLbldQE=
 status: accepted
 text: |
   The deployer's key for the camping module's source shall reach no host but that source's records

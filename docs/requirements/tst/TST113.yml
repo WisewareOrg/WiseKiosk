@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  A project's photo decodes and displays on the served page under its shipped policy
+  A project's photo decodes and displays under the display's shipped policy
 level: 135
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
@@ -21,12 +21,11 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: 0f16dFPQwKC3TNVCwG0F1Jl0Ien1ljZAO0jgZCwQ2W0=
+reviewed: 24jjAEqtqbvJR1kc7V5i6LSg5M1AEJqOna8OGThnaDg=
 status: accepted
 text: |
-  Given the served page under the policy it ships with, its route stubbed to answer a place with a
-  project, apply one read, and observe that project's photo decoded and displayed, its natural width
-  above zero.
+  Given the policy the display ships with and a place answered with a project, apply one read, and
+  observe that project's photo decoded and displayed, its natural width above zero.
 verification-justification: |
   Settles that the shipped page admits and decodes an image drawn from a blob: URL, and that crafting
   draws each project's photo from a blob: URL. Leaves unproven that it decodes on the device a viewer

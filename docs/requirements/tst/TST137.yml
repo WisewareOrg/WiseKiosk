@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  a shown campground keeps its place for a day, and the next read shows the one drawn afresh
+  a shown campground keeps its place for its day, and the next read shows the one drawn afresh
 level: 159
 links:
-- SRS095: sU6_qBDrjxeqsDJyx_pzzNnbaeJFk52Tde-9aMd6zAY=
+- SRS095: 611asbI_Mj3Dv9Z-nPgPBDyP-vp7hDgIYnfPDVvhhcs=
 normative: true
 rationale: ''
 ref: ''
@@ -38,15 +38,15 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
-reviewed: PgJYBWvUHV_Wsp0nCR1oC5gFsKJ0ESbncrGVOCFw2RA=
+reviewed: nYmKK_WZxhC4aWzUj74fJr7f8gG4k5FBwxUQU2qXx1k=
 status: accepted
 text: |
-  Given, under a driven clock, a campground shown in a place, apply requests for that place before a
+  Given, under a driven clock, a campground shown in a place, apply requests for that place before its
   day has passed since its place was filled, while the list drops or changes it, or the request asks
   another number of photos, and observe the same campground answered; apply a request just short of
-  a day after its place was filled and one once the day has passed, and observe the same campground
-  and then the place drawn afresh. Given a place drawn afresh, apply the page's next read, and
-  observe the new campground shown without a reload.
+  its day after its place was filled and one once its day has passed, and observe the same campground
+  and then the place drawn afresh. Given a place drawn afresh, apply the next read, and observe the
+  new campground shown without a reload.
 verification-justification: |
   Settles, at the module's route, a campground keeping its place through the list dropping or
   changing it and another number of photos, its place drawn afresh on each side of its day, and, on

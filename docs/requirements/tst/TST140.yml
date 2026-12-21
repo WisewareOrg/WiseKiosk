@@ -4,7 +4,7 @@ header: |
   campgrounds rotate one at a time at the configured interval, each photo and description shown within it, and a read neither restarts nor holds the rotation
 level: 162
 links:
-- SRS107: prmMHlY92gkxhLly8aVXiwZ2loFRekCfiNPAsU2OOAU=
+- SRS107: M0ADjPBkMHUMHQwaHSACyfsUGcHvikXsujp0t_WqWCk=
 normative: true
 rationale: ''
 ref: ''

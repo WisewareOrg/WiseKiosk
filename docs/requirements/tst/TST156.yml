@@ -4,7 +4,7 @@ header: |
   A kept project is answered for its place whatever its feed later names or answers, until its box changes
 level: 145
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
@@ -25,19 +25,19 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
   type: file
-reviewed: 6qmwWaFauvtRn0MyrAKxkxIvxeSLf2CS3m12EUn9a2o=
+reviewed: GBK0a_KjAx1DxywFqgNAgxs2rnatfxmjO4AfB8FoxkY=
 status: accepted
 text: |
   Given a project kept in a place, apply a request for that place under another window, and observe
   it answered with that project, its own title and photo. Given, under a driven clock, a project
-  kept in a place, apply, just short of twenty-four hours after its photo loaded, requests for that
+  kept in a place, apply, just short of the reselection time its parent states, requests for that
   place while its post has left the feed, the feed names other posts, or the feed fails, and observe
   the kept project answered. Given a craft whose recent window equals its count with every place
-  filled, apply, before twenty-four hours have passed, a request for each place at another box, and
+  filled, apply, before its reselection time, a request for each place at another box, and
   observe each place chosen afresh and answered with a project.
 verification-justification: |
   Settles a kept project's place outlasting another window, its post leaving the feed, the feed
-  changing and the feed failing up to just short of its twenty-four hours, and a box change
+  changing and the feed failing up to just short of its reselection time, and a box change
   refilling every place even when the window holds no unfetched photo. Leaves unproven a box change
   across a backend restart.
 verification-method: test

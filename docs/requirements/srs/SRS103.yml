@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day
+  While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day
 level: 106
 links:
 - SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
@@ -13,15 +13,16 @@ rationale: |
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->). What is
   held to meet it is the module contract's camping record.
 ref: ''
-reviewed: t3zXDAcbVvlj6czyxj6cfNnWjz_z-HKgB-3Q5H2-e-o=
+reviewed: zQpMqE_PczxCu2wvMt1eBJdgmQ9Np8SXn50V4T8_YTQ=
 status: accepted
 text: |
   While its source answers, the camping module shall ask it for nothing a campground it draws to show
-  does not need, and for the list, or for a photo for one box, no more than once in twenty-four hours.
+  does not need, and for the list, or for a photo, no more than once in twenty-four hours.
 verification-justification: |
   Settles, at the module's route, parks asked no more often than a read has places with none, a
   drawn campground's photos alone fetched and no more than a request asks, and the list and a photo
-  for one box each asked once up to just short of twenty-four hours whatever camping asks, a photo
-  that will not decode included. Leaves unproven a path no staged request reaches, the bounds across
-  a backend restart, which drops what is held, and what the source makes of the rate.
+  at its box each asked once up to just short of twenty-four hours whatever camping asks, a photo
+  that will not decode included. Leaves unproven a path no staged request reaches, a photo asked at a
+  second box, which a fixed layout never presents, the bounds across a backend restart, which drops
+  what is held, and what the source makes of the rate.
 verification-method: test

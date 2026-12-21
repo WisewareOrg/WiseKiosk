@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  a campground is shown by its name as a person would say it, its park, its state where known and its own descriptions
+  a campground is shown by its name without its administrative tails, its park, its state where known and its own descriptions
 level: 151
 links:
-- SRS097: YHi07NQpmUzacEGCRlBGx-HyE-jcHgHEYWhM6TlS2ks=
+- SRS097: 0NGOJO_Fw44WEyWkgmSNrIU9CLUhxBpCmBb2z82rcfk=
 normative: true
 rationale: ''
 ref: ''
@@ -41,7 +41,7 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
-reviewed: al7HLxpnaYEfX9NGTrPjronQBc6o0fblPRdBEkVS9Zs=
+reviewed: zp6eDwpHXJAeZYm66qXs4BlHjci6abd4V13CBuEd4wg=
 status: accepted
 text: |
   Given published names with surrounding whitespace, ending in a clause after a spaced dash, in a
@@ -62,6 +62,5 @@ verification-justification: |
   Settles the name rule over each tail form staged, the state from each source staged and the cases
   where none is known, the rendered card carrying the answered name, park, state and descriptions,
   and a park's name wider than the card brought wholly into view within its interval. Leaves
-  unproven whether a trimmed name reads as a person would say it, a tail of a kind the checks do not
-  stage, and that the source's records are right.
+  unproven a tail of a kind the checks do not stage, and that the source's records are right.
 verification-method: test

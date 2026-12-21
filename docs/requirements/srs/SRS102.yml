@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A failure costs the camping card only what failed, and only when no campground is answered in time does the card say why
+  A failure costs the camping card only what failed, and the card says why if and only if no campground is answered in time
 level: 105
 links:
 - SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
@@ -11,16 +11,15 @@ rationale: |
   record), and neither SYS001<!-- Failure is legible and proportionate --> nor
   SRS001<!-- A failed module shows why, and only that module --> reaches inside one module's
   reading, which is why each module states this for itself (the module contract, § Writing the
-  module's requirements). The card says why only when the confinement leaves it nothing to show,
-  which is why the two are stated together, and how it says why by cause is the module's UI design
-  spec's (States).
+  module's requirements). The card says why exactly when the confinement leaves it nothing to show,
+  and how it says why by cause is the module's UI design spec's (States).
 ref: ''
-reviewed: y3QW7KfqDCRnMw-Lk0V-bbrtS1R9YDaOU5O397VGHZU=
+reviewed: X6RKqb7D62-StLn_qnC2hspj2G_SDx0IpuLwL0BKBLU=
 status: accepted
 text: |
   A failure shall cost the camping module's card only what failed: every campground the backend
-  answers within the time the framework gives one read is shown, and only when none is does the card
-  say why.
+  answers within the time the framework gives one read is shown, and the card says why if and only if
+  none is.
 verification-justification: |
   Settles each source failure staged confined to its place, every campground answered within the
   time the framework gives one read shown whatever the others do, the reading saying why by each

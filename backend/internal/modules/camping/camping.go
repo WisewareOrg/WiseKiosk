@@ -196,7 +196,7 @@ func candidates(eligible []campground, photos int, done func(path string) bool) 
 	return out
 }
 
-// listHold is how long the eligible campgrounds of one list answer are kept (SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->), the list's own span.
+// listHold is how long the eligible campgrounds of one list answer are kept (SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->), the list's own span.
 const listHold = 24 * time.Hour
 
 // photoCeiling is the most bytes a photo's download may carry.
