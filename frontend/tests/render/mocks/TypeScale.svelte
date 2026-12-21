@@ -1,5 +1,5 @@
 <!-- One line at every step of the type scale, the caption step being the smallest the page draws. -->
-<div class="stub" data-stub="type-scale">
+<div class="mock" data-mock="type-scale">
   <p class="display">0123</p>
   <p class="headline">0123</p>
   <p class="section-header">Section</p>
@@ -9,7 +9,7 @@
 </div>
 
 <style>
-  .stub {
+  .mock {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);

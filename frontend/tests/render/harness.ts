@@ -118,7 +118,7 @@ export async function unmountApp(page: Page): Promise<void> {
  * exited.
  *
  * It also fails any test in which an element was added to or removed from `#app` after `render`
- * settled, outside a batch carrying a `STATE_MARKERS` element (TST117). `takeChurnRecord` reads that
+ * settled, outside a batch carrying a `STATE_MARKERS` element. `takeChurnRecord` reads that
  * record for a test to judge itself; `unmountApp` stops the watch before tearing the app down.
  */
 export const test = base.extend<
@@ -164,7 +164,7 @@ export const test = base.extend<
       const churned = await takeChurnRecord(page);
       if (churned.length > 0) {
         throw new Error(
-          `element(s) added or removed by an update that changed no state (TST117):\n  ${churned.join('\n  ')}\n` +
+          `element(s) added or removed by an update that changed no state:\n  ${churned.join('\n  ')}\n` +
             `An update that changes state is excused only by adding or removing an element carrying one of: ` +
             STATE_MARKERS.join(', '),
         );
@@ -221,7 +221,7 @@ function answerLiveness(liveness: Liveness): void {
  * the order they were registered, so the last call decides.
  *
  * Answered in the page rather than from a route because the shell measures its own deadline with
- * `AbortSignal.timeout`, which `page.clock` fakes: a deadline in driven time against an answer
+ * `AbortSignal.timeout`, which `page.clock` mocks: a deadline in driven time against an answer
  * travelling to a route handler and back in real time is missed under load, which stands the backend
  * down and back up under a test measuring something else. An answer given here settles in a
  * microtask of the clock the deadline is read from, so it cannot be stranded.
@@ -327,14 +327,14 @@ export async function holdHostClock(page: Page, when: Date): Promise<void> {
  * deadline it is measured against.
  *
  * One `runFor` over a long span fires every timer in that span before any ask those timers issued can
- * be answered from the runner, and `page.clock` fakes `AbortSignal.timeout`, so an ask carrying one
+ * be answered from the runner, and `page.clock` mocks `AbortSignal.timeout`, so an ask carrying one
  * has its deadline measured in that same driven time and meets it unanswered. A case advancing time
  * in a single jump then measures the page recovering from that rather than the cadence it is about,
  * and passes whether or not the cadence works at all. The liveness ask is not among them, being
  * answered in the page (`serveLiveness`); a module's read is, and the deadline it is held to is the
  * module's own read timeout.
  *
- * The step is taken from the shorter of the deadlines the page holds under the fake clock —
+ * The step is taken from the shorter of the deadlines the page holds under the mock clock —
  * liveness's and a module read's — rather than written here as a figure of its own, so an ask kept
  * inside either is inside every other, and a change to either timeout carries to this by itself.
  */
@@ -347,7 +347,7 @@ export async function advanceHostClock(page: Page, ms: number): Promise<void> {
 
 /** What a served module route was handed, for a test to read the ask back off. */
 export interface Served {
-  /** Every ask this stub answered, path and query, in the order it answered them. */
+  /** Every ask this mock answered, path and query, in the order it answered them. */
   readonly urls: string[];
   /** The body each of those asks carried, at the same index as its entry above. */
   readonly bodies: unknown[];

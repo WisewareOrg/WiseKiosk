@@ -6,7 +6,7 @@ import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
 import { modules } from './modules';
 
-/** The JSON body `read` posts, with the fetch stubbed to answer `{}`. */
+/** The JSON body `read` posts, with the fetch mocked to answer `{}`. */
 async function postedBody(read: () => Promise<unknown>): Promise<unknown> {
   let body: unknown;
   vi.stubGlobal('fetch', (_input: RequestInfo | URL, init?: RequestInit) => {
@@ -39,8 +39,8 @@ describe('the module registry', () => {
   });
 
   it('registers camping, read every five minutes', () => {
-    expect(modules.camping.component).toBe(Camping);
-    expect(modules.camping.readIntervalMs).toBe(5 * 60 * 1000);
+    expect(modules.camping.component, 'camping draws with its own component').toBe(Camping);
+    expect(modules.camping.readIntervalMs, 'camping is read every five minutes').toBe(5 * 60 * 1000);
   });
 
   it('registers park-wait-times, read on the cadence its requirements set', () => {

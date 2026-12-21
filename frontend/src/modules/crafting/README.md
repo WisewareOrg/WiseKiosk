@@ -9,7 +9,7 @@ each choice to the obligation it realises.
 
 *Rendered at the kiosk viewport (1920×1080) with the bundled Inter face and the live configuration's
 `edge_band` of 3, which makes a column 618.4 px wide. The closed park card is the real
-[park wait-times](../park_wait_times/README.md) component drawn from a stubbed reply in which every
+[park wait-times](../park_wait_times/README.md) component drawn from a mocked reply in which every
 ride of one park is closed, so the park's name, hours and rides are not live data. The two crafting
 cards are one card drawn in two states, side by side so they can be read against each other, which is
 why they touch where one placed module's card never would. Their placement is illustrative, as park's

@@ -546,7 +546,7 @@ backend, how its payload is read and how often. That second half is what makes a
 upstream-backed on this side, and it is bound in the registry rather than in the module so the
 component stays fed by its props alone. A name the registry cannot resolve renders as that
 region's own state rather than as an empty region. The render tier augments the registry with its own
-stubs rather than replacing it, so a module's render test exercises the registration the display ships
+mocks rather than replacing it, so a module's render test exercises the registration the display ships
 with while the framework's obligations are still read against shapes no product module has to supply.
 
 **Each placement gets a host of its own, and the host is where a module's reading lives.** Layout

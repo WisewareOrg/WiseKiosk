@@ -1,10 +1,10 @@
 <!-- Seed: a scrim spelled as a gradient rather than a solid, above the ceiling. -->
-<div class="stub" data-stub="gradient-scrim">
+<div class="mock" data-mock="gradient-scrim">
   <p class="line">Above the ceiling</p>
 </div>
 
 <style>
-  .stub {
+  .mock {
     padding: var(--space-sm);
     background-image: radial-gradient(rgb(170 170 170), rgb(0 0 0 / 0%));
   }

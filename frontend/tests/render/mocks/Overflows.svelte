@@ -1,12 +1,12 @@
 <!-- The same content as Fits, repeated until its box exceeds any region's. -->
-<div class="stub" data-stub="overflows">
+<div class="mock" data-mock="overflows">
   {#each Array.from({ length: 60 }, (_, line) => line) as line (line)}
     <p class="line">Overflows {line}</p>
   {/each}
 </div>
 
 <style>
-  .stub {
+  .mock {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);

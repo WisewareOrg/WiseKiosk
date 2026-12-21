@@ -2,7 +2,7 @@ import { EMISSION_CEILING, readEmission } from './emission';
 import { expect, render, test, type Fixture } from './harness';
 
 /**
- * TST045. Everything the page draws sits below the emission ceiling except text and imagery rendered
+ * Everything the page draws sits below the emission ceiling except text and imagery rendered
  * as content. Read over every element and every surface it emits from, and seeded in both directions:
  * the legal design must be reported clean, and each device the ceiling refuses must be reported.
  */
@@ -61,8 +61,8 @@ test('the page still draws the two things the exemption is for', async ({ page }
 
   // Without these the scan would report the same clean result having judged a page with no content
   // above the ceiling to exempt in the first place.
-  await expect(page.locator('[data-stub="bright-image"] img')).toBeVisible();
-  await expect(page.locator('[data-stub="type-scale"]')).toBeVisible();
+  await expect(page.locator('[data-mock="bright-image"] img')).toBeVisible();
+  await expect(page.locator('[data-mock="type-scale"]')).toBeVisible();
 });
 
 for (const seed of SEEDS) {

@@ -1,12 +1,12 @@
-<!-- Seed: a shadow lifting a glyph off its background, above the ceiling. -->
-<div class="stub" data-stub="scrim">
+<!-- Seed: a region fill spelled as a gradient rather than a solid, above the ceiling. -->
+<div class="mock" data-mock="gradient-fill">
   <p class="line">Above the ceiling</p>
 </div>
 
 <style>
-  .stub {
+  .mock {
     padding: var(--space-sm);
-    box-shadow: 0 0 1vh 1vh #aaa;
+    background-image: linear-gradient(#777, #222);
   }
 
   .line {

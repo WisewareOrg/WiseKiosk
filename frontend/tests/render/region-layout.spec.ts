@@ -1,7 +1,7 @@
 import { expect, overlaps, regionBoxes, render, test, type Fixture } from './harness';
 
 /**
- * TST035. Over a fixture whose content fits the regions it is given: every module renders in the
+ * Over a fixture whose content fits the regions it is given: every module renders in the
  * region the configuration names for it, no region holds a module named elsewhere, the laid-out
  * regions are pairwise disjoint, and the document does not scroll sideways.
  *
@@ -65,15 +65,15 @@ test.describe('the assembled page', () => {
     const occupancy = await page.evaluate(() =>
       [...document.querySelectorAll('[data-region]')].map((region) => ({
         region: region.getAttribute('data-region') ?? '',
-        stubs: [...region.querySelectorAll('[data-stub]')].map(
-          (stub) => stub.getAttribute('data-stub') ?? '',
+        mocks: [...region.querySelectorAll('[data-mock]')].map(
+          (mock) => mock.getAttribute('data-mock') ?? '',
         ),
       })),
     );
 
     expect(occupancy).toHaveLength(EXPECTED.size);
-    for (const { region, stubs } of occupancy) {
-      expect(stubs, region).toEqual(EXPECTED.get(region));
+    for (const { region, mocks } of occupancy) {
+      expect(mocks, region).toEqual(EXPECTED.get(region));
     }
   });
 
@@ -81,10 +81,10 @@ test.describe('the assembled page', () => {
     const contained = await page.evaluate(() =>
       [...document.querySelectorAll('[data-region]')].flatMap((region) => {
         const outer = region.getBoundingClientRect();
-        return [...region.querySelectorAll('[data-stub]')].map((stub) => {
-          const inner = stub.getBoundingClientRect();
+        return [...region.querySelectorAll('[data-mock]')].map((mock) => {
+          const inner = mock.getBoundingClientRect();
           return {
-            where: `${stub.getAttribute('data-stub')} in ${region.getAttribute('data-region')}`,
+            where: `${mock.getAttribute('data-mock')} in ${region.getAttribute('data-region')}`,
             inside:
               inner.left >= outer.left - 0.5 &&
               inner.right <= outer.right + 0.5 &&
@@ -105,7 +105,7 @@ test.describe('the assembled page', () => {
     const measured = await page.evaluate(() =>
       [...document.querySelectorAll('[data-region]')].map((region) => {
         const outer = region.getBoundingClientRect();
-        const inner = region.querySelector('[data-stub]')!.getBoundingClientRect();
+        const inner = region.querySelector('[data-mock]')!.getBoundingClientRect();
         return {
           region: region.getAttribute('data-region') ?? '',
           outer: { left: outer.left, right: outer.right, top: outer.top, bottom: outer.bottom },
@@ -184,7 +184,7 @@ test.describe('the assembled page', () => {
     expect(column, 'top_left').toBeDefined();
 
     // The width is read off the region itself, set for the read and put back, so no element is added
-    // to the watched tree (TST117<!-- A routine update neither adds nor removes an element -->).
+    // to the watched tree: a routine update neither adds nor removes an element.
     const exposed = await page.locator('[data-region="top_left"]').evaluate((region) => {
       const element = region as HTMLElement;
       const before = element.style.width;

@@ -26,24 +26,24 @@ var wantCSPFile string
 //go:embed permissions-policy.txt
 var wantPermissionsPolicyFile string
 
-// stubModules answers the schema's module data routes. This package's cases
+// mockModules answers the schema's module data routes. This package's cases
 // read the headers a response carries, not what a module makes of a request, so
 // the shared package names no module (docs/CI.md § Module and framework
 // structure).
-type stubModules struct{}
+type mockModules struct{}
 
-func (stubModules) PostApiWeather(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+func (mockModules) PostApiWeather(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
 // PostApiParkWaitTimes answers the way a module's failure does: an error status
 // carrying a JSON body.
-func (stubModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) {
+func (mockModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusBadGateway)
 }
 
-func (stubModules) PostApiCrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+func (mockModules) PostApiCrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
-func (stubModules) PostApiCamping(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+func (mockModules) PostApiCamping(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
 func answerJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
@@ -51,10 +51,10 @@ func answerJSON(w http.ResponseWriter) {
 }
 
 // schemaRoutes assembles the schema surface backend/cmd wires into newServer,
-// with the module data routes answered by the stand-in above.
+// with the module data routes answered by the mock above.
 type schemaRoutes struct {
 	health.Route
-	stubModules
+	mockModules
 }
 
 var _ boundary.ServerInterface = schemaRoutes{}
@@ -77,7 +77,7 @@ func assembled(t *testing.T) http.Handler {
 	return Wrap(mux)
 }
 
-// weatherBody is the body the weather case posts; the stand-in route reads none
+// weatherBody is the body the weather case posts; the mock route reads none
 // of it, since this test's route coverage is about the headers a served response
 // carries.
 const weatherBody = `{"lat":0,"lon":0}`

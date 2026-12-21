@@ -78,7 +78,7 @@ Which runner executes each tier is
 - **Unit** — `frontend/src/**/*.test.ts`, beside the source it exercises. Vitest's configured
   population is that glob, so a file matching it is reached and a file outside it is not.
 - **Render** — the framework's own, `frontend/tests/render/*.spec.ts`, one file per obligation, with
-  the stub components a fixture places under `frontend/tests/render/stubs/`; and a module's, in that
+  the mock components a fixture places under `frontend/tests/render/mocks/`; and a module's, in that
   module's own directory. Playwright's root is the frontend package and each population is named to
   it as patterns, so neither is reached by being the runner's default directory.
 - **Shared component** — `frontend/src/lib/<component>/*.spec.ts`, beside the component, mounted through a

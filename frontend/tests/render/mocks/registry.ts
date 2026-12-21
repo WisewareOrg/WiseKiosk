@@ -17,16 +17,14 @@ import Outlined from './Outlined.svelte';
 import Overflows from './Overflows.svelte';
 import RegionFill from './RegionFill.svelte';
 import Scrim from './Scrim.svelte';
-import Tall from './Tall.svelte';
 import Throws from './Throws.svelte';
 import TypeScale from './TypeScale.svelte';
 import Unavailable from './Unavailable.svelte';
 
-/** The display's own entries are spread last, so a stub cannot take a module's name. */
+/** The display's own entries are spread last, so a mock cannot take a module's name. */
 export const modules: Record<string, ModuleEntry> = {
   fits: { component: Fits },
   overflows: { component: Overflows },
-  tall: { component: Tall },
   'type-scale': { component: TypeScale },
   grouped: { component: Grouped },
   'bright-image': { component: BrightImage },

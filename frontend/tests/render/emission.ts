@@ -73,14 +73,14 @@ export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Prom
     const paint = canvas.getContext('2d', { willReadFrequently: true })!;
 
     function describe(element: Element): string {
-      const stub = element.closest('[data-stub]')?.getAttribute('data-stub');
+      const mock = element.closest('[data-mock]')?.getAttribute('data-mock');
       const region = element.closest('[data-region]')?.getAttribute('data-region');
       const classes = typeof element.className === 'string' ? element.className : '';
       return [
         element.tagName.toLowerCase(),
         classes ? `.${classes.trim().split(/\s+/).join('.')}` : '',
         region ? ` in ${region}` : '',
-        stub ? ` (stub ${stub})` : '',
+        mock ? ` (mock ${mock})` : '',
       ].join('');
     }
 

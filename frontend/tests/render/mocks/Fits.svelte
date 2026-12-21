@@ -1,10 +1,10 @@
 <!-- A module whose content fits any region it is given. -->
-<div class="stub" data-stub="fits">
+<div class="mock" data-mock="fits">
   <p class="line">Fits</p>
 </div>
 
 <style>
-  .stub {
+  .mock {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);

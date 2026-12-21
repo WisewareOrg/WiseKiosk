@@ -6,7 +6,7 @@
   exemption load-bearing: drop it and this element is reported, which is the whole claim the legal
   fixture rests on.
 -->
-<div class="stub" data-stub="bright-image">
+<div class="mock" data-mock="bright-image">
   <!-- `?no-inline` keeps the file a served one: the shipped `img-src` admits no `data:` URI. -->
   <img alt="A white field" src={new URL('./bright-image.gif?no-inline', import.meta.url).href} />
 </div>

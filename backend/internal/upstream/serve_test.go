@@ -25,7 +25,7 @@ func TestNonConformingParametersAreRejectedWithNoUpstreamCall(t *testing.T) {
 	if got := decoded(t, recorder)["message"]; got != "a station is required" {
 		t.Errorf("message = %v, want the module's own text verbatim", got)
 	}
-	if calls := rig.fake.count(); calls != 0 {
+	if calls := rig.mock.count(); calls != 0 {
 		t.Errorf("upstream calls = %d, want none", calls)
 	}
 
@@ -82,7 +82,7 @@ func TestARequestBodyIsDecodedStrictlyIntoTheModulesOwnType(t *testing.T) {
 		}
 	})
 
-	if calls := rig.fake.count(); calls != 0 {
+	if calls := rig.mock.count(); calls != 0 {
 		t.Errorf("the rejected requests made %d upstream calls, want none", calls)
 	}
 
@@ -198,9 +198,9 @@ func (d *drawn) Read(p []byte) (int, error) {
 func TestARequestBodyIsReadNoFurtherThanTheBound(t *testing.T) {
 	const bound = 1 << 10
 
-	fake := newFakeSource()
+	mock := newMockSource()
 	handler := assemble(map[string]http.Handler{
-		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), fake, newFakeClock().now))),
+		"readings": asRoute(stationRoute("readings", newSupplier(testConfig(), mock, newMockClock().now))),
 	})
 	padded := func(size int) string {
 		valid := `{"station":"one"}`
@@ -243,7 +243,7 @@ func TestARouteAnswersTheModuleRouteMethodOnly(t *testing.T) {
 		}
 	}
 
-	if calls := rig.fake.count(); calls != 0 {
+	if calls := rig.mock.count(); calls != 0 {
 		t.Errorf("upstream calls = %d, want none", calls)
 	}
 
@@ -262,7 +262,7 @@ func TestAPathNoEntryRegisteredIsUnknown(t *testing.T) {
 		wantRejection(t, ask(rig.handler, http.MethodPost, target, ""), http.StatusNotFound, "unknown-source")
 	}
 
-	if calls := rig.fake.count(); calls != 0 {
+	if calls := rig.mock.count(); calls != 0 {
 		t.Errorf("upstream calls = %d, want none", calls)
 	}
 }
@@ -272,14 +272,14 @@ func TestAPathNoEntryRegisteredIsUnknown(t *testing.T) {
 // where returning unwritten would emit an empty 200 and reusing an upstream
 // cause would blame an upstream that was never answering.
 func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
-	fake := newFakeSource()
+	mock := newMockSource()
 
-	// The fake source holds every call, so there is no answer to hand back and
+	// The mock source holds every call, so there is no answer to hand back and
 	// the ended context is what decides the response.
-	release := fake.hold()
+	release := mock.hold()
 	t.Cleanup(release)
 
-	route := stationRoute("readings", newSupplier(testConfig(), fake, newFakeClock().now))
+	route := stationRoute("readings", newSupplier(testConfig(), mock, newMockClock().now))
 	ended, cancel := context.WithCancel(context.Background())
 	cancel()
 
@@ -291,5 +291,5 @@ func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
 
 	// The flight the caller left behind still reaches the source, on its own
 	// goroutine.
-	waitFor(t, "the abandoned flight to reach the source", func() bool { return fake.count() >= 1 })
+	waitFor(t, "the abandoned flight to reach the source", func() bool { return mock.count() >= 1 })
 }

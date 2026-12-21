@@ -13,12 +13,12 @@ import {
 } from './harness';
 
 /**
- * TST040. A backend that stops answering under a page already serving its modules raises one
+ * A backend that stops answering under a page already serving its modules raises one
  * page-wide state rather than one per region — a module that reports its own failures stands down
  * instead of restating the outage — carrying a remediation distinct from the diagnosis it reports.
  *
- * The band clearance every laid-out region holds while that state is up is TST049's (SRS034); it is
- * read here because it needs this file's outage harness.
+ * The band clearance every laid-out region holds while that state is up is another obligation's; it
+ * is read here because it needs this file's outage harness.
  *
  * The displacement, recovery and report-legibility cases below are cited by no obligation, and are
  * kept deliberately: they cover behaviour this display chose rather than behaviour the tree demands.
@@ -79,11 +79,11 @@ test('stands a module down rather than letting it report the outage as its own',
 }) => {
   await render(page, REPORTING);
   const report = page.locator('[data-backend-unreachable]');
-  const stub = page.locator('[data-stub-unavailable]');
+  const mock = page.locator('[data-mock-unavailable]');
 
   // One page carried across the transition rather than two page loads: the module draws its own box
   // while the backend answers, so its absence afterwards is the page standing it down.
-  await expect(stub).toBeVisible();
+  await expect(mock).toBeVisible();
 
   await serveLiveness(page, 'abort');
 
@@ -92,7 +92,7 @@ test('stands a module down rather than letting it report the outage as its own',
   // display that renders nothing at all — and the report is awaited first, so the frame still
   // rendering the module before the ask returns is not read as the suppression.
   await expect(report).toHaveCount(1, { timeout: 2 * LIVENESS_INTERVAL_MS });
-  await expect(stub).toHaveCount(0);
+  await expect(mock).toHaveCount(0);
 });
 
 test('leaves the module free to report its own source while the backend answers', async ({
@@ -102,7 +102,7 @@ test('leaves the module free to report its own source while the backend answers'
 
   // What makes the suppression above readable: the module does draw its box, so its absence there is
   // the page standing it down rather than a module that renders nothing whatever it is told.
-  await expect(page.locator('[data-stub-unavailable]')).toBeVisible();
+  await expect(page.locator('[data-mock-unavailable]')).toBeVisible();
   await expect(page.locator('[data-backend-unreachable]')).toHaveCount(0);
   await expect(page.locator('[data-region]')).toHaveCount(REGIONS.size);
 });
@@ -111,8 +111,8 @@ test('displaces the layout rather than covering any of it', async ({ page }) => 
   await render(page, FIXTURE, 'frame', { healthz: 'abort' });
   await expect(page.locator('[data-backend-unreachable]')).toBeVisible();
 
-  // Counting the regions would pass over a state drawn on top of them, which is the failure SYS001
-  // rules out: what is still laid out has to be still readable.
+  // Counting the regions would pass over a state drawn on top of them, which is the failure to rule out:
+  // what is still laid out has to be still readable.
   const band = await stateBox(page);
   const laidOut = [...(await regionBoxes(page))];
   expect(laidOut).toHaveLength(REGIONS.size);
@@ -194,22 +194,22 @@ test('clears the state on its own once the backend answers again', async ({ page
 test('draws a stood-down module again once the backend answers', async ({ page }) => {
   await render(page, REPORTING);
   const report = page.locator('[data-backend-unreachable]');
-  const stub = page.locator('[data-stub-unavailable]');
+  const mock = page.locator('[data-mock-unavailable]');
 
   // One page carried across both transitions rather than two page loads: suppression written as a
   // teardown that never re-instantiates — a module destroyed on the signal, a store cleared and not
   // repopulated, a reachability read taken once at mount — leaves the region blank for as long as
   // the display runs. Only a restoration read on the page that was suppressed sees that.
-  await expect(stub).toBeVisible();
+  await expect(mock).toBeVisible();
 
   await serveLiveness(page, 'abort');
 
   await expect(report).toHaveCount(1, { timeout: 2 * LIVENESS_INTERVAL_MS });
-  await expect(stub).toHaveCount(0);
+  await expect(mock).toHaveCount(0);
 
   await serveLiveness(page, 'ok');
 
   // Two intervals, for the reason the clearing test above states.
-  await expect(stub).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
+  await expect(mock).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
   await expect(page.locator('[data-region]')).toHaveCount(REGIONS.size);
 });

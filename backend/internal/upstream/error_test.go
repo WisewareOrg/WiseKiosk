@@ -18,7 +18,7 @@ import (
 // moved fails beside the row it moved from. They are not spelled through the
 // code's own names: a name changed with its value would pass.
 
-// failingWith is a fake module whose Fetch answers what a test sets.
+// failingWith is a mock module whose Fetch answers what a test sets.
 func failingWith(module string, answer error) Route[stationRequest, map[string]any] {
 	return Route[stationRequest, map[string]any]{
 		Module: module,
@@ -55,8 +55,8 @@ func secretUnresolvable(t *testing.T) error {
 	// The path the secret was looked for at, which the wire message must not
 	// carry.
 	t.Setenv(secretName+"_FILE", filepath.Join(t.TempDir(), "no-such-secret"))
-	fake := newFakeSource()
-	_, err := Get(context.Background(), newSupplier(keyedConfig(), fake, newFakeClock().now), source+"q", raw)
+	mock := newMockSource()
+	_, err := Get(context.Background(), newSupplier(keyedConfig(), mock, newMockClock().now), source+"q", raw)
 	if err == nil {
 		t.Fatal("a keyed Get with no secret to read answered no error")
 	}
@@ -215,19 +215,19 @@ func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
 func TestAFailedExchangeIsThisModulesFailure(t *testing.T) {
 	rig := newRig(t, testConfig())
 
-	rig.fake.answers(http.StatusServiceUnavailable, "upstream is down")
+	rig.mock.answers(http.StatusServiceUnavailable, "upstream is down")
 	fields := wantFailure(t, rig.askStation("one"), http.StatusBadGateway, "readings", "upstream-status")
 	if message, _ := fields["message"].(string); !strings.Contains(message, "503") {
 		t.Errorf("message = %q, want the upstream status named", message)
 	}
 
-	rig.fake.answers(http.StatusOK, "this is not JSON")
+	rig.mock.answers(http.StatusOK, "this is not JSON")
 	wantFailure(t, rig.askStation("two"), http.StatusBadGateway, "readings", "malformed-payload")
 }
 
 func TestASourceThatCannotBeReachedIsThisModulesFailure(t *testing.T) {
 	rig := newRig(t, testConfig())
-	rig.fake.fails(errors.New("dial tcp: connection refused"))
+	rig.mock.fails(errors.New("dial tcp: connection refused"))
 
 	wantFailure(t, rig.askStation("one"), http.StatusBadGateway, "readings", "unreachable")
 }

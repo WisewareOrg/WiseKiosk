@@ -1,10 +1,10 @@
 <!-- Seed: an emitting surface above the ceiling. Placed by a fixture, never by the product. -->
-<div class="stub" data-stub="card">
+<div class="mock" data-mock="card">
   <p class="line">Above the ceiling</p>
 </div>
 
 <style>
-  .stub {
+  .mock {
     padding: var(--space-sm);
     border: 0.2vh solid #999;
   }

@@ -1,5 +1,5 @@
 <!-- The grouping vocabulary at its legal emission: a header's dim divider and a below-ceiling tint. -->
-<div class="stub" data-stub="grouped">
+<div class="mock" data-mock="grouped">
   <p class="header">Wait times</p>
   <div class="group">
     <p class="line">Big Thunder — 25 min</p>
@@ -8,7 +8,7 @@
 </div>
 
 <style>
-  .stub {
+  .mock {
     display: flex;
     flex-direction: column;
     gap: var(--space-md);

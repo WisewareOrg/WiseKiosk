@@ -1,12 +1,12 @@
-<!-- Seed: an emitting surface above the ceiling. Placed by a fixture, never by the product. -->
-<div class="stub" data-stub="outlined">
+<!-- Seed: a surface above the ceiling, spelled in a colour space Chrome preserves in computed style. -->
+<div class="mock" data-mock="modern-colour">
   <p class="line">Above the ceiling</p>
 </div>
 
 <style>
-  .stub {
+  .mock {
     padding: var(--space-sm);
-    outline: 0.2vh solid #999;
+    background-color: oklch(0.95 0 0);
   }
 
   .line {

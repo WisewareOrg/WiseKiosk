@@ -73,7 +73,7 @@ func TestASourceIsAskedOncePerCacheIntervalForOneLocation(t *testing.T) {
 	// and fewer would be one holding past its interval, which the same hour of
 	// polling is what shows.
 	want := int(overOneHour / heldFor)
-	if calls := rig.fake.count(); calls != want {
+	if calls := rig.mock.count(); calls != want {
 		t.Errorf("upstream calls in %s at a %s interval = %d, want %d", overOneHour, heldFor, calls, want)
 	}
 
@@ -95,7 +95,7 @@ func TestASecondRequestIsNeverOutstandingWhileAFirstHasNotAnswered(t *testing.T)
 	synctest.Test(t, func(t *testing.T) {
 		rig := held(t)
 
-		release := rig.fake.hold()
+		release := rig.mock.hold()
 		t.Cleanup(release)
 
 		answered := make(chan int, callers)
@@ -110,7 +110,7 @@ func TestASecondRequestIsNeverOutstandingWhileAFirstHasNotAnswered(t *testing.T)
 		if answers := len(answered); answers != 0 {
 			t.Errorf("%d of %d callers were answered while the source had not answered", answers, callers)
 		}
-		if calls := rig.fake.count(); calls != 1 {
+		if calls := rig.mock.count(); calls != 1 {
 			t.Errorf("outstanding upstream calls for one location = %d, want 1", calls)
 		}
 
@@ -120,7 +120,7 @@ func TestASecondRequestIsNeverOutstandingWhileAFirstHasNotAnswered(t *testing.T)
 				t.Errorf("a caller waiting on the one flight: status = %d, want %d", code, http.StatusOK)
 			}
 		}
-		if calls := rig.fake.count(); calls != 1 {
+		if calls := rig.mock.count(); calls != 1 {
 			t.Errorf("upstream calls for %d concurrent requests = %d, want the one they shared", callers, calls)
 		}
 	})
@@ -137,7 +137,7 @@ func TestASourceIsAskedOncePerFailureIntervalForOneLocation(t *testing.T) {
 	// The source is staged to fail rather than to be slow: a slow source that
 	// eventually answers is held for the success interval and measures nothing
 	// about this one.
-	rig.fake.answers(http.StatusServiceUnavailable, "the source is down")
+	rig.mock.answers(http.StatusServiceUnavailable, "the source is down")
 
 	for elapsed := time.Duration(0); elapsed < overOneHour; elapsed += askedEvery {
 		refused := rig.askStation("one")
@@ -151,7 +151,7 @@ func TestASourceIsAskedOncePerFailureIntervalForOneLocation(t *testing.T) {
 	// often: more would be a failure not held, and fewer would be one held past
 	// its interval, which a recovered source would then go unnoticed for.
 	want := int(overOneHour / retriedEvery)
-	if calls := rig.fake.count(); calls != want {
+	if calls := rig.mock.count(); calls != want {
 		t.Errorf("upstream calls in %s at a %s failure interval = %d, want %d", overOneHour, retriedEvery, calls, want)
 	}
 }
@@ -171,7 +171,7 @@ func TestARequestOverTheRateLimitIsRejected(t *testing.T) {
 	refused := rig.askStation("two")
 
 	wantRejection(t, refused, http.StatusTooManyRequests, "rate-limited")
-	if calls := rig.fake.count(); calls != 1 {
+	if calls := rig.mock.count(); calls != 1 {
 		t.Errorf("upstream calls = %d, want the one the bucket had a token for", calls)
 	}
 }

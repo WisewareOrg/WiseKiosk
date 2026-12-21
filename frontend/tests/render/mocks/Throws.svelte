@@ -16,13 +16,13 @@
 </script>
 
 {#if reachable}
-  <div class="stub" data-stub="throws" bind:this={el}>
+  <div class="mock" data-mock="throws" bind:this={el}>
     <p class="line">Throws</p>
   </div>
 {/if}
 
 <style>
-  .stub {
+  .mock {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);

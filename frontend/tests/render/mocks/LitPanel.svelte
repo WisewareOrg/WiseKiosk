@@ -1,12 +1,12 @@
-<!-- Seed: a region fill spelled as a gradient rather than a solid, above the ceiling. -->
-<div class="stub" data-stub="gradient-fill">
+<!-- Seed: an emitting surface above the ceiling. Placed by a fixture, never by the product. -->
+<div class="mock" data-mock="lit-panel">
   <p class="line">Above the ceiling</p>
 </div>
 
 <style>
-  .stub {
+  .mock {
     padding: var(--space-sm);
-    background-image: linear-gradient(#777, #222);
+    background: #888;
   }
 
   .line {
