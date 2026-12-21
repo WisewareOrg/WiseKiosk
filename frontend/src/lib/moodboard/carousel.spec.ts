@@ -33,3 +33,12 @@ test('restart returns the rotation to its first turn', async ({ page }) => {
   await expect(page.locator(TURN), 'the first turn is shown').toHaveText('1');
   await expect(page.locator(INDEX), 'at index 0').toHaveText('0');
 });
+
+test('advances nothing while it has no turns', async ({ page }) => {
+  await carousel(page, { turns: [] });
+
+  await advanceHostClock(page, 2 * SECONDS * 1000);
+
+  await expect(page.locator(TURN), 'no turn is shown').toHaveText('');
+  await expect(page.locator(INDEX), 'at index 0').toHaveText('0');
+});

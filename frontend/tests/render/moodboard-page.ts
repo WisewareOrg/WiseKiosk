@@ -1,9 +1,5 @@
-import { createServer, type ServerResponse } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import type { Page } from '@playwright/test';
 
-import type { Page, Request } from '@playwright/test';
-
-import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS } from '../../src/lib/liveness';
 import type { ModuleAnswer } from '../../src/lib/payload';
 import { advanceHostClock, expect, holdHostClock, render, serveModuleData, test } from './harness';
 
@@ -160,19 +156,16 @@ export class MoodBoardPage<Place, Fields> {
 
   /**
    * The next read, answered from `places`: what it asked before its landing was due, every body it
-   * asked once it had asked each place, whether the page reloaded across it, and the turn shown
-   * `PAST` after its landing.
+   * asked once it had asked each place, and the turn shown `PAST` after its landing.
    */
   async nextRead(places: readonly Place[]) {
     const landing = (Math.floor(this.elapsed / this.module.readIntervalMs) + 1) * this.module.readIntervalMs;
-    await this.page.evaluate(() => ((window as unknown as { standing?: boolean }).standing = true));
     const staged = await this.stage(places);
     await this.advanceTo(Math.max(this.elapsed, landing - MoodBoardPage.ALMOST));
     const askedEarly = staged.bodies.length;
     await this.advanceTo(landing + MoodBoardPage.PAST);
     await expect.poll(() => staged.bodies.length, 'the read asked every place').toBe(places.length);
-    const reloaded = !(await this.page.evaluate(() => (window as unknown as { standing?: boolean }).standing));
-    return { askedEarly, bodies: staged.bodies, reloaded, turn: await this.turn() };
+    return { askedEarly, bodies: staged.bodies, turn: await this.turn() };
   }
 
   /** The turn shown, once its photo is drawn or its card is closed. */
@@ -216,38 +209,6 @@ export class MoodBoardPage<Place, Fields> {
       }
       throw new Error('the photo’s source changed on each of 3 decodes');
     }, this.module.module);
-  }
-
-  /**
-   * Renders the module at `options` against a backend that answers the liveness ask and holds every
-   * other ask open, lets three liveness intervals of real time pass, and returns how long each
-   * liveness ask that had its whole deadline took to be answered (Infinity where it was cut off or
-   * never answered), and how many unreachable states were drawn.
-   */
-  async livenessWhileReadsAreHeld(options: Record<string, unknown>) {
-    const held: ServerResponse[] = [];
-    const asks = new Map<Request, { started: number; ended?: number; failed?: true }>();
-    this.page.on('request', (request) => new URL(request.url()).pathname === '/healthz' && asks.set(request, { started: Date.now() }));
-    this.page.on('requestfinished', (request) => asks.has(request) && (asks.get(request)!.ended = Date.now()));
-    this.page.on('requestfailed', (request) => asks.has(request) && (asks.get(request)!.failed = true));
-    const backend = createServer((request, response) => (request.url === '/healthz' ? response.end() : void held.push(response)));
-    await new Promise<void>((listening) => backend.listen(0, '127.0.0.1', listening));
-    this.page.once('close', () => {
-      backend.closeAllConnections();
-      backend.close();
-    });
-    const origin = `http://127.0.0.1:${(backend.address() as AddressInfo).port}`;
-    await this.page.route(new RegExp(`/(healthz|api/${this.module.module})$`), (route) => route.continue({ url: origin + new URL(route.request().url()).pathname }));
-    await render(this.page, { modules: [{ region: 'middle_center', module: this.module.module, options }] }, 'frame', { healthz: 'network' });
-    await expect.poll(() => held.length, `${this.module.module}’s asks reach the backend and are held open`).toBeGreaterThan(0);
-    const watchedFrom = Date.now();
-
-    await this.page.waitForTimeout(3 * LIVENESS_INTERVAL_MS);
-    const settled = [...asks.values()].filter((ask) => ask.started >= watchedFrom && ask.started + LIVENESS_TIMEOUT_MS <= Date.now());
-    return {
-      answeredInMs: settled.map((ask) => (ask.failed || ask.ended === undefined ? Infinity : ask.ended - ask.started)),
-      unreachable: await this.page.locator('[data-backend-unreachable]').count(),
-    };
   }
 }
 

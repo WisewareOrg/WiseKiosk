@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 
-import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
+import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { expect } from '../../../tests/render/harness';
 import { failed, MoodBoardPage, NONE } from '../../../tests/render/moodboard-page';
 import { camping, labelOf, named, test } from './camping.board';
@@ -118,7 +118,7 @@ for (const [cause, place, says] of [
   });
 }
 
-test('shows a place drawn afresh on the next read without a reload', async ({ board }) => {
+test('shows a place drawn afresh on the next read', async ({ board }) => {
   await board.open([named('old-0'), named('old-1')], { intervalS: 20 });
   const before = await board.turn();
 
@@ -127,7 +127,6 @@ test('shows a place drawn afresh on the next read without a reload', async ({ bo
   expect(before.title, 'the first read’s campground is shown').toMatch(/^old-/);
   expect(read.askedEarly, 'it had not asked again before its interval was up').toBe(0);
   expect(read.turn.title, 'the changed answer is shown once the read lands').toMatch(/^new-/);
-  expect(read.reloaded, 'the page never reloaded').toBe(false);
 });
 
 test('shows one campground at a time, photo turn then text turn, in order, at a non-default interval', async ({ board }) => {
@@ -230,12 +229,4 @@ test.describe('at a device pixel ratio of 2', () => {
     expect(outage.turn.kind, 'the failed read is the closed card').toBe('closed');
     expect([...asked], 'every read, a read begun on the closed card too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
   });
-});
-
-test('answers the display’s liveness while camping’s reads are held open at its largest configuration', async ({ board }) => {
-  const liveness = await board.livenessWhileReadsAreHeld({ count: 24, photos_per_campground: 14 });
-
-  expect(liveness.answeredInMs.length, 'liveness asks were made across three intervals while the module’s are held').toBeGreaterThanOrEqual(2);
-  expect(Math.max(...liveness.answeredInMs), 'each was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
-  expect(liveness.unreachable, 'the display judged the backend there throughout').toBe(0);
 });

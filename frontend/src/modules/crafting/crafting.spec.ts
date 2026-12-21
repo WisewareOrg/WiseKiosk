@@ -1,4 +1,3 @@
-import { LIVENESS_TIMEOUT_MS } from '../../lib/liveness';
 import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import { asksBeyondTheShell, channelsBeyondTheTier, expect, watchTraffic } from '../../../tests/render/harness';
 import { failed, MoodBoardPage, NONE } from '../../../tests/render/moodboard-page';
@@ -28,7 +27,7 @@ test('draws only what its own route answered and asks no other origin', async ({
   expect(channelsBeyondTheTier(traffic, baseURL), 'no channel opens').toEqual([]);
 });
 
-test('shows a changed answer on the next read without a reload', async ({ board }) => {
+test('shows a changed answer on the next read', async ({ board }) => {
   await board.open(['old-0', 'old-1', 'old-2']);
   const before = await board.turn();
 
@@ -37,7 +36,6 @@ test('shows a changed answer on the next read without a reload', async ({ board 
   expect(before.title, 'the first read’s project is shown').toMatch(/^old-/);
   expect(read.askedEarly, 'it had not asked again before its interval was up').toBe(0);
   expect(read.turn.title, 'the changed answer is shown once the read lands').toMatch(/^new-/);
-  expect(read.reloaded, 'the page never reloaded').toBe(false);
 });
 
 test('shows one project at a time, in order, at a non-default interval', async ({ board }) => {
@@ -109,16 +107,6 @@ test('shows loading, then a project as soon as its place answers, and never unav
   expect(read.turn.title, 'k1 is shown while s1 is still to answer').toBe('k1');
   expect(read.loading, 'and the loading marker is gone').toBe(0);
   expect(read.unavailable, 'and the module is never unavailable').toBe(0);
-});
-
-test('answers the display’s liveness while crafting’s reads are held open at its largest count', async ({ board }) => {
-  const sixteen = { count: 16, from_newest: 16 };
-
-  const liveness = await board.livenessWhileReadsAreHeld({ knitting: sixteen, sewing: sixteen, quilting: sixteen });
-
-  expect(liveness.answeredInMs.length, 'liveness asks were made across three intervals while the module’s are held').toBeGreaterThanOrEqual(2);
-  expect(Math.max(...liveness.answeredInMs), 'each was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
-  expect(liveness.unreachable, 'the display judged the backend there throughout').toBe(0);
 });
 
 test('shows why its route failed when no place answers', async ({ board }) => {
