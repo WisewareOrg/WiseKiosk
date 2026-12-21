@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import type { CampingPayload, CampingRequest } from '../../lib/boundary/client';
 import type { ModuleAnswer } from '../../lib/payload';
-import { boardTest, photoAt, type BoardModule } from '../../../tests/render/moodboard-page';
+import { boardTest, photoAt, type BoardModule, type Turn } from '../../../tests/render/moodboard-page';
 
 /** A campground as one place answers it; the photos are the number it carries. */
 type Campground = Omit<CampingPayload, 'mediaType' | 'photos'> & { photos?: number };
@@ -24,8 +24,8 @@ export const named = (name: string, fields: Partial<Campground> = {}): Campgroun
   ...fields,
 });
 
-/** Camping's page: place `at` answers its campground, photo `j` drawn as `photoAt(at * 16 + j)`; a turn is labelled `name/kind`, a photo turn by its step. */
-export const camping: BoardModule<Place, Awaited<ReturnType<typeof fields>>> = {
+/** Camping's page: place `at` answers its campground, photo `j` drawn as `photoAt(at * 16 + j)`. */
+export const camping: BoardModule<Place, Fields> = {
   module: 'camping',
   readIntervalMs: 5 * 60 * 1000,
   options: (places, intervalS = 45) => ({
@@ -46,8 +46,12 @@ export const camping: BoardModule<Place, Awaited<ReturnType<typeof fields>>> = {
           } satisfies CampingPayload,
         },
   fields,
-  label: (turn) => `${turn.title}/${turn.kind}${turn.kind === 'photo' && turn.photo !== null ? turn.photo % PHOTOS_A_PLACE : ''}`,
 };
+
+type Fields = Awaited<ReturnType<typeof fields>>;
+
+/** A turn labelled `name/kind`, a photo turn by its step. */
+export const labelOf = (turn: Turn<Fields>) => `${turn.title}/${turn.kind}${turn.kind === 'photo' && turn.photo !== null ? turn.photo % PHOTOS_A_PLACE : ''}`;
 
 /** Camping's own fields of the turn shown: which body is drawn, its park line and its paragraphs. */
 function fields(page: Page) {

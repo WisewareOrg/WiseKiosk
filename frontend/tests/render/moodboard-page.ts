@@ -44,8 +44,6 @@ export interface BoardModule<Place, Fields> {
   answer(place: Place, at: number, body: unknown): ModuleAnswer;
   /** The module's own fields of the turn shown, read in the page. */
   fields(page: Page): Promise<Fields>;
-  /** The turn as a rotation is told apart by. */
-  label(turn: Turn<Fields>): string;
 }
 
 /** The turn a card shows: its title, its closed status, its image elements and the photo it draws, by `pixelAt`'s `n`, and the module's own fields. */
@@ -214,15 +212,6 @@ export class MoodBoardPage<Place, Fields> {
       }
       throw new Error('the photo’s source changed on each of 3 decodes');
     }, this.module.module);
-  }
-
-  /** The labels of the turn shown after a read began and is held outstanding, and of the two after it, an interval apart. */
-  async turnsWhileAReadIsOutstanding(places: readonly Place[], intervalS: number) {
-    const staged = await this.open(places, { intervalS });
-    await this.advanceTo(this.module.readIntervalMs - MoodBoardPage.ALMOST);
-    staged.hold();
-    const start = this.module.readIntervalMs + MoodBoardPage.PAST;
-    return (await this.turnsAt([start, start + intervalS * 1000, start + 2 * intervalS * 1000])).map(this.module.label);
   }
 
   /**

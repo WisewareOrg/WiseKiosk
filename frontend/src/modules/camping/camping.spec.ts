@@ -3,7 +3,7 @@ import type { Locator } from '@playwright/test';
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { expect } from '../../../tests/render/harness';
 import { failed, MoodBoardPage, NONE } from '../../../tests/render/moodboard-page';
-import { camping, named, test } from './camping.board';
+import { camping, labelOf, named, test } from './camping.board';
 
 const { ALMOST } = MoodBoardPage;
 const READ_INTERVAL_MS = camping.readIntervalMs;
@@ -135,7 +135,7 @@ test('shows one campground at a time, photo turn then text turn, in order, at a 
 
   const shown = await board.turnsAt([0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5].map((turn) => turn * 30_000));
 
-  expect(shown.map(camping.label), 'each campground’s photo turn then its text turn, then the first again').toEqual(['Alpine/photo0', 'Alpine/text', 'Bog/photo0', 'Bog/text', 'Creek/photo0', 'Creek/text', 'Alpine/photo0']);
+  expect(shown.map(labelOf), 'each campground’s photo turn then its text turn, then the first again').toEqual(['Alpine/photo0', 'Alpine/text', 'Bog/photo0', 'Bog/text', 'Creek/photo0', 'Creek/text', 'Alpine/photo0']);
 });
 
 test('a read landing mid-turn moves on to the next turn, not the first', async ({ board }) => {
@@ -143,24 +143,13 @@ test('a read landing mid-turn moves on to the next turn, not the first', async (
   const places = [named('Alpine', { photos: 3 })];
   await board.open(places, { intervalS: 120 });
 
-  const before = camping.label(await board.at(READ_INTERVAL_MS - ALMOST));
-  const afterTheLanding = camping.label((await board.nextRead(places)).turn);
-  const later = camping.label(await board.at(READ_INTERVAL_MS + 30_000));
+  const before = labelOf(await board.at(READ_INTERVAL_MS - ALMOST));
+  const afterTheLanding = labelOf((await board.nextRead(places)).turn);
+  const later = labelOf(await board.at(READ_INTERVAL_MS + 30_000));
 
   expect(before, 'the read lands while the second photo is shown').toBe('Alpine/photo1');
   expect(afterTheLanding, 'the second photo is still the one shown, not the first again').toBe('Alpine/photo1');
   expect(later, 'and the next photo step is the third').toBe('Alpine/photo2');
-});
-
-test('a read left outstanding does not hold the rotation', async ({ board }) => {
-  const cycle = ['Alpine/photo0', 'Alpine/text', 'Bog/photo0', 'Bog/text'];
-
-  // The turns are 12.5 s and every measure falls inside the 35 s the framework gives the held ask.
-  const [first, ...next] = await board.turnsWhileAReadIsOutstanding([named('Alpine'), named('Bog')], 12.5);
-
-  const at = cycle.indexOf(first);
-  expect(at, `the turn shown after the read began, ${first}, is one of the rotation`).toBeGreaterThanOrEqual(0);
-  expect(next, 'with the read still outstanding, each interval moves one turn on').toEqual([cycle[(at + 1) % 4], cycle[(at + 2) % 4]]);
 });
 
 for (const photos of [1, 2, 3]) {

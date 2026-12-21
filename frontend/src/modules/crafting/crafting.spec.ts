@@ -54,16 +54,6 @@ test('shows one project at a time, in order, at a non-default interval', async (
   });
 });
 
-test('a reply outstanding does not hold the rotation', async ({ board }) => {
-  const cycle = [0, 1, 2, 3, 4].map((index) => `turn-${index}`);
-
-  const [first, ...next] = await board.turnsWhileAReadIsOutstanding(cycle, 11);
-
-  const at = cycle.indexOf(first);
-  expect(at, `the turn shown after the read began, ${first}, is one of the rotation`).toBeGreaterThanOrEqual(0);
-  expect(next, 'with the read still outstanding, each interval moves one turn on').toEqual([cycle[(at + 1) % 5], cycle[(at + 2) % 5]]);
-});
-
 test('a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ board }) => {
   const places = (second: Place) => ['k1', second, 'q1', 'k2', 's2', 'q2'];
   const cold = await board.open(places(FAILED), { intervalS: 120 });

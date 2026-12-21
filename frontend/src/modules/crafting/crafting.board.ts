@@ -20,7 +20,6 @@ export const crafting: BoardModule<Place, Awaited<ReturnType<typeof fields>>> = 
   placeOf: (body) => ((body as CraftingRequest).position - 1) * 3 + CRAFTS.indexOf((body as CraftingRequest).craft),
   answer: (place, at) => (typeof place !== 'string' ? place : { status: 200, data: { title: place, mediaType: 'image/jpeg', photo: photoAt(at) } satisfies CraftingPayload }),
   fields,
-  label: (turn) => turn.title,
 };
 
 /** Crafting's own fields of the turn shown: its image sources, and where its title and photo sit. */

@@ -149,6 +149,20 @@ describe('the place reader', () => {
     expect(mock.revoked, 'every card of the first pass, and none of the second').toEqual(first);
   });
 
+  it('keeps each place’s last answer in the reading until the next pass answers it', async ({ reader }) => {
+    const { mock, read } = reader();
+    const same = config();
+    const reading = (await mock.pass(same)) as Reading;
+    const [, , lastOfC] = reading.data.entries.map((entry) => entry.url);
+    mock.answer('c', never);
+
+    void read(same);
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS / 2);
+
+    expect(reading.data.entries.map((entry) => entry.name), 'every place is in the reading while c is still asked').toEqual(NAMES);
+    expect(reading.data.entries[2].url, 'c keeps the card of the pass before').toBe(lastOfC);
+  });
+
   it('standing down aborts the running pass, releases every card it holds, and writes no answer that arrives after', async ({ reader }) => {
     let holding = false;
     const signals: AbortSignal[] = [];

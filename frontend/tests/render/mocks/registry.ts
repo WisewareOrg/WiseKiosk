@@ -15,6 +15,7 @@ import LitPanel from './LitPanel.svelte';
 import ModernColour from './ModernColour.svelte';
 import Outlined from './Outlined.svelte';
 import Overflows from './Overflows.svelte';
+import Read from './Read.svelte';
 import RegionFill from './RegionFill.svelte';
 import Scrim from './Scrim.svelte';
 import Throws from './Throws.svelte';
@@ -30,6 +31,14 @@ export const modules: Record<string, ModuleEntry> = {
   'bright-image': { component: BrightImage },
   unavailable: { component: Unavailable },
   throws: { component: Throws },
+  read: {
+    component: Read,
+    read: async (_config, options) => {
+      const answer = await fetch('/api/read', { method: 'POST', body: '{}', ...options });
+      return { status: answer.status, data: await answer.json() };
+    },
+    readIntervalMs: 60_000,
+  },
 
   // Hosts for the shared components' own render specs: each `.mock.svelte` sits beside its component.
   'lib-card': { component: LibCardHost },
