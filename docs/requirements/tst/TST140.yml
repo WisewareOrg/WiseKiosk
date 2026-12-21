@@ -28,7 +28,7 @@ references:
 - keyword: it('keeps each place’s last answer in the reading until the next pass answers
     it'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
   type: file
 - keyword: test('moves to the next turn by key
   path: frontend/src/lib/moodboard/carousel.spec.ts
@@ -43,7 +43,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
   type: file
-reviewed: TEpPksWM56KGgwhtCretQkukLljnRq0oGaEsXSz2QE0=
+reviewed: Y63vyYNipjtAcVGttSu5YIZpN-vrWiKnG3_Nt7A2BNs=
 status: accepted
 text: |
   Given, under a driven clock, a configured interval other than the schema default, apply turns, a

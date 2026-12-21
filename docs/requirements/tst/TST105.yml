@@ -19,13 +19,13 @@ references:
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
   type: file
 - keyword: test(`draws ${row.state}`
   path: frontend/src/lib/moodboard/MoodBoard.spec.ts
   sha: d338df7cab6f91453e668239ffda9b3b5c8122bab2b93caf257f51c6857847da
   type: file
-reviewed: EIscFCcelppYlVTNfgAWPS5eCZB3A7pteUnMQ5crBS0=
+reviewed: kkwc9wK2-sJ8EgO91CALA6GI5O9H7GqX9Y5_lsJuEWk=
 status: accepted
 text: |
   Given one craft's feed refused, not parsing, or read empty while the others answer, apply a

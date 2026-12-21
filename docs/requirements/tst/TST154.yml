@@ -18,16 +18,16 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-- keyword: it('asks for the box its photo element is drawn in, in device pixels rounded
-    down, once the fonts are in'
+- keyword: '])(''asks for the box its photo element is drawn in, in device pixels
+    rounded down'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
   type: file
 - keyword: func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows
   path: backend/internal/photo/photo_test.go
   sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
   type: file
-reviewed: U8a8h7jwF8G0noxMonMDDOvIwX0lpWMqftGpDegAE_8=
+reviewed: YAg98SvOaT3wZGEqvxgHif254VragKTn-7QU6PuFd4o=
 status: accepted
 text: |
   Given a place whose source's photo is larger than either of two boxes, asked for at one box and

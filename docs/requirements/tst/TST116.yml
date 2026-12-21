@@ -27,13 +27,13 @@ references:
   type: file
 - keyword: it('a later pass on which every place fails
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
   type: file
 - keyword: test('shows why its route failed when no place answers
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: 7m6JlcmsGsFQKi5gA-9eHGNew7UT_2iksNNwVVW5-cY=
+reviewed: 1a4COgkJNXmKqKNEPLzyOziudgaWgm3NXfRA27xisDQ=
 status: accepted
 text: |
   Given, against a staged source, a craft's feed read empty, every post of its window kept in

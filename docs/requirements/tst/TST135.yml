@@ -27,7 +27,7 @@ references:
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
   path: backend/internal/moodboard/board_test.go
@@ -45,7 +45,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
   type: file
-reviewed: xEOs6v11n5kR0JMKHdL5vvPMI3eb_Q6LHtreASzWCVM=
+reviewed: 30bhPvc2k2iC7ylIzx84STHrmAq3FN7wCLbR073aeXU=
 status: accepted
 text: |
   Given places whose campgrounds' parks are refused or will not parse, or whose photos do not
