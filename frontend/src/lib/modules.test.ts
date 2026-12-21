@@ -27,7 +27,7 @@ describe('the module registry', () => {
     expect(modules.clock.read).toBeUndefined();
   });
 
-  it('registers weather, read on the cadence SRS046/SRS047 set', () => {
+  it('registers weather, read on the cadence its requirements set', () => {
     expect(modules.weather.component).toBe(Weather);
     expect(modules.weather.readIntervalMs).toBe(5 * 60 * 1000);
   });
@@ -43,7 +43,7 @@ describe('the module registry', () => {
     expect(modules.camping.readIntervalMs).toBe(5 * 60 * 1000);
   });
 
-  it('registers park-wait-times, read on the cadence SRS062/SRS063 set', () => {
+  it('registers park-wait-times, read on the cadence its requirements set', () => {
     expect(modules.park_wait_times.component).toBe(ParkWaitTimes);
     expect(modules.park_wait_times.readIntervalMs).toBe(5 * 60 * 1000);
   });

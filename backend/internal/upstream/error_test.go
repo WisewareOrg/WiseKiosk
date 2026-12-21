@@ -104,7 +104,6 @@ func outcomeRows() []outcomeRow {
 	}
 }
 
-// TST029<!-- Rejected-request client-contract test -->
 func TestEveryOutcomeCarriesItsOwnStatusAndCause(t *testing.T) {
 	for _, row := range outcomeRows() {
 		t.Run(row.name, func(t *testing.T) {
@@ -166,7 +165,6 @@ func TestAPayloadIsWrittenAsItsEncodingAlone(t *testing.T) {
 	}
 }
 
-// TST029<!-- Rejected-request client-contract test -->
 func TestNoTwoCausesShareASpelling(t *testing.T) {
 	// Every cause the server answers with, compared against every other, read off
 	// the wire. A row consolidated onto another's spelling stays green in every
@@ -197,7 +195,6 @@ func TestNoTwoCausesShareASpelling(t *testing.T) {
 
 // A module returning an error no row names is a module bug. It is logged with the
 // module named and answered as an undistinguished failure, not left unwritten.
-// TST029<!-- Rejected-request client-contract test -->
 func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
 	logged := canarytest.CaptureLog(t)
 

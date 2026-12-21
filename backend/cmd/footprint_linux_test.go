@@ -171,7 +171,6 @@ func issue(server http.Handler, index int, suffix string) *httptest.ResponseReco
 // fixed interval, and judges the post-warmup series with the three predicates
 // beside it. An idle sample taken before anything has issued a request is what
 // the descriptor margin is measured against.
-// TST004, TST043, TST044
 func TestRunningFootprintStaysBounded(t *testing.T) {
 	canarytest.Plant(t, canarySecret)
 	t.Setenv("NPS_API_KEY_FILE", os.Getenv(canarySecret+"_FILE"))

@@ -363,8 +363,8 @@ describe('the configuration validator', () => {
   });
 });
 
-// The crafting module's section. The bounds are SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s literals, stated again here rather than
-// derived from the backend's (TST095<!-- The configuration admits a craft's count and window at their bounds and refuses them just past -->: each side holds the same literals).
+// The crafting module's section. The bounds are the requirement's literals, stated again here rather than
+// derived from the backend's: each side holds the same literals.
 /** The options a placement of `module` given `options` is left with, or the faults that refused it. */
 const optionsOf = (module: string, options?: unknown) => {
   const result = validateConfiguration({ modules: [{ region: 'middle_center', module, ...(options === undefined ? {} : { options }) }] });
@@ -412,7 +412,7 @@ describe('the crafting section of the configuration validator', () => {
   });
 });
 
-// The camping module's section. The bounds, floors and defaults are SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->'s
+// The camping module's section. The bounds, floors and defaults are the requirement's
 // literals, written out here rather than computed from the constants in validate.ts, so a floor that drifts fails a row.
 describe('the camping section of the configuration validator', () => {
   const camping = (options?: unknown) => optionsOf('camping', options);

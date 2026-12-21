@@ -50,7 +50,6 @@ func canaryHandler(s *Supplier) http.Handler {
 // header value and the captured log output for it, across the surfaces this
 // package writes: a served payload, each failure, and the paths no route serves
 // (ADR 0023 rev 2).
-// TST022<!-- Canary-secret leak test -->
 func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	logged := canarytest.CaptureLog(t)
 

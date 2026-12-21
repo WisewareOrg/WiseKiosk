@@ -11,7 +11,7 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 )
 
-// The check of a shaped answer (TST154, TST147): the one place the shaping's extent, byte and
+// The check of a shaped answer: the one place the shaping's extent, byte and
 // perceptual figures are judged, used by photo_test.go.
 
 // The two figures of the shaped-answer check, each set on the fixture photograph at the two boxes

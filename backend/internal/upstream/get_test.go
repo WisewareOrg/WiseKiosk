@@ -22,7 +22,6 @@ import (
 
 // The standing liveness canary: an identical request inside the TTL costs
 // nothing upstream, and the first one after it costs exactly one call.
-// TST025<!-- TTL cache-behaviour test (liveness canary) -->
 func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL(t *testing.T) {
 	clock := newFakeClock()
 	fake := newFakeSource()
@@ -55,7 +54,6 @@ func TestCachedResultIsServedWithoutAnUpstreamCallAndRefetchesAfterTheTTL(t *tes
 
 // A sustained outage costs one upstream call per negative TTL rather than one
 // per incoming request.
-// TST031<!-- Negative-caching test -->
 func TestFailureIsServedFromCacheForTheNegativeTTL(t *testing.T) {
 	clock := newFakeClock()
 	fake := newFakeSource()
@@ -156,7 +154,6 @@ func TestConcurrentIdenticalMissesShareOneUpstreamCall(t *testing.T) {
 }
 
 // The bound is per supplier and is spent only by what reaches upstream.
-// TST027<!-- Per-route rate-limit test -->
 func TestEachSourceHasItsOwnBudget(t *testing.T) {
 	clock := newFakeClock()
 	fake := newFakeSource()
@@ -351,7 +348,6 @@ func TestCallersSharingAFlightAreHandedFailuresOfTheirOwn(t *testing.T) {
 // no upstream call and spends no token. This is the cache read inside the flight,
 // which closes the window between a caller's cache miss and its joining a flight,
 // and it is asserted directly so it holds on any core count.
-// TST025<!-- TTL cache-behaviour test (liveness canary) -->
 func TestAFlightStartingAfterAnotherStoredReturnsTheHeldAnswer(t *testing.T) {
 	cfg := testConfig()
 	clock := newFakeClock()
@@ -415,7 +411,6 @@ func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
 // the hanging exchange ends when the bubble's clock reaches Timeout, with no wait
 // on the real one, and an exchange the deadline did not end leaves the bubble
 // deadlocked rather than the suite waiting out a bound.
-// TST030<!-- Upstream timeout & size-bound test -->
 func TestHangingFetchEndsAtTheDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		fake := newFakeSource()
@@ -444,7 +439,6 @@ func TestHangingFetchEndsAtTheDeadline(t *testing.T) {
 
 // A stalled exchange holds up its own request and nothing else: the healthy
 // source is served while the first exchange is still hanging, not after it.
-// TST030<!-- Upstream timeout & size-bound test -->
 func TestOneHangingSourceDoesNotStallAnother(t *testing.T) {
 	release := make(chan struct{})
 	entered := make(chan struct{})
@@ -485,7 +479,6 @@ func TestOneHangingSourceDoesNotStallAnother(t *testing.T) {
 
 // A body over the bound is a failure rather than a truncation, and a body at
 // the bound is not.
-// TST030<!-- Upstream timeout & size-bound test -->
 func TestBodyOverTheSizeBoundFails(t *testing.T) {
 	fake := newFakeSource()
 	cfg := testConfig()
@@ -538,7 +531,6 @@ func TestAMappingThatFailsIsAMalformedAnswer(t *testing.T) {
 	}
 }
 
-// TST017<!-- Unresolvable-secret failure-path test -->
 func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 	// One row per cause secret.Resolve distinguishes, so a cause given its own
 	// handling later cannot lose its behaviour. setUp returns the path the

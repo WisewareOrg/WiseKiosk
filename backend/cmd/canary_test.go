@@ -159,7 +159,6 @@ func servedTree(t *testing.T) string {
 // answers on — liveness, the served tree, the API route and its upstream
 // failure — for it, in every response body, every response header value and
 // the captured log output (ADR 0023 rev 2).
-// TST022<!-- Canary-secret leak test -->
 func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
 	canarytest.Plant(t, canarySecret)
 	logged := canarytest.CaptureLog(t)
