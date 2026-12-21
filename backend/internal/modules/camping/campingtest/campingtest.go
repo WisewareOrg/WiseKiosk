@@ -64,6 +64,8 @@ func (r Record) json() map[string]any {
 		"id": r.ID, "name": r.Name, "parkCode": r.ParkCode, "description": r.Description,
 		"accessibility": map[string]any{"rvAllowed": r.RV, "trailerAllowed": r.Trailer},
 		"addresses":     addresses, "images": images,
+		"url":            "https://www.nps.gov/SENTINEL-PAGE.htm",
+		"contacts":       map[string]any{"emailAddresses": []map[string]any{{"emailAddress": "SENTINEL-National-Park-Service@nps.gov"}}},
 		"reservationUrl": "https://SENTINEL.example/reserve", "fees": []map[string]any{{"cost": "SENTINEL-FEE"}}, "operator": "SENTINEL-OPERATOR",
 	}
 }

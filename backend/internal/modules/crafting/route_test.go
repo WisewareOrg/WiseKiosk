@@ -130,16 +130,7 @@ func FuzzValidatePlace(f *testing.F) {
 func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos(t *testing.T) {
 	feedAnswers := func(answer hosttest.Served) func(*world) { return func(w *world) { w.Serve(knittingFeed, answer) } }
 	others := []string{"s1", "s2", "s3", "q1", "q2", "q3"}
-	refusedClasses := []craftingtest.Item{
-		{Title: "plain", Photo: "http://" + imageHost + "/plain.jpg"},
-		{Title: "loopback", Photo: "https://127.0.0.1/a.jpg"},
-		{Title: "internal", Photo: "https://10.0.0.5/a.jpg"},
-		{Title: "userinfo", Photo: "https://" + imageHost + "@evil.example/a.jpg"},
-		{Title: "extended", Photo: "https://" + imageHost + ".evil.example/a.jpg"},
-		{Title: "port", Photo: "https://" + imageHost + ":8443/a.jpg"},
-		{Title: "unrelated", Photo: "https://example.com/a.jpg"},
-		{Title: "literal", Photo: "https://93.184.216.34/a.jpg"},
-	}
+	refusedClasses := []craftingtest.Item{{Title: "plain", Photo: "http://" + imageHost + "/plain.jpg"}}
 	for _, row := range []struct {
 		name    string
 		stage   func(w *world) // before the read; nil for none
@@ -214,10 +205,12 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 		w.Serve(knittingFeed, hosttest.Served{Status: http.StatusInternalServerError})
 
 		underAnotherWindow := w.Ask(knitting(1, 6, own))
-		time.Sleep(24*time.Hour - time.Second)
+		time.Sleep(24*time.Hour - 2*time.Second)
+		justShortFailing := w.Ask(knitting(1, 1, own))
+		w.stageFeed(knittingFeed, craftingtest.Item{Title: "n1"})
+		time.Sleep(time.Second)
 		justShort := w.Ask(knitting(1, 1, own))
 		askedWhileKept := w.Asked("") - asked
-		w.stageFeed(knittingFeed, craftingtest.Item{Title: "n1"})
 		time.Sleep(time.Second)
 		atTheHold := w.Ask(knitting(1, 1, own))
 
@@ -230,8 +223,11 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 		if got := w.PhotoOf(underAnotherWindow.Card.Photo); got != craftingtest.PhotoURL("k1") {
 			t.Errorf("under another window the kept project carries the JPEG served at %q, want its own, %q", got, craftingtest.PhotoURL("k1"))
 		}
+		if justShortFailing.Outcome != "k1" {
+			t.Errorf("2 s short of 24 hours, its feed failing, the place was answered %q, want its kept project k1", justShortFailing.Outcome)
+		}
 		if justShort.Outcome != "k1" {
-			t.Errorf("1 s short of 24 hours, its feed failing, the place was answered %q, want its kept project k1", justShort.Outcome)
+			t.Errorf("1 s short of 24 hours, its feed naming other posts and not k1, the place was answered %q, want its kept project k1", justShort.Outcome)
 		}
 		if askedWhileKept != 0 {
 			t.Errorf("the hosts were asked %d times for a place kept 1 s short of 24 hours, want none", askedWhileKept)
@@ -242,14 +238,25 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 	})
 
 	t.Run("a change of box", func(t *testing.T) {
-		w := newWorld()
-		w.Outcomes(requestsFor(boundary.Knitting, 2, 2)...)
+		synctest.Test(t, func(t *testing.T) {
+			w := newWorld()
+			kept := w.Outcomes(requestsFor(boundary.Knitting, 2, 2)...)
+			time.Sleep(time.Hour)
+			w.stageFeed(knittingFeed, craftingtest.Item{Title: "n1"}, craftingtest.Item{Title: "n2"})
 
-		got := w.Outcomes(knitting(1, 2, image.Pt(10, 20)), knitting(2, 2, image.Pt(10, 20)))
+			atTheOldBox := w.Outcomes(requestsFor(boundary.Knitting, 2, 2)...)
+			atTheNewBox := w.Outcomes(knitting(1, 2, image.Pt(10, 20)), knitting(2, 2, image.Pt(10, 20)))
 
-		if slices.Sort(got); !slices.Equal(got, []string{"k1", "k2"}) {
-			t.Errorf("the places were answered %v at the new box, want k1 and k2 chosen afresh", got)
-		}
+			if slices.Sort(kept); !slices.Equal(kept, []string{"k1", "k2"}) {
+				t.Fatalf("the places were first answered %v, want k1 and k2", kept)
+			}
+			if slices.Sort(atTheOldBox); !slices.Equal(atTheOldBox, []string{"k1", "k2"}) {
+				t.Errorf("an hour on, at the same box, the places were answered %v, want their kept k1 and k2", atTheOldBox)
+			}
+			if slices.Sort(atTheNewBox); !slices.Equal(atTheNewBox, []string{"n1", "n2"}) {
+				t.Errorf("at another box, the places were answered %v, want projects chosen afresh from the feed, n1 and n2", atTheNewBox)
+			}
+		})
 	})
 }
 

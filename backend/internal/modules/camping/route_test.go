@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"image"
+	"maps"
 	"math"
 	"math/rand/v2"
 	"net/http"
@@ -160,6 +161,9 @@ func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswe
 			if a.Refused() == row.admitted {
 				t.Fatalf("answered status %d, %q, want admitted %t", a.Status, a.Outcome, row.admitted)
 			}
+			if row.admitted && a.Card == nil {
+				t.Errorf("the admitted request was answered %d, %q, want a card", a.Status, a.Outcome)
+			}
 			if a.Refused() && asked != 0 {
 				t.Errorf("the hosts were asked %d times over the refused post, want none", asked)
 			}
@@ -188,10 +192,7 @@ func FuzzValidatePlace(f *testing.F) {
 // fresh world under the module's own clock: the row's staging, then one read of three places of two
 // photos at one box. A row differs only in the staged world.
 func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos(t *testing.T) {
-	refusedClasses := []string{
-		"http://www.nps.gov/h1.jpg", "https://example.com/h2.jpg", "https://evil.example/www.nps.gov/h3.jpg",
-		"https://www.nps.gov.evil.example/h4.jpg", "https://www.nps.gov:8443/h5.jpg",
-	}
+	refusedClasses := []string{"http://www.nps.gov/h1.jpg"}
 	hostile, mixed := campingtest.RecordOf("hostile", "p1"), campingtest.RecordOf("mixed", "p1")
 	hostile.Images = refusedClasses
 	mixed.Images = append(slices.Clone(refusedClasses), "https://WWW.NPS.GOV/v1.jpg", campingtest.PhotoAddress("/v2.jpg"), campingtest.PhotoAddress("/v3.jpg"))
@@ -211,6 +212,8 @@ func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos(t *
 		}, want: []string{"mixed", "none", "none"}, fetched: []string{photoAt("/v1.jpg"), photoAt("/v2.jpg")}},
 		{name: "a list that will not parse", stage: func(w *world) { w.Serve(listURL, hosttest.Served{Body: []byte("not json")}) },
 			want: []string{"malformed-payload", "malformed-payload", "malformed-payload"}, fetched: nil},
+		{name: "a campground's first photo not answering", stage: func(w *world) { w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Hang: true}) },
+			want: []string{"c1", "c2", "c3"}, fetched: slices.Concat(firstTwo("c1"), firstTwo("c2"), firstTwo("c3"))},
 		{name: "a park refused", stage: func(w *world) { w.Serve(parkURL("p1"), hosttest.Served{Status: http.StatusInternalServerError}) }, draws: []int{0, 2, 3},
 			want: []string{"upstream-status", "c3", "c5"}, fetched: slices.Concat(firstTwo("c3"), firstTwo("c5"))},
 		{name: "a park that will not parse", stage: func(w *world) { w.Serve(parkURL("p1"), hosttest.Served{Body: []byte("not json")}) }, draws: []int{0, 2, 3},
@@ -440,6 +443,45 @@ func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh(t *testing.
 	})
 }
 
+func TestAKeptCampgroundIsAnsweredAfterTheListItCameFromHasExpiredAndTheSourceDropsOrChangesIt(t *testing.T) {
+	renamed := campingtest.CampgroundN(2)
+	renamed.Name, renamed.Description = "renamed", "A place to camp, described afresh."
+	for _, row := range []struct {
+		name  string
+		after []campingtest.Record
+	}{
+		{"drops it", []campingtest.Record{campingtest.CampgroundN(1), campingtest.CampgroundN(3), campingtest.CampgroundN(4), campingtest.CampgroundN(5), campingtest.CampgroundN(6)}},
+		{"changes it", []campingtest.Record{campingtest.CampgroundN(1), renamed, campingtest.CampgroundN(3), campingtest.CampgroundN(4), campingtest.CampgroundN(5), campingtest.CampgroundN(6)}},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				w := newWorld(t)
+				w.Ask(place(1, 1, own))
+				time.Sleep(23 * time.Hour)
+				first := w.Ask(place(2, 1, own))
+				time.Sleep(time.Hour)
+				w.stage(row.after...)
+				time.Sleep(time.Hour)
+
+				listAsked := w.Asked(listURL)
+				w.Ask(place(1, 1, own))
+				listExpired := w.Asked(listURL) > listAsked
+				again := w.Ask(place(2, 1, own))
+
+				if !listExpired {
+					t.Fatal("the first place, a day old, was answered without asking the list again, so the list had not expired")
+				}
+				if first.Outcome != "c2" {
+					t.Fatalf("the second place was first answered %q, want c2", first.Outcome)
+				}
+				if again.Outcome != "c2" {
+					t.Errorf("the place, kept for a day, was answered %q after the list it came from expired and the source %s it, want c2", again.Outcome, row.name)
+				}
+			})
+		})
+	}
+}
+
 func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *testing.T) {
 	t.Run("more campgrounds than places", func(t *testing.T) {
 		got := newSeededWorld(t).Outcomes(requestsFor(4, 1)...)
@@ -481,6 +523,35 @@ func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *
 			}
 		})
 	})
+}
+
+func TestAPlaceIsAnsweredWithTheNameAndStateTheModulesRulesGiveAndNeverAnIneligibleCampground(t *testing.T) {
+	w := newWorld(t)
+	tailed, mailed, ineligible := campingtest.RecordOf("c1", "p1"), campingtest.RecordOf("c2", "p1"), campingtest.RecordOf("c3", "p1")
+	tailed.Name = "Tailed Camp (Loop A)"
+	mailed.Addresses = []campingtest.Address{campingtest.Mailing("WY")}
+	ineligible.RV, ineligible.Trailer = "0", "0"
+	w.stage(tailed, mailed, ineligible)
+
+	answered := map[string]*boundary.CampingPayload{}
+	for _, request := range requestsFor(3, 1) {
+		a := w.Ask(request)
+		if a.Card != nil {
+			answered[a.Card.Name] = a.Card
+		}
+	}
+
+	if _, ok := answered["Tailed Camp"]; !ok {
+		t.Errorf("a campground published as %q was answered under %v, want its name without the parenthetical, Tailed Camp", tailed.Name, slices.Sorted(maps.Keys(answered)))
+	}
+	if answered["c2"] == nil {
+		t.Error("a campground with a mailing address alone was not answered, want its card")
+	} else if got := answered["c2"].State; got != "UT" {
+		t.Errorf("a campground with a mailing address alone was answered state %q, want its park's, UT", got)
+	}
+	if _, ok := answered[ineligible.Name]; ok {
+		t.Errorf("a campground that takes neither trailers nor RVs was answered, want it left out")
+	}
 }
 
 func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *testing.T) {

@@ -69,6 +69,7 @@ export class ReadMock<Body> {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal('document', { fonts: this.fonts });
     vi.stubGlobal('devicePixelRatio', 1);
+    // A reply due at the deadline loses to it: the mock's stipulation. A network reply's order at the deadline is not observable, and Chromium orders two timers the other way.
     vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
       const deadline = new AbortController();
       setTimeout(() => deadline.abort(timedOut()), ms);

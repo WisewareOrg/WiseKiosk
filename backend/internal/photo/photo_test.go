@@ -93,10 +93,15 @@ func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows(t *testing
 	boxes := []image.Point{image.Pt(400, 300), image.Pt(600, 200)}
 	for _, box := range boxes {
 		for class, size := range map[string]image.Point{
-			"wider than the box":   image.Pt(box.X*3/2, box.Y),
-			"taller than the box":  image.Pt(box.X, box.Y*3/2),
-			"of the box's ratio":   image.Pt(box.X*3/2, box.Y*3/2),
-			"smaller than the box": image.Pt(box.X*3/4, box.Y*3/4),
+			"wider than the box":              image.Pt(box.X*3/2, box.Y),
+			"taller than the box":             image.Pt(box.X, box.Y*3/2),
+			"of the box's ratio":              image.Pt(box.X*3/2, box.Y*3/2),
+			"smaller than the box":            image.Pt(box.X*3/4, box.Y*3/4),
+			"exactly the box":                 box,
+			"one pixel wider than the box":    image.Pt(box.X+1, box.Y),
+			"one pixel taller than the box":   image.Pt(box.X, box.Y+1),
+			"one pixel narrower than the box": image.Pt(box.X-1, box.Y),
+			"one pixel shorter than the box":  image.Pt(box.X, box.Y-1),
 		} {
 			source := cover(photograph(), size)
 			for encoding, body := range map[string][]byte{"lossless": phototest.Encode(source, phototest.Lossless), "a JPEG over the ceiling": phototest.Encode(source, 100)} {
@@ -144,6 +149,13 @@ func TestHostPathRefusesUserinfoAndAPortAndKeepsThePathsQuery(t *testing.T) {
 	for _, address := range []string{
 		"https://" + host + "@evil.example/a.jpg",
 		"https://" + host + ":443/a.jpg",
+		"http://" + host + "/a.jpg",
+		"https://example.com/a.jpg",
+		"https://evil.example/" + host + "/a.jpg",
+		"https://" + host + ".evil.example/a.jpg",
+		"https://127.0.0.1/a.jpg",
+		"https://10.0.0.5/a.jpg",
+		"https://93.184.216.34/a.jpg",
 		"",
 	} {
 		if path, admitted := HostPath(address, host); admitted {
