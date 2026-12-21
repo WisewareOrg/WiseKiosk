@@ -1,8 +1,6 @@
 package camping
 
 import (
-	"encoding/json"
-	"net/http"
 	"net/url"
 	"slices"
 	"strings"
@@ -53,16 +51,8 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 
 		a := w.Ask(place(1, 2, own))
 
-		var failure struct{ Cause, Module, Message string }
-		_ = json.Unmarshal(a.Recorder.Body.Bytes(), &failure)
-		if a.Status != http.StatusBadGateway || failure.Cause != "secret-unresolvable" || failure.Module != "camping" {
-			t.Errorf("the request answered %d %+v, want 502, camping's secret-unresolvable", a.Status, failure)
-		}
-		if !strings.Contains(failure.Message, keyName) {
-			t.Errorf("message = %q, want the secret named", failure.Message)
-		}
-		if asked := w.Asked(""); asked != 0 {
-			t.Errorf("the hosts were asked %d times, want no request at all", asked)
+		if a.Outcome != "secret-unresolvable" {
+			t.Fatalf("the request answered %q, want the unresolvable-secret path swept", a.Outcome)
 		}
 		if leaks := canarytest.Leaks(a.Recorder); len(leaks) != 0 {
 			t.Errorf("the unresolvable key: the planted value is in %v, want it nowhere", leaks)

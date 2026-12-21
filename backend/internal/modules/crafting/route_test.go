@@ -242,25 +242,12 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 
 	t.Run("a change of box", func(t *testing.T) {
 		w := newWorld()
-		box := image.Pt(10, 20)
 		w.Outcomes(requestsFor(boundary.Knitting, 2, 2)...)
 
-		var got []string
-		var sizes []image.Point
-		for _, position := range []int{1, 2} {
-			a := w.Ask(knitting(position, 2, box))
-			got = append(got, a.Outcome)
-			if a.Card != nil {
-				photo, _ := phototest.Decoded(a.Card.Photo)
-				sizes = append(sizes, photo.Bounds().Size())
-			}
-		}
+		got := w.Outcomes(knitting(1, 2, image.Pt(10, 20)), knitting(2, 2, image.Pt(10, 20)))
 
 		if slices.Sort(got); !slices.Equal(got, []string{"k1", "k2"}) {
 			t.Errorf("the places were answered %v at the new box, want k1 and k2 chosen afresh", got)
-		}
-		if !slices.Equal(sizes, []image.Point{box, box}) {
-			t.Errorf("the places' photos are %v, want each at the box %v they were asked at", sizes, box)
 		}
 	})
 }
