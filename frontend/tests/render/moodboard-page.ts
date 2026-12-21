@@ -262,7 +262,9 @@ export class MoodBoardPage<Place, Fields> {
     const secondShownAfterMs = await this.stepUntilShown(titles.second, intervalS, REQUEST_TIMEOUT_MS);
     const loadingWithSecond = await this.root.locator('[data-module-loading]').count();
     await this.advanceTo(Math.max(this.now, askedAt + REQUEST_TIMEOUT_MS - 1));
+    const lastAnswered = this.page.waitForResponse((response) => response.url().endsWith(`/api/${this.module.module}`) && this.module.placeOf(response.request().postDataJSON()) === places.length - 1);
     release.at(-1)!();
+    await lastAnswered;
     const lastShown = (await this.stepUntilShown(titles.last, intervalS, places.length * 2 * intervalS * 1000)) < Infinity;
     return { loadingAtFirst, secondShownAfterMs, loadingWithSecond, lastShown, unavailable: await this.page.locator('[data-module-unavailable]').count() };
   }
