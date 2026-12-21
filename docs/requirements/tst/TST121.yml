@@ -21,12 +21,12 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
   type: file
-reviewed: bvQ-jBX_B2Qs23K1lc-6vdsqhV7j4qCpQwT5vKwrcaM=
+reviewed: gMNTGjnTedTNJ6HzYXhCk8ZBbYughbO_nJG8RRyEsEs=
 status: accepted
 text: |
-  Given a staged records host and a staged image host and the key delivered through its file, apply
-  a request for an empty place, and observe that each request to the records host carries the key,
-  and that no request to the image host carries it, in a header or in its address.
+  Given a staged records host and a staged image host and the key delivered, apply a request for an
+  empty place, and observe that each request to the records host carries the key, and that no
+  request to the image host carries it, in a header or in its address.
 verification-justification: |
   Settles where the key travels on the requests the staged reads cause; that it appears in no reply,
   header or log is TST022<!-- Canary-secret leak test -->'s. Leaves unproven a request the staged

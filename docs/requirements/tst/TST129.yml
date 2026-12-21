@@ -41,17 +41,17 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
-reviewed: zp6eDwpHXJAeZYm66qXs4BlHjci6abd4V13CBuEd4wg=
+reviewed: 8ZADOAHe4HVrgVGxk6pgRwO-Htu3UJxApgXRNiCK-Xk=
 status: accepted
 text: |
   Given published names with surrounding whitespace, ending in a clause after a spaced dash, in a
   milepost or in a final parenthetical, or in several such tails, names carrying such a mark inside
-  them rather than as a tail, and a name the removals would empty, apply the module's naming, and
-  observe each tail removed with what follows it, each inner mark kept, and the last name shown as
-  published. Given a campground with a physical address, one with none in a park lying in one state,
+  them rather than as a tail, and a name the removals would empty, apply them as campgrounds' names,
+  and observe each tail removed with what follows it, each inner mark kept, and the last name shown
+  as published. Given a campground with a physical address, one with none in a park lying in one state,
   one with none in a park lying in several, one whose mailing address names a state other than its
   physical address's, and one with no physical address in a park lying in several states whose
-  mailing address names one, apply the module's placing, and observe as its state the physical
+  mailing address names one, apply each as a campground, and observe as its state the physical
   address's, the park's, none, the physical address's, and none. Given, under a driven clock, a
   campground with a park and a state and one with a park and none, apply a turn for each, and
   observe its name as answered, its park, its state where it has one, and its descriptions; and,

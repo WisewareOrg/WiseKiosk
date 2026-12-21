@@ -540,6 +540,13 @@ module for is not laid out at all. The bands are bounded rather than content-siz
 large for one leaves it rather than growing it
 (SRS031<!-- Content too large for its region overflows -->).
 
+**A display's layout does not change while it runs.** The page reads its configuration once, when it
+loads, and a kiosk's viewport is fixed, so every region, and every box drawn in it, keeps its size for
+as long as the display runs. Camping's day in a place and its daily photo bound rest on this
+(SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->,
+SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->),
+which make no exception for a box that changes.
+
 **Layout assembly places what it is handed and fetches nothing.** A configuration entry's module name
 resolves through a registry in `src/lib/` that carries what draws a module and, where it is fed by the
 backend, how its payload is read and how often. That second half is what makes a module
