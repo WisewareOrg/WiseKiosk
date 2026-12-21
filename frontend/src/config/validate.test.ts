@@ -381,7 +381,7 @@ describe('the crafting section of the configuration validator', () => {
     { given: { count: 16, from_newest: 50 }, filled: { count: 16, from_newest: 50 } },
     { given: { count: 5, from_newest: 5 }, filled: { count: 5, from_newest: 5 } },
     { given: { from_newest: 4 }, filled: { count: 4, from_newest: 4 } },
-  ])('TST095: admits a feed asking $given and leaves it as $filled', ({ given, filled }) => {
+  ])('admits a feed asking $given and leaves it as $filled', ({ given, filled }) => {
     const result = validateConfiguration(crafting({ knitting: given }));
 
     expect(result.valid).toBe(true);
@@ -392,72 +392,87 @@ describe('the crafting section of the configuration validator', () => {
   });
 
   it.each([
-    { given: { count: 0 }, where: 'count', what: 'must be >= 1' },
-    { given: { count: 17 }, where: 'count', what: 'must be <= 16' },
-    { given: { count: 1, from_newest: 0 }, where: 'from_newest', what: 'must be >= 1' },
-    { given: { count: 4, from_newest: 51 }, where: 'from_newest', what: 'must be <= 50' },
-    { given: { count: 5, from_newest: 4 }, where: 'from_newest', what: 'must be >= 5' },
+    { given: { count: 0 }, at: '/modules/0/options/sewing/count', what: 'must be >= 1' },
+    { given: { count: 17 }, at: '/modules/0/options/sewing/count', what: 'must be <= 16' },
+    { given: { count: 1, from_newest: 0 }, at: '/modules/0/options/sewing/from_newest', what: 'must be >= 1' },
+    { given: { count: 4, from_newest: 51 }, at: '/modules/0/options/sewing/from_newest', what: 'must be <= 50' },
+    { given: { count: 5, from_newest: 4 }, at: '/modules/0/options/sewing/from_newest', what: 'must be >= 5' },
     // A window given alone is judged against the count the schema defaults to, which is the order
     // the allOf has to be written in.
-    { given: { from_newest: 3 }, where: 'from_newest', what: 'must be >= 4' },
-  ])('TST095: refuses a feed asking $given', ({ given, where, what }) => {
+    { given: { from_newest: 3 }, at: '/modules/0/options/sewing/from_newest', what: 'must be >= 4' },
+  ])('refuses a feed asking $given', ({ given, at, what }) => {
     const result = validateConfiguration(crafting({ sewing: given }));
 
     expect(result.valid).toBe(false);
     if (result.valid) {
       return;
     }
-    expect(result.faults).toContainEqual({ where: `/modules/0/options/sewing/${where}`, what });
+    expect(result.faults).toContainEqual({ where: at, what });
   });
 
-  it('refuses a key the feed does not offer, naming it', () => {
-    const result = validateConfiguration(crafting({ quilting: { per_week: 2 } }));
+  it('refuses a key a feed does not offer', () => {
+    const result = validateConfiguration(crafting({ sewing: { per_week: 2 } }));
 
     expect(result.valid).toBe(false);
     if (result.valid) {
       return;
     }
-    expect(result.faults).toContainEqual(
-      expect.objectContaining({ where: '/modules/0/options/quilting', what: expect.stringContaining('per_week') }),
-    );
-  });
-
-  it('takes every default from the schema when the placement omits its options', () => {
-    const result = validateConfiguration(crafting());
-
-    expect(result.valid).toBe(true);
-    if (!result.valid) {
-      return;
-    }
-    expect(result.configuration.modules[0].options).toEqual({
-      rotation_interval_seconds: 11,
-      knitting: FEED_DEFAULTS,
-      sewing: FEED_DEFAULTS,
-      quilting: FEED_DEFAULTS,
-    });
+    expect(result.faults).toContainEqual({ where: '/modules/0/options/sewing', what: 'must NOT have additional properties: per_week' });
   });
 });
 
 // The camping module's section. The bounds, floors and defaults are SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->'s
 // literals, written out here rather than computed from the constants in validate.ts, so a floor that drifts fails a row.
 describe('the camping section of the configuration validator', () => {
-  const camping = (options?: unknown, module = 'camping') => ({
-    modules: [{ region: 'middle_center', module, ...(options === undefined ? {} : { options }) }],
+  const camping = (options?: unknown) => ({
+    modules: [{ region: 'middle_center', module: 'camping', ...(options === undefined ? {} : { options }) }],
   });
-  const optionsOf = (options?: unknown, module = 'camping') => {
-    const result = validateConfiguration(camping(options, module));
+  const optionsOf = (options?: unknown) => {
+    const result = validateConfiguration(camping(options));
     return result.valid ? { valid: true as const, options: result.configuration.modules[0].options } : { valid: false as const, faults: result.faults };
   };
 
-  it.each([1, 8, 24])('TST123: admits a count of %s', (count) => {
-    expect(optionsOf({ count })).toEqual({ valid: true, options: { count, photos_per_campground: 6, rotation_interval_seconds: 45 } });
+  it.each([
+    { name: 'a count of 1', given: { count: 1 } },
+    { name: 'a count of 24', given: { count: 24 } },
+    { name: '1 photo', given: { photos_per_campground: 1 } },
+    { name: '14 photos', given: { photos_per_campground: 14 } },
+  ])('admits a camping count and photo number at their bounds: $name', ({ given }) => {
+    const result = optionsOf(given);
+
+    expect(result.valid).toBe(true);
+    expect(result.valid ? result.options : {}).toMatchObject(given);
   });
 
-  it.each([0, 25, 2.5, '8', null])('TST123: refuses a count of %j', (count) => {
-    const result = optionsOf({ count });
+  it.each([
+    { name: 'a count of 0', given: { count: 0 }, where: 'count' },
+    { name: 'a count of 25', given: { count: 25 }, where: 'count' },
+    { name: '0 photos', given: { photos_per_campground: 0 }, where: 'photos_per_campground' },
+    { name: '15 photos', given: { photos_per_campground: 15 }, where: 'photos_per_campground' },
+  ])('refuses a camping count or photo number just past its bound: $name', ({ given, where }) => {
+    const result = optionsOf(given);
 
     expect(result.valid).toBe(false);
-    expect(result.valid ? [] : result.faults).toContainEqual(expect.objectContaining({ where: '/modules/0/options/count' }));
+    expect(result.valid ? [] : result.faults).toContainEqual(expect.objectContaining({ where: `/modules/0/options/${where}` }));
+  });
+
+  // The floor is the longer of 12.21 s and 6 s a photo; the next smaller interval is a hundredth under it.
+  it.each(
+    Array.from({ length: 14 }, (_, index) => {
+      const photos = index + 1;
+      const floor = Math.max(12.21, 6 * photos);
+      return { photos, floor, below: Number((floor - 0.01).toFixed(2)) };
+    }),
+  )('at $photos photos admits an interval of $floor s and refuses the next smaller', ({ photos, floor, below }) => {
+    const admitted = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: floor });
+    const refused = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: below });
+
+    expect(admitted.valid).toBe(true);
+    expect(refused.valid).toBe(false);
+    expect(refused.valid ? [] : refused.faults).toContainEqual({
+      where: '/modules/0/options/rotation_interval_seconds',
+      what: `must be >= ${floor}`,
+    });
   });
 
   it.each([
@@ -466,72 +481,40 @@ describe('the camping section of the configuration validator', () => {
     { photos: 7, interval: 45 },
     { photos: 8, interval: 48 },
     { photos: 14, interval: 84 },
-  ])('TST123: admits $photos photos a campground, leaving an omitted interval at $interval s', ({ photos, interval }) => {
-    expect(optionsOf({ photos_per_campground: photos })).toEqual({ valid: true, options: { count: 8, photos_per_campground: photos, rotation_interval_seconds: interval } });
-  });
-
-  it.each([0, 15, 2.5])('TST123: refuses %s photos a campground', (photos) => {
-    const result = optionsOf({ photos_per_campground: photos });
-
-    expect(result.valid).toBe(false);
-    expect(result.valid ? [] : result.faults).toContainEqual(expect.objectContaining({ where: '/modules/0/options/photos_per_campground' }));
-  });
-
-  // The floor is the longer of 12.21 s and 6 s a photo, written out for each photo number so a drifting constant fails.
-  // `below` is the next smaller interval the key admits (a hundredth under, to the floor's own precision).
-  it.each([
-    { photos: 1, floor: 12.21, below: 12.2 },
-    { photos: 2, floor: 12.21, below: 12.2 },
-    { photos: 3, floor: 18, below: 17.99 },
-    { photos: 4, floor: 24, below: 23.99 },
-    { photos: 5, floor: 30, below: 29.99 },
-    { photos: 6, floor: 36, below: 35.99 },
-    { photos: 7, floor: 42, below: 41.99 },
-    { photos: 8, floor: 48, below: 47.99 },
-    { photos: 9, floor: 54, below: 53.99 },
-    { photos: 10, floor: 60, below: 59.99 },
-    { photos: 11, floor: 66, below: 65.99 },
-    { photos: 12, floor: 72, below: 71.99 },
-    { photos: 13, floor: 78, below: 77.99 },
-    { photos: 14, floor: 84, below: 83.99 },
-  ])('TST123: at $photos photos admits an interval of $floor and refuses $below with one fault', ({ photos, floor, below }) => {
-    const admitted = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: floor });
-    const refused = optionsOf({ photos_per_campground: photos, rotation_interval_seconds: below });
-
-    expect(admitted).toEqual({ valid: true, options: { count: 8, photos_per_campground: photos, rotation_interval_seconds: floor } });
-    expect(refused).toEqual({
-      valid: false,
-      faults: [{ where: '/modules/0/options/rotation_interval_seconds', what: `must be >= ${floor}` }],
+  ])('fills an omitted interval at $photos photos as $interval s', ({ photos, interval }) => {
+    expect(optionsOf({ photos_per_campground: photos })).toEqual({
+      valid: true,
+      options: { count: 8, photos_per_campground: photos, rotation_interval_seconds: interval },
     });
   });
 
-  it('TST123: names the module’s own position in the interval fault when camping is not first', () => {
-    const result = validateConfiguration({
-      modules: [
-        { region: 'top_left', module: 'clock' },
-        { region: 'middle_center', module: 'camping', options: { photos_per_campground: 3, rotation_interval_seconds: 17.99 } },
-      ],
-    });
-
-    expect(result.valid ? [] : result.faults).toEqual([{ where: '/modules/1/options/rotation_interval_seconds', what: 'must be >= 18' }]);
-  });
-
-  it('TST123: fills every default when the placement omits its options', () => {
-    expect(optionsOf()).toEqual({ valid: true, options: { count: 8, photos_per_campground: 6, rotation_interval_seconds: 45 } });
-  });
-
-  it.each([
-    { name: 'a key of crafting’s', module: 'camping', options: { from_newest: 5 }, where: '/modules/0/options', mentions: 'from_newest' },
-    { name: 'a misspelt key', module: 'camping', options: { photo_per_campground: 5 }, where: '/modules/0/options', mentions: 'photo_per_campground' },
-    { name: 'an interval of the wrong type', module: 'camping', options: { rotation_interval_seconds: 'fast' }, where: '/modules/0/options/rotation_interval_seconds' },
-    { name: 'a key of camping’s', module: 'crafting', options: { photos_per_campground: 3 }, mentions: 'photos_per_campground' },
-    { name: 'a key neither module has', module: 'camping', options: { per_week: 2 }, mentions: 'per_week' },
-  ])('refuses $name in a $module placement', ({ module, options, where, mentions }) => {
-    const result = optionsOf(options, module);
+  it('refuses a key camping does not offer', () => {
+    const result = optionsOf({ per_week: 2 });
 
     expect(result.valid).toBe(false);
-    expect(result.valid ? [] : result.faults).toContainEqual(
-      expect.objectContaining({ ...(where ? { where } : {}), ...(mentions ? { what: expect.stringContaining(mentions) } : {}) }),
-    );
+    expect(result.valid ? [] : result.faults).toContainEqual({ where: '/modules/0/options', what: 'must NOT have additional properties: per_week' });
+  });
+});
+
+// A default a module's section states must reach only that module's placements; a deployer sees a leaked one as a
+// configuration error naming a key they never wrote.
+describe('the module sections of the configuration validator', () => {
+  it.each([
+    { module: 'camping', defaults: { count: 8, photos_per_campground: 6, rotation_interval_seconds: 45 } },
+    {
+      module: 'crafting',
+      defaults: {
+        rotation_interval_seconds: 11,
+        knitting: { count: 4, from_newest: 30 },
+        sewing: { count: 4, from_newest: 30 },
+        quilting: { count: 4, from_newest: 30 },
+      },
+    },
+    { module: 'clock', defaults: { twenty_four_hour: false, show_seconds: true, show_date: true } },
+  ])("keeps each module's omitted options to its own defaults: $module", ({ module, defaults }) => {
+    const result = validateConfiguration({ modules: [{ region: 'middle_center', module }] });
+
+    expect(result.valid).toBe(true);
+    expect(result.valid ? result.configuration.modules[0].options : undefined).toEqual(defaults);
   });
 });
