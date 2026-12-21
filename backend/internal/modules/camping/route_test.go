@@ -612,4 +612,13 @@ func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOverOrPastTh
 			})
 		}
 	}
+
+	t.Run("a photo declaring more pixels than the decode bound", func(t *testing.T) {
+		w := newWorld(t)
+		w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Body: phototest.Encode(phototest.Ramp(3, 666667, 255), phototest.Lossless)})
+
+		if got := w.ask(place(1, 1, own)).Outcome; got != "malformed-payload" {
+			t.Errorf("a photo declaring 2,000,001 pixels was answered %q, want malformed-payload", got)
+		}
+	})
 }
