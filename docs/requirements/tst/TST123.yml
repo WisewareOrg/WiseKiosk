@@ -11,25 +11,25 @@ ref: ''
 references:
 - keyword: asks for the configured
   path: frontend/src/modules/camping/camping.test.ts
-  sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
+  sha: 5686f53f7c19e3f406f80754807ad3ffa1bada4d65a1ae54ad1ecfcb1e0df5ff
   type: file
 - keyword: admits a camping count and photo number at their bounds
   path: frontend/src/config/validate.test.ts
-  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  sha: 54c6dd11031ac9ca0b9409123225ad27d151ec53cc9a3f58e38ea08a379fb715
   type: file
 - keyword: refuses a camping count or photo number just past
   path: frontend/src/config/validate.test.ts
-  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  sha: 54c6dd11031ac9ca0b9409123225ad27d151ec53cc9a3f58e38ea08a379fb715
   type: file
 - keyword: at $photos photos admits an interval of
   path: frontend/src/config/validate.test.ts
-  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  sha: 54c6dd11031ac9ca0b9409123225ad27d151ec53cc9a3f58e38ea08a379fb715
   type: file
 - keyword: fills an omitted interval at
   path: frontend/src/config/validate.test.ts
-  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  sha: 54c6dd11031ac9ca0b9409123225ad27d151ec53cc9a3f58e38ea08a379fb715
   type: file
-reviewed: lEs_NqVf0aNx7nZvpN9byz7Hg_hbU17Hg9Fh5oW0-2M=
+reviewed: BCH10pm47DRucMknMV8AdiFMDn9_nrOaMCUXGrqh4k4=
 status: accepted
 text: |
   Given a configuration naming the camping module's count of places and number of photos per

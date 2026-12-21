@@ -9,15 +9,15 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: hands on only the places that came back with a project
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
-  type: file
 - keyword: test(`draws a craft with no project
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f3817a3b699988b677d4f1288ed98e7b2c47f935cb9c861d3f6a9da0cb9749c9
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: zS9AHYzUSpYhOuxOvA09k5cZrwJ3WBwgqHCslk32teQ=
+- keyword: it('when one place answers none, one fails and one is not answered'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
+  type: file
+reviewed: uczFGtcjWTg7Q5G59HJOoqBs5p-7hSxzmEMXLssXv1E=
 status: accepted
 text: |
   Given a rendered page with the module's route stubbed, apply a read in which one craft's places all

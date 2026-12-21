@@ -11,16 +11,16 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-reviewed: s_pwhCuI5zwLX0ZDstO6MPg1JPV34gAW2I4W7Caa0qU=
+reviewed: hRBPba4ggzIU2yj5m4ZuCOKPtN9reYVqqHxVJmzP-u8=
 status: accepted
 text: |
-  Given, at the module's route, a drawn campground naming, among photos on its source's image host
-  over https, photos at addresses not over https and on any other host, that host's name embedded in
-  or extended by another or given another port included, and one on the image host in another letter
-  case, apply a request for its place, and observe requests leave only for the photos on the image
-  host over https, in any letter case.
+  Given a drawn campground naming, among photos on its source's image host over https, photos at
+  addresses not over https and on any other host, that host's name embedded in or extended by
+  another or given another port included, and one on the image host in another letter case, apply a
+  request for its place, and observe requests leave only for the photos on the image host over
+  https, in any letter case.
 verification-justification: |
   Settles, at the module's route, nothing fetched at an address of each refused class staged and the
   image host fetched in any letter case. Leaves unproven a hostile spelling the checks do not stage.

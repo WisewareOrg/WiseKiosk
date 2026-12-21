@@ -9,17 +9,17 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice
+- keyword: func TestUpToADayAPhotoIsAskedOnceAtItsBox
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-reviewed: ayoEIw8fO8GSoFsciaEFImzckC0e3sUT_sLDvklxp1M=
+reviewed: aAn-IEcfQ7dqvxyoF8gA0jjqtGR4kf-gY3OG4tDuQ4c=
 status: accepted
 text: |
-  Given, at the module's route under a driven clock, a campground's photo fetched for a place at a
-  box, apply a request for that place at that box, and one asking another number of photos, up to
-  just short of twenty-four hours later, and observe the photo not fetched again; given a photo that
-  answers but will not decode, apply two requests for its place, and observe it fetched once.
+  Given, under a driven clock, a campground's photo fetched for a place at a box, apply a request
+  for that place at that box, and one asking another number of photos, up to just short of
+  twenty-four hours later, and observe the photo not fetched again; given a photo that answers but
+  will not decode, apply two requests for its place, and observe it fetched once.
 verification-justification: |
   Settles, at the module's route, one photo at one box not fetched again up to just short of its day
   whatever camping's requests ask, a photo that will not decode included. Leaves unproven the bound

@@ -11,16 +11,16 @@ ref: ''
 references:
 - keyword: func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswered
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-reviewed: h_COFgEaGtFTqO3trPFkaqtb_5fVjsJdZmRpcNZhH2g=
+reviewed: Yqa4XrRpMuOTWjPMyYMGcFpV2itGTWqsXSfPkjH9NAw=
 status: accepted
 text: |
-  Given camping's route against a staged source, apply requests whose parameters sit at each
-  bound the module's declared constraint sets, just past each, with one absent, and, where it sets no
-  upper bound, far above any value the page could ask, a place the module already keeps a campground
-  for included, and observe at the route and the source that each request inside the constraint is
-  admitted and each outside it is rejected as invalid parameters with nothing asked of the source.
+  Apply camping requests whose parameters sit at each bound the module's declared constraint sets,
+  just past each, with one absent, and, where it sets no upper bound, far above any value the page
+  could ask, a place the module already keeps a campground for included, and observe that each
+  request inside the constraint is admitted and each outside it is rejected as invalid parameters
+  with nothing asked of the source.
 verification-justification: |
   Settles, for camping's source, that the route judges each request against the constraint the module
   declares before it asks its source for anything or answers from a kept campground. Leaves unproven

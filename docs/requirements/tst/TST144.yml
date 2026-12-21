@@ -11,14 +11,14 @@ ref: ''
 references:
 - keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: wYP5ruA-8SmXRS2TkQHl_0P0s4JjcDFy7L_jbsyTwEg=
+reviewed: 5Zy-Yvhw2suiBKnYEgocjwp3iKzg0-DN5BotQU6MMCY=
 status: accepted
 text: |
-  Given, on a rendered page under a driven clock, a campground whose name is wider than the card, at
-  the shortest interval the configuration admits for its number of photos, apply its interval, and
-  observe the whole of the name brought into view within it.
+  Given, under a driven clock, a campground whose name is wider than the card, at the shortest
+  interval the configuration admits for its number of photos, apply its interval, and observe the
+  whole of the name brought into view within it.
 verification-justification: |
   Settles a name wider than the card carried wholly into view within its campground's interval at
   the shortest interval admitted. Leaves unproven whether a viewer reads it in that time, and names

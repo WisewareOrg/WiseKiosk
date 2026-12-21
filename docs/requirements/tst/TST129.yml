@@ -11,37 +11,37 @@ ref: ''
 references:
 - keyword: func TestANameLosesItsTailsAndKeepsItsInnerMarks
   path: backend/internal/modules/camping/camping_test.go
-  sha: 21a327872c08f6ca0c9fafe1fc31af016781bf2639350cb4ab007fd6192cc4c9
+  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
   type: file
 - keyword: func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone
   path: backend/internal/modules/camping/camping_test.go
-  sha: 21a327872c08f6ca0c9fafe1fc31af016781bf2639350cb4ab007fd6192cc4c9
+  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
   type: file
 - keyword: test('draws a campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
 - keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: pQvANhG4_7e7V0Z5BFHBjytQM-mew-nMFT_2g7Aec2U=
+reviewed: Q_Hf61O7nGPpYd0rMs7KADD6gcsIBXEsYQ0H8kPBPRk=
 status: accepted
 text: |
-  Given, in the module's shaping, published names with surrounding whitespace, ending in a clause
-  after a spaced dash, in a milepost or in a final parenthetical, or in several such tails, names
-  carrying such a mark inside them rather than as a tail, and a name the removals would empty, apply
-  its naming, and observe each tail removed with what follows it, each inner mark kept, and the last
-  name shown as published. Given, in the module's shaping, a campground with a physical address, one
-  with none in a park lying in one state, one with none in a park lying in several, one whose
-  mailing address names a state other than its physical address's, and one with no physical address
-  in a park lying in several states whose mailing address names one, apply its placing, and observe
-  as its state the physical address's, the park's, none, the physical address's, and none. Given, on
-  a rendered page under a driven clock, a campground with a park and a state and one with a park and
-  none, apply a turn for each, and observe its name as answered, its park, its state where it has
-  one, and its descriptions; and, given a campground whose park's name is wider than the card, at
-  the shortest interval the configuration admits for its number of photos, apply its interval, and
-  observe the whole of the park's name brought into view within it.
+  Given published names with surrounding whitespace, ending in a clause after a spaced dash, in a
+  milepost or in a final parenthetical, or in several such tails, names carrying such a mark inside
+  them rather than as a tail, and a name the removals would empty, apply the module's naming, and
+  observe each tail removed with what follows it, each inner mark kept, and the last name shown as
+  published. Given a campground with a physical address, one with none in a park lying in one state,
+  one with none in a park lying in several, one whose mailing address names a state other than its
+  physical address's, and one with no physical address in a park lying in several states whose
+  mailing address names one, apply the module's placing, and observe as its state the physical
+  address's, the park's, none, the physical address's, and none. Given, under a driven clock, a
+  campground with a park and a state and one with a park and none, apply a turn for each, and
+  observe its name as answered, its park, its state where it has one, and its descriptions; and,
+  given a campground whose park's name is wider than the card, at the shortest interval the
+  configuration admits for its number of photos, apply its interval, and observe the whole of the
+  park's name brought into view within it.
 verification-justification: |
   Settles the name rule over each tail form staged, the state from each source staged and the cases
   where none is known, the rendered card carrying the answered name, park, state and descriptions,

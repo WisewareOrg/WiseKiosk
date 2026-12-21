@@ -11,30 +11,35 @@ ref: ''
 references:
 - keyword: test('shows one campground at a time
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
 - keyword: test('a read landing mid-turn
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
-  type: file
-- keyword: test('a read left outstanding
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
 - keyword: test(`shows each of
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: NG8Fs9un4HWHyKfPtWfMPKpBIq4-HP-GdRlLTMz6kjM=
+- keyword: test('keeps handing a module its last reading while its next read is outstanding'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 703ab6c543b262afcc0868e06ea33a3543bd6b35b0f29a46a416a3c540cd1bbe
+  type: file
+- keyword: it('keeps each place’s last answer in the reading until the next pass answers
+    it'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
+  type: file
+reviewed: QvM-aXYBLKHs3BjcYOkT7wmqn2y1qs_SqLI3KN09QP8=
 status: accepted
 text: |
-  Given a rendered page under a driven clock at a configured interval other than the schema default,
-  apply turns, a read landing mid-turn and a read left outstanding, and observe one campground shown
-  at a time in the order handed, advancing at each interval, the turn after a landed read the next
-  in order rather than the first, and the turns advancing while a read is outstanding. Given, on a
-  rendered page under a driven clock, campgrounds with one photo and with several, at the shortest
-  interval the configuration admits for their number of photos, apply each campground's interval,
-  and observe each of its photos and each of its descriptions shown within it.
+  Given, under a driven clock, a configured interval other than the schema default, apply turns, a
+  read landing mid-turn and a read left outstanding, and observe one campground shown at a time in
+  the order handed, advancing at each interval, the turn after a landed read the next in order
+  rather than the first, and the turns advancing while a read is outstanding. Given, under a driven
+  clock, campgrounds with one photo and with several, at the shortest interval the configuration
+  admits for their number of photos, apply each campground's interval, and observe each of its
+  photos and each of its descriptions shown within it.
 verification-justification: |
   Settles one campground at a time in the order handed at a non-default interval, the rotation
   neither restarted nor held by a read, and each photo and description shown within its interval at

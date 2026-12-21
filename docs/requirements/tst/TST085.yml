@@ -10,9 +10,9 @@ ref: ''
 references:
 - keyword: func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
+  sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f
   type: file
-reviewed: E8iUKWKAExCFp96Ssn7cYg-zeIUsmfQEb_X57JnudF8=
+reviewed: a6R5ZbYXwHqrTqKsePSg3jVbAd1X_nRlt6YFZnOyMq8=
 status: accepted
 text: |
   Unit test that serves a request naming two configured parks with one park's own upstream calls

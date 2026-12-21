@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: qAn-mVxvXyPKYd_Faui1syoVPLVgovhYFuHx2f5_3wg=
+reviewed: cKLqFFI6ki7GOPVpVmocTwOfPSiTjGLFT5IICJ7fQmc=
 status: accepted
 text: |
   Given, in the page's read against a stubbed route, crafts of different counts, one of which comes

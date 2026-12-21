@@ -11,9 +11,13 @@ ref: ''
 references:
 - keyword: func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange
   path: backend/internal/modules/crafting/route_test.go
-  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: g0OpJ56J5h8ZnI4OkztK-lLz5SXoELunTV7DWT-RZc8=
+- keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
+  path: backend/internal/modules/crafting/route_test.go
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
+  type: file
+reviewed: kr59_EOIzKz3WTUyCd8Qk0ZbSfUPP9b-PsvBoXXGzK0=
 status: accepted
 text: |
   Given, at the module's route, a project kept in a place, apply a request for that place under

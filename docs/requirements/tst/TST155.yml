@@ -9,11 +9,23 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOverOrPastTheDecodeBound
+- keyword: func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOver
   path: backend/internal/modules/crafting/route_test.go
-  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: MFLtqdtW9kn4jsjhGcpmIADOwi-T28mtoqAGb5YgCcQ=
+- keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
+  path: backend/internal/modules/crafting/route_test.go
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
+  type: file
+- keyword: func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext
+  path: backend/internal/modules/crafting/route_test.go
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
+  type: file
+- keyword: func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits
+  path: backend/internal/photo/photo_test.go
+  sha: 813d9626b289e5b7497824a7c821fc9795e9fde51e7ccb9a8f248b15a0a996a0
+  type: file
+reviewed: jCTfrbrFeZzDKZGPZmsAFOm56bnj5dXP1TyItg-2TOY=
 status: accepted
 text: |
   Given, at the module's route, a photo one byte over its download ceiling and one at it, and a
@@ -22,7 +34,7 @@ text: |
   decode bound refused.
 verification-justification: |
   Settles, at the module's route, a photo refused one byte past its download ceiling and admitted at
-  it, and a photo past the decode bound refused. Leaves unproven that either figure fits the display
-  host's memory beside its browser, free choices recorded in the module contract, and the scaler's
-  transient below the bound.
+  it, and, in the shared photo code every photo the route answers passes through, a photo past the
+  decode bound refused. Leaves unproven that either figure fits the display host's memory beside its
+  browser, free choices recorded in the module contract, and the scaler's transient below the bound.
 verification-method: test

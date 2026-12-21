@@ -11,15 +11,14 @@ ref: ''
 references:
 - keyword: func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute
   path: backend/internal/modules/camping/canary_test.go
-  sha: 8b78ab168393f66a218795d47409f6d573d8c6652ef6cf70881cc9bf94dbce21
+  sha: 81c68f6775bb73c2bbb057f741c3504a723f134eddd25e2eed94caaa32e70c20
   type: file
-reviewed: 2RuYInEvLbjiL-kInYCOlcZw_A66FLDuezIlhNrNqJI=
+reviewed: F03cBMKonrFr5XiuBey4UosxvWBOStcKDmaNJyIG4nU=
 status: accepted
 text: |
-  Given, at the module's route, a staged records host and a staged image host and the key delivered
-  through its file, apply a request for an empty place, and observe that each request to the records
-  host carries the key, and that no request to the image host carries it, in a header or in its
-  address.
+  Given a staged records host and a staged image host and the key delivered through its file, apply
+  a request for an empty place, and observe that each request to the records host carries the key,
+  and that no request to the image host carries it, in a header or in its address.
 verification-justification: |
   Settles where the key travels on the requests the staged reads cause; that it appears in no reply,
   header or log is TST022<!-- Canary-secret leak test -->'s. Leaves unproven a request the staged

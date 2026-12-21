@@ -4,7 +4,7 @@ header: |
   While its source is failing, the camping module asks it for the list or any one park at most once in five minutes
 level: 109
 links:
-- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
 normative: true
 rationale: |
   A failing source holds no answer, so the figure is argued from recovery: short enough that a

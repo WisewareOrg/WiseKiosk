@@ -12,22 +12,22 @@ references:
 - keyword: test('nothing the page draws clears the ceiling, over the design as it
     is stated'
   path: frontend/tests/render/emitting-surfaces.spec.ts
-  sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
+  sha: e6a610598de65be8390a3471c159f6a9339eceba211a7ca4d869caa4d39ede4a
   type: file
 - keyword: test('nothing clears the ceiling on the page raising the outage report
     either'
   path: frontend/tests/render/emitting-surfaces.spec.ts
-  sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
+  sha: e6a610598de65be8390a3471c159f6a9339eceba211a7ca4d869caa4d39ede4a
   type: file
 - keyword: test('the page still draws the two things the exemption is for'
   path: frontend/tests/render/emitting-surfaces.spec.ts
-  sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
+  sha: e6a610598de65be8390a3471c159f6a9339eceba211a7ca4d869caa4d39ede4a
   type: file
 - keyword: test(`reports ${seed.name}`
   path: frontend/tests/render/emitting-surfaces.spec.ts
-  sha: dd67e7015c958c0cfe3b87d2c1f23876279cb079726997a6abd9258ea6d4c4bf
+  sha: e6a610598de65be8390a3471c159f6a9339eceba211a7ca4d869caa4d39ede4a
   type: file
-reviewed: 0ljpDn7RUF8lbYvef9iKJa_HkNReGLneMBtyrg5sAA0=
+reviewed: YP6GfGHSevAz3g90TM27VJ8QVTC4Wo5qdhyC_9AbThc=
 status: accepted
 text: |
   Render a fixture configuration and read every emitting surface of every element the page draws -

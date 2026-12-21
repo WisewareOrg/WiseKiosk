@@ -11,26 +11,26 @@ ref: ''
 references:
 - keyword: it('hands on only
   path: frontend/src/modules/camping/camping.test.ts
-  sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
+  sha: 5686f53f7c19e3f406f80754807ad3ffa1bada4d65a1ae54ad1ecfcb1e0df5ff
   type: file
 - keyword: words a read with no campground by the cause
   path: frontend/src/modules/camping/camping.test.ts
-  sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
+  sha: 5686f53f7c19e3f406f80754807ad3ffa1bada4d65a1ae54ad1ecfcb1e0df5ff
   type: file
 - keyword: test(`says why on the card when no campground comes back
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: Mhy7NUpj4zv01GlO30JxwNIkRIFQKn4DG-6UPTdaSik=
+reviewed: HtXDcQm9yfQVv7tiBJp9e8lvsDMcfetegRuzpybq55U=
 status: accepted
 text: |
-  Given, in the page's read, a read of the module's route in which no place comes back with a
-  campground, for each kind of cause, a place having none to show, the source failing and no answer
-  within the time the framework gives one read, apply it, and observe the reading say why by that
-  cause. Given, in the page's read, a read in which one place comes back with a campground while
-  every other fails or has none, apply it, and observe that campground handed on and no reason
-  given. Given, on a rendered page, a read in which no place comes back with a campground, because
-  none has one to show or because the source fails, apply it, and observe the card say why.
+  Given a read of the module's route in which no place comes back with a campground, for each kind
+  of cause, a place having none to show, the source failing and no answer within the time the
+  framework gives one read, apply it, and observe the reading say why by that cause. Given a read in
+  which one place comes back with a campground while every other fails or has none, apply it, and
+  observe that campground handed on and no reason given. Given a read in which no place comes back
+  with a campground, because none has one to show or because the source fails, apply it, and observe
+  the card say why.
 verification-justification: |
   Settles the reading saying why by each cause staged exactly when no place comes back with a
   campground, and the rendered card saying why when none has one to show and when the source fails.

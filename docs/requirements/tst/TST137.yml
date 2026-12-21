@@ -11,21 +11,26 @@ ref: ''
 references:
 - keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
 - keyword: test('shows a place drawn afresh
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: KzxkIyd5FvehyrqGVfQXYCQ1jTPE3WGYPPD52qo6IMY=
+- keyword: test('hands a module its next reading on its interval without reloading
+    the page'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 703ab6c543b262afcc0868e06ea33a3543bd6b35b0f29a46a416a3c540cd1bbe
+  type: file
+reviewed: O2CstKKjhEj-zf_pvEALSG80gxSM7Any9WmTSvoITp8=
 status: accepted
 text: |
-  Given, at the module's route under a driven clock, a campground shown in a place, apply requests
-  for that place before a day has passed since its place was filled, while the list drops or changes
-  it, or the request asks another number of photos, and observe the same campground answered; apply
-  a request just short of a day after its place was filled and one once the day has passed, and
-  observe the same campground and then the place drawn afresh. Given, on a rendered page, a place
-  drawn afresh, apply the page's next read, and observe the new campground shown without a reload.
+  Given, under a driven clock, a campground shown in a place, apply requests for that place before a
+  day has passed since its place was filled, while the list drops or changes it, or the request asks
+  another number of photos, and observe the same campground answered; apply a request just short of
+  a day after its place was filled and one once the day has passed, and observe the same campground
+  and then the place drawn afresh. Given a place drawn afresh, apply the page's next read, and
+  observe the new campground shown without a reload.
 verification-justification: |
   Settles, at the module's route, a campground keeping its place through the list dropping or
   changing it and another number of photos, its place drawn afresh on each side of its day, and, on

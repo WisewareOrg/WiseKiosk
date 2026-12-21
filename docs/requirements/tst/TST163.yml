@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: it('refuses a key a feed does not offer
   path: frontend/src/config/validate.test.ts
-  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  sha: 54c6dd11031ac9ca0b9409123225ad27d151ec53cc9a3f58e38ea08a379fb715
   type: file
-reviewed: Dna_ruUtBFustktUUDMNKQh_HMwQhN2up0gP1no_mfU=
+reviewed: rX6sa238J45fp946xHWRy6gJx50Y3frW07OVE9cAiQ4=
 status: proposed
 text: |
   Given a configuration whose options for one craft carry, beside a count and window it admits, a

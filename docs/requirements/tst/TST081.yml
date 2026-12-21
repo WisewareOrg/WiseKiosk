@@ -11,14 +11,14 @@ references:
 - keyword: func TestTST081_ThePolicyComesToOnceEveryFiveMinutesForAFailingPark(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
+  sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f
   type: file
 - keyword: func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval(t
     *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
+  sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f
   type: file
-reviewed: CH2REe7UsyJSFKrIal91WlwIULAqM9c9l6ejVG1FlBs=
+reviewed: yBnSzTplkgvDplC0AbR1x2VPbxPUKsKYgtJRmc2Te6I=
 status: accepted
 text: |
   Unit test over the module's registered policy — the failure interval it declares holds the

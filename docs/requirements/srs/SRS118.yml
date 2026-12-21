@@ -11,10 +11,10 @@ rationale: |
   SYS007<!-- The declared minimum host, and staying within it --> obliges WiseKiosk to run on
   (README § Minimum specs), where a cold read at the largest configuration once stalled the panel
   (#709 Crafting's photo swap stalls the Pi Zero W panel), and growth across reads is the same limit
-  over time. It is stated per module (ADR 0012 rev 3); how reads are paced is the module contract's
+  over time. It is stated per module (ADR 0012 rev 4); how reads are paced is the module contract's
   camping record.
 ref: ''
-reviewed: UQQeGonZTa9qUDB58bZSwJ8bpaFUxhmYnlF522u3VwU=
+reviewed: ailCLVRu2nGm2I-sZ42aZpITrlK2oGHgsBSn30z_xdI=
 status: accepted
 text: |
   The camping module shall, however many places it fills, leave the display drawing and updating

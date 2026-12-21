@@ -11,17 +11,21 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
 - keyword: func TestAPlaceWhoseWindowIsAllKeptElsewhereIsAnsweredNone
   path: backend/internal/modules/crafting/route_test.go
-  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-- keyword: hands on only the places that came back with a project
+- keyword: it('when one place answers none, one fails and one is not answered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: rAKThKX-cj83Ui95-1P9eESp9oXaLa6BvGGQi775ejo=
+- keyword: it('a craft’s failure only once every place of the craft has answered'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
+  type: file
+reviewed: BgITNtwbt-WhMZOU8xU5mCdnSM04QYA1M_PB_AvtnGk=
 status: accepted
 text: |
   Given, at the module's route against a staged source, a craft's feed read empty, every post of its

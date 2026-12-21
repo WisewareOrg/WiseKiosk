@@ -11,13 +11,19 @@ ref: ''
 references:
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/crafting/route_test.go
-  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-- keyword: test(`asks for the box it draws each photo in
+- keyword: test('asks for the box its photo element is drawn in, in device pixels,
+    a read begun on a failed feed’s turn too'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f3817a3b699988b677d4f1288ed98e7b2c47f935cb9c861d3f6a9da0cb9749c9
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: Kta7XLGkzuigeWQhea4_iqfr0iwt5Vx_Pg5LXhTSeNk=
+- keyword: it('asks for the box its photo element is drawn in, in device pixels rounded
+    down, once the fonts are in'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
+  type: file
+reviewed: 1PE0byCXYbXD3fd10CUTHYYSlYCKIaYcJ7vaDZAOwTE=
 status: accepted
 text: |
   Given, at the module's route, a place whose source's photo is larger than either of two boxes,

@@ -23,48 +23,48 @@ ref: ''
 references:
 - keyword: test('passes a change made in place'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  sha: f17226dc6deff209596afc3ddc1eb50bd9e79cd236c273478f5d6ec6f4b72e87
   type: file
 - keyword: test('reports a rebuild, naming the element removed and the element added'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  sha: f17226dc6deff209596afc3ddc1eb50bd9e79cd236c273478f5d6ec6f4b72e87
   type: file
 - keyword: test('excuses a rebuild whose swapped-in element contains a state marker'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  sha: f17226dc6deff209596afc3ddc1eb50bd9e79cd236c273478f5d6ec6f4b72e87
   type: file
 - keyword: test('does not excuse an unmarked batch after an excused one'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  sha: f17226dc6deff209596afc3ddc1eb50bd9e79cd236c273478f5d6ec6f4b72e87
   type: file
 - keyword: test.fail('fails the test that drove a rebuild'
   path: frontend/tests/render/element-churn.spec.ts
-  sha: 022b9c65059decc376ad90086427691d694e10932e89419db83e0f277fc22400
+  sha: f17226dc6deff209596afc3ddc1eb50bd9e79cd236c273478f5d6ec6f4b72e87
   type: file
 - keyword: 'test(''TST117: tours into a last page short a ride, drawing its empty
     slot blank, and back out to the first page'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
+  sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
   type: file
 - keyword: 'test(''TST117: a tour tick relabels each row’s wait in place as the ride
     changes between a wait and a state'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
+  sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
   type: file
 - keyword: 'test(''TST117: re-measures the marquee after a poll refresh reorders rows
     in place, not just at mount'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 682a931a5048d1117a78157ad0f6d890bde6df9d19089fc6ab9f3767bfd76e28
+  sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
   type: file
 - keyword: 'test(''TST117: moves every hour up one place when a refresh after the
     forecast hour turns starts the window an hour on'''
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: ede1a26a31997070c8c8df0a1f166cf6bf77cd34697e4bd8e9c4b7e3c97020fc
+  sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
   type: file
 - keyword: 'test(''TST117: moves every day up one place when a refresh after the local
     day turns starts the range a day on'''
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: ede1a26a31997070c8c8df0a1f166cf6bf77cd34697e4bd8e9c4b7e3c97020fc
+  sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
   type: file
 - keyword: 'test(''TST117: rolls the time, the meridiem and the date over on its own
     ticks across midnight'''
@@ -73,9 +73,9 @@ references:
   type: file
 - keyword: test('a turn change, a photo step and a landed read
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: rNPWPz6x0LwlS-oik8cEZR4XDR23nJIef4OSxHGSJeo=
+reviewed: isyq_VvetvJUpwSMm3SFCoZOQPfAwJerlYjJWesx9bs=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment

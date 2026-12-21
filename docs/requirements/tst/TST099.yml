@@ -9,11 +9,15 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: hands on only the places that came back with a project
+- keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: A9fGYoq58nuxYKHXv-0ySeOknnYPmzALdkdJ6DjPzyI=
+- keyword: it('a craft’s failure only once every place of the craft has answered'
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
+  type: file
+reviewed: h8fDVfIKvgD6bK9VjG2shTdeNY2zWdZrHaeihMzT6Ok=
 status: accepted
 text: |
   Given, in the module's page read, places answered with a failure, as having no project, or not at

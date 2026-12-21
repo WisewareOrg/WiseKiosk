@@ -11,21 +11,20 @@ ref: ''
 references:
 - keyword: func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
 - keyword: test('carries no text, image or link
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: ade_wbtXNX3ffY2vwA2V76e_v2i-pJRTveDz-i96MBw=
+reviewed: nmwbeLN9WMVBZMUiRZpSUd7StxxPFb-mX8nYmElbH0E=
 status: accepted
 text: |
-  Given, at the module's route, campgrounds each carrying their own name, park, descriptions and
-  photos, whose records also carry a photo credit, fees, a reservation link, an address on the
-  source's site and the source's name outside the descriptions, apply a request for each place, and
-  observe each answered with its own campground's name, park, state, descriptions and photos and
-  none of the rest; and, on a rendered page, observe the card carry no other text, no other image
-  and no link.
+  Given campgrounds each carrying their own name, park, descriptions and photos, whose records also
+  carry a photo credit, fees, a reservation link, an address on the source's site and the source's
+  name outside the descriptions, apply a request for each place, and observe each answered with its
+  own campground's name, park, state, descriptions and photos and none of the rest; and observe the
+  card carry no other text, no other image and no link.
 verification-justification: |
   Settles a place answered with its own campground's fields and photos and nothing else its records
   carry, and the rendered card carrying no other text, image or link. Leaves unproven what a

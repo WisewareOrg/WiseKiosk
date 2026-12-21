@@ -9,20 +9,32 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOverOrPastTheDecodeBound
+- keyword: func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOver
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-reviewed: x-MN88rFYlG63NiPGrMqDD9SSZVOFn3VoZDnc51tVdE=
+- keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
+  path: backend/internal/modules/camping/route_test.go
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
+  type: file
+- keyword: func TestUpToADayAPhotoIsAskedOnceAtItsBox
+  path: backend/internal/modules/camping/route_test.go
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
+  type: file
+- keyword: func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits
+  path: backend/internal/photo/photo_test.go
+  sha: 813d9626b289e5b7497824a7c821fc9795e9fde51e7ccb9a8f248b15a0a996a0
+  type: file
+reviewed: PxvR5NiGn90pG3Vy4aS8lib09bvHzRz2R6rCkNGSKok=
 status: accepted
 text: |
-  Given, at the module's route, a photo one byte over its download ceiling and one at it, a list one
-  byte over its records ceiling and one at it, and a photo declaring more pixels than the decode
-  bound, apply a request for an empty place with each, and observe the first of each pair refused
-  and the second admitted, and the photo past the decode bound refused.
+  Given a photo one byte over its download ceiling and one at it, a list one byte over its records
+  ceiling and one at it, and a photo declaring more pixels than the decode bound, apply a request
+  for an empty place with each, and observe the first of each pair refused and the second admitted,
+  and the photo past the decode bound refused.
 verification-justification: |
-  Settles, at the module's route, a photo and a list refused past their ceilings and admitted at
-  them, and a photo past the decode bound refused. Leaves unproven that the figures fit the display
-  host's memory beside its browser, free choices recorded in the module contract, and the scaler's
-  transient below the bound.
+  Settles, at the module's route, a photo and a list refused past their ceilings and admitted at them,
+  and, in the shared photo code every photo the route answers passes through, a photo past the decode
+  bound refused. Leaves unproven that the figures fit the display host's memory beside its browser,
+  free choices recorded in the module contract, and the scaler's transient below the bound.
 verification-method: test

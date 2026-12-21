@@ -4,7 +4,7 @@ header: |
   The camping module fetches photos only from its source's own image host, over https
 level: 93
 links:
-- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
 normative: true
 rationale: |
   A photo's address is third-party record content, so the module fetches photos only from the one

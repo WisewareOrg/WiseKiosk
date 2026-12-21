@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 898ed93d8d126c3aaf7e1dbb007aaf03b44df682f540a4c6abd40022416a0112
+  sha: e9f63c596c77595cbdad9e17fae8ebff999934a993bb469c3d49d965f1a4ef18
   type: file
-reviewed: XDzPnzJgv7yUfxVUd14lcUUlutoU-DMSmEyQXyjl2jw=
+reviewed: mEz7EYuI5Sdr9UBn5-A4HKul7TymZX0eyttGuv1M-pI=
 status: accepted
 text: |
   Given hand-written feeds holding a post filed under each category the source uses for something

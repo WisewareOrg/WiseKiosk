@@ -9,19 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice
+- keyword: func TestADrawAsksOnlyWhatItsCampgroundNeedsAndTheListOnceADay
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-reviewed: 9ucoMJUEMPvVvUt--P-8jD2VALIxnYZkKLUN9WlUXVs=
+reviewed: c4pYo7xDvNEPoW_imYDLwCKmu5pXWVHEVynAIvZnn_g=
 status: accepted
 text: |
-  Given, at the module's route, places some of which keep a campground, apply a read's requests, and
-  observe parks asked no more times than the places with none, and none when every place keeps one.
-  Given, at the module's route, a drawn campground with more photos than a request asks, apply that
-  request, and observe only that campground's photos fetched and no more than the request asks.
-  Given, at the module's route, no list held, apply requests for several empty places and one just
-  short of twenty-four hours after the list answered, and observe the list asked once.
+  Given places some of which keep a campground, apply a read's requests, and observe parks asked no
+  more times than the places with none, and none when every place keeps one. Given a drawn
+  campground with more photos than a request asks, apply that request, and observe only that
+  campground's photos fetched and no more than the request asks. Given no list held, apply requests
+  for several empty places and one just short of twenty-four hours after the list answered, and
+  observe the list asked once.
 verification-justification: |
   Settles parks asked no more often than a read has places with none, a drawn campground's photos
   alone fetched and no more than asked, and the list asked once up to just short of its day whatever

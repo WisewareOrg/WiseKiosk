@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestAFailingListOrParkIsAskedOnceInFiveMinutes
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-reviewed: ZRAQsMI4zrx4PgduPZloA6gBNQglD4U4sQWw-86QyOo=
+reviewed: Llvjhntpln0nAG3zyz3ibxcjHSgfdEEBXTrs1uav1Cw=
 status: accepted
 text: |
-  Given, at the module's route, the list refused, and separately one park refused, apply a request
-  for an empty place and another just short of five minutes later, and observe each asked once.
+  Given the list refused, and separately one park refused, apply a request for an empty place and
+  another just short of five minutes later, and observe each asked once.
 verification-justification: |
   Settles one request for a failing list or park over two requests just short of five minutes apart,
   the only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the

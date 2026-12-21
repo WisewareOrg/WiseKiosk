@@ -11,16 +11,16 @@ ref: ''
 references:
 - keyword: func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPhotoIsACandidate
   path: backend/internal/modules/camping/camping_test.go
-  sha: 21a327872c08f6ca0c9fafe1fc31af016781bf2639350cb4ab007fd6192cc4c9
+  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
   type: file
-reviewed: FBgM0r1UBNhTsPvTdKTZaSLoH2WAXx_SpNthx3ydWpE=
+reviewed: opvaOMKmMeNzOWlobehCKn-IJ4cwSdeuGm2UdT0MWB8=
 status: accepted
 text: |
-  Given captured records, in the module's shaping, apply its judgement of the candidates to a
-  campground allowing neither trailers nor RVs; to one whose only photos are off the image host or
-  on it over http, which the module may not fetch; to one with an empty description of its own and
-  one whose description is only whitespace; and to campgrounds allowing trailers only, RVs only, or
-  whose only photo is on the image host; and observe the first four left out and the rest kept.
+  Given captured records, apply the module's judgement of the candidates to a campground allowing
+  neither trailers nor RVs; to one whose only photos are off the image host or on it over http,
+  which the module may not fetch; to one with an empty description of its own and one whose
+  description is only whitespace; and to campgrounds allowing trailers only, RVs only, or whose only
+  photo is on the image host; and observe the first four left out and the rest kept.
 verification-justification: |
   Settles each exclusion and its boundary cases on the records captured. Leaves unproven that the
   source's account of a campground is true of it.

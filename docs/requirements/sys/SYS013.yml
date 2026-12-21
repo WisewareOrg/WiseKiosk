@@ -7,12 +7,12 @@ links: []
 normative: true
 rationale: |
   Camping is on the display's roster, a module being a need named for what a viewer gets
-  (ADR 0012 rev 3; the module contract, A module is its capability, not its supplier). The display is
+  (ADR 0012 rev 4; the module contract, A module is its capability, not its supplier). The display is
   a mood board for a viewer who travels with a trailer or an RV, places to be drawn to rather than a
   trip to plan, so nothing a viewer sees is availability, a booking, a credit, the source's name, a
   link or a QR code.
 ref: ''
-reviewed: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+reviewed: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
 status: accepted
 text: |
   The display shall be capable of showing a sample of the campgrounds its source publishes that take

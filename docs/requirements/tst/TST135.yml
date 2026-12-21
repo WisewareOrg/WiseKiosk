@@ -11,31 +11,34 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-- keyword: func TestAKeptCampgroundIsAnsweredWhileItsSourceFailsBeforeItsDayIsOut
+- keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-- keyword: test('shows loading, then each campground
+- keyword: test('shows loading, then a campground as soon as its place answers
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
+  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
   type: file
-reviewed: 8QXQyAg1BpnXYxsoBB7njrXhX41jTU7miSWMr0BOxd8=
+- keyword: it('hands the reading on as each place answers
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
+  type: file
+reviewed: _AJDOIJbK5Bl9I0jk8Jgz2v83zKqRwXe8Ph_I4aDMj4=
 status: accepted
 text: |
-  Given, at the module's route, places whose campgrounds' parks are refused or will not parse, or
-  whose photos do not answer, while the rest answer, apply a request for each place, and observe
-  every place whose campground answered answered with it. Given, on a rendered page, a cold read in
-  which the first place never answers and the others answer just inside the time the framework gives
-  one read, some with a failure or none, apply it, and observe each answered campground shown as it
-  answers and the card never shown as unavailable. Given, at the module's route under a driven
-  clock, a campground kept in a place, apply a request for that place before its day is out while
-  the source fails, and observe that campground answered.
+  Given places whose campgrounds' parks are refused or will not parse, or whose photos do not
+  answer, while the rest answer, apply a request for each place, and observe every place whose
+  campground answered answered with it. Given a cold read in which the first place never answers and
+  the others answer just inside the time the framework gives one read, some with a failure or none,
+  apply it, and observe each answered campground shown as it answers and the card never shown as
+  unavailable. Given, under a driven clock, a campground kept in a place, apply a request for that
+  place before its day is out while the source fails, and observe that campground answered.
 verification-justification: |
   Settles confinement for each failure staged, a place never answered holding up no other, every
   campground answered just inside the time one read is given shown, and a kept campground answered

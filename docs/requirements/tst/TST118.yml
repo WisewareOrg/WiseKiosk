@@ -11,17 +11,22 @@ ref: ''
 references:
 - keyword: func TestRunningFootprintStaysBounded
   path: backend/cmd/footprint_linux_test.go
-  sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
+  sha: eebe3c43de31132559d6365a879a8da9aacc7986584a16c5721caddb3538f014
   type: file
 - keyword: it('holds no more photos after many reads
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-- keyword: test('answers the display’s liveness while crafting
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f3817a3b699988b677d4f1288ed98e7b2c47f935cb9c861d3f6a9da0cb9749c9
+- keyword: test('answers the display’s liveness while a module’s read is held open
+    on its connection'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 703ab6c543b262afcc0868e06ea33a3543bd6b35b0f29a46a416a3c540cd1bbe
   type: file
-reviewed: wxtJhDN5MQs81rIgHA2MEi2BGfPJcFZCU62am4dLyc0=
+- keyword: it('hands the reading on as each place answers
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
+  type: file
+reviewed: Syg0gG9a6uAlu6dd11hEARJFA-oqYYLwrJzIC_4phEw=
 status: accepted
 text: |
   Given a rendered page placing the crafting module at its largest count, the backend holding each
@@ -33,9 +38,9 @@ text: |
   largest count, a first read having filled every place, apply its reads over the run, and observe
   no resource the backend holds growing across them.
 verification-justification: |
-  Settles the display's own requests answered while crafting's are held open at its largest count,
-  the photos crafting's page holds bounded across many reads, and, with every place filled, nothing
-  the backend holds growing across warm reads. Leaves unproven the level the backend holds, which no
-  check reads against the host's memory, and the display's frames and memory on the device, which
-  only the device reads.
+  Settles the display's own requests answered while a module's read is held open, crafting reading
+  through the same reader, which asks one place at a time, the photos crafting's page holds bounded
+  across many reads, and, with every place filled at its largest count, nothing the backend holds
+  growing across warm reads. Leaves unproven the level the backend holds, which no check reads against
+  the host's memory, and the display's frames and memory on the device, which only the device reads.
 verification-method: test

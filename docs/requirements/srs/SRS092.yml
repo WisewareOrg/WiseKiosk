@@ -4,7 +4,7 @@ header: |
   A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value
 level: 95
 links:
-- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
 normative: true
 rationale: |
   Twenty-four keeps the rotation within what its bar draws as segments and fourteen is the most photos

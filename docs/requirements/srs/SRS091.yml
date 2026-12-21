@@ -4,7 +4,7 @@ header: |
   The deployer's key for the camping module's source reaches no host but its records host
 level: 94
 links:
-- SYS013: 9-gOvK7Qt5MkVXkTFdMu0SlopDwI50Bern51GE1Z_K4=
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
 normative: true
 rationale: |
   A key sent to any other host, the source's own image host included, hands a credential to a host

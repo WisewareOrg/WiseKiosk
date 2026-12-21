@@ -97,7 +97,7 @@ One card per module is supported, so a display places this module at most once.
 
 The module composes the same card in every region; the region decides how much of it there is room
 for. The roster has three shapes of region
-([ADR 0025 rev 3](../../../../docs/decisions/0025-display-region-roster.md); the frame's tracks are
+([ADR 0025 rev 4](../../../../docs/decisions/0025-display-region-roster.md); the frame's tracks are
 in [`regions.ts`](../../lib/regions.ts)). The figures below are measured from a render at the kiosk
 viewport and an `edge_band` of 3. **Every campground count, text width and text height in this spec
 comes from one read of the National Park Service's campgrounds and parks APIs on 2026-12-10**: the 326

@@ -11,13 +11,18 @@ ref: ''
 references:
 - keyword: func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange
   path: backend/internal/modules/crafting/route_test.go
-  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
+  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
 - keyword: test('shows a changed answer on the next read
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: f3817a3b699988b677d4f1288ed98e7b2c47f935cb9c861d3f6a9da0cb9749c9
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: GrmR9YIRoHmvSVqsdLOdH_Jniu695ARUzFHBnydKoE0=
+- keyword: test('hands a module its next reading on its interval without reloading
+    the page'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 703ab6c543b262afcc0868e06ea33a3543bd6b35b0f29a46a416a3c540cd1bbe
+  type: file
+reviewed: r3Cv9j7fhYi9bOXpsCI8ZnXtbHWOHnXFB2DhprMWZN0=
 status: accepted
 text: |
   Given, at the module's route under a driven clock, a project kept in its place, apply a request

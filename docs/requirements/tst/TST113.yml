@@ -9,17 +9,26 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: test('displays a photo the card answer carried
-  path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: a750a44b250b025742e8f1bbabdbd16a8f83365bd69ca1cae80394ae57533551
+- keyword: 'test(''displays an image drawn from a blob: URL under the shipped policy'''
+  path: frontend/tests/render/image-policy.spec.ts
+  sha: 3fbf190a4c4ffc30bff0edc67b66a30107ed6f858cd2bafe875c1e52d3b197ee
   type: file
-reviewed: jGW8csB4giQfiTMW2B9mpSOVRzNfwSWtM-Ug0USZa8w=
+- keyword: it('takes each craft
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
+  type: file
+- keyword: test('draws only what its own route answered
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  type: file
+reviewed: N5XauVMzBMoUZbDm1BYk6aRSZvum6hnurFOGYdzafvk=
 status: accepted
 text: |
   Given the served page under the policy it ships with, its route stubbed to answer a place with a
   project, apply one read, and observe that project's photo decoded and displayed, its natural width
   above zero.
 verification-justification: |
-  Settles that the shipped page admits and decodes a project's photo. Leaves unproven that it decodes
-  on the device a viewer looks at, and the backend's own bytes, the route being stubbed.
+  Settles that the shipped page admits and decodes an image drawn from a blob: URL, and that crafting
+  draws each project's photo from a blob: URL. Leaves unproven that it decodes on the device a viewer
+  looks at, and the backend's own bytes, the route being stubbed.
 verification-method: test

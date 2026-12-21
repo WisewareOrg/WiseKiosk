@@ -11,16 +11,16 @@ ref: ''
 references:
 - keyword: func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays
   path: backend/internal/modules/camping/route_test.go
-  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
+  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
   type: file
-reviewed: -1tGRU3mrFIomoWISZHiMbrT7Tp6YpCfAKq-UUytKrI=
+reviewed: Zm54k_LJPIN5L8qyo_qqMxRCJt1IwEMcYsZ_jBqqOAA=
 status: accepted
 text: |
-  Given, at the module's route, a list of more eligible campgrounds than places, apply a request for
-  every empty place, and observe every place answered with a campground, each a different one; given
-  fewer eligible campgrounds than places, observe each answered in one place and the rest as having
-  none. Given a short list of eligible campgrounds, apply, under a driven clock, requests for one
-  place a day apart, many times, and observe every one of them answered at least once.
+  Given a list of more eligible campgrounds than places, apply a request for every empty place, and
+  observe every place answered with a campground, each a different one; given fewer eligible
+  campgrounds than places, observe each answered in one place and the rest as having none. Given a
+  short list of eligible campgrounds, apply, under a driven clock, requests for one place a day
+  apart, many times, and observe every one of them answered at least once.
 verification-justification: |
   Settles every place filled with a different campground, a list shorter than the places shown whole
   with the rest left with none, and every campground of a short list answered over many days. Leaves
