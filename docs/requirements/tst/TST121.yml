@@ -13,7 +13,15 @@ references:
   path: backend/internal/modules/camping/canary_test.go
   sha: 81c68f6775bb73c2bbb057f741c3504a723f134eddd25e2eed94caaa32e70c20
   type: file
-reviewed: F03cBMKonrFr5XiuBey4UosxvWBOStcKDmaNJyIG4nU=
+- keyword: func TestAResolvedSecretReachesUpstreamAndNoResponse
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+- keyword: func TestASecretDoesNotFollowARedirect
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+reviewed: bvQ-jBX_B2Qs23K1lc-6vdsqhV7j4qCpQwT5vKwrcaM=
 status: accepted
 text: |
   Given a staged records host and a staged image host and the key delivered through its file, apply

@@ -16,7 +16,7 @@ rationale: |
   size, and the encoding that meets its bytes, are the design's, recorded in the module contract's
   crafting record.
 ref: ''
-reviewed: N1_Na99v8CbIgtNcoQ1xmgNpYM9k9paO7F3rrtDuI5w=
+reviewed: 72BDBLLBySRCHbHoae3nUM3DkXyVJ1oBmU988fbULa8=
 status: accepted
 text: |
   The crafting module shall bring each photo to the browser driving the display as an encoded image
@@ -26,9 +26,8 @@ text: |
 verification-justification: |
   Settles, at the module's route, the box a request asks reaching the photo shaping, each photo
   answered at that box, and, on a rendered page at a device pixel ratio above one, that the box the
-  page asks for is the one it draws the photo in. Leaves unproven, through the module's own checks,
-  a source smaller than its box, the loss a viewer could see and the bytes, which the shared photo
-  shaping's own check holds once against its perceptual bound and byte ceiling (R22), the time and
-  memory this saves on the device, and that those figures are where a viewer stops seeing a
+  page asks for is the one it draws the photo in. The shared photo code's
+  test settles a source smaller than its box, the loss a viewer could see and the bytes, against its
+  perceptual bound and byte ceiling. Leaves unproven the time and memory this saves on the device, and that those figures are where a viewer stops seeing a
   difference.
 verification-method: test

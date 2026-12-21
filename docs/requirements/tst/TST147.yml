@@ -4,26 +4,30 @@ header: |
   each camping photo the route answers is its box's size, or as large as its source allows, within the perceptual bound and the byte ceiling
 level: 170
 links:
-- SRS119: 9XEmaRmCLpH6olhO0d1LG-vKGCmQeC9jTR5NLto23ug=
+- SRS119: iS4NOhZUmQT0w95uKay2IyrzaQ1tfA7Xi8PO43v1psY=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/camping/route_test.go
-  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
+  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
   type: file
-- keyword: test('asks for the box its photo element is drawn in, in device pixels,
-    a read begun on the closed card too'
+- keyword: test(`asks for the box its photo element is drawn in, in device pixels,
+    in ${region}, a read begun on the closed card too`
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ee45aa79473f6e6eabbaec97711493ba905c7c79f70dfceb7eb575f2dd30c04f
+  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
   type: file
 - keyword: it('asks for the box its photo element is drawn in, in device pixels rounded
     down, once the fonts are in'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
+  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
   type: file
-reviewed: 9zQ0KUX-Ug7RO3bv3QqOfb1A-anqIIDBVbWSnzPQDXo=
+- keyword: func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows
+  path: backend/internal/photo/photo_test.go
+  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
+  type: file
+reviewed: WWr9szByypH7kYY1eMBCXXhFSDiuphlDA73kYvrx-So=
 status: accepted
 text: |
   Given a place whose source's photos are larger than either of two boxes, asked for at one box and
@@ -33,8 +37,7 @@ text: |
   ask for the box the page draws that place's photos in, in device pixels, rounded to a whole pixel.
 verification-justification: |
   Settles, at the module's route, the box asked reaching the photo shaping, each answer's photos at
-  that box, and the page asking for the box it draws in at a device pixel ratio above one. Leaves
-  unproven, through this item, the shaping's own properties, a smaller source, the perceptual bound
-  and the byte ceiling, which the shared photo code's check holds once (R22), and the cost on the
-  device.
+  that box, and the page asking for the box it draws in at a device pixel ratio above one. The
+  shared photo code's test settles the shaping's own properties: a smaller source, the perceptual
+  bound and the byte ceiling. Leaves unproven the cost on the device.
 verification-method: test

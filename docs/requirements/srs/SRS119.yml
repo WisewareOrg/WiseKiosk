@@ -16,7 +16,7 @@ rationale: |
   written again here rather than promoted to the framework, every module standing alone, how a photo
   is brought to that size being the design's, recorded in the module contract's camping record.
 ref: ''
-reviewed: EC9AkK6YLc5QZpbFZ2KeQzhJPN_vpQ4yxycYhj10ooM=
+reviewed: zWPUC30agoEte7ywJzOBVC9paBHxKBxdqVEtEr6lvec=
 status: accepted
 text: |
   The camping module shall bring each photo to the browser driving the display as an encoded image the
@@ -26,9 +26,8 @@ text: |
 verification-justification: |
   Settles, at the module's route, the box a request asks reaching the photo shaping, each photo
   answered at that box, and, on a rendered page at a device pixel ratio above one, that the box the
-  page asks for is the one it draws the photo in. Leaves unproven, through the module's own checks,
-  a source smaller than its box, the loss a viewer could see and the bytes, which the shared photo
-  shaping's own check holds once against its perceptual bound and byte ceiling (R22), the time and
-  memory this saves on the device, and that those figures are where a viewer stops seeing a
+  page asks for is the one it draws the photo in. The shared photo code's
+  test settles a source smaller than its box, the loss a viewer could see and the bytes, against its
+  perceptual bound and byte ceiling. Leaves unproven the time and memory this saves on the device, and that those figures are where a viewer stops seeing a
   difference.
 verification-method: test

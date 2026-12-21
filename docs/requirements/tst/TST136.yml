@@ -11,9 +11,21 @@ ref: ''
 references:
 - keyword: func TestUpToADayAPhotoIsAskedOnceAtItsBox
   path: backend/internal/modules/camping/route_test.go
-  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
+  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
   type: file
-reviewed: aAn-IEcfQ7dqvxyoF8gA0jjqtGR4kf-gY3OG4tDuQ4c=
+- keyword: func TestRecordNotesABodyOrARefusalAndNothingElse
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+reviewed: OIuIizY5hwTASHRnZe8zKGxJ1hL1NBJL8Pf7CZ4ughU=
 status: accepted
 text: |
   Given, under a driven clock, a campground's photo fetched for a place at a box, apply a request

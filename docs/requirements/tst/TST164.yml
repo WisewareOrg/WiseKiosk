@@ -4,16 +4,16 @@ header: |
   the configuration refuses a key the camping options do not offer
 level: 174
 links:
-- SRS092: fRdVQkDl1JqWhasRyASgvH9pyzVIZWiM8AX1UX_brW0=
+- SRS092: 0khCwF8jmjcnobPska22ADUCU3tkO-P4I4ST0Efd0rM=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: it('refuses a key camping does not offer
   path: frontend/src/config/validate.test.ts
-  sha: 54c6dd11031ac9ca0b9409123225ad27d151ec53cc9a3f58e38ea08a379fb715
+  sha: 27e9919016d6b0615efa35064b5e9364b9a6e1ddf74084ac07c5c9e4aaac44ef
   type: file
-reviewed: Z2BdUmzhxPneaNDJGNDO3wu5wVO17A83QTDLpxODQ7U=
+reviewed: aS1aoTcFPnQCnpybnLWa-INNDfJmTP6rB14jB9XnOKI=
 status: accepted
 text: |
   Given a configuration whose camping options carry, beside a count, photo number and interval it

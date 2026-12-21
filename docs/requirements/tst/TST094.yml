@@ -11,9 +11,13 @@ ref: ''
 references:
 - keyword: func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswered
   path: backend/internal/modules/crafting/route_test.go
-  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
+  sha: b165d4f442825c130e025b95fd5f84e25f19831bdfd77751ca38f838eeddfcf1
   type: file
-reviewed: 4etOiSUlOh5LrOxY21PSMA4bn0dZxgWegBXb7INY2TY=
+- keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
+  path: backend/internal/upstream/serve_test.go
+  sha: a9880a6dec614a375fcfdf7054e856873b89ef5edbb6770a10584d904e20e42f
+  type: file
+reviewed: VZfmgRbNDkcT-NuNCcUgIF70akvOHAMYP8cKJcFrqbQ=
 status: accepted
 text: |
   Given, for each craft, requests whose parameters sit at each bound the module's declared

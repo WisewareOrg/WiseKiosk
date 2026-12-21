@@ -11,22 +11,30 @@ ref: ''
 references:
 - keyword: test('shows one project at a time
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: aaed1c9720ed888ac4c00d3cc60b99816a65f1cff5d913a284f242be5d13815d
   type: file
 - keyword: test('a place answering before the turn shown
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: aaed1c9720ed888ac4c00d3cc60b99816a65f1cff5d913a284f242be5d13815d
   type: file
 - keyword: test('keeps handing a module its last reading while its next read is outstanding'
   path: frontend/tests/render/module-host.spec.ts
-  sha: 703ab6c543b262afcc0868e06ea33a3543bd6b35b0f29a46a416a3c540cd1bbe
+  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
   type: file
 - keyword: it('keeps each place’s last answer in the reading until the next pass answers
     it'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
+  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
   type: file
-reviewed: u8Rx3_cQq9H0bminNVpiitGorY6KJouH4y3Q-l0xT_I=
+- keyword: test('moves to the next turn by key
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  type: file
+- keyword: test('restart returns the rotation to its first turn
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  type: file
+reviewed: 9Lu8wtNJ1yQGz94arMhPNgNN26IkVWGX1RDE5dnEF_8=
 status: accepted
 text: |
   Given, under a driven clock, a configured interval other than the schema default, apply turns, a

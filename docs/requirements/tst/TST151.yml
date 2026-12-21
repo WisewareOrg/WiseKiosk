@@ -11,21 +11,21 @@ ref: ''
 references:
 - keyword: func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOver
   path: backend/internal/modules/camping/route_test.go
-  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
+  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
   type: file
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/camping/route_test.go
-  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
-  type: file
-- keyword: func TestUpToADayAPhotoIsAskedOnceAtItsBox
-  path: backend/internal/modules/camping/route_test.go
-  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
+  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
   type: file
 - keyword: func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits
   path: backend/internal/photo/photo_test.go
-  sha: 813d9626b289e5b7497824a7c821fc9795e9fde51e7ccb9a8f248b15a0a996a0
+  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
   type: file
-reviewed: PxvR5NiGn90pG3Vy4aS8lib09bvHzRz2R6rCkNGSKok=
+- keyword: func TestBodyOverTheSizeBoundFails
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+reviewed: eIGslQw8SbEpugk0ASFKHhM8PImAY60we36vEiS4imI=
 status: accepted
 text: |
   Given a photo one byte over its download ceiling and one at it, a list one byte over its records

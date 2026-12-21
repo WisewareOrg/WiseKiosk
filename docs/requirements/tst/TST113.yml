@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
 - keyword: test('draws only what its own route answered
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: aaed1c9720ed888ac4c00d3cc60b99816a65f1cff5d913a284f242be5d13815d
   type: file
-reviewed: N5XauVMzBMoUZbDm1BYk6aRSZvum6hnurFOGYdzafvk=
+reviewed: 75-vADzl7cNTgeuLBGWkkAsvLRXuHhVlF1EfTTR_NTQ=
 status: accepted
 text: |
   Given the served page under the policy it ships with, its route stubbed to answer a place with a

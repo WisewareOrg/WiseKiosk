@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos
   path: backend/internal/modules/crafting/route_test.go
-  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
+  sha: b165d4f442825c130e025b95fd5f84e25f19831bdfd77751ca38f838eeddfcf1
   type: file
 - keyword: func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext
   path: backend/internal/modules/crafting/route_test.go
-  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
+  sha: b165d4f442825c130e025b95fd5f84e25f19831bdfd77751ca38f838eeddfcf1
   type: file
-reviewed: bF_8yu8pD_cY-6v1mEeYQy275xl-dwgT2cJds7jUrFk=
+reviewed: _rjV3PJLuB3TCaMXeRlgJjuDkvZpa0ym9p7zopB_ZRY=
 status: accepted
 text: |
   Given, against a staged source whose posts each carry a distinct title and photo, a craft with no

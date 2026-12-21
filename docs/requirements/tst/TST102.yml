@@ -11,9 +11,14 @@ ref: ''
 references:
 - keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
-reviewed: hotj8fQ3FU66CBaObXgzwwDXGXXWKICAKO_HtWhrL2I=
+- keyword: it('takes each craft’s later entries in order too, while more than one
+    craft has them
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  type: file
+reviewed: sFAivvpFP0_7mmwQG2xk_I7FFJz-H32w253IrY82jYk=
 status: accepted
 text: |
   Given crafts of different counts, one of which comes back with no project, apply one read, and

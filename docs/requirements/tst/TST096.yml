@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: asks for each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
-reviewed: sxdokpaxEpdBG4RYu0slW2VR7o1nv-sIQFhFuXRlFDM=
+reviewed: NG6MRWM3ABuIuumVtDa9Li7mf7Y0JMTZHi6COoaVEiU=
 status: accepted
 text: |
   Given a configuration naming for each craft a count and recent window that differ from each other

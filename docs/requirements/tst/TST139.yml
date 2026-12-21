@@ -11,9 +11,17 @@ ref: ''
 references:
 - keyword: func TestAFailingListOrParkIsAskedOnceInFiveMinutes
   path: backend/internal/modules/camping/route_test.go
-  sha: 97249fdeec6b10b9d8cd633a20a5bb57e6a7a4bda460d2bc60316698d943b8eb
+  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
   type: file
-reviewed: Llvjhntpln0nAG3zyz3ibxcjHSgfdEEBXTrs1uav1Cw=
+- keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+- keyword: func TestASourceIsAskedOncePerFailureIntervalForOneLocation
+  path: backend/internal/upstream/rate_test.go
+  sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
+  type: file
+reviewed: nR-4sOtKSmr0K4d54mFnkVe9MU7lCdMWNXebbtsgX9g=
 status: accepted
 text: |
   Given the list refused, and separately one park refused, apply a request for an empty place and

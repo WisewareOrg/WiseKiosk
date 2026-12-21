@@ -11,17 +11,26 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos
   path: backend/internal/modules/crafting/route_test.go
-  sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
+  sha: b165d4f442825c130e025b95fd5f84e25f19831bdfd77751ca38f838eeddfcf1
   type: file
 - keyword: test('shows loading, then a project as soon as its place answers
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: aaed1c9720ed888ac4c00d3cc60b99816a65f1cff5d913a284f242be5d13815d
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
+  sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
   type: file
-reviewed: LByO1p00Sjoi4j_x98PDWqvNOQxHNquTtxfxt64izYs=
+- keyword: test(`draws ${row.state}`
+  path: frontend/src/lib/moodboard/MoodBoard.spec.ts
+  sha: d338df7cab6f91453e668239ffda9b3b5c8122bab2b93caf257f51c6857847da
+  type: file
+- keyword: test('shows a project as its place answers behind a first place that never
+    does
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: aaed1c9720ed888ac4c00d3cc60b99816a65f1cff5d913a284f242be5d13815d
+  type: file
+reviewed: WH586oBkRASnxPXIXBzFcgAZ-cyhei2ixQwcIf3KvsA=
 status: accepted
 text: |
   Given one craft's feed refused, not parsing, or read empty while the others answer, apply a
