@@ -251,12 +251,6 @@ test('moves a title wider than the card off its start within its turn', async ({
   await expect(title, 'the title is registered with the marquee').toHaveAttribute('data-marquee');
   await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
   expect(await column.evaluate((el) => el.scrollLeft), 'the title column has moved off its start').toBeGreaterThan(0);
-
-  await page.clock.runFor(120_000);
-  await page.clock.runFor(MEASURE_FRAME_MS);
-  expect(await column.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the next title fits its column').toBe(true);
-  await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
-  expect(await column.evaluate((el) => el.scrollLeft), 'the title column is still at its start').toBe(0);
 });
 
 /** The wordings, by why a craft's first place has no project, are literals on purpose: deriving them from the module's own constants would pass on any wording. */

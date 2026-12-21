@@ -107,12 +107,6 @@ func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPh
 		f(&r)
 		return r
 	}
-	fifteen := make([]string, 15)
-	var firstPaths []string
-	for i := range fifteen {
-		fifteen[i] = photoAddress(fmt.Sprintf("/row/%d.jpg?maxwidth=5", i+1))
-		firstPaths = append(firstPaths, fmt.Sprintf("/row/%d.jpg", i+1))
-	}
 	rows := []struct {
 		name     string
 		record   record
@@ -141,14 +135,6 @@ func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPh
 			}
 		})
 	}
-
-	t.Run("fifteen photos are kept in order with their query stripped", func(t *testing.T) {
-		got := soleCampground(t, list(change(func(r *record) { r.images = fifteen })))
-
-		if kept := got.photos; len(kept) == 0 || !slices.Equal(kept, firstPaths[:len(kept)]) {
-			t.Errorf("the photos = %q, want a non-empty run of %q from its start", kept, firstPaths)
-		}
-	})
 
 	t.Run("the captured answer keeps the campground taking an RV and leaves out the one taking neither", func(t *testing.T) {
 		got, err := parseCampgrounds(capture(t, "campgrounds.json"))

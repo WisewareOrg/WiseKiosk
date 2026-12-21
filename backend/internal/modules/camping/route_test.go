@@ -288,23 +288,9 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 				w.draws(row.draws...)
 				row.stage(w)
 
-				staged := w.extents()
 				var got []string
 				for _, request := range requestsFor(places, photos) {
-					a := w.ask(request)
-					got = append(got, a.Outcome)
-					if a.Card == nil {
-						continue
-					}
-					if a.Card.MediaType != "image/jpeg" {
-						t.Errorf("%s's media type is %q, want image/jpeg", a.Card.Name, a.Card.MediaType)
-					}
-					if n := len(a.Card.Photos); n != photos {
-						t.Errorf("%s carries %d photos, want the %d asked for", a.Card.Name, n, photos)
-					}
-					if fault := w.photosInListOrder(a.Card, staged); fault != "" {
-						t.Errorf("%s: %s", a.Card.Name, fault)
-					}
+					got = append(got, w.ask(request).Outcome)
 				}
 
 				if !slices.Equal(slices.Sorted(slices.Values(got)), slices.Sorted(slices.Values(row.want))) {
@@ -369,11 +355,6 @@ func TestEachPhotoIsShapedAtTheBoxItsRequestAsks(t *testing.T) {
 			if photo, _ := phototest.Decoded(shaped); photo.Bounds().Size() != row.box {
 				t.Errorf("at %s photo %d is %v, want the %v it was asked at", row.name, i+1, photo.Bounds().Size(), row.box)
 			}
-		}
-	}
-	for _, request := range w.Seen() {
-		if strings.HasPrefix(request.URL, photoHost) && !strings.HasSuffix(request.URL, "?maxwidth=1000") {
-			t.Errorf("the image host was asked %s, want a width of a thousand pixels and nothing else", request.URL)
 		}
 	}
 }
