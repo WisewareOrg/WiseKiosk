@@ -18,7 +18,7 @@ import {
 import { bmpAt, heldReplies, HOST_TIME, MoodBoardRig, pixelAt, placed, rotating, pixelShown, type Rotation } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'crafting' };
-const MODULE = '[data-crafting]';
+const MODULE = '[data-module="crafting"]';
 const TITLE = '[data-crafting-title]';
 const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 
@@ -86,11 +86,11 @@ async function turnDrawn(page: Page) {
   // A project's photo is drawn from its card after the turn changes; a failed turn has none.
   await page.waitForFunction(
     () =>
-      document.querySelector('[data-crafting] [data-card-status-label]') !== null ||
+      document.querySelector('[data-module="crafting"] [data-card-status-label]') !== null ||
       document.querySelector('[data-crafting-photo]')?.getAttribute('src')?.startsWith('blob:'),
   );
   return page.evaluate(async () => {
-    const card = document.querySelector<HTMLElement>('[data-crafting] [data-card]')!;
+    const card = document.querySelector<HTMLElement>('[data-module="crafting"] [data-card]')!;
     const title = card.querySelector('[data-crafting-title]')!;
     const photo = card.querySelector('[data-crafting-photo]');
     const bar = card.querySelector('[data-progress]');
@@ -100,7 +100,7 @@ async function turnDrawn(page: Page) {
     return {
       title: title.textContent ?? '',
       status: card.querySelector('[data-card-status-label]')?.textContent ?? '',
-      srcs: [...document.querySelectorAll('[data-crafting] img')].flatMap((img) => img.getAttribute('src') ?? []),
+      srcs: [...document.querySelectorAll('[data-module="crafting"] img')].flatMap((img) => img.getAttribute('src') ?? []),
       segments: segments.length,
       lit: segments.findIndex((segment) => segment.classList.contains('filled')),
       barVisible:

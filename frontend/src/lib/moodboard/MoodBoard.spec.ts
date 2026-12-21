@@ -2,7 +2,7 @@ import { expect, render, test } from '../../../tests/render/harness';
 
 /** The shared mood-board shell against itself, over a mock that hands it each state. */
 
-const SHELL = '[data-host-shell]';
+const SHELL = '[data-module="host-shell"]';
 const TURN = `${SHELL} [data-host-turn]`;
 
 for (const row of [

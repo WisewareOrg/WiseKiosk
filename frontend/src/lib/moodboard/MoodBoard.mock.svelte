@@ -10,6 +10,6 @@
   const options = $derived(config as { loading?: string; unavailable?: string; unseen?: boolean });
 </script>
 
-<MoodBoard loading={options.loading} unavailable={options.unavailable} unseen={options.unseen ?? false} data-host-shell>
+<MoodBoard loading={options.loading} unavailable={options.unavailable} unseen={options.unseen ?? false} module="host-shell">
   <p data-host-turn>a turn</p>
 </MoodBoard>

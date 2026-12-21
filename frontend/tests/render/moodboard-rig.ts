@@ -65,7 +65,7 @@ export async function rotating<Rotation extends { options: Record<string, unknow
   await holdHostClock(page, HOST_TIME);
   const rotation = await stage();
   await render(page, placed(surface, rotation.options));
-  await page.locator(`[data-${surface.module}] [data-${surface.module}-title]`).first().waitFor({ state: 'attached' });
+  await page.locator(`[data-module="${surface.module}"] [data-${surface.module}-title]`).first().waitFor({ state: 'attached' });
   return rotation;
 }
 
@@ -76,7 +76,7 @@ export async function rotating<Rotation extends { options: Record<string, unknow
  */
 export async function pixelShown(page: Page, surface: Surface): Promise<number[] | null> {
   return page.evaluate(async (module) => {
-    const photo = document.querySelector(`[data-${module}] [data-${module}-photo]`);
+    const photo = document.querySelector(`[data-module="${module}"] [data-${module}-photo]`);
     if (!(photo instanceof HTMLImageElement) || !photo.getAttribute('src')) return null;
     for (let decodes = 0; decodes < 3; decodes += 1) {
       const source = photo.getAttribute('src');
@@ -178,7 +178,7 @@ export class MoodBoardRig {
   private static readonly PAST = 1_500;
 
   private get root() {
-    return `[data-${this.surface.module}]`;
+    return `[data-module="${this.surface.module}"]`;
   }
 
   /** Advances the held host clock to `ms` since the page rendered. */

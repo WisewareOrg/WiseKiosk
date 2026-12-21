@@ -14,7 +14,7 @@ import {
 import { bmpAt, heldReplies, HOST_TIME, MoodBoardRig, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'camping' };
-const MODULE = '[data-camping]';
+const MODULE = '[data-module="camping"]';
 const TITLE = '[data-camping-title]';
 const PARK = '[data-camping-park]';
 const PHOTOS = '[data-camping-photos]';
@@ -101,11 +101,11 @@ async function turnDrawn(page: Page) {
   // A campground's photo is drawn from its card after the turn changes; a closed card has none.
   await page.waitForFunction(
     () =>
-      document.querySelector('[data-camping] [data-card-status-label]') !== null ||
+      document.querySelector('[data-module="camping"] [data-card-status-label]') !== null ||
       document.querySelector('[data-camping-photo]')?.getAttribute('src')?.startsWith('blob:'),
   );
   return page.evaluate(async () => {
-    const module = document.querySelector<HTMLElement>('[data-camping]')!;
+    const module = document.querySelector<HTMLElement>('[data-module="camping"]')!;
     const card = module.querySelector<HTMLElement>('[data-card]')!;
     const drawn = (selector: string) => {
       const element = module.querySelector<HTMLElement>(selector);
