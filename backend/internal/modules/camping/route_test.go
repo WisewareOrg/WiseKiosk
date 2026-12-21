@@ -411,8 +411,11 @@ func TestAKeptCampgroundIsAnsweredWhileItsSourceFailsBeforeItsDayIsOut(t *testin
 		sameRequest, morePhotos := w.ask(place(1, 2, own)), w.ask(place(1, 3, own))
 
 		for _, a := range []answered{sameRequest, morePhotos} {
-			if a.Outcome != "c1" || a.Card == nil || len(a.Card.Photos) != 2 {
-				t.Errorf("the kept place was answered %q with %v, want c1 with the 2 photos it holds", a.Outcome, a.Card)
+			if a.Outcome != "c1" {
+				t.Fatalf("the kept place was answered %q, want c1", a.Outcome)
+			}
+			if a.Card == nil || len(a.Card.Photos) != 2 {
+				t.Errorf("the kept place carries %v, want the 2 photos it holds", a.Card)
 			}
 		}
 	})
@@ -451,8 +454,17 @@ func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice(
 
 		w.ask(place(1, 2, own))
 
-		if got := photoRequests("c1"); got != 2 || w.Asked(parksPrefix) != 1 || w.Asked(photoHost) != 2 || w.Asked(listURL) != 1 {
-			t.Errorf("a drawn campground cost %d of its photos, %d parks, %d image-host requests and %d lists, want 2, 1, 2 and 1", got, w.Asked(parksPrefix), w.Asked(photoHost), w.Asked(listURL))
+		if got := photoRequests("c1"); got != 2 {
+			t.Errorf("a drawn campground cost %d of its photos, want 2", got)
+		}
+		if got := w.Asked(parksPrefix); got != 1 {
+			t.Errorf("a drawn campground cost %d parks, want 1", got)
+		}
+		if got := w.Asked(photoHost); got != 2 {
+			t.Errorf("a drawn campground cost %d image-host requests, want 2", got)
+		}
+		if got := w.Asked(listURL); got != 1 {
+			t.Errorf("a drawn campground cost %d lists, want 1", got)
 		}
 
 		w.ask(place(1, 3, own))
@@ -517,11 +529,21 @@ func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh(t *testing.
 		time.Sleep(time.Second)
 		atTheDay := w.ask(place(1, 3, own))
 
-		if fewer.Card == nil || fewer.Card.Name != "c1" || fewer.Card.Park != "Park p1" || fewer.Card.State != "UT" || len(fewer.Card.Photos) != 3 {
-			t.Errorf("a kept place asked for fewer photos was answered %q with %+v, want c1, its park and state, and 3 photos", fewer.Outcome, fewer.Card)
+		if fewer.Card == nil {
+			t.Fatalf("a kept place asked for fewer photos was answered %q, want a card", fewer.Outcome)
 		}
-		if justShort.Outcome != "c1" || askedWhileKept != 0 {
-			t.Errorf("1 s short of a day, its source failing, the place was answered %q after %d requests, want c1 and none", justShort.Outcome, askedWhileKept)
+		kept, want := *fewer.Card, boundary.CampingPayload{Name: "c1", Park: "Park p1", State: "UT", ParkDescription: "About p1.", Description: recordOf("c1", "p1").description, MediaType: "image/jpeg"}
+		if n := len(kept.Photos); n != 3 {
+			t.Errorf("a kept place asked for fewer photos carries %d photos, want 3", n)
+		}
+		if kept.Photos = nil; !reflect.DeepEqual(kept, want) {
+			t.Errorf("a kept place asked for fewer photos carries %+v without its photos, want %+v", kept, want)
+		}
+		if justShort.Outcome != "c1" {
+			t.Errorf("1 s short of a day, its source failing, the place was answered %q, want c1", justShort.Outcome)
+		}
+		if askedWhileKept != 0 {
+			t.Errorf("1 s short of a day, the hosts were asked %d times for the kept place, want none", askedWhileKept)
 		}
 		if atTheDay.Outcome != "n1" {
 			t.Errorf("at a day the place was answered %q, want a campground drawn afresh, n1", atTheDay.Outcome)
