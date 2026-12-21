@@ -122,9 +122,9 @@ themeparks.wiki — and a new module joins it the same way.
    second module arrives at the same figure for the same reason, when it is held centrally as the timeout
    is. The mood-board hold is that second case: crafting and camping hold their cards and photo records
    for the same twenty-four hours, so the figure is `moodboard.Hold`, in the mood board both routes are
-   built on. (Crafting's hold is twenty-four hours from the moment a photo answered: the card's hold,
-   kept for the box it was made for, is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
-   and the photo record's, kept per photo and box, is
+   built on. (Crafting's card is held for twenty-four hours from the start of the fill that made it, kept for the
+   box it was made for, and is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
+   and the photo record, kept per photo and box from the moment that photo answered, is
    SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s; camping's card hold is
    SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->'s, and its list and photo holds are
    SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->'s.)

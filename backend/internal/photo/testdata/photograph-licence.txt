@@ -1,5 +1,5 @@
-photograph.jpg is TST154's fixture: a camera photograph of a made textile, from which every source
-and reference the case compares is cut. It is a public-domain image, recorded here so its basis and
+photograph.jpg is the fixture of the shaped-answer check in shaped_test.go: a camera photograph of a
+made textile, from which every source and reference the check compares is cut. It is a public-domain image, recorded here so its basis and
 every step from the original travel with it.
 
 

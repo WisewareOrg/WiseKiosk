@@ -78,7 +78,7 @@ export const { read: readCrafting, photoBox } = createPlaceReader<
       const craftPlaces = asks.map((ask, at) => (ask.craft === craft ? at : -1)).filter((at) => at >= 0);
       const noCard = craftPlaces.every((at) => places.has(at) && places.get(at)!.kind !== 'card');
       return answer && position === 1 && noCard
-        ? [{ available: false, place, craft, message: WORDING[craft][answer.kind as Cause] }]
+        ? [{ available: false, place, craft, message: WORDING[craft][answer.kind] }]
         : [];
     }),
 });

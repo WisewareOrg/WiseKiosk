@@ -48,7 +48,7 @@ export const { read: readCamping, photoBox } = createPlaceReader<
 >({
   asks: (config) => {
     const { count, photos_per_campground: photos } = config as Required<CampingOptions>;
-    return Array.from({ length: count }, (_, at) => ({ position: at + 1, photos: photos }));
+    return Array.from({ length: count }, (_, at) => ({ position: at + 1, photos }));
   },
   async fetch({ position, photos }, { width, height }, signal) {
     const answer = await postApiCamping({ position, photos, width, height }, { signal });
