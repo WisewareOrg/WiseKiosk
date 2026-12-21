@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -50,22 +51,20 @@ type world struct {
 	photos map[string][]string
 }
 
-func newWorld(t testing.TB) *world {
-	return build(t, func(transport http.RoundTripper, pick func(int) int) CampingRoute { return newRoute(transport, pick) })
-}
+func newWorld(t testing.TB) *world { return build(t, nil) }
 
 // newSeededWorld is the world with the route's draw a uniform pick from a seeded source, so a run
 // repeats.
-func newSeededWorld(t testing.TB) *world {
-	return build(t, func(transport http.RoundTripper, _ func(int) int) CampingRoute {
-		return newRoute(transport, rand.New(rand.NewPCG(1, 2)).IntN)
-	})
-}
+func newSeededWorld(t testing.TB) *world { return build(t, rand.New(rand.NewPCG(1, 2)).IntN) }
 
-func build(t testing.TB, route func(http.RoundTripper, func(int) int) CampingRoute) *world {
+// build is the world over a route drawing with pick, or with the scripted draws where nil.
+func build(t testing.TB, pick func(int) int) *world {
 	canarytest.Plant(t, keyName)
 	w := &world{World: hosttest.New(), photos: map[string][]string{}}
-	w.route = route(w.World, w.pick).PostApiCamping
+	if pick == nil {
+		pick = w.pick
+	}
+	w.route = newRoute(w.World, pick).PostApiCamping
 	records := make([]record, 6)
 	for i := range records {
 		records[i] = campgroundN(i + 1)
@@ -159,20 +158,14 @@ func (w *world) photosAsked() []string {
 	return got
 }
 
-// extentOf is the size of the image body, or false where it does not decode.
-func extentOf(body []byte) (image.Point, bool) {
-	config, _, err := image.DecodeConfig(bytes.NewReader(body))
-	return image.Pt(config.Width, config.Height), err == nil
-}
-
 // extents is the size of each staged photo that decodes, in each campground's list order, as the
 // hosts hold them now.
 func (w *world) extents() map[string][]image.Point {
 	out := map[string][]image.Point{}
 	for name, addresses := range w.photos {
 		for _, address := range addresses {
-			if extent, ok := extentOf(w.Staged(address)); ok {
-				out[name] = append(out[name], extent)
+			if config, _, err := image.DecodeConfig(bytes.NewReader(w.Staged(address))); err == nil {
+				out[name] = append(out[name], image.Pt(config.Width, config.Height))
 			}
 		}
 	}
@@ -633,23 +626,12 @@ func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *testing.T)
 			if a.Card == nil {
 				t.Fatalf("answered %q, want a card read strictly, with no field beyond the card's", a.Outcome)
 			}
-			if a.Card.Name != place.name {
-				t.Errorf("name = %q, want %q", a.Card.Name, place.name)
+			fields, want := *a.Card, boundary.CampingPayload{
+				Name: place.name, Park: "Park " + place.parkCode, State: place.addresses[0].state,
+				ParkDescription: "About " + place.parkCode + ".", Description: place.description, MediaType: "image/jpeg",
 			}
-			if want := "Park " + place.parkCode; a.Card.Park != want {
-				t.Errorf("park = %q, want %q", a.Card.Park, want)
-			}
-			if want := place.addresses[0].state; a.Card.State != want {
-				t.Errorf("state = %q, want %q, its physical address's", a.Card.State, want)
-			}
-			if want := "About " + place.parkCode + "."; a.Card.ParkDescription != want {
-				t.Errorf("park description = %q, want %q", a.Card.ParkDescription, want)
-			}
-			if a.Card.Description != place.description {
-				t.Errorf("description = %q, want %q", a.Card.Description, place.description)
-			}
-			if a.Card.MediaType != "image/jpeg" {
-				t.Errorf("media type = %q, want image/jpeg", a.Card.MediaType)
+			if fields.Photos = nil; !reflect.DeepEqual(fields, want) {
+				t.Errorf("the card without its photos = %+v, want %+v, the state its physical address's", fields, want)
 			}
 			if n := len(a.Card.Photos); n < 1 || n > 3 {
 				t.Errorf("carries %d photos, want from 1 to the 3 asked for", n)

@@ -47,13 +47,12 @@ func (r record) json() map[string]any {
 	for _, i := range r.images {
 		images = append(images, map[string]any{"url": i, "credit": "SENTINEL-CREDIT", "title": "SENTINEL-TITLE", "altText": "SENTINEL-ALT", "caption": "SENTINEL-CAPTION"})
 	}
-	out := map[string]any{
+	return map[string]any{
 		"id": r.id, "name": r.name, "parkCode": r.parkCode, "description": r.description,
 		"accessibility": map[string]any{"rvAllowed": r.rv, "trailerAllowed": r.trailer},
 		"addresses":     addresses, "images": images,
 		"reservationUrl": "https://SENTINEL.example/reserve", "fees": []map[string]any{{"cost": "SENTINEL-FEE"}}, "operator": "SENTINEL-OPERATOR",
 	}
-	return out
 }
 
 // list writes the source's answer to the campgrounds request for records.
@@ -82,6 +81,16 @@ func capture(t testing.TB, name string) []byte {
 		t.Fatal(err)
 	}
 	return body
+}
+
+// soleCampground is the one campground the list body yields.
+func soleCampground(t testing.TB, body []byte) campground {
+	t.Helper()
+	got, err := parseCampgrounds(body)
+	if err != nil || len(got) != 1 {
+		t.Fatalf("parseCampgrounds = %v, %v, want the one campground", got, err)
+	}
+	return got[0]
 }
 
 func namesOf(campgrounds []campground) []string {
@@ -119,7 +128,6 @@ func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPh
 		{"one photo on the image host among others", change(func(r *record) { r.images = []string{"https://example.com/a.jpg", photoAddress("/b.jpg")} }), true},
 		{"an empty description", change(func(r *record) { r.description = "" }), false},
 		{"a description of only whitespace", change(func(r *record) { r.description = " \t\n " }), false},
-		{"fifteen photos on the image host", change(func(r *record) { r.images = fifteen }), true},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -135,12 +143,9 @@ func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPh
 	}
 
 	t.Run("fifteen photos are kept in order with their query stripped", func(t *testing.T) {
-		got, err := parseCampgrounds(list(change(func(r *record) { r.images = fifteen })))
+		got := soleCampground(t, list(change(func(r *record) { r.images = fifteen })))
 
-		if err != nil || len(got) != 1 {
-			t.Fatalf("parseCampgrounds = %v, %v, want the one campground", got, err)
-		}
-		if kept := got[0].photos; len(kept) == 0 || !slices.Equal(kept, firstPaths[:len(kept)]) {
+		if kept := got.photos; len(kept) == 0 || !slices.Equal(kept, firstPaths[:len(kept)]) {
 			t.Errorf("the photos = %q, want a non-empty run of %q from its start", kept, firstPaths)
 		}
 	})
@@ -209,33 +214,27 @@ func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone(t *testing.T)
 		t.Run(row.name, func(t *testing.T) {
 			r := recordOf("row", "dino")
 			r.addresses = row.addresses
-			campgrounds, err := parseCampgrounds(list(r))
-			if err != nil || len(campgrounds) != 1 {
-				t.Fatalf("parseCampgrounds = %v, %v, want the one campground", campgrounds, err)
-			}
+			campground := soleCampground(t, list(r))
 			p, err := parsePark(parkRecord("dino", "A Park", "A park.", row.states))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			if got := stateOf(campgrounds[0], p); got != row.want {
+			if got := stateOf(campground, p); got != row.want {
 				t.Errorf("the state = %q, want %q", got, row.want)
 			}
 		})
 	}
 
 	t.Run("the captured campground and park", func(t *testing.T) {
-		campgrounds, err := parseCampgrounds(capture(t, "campgrounds.json"))
-		if err != nil || len(campgrounds) != 1 {
-			t.Fatalf("parseCampgrounds = %v, %v, want the one campground", campgrounds, err)
-		}
+		campground := soleCampground(t, capture(t, "campgrounds.json"))
 		p, err := parsePark(capture(t, "park.json"))
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if campgrounds[0].state != "UT" || stateOf(campgrounds[0], p) != "UT" {
-			t.Errorf("the state = %q, want UT, the campground's own physical address", stateOf(campgrounds[0], p))
+		if campground.state != "UT" || stateOf(campground, p) != "UT" {
+			t.Errorf("the state = %q, want UT, the campground's own physical address", stateOf(campground, p))
 		}
 		if p.state != "" {
 			t.Errorf("the park's state = %q, want none for CO,UT", p.state)
