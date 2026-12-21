@@ -81,7 +81,7 @@ async function staging(page: Page, turns: readonly Staged[], { intervalS = 11 }:
   };
 }
 
-/** The turn the card shows: its title, failure status, photo and bar, and where the title and photo sit. */
+/** The turn the card shows: its title, failure status and photo, and where the title and photo sit. */
 async function turnDrawn(page: Page) {
   // A project's photo is drawn from its card after the turn changes; a failed turn has none.
   await page.waitForFunction(
@@ -93,18 +93,10 @@ async function turnDrawn(page: Page) {
     const card = document.querySelector<HTMLElement>('[data-module="crafting"] [data-card]')!;
     const title = card.querySelector('[data-crafting-title]')!;
     const photo = card.querySelector('[data-crafting-photo]');
-    const bar = card.querySelector('[data-progress]');
-    const segments = [...card.querySelectorAll('[data-progress-segment]')].filter(
-      (segment) => getComputedStyle(segment).display !== 'none',
-    );
     return {
       title: title.textContent ?? '',
       status: card.querySelector('[data-card-status-label]')?.textContent ?? '',
       srcs: [...document.querySelectorAll('[data-module="crafting"] img')].flatMap((img) => img.getAttribute('src') ?? []),
-      segments: segments.length,
-      lit: segments.findIndex((segment) => segment.classList.contains('filled')),
-      barVisible:
-        bar !== null && getComputedStyle(bar).visibility === 'visible' && bar.getBoundingClientRect().height > 0,
       titleBottom: title.getBoundingClientRect().bottom,
       photoTop: photo?.getBoundingClientRect().top ?? null,
     };

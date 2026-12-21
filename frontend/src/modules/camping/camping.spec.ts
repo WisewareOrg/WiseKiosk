@@ -132,7 +132,6 @@ async function turnDrawn(page: Page) {
       const text = node.textContent?.trim();
       if (text) texts.push(text);
     }
-    const cardBox = card.getBoundingClientRect();
     return {
       kind: status !== '' ? ('closed' as const) : drawn('[data-camping-photos]') ? ('photo' as const) : ('text' as const),
       name: module.querySelector('[data-camping-title]')?.textContent ?? '',
@@ -142,13 +141,11 @@ async function turnDrawn(page: Page) {
       description: paragraph('[data-camping-description]'),
       divider: { present: module.querySelectorAll('[data-camping-divider]').length, visible: drawn('[data-camping-divider]') },
       images: module.querySelectorAll('img').length,
-      srcs: [...module.querySelectorAll('img')].flatMap((img) => img.getAttribute('src') ?? []),
       links: module.querySelectorAll('a').length,
       texts,
       segments: segments.length,
       lit: segments.findIndex((segment) => segment.classList.contains('filled')),
       barVisible: bar !== null && getComputedStyle(bar).visibility === 'visible' && bar.getBoundingClientRect().height > 0,
-      cardSize: { width: cardBox.width, height: cardBox.height },
     };
   });
 }
