@@ -4,14 +4,12 @@ import type { Region } from '../config/types';
 export interface RegionPlacement {
   /** `grid-column`, against the frame's three columns. */
   readonly column: string;
-  /** `grid-row`, against the frame's seven rows. */
-  readonly row: string;
+  /** `grid-row`: the frame row track, 1 to 7. */
+  readonly row: number;
   /** Where the region's content sits along the horizontal axis. */
   readonly horizontal: 'start' | 'center' | 'end';
   /** Where it sits along the vertical axis. */
   readonly vertical: 'start' | 'center' | 'end';
-  /** Whether the frame sets the region's height (a centre band) or its content does. */
-  readonly height: 'frame' | 'content';
 }
 
 const FRAME_COLUMN_COUNT = 3;
@@ -34,7 +32,16 @@ export const FRAME_COLUMN_WIDTH = `calc((100vw - 2 * var(--edge-band)) / ${FRAME
  * was given.
  */
 export const FRAME_COLUMNS = `repeat(${FRAME_COLUMN_COUNT}, minmax(0, 1fr))`;
-export const FRAME_ROWS = 'auto auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto auto';
+export const FRAME_ROW_TRACKS = [
+  'auto',
+  'auto',
+  'minmax(0, 1fr)',
+  'minmax(0, 1fr)',
+  'minmax(0, 1fr)',
+  'auto',
+  'auto',
+] as const;
+export const FRAME_ROWS = FRAME_ROW_TRACKS.join(' ');
 
 /**
  * Every region in the roster, anchored to the edge, corner or third its name states. The keys are
@@ -42,21 +49,21 @@ export const FRAME_ROWS = 'auto auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr
  * rather than two lists; `regions.test.ts` reads the schema and asserts they agree.
  */
 export const REGION_PLACEMENTS: Record<Region, RegionPlacement> = {
-  top_bar: { column: '1 / 4', row: '1', horizontal: 'center', vertical: 'start', height: 'content' },
+  top_bar: { column: '1 / 4', row: 1, horizontal: 'center', vertical: 'start' },
 
-  top_left: { column: '1', row: '2', horizontal: 'start', vertical: 'start', height: 'content' },
-  top_center: { column: '2', row: '2', horizontal: 'center', vertical: 'start', height: 'content' },
-  top_right: { column: '3', row: '2', horizontal: 'end', vertical: 'start', height: 'content' },
+  top_left: { column: '1', row: 2, horizontal: 'start', vertical: 'start' },
+  top_center: { column: '2', row: 2, horizontal: 'center', vertical: 'start' },
+  top_right: { column: '3', row: 2, horizontal: 'end', vertical: 'start' },
 
-  upper_third: { column: '1 / 4', row: '3', horizontal: 'center', vertical: 'start', height: 'frame' },
-  middle_center: { column: '1 / 4', row: '4', horizontal: 'center', vertical: 'center', height: 'frame' },
-  lower_third: { column: '1 / 4', row: '5', horizontal: 'center', vertical: 'end', height: 'frame' },
+  upper_third: { column: '1 / 4', row: 3, horizontal: 'center', vertical: 'start' },
+  middle_center: { column: '1 / 4', row: 4, horizontal: 'center', vertical: 'center' },
+  lower_third: { column: '1 / 4', row: 5, horizontal: 'center', vertical: 'end' },
 
-  bottom_left: { column: '1', row: '6', horizontal: 'start', vertical: 'end', height: 'content' },
-  bottom_center: { column: '2', row: '6', horizontal: 'center', vertical: 'end', height: 'content' },
-  bottom_right: { column: '3', row: '6', horizontal: 'end', vertical: 'end', height: 'content' },
+  bottom_left: { column: '1', row: 6, horizontal: 'start', vertical: 'end' },
+  bottom_center: { column: '2', row: 6, horizontal: 'center', vertical: 'end' },
+  bottom_right: { column: '3', row: 6, horizontal: 'end', vertical: 'end' },
 
-  bottom_bar: { column: '1 / 4', row: '7', horizontal: 'center', vertical: 'end', height: 'content' },
+  bottom_bar: { column: '1 / 4', row: 7, horizontal: 'center', vertical: 'end' },
 };
 
 /**
@@ -97,6 +104,6 @@ export function placementStyle(region: Region): string {
     // as `text-align`, and as `--content-anchor` for the flex rows text-align cannot place.
     `text-align:${anchor.text}`,
     `--content-anchor:${anchor.flex}`,
-    `--content-min-height:${placement.height === 'frame' ? '0' : 'auto'}`,
+    `--content-min-height:${FRAME_ROW_TRACKS[placement.row - 1] === 'auto' ? 'auto' : '0'}`,
   ].join(';');
 }
