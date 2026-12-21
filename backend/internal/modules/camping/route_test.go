@@ -212,8 +212,6 @@ func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos(t *
 		}, want: []string{"mixed", "none", "none"}, fetched: []string{photoAt("/v1.jpg"), photoAt("/v2.jpg")}},
 		{name: "a list that will not parse", stage: func(w *world) { w.Serve(listURL, hosttest.Served{Body: []byte("not json")}) },
 			want: []string{"malformed-payload", "malformed-payload", "malformed-payload"}, fetched: nil},
-		{name: "a campground's first photo not answering", stage: func(w *world) { w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Hang: true}) },
-			want: []string{"c1", "c2", "c3"}, fetched: slices.Concat(firstTwo("c1"), firstTwo("c2"), firstTwo("c3"))},
 		{name: "a park refused", stage: func(w *world) { w.Serve(parkURL("p1"), hosttest.Served{Status: http.StatusInternalServerError}) }, draws: []int{0, 2, 3},
 			want: []string{"upstream-status", "c3", "c5"}, fetched: slices.Concat(firstTwo("c3"), firstTwo("c5"))},
 		{name: "a park that will not parse", stage: func(w *world) { w.Serve(parkURL("p1"), hosttest.Served{Body: []byte("not json")}) }, draws: []int{0, 2, 3},

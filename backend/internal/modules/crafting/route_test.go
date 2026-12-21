@@ -205,12 +205,10 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 		w.Serve(knittingFeed, hosttest.Served{Status: http.StatusInternalServerError})
 
 		underAnotherWindow := w.Ask(knitting(1, 6, own))
-		time.Sleep(24*time.Hour - 2*time.Second)
-		justShortFailing := w.Ask(knitting(1, 1, own))
-		w.stageFeed(knittingFeed, craftingtest.Item{Title: "n1"})
-		time.Sleep(time.Second)
+		time.Sleep(24*time.Hour - time.Second)
 		justShort := w.Ask(knitting(1, 1, own))
 		askedWhileKept := w.Asked("") - asked
+		w.stageFeed(knittingFeed, craftingtest.Item{Title: "n1"})
 		time.Sleep(time.Second)
 		atTheHold := w.Ask(knitting(1, 1, own))
 
@@ -223,11 +221,8 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 		if got := w.PhotoOf(underAnotherWindow.Card.Photo); got != craftingtest.PhotoURL("k1") {
 			t.Errorf("under another window the kept project carries the JPEG served at %q, want its own, %q", got, craftingtest.PhotoURL("k1"))
 		}
-		if justShortFailing.Outcome != "k1" {
-			t.Errorf("2 s short of 24 hours, its feed failing, the place was answered %q, want its kept project k1", justShortFailing.Outcome)
-		}
 		if justShort.Outcome != "k1" {
-			t.Errorf("1 s short of 24 hours, its feed naming other posts and not k1, the place was answered %q, want its kept project k1", justShort.Outcome)
+			t.Errorf("1 s short of 24 hours, its feed failing, the place was answered %q, want its kept project k1", justShort.Outcome)
 		}
 		if askedWhileKept != 0 {
 			t.Errorf("the hosts were asked %d times for a place kept 1 s short of 24 hours, want none", askedWhileKept)

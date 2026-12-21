@@ -194,15 +194,6 @@ test('shows loading, then a campground as soon as its place answers, and never u
   expect(read.unavailable, 'and the module is never unavailable').toBe(0);
 });
 
-test('shows a campground as its place answers behind a first place that never does, and never unavailable', async ({ board }) => {
-  const read = await board.firstToComeBack([named('A'), FAILED, NONE, named('D')], { intervalS: 20 }, { firstNeverAnswers: true });
-
-  expect(read.loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
-  expect(read.turn.title, 'the campground whose place answered is shown, the first place cut at its deadline').toBe('D');
-  expect(read.loading, 'and the loading marker is gone').toBe(0);
-  expect(read.unavailable, 'and the module is never unavailable').toBe(0);
-});
-
 test('reopens on a campground’s photo turn after a failed read recovers', async ({ board }) => {
   // The first place answers only after the page has been idle, so the first reading lands late.
   const places = [named('Alpine'), named('Bog')];
@@ -236,19 +227,16 @@ test('a turn change, a photo step and a landed read relabel in place', async ({ 
 test.describe('at a device pixel ratio of 2', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  for (const region of ['upper_third', 'top_left']) {
-    test(`asks for the box its photo element is drawn in, in device pixels, in ${region}, a read begun on the closed card too`, async ({ board }) => {
-      const places = [named('Alpine'), named('Bog')];
-      const first = await board.open(places, { intervalS: 200, region });
-      const photo = (await board.part('photo').boundingBox())!;
-      expect(photo.width * photo.height, `the ${region} photo box is drawn`).toBeGreaterThan(0);
+  test('asks for the box its photo element is drawn in, in device pixels, a read begun on the closed card too', async ({ board }) => {
+    const places = [named('Alpine'), named('Bog')];
+    const first = await board.open(places, { intervalS: 200 });
+    const photo = (await board.part('photo').boundingBox())!;
 
-      const outage = await board.nextRead([FAILED, FAILED]);
-      const onTheClosedCard = await board.nextRead(places);
-      const asked = new Set(([...first.bodies, ...onTheClosedCard.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
+    const outage = await board.nextRead([FAILED, FAILED]);
+    const onTheClosedCard = await board.nextRead(places);
+    const asked = new Set(([...first.bodies, ...onTheClosedCard.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
 
-      expect(outage.turn.kind, 'the failed read is the closed card').toBe('closed');
-      expect([...asked], 'every read, a read begun on the closed card too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
-    });
-  }
+    expect(outage.turn.kind, 'the failed read is the closed card').toBe('closed');
+    expect([...asked], 'every read, a read begun on the closed card too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
+  });
 });

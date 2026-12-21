@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 
-import { REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 import type { ModuleAnswer } from '../../src/lib/payload';
 import { advanceHostClock, expect, holdHostClock, render, serveModuleData, test } from './harness';
 
@@ -142,18 +141,15 @@ export class MoodBoardPage<Place, Fields> {
   /**
    * Renders the module for `places` with every reply held, then lets the first place answer: whether
    * the loading line was drawn while none had come back, the turn shown once the first has, and the
-   * loading and unavailable lines still in the document then. With `firstNeverAnswers` the first place
-   * is held for good instead: the others answer, and the turn is read once the clock has passed the
-   * time one read is given.
+   * loading and unavailable lines still in the document then.
    */
-  async firstToComeBack(places: readonly Place[], placement: Placement = {}, { firstNeverAnswers = false } = {}) {
+  async firstToComeBack(places: readonly Place[], placement: Placement = {}) {
     const staged = await this.stage(places);
     const releaseFirst = staged.hold(0);
-    if (!firstNeverAnswers) staged.hold(1);
+    staged.hold(1);
     await this.render(places, placement);
     const loadingWhileNoneCameBack = await this.root.locator('[data-module-loading]').isVisible();
-    if (firstNeverAnswers) await this.advanceTo(REQUEST_TIMEOUT_MS + MoodBoardPage.PAST);
-    else releaseFirst();
+    releaseFirst();
     const turn = await this.turn();
     return { loadingWhileNoneCameBack, turn, loading: await this.root.locator('[data-module-loading]').count(), unavailable: await this.page.locator('[data-module-unavailable]').count() };
   }

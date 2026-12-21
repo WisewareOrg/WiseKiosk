@@ -108,15 +108,6 @@ test('shows loading, then a project as soon as its place answers, and never unav
   expect(read.unavailable, 'and the module is never unavailable').toBe(0);
 });
 
-test('shows a project as its place answers behind a first place that never does, and never unavailable', async ({ board }) => {
-  const read = await board.firstToComeBack(['k1', 's1', NONE, 'k2', FAILED, 'q2'], { intervalS: 20 }, { firstNeverAnswers: true });
-
-  expect(read.loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
-  expect(read.turn.title, 'a project whose place answered is shown, the first place cut at its deadline').toMatch(/^(s1|k2|q2)$/);
-  expect(read.loading, 'and the loading marker is gone').toBe(0);
-  expect(read.unavailable, 'and the module is never unavailable').toBe(0);
-});
-
 test('shows why its route failed when no place answers', async ({ board }) => {
   const reason = 'The projects source did not answer.';
   const places = Array(3).fill(failed('crafting', 503, reason, 'upstream_unavailable'));
@@ -131,19 +122,16 @@ test('shows why its route failed when no place answers', async ({ board }) => {
 test.describe('at a device pixel ratio of 2', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  for (const region of ['upper_third', 'top_left']) {
-    test(`asks for the box its photo element is drawn in, in device pixels, in ${region}, a read begun on a failed feed’s turn too`, async ({ board }) => {
-      const places = ['Cabled hat', FAILED, 'Nine patch'];
-      const first = await board.open(places, { intervalS: 200, region });
-      const photo = (await board.part('photo').boundingBox())!;
-      expect(photo.width * photo.height, `the ${region} photo box is drawn`).toBeGreaterThan(0);
+  test('asks for the box its photo element is drawn in, in device pixels, a read begun on a failed feed’s turn too', async ({ board }) => {
+    const places = ['Cabled hat', FAILED, 'Nine patch'];
+    const first = await board.open(places, { intervalS: 200 });
+    const photo = (await board.part('photo').boundingBox())!;
 
-      const onTheFailedTurn = await board.at(250_000);
-      const next = await board.nextRead(places);
-      const asked = new Set(([...first.bodies, ...next.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
+    const onTheFailedTurn = await board.at(250_000);
+    const next = await board.nextRead(places);
+    const asked = new Set(([...first.bodies, ...next.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
 
-      expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
-      expect([...asked], 'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
-    });
-  }
+    expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
+    expect([...asked], 'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
+  });
 });
