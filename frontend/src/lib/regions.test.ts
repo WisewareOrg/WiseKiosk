@@ -28,7 +28,7 @@ describe('the height a region hands its content', () => {
   it.each(rosterFromSchema.map((region) => [region, FRAME_SET.includes(region) ? '0' : 'auto']))(
     'sets --content-min-height on %s to %s: 0 where the frame sets the height, auto where the content does',
     (region, value) => {
-      expect(minHeight(region)).toBe(value);
+      expect(minHeight(region), `the --content-min-height ${region} hands its content`).toBe(value);
     },
   );
 });

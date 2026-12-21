@@ -54,7 +54,7 @@ describe('the crafting reading', () => {
     const answer = await mock.pass(configuration({ knitting: 4, sewing: 3, quilting: 3 }));
 
     const [q1, k2, k3, k4] = mock.created;
-    expect(answer).toEqual(reading(failure(1, 'sewing', 'unread'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2), shown(6, 'knitting', 3, k3), shown(9, 'knitting', 4, k4)));
+    expect(answer, 'each craft’s first entries, then each second, in craft order').toEqual(reading(failure(1, 'sewing', 'unread'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2), shown(6, 'knitting', 3, k3), shown(9, 'knitting', 4, k4)));
   });
 
   // Each craft's count and window are the places asked of it, and three crafts hold the same two
@@ -94,20 +94,21 @@ describe('the crafting reading', () => {
   });
 
   describe('hands on only the places that came back with a project, and shows a craft with none as its failure by cause in its first place', () => {
-    it('when one place answers none while every other fails', async ({ mock }) => {
+    it('when one place answers none, one fails and one is not answered', async ({ mock }) => {
       mock.answer('knitting/1', none);
       mock.answer('sewing/1', failing(502, 'A'));
-      mock.answer('quilting/1', failing(502, 'B'));
+      mock.answer('quilting/1', rejected(network));
 
       const answer = await mock.pass(configuration(one));
 
-      expect(answer, 'each craft’s first place is its failure by cause').toEqual(reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'failed')));
+      expect(answer, 'each craft’s first place is its failure by cause').toEqual(reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'unread')));
     });
 
     it('a craft’s failure only once every place of the craft has answered', async ({ mock }) => {
+      mock.answer('knitting/2', none);
       mock.answer('sewing/1', failing());
       mock.answer('sewing/2', never);
-      const config = configuration({ knitting: 1, sewing: 2, quilting: 1 });
+      const config = configuration({ knitting: 2, sewing: 2, quilting: 1 });
       mock.mount(config);
       const read = readCrafting(config);
       const entries = async () => ((await read) as ReturnType<typeof reading>).data.entries;
