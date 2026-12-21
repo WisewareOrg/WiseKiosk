@@ -2,6 +2,7 @@ package moodboard
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strconv"
 	"testing"
@@ -124,6 +125,36 @@ func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfte
 		}
 		if atTheHold == shortOfTheHold {
 			t.Errorf("at 24 hours the place was answered %v, want a card filled afresh", atTheHold)
+		}
+	})
+}
+
+func TestAnAmendedCardKeepsTheHeldMomentAndANilOrFailedAmendLeavesThePlace(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		b := newBoard(1)
+		held := b.served(0, 10, 10)
+		amend := func(amended *card, err error) {
+			_, _ = b.Amend(context.Background(), 0, 10, 10, func(context.Context, Fill, *card) (*card, error) { return amended, err })
+		}
+
+		time.Sleep(12 * time.Hour)
+		amend(nil, nil)
+		amend(&card{Title: "failed"}, errors.New("the source failed"))
+		afterNilAndFailed := b.served(0, 10, 10)
+		amend(&card{Title: "amended"}, nil)
+		time.Sleep(12*time.Hour - time.Second)
+		shortOfTheFirstHold := b.served(0, 10, 10)
+		time.Sleep(time.Second)
+		atTheFirstHold := b.served(0, 10, 10)
+
+		if afterNilAndFailed != held {
+			t.Errorf("after a nil and a failed amend the place was answered %v, want the held card %v", afterNilAndFailed, held)
+		}
+		if shortOfTheFirstHold.Title != "amended" {
+			t.Errorf("1 s short of 24 hours from the first hold the place was answered %v, want the amended card", shortOfTheFirstHold)
+		}
+		if atTheFirstHold.Title == "amended" {
+			t.Error("at 24 hours from the first hold the place was answered the amended card, want one filled afresh: an amend keeps the held moment")
 		}
 	})
 }
