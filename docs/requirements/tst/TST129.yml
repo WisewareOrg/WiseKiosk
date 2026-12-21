@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestANameLosesItsTailsAndKeepsItsInnerMarks
   path: backend/internal/modules/camping/camping_test.go
-  sha: 588defdb9cd7ab83254a08375324d2729cbbbaf61e0ac19218ded1293afaa2a9
+  sha: 21a327872c08f6ca0c9fafe1fc31af016781bf2639350cb4ab007fd6192cc4c9
   type: file
 - keyword: func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone
   path: backend/internal/modules/camping/camping_test.go
-  sha: 588defdb9cd7ab83254a08375324d2729cbbbaf61e0ac19218ded1293afaa2a9
+  sha: 21a327872c08f6ca0c9fafe1fc31af016781bf2639350cb4ab007fd6192cc4c9
   type: file
 - keyword: test('draws a campground
   path: frontend/src/modules/camping/camping.spec.ts
@@ -25,7 +25,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
   type: file
-reviewed: OVDtoXsfr-IauPTWpM_cqGoNaxWy4EQBAcmLeoV8-ns=
+reviewed: pQvANhG4_7e7V0Z5BFHBjytQM-mew-nMFT_2g7Aec2U=
 status: accepted
 text: |
   Given, in the module's shaping, published names with surrounding whitespace, ending in a clause

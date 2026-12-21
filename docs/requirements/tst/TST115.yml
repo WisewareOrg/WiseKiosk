@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: test(`draws a craft with no project
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 9efc15b73cd7ddb91e0bcb01498308acfee6aad3af37a3b23a8735ebdd62d9b1
+  sha: f3817a3b699988b677d4f1288ed98e7b2c47f935cb9c861d3f6a9da0cb9749c9
   type: file
-reviewed: gU8KAZomxLOxOTRGPEkr8VhMcSqyOHFBXJAYuyw9hJ0=
+reviewed: zS9AHYzUSpYhOuxOvA09k5cZrwJ3WBwgqHCslk32teQ=
 status: accepted
 text: |
   Given a rendered page with the module's route stubbed, apply a read in which one craft's places all

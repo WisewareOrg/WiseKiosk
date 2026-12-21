@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: test(`asks for the box it draws each photo in
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 9efc15b73cd7ddb91e0bcb01498308acfee6aad3af37a3b23a8735ebdd62d9b1
+  sha: f3817a3b699988b677d4f1288ed98e7b2c47f935cb9c861d3f6a9da0cb9749c9
   type: file
-reviewed: 5h7Iks9eRYAkZPZYLNkCPH1htxwHfnJQ-JZOH4skaXc=
+reviewed: Kta7XLGkzuigeWQhea4_iqfr0iwt5Vx_Pg5LXhTSeNk=
 status: accepted
 text: |
   Given, at the module's route, a place whose source's photo is larger than either of two boxes,

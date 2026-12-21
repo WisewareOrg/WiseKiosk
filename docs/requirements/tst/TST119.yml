@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
+  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
   type: file
-reviewed: YDX0WMDElBNVjyTQD71Fl0YmilYumA6_UkDnOjnVeL4=
+reviewed: s_pwhCuI5zwLX0ZDstO6MPg1JPV34gAW2I4W7Caa0qU=
 status: accepted
 text: |
   Given, at the module's route, a drawn campground naming, among photos on its source's image host

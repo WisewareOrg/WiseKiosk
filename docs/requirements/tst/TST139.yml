@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestAFailingListOrParkIsAskedOnceInFiveMinutes
   path: backend/internal/modules/camping/route_test.go
-  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
+  sha: ec0e829766e328c2244a05546c355e1d55b0e30f52f23901e9795f1c1ca8ef96
   type: file
-reviewed: 7IFKp25Ag6AWAY_1O8teIpHr-arfPRMXhSr5lJrsXBk=
+reviewed: ZRAQsMI4zrx4PgduPZloA6gBNQglD4U4sQWw-86QyOo=
 status: accepted
 text: |
   Given, at the module's route, the list refused, and separately one park refused, apply a request
