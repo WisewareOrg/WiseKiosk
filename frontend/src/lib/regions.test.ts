@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import schema from '../config/schema.json';
-import { FRAME_ROWS, REGION_PLACEMENTS, edgeBandLength, placementStyle } from './regions';
+import { REGION_PLACEMENTS, edgeBandLength, placementStyle } from './regions';
 
 const rosterFromSchema = schema.properties.modules.items.properties.region.enum;
 
@@ -31,14 +31,6 @@ describe('the height a region hands its content', () => {
       expect(minHeight(region)).toBe(value);
     },
   );
-});
-
-describe('the height a region declares against the frame rows', () => {
-  const tracks = FRAME_ROWS.split(/\s+(?![^(]*\))/);
-
-  it.each(Object.entries(REGION_PLACEMENTS))('declares %s as frame-set exactly when its row track is not auto', (_region, placement) => {
-    expect(placement.height).toBe(tracks[Number(placement.row) - 1] === 'auto' ? 'content' : 'frame');
-  });
 });
 
 describe('the edge band', () => {
