@@ -249,7 +249,7 @@ for (const [name, turns] of [
   });
 }
 
-test('TST105: shows each project as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
+test('shows loading, then each project as its place answers just inside the read time, and never unavailable', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await rigOf(page).assertStaggered({
     stage: () => staging(page, ['k1', FAILED_FEED, NO_PROJECT, 'k2', 's2']),
@@ -290,7 +290,7 @@ test('wires its card to the frame column and its bar to the turn shown, the bar 
   expect(shown[1].barVisible, 'the bar stays drawn on the failed turn').toBe(true);
 });
 
-test('shows that it is reading until its route answers, then why its route failed', async ({ page }) => {
+test('shows why its route failed when no place answers', async ({ page }) => {
   const REASON = 'The projects source did not answer.';
   const failing: ModuleAnswer = { status: 503, data: { module: 'crafting', cause: 'upstream_unavailable', message: REASON } satisfies UpstreamFailure };
   const rotation = await staging(page, [failing, failing, failing]);

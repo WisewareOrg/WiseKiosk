@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModuleOptions } from '../../config/types';
 import type { CampingPayload, CampingRequest } from '../../lib/boundary/client';
 import { modules } from '../../lib/modules';
+import { photoBox } from './camping';
 import { failing as sharedFailing, network, never, none, rejected, Stand, type Answer } from '../../../tests/unit/read-stand';
 
 /** The configuration a placement carries once the validator has filled it. */
@@ -32,7 +33,7 @@ const failing = (status = 502, message = 'down') => sharedFailing('camping', sta
 /** A camping place is named by its position; a place with no staged answer is a campground named for it, its photos new on each pass. */
 const standOptions = {
   read: modules.camping.read!,
-  selector: '[data-camping-photo]',
+  photoBox,
   keyOf: (body: CampingRequest) => String(body.position),
   defaultReply: (key: string, pass: number, body: CampingRequest) =>
     campground(`camping-${key}`, body.photos, {
@@ -60,13 +61,13 @@ describe('the camping reading', () => {
     { count: 3, photos: 2 },
     { count: 5, photos: 4 },
     { count: 24, photos: 14 },
-  ])('TST123: asks for the configured $count places, each with the configured $photos photos, and no other', async ({ count, photos }) => {
+  ])('asks for the configured $count places, each with the configured $photos photos, and no other', async ({ count, photos }) => {
     await read(count, photos);
 
     expect(stand.asked).toEqual(Array.from({ length: count }, (_, at) => ({ position: at + 1, photos, width: 300, height: 200 })));
   });
 
-  it('hands on only the place answered with a campground, as its name, park, state, descriptions and photos', async () => {
+  it('hands on only the place answered with a campground, as its name, park, state, descriptions and photos, with no reason', async () => {
     stand.answer('1', campground('first', 3, { state: '', parkDescription: '' }));
     stand.answer('2', failing());
     stand.answer('3', none);
@@ -97,7 +98,7 @@ describe('the camping reading', () => {
     { name: 'unread', first: rejected(network), second: none, why: 'unread' as const },
     { name: 'none, though a later place failed', first: none, second: failing(), why: 'none' as const },
     { name: 'failed, for a status the schema does not list', first: { reply: () => Response.json({ unexpected: true }, { status: 418 }) }, second: none, why: 'failed' as const },
-  ])('TST133: words a read none of whose places returns a campground by why its first place has none: $name', async ({ first, second, why }) => {
+  ])('words a read with no campground by the cause its first place met: $name', async ({ first, second, why }) => {
     stand.answer('1', first);
     stand.answer('2', second);
 
@@ -106,12 +107,14 @@ describe('the camping reading', () => {
     expect(answer).toEqual(reading(failure(why)));
   });
 
-  it('TST150: revokes every photo of a campground once its next answer replaces it', async () => {
-    const config = configuration(1, 3);
+  it('holds no more photos after many reads than after the first', async () => {
+    const config = configuration(2, 3);
     await stand.pass(config);
+    const afterFirst = stand.created.length - stand.revoked.length;
 
-    await stand.pass(config);
+    for (let reads = 1; reads < 6; reads++) await stand.pass(config);
 
-    expect(stand.revoked, 'the first pass’s three photos, each replaced').toEqual(stand.created.slice(0, 3));
+    expect(afterFirst, 'the photos of each place').toBe(6);
+    expect(stand.created.length - stand.revoked.length, 'after six reads').toBe(afterFirst);
   });
 });

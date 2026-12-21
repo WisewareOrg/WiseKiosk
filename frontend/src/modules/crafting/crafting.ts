@@ -52,7 +52,7 @@ type Available = Omit<Extract<CraftingEntry, { available: true }>, 'place'>;
  * The crafting reading, over `createPlaceReader`, with the photo an object URL the component draws.
  * A craft none of whose places comes back is its failure in its first place.
  */
-export const readCrafting: (config: ModuleOptions) => Promise<CraftingReading> = createPlaceReader<
+export const { read: readCrafting, photoBox } = createPlaceReader<
   Ask,
   Available,
   CraftingEntry,
@@ -62,7 +62,6 @@ export const readCrafting: (config: ModuleOptions) => Promise<CraftingReading> =
     const crafts = config as Required<CraftingOptions>;
     return asksOf(crafts).map(({ craft, position }) => ({ craft, position, fromNewest: crafts[craft].from_newest as number }));
   },
-  boxSelector: '[data-crafting-photo]',
   async fetch({ craft, position, fromNewest }, { width, height }, signal) {
     const answer = await postApiCrafting({ craft, position, fromNewest, width, height }, { signal });
     if (answer.status === 200) {

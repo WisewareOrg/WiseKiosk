@@ -7,7 +7,7 @@
   import { createCarousel } from '../../lib/moodboard/carousel.svelte.ts';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
-  import type { CampingEntry } from './camping';
+  import { photoBox, type CampingEntry } from './camping';
   import type { CampingProps } from './props';
 
   /** docs/contracts/module-contract.md § The six parts (part 1); § An unavailable module and an
@@ -100,7 +100,7 @@
         {/snippet}
         <div class="bodies">
           <div class="photos" class:hidden={current?.kind !== 'photo'} data-camping-photos>
-            <img class="photo" data-camping-photo src={shown} alt="" />
+            <img class="photo" data-camping-photo use:photoBox={config} src={shown} alt="" />
           </div>
           <div class="text" class:hidden={current?.kind !== 'text'} data-camping-text>
             <div class="prose">

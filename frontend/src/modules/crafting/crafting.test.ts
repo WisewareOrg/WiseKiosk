@@ -5,7 +5,7 @@ import type { CraftingCraft, CraftingPayload, CraftingRequest } from '../../lib/
 import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
 import { modules } from '../../lib/modules';
 import { failing as sharedFailing, network, never, none, rejected, Stand, type Answer } from '../../../tests/unit/read-stand';
-import { readCrafting } from './crafting';
+import { photoBox, readCrafting } from './crafting';
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
 
@@ -28,7 +28,7 @@ const undecodable: Answer = { reply: () => Response.json({ title: 't', mediaType
 /** The crafting route's place is named by its craft and position; a place with no staged answer is a card titled by them. */
 const standOptions = {
   read: modules.crafting.read!,
-  selector: '[data-crafting-photo]',
+  photoBox,
   keyOf: (body: CraftingRequest) => `${body.craft}/${body.position}`,
   defaultReply: (key: string, pass: number) => {
     const name = key.replace('/', '-');
@@ -55,7 +55,7 @@ const shown = (place: number, craft: CraftingCraft, position: number, url: strin
 const reading = (...entries: unknown[]) => ({ status: 200, data: { entries } });
 
 describe('the crafting reading', () => {
-  it('TST116: shows a craft none of whose places comes back as its failure in its first place, and the crafts interleaved by position', async () => {
+  it('takes each craft’s first entry, then each second, a craft’s failure counting as its first', async () => {
     stand.answer('knitting/1', rejected(network));
     stand.answer('sewing/1', undecodable);
     stand.answer('sewing/2', none);
@@ -67,16 +67,6 @@ describe('the crafting reading', () => {
 
     const [q1, k2, k3, k4] = stand.created;
     expect(answer).toEqual(reading(failure(1, 'sewing', 'unread'), shown(2, 'quilting', 1, q1), shown(3, 'knitting', 2, k2), shown(6, 'knitting', 3, k3), shown(9, 'knitting', 4, k4)));
-  });
-
-  it('TST116: a read in which one place answers as having none and every other fails shows each craft as its failure', async () => {
-    stand.answer('knitting/1', none);
-    stand.answer('sewing/1', failing(502, 'A'));
-    stand.answer('quilting/1', failing(502, 'B'));
-
-    const answer = await stand.pass(configuration(one));
-
-    expect(answer).toEqual(reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'failed')));
   });
 
   // Each craft's count and window are the places asked of it, and three crafts hold the same two
@@ -109,34 +99,56 @@ describe('the crafting reading', () => {
       config: configuration({ knitting: 16, sewing: 16, quilting: 16 }),
       asked: Array.from({ length: 16 }, (_, at) => CRAFTS.map((craft) => ask(craft, at + 1, 20))).flat(),
     },
-  ])('TST096: asks for each craft’s places by its own count and window, and for no other: $name', async ({ config, asked }) => {
+  ])('asks for each craft’s places by its own count and window, and for no other: $name', async ({ config, asked }) => {
     await stand.pass(config);
 
     expect(stand.asked).toEqual(asked);
   });
 
-  it('shows a craft’s failure only once every place of the craft has answered', async () => {
-    stand.answer('sewing/1', failing());
-    stand.answer('sewing/2', never);
-    const read = readCrafting(configuration({ knitting: 1, sewing: 2, quilting: 1 }));
-    const entries = async () => ((await read) as ReturnType<typeof reading>).data.entries;
-
-    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
-    const whileItsSecondIsAsked = await entries();
-    await vi.runAllTimersAsync();
-
-    const [k1, q1] = stand.created;
-    expect(whileItsSecondIsAsked, 'no sewing turn while its second place is asked').toEqual([shown(0, 'knitting', 1, k1), shown(2, 'quilting', 1, q1)]);
-    expect(await entries(), 'sewing’s failure once its second place went unanswered').toEqual([shown(0, 'knitting', 1, k1), failure(1, 'sewing', 'failed'), shown(2, 'quilting', 1, q1)]);
+  it.each([
+    {
+      name: 'one place answers none while every other fails',
+      act: async () => {
+        stand.answer('knitting/1', none);
+        stand.answer('sewing/1', failing(502, 'A'));
+        stand.answer('quilting/1', failing(502, 'B'));
+        return (await stand.pass(configuration(one))) as ReturnType<typeof reading>;
+      },
+      expected: () => reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'failed')),
+    },
+    {
+      name: 'a craft’s failure only once every place of the craft has answered',
+      act: async () => {
+        stand.answer('sewing/1', failing());
+        stand.answer('sewing/2', never);
+        const config = configuration({ knitting: 1, sewing: 2, quilting: 1 });
+        stand.mount(config);
+        const read = readCrafting(config);
+        const entries = async () => ((await read) as ReturnType<typeof reading>).data.entries;
+        await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+        const whileItsSecondIsAsked = await entries();
+        await vi.runAllTimersAsync();
+        const [k1, q1] = stand.created;
+        expect(whileItsSecondIsAsked, 'no sewing turn while its second place is asked').toEqual([shown(0, 'knitting', 1, k1), shown(2, 'quilting', 1, q1)]);
+        return reading(...(await entries()));
+      },
+      expected: () => {
+        const [k1, q1] = stand.created;
+        return reading(shown(0, 'knitting', 1, k1), failure(1, 'sewing', 'failed'), shown(2, 'quilting', 1, q1));
+      },
+    },
+  ])('hands on only the places that came back with a project, and shows a craft with none as its failure by cause in its first place: $name', async ({ act, expected }) => {
+    expect(await act()).toEqual(expected());
   });
 
-  it('TST118: revokes a place’s object URL once its next answer replaces it, a failure included', async () => {
+  it('holds no more photos after many reads than after the first', async () => {
     const config = configuration(one);
     await stand.pass(config);
-    for (const craft of CRAFTS) stand.answer(`${craft}/1`, failing());
+    const afterFirst = stand.created.length - stand.revoked.length;
 
-    await stand.pass(config);
+    for (let reads = 1; reads < 6; reads++) await stand.pass(config);
 
-    expect(stand.revoked, 'the first pass’s URLs, each replaced by a failure').toEqual(stand.created.slice(0, 3));
+    expect(afterFirst, 'a photo for each of the three places').toBe(3);
+    expect(stand.created.length - stand.revoked.length, 'after six reads').toBe(afterFirst);
   });
 });

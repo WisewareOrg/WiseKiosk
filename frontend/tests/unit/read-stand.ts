@@ -27,11 +27,14 @@ const timedOut = () => new DOMException('the request’s deadline', 'TimeoutErro
 /** A module's read as the host calls it. */
 type Read = (config: ModuleOptions, options?: RequestInit) => Promise<unknown>;
 
-/** What a module gives its stand: its read, the element whose box is measured, how a request names its place, and the card a place answers unless told otherwise. */
+/** The module's `photoBox` action, as the component applies it to its photo element. */
+type PhotoBox = (element: HTMLElement, config: ModuleOptions) => { destroy?(): void } | void;
+
+/** What a module gives its stand: its read, its photo-box action, how a request names its place, and the card a place answers unless told otherwise. */
 export interface StandOptions<Body> {
   /** The module's read, as the host calls it. */
   read: Read;
-  selector: string;
+  photoBox: PhotoBox;
   keyOf(body: Body): string;
   defaultReply(key: string, pass: number, body: Body): Response;
 }
@@ -50,6 +53,9 @@ export class Stand<Body> {
   peakOutstanding = 0;
   created: string[] = [];
   revoked: string[] = [];
+  private element = { getBoundingClientRect: () => ({ width: 300.5, height: 200.5 }) } as HTMLElement;
+  private mounted: { destroy?(): void } | void = undefined;
+  private isMounted = false;
 
   constructor(private readonly options: StandOptions<Body>) {}
 
@@ -61,10 +67,7 @@ export class Stand<Body> {
       vi.restoreAllMocks();
     });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    vi.stubGlobal('document', {
-      fonts: this.fonts,
-      querySelector: (selector: string) => (selector === this.options.selector ? { getBoundingClientRect: () => ({ width: 300.5, height: 200.5 }) } : null),
-    });
+    vi.stubGlobal('document', { fonts: this.fonts });
     vi.stubGlobal('devicePixelRatio', 1);
     vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
       const deadline = new AbortController();
@@ -93,8 +96,21 @@ export class Stand<Body> {
     this.answers.set(key, answer);
   }
 
-  /** Runs one whole read of `config` through the module's read as the host calls it, under a host signal its deadline aborts, and returns what it settled with or threw. */
-  async pass(config: ModuleOptions): Promise<unknown> {
+  /** Registers the photo element for `config`, as the component does when it mounts. */
+  mount(config: ModuleOptions) {
+    this.mounted = this.options.photoBox(this.element, config);
+    this.isMounted = true;
+  }
+
+  /** Removes the photo element, as the component does when the module stands down. */
+  standDown() {
+    this.mounted?.destroy?.();
+    this.isMounted = false;
+  }
+
+  /** Runs one whole read of `config` through the module's read as the host calls it, under a host signal its deadline aborts, and returns what it settled with or threw; the photo element is registered first unless `mounted` is false. */
+  async pass(config: ModuleOptions, { mounted = true } = {}): Promise<unknown> {
+    if (mounted && !this.isMounted) this.mount(config);
     this.passes++;
     const host = new AbortController();
     setTimeout(() => host.abort(), REQUEST_TIMEOUT_MS);

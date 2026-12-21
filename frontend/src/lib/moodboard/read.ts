@@ -1,3 +1,4 @@
+import type { Action } from 'svelte/action';
 import { SvelteMap } from 'svelte/reactivity';
 
 import type { ModuleOptions } from '../../config/types';
@@ -23,8 +24,6 @@ export type Reading<Entry, Failure> = { readonly status: 200; readonly data: Ent
 export interface PlaceSpec<Ask, Card, Entry, Failure> {
   /** Each ask carries what its request needs. */
   asks(config: ModuleOptions): readonly Ask[];
-  /** CSS selector of the element whose box the photo is drawn in. */
-  boxSelector: string;
   /** One request; a throw is the place's 'unread'. Must release anything it made if it throws. */
   fetch(ask: Ask, box: Box, signal: AbortSignal): Promise<Exclude<Place<Card, Failure>, { kind: 'unread' }>>;
   release(card: Card): void;
@@ -40,16 +39,20 @@ export interface PlaceSpec<Ask, Card, Entry, Failure> {
  */
 export function createPlaceReader<Ask, Card, Entry, Failure>(
   spec: PlaceSpec<Ask, Card, Entry, Failure>,
-): (config: ModuleOptions) => Promise<Reading<Entry, Failure>> {
+): {
+  read: (config: ModuleOptions) => Promise<Reading<Entry, Failure>>;
+  photoBox: Action<HTMLElement, ModuleOptions>;
+} {
   type Placement = {
     asks: readonly Ask[];
     latest: SvelteMap<number, Place<Card, Failure>>;
     reading: { readonly status: 200; readonly data: Entries<Entry> };
     running?: Promise<Reading<Entry, Failure>>;
+    element?: HTMLElement;
   };
   const placements = new WeakMap<ModuleOptions, Placement>();
 
-  return (config) => {
+  const placementOf = (config: ModuleOptions): Placement => {
     let placement = placements.get(config);
     if (!placement) {
       const asks = spec.asks(config);
@@ -63,6 +66,11 @@ export function createPlaceReader<Ask, Card, Entry, Failure>(
       placement = { asks, latest, reading: { status: 200, data } };
       placements.set(config, placement);
     }
+    return placement;
+  };
+
+  const read = (config: ModuleOptions): Promise<Reading<Entry, Failure>> => {
+    const placement = placementOf(config);
     if (placement.running) return placement.running;
 
     const { asks, latest, reading } = placement;
@@ -71,7 +79,7 @@ export function createPlaceReader<Ask, Card, Entry, Failure>(
     const thisPlacement = placement;
     void (async () => {
       await document.fonts.ready;
-      const rect = document.querySelector(spec.boxSelector)!.getBoundingClientRect();
+      const rect = thisPlacement.element!.getBoundingClientRect();
       const box = { width: Math.floor(rect.width * devicePixelRatio), height: Math.floor(rect.height * devicePixelRatio) };
 
       let firstFailure: Failure | undefined;
@@ -106,6 +114,17 @@ export function createPlaceReader<Ask, Card, Entry, Failure>(
       });
     return promise;
   };
+
+  const photoBox: Action<HTMLElement, ModuleOptions> = (node, config) => {
+    placementOf(config).element = node;
+    return {
+      destroy() {
+        placementOf(config).element = undefined;
+      },
+    };
+  };
+
+  return { read, photoBox };
 }
 
 /** A payload's photos as object URLs; if one cannot be made, the ones already made are revoked and the error rethrown. */

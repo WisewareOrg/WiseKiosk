@@ -5,7 +5,7 @@
   import { createCarousel } from '../../lib/moodboard/carousel.svelte.ts';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
-  import type { CraftingEntry } from './crafting';
+  import { photoBox, type CraftingEntry } from './crafting';
   import type { CraftingProps } from './props';
 
   /** docs/contracts/module-contract.md § The six parts (part 1); § An unavailable module and an
@@ -52,7 +52,7 @@
             >
           </span>
         {/snippet}
-        <img class="photo" data-crafting-photo src={entry?.available ? entry.photo : undefined} alt="" />
+        <img class="photo" data-crafting-photo use:photoBox={config} src={entry?.available ? entry.photo : undefined} alt="" />
         {#snippet footer()}
           <ProgressBar count={Math.max(entries.length, 1)} current={carousel.index} {capacity} />
         {/snippet}

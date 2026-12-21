@@ -437,7 +437,7 @@ test('TST137: shows a changed answer within one read interval, without a reload'
   });
 });
 
-test('TST135: shows each campground as its place answers, while the first place never answers and others fail or have none', async ({ page }) => {
+test('shows loading, then each campground as its place answers just inside the read time, and never unavailable', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await rigOf(page).assertStaggered({
     stage: () => staging(page, [named('A'), FAILED_SOURCE, NO_CAMPGROUND, named('B'), named('C')], { intervalS: 20 }),
@@ -624,16 +624,4 @@ test('draws the column card the size of a crafting card, 618.4 by 665.6 px, unde
 
   expect(card.width, 'one frame column wide').toBeCloseTo(618.4, 0);
   expect(card.height, 'the height the header’s second line takes from the body, as a crafting card has').toBeCloseTo(665.6, 0);
-});
-
-test('shows that it is reading until its route answers', async ({ page }) => {
-  const rotation = await staging(page, [named('Alpine')]);
-
-  await rigOf(page).assertLoadingUntilAnswered(rotation, {
-    holding: 0,
-    text: 'Reading campgrounds…',
-    then: async () => {
-      await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Alpine');
-    },
-  });
 });

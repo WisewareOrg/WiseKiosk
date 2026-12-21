@@ -40,7 +40,7 @@ type Available = Omit<Extract<CampingEntry, { available: true }>, 'place'>;
  * A read none of whose places returns a campground, and every place answered, is one failure entry
  * worded by the cause the first place met.
  */
-export const readCamping: (config: ModuleOptions) => Promise<CampingReading> = createPlaceReader<
+export const { read: readCamping, photoBox } = createPlaceReader<
   Ask,
   Available,
   CampingEntry,
@@ -50,7 +50,6 @@ export const readCamping: (config: ModuleOptions) => Promise<CampingReading> = c
     const { count, photos_per_campground: photos } = config as Required<CampingOptions>;
     return Array.from({ length: count as number }, (_, at) => ({ position: at + 1, photos: photos as number }));
   },
-  boxSelector: '[data-camping-photo]',
   async fetch({ position, photos }, { width, height }, signal) {
     const answer = await postApiCamping({ position, photos, width, height }, { signal });
     if (answer.status === 200) {
