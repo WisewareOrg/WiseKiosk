@@ -11,19 +11,19 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos
   path: backend/internal/modules/camping/route_test.go
-  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
+  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
   path: backend/internal/modules/camping/route_test.go
-  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
+  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
   type: file
 - keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
+  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
   type: file
 - keyword: test('shows loading, then a campground as soon as its place answers
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
@@ -39,14 +39,14 @@ references:
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoTimesOutAfterThePageHasGivenUpAsksNoLaterPhoto
   path: backend/internal/modules/camping/route_test.go
-  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
+  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
   type: file
 - keyword: test('shows a campground as its place answers behind a first place that
     never does
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
-reviewed: 0x79u-JcK97zMeKlxEZFfxkyk0e9fjk-_x376mfHXHo=
+reviewed: lMNO_RWve_nzi3aQEw_pj2aT7i9yOTKVnNcf7KzdO4M=
 status: accepted
 text: |
   Given places whose campgrounds' parks are refused or will not parse, or whose photos do not

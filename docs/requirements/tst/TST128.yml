@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: func TestAPlaceIsAnsweredWithTheNameAndStateTheModulesRulesGiveAndNeverAnIneligibleCampground
   path: backend/internal/modules/camping/route_test.go
-  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
+  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
   type: file
-reviewed: -bXsuYmtRE2vUO5-AUKVNE7mwIVzjMrJ3k1nQkEmmJg=
+reviewed: E2GGlQLoi0-ewwrZKbF53J9mT2rCA0XDeRYZh8Ui2L0=
 status: accepted
 text: |
   Given captured records, apply the module's judgement of the candidates to a campground allowing

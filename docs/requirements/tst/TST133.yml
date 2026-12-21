@@ -19,7 +19,7 @@ references:
   type: file
 - keyword: test(`says why on the card when no campground comes back
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
@@ -29,7 +29,7 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 25540d356a0cee09734049cb6bda54612f6f06722e612c60c2760606069d6fb8
   type: file
-reviewed: lw8FnDwilFRSOkhGZBAQM-keB2rKKO2mJkb-l9b98Cg=
+reviewed: rf35o6PQrowzKWqJTdDE15PANOAuiZ7TZSdMvf3tJUQ=
 status: accepted
 text: |
   Given a read of the module's route in which no place comes back with a campground, for each kind

@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: test(`draws a craft with no project
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aaed1c9720ed888ac4c00d3cc60b99816a65f1cff5d913a284f242be5d13815d
+  sha: 9e318d44f4ed5ab49e9769d3c7093b99e05a51633bd093976b3cc9939739ace2
   type: file
 - keyword: it('when one place answers none, one fails and one is not answered'
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
-reviewed: rLTMZJMQOORQ2xBnCgmvpwPOAnCDaVFcP976IDZuowc=
+reviewed: 7ykjFZ8Qy6HcYo9zH9WJvSnbCbB7a1Za7aQhIXI002Y=
 status: accepted
 text: |
   Apply a read in which one craft's places all come back without a project, and observe that craft

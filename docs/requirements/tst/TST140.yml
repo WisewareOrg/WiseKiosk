@@ -11,15 +11,15 @@ ref: ''
 references:
 - keyword: test('shows one campground at a time
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
 - keyword: test('a read landing mid-turn
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
 - keyword: test(`shows each of
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
 - keyword: test('keeps handing a module its last reading while its next read is outstanding'
   path: frontend/tests/render/module-host.spec.ts
@@ -41,9 +41,9 @@ references:
 - keyword: test('a read landing in a text turn moves on to the next campground, not
     the first
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
-reviewed: qJ61OtNL4OWMvOgJiuRu0m6sKGrWs-Yj82q8XdWScJo=
+reviewed: d-8iU4L0dd_eBViE1qm4-N0Z7pjYj41cPqvrlIv8DJ4=
 status: accepted
 text: |
   Given, under a driven clock, a configured interval other than the schema default, apply turns, a

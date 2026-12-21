@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: test(`shows each of
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 548fe54abe4825acfe7557a1322afdcc296046f87a850401adf4a45360e6f3d9
+  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
   type: file
-reviewed: fROc9l9epDiU1-oPjHS-pB0Dw7maWVgEN3YyYASaytA=
+reviewed: F-CEY33RKrcOLhgcQKXFcA8BQT9mGGrkhpWO-9jg0bw=
 status: accepted
 text: |
   Given the served page under the policy it ships with, its route stubbed to answer a place with a

@@ -11,12 +11,12 @@ ref: ''
 references:
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/crafting/route_test.go
-  sha: b165d4f442825c130e025b95fd5f84e25f19831bdfd77751ca38f838eeddfcf1
+  sha: f083d99847753ab2d2cb4a20c644b52a33b2cf708e39bd09efdb8977c21dfc53
   type: file
 - keyword: test(`asks for the box its photo element is drawn in, in device pixels,
     in ${region}, a read begun on a failed feed’s turn too`
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: aaed1c9720ed888ac4c00d3cc60b99816a65f1cff5d913a284f242be5d13815d
+  sha: 9e318d44f4ed5ab49e9769d3c7093b99e05a51633bd093976b3cc9939739ace2
   type: file
 - keyword: it('asks for the box its photo element is drawn in, in device pixels rounded
     down, once the fonts are in'
@@ -27,7 +27,7 @@ references:
   path: backend/internal/photo/photo_test.go
   sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
   type: file
-reviewed: LP7sIjvk6ME5tTalt3H88SScw8lSKqxTjmL42Pmvvuo=
+reviewed: jOEGO1jAHOTdhiM-ZHii_S5wFXv50POSVWLutRaEQow=
 status: accepted
 text: |
   Given a place whose source's photo is larger than either of two boxes, asked for at one box and

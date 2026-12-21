@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOver
   path: backend/internal/modules/camping/route_test.go
-  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
+  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
   type: file
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/camping/route_test.go
-  sha: 481482076dd461e2b89c4958220454b1cf35a798a52a8205668faa55cd032a20
+  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
   type: file
 - keyword: func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits
   path: backend/internal/photo/photo_test.go
@@ -25,7 +25,7 @@ references:
   path: backend/internal/upstream/get_test.go
   sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
   type: file
-reviewed: eIGslQw8SbEpugk0ASFKHhM8PImAY60we36vEiS4imI=
+reviewed: By0B39zXLJQvdn7M25JQHJ1e8cGGxfv13wi2VWAq3L4=
 status: accepted
 text: |
   Given a photo one byte over its download ceiling and one at it, a list one byte over its records

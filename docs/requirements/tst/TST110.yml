@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice
   path: backend/internal/modules/crafting/route_test.go
-  sha: b165d4f442825c130e025b95fd5f84e25f19831bdfd77751ca38f838eeddfcf1
+  sha: f083d99847753ab2d2cb4a20c644b52a33b2cf708e39bd09efdb8977c21dfc53
   type: file
 - keyword: func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext
   path: backend/internal/modules/crafting/route_test.go
-  sha: b165d4f442825c130e025b95fd5f84e25f19831bdfd77751ca38f838eeddfcf1
+  sha: f083d99847753ab2d2cb4a20c644b52a33b2cf708e39bd09efdb8977c21dfc53
   type: file
 - keyword: func TestRecordNotesABodyOrARefusalAndNothingElse
   path: backend/internal/moodboard/board_test.go
@@ -33,7 +33,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
   type: file
-reviewed: frI6lAO1YO3K4RSFeFQtok4HTSpqJ8nP1XaXfxmZx8A=
+reviewed: -pkMRrZ0g7mtXCUV8XoNLnLHkRe6moctBffeR2x0n3o=
 status: accepted
 text: |
   Given, under a driven clock, a project's photo fetched for a place at a box, apply, at that box, a
