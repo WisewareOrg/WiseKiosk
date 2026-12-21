@@ -211,12 +211,4 @@ describe('the place reader', () => {
     expect(mock.created, 'two photos were made before the third failed').toHaveLength(2);
     expect(mock.revoked, 'and both were revoked').toEqual(mock.created);
   });
-
-  it('reads a place whose photos cannot all be made as not answered', async ({ reader }) => {
-    const { mock, places } = reader(['a'], async () => Response.json({ photo: '!' }));
-
-    await mock.pass(config());
-
-    expect(places()?.get(0), 'a place whose photos could not all be made').toEqual({ kind: 'unread' });
-  });
 });

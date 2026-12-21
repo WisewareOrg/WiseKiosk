@@ -23,16 +23,18 @@ import (
 )
 
 const (
-	photoHost   = "https://www.nps.gov/"
 	parksPrefix = "https://developer.nps.gov/api/v1/parks"
 	keyName     = "NPS_API_KEY"
 )
+
+// photoHost is the image host's address, as the host log prefixes it.
+var photoHost = campingtest.PhotoAddress("/")
 
 var own = hosttest.Own
 
 // photoAt is the address the module asks the image host for the photo at path: a width of a
 // thousand pixels and nothing else.
-func photoAt(path string) string { return "https://www.nps.gov" + path + "?maxwidth=1000" }
+func photoAt(path string) string { return campingtest.PhotoAddress(path) + "?maxwidth=1000" }
 
 // photosAt is the addresses of campground's photos numbered numbers.
 func photosAt(campground string, numbers ...int) []string {
@@ -90,7 +92,7 @@ func (w *world) stage(records ...campingtest.Record) {
 			w.Serve(parkURL(r.ParkCode), hosttest.Served{Body: campingtest.Park(r.ParkCode, "Park "+r.ParkCode, "About "+r.ParkCode+".", "UT")})
 		}
 		for _, image := range r.Images {
-			if path, ok := strings.CutPrefix(image, "https://www.nps.gov"); ok {
+			if path, ok := strings.CutPrefix(image, campingtest.PhotoAddress("")); ok {
 				path, _, _ = strings.Cut(path, "?")
 				w.ServePhoto(photoAt(path))
 			}
@@ -182,10 +184,10 @@ func FuzzValidatePlace(f *testing.F) {
 	})
 }
 
-// TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection runs each row in a
+// TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos runs each row in a
 // fresh world under the module's own clock: the row's staging, then one read of three places of two
 // photos at one box. A row differs only in the staged world.
-func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t *testing.T) {
+func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos(t *testing.T) {
 	refusedClasses := []string{
 		"http://www.nps.gov/h1.jpg", "https://example.com/h2.jpg", "https://evil.example/www.nps.gov/h3.jpg",
 		"https://www.nps.gov.evil.example/h4.jpg", "https://www.nps.gov:8443/h5.jpg",
@@ -207,6 +209,8 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 			w.stage(hostile, mixed)
 			w.ServePhoto(photoAt("/v1.jpg"))
 		}, want: []string{"mixed", "none", "none"}, fetched: []string{photoAt("/v1.jpg"), photoAt("/v2.jpg")}},
+		{name: "a list that will not parse", stage: func(w *world) { w.Serve(listURL, hosttest.Served{Body: []byte("not json")}) },
+			want: []string{"malformed-payload", "malformed-payload", "malformed-payload"}, fetched: nil},
 		{name: "a park refused", stage: func(w *world) { w.Serve(parkURL("p1"), hosttest.Served{Status: http.StatusInternalServerError}) }, draws: []int{0, 2, 3},
 			want: []string{"upstream-status", "c3", "c5"}, fetched: slices.Concat(firstTwo("c3"), firstTwo("c5"))},
 		{name: "a park that will not parse", stage: func(w *world) { w.Serve(parkURL("p1"), hosttest.Served{Body: []byte("not json")}) }, draws: []int{0, 2, 3},

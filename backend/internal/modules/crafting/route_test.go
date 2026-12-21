@@ -124,10 +124,10 @@ func FuzzValidatePlace(f *testing.F) {
 	})
 }
 
-// TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection runs each row in a
+// TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos runs each row in a
 // fresh world under the module's own clock: the row's staging, then one read of every place of every
 // craft. A row differs only in the staged world.
-func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection(t *testing.T) {
+func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos(t *testing.T) {
 	feedAnswers := func(answer hosttest.Served) func(*world) { return func(w *world) { w.Serve(knittingFeed, answer) } }
 	others := []string{"s1", "s2", "s3", "q1", "q2", "q3"}
 	refusedClasses := []craftingtest.Item{

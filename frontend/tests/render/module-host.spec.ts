@@ -20,7 +20,7 @@ test('keeps handing a module its last reading while its next read is outstanding
 
   await advanceHostClock(page, READ_INTERVAL_MS + REQUEST_TIMEOUT_MS / 2);
 
-  expect(next.urls, 'the next read was asked and is still outstanding').toHaveLength(1);
+  await expect.poll(() => next.urls.length, { message: 'the next read was asked and is still outstanding' }).toBe(1);
   await expect(page.locator(READ), 'the module is still handed the first reading').toHaveText('first');
 });
 
@@ -34,7 +34,7 @@ test('hands a module its next reading on its interval without reloading the page
 
   await advanceHostClock(page, READ_INTERVAL_MS + 1_000);
 
-  expect(next.urls, 'the next read was asked on the interval').toHaveLength(1);
+  await expect.poll(() => next.urls.length, { message: 'the next read was asked on the interval' }).toBe(1);
   await expect(page.locator(READ), 'its reading is handed on').toHaveText('second');
   expect(await page.evaluate(() => (window as unknown as { standing?: boolean }).standing), 'the page never reloaded').toBe(true);
 });
@@ -57,11 +57,15 @@ test('answers the display’s liveness while a module’s read is held open on i
   await expect.poll(() => held.length, 'the module’s read reaches the backend and is held open').toBeGreaterThan(0);
   const watchedFrom = Date.now();
 
-  await page.waitForTimeout(3 * LIVENESS_INTERVAL_MS);
-  const settled = [...asks.values()].filter((ask) => ask.started >= watchedFrom && ask.started + LIVENESS_TIMEOUT_MS <= Date.now());
-  const answeredInMs = settled.map((ask) => (ask.failed || ask.ended === undefined ? Infinity : ask.ended - ask.started));
+  const settledAsks = () => [...asks.values()].filter((ask) => ask.started >= watchedFrom && ask.started + LIVENESS_TIMEOUT_MS <= Date.now());
+  await expect
+    .poll(() => settledAsks().length, {
+      message: 'liveness asks were made across the intervals while the read is held',
+      timeout: 6 * LIVENESS_INTERVAL_MS,
+    })
+    .toBeGreaterThanOrEqual(2);
+  const answeredInMs = settledAsks().map((ask) => (ask.failed || ask.ended === undefined ? Infinity : ask.ended - ask.started));
 
-  expect(answeredInMs.length, 'liveness asks were made across three intervals while the read is held').toBeGreaterThanOrEqual(2);
   expect(Math.max(...answeredInMs), 'each was answered within its deadline').toBeLessThan(LIVENESS_TIMEOUT_MS);
   await expect(page.locator('[data-backend-unreachable]'), 'the display judged the backend there throughout').toHaveCount(0);
 });
