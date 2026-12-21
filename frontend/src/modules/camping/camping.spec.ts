@@ -177,22 +177,12 @@ for (const photos of [1, 2, 3]) {
 }
 
 test('shows loading, then a campground as soon as its place answers, and never unavailable', async ({ board }) => {
-  const places = [named('A'), named('B')];
-  const staged = await board.stage(places);
-  const releaseFirst = staged.hold(0);
-  staged.hold(1);
-  await board.render(places, { intervalS: 20 });
-  const loadingWhileNoneCameBack = await board.root.locator('[data-module-loading]').isVisible();
+  const read = await board.firstToComeBack([named('A'), named('B')], { intervalS: 20 });
 
-  releaseFirst();
-  const shown = await board.turn();
-  const loading = await board.root.locator('[data-module-loading]').count();
-  const unavailable = await board.page.locator('[data-module-unavailable]').count();
-
-  expect(loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
-  expect(shown.title, 'A is shown while B is still to answer').toBe('A');
-  expect(loading, 'and the loading marker is gone').toBe(0);
-  expect(unavailable, 'and the module is never unavailable').toBe(0);
+  expect(read.loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
+  expect(read.turn.title, 'A is shown while B is still to answer').toBe('A');
+  expect(read.loading, 'and the loading marker is gone').toBe(0);
+  expect(read.unavailable, 'and the module is never unavailable').toBe(0);
 });
 
 test('reopens on a campground’s photo turn after a failed read recovers', async ({ board }) => {

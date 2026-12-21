@@ -45,9 +45,8 @@ export interface ReadMockOptions<Body> {
 
 /** The page's surroundings for one case: a mocked clock, its photo box, its route, its object URLs. */
 export class ReadMock<Body> {
-  /** Each place's answer, by key; a place with none answers `defaultReply` after `afterMs`, its photo new on each pass. */
+  /** Each place's answer, by key; a place with none answers `defaultReply` at once, its photo new on each pass. */
   answers = new Map<string, Answer>();
-  afterMs = 0;
   passes = 0;
   /** The document's font loading. */
   fonts = { ready: Promise.resolve() as Promise<unknown> };
@@ -80,7 +79,7 @@ export class ReadMock<Body> {
       this.asked.push(asked);
       const key = this.options.keyOf(asked);
       const pass = this.passes;
-      const answer = this.answers.get(key) ?? { afterMs: this.afterMs, reply: () => this.options.defaultReply(key, pass, asked) };
+      const answer = this.answers.get(key) ?? { reply: () => this.options.defaultReply(key, pass, asked) };
       await new Promise((resolve, reject) => {
         if (answer.reply) setTimeout(resolve, answer.afterMs ?? 0);
         init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));

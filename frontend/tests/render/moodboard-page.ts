@@ -10,19 +10,13 @@ import { advanceHostClock, expect, holdHostClock, render, serveModuleData, test 
 /** The host time the rotation specs hold the clock at. */
 export const HOST_TIME = new Date('2026-08-31T14:00:00Z');
 
-/** The pixel photo `n` carries; no two of the first 256 share one. */
-export function pixelAt(n: number): [number, number, number] {
-  return [(n * 53) % 256, (n * 97 + 40) % 256, (n * 31 + 90) % 256];
-}
-
-/** A 1×1 BMP whose one pixel is `pixelAt(n)`, in base64 as a payload carries it: the browser decodes it by its bytes whatever media type the card names. */
+/** A BMP one pixel high and `n + 1` wide, in base64 as a payload carries it: its width tells photo `n` apart, and the browser decodes it by its bytes whatever media type the card names. */
 export function photoAt(n: number): string {
-  const [red, green, blue] = pixelAt(n);
-  const file = Buffer.alloc(58);
+  const row = Math.ceil((3 * (n + 1)) / 4) * 4;
+  const file = Buffer.alloc(54 + row);
   file.write('BM');
-  [[2, 58], [10, 54], [14, 40], [18, 1], [22, 1]].forEach(([at, value]) => file.writeUInt32LE(value, at));
+  [[2, 54 + row], [10, 54], [14, 40], [18, n + 1], [22, 1]].forEach(([at, value]) => file.writeUInt32LE(value, at));
   [[26, 1], [28, 24]].forEach(([at, value]) => file.writeUInt16LE(value, at));
-  file.set([blue, green, red], 54);
   return file.toString('base64');
 }
 
@@ -46,7 +40,7 @@ export interface BoardModule<Place, Fields> {
   fields(page: Page): Promise<Fields>;
 }
 
-/** The turn a card shows: its title, its closed status, its image elements and the photo it draws, by `pixelAt`'s `n`, and the module's own fields. */
+/** The turn a card shows: its title, its closed status, its image elements and the photo it draws, by `photoAt`'s `n`, and the module's own fields. */
 export type Turn<Fields> = Fields & { title: string; status: string; images: number; photo: number | null };
 
 /** One staging of the module's route: the bodies it has been asked, and a hold on one place's next reply. */
@@ -149,6 +143,22 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /**
+   * Renders the module for `places` with every reply held, then lets the first place answer: whether
+   * the loading line was drawn while none had come back, the turn shown once the first has, and the
+   * loading and unavailable lines still in the document then.
+   */
+  async firstToComeBack(places: readonly Place[], placement: Placement = {}) {
+    const staged = await this.stage(places);
+    const releaseFirst = staged.hold(0);
+    staged.hold(1);
+    await this.render(places, placement);
+    const loadingWhileNoneCameBack = await this.root.locator('[data-module-loading]').isVisible();
+    releaseFirst();
+    const turn = await this.turn();
+    return { loadingWhileNoneCameBack, turn, loading: await this.root.locator('[data-module-loading]').count(), unavailable: await this.page.locator('[data-module-unavailable]').count() };
+  }
+
+  /**
    * The next read, answered from `places`: what it asked before its landing was due, every body it
    * asked once it had asked each place, whether the page reloaded across it, and the turn shown
    * `PAST` after its landing.
@@ -182,17 +192,15 @@ export class MoodBoardPage<Place, Fields> {
         images: root.querySelectorAll('img').length,
       };
     }, module);
-    const pixel = await this.pixelShown();
-    const photo = pixel === null ? null : Array.from({ length: 256 }, (_, n) => n).find((n) => `${pixelAt(n)}` === `${pixel}`) ?? -1;
-    return { ...(await this.module.fields(this.page)), ...card, photo };
+    return { ...(await this.module.fields(this.page)), ...card, photo: await this.photoShown() };
   }
 
   /**
-   * The one pixel the photo draws, or null where it has no source. A landed read replaces the photo's
+   * The `n` of the photo drawn, or null where it has no source. A landed read replaces the photo's
    * object URL and revokes the old one, so a decode of a source that changed is repeated, at most
    * three times in all.
    */
-  private pixelShown(): Promise<number[] | null> {
+  private photoShown(): Promise<number | null> {
     return this.page.evaluate(async (module) => {
       const photo = document.querySelector(`[data-module="${module}"] [data-${module}-photo]`);
       if (!(photo instanceof HTMLImageElement) || !photo.getAttribute('src')) return null;
@@ -204,11 +212,7 @@ export class MoodBoardPage<Place, Fields> {
         );
         if (photo.getAttribute('src') !== source) continue;
         if (failure) throw failure;
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 1;
-        const context = canvas.getContext('2d')!;
-        context.drawImage(photo, 0, 0, 1, 1);
-        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+        return photo.naturalWidth - 1;
       }
       throw new Error('the photo’s source changed on each of 3 decodes');
     }, this.module.module);

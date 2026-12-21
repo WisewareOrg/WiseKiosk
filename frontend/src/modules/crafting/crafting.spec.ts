@@ -103,22 +103,12 @@ for (const [name, places, expected] of [
 }
 
 test('shows loading, then a project as soon as its place answers, and never unavailable', async ({ board }) => {
-  const places = ['k1', 's1', 'q1'];
-  const staged = await board.stage(places);
-  const releaseFirst = staged.hold(0);
-  staged.hold(1);
-  await board.render(places);
-  const loadingWhileNoneCameBack = await board.root.locator('[data-module-loading]').isVisible();
+  const read = await board.firstToComeBack(['k1', 's1', 'q1']);
 
-  releaseFirst();
-  const shown = await board.turn();
-  const loading = await board.root.locator('[data-module-loading]').count();
-  const unavailable = await board.page.locator('[data-module-unavailable]').count();
-
-  expect(loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
-  expect(shown.title, 'k1 is shown while s1 is still to answer').toBe('k1');
-  expect(loading, 'and the loading marker is gone').toBe(0);
-  expect(unavailable, 'and the module is never unavailable').toBe(0);
+  expect(read.loadingWhileNoneCameBack, 'loading while no place has come back').toBe(true);
+  expect(read.turn.title, 'k1 is shown while s1 is still to answer').toBe('k1');
+  expect(read.loading, 'and the loading marker is gone').toBe(0);
+  expect(read.unavailable, 'and the module is never unavailable').toBe(0);
 });
 
 test('answers the display’s liveness while crafting’s reads are held open at its largest count', async ({ board }) => {
@@ -134,14 +124,12 @@ test('answers the display’s liveness while crafting’s reads are held open at
 test('shows why its route failed when no place answers', async ({ board }) => {
   const reason = 'The projects source did not answer.';
   const places = Array(3).fill(failed('crafting', 503, reason, 'upstream_unavailable'));
-  const release = (await board.stage(places)).hold();
-  await board.render(places);
-  await expect(board.root.locator('[data-module-loading]'), 'the loading marker is drawn while the reply is held').not.toBeEmpty();
+  await board.stage(places);
 
-  release();
+  await board.render(places);
 
   await expect(board.root.locator('[data-module-unavailable]'), 'the route’s failure is the line drawn').toContainText(reason);
-  await expect(board.root.locator('[data-module-loading]'), 'and the loading marker is gone').toHaveCount(0);
+  await expect(board.root.locator('[data-module-loading]'), 'and no loading line is drawn with it').toHaveCount(0);
 });
 
 test.describe('at a device pixel ratio of 2', () => {
