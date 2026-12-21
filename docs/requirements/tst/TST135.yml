@@ -11,21 +11,21 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
+  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
   path: backend/internal/modules/camping/route_test.go
-  sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
+  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
   type: file
 - keyword: func TestAKeptCampgroundIsAnsweredWhileItsSourceFailsBeforeItsDayIsOut
   path: backend/internal/modules/camping/route_test.go
-  sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
+  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
   type: file
 - keyword: test('shows loading, then each campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
+  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
   type: file
-reviewed: wuB0jX6rl0hFhop3CcE8cHB-T1QHHV63p0ywSJfqnZE=
+reviewed: vllOnAhxO-t6X0l1KjSN9IUE75hB9yhXtIhrGz2TX-A=
 status: accepted
 text: |
   Given, at the module's route, places whose campgrounds' parks are refused or will not parse, or

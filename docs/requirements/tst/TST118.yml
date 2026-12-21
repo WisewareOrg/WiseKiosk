@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: test('answers the display’s liveness while crafting
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: d59ac27c8c848138bd08472b6925c719c5ef3661664533d25785e7d013e5a720
+  sha: 9efc15b73cd7ddb91e0bcb01498308acfee6aad3af37a3b23a8735ebdd62d9b1
   type: file
-reviewed: Iry6nxyQeSV9i30Khhln5fVE-VpZ9nnWRUqaBltsYWQ=
+reviewed: Uhz_pO-_pows00NtyyLhnjOuALUjSH81-d8Y4v1HXEY=
 status: accepted
 text: |
   Given a rendered page placing the crafting module at its largest count, the backend holding each

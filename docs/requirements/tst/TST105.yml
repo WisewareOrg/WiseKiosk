@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: test('shows loading, then each project
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: d59ac27c8c848138bd08472b6925c719c5ef3661664533d25785e7d013e5a720
+  sha: 9efc15b73cd7ddb91e0bcb01498308acfee6aad3af37a3b23a8735ebdd62d9b1
   type: file
-reviewed: wbjjoeibGzIfbSa6xUw1MuWdxudOhInRmPoN3ulQHNY=
+reviewed: OvTVlkB_y5fgwQvajVKnvOC1iNAtMON005FQGE_Gxys=
 status: accepted
 text: |
   Given, at the module's route, one craft's feed refused, not parsing, or read empty while the

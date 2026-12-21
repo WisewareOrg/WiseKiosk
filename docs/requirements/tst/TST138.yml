@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice
   path: backend/internal/modules/camping/route_test.go
-  sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
+  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
   type: file
-reviewed: nM060fAUf5g-Mudsx7bRSK0Yw5EnspeXhSvMganLDBo=
+reviewed: zr1LiFa6Ht5C5bP9Xmrfwz21mNLZh6CelKjsUvdFjBw=
 status: accepted
 text: |
   Given, at the module's route, places some of which keep a campground, apply a read's requests, and

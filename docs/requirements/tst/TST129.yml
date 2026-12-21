@@ -11,21 +11,21 @@ ref: ''
 references:
 - keyword: func TestANameLosesItsTailsAndKeepsItsInnerMarks
   path: backend/internal/modules/camping/camping_test.go
-  sha: ede55a0569ba30170fb330617392564be6956e04f3bd9c2f31ca6e9e4c956299
+  sha: 588defdb9cd7ab83254a08375324d2729cbbbaf61e0ac19218ded1293afaa2a9
   type: file
 - keyword: func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone
   path: backend/internal/modules/camping/camping_test.go
-  sha: ede55a0569ba30170fb330617392564be6956e04f3bd9c2f31ca6e9e4c956299
+  sha: 588defdb9cd7ab83254a08375324d2729cbbbaf61e0ac19218ded1293afaa2a9
   type: file
 - keyword: test('draws a campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
+  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
   type: file
 - keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
+  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
   type: file
-reviewed: GA_TXJEcv_N6-mBajHT160BsKNshcLUv8vh1lml-ILw=
+reviewed: OVDtoXsfr-IauPTWpM_cqGoNaxWy4EQBAcmLeoV8-ns=
 status: accepted
 text: |
   Given, in the module's shaping, published names with surrounding whitespace, ending in a clause

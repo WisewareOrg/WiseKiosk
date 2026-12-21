@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOverOrPastTheDecodeBound
   path: backend/internal/modules/camping/route_test.go
-  sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
+  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
   type: file
-reviewed: pLzqyafOiYkSyO2JJpr6ZH2Nk8xb57KlPoGo5T8_3_E=
+reviewed: YtdfkxF3_hcfoBw2qacl5K3aTGS8KCIhnf90i1nfGnI=
 status: accepted
 text: |
   Given, at the module's route, a photo one byte over its download ceiling and one at it, a list one

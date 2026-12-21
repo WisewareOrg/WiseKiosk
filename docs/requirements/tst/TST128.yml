@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPhotoIsACandidate
   path: backend/internal/modules/camping/camping_test.go
-  sha: ede55a0569ba30170fb330617392564be6956e04f3bd9c2f31ca6e9e4c956299
+  sha: 588defdb9cd7ab83254a08375324d2729cbbbaf61e0ac19218ded1293afaa2a9
   type: file
-reviewed: CMzlcw6bbL_Ms4eM7FqLj4UqKYL_jTA6UD9MTZ1oTns=
+reviewed: VFLgqoZoHi0hMo14gbOFhgaq41GGcQi2qlTu4fd-svU=
 status: accepted
 text: |
   Given captured records, in the module's shaping, apply its judgement of the candidates to a

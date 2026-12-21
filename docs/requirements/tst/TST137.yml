@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
+  sha: 148e46190004d5b29a46136ed7e2486f4c198d9be4f7f8700bbc454492ac3275
   type: file
 - keyword: test('shows a place drawn afresh
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
+  sha: e9a1a499a5866d637f545a283d74981d548c898669de07938dc9b87dcf2b4920
   type: file
-reviewed: d6IuLkVwev2DzNDAHMcsxibhCGpKbxuteL6bJUTaA2A=
+reviewed: ccEogRXvvdH2tLvyAEhREYD1y89FxLGYBwNXLXpBUjQ=
 status: accepted
 text: |
   Given, at the module's route under a driven clock, a campground shown in a place, apply requests
