@@ -1,7 +1,6 @@
 package camping
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"reflect"
@@ -10,69 +9,9 @@ import (
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 )
-
-// address is one entry of a campground record's addresses.
-type address struct{ kind, state string }
-
-// record is one campground of a hand-written list, in the source's shape. Its zero fields take
-// the defaults newRecord gives: a recreational vehicle allowed, a description, a physical address
-// in UT and one photo on the image host.
-type record struct {
-	id, name, parkCode, description string
-	rv, trailer                     string
-	addresses                       []address
-	images                          []string
-}
-
-// photoAddress is the address a list names for a photo at path on the image host.
-func photoAddress(path string) string { return "https://" + imageHost + path }
-
-// recordOf is a campground eligible by default, named name, in park parkCode.
-func recordOf(name, parkCode string) record {
-	return record{
-		id: "id-" + name, name: name, parkCode: parkCode, description: "A place to camp called " + name + ".",
-		rv: "1", trailer: "0", addresses: []address{{"Physical", "UT"}, {"Mailing", "UT"}},
-		images: []string{photoAddress("/" + name + "/p1.jpg")},
-	}
-}
-
-func (r record) json() map[string]any {
-	addresses := []map[string]any{}
-	for _, a := range r.addresses {
-		addresses = append(addresses, map[string]any{"type": a.kind, "stateCode": a.state, "city": "SENTINEL-CITY", "line1": "SENTINEL-STREET"})
-	}
-	images := []map[string]any{}
-	for _, i := range r.images {
-		images = append(images, map[string]any{"url": i, "credit": "SENTINEL-CREDIT", "title": "SENTINEL-TITLE", "altText": "SENTINEL-ALT", "caption": "SENTINEL-CAPTION"})
-	}
-	return map[string]any{
-		"id": r.id, "name": r.name, "parkCode": r.parkCode, "description": r.description,
-		"accessibility": map[string]any{"rvAllowed": r.rv, "trailerAllowed": r.trailer},
-		"addresses":     addresses, "images": images,
-		"reservationUrl": "https://SENTINEL.example/reserve", "fees": []map[string]any{{"cost": "SENTINEL-FEE"}}, "operator": "SENTINEL-OPERATOR",
-	}
-}
-
-// list writes the source's answer to the campgrounds request for records.
-func list(records ...record) []byte {
-	data := []map[string]any{}
-	for _, r := range records {
-		data = append(data, r.json())
-	}
-	body, _ := json.Marshal(map[string]any{"total": fmt.Sprint(len(data)), "limit": "1000", "start": "0", "data": data})
-	return body
-}
-
-// parkRecord is one park of a hand-written answer to the parks request.
-func parkRecord(code, fullName, description, states string) []byte {
-	body, _ := json.Marshal(map[string]any{"total": "1", "limit": "1", "start": "0", "data": []map[string]any{
-		{"id": "park-" + code, "parkCode": code, "fullName": fullName, "description": description, "states": states,
-			"entranceFees": []map[string]any{{"cost": "SENTINEL-FEE"}}, "designation": "SENTINEL-DESIGNATION"},
-	}})
-	return body
-}
 
 func capture(t testing.TB, name string) []byte {
 	t.Helper()
@@ -102,30 +41,34 @@ func namesOf(campgrounds []campground) []string {
 }
 
 func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPhotoIsACandidate(t *testing.T) {
-	change := func(f func(*record)) record {
-		r := recordOf("row", "dino")
+	change := func(f func(*campingtest.Record)) campingtest.Record {
+		r := campingtest.RecordOf("row", "dino")
 		f(&r)
 		return r
 	}
 	rows := []struct {
 		name     string
-		record   record
+		record   campingtest.Record
 		eligible bool
 	}{
-		{"neither a trailer nor an RV", change(func(r *record) { r.rv, r.trailer = "0", "0" }), false},
-		{"a trailer only", change(func(r *record) { r.rv, r.trailer = "0", "1" }), true},
-		{"an RV only", change(func(r *record) { r.rv, r.trailer = "1", "0" }), true},
-		{"both", change(func(r *record) { r.rv, r.trailer = "1", "1" }), true},
-		{"photos only off the image host", change(func(r *record) { r.images = []string{"https://example.com/a.jpg", "https://elsewhere.example/b.jpg"} }), false},
-		{"photos only over http", change(func(r *record) { r.images = []string{"http://www.nps.gov/a.jpg"} }), false},
-		{"no photos", change(func(r *record) { r.images = nil }), false},
-		{"one photo on the image host among others", change(func(r *record) { r.images = []string{"https://example.com/a.jpg", photoAddress("/b.jpg")} }), true},
-		{"an empty description", change(func(r *record) { r.description = "" }), false},
-		{"a description of only whitespace", change(func(r *record) { r.description = " \t\n " }), false},
+		{"neither a trailer nor an RV", change(func(r *campingtest.Record) { r.RV, r.Trailer = "0", "0" }), false},
+		{"a trailer only", change(func(r *campingtest.Record) { r.RV, r.Trailer = "0", "1" }), true},
+		{"an RV only", change(func(r *campingtest.Record) { r.RV, r.Trailer = "1", "0" }), true},
+		{"both", change(func(r *campingtest.Record) { r.RV, r.Trailer = "1", "1" }), true},
+		{"photos only off the image host", change(func(r *campingtest.Record) {
+			r.Images = []string{"https://example.com/a.jpg", "https://elsewhere.example/b.jpg"}
+		}), false},
+		{"photos only over http", change(func(r *campingtest.Record) { r.Images = []string{"http://www.nps.gov/a.jpg"} }), false},
+		{"no photos", change(func(r *campingtest.Record) { r.Images = nil }), false},
+		{"one photo on the image host among others", change(func(r *campingtest.Record) {
+			r.Images = []string{"https://example.com/a.jpg", campingtest.PhotoAddress("/b.jpg")}
+		}), true},
+		{"an empty description", change(func(r *campingtest.Record) { r.Description = "" }), false},
+		{"a description of only whitespace", change(func(r *campingtest.Record) { r.Description = " \t\n " }), false},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			got, err := parseCampgrounds(list(row.record))
+			got, err := parseCampgrounds(campingtest.List(row.record))
 
 			if err != nil {
 				t.Fatal(err)
@@ -181,27 +124,27 @@ func TestANameLosesItsTailsAndKeepsItsInnerMarks(t *testing.T) {
 }
 
 func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone(t *testing.T) {
-	physical, mailing := address{"Physical", "UT"}, address{"Mailing", "UT"}
+	physical, mailing := campingtest.Physical("UT"), campingtest.Mailing("UT")
 	rows := []struct {
 		name      string
-		addresses []address
+		addresses []campingtest.Address
 		states    string
 		want      string
 	}{
-		{"a physical address", []address{physical, mailing}, "CO,UT", "UT"},
+		{"a physical address", []campingtest.Address{physical, mailing}, "CO,UT", "UT"},
 		{"none, in a park of one state", nil, "CO", "CO"},
 		{"none, in a park of two states", nil, "CO,UT", ""},
-		{"only a mailing address, in a park of two states", []address{mailing}, "CO,UT", ""},
-		{"only a mailing address, in a park of one state", []address{{"Mailing", "UT"}}, "CO", "CO"},
-		{"a physical address naming another state than the park's", []address{{"Physical", "CO"}, mailing}, "UT", "CO"},
-		{"a physical address with no state, then one with", []address{{"Physical", ""}, {"Physical", "CO"}}, "CO,UT", "CO"},
+		{"only a mailing address, in a park of two states", []campingtest.Address{mailing}, "CO,UT", ""},
+		{"only a mailing address, in a park of one state", []campingtest.Address{campingtest.Mailing("UT")}, "CO", "CO"},
+		{"a physical address naming another state than the park's", []campingtest.Address{campingtest.Physical("CO"), mailing}, "UT", "CO"},
+		{"a physical address with no state, then one with", []campingtest.Address{campingtest.Physical(""), campingtest.Physical("CO")}, "CO,UT", "CO"},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			r := recordOf("row", "dino")
-			r.addresses = row.addresses
-			campground := soleCampground(t, list(r))
-			p, err := parsePark(parkRecord("dino", "A Park", "A park.", row.states))
+			r := campingtest.RecordOf("row", "dino")
+			r.Addresses = row.addresses
+			campground := soleCampground(t, campingtest.List(r))
+			p, err := parsePark(campingtest.Park("dino", "A Park", "A park.", row.states))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -237,9 +180,9 @@ func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone(t *testing.T)
 func FuzzParseCampgrounds(f *testing.F) {
 	captured, _ := os.ReadFile("testdata/campgrounds.json")
 	f.Add(captured)
-	hostile := recordOf("hostile", "dino")
-	hostile.images = []string{"http://www.nps.gov/a.jpg", "https://example.com/b.jpg", "https://www.nps.gov/c.jpg?maxwidth=5"}
-	f.Add(list(recordOf("a", "dino"), hostile))
+	hostile := campingtest.RecordOf("hostile", "dino")
+	hostile.Images = []string{"http://www.nps.gov/a.jpg", "https://example.com/b.jpg", "https://www.nps.gov/c.jpg?maxwidth=5"}
+	f.Add(campingtest.List(campingtest.RecordOf("a", "dino"), hostile))
 
 	f.Fuzz(func(t *testing.T, body []byte) {
 		fuzztest.RunWithin(t, "FuzzParseCampgrounds", func() error {
@@ -250,7 +193,7 @@ func FuzzParseCampgrounds(f *testing.F) {
 			}
 			for _, c := range first {
 				for _, p := range c.photos {
-					if path, admitted := photo.HostPath(photoAddress(p), imageHost); !strings.HasPrefix(p, "/") || strings.Contains(p, "?") || !admitted || path != p {
+					if path, admitted := photo.HostPath(campingtest.PhotoAddress(p), imageHost); !strings.HasPrefix(p, "/") || strings.Contains(p, "?") || !admitted || path != p {
 						return fmt.Errorf("the campground %q carries the photo %q, not a bare path on the image host", c.name, p)
 					}
 				}
@@ -265,7 +208,7 @@ func FuzzParseCampgrounds(f *testing.F) {
 func FuzzParsePark(f *testing.F) {
 	captured, _ := os.ReadFile("testdata/park.json")
 	f.Add(captured)
-	f.Add(parkRecord("zion", "Zion National Park", "Canyons.", "UT"))
+	f.Add(campingtest.Park("zion", "Zion National Park", "Canyons.", "UT"))
 	f.Add([]byte(`{"data":[]}`))
 
 	f.Fuzz(func(t *testing.T, body []byte) {

@@ -17,3 +17,5 @@ exclude:
     - ^internal/canarytest/
     - ^internal/hosttest/
     - ^internal/phototest/
+    - ^internal/modules/camping/campingtest/
+    - ^internal/modules/crafting/craftingtest/

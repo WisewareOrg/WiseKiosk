@@ -1,8 +1,6 @@
 package crafting
 
 import (
-	"bytes"
-	"encoding/xml"
 	"fmt"
 	"reflect"
 	"slices"
@@ -10,58 +8,9 @@ import (
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 )
-
-// noPhoto marks a feed item written without an enclosure.
-const noPhoto = "\x00no photo"
-
-// feedItem is one post of a hand-written feed, in the publisher's shape. Its photo defaults to
-// photoURL(title), and noPhoto writes no enclosure.
-type feedItem struct {
-	title      string
-	categories []string
-	photo      string
-}
-
-func escaped(text string) string {
-	var out bytes.Buffer
-	_ = xml.EscapeText(&out, []byte(text))
-	return out.String()
-}
-
-// feed writes an RSS feed of the items, newest first: channel > item with title, category and
-// enclosure@url.
-func feed(items ...feedItem) []byte {
-	var out bytes.Buffer
-	out.WriteString(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>`)
-	for _, item := range items {
-		out.WriteString("<item><title>" + escaped(item.title) + "</title>")
-		for _, category := range item.categories {
-			out.WriteString("<category>" + escaped(category) + "</category>")
-		}
-		if item.photo == "" {
-			item.photo = photoURL(item.title)
-		}
-		if item.photo != noPhoto {
-			out.WriteString(`<enclosure url="` + escaped(item.photo) + `"/>`)
-		}
-		out.WriteString("</item>")
-	}
-	out.WriteString("</channel></rss>")
-	return out.Bytes()
-}
-
-func photoURL(title string) string { return "https://" + imageHost + "/" + title + ".jpg" }
-
-// plainItems is n posts titled prefix1..prefixN, newest first.
-func plainItems(prefix string, n int) []feedItem {
-	items := make([]feedItem, n)
-	for i := range items {
-		items[i] = feedItem{title: fmt.Sprintf("%s%d", prefix, i+1)}
-	}
-	return items
-}
 
 func titlesOf(projects []project) []string {
 	titles := make([]string, len(projects))
@@ -72,21 +21,21 @@ func titlesOf(projects []project) []string {
 }
 
 func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
-	items := []feedItem{
-		{title: "plain", categories: []string{"Free Patterns"}},
-		{title: "no photo", categories: []string{"Free Patterns"}, photo: noPhoto},
-		{title: "named", categories: []string{"Knitting Tutorials"}},
-		{title: "video tutorials", categories: []string{"Video Tutorials"}},
-		{title: "shouted", categories: []string{"KNITTING TUTORIALS"}},
-		{title: "longer than a name", categories: []string{"Knitting Tutorials and More"}},
-		{title: "one named of two", categories: []string{"Free Patterns", "Knitting Tutorials"}},
-		{title: "other name", categories: []string{"Quilt Companies"}},
-		{title: "padded", categories: []string{"\n  Knitting Tutorials  \n"}},
-		{title: "blank photo", categories: []string{"Free Patterns"}, photo: "   "},
-		{title: "off the image host", categories: []string{"Free Patterns"}, photo: "https://example.com/a.jpg"},
-		{title: "last", categories: []string{"Free Patterns"}},
+	items := []craftingtest.Item{
+		{Title: "plain", Categories: []string{"Free Patterns"}},
+		{Title: "no photo", Categories: []string{"Free Patterns"}, Photo: craftingtest.NoPhoto},
+		{Title: "named", Categories: []string{"Knitting Tutorials"}},
+		{Title: "video tutorials", Categories: []string{"Video Tutorials"}},
+		{Title: "shouted", Categories: []string{"KNITTING TUTORIALS"}},
+		{Title: "longer than a name", Categories: []string{"Knitting Tutorials and More"}},
+		{Title: "one named of two", Categories: []string{"Free Patterns", "Knitting Tutorials"}},
+		{Title: "other name", Categories: []string{"Quilt Companies"}},
+		{Title: "padded", Categories: []string{"\n  Knitting Tutorials  \n"}},
+		{Title: "blank photo", Categories: []string{"Free Patterns"}, Photo: "   "},
+		{Title: "off the image host", Categories: []string{"Free Patterns"}, Photo: "https://example.com/a.jpg"},
+		{Title: "last", Categories: []string{"Free Patterns"}},
 	}
-	candidates, err := parseFeed(feed(items...))
+	candidates, err := parseFeed(craftingtest.Feed(items...))
 	if err != nil {
 		t.Fatalf("parseFeed err = %v, want none", err)
 	}
@@ -102,7 +51,7 @@ func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
 		"Sewing Tips and Tricks", "Basics and Tutorials", "Reference Information", "Sewing Charity List", "Sewing Company Profiles", "Sewing Designers",
 		"Beginner Basics", "Techniques & Videos", "Quilt Companies", "Organizing", "Quilt for Charity", "Monthly Quilting Favorites", "Sew a Quilt",
 	} {
-		if got, _ := parseFeed(feed(feedItem{title: "a post", categories: []string{category}})); len(got) != 0 {
+		if got, _ := parseFeed(craftingtest.Feed(craftingtest.Item{Title: "a post", Categories: []string{category}})); len(got) != 0 {
 			t.Errorf("a post filed under %q is a candidate, want it left out", category)
 		}
 	}
@@ -141,7 +90,7 @@ func TestATitleWordMarksAPostOnlyAsAWholeWord(t *testing.T) {
 		{"ebook2 Mitten Pack", nil, true},
 	}
 	for _, row := range rows {
-		got, _ := parseFeed(feed(feedItem{title: row.title, categories: row.categories}))
+		got, _ := parseFeed(craftingtest.Feed(craftingtest.Item{Title: row.title, Categories: row.categories}))
 
 		if kept := len(got) == 1; kept != row.kept {
 			t.Errorf("the title %q: kept = %t, want %t", row.title, kept, row.kept)
@@ -153,11 +102,11 @@ func TestATitleWordMarksAPostOnlyAsAWholeWord(t *testing.T) {
 // a hand-written feed, and asserts two calls on the same bytes agree and every candidate's photo is
 // a path on the image host.
 func FuzzParseFeed(f *testing.F) {
-	f.Add(feed(
-		feedItem{title: "k1", categories: []string{"Free Patterns"}},
-		feedItem{title: "k2", categories: []string{"Knitting Tutorials"}},
-		feedItem{title: "k3", photo: noPhoto},
-		feedItem{title: "k4", photo: "https://elsewhere.example/k4.jpg"},
+	f.Add(craftingtest.Feed(
+		craftingtest.Item{Title: "k1", Categories: []string{"Free Patterns"}},
+		craftingtest.Item{Title: "k2", Categories: []string{"Knitting Tutorials"}},
+		craftingtest.Item{Title: "k3", Photo: craftingtest.NoPhoto},
+		craftingtest.Item{Title: "k4", Photo: "https://elsewhere.example/k4.jpg"},
 	))
 
 	f.Fuzz(func(t *testing.T, body []byte) {

@@ -17,6 +17,7 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/hosttest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 )
 
@@ -63,18 +64,8 @@ func build(t testing.TB, pick func(int) int) *world {
 	}
 	w.Route = hosttest.NewRoute[boundary.CampingRequest](func(hosts http.RoundTripper) http.HandlerFunc { return newRoute(hosts, pick).PostApiCamping },
 		"/api/camping", func(card boundary.CampingPayload) string { return card.Name })
-	w.stage(campgroundN(1), campgroundN(2), campgroundN(3), campgroundN(4), campgroundN(5), campgroundN(6))
+	w.stage(campingtest.CampgroundN(1), campingtest.CampgroundN(2), campingtest.CampgroundN(3), campingtest.CampgroundN(4), campingtest.CampgroundN(5), campingtest.CampgroundN(6))
 	return w
-}
-
-// campgroundN is c<n>, in park p<(n+1)/2>, with photos /c<n>/p1.jpg to /c<n>/p14.jpg.
-func campgroundN(n int) record {
-	r := recordOf(fmt.Sprintf("c%d", n), fmt.Sprintf("p%d", (n+1)/2))
-	r.images = nil
-	for p := 1; p <= 14; p++ {
-		r.images = append(r.images, photoAddress(fmt.Sprintf("/c%d/p%d.jpg", n, p)))
-	}
-	return r
 }
 
 // draws scripts the module's next draws: each is the index into the options left, clipped to them,
@@ -91,13 +82,13 @@ func (w *world) pick(n int) int {
 
 // stage answers the list request with records, each record's park if none is staged, and each of
 // its photos on the image host.
-func (w *world) stage(records ...record) {
-	w.Serve(listURL, hosttest.Served{Body: list(records...)})
+func (w *world) stage(records ...campingtest.Record) {
+	w.Serve(listURL, hosttest.Served{Body: campingtest.List(records...)})
 	for _, r := range records {
-		if w.Staged(parkURL(r.parkCode)) == nil {
-			w.Serve(parkURL(r.parkCode), hosttest.Served{Body: parkRecord(r.parkCode, "Park "+r.parkCode, "About "+r.parkCode+".", "UT")})
+		if w.Staged(parkURL(r.ParkCode)) == nil {
+			w.Serve(parkURL(r.ParkCode), hosttest.Served{Body: campingtest.Park(r.ParkCode, "Park "+r.ParkCode, "About "+r.ParkCode+".", "UT")})
 		}
-		for _, image := range r.images {
+		for _, image := range r.Images {
 			if path, ok := strings.CutPrefix(image, "https://www.nps.gov"); ok {
 				path, _, _ = strings.Cut(path, "?")
 				w.ServePhoto(photoAt(path))
@@ -108,10 +99,10 @@ func (w *world) stage(records ...record) {
 
 // cardOf is the card a staged record is answered with, without its photos: its park as stage serves
 // it, and the state of its first address, the physical one.
-func cardOf(r record) boundary.CampingPayload {
+func cardOf(r campingtest.Record) boundary.CampingPayload {
 	return boundary.CampingPayload{
-		Name: r.name, Park: "Park " + r.parkCode, State: r.addresses[0].state,
-		ParkDescription: "About " + r.parkCode + ".", Description: r.description, MediaType: "image/jpeg",
+		Name: r.Name, Park: "Park " + r.ParkCode, State: r.Addresses[0].State,
+		ParkDescription: "About " + r.ParkCode + ".", Description: r.Description, MediaType: "image/jpeg",
 	}
 }
 
@@ -198,9 +189,9 @@ func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection(t
 		"http://www.nps.gov/h1.jpg", "https://example.com/h2.jpg", "https://evil.example/www.nps.gov/h3.jpg",
 		"https://www.nps.gov.evil.example/h4.jpg", "https://www.nps.gov:8443/h5.jpg",
 	}
-	hostile, mixed := recordOf("hostile", "p1"), recordOf("mixed", "p1")
-	hostile.images = refusedClasses
-	mixed.images = append(slices.Clone(refusedClasses), "https://WWW.NPS.GOV/v1.jpg", photoAddress("/v2.jpg"), photoAddress("/v3.jpg"))
+	hostile, mixed := campingtest.RecordOf("hostile", "p1"), campingtest.RecordOf("mixed", "p1")
+	hostile.Images = refusedClasses
+	mixed.Images = append(slices.Clone(refusedClasses), "https://WWW.NPS.GOV/v1.jpg", campingtest.PhotoAddress("/v2.jpg"), campingtest.PhotoAddress("/v3.jpg"))
 	firstTwo := func(campground string) []string {
 		return []string{photoAt("/" + campground + "/p1.jpg"), photoAt("/" + campground + "/p2.jpg")}
 	}
@@ -397,7 +388,7 @@ func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh(t *testing.
 		time.Sleep(24*time.Hour - time.Second)
 		justShort := w.Ask(place(1, 3, own))
 		askedWhileKept := w.Asked("") - asked
-		w.stage(recordOf("n1", "p9"))
+		w.stage(campingtest.RecordOf("n1", "p9"))
 		time.Sleep(time.Second)
 		atTheDay := w.Ask(place(1, 3, own))
 
@@ -407,7 +398,7 @@ func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh(t *testing.
 		if n := len(fewer.Card.Photos); n != 3 {
 			t.Errorf("a kept place asked for fewer photos carries %d photos, want 3", n)
 		}
-		kept, want := *fewer.Card, cardOf(campgroundN(1))
+		kept, want := *fewer.Card, cardOf(campingtest.CampgroundN(1))
 		if kept.Photos = nil; !reflect.DeepEqual(kept, want) {
 			t.Errorf("a kept place asked for fewer photos carries %+v without its photos, want %+v", kept, want)
 		}
@@ -437,7 +428,7 @@ func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *
 
 	t.Run("fewer campgrounds than places", func(t *testing.T) {
 		w := newSeededWorld(t)
-		w.Serve(listURL, hosttest.Served{Body: list(campgroundN(1), campgroundN(2))})
+		w.Serve(listURL, hosttest.Served{Body: campingtest.List(campingtest.CampgroundN(1), campingtest.CampgroundN(2))})
 
 		got := w.Outcomes(requestsFor(3, 1)...)
 
@@ -449,7 +440,7 @@ func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *
 	t.Run("a short list over many days", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			w := newSeededWorld(t)
-			w.stage(campgroundN(1), campgroundN(2), campgroundN(3))
+			w.stage(campingtest.CampgroundN(1), campingtest.CampgroundN(2), campingtest.CampgroundN(3))
 
 			shown := map[string]int{}
 			for range 60 {
@@ -468,9 +459,9 @@ func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *
 
 func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *testing.T) {
 	w := newWorld(t)
-	records := []record{campgroundN(1), campgroundN(3), campgroundN(5)}
+	records := []campingtest.Record{campingtest.CampgroundN(1), campingtest.CampgroundN(3), campingtest.CampgroundN(5)}
 	for i, state := range []string{"CO", "NM", "WY"} {
-		records[i].addresses = []address{{"Physical", state}, {"Mailing", "UT"}}
+		records[i].Addresses = []campingtest.Address{campingtest.Physical(state), campingtest.Mailing("UT")}
 	}
 	w.stage(records...)
 
@@ -478,17 +469,17 @@ func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *testing.T)
 		a, r := w.Ask(request), records[i]
 
 		if a.Card == nil {
-			t.Fatalf("%s answered %q, want a card read strictly, with no field beyond the card's", r.name, a.Outcome)
+			t.Fatalf("%s answered %q, want a card read strictly, with no field beyond the card's", r.Name, a.Outcome)
 		}
 		fields, want := *a.Card, cardOf(r)
 		if fields.Photos = nil; !reflect.DeepEqual(fields, want) {
-			t.Errorf("%s without its photos = %+v, want %+v, the state its physical address's", r.name, fields, want)
+			t.Errorf("%s without its photos = %+v, want %+v, the state its physical address's", r.Name, fields, want)
 		}
-		if got, want := w.photosOf(a.Card), photosAt(r.name, 1, 2, 3); !slices.Equal(got, want) {
-			t.Errorf("%s carries %v, want its own first 3 photos, %v, in list order", r.name, got, want)
+		if got, want := w.photosOf(a.Card), photosAt(r.Name, 1, 2, 3); !slices.Equal(got, want) {
+			t.Errorf("%s carries %v, want its own first 3 photos, %v, in list order", r.Name, got, want)
 		}
 		if strings.Contains(a.Recorder.Body.String(), "SENTINEL") {
-			t.Errorf("%s's answer carries a field of the source's the card does not: %s", r.name, a.Recorder.Body)
+			t.Errorf("%s's answer carries a field of the source's the card does not: %s", r.Name, a.Recorder.Body)
 		}
 	}
 }
@@ -501,7 +492,7 @@ func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOver(t *test
 		ceiling       int64
 	}{
 		{"a photo", photoAt("/c1/p1.jpg"), phototest.Encode(phototest.Ramp(40, 40, 255), phototest.Lossless), 0, photoConfig().MaxBytes},
-		{"a list", listURL, list(campgroundN(1)), ' ', Config().MaxBytes},
+		{"a list", listURL, campingtest.List(campingtest.CampgroundN(1)), ' ', Config().MaxBytes},
 	} {
 		for over, want := range []string{"c1", "oversize"} {
 			t.Run(fmt.Sprintf("%s %d over", row.name, over), func(t *testing.T) {

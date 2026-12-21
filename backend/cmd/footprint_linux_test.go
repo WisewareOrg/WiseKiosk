@@ -23,6 +23,8 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -95,31 +97,37 @@ func campingPlace(suffix string) string {
 // campingHosts answers camping's list with thirty eligible campgrounds of fourteen photos each, its parks with a
 // one-state record and its photos with a small JPEG, and passes every other request on.
 func campingHosts(next http.RoundTripper) roundTripFunc {
-	var photo bytes.Buffer
-	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
-	var campgrounds strings.Builder
+	var campgrounds []campingtest.Record
 	for c := range 30 {
-		var images []string
-		for p := range 14 {
-			images = append(images, fmt.Sprintf(`{"url":"https://www.nps.gov/c%d/p%d.jpg"}`, c, p))
-		}
-		if c > 0 {
-			campgrounds.WriteString(",")
-		}
-		fmt.Fprintf(&campgrounds, `{"id":"c%d","name":"Campground %d","parkCode":"p%d","description":"A place to camp.","accessibility":{"rvAllowed":"1","trailerAllowed":"0"},"addresses":[{"type":"Physical","stateCode":"UT"}],"images":[%s]}`,
-			c, c, c%5, strings.Join(images, ","))
+		campgrounds = append(campgrounds, campingtest.CampgroundN(c+1))
 	}
-	list := []byte(`{"data":[` + campgrounds.String() + `]}`)
-	park := []byte(`{"data":[{"fullName":"A Park","description":"A park.","states":"UT"}]}`)
+	answers := map[string][]byte{
+		"developer.nps.gov/api/v1/campgrounds": campingtest.List(campgrounds...),
+		"developer.nps.gov/api/v1/parks":       campingtest.Park("p", "A Park", "A park.", "UT"),
+		campingtest.ImageHost:                  smallJPEG(),
+	}
+	return func(r *http.Request) (*http.Response, error) {
+		body, staged := answers[r.URL.Host+r.URL.Path]
+		if r.URL.Host == campingtest.ImageHost {
+			body, staged = answers[campingtest.ImageHost], true
+		}
+		if !staged {
+			return next.RoundTrip(r)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(body))}, nil
+	}
+}
+
+// craftingHosts answers each of crafting's feeds with sixteen posts of its own and its photos with a small JPEG.
+func craftingHosts(next http.RoundTripper) roundTripFunc {
+	photo := smallJPEG()
 	return func(r *http.Request) (*http.Response, error) {
 		var body []byte
 		switch {
-		case r.URL.Host == "developer.nps.gov" && r.URL.Path == "/api/v1/campgrounds":
-			body = list
-		case r.URL.Host == "developer.nps.gov" && r.URL.Path == "/api/v1/parks":
-			body = park
-		case r.URL.Host == "www.nps.gov":
-			body = photo.Bytes()
+		case strings.HasSuffix(r.URL.Path, "/rss-feed"):
+			body = craftingtest.Feed(craftingtest.PlainItems(r.URL.Host+"-", 16)...)
+		case r.URL.Host == craftingtest.ImageHost:
+			body = photo
 		default:
 			return next.RoundTrip(r)
 		}
@@ -127,23 +135,11 @@ func campingHosts(next http.RoundTripper) roundTripFunc {
 	}
 }
 
-// craftingHosts answers crafting's feeds with sixteen posts and its photos with a small JPEG.
-func craftingHosts(next http.RoundTripper) roundTripFunc {
+// smallJPEG is a 64 × 48 grey JPEG, the photo both mood boards' hosts answer with.
+func smallJPEG() []byte {
 	var photo bytes.Buffer
 	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
-	return func(r *http.Request) (*http.Response, error) {
-		body := photo.Bytes()
-		if strings.HasSuffix(r.URL.Path, "/rss-feed") {
-			var items strings.Builder
-			for n := range 16 {
-				fmt.Fprintf(&items, `<item><title>%d</title><enclosure url="https://irepo.primecp.com/%s/%d.jpg"/></item>`, n, r.URL.Host, n)
-			}
-			body = []byte("<rss><channel>" + items.String() + "</channel></rss>")
-		} else if r.URL.Host != "irepo.primecp.com" {
-			return next.RoundTrip(r)
-		}
-		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(body))}, nil
-	}
+	return photo.Bytes()
 }
 
 // station is the body naming one station, followed by the suffix a varying
