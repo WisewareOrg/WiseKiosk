@@ -43,6 +43,9 @@ export default tseslint.config(
     // A mood-board module's page object owns the held clock, so its `now` is always true.
     files: ['src/modules/*/*.spec.ts', 'src/modules/*/*.board.ts'],
     ignores: ['src/modules/{clock,weather,park_wait_times}/**'],
-    rules: { 'no-restricted-imports': ['error', { paths: [HARNESS_TEST], patterns: [MOOD_BOARD_CLOCK] }] },
+    rules: {
+      'no-restricted-imports': ['error', { paths: [HARNESS_TEST], patterns: [MOOD_BOARD_CLOCK] }],
+      'no-restricted-syntax': ['error', { selector: "MemberExpression[property.name='clock']", message: MOOD_BOARD_CLOCK.message }],
+    },
   },
 );
