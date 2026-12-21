@@ -1301,7 +1301,7 @@ test('TST117: re-measures the marquee after a poll refresh reorders rows in plac
   await advanceHostClock(page, READ_INTERVAL_MS);
   await expect(row0, 'the reorder landed').toHaveText(LONG);
   await expect(row1).toHaveText(SHORT);
-  // `page.clock` fakes rAF; this runs the queued measurement.
+  // `page.clock` mocks rAF; this runs the queued measurement.
   await page.clock.runFor(1000);
 
   await expect

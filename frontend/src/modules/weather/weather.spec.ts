@@ -22,7 +22,7 @@ import {
 /**
  * The weather module's render tests. Every one of them answers the module's route from the test
  * rather than letting anything reach a real source, so what is on screen is attributable to an answer
- * the case wrote. The stub answers by the request body it is handed, which is what lets one
+ * the case wrote. The mock answers by the request body it is handed, which is what lets one
  * registration serve two placements reporting on two different points.
  */
 
@@ -30,7 +30,7 @@ import {
 const HERE = { lat: 42.36, lon: -71.06 };
 const THERE = { lat: 51.5, lon: -0.12 };
 
-/** The temperature each point's answer carries, keyed off its latitude by the stub below. */
+/** The temperature each point's answer carries, keyed off its latitude by the mock below. */
 const WARM = 71;
 const COLD = 58;
 
@@ -178,7 +178,7 @@ test('TST056: draws the weather its own route answered with, and reads no other 
   // anything the module could have carried in its own bundle.
   await expect(page.locator(TEMP)).toContainText(String(WARM));
 
-  // The stub was reached at all, so the absences below are read over a population something filled.
+  // The mock was reached at all, so the absences below are read over a population something filled.
   // How many times is not this case's claim and is deliberately not asserted: the shell's liveness
   // ask carries its own real-time deadline, and a loaded machine can miss it, which stands the module
   // down and back up again and costs a second read. What that read is for is TST061's.
@@ -194,7 +194,7 @@ test('TST056: draws the weather its own route answered with, and reads no other 
 test('TST057: reports on the point its configuration names, in the region it names', async ({
   page,
 }) => {
-  // One stub, two placements: the answer is a function of the ask, so the two points are told apart
+  // One mock, two placements: the answer is a function of the ask, so the two points are told apart
   // by what each request carried rather than by the order the module happened to ask in.
   const served = await serveModuleData(page, (_asked, body) => ({
     status: 200,
@@ -208,7 +208,7 @@ test('TST057: reports on the point its configuration names, in the region it nam
     ],
   });
 
-  // The configured point reached the request. Read off the bodies the stub was handed, because that
+  // The configured point reached the request. Read off the bodies the mock was handed, because that
   // is the only place the location appears on the wire — the route's path names no point. Asserted
   // as a pair rather than a value at a time, so two placements cannot pass by contributing one
   // coordinate each.
@@ -549,7 +549,7 @@ test('does not draw its reading from before an outage as current after one', asy
 
   // The route is taken and never fulfilled from here on, so the read that follows recovery is in
   // flight for the whole of what is asserted below. Registered while the outage is up, because
-  // Playwright matches most-recently-registered first and this must win over the answering stub.
+  // Playwright matches most-recently-registered first and this must win over the answering mock.
   await page.route('**/api/*', () => {});
 
   await serveLiveness(page, 'ok');

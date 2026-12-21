@@ -40,7 +40,7 @@ describe('the liveness check', () => {
   });
 
   it('reports it unreachable when its own deadline ends the ask', async () => {
-    // The stub answers nothing at all, the way a process that accepts the connection and never
+    // The mock answers nothing at all, the way a process that accepts the connection and never
     // replies does. What ends the ask is the deadline the check attached to it, so this runs for
     // that deadline rather than resolving at once — a rejection handed in from outside would be the
     // case above, and would pass whether or not a deadline exists.

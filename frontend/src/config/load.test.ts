@@ -13,12 +13,12 @@ describe('loadConfiguration', () => {
   });
 
   it('asks the global fetch when the caller names no fetcher of its own', async () => {
-    const stub = vi.fn(answering(new Response('{}', { status: 200 })));
-    vi.stubGlobal('fetch', stub);
+    const mock = vi.fn(answering(new Response('{}', { status: 200 })));
+    vi.stubGlobal('fetch', mock);
 
     await loadConfiguration();
 
-    expect(stub).toHaveBeenCalledOnce();
+    expect(mock).toHaveBeenCalledOnce();
   });
 
   it('applies a configuration the schema accepts', async () => {

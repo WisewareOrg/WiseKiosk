@@ -5,17 +5,17 @@ import { createMarqueeClock, HOLD_END_S, HOLD_HOME_S, MARQUEE_PX_PER_S } from '.
 /** The loop's lifecycle, which a render cannot see: a leaked frame loop looks like a stopped
     one. */
 
-interface FakeFrames {
+interface MockFrames {
   readonly queued: Map<number, FrameRequestCallback>;
   readonly cancelled: number[];
   runOneFrame(nowMs?: number): void;
 }
 
-let frames: FakeFrames;
+let frames: MockFrames;
 let realRaf: typeof globalThis.requestAnimationFrame;
 let realCaf: typeof globalThis.cancelAnimationFrame;
 
-function installFakeFrames(): FakeFrames {
+function installMockFrames(): MockFrames {
   const queued = new Map<number, FrameRequestCallback>();
   const cancelled: number[] = [];
   let nextHandle = 1;
@@ -53,7 +53,7 @@ function aColumn(): HTMLElement {
 beforeEach(() => {
   realRaf = globalThis.requestAnimationFrame;
   realCaf = globalThis.cancelAnimationFrame;
-  frames = installFakeFrames();
+  frames = installMockFrames();
 });
 
 afterEach(() => {

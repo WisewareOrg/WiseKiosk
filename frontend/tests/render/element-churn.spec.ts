@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { advanceHostClock, expect, holdHostClock, render, takeChurnRecord, test } from './harness';
 
-/** The element-churn check's self-test. The stub updates once a second on the held host clock. */
+/** The element-churn check's self-test. The mock updates once a second on the held host clock. */
 
 const HOST_TIME = new Date('2026-08-30T12:00:00Z');
 

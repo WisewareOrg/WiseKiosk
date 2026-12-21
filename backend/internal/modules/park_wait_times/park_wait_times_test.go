@@ -616,7 +616,7 @@ func (f *failingTransport) RoundTrip(*http.Request) (*http.Response, error) {
 func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval(t *testing.T) {
 	transport := &failingTransport{}
 
-	// A short real interval: the supplier's fake clock is package-private to upstream.
+	// A short real interval: the supplier's mock clock is package-private to upstream.
 	const shrunkBound = 100 * time.Millisecond
 	cfg := Config()
 	cfg.NegativeTTL = shrunkBound

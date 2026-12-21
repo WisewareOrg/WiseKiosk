@@ -7,24 +7,24 @@ import (
 	"time"
 )
 
-// fakeClock is the clock a Cache reads, advanced by a test rather than waited
+// mockClock is the clock a Cache reads, advanced by a test rather than waited
 // on: no test here sleeps for a TTL.
-type fakeClock struct {
+type mockClock struct {
 	mu sync.Mutex
 	t  time.Time
 }
 
-func newFakeClock() *fakeClock {
-	return &fakeClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
+func newMockClock() *mockClock {
+	return &mockClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
 }
 
-func (c *fakeClock) now() time.Time {
+func (c *mockClock) now() time.Time {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.t
 }
 
-func (c *fakeClock) advance(d time.Duration) {
+func (c *mockClock) advance(d time.Duration) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.t = c.t.Add(d)
@@ -41,7 +41,7 @@ func resident[V any](c *Cache[V]) int {
 func TestAnEntryIsServedUntilItsExpiryAndNotAfter(t *testing.T) {
 	const ttl = time.Minute
 
-	clock := newFakeClock()
+	clock := newMockClock()
 	c := New[string](clock.now)
 	c.Set("key", "value", ttl)
 
@@ -68,7 +68,7 @@ func TestKeysWrittenOnceDoNotAccumulate(t *testing.T) {
 		bound = 2
 	)
 
-	clock := newFakeClock()
+	clock := newMockClock()
 	c := New[string](clock.now)
 
 	for n := 0; n < writes; n++ {
@@ -88,7 +88,7 @@ func TestKeysWrittenOnceDoNotAccumulate(t *testing.T) {
 func TestTheSweepSparesTheEntriesStillWithinTheirTTL(t *testing.T) {
 	const ttl = time.Minute
 
-	clock := newFakeClock()
+	clock := newMockClock()
 	c := New[string](clock.now)
 
 	c.Set("first", "one", ttl)
