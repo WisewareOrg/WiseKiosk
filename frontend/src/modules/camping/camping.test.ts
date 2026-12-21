@@ -1,21 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../config/types';
 import type { CampingPayload, CampingRequest } from '../../lib/boundary/client';
 import { modules } from '../../lib/modules';
 import { photoBox } from './camping';
-import { failing as sharedFailing, network, never, none, rejected, Stand, type Answer } from '../../../tests/unit/read-stand';
+import { base64, failing as sharedFailing, network, never, none, reading, rejected, standTest, type Answer } from '../../../tests/unit/read-stand';
 
 /** The configuration a placement carries once the validator has filled it. */
 const configuration = (count: number, photos: number) =>
   ({ count, photos_per_campground: photos, rotation_interval_seconds: 45 }) as unknown as ModuleOptions;
 
-/** The base64 the platform makes of `bytes`, as a payload carries a photo. */
-const encoded = (bytes: string) => Buffer.from(bytes).toString('base64');
-
-/** A 200 for a campground named by `name`, carrying `photos` photos, each its own bytes. */
-const campground = (name: string, photos = 1, fields: Partial<CampingPayload> = {}, afterMs = 0): Answer => ({
-  afterMs,
+/** A 200 for a campground named by `name`, carrying `photos` photos, each its own bytes, or those of `pass` where given. */
+const campground = (name: string, photos = 1, fields: Partial<CampingPayload> = {}, pass?: number): Answer => ({
   reply: () =>
     Response.json({
       name,
@@ -24,90 +20,67 @@ const campground = (name: string, photos = 1, fields: Partial<CampingPayload> = 
       parkDescription: `${name} park words`,
       description: `${name} words`,
       mediaType: 'image/jpeg',
-      photos: Array.from({ length: photos }, (_, at) => encoded(`${name}/${at}`)),
+      photos: Array.from({ length: photos }, (_, at) => base64(pass === undefined ? `${name}/${at}` : `${name}/${pass}/${at}`)),
       ...fields,
     } satisfies CampingPayload),
 });
 const failing = (status = 502, message = 'down') => sharedFailing('camping', status, message);
 
 /** A camping place is named by its position; a place with no staged answer is a campground named for it, its photos new on each pass. */
-const standOptions = {
+const it = standTest({
   read: modules.camping.read!,
   photoBox,
   keyOf: (body: CampingRequest) => String(body.position),
-  defaultReply: (key: string, pass: number, body: CampingRequest) =>
-    campground(`camping-${key}`, body.photos, {
-      photos: Array.from({ length: body.photos }, (_, at) => encoded(`camping-${key}/${pass}/${at}`)),
-    }).reply!(),
-};
-
-let stand: Stand<CampingRequest>;
-
-beforeEach(() => {
-  stand = new Stand(standOptions);
-  stand.install();
+  defaultReply: (key: string, pass: number, body: CampingRequest) => campground(`camping-${key}`, body.photos, {}, pass).reply!(),
 });
 
 /** The wordings, by why the first place has no campground, are literals on purpose: a test that derived them from the code would pass on any wording. */
 const WORDING = { failed: 'Campgrounds unavailable', none: 'No campgrounds right now', unread: 'Campgrounds not loaded' } as const;
 const failure = (why: keyof typeof WORDING) => ({ available: false, place: 0, message: WORDING[why] });
-const reading = (...entries: unknown[]) => ({ status: 200, data: { entries } });
-
-/** Runs the camping read of `count` places and `photos` photos each. */
-const read = (count: number, photos: number) => stand.pass(configuration(count, photos));
 
 describe('the camping reading', () => {
-  it.each([
+  it.for([
     { count: 3, photos: 2 },
     { count: 5, photos: 4 },
     { count: 24, photos: 14 },
-  ])('asks for the configured $count places, each with the configured $photos photos, and no other', async ({ count, photos }) => {
-    await read(count, photos);
+  ])('asks for the configured $count places, each with the configured $photos photos, and no other', async ({ count, photos }, { stand }) => {
+    await stand.pass(configuration(count, photos));
 
-    expect(stand.asked).toEqual(Array.from({ length: count }, (_, at) => ({ position: at + 1, photos, width: 300, height: 200 })));
+    expect(stand.asked, 'each place asked once, in order, at the box drawn').toEqual(Array.from({ length: count }, (_, at) => ({ position: at + 1, photos, width: 300, height: 200 })));
   });
 
-  it('hands on only the place answered with a campground, as its name, park, state, descriptions and photos, with no reason', async () => {
+  it('hands on only the place answered with a campground, as its name, park, state, descriptions and photos, with no reason', async ({ stand }) => {
     stand.answer('1', campground('first', 3, { state: '', parkDescription: '' }));
     stand.answer('2', failing());
     stand.answer('3', none);
     stand.answer('4', never);
 
     const answer = await stand.pass(configuration(4, 3));
-
-    const urls = stand.created;
-    expect(answer).toEqual(
-      reading({
-        available: true,
-        place: 0,
-        name: 'first',
-        park: 'first park',
-        state: '',
-        parkDescription: '',
-        description: 'first words',
-        photos: [urls[0], urls[1], urls[2]],
-      }),
-    );
     const made = vi.mocked(URL.createObjectURL).mock.calls.map(([blob]) => (blob as Blob).type);
+    const [first, second, third] = stand.created;
+
+    expect(answer, 'only the first place is handed on, as its campground and its photos’ object URLs').toEqual(
+      reading({ available: true, place: 0, name: 'first', park: 'first park', state: '', parkDescription: '', description: 'first words', photos: [first, second, third] }),
+    );
     expect(made, 'each photo an object URL of the media type the answer names').toEqual(['image/jpeg', 'image/jpeg', 'image/jpeg']);
   });
 
-  it.each([
+  it.for([
     { name: 'failed', first: failing(), second: none, why: 'failed' as const },
     { name: 'none', first: none, second: none, why: 'none' as const },
     { name: 'unread', first: rejected(network), second: none, why: 'unread' as const },
     { name: 'none, though a later place failed', first: none, second: failing(), why: 'none' as const },
     { name: 'failed, for a status the schema does not list', first: { reply: () => Response.json({ unexpected: true }, { status: 418 }) }, second: none, why: 'failed' as const },
-  ])('words a read with no campground by the cause its first place met: $name', async ({ first, second, why }) => {
+  ])('words a read with no campground by the cause its first place met: $name', async ({ first, second, why }, { stand }) => {
     stand.answer('1', first);
     stand.answer('2', second);
 
-    const answer = await read(2, 1);
+    const answer = await stand.pass(configuration(2, 1));
 
-    expect(answer).toEqual(reading(failure(why)));
+    expect(answer, 'the one failure, saying why').toEqual(reading(failure(why)));
   });
 
-  it('holds no more photos after many reads than after the first', async () => {
+  it('holds no more photos after many reads than after the first', async ({ stand }) => {
     const config = configuration(2, 3);
     await stand.pass(config);
     const afterFirst = stand.created.length - stand.revoked.length;

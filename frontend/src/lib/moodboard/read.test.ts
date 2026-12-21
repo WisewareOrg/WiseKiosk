@@ -68,7 +68,7 @@ describe('the place reader', () => {
 
     const answer = await stand.pass(same);
 
-    expect(answer).toEqual({ status: 502, message: 'a' });
+    expect(answer, 'the first place’s failure').toEqual({ status: 502, message: 'a' });
   });
 
   it('a pass in which nothing comes back and nothing fails rejects, fonts failing included, and the next read starts afresh', async () => {
@@ -123,19 +123,20 @@ describe('the place reader', () => {
   it('rejects a read while no photo element is registered', async () => {
     const answer = await stand.pass(config(), { mounted: false });
 
-    expect(answer).toBeInstanceOf(Error);
+    expect(answer, 'the read rejects').toBeInstanceOf(Error);
     expect(stand.asked, 'nothing was asked').toEqual([]);
   });
 
-  it('revokes the photos already made when one cannot be, and the place reads as not answered', async () => {
-    standOf(
-      spec(['a'], async () => Response.json({ photo: '!' })),
-    );
+  it('revokes the photos already made when one cannot be', () => {
     const made = () => objectUrls([Buffer.from('one').toString('base64'), Buffer.from('two').toString('base64'), '!'], 'image/jpeg');
-    expect(made).toThrow();
-    const revokedByTheHelper = [...stand.revoked];
+
+    expect(made, 'a photo that cannot be made throws').toThrow();
     expect(stand.created, 'two photos were made before the third failed').toHaveLength(2);
-    expect(revokedByTheHelper, 'and both were revoked').toEqual(stand.created);
+    expect(stand.revoked, 'and both were revoked').toEqual(stand.created);
+  });
+
+  it('reads a place whose photos cannot all be made as not answered', async () => {
+    standOf(spec(['a'], async () => Response.json({ photo: '!' })));
 
     await stand.pass(config());
 

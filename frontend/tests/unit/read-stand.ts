@@ -1,4 +1,4 @@
-import { onTestFinished, vi } from 'vitest';
+import { onTestFinished, test, vi } from 'vitest';
 
 import type { ModuleOptions } from '../../src/config/types';
 import { REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
@@ -21,6 +21,10 @@ export const rejected = (reason: () => unknown): Answer => ({
   },
 });
 export const network = () => new TypeError('network');
+/** The reading a read hands the host over `entries`. */
+export const reading = (...entries: unknown[]) => ({ status: 200, data: { entries } });
+/** The platform's own base64 of `bytes`, as a payload carries a photo. */
+export const base64 = (bytes: string) => Buffer.from(bytes).toString('base64');
 
 const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
 
@@ -118,4 +122,16 @@ export class Stand<Body> {
     await vi.runAllTimersAsync();
     return settled;
   }
+}
+
+/** Vitest's `it`, with `stand`: a Stand of `options`, installed for the test. */
+export function standTest<Body>(options: StandOptions<Body>) {
+  return test.extend<{ stand: Stand<Body> }>({
+    // eslint-disable-next-line no-empty-pattern -- Vitest requires the destructuring form even when a fixture depends on none of the others
+    stand: async ({}, use) => {
+      const stand = new Stand(options);
+      stand.install();
+      await use(stand);
+    },
+  });
 }
