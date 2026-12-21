@@ -8,12 +8,12 @@ links:
 normative: true
 ref: ''
 references:
-- keyword: 'test(''reports on the parks its configuration names, in the region
-    it names, and moves with a second configuration'', async ({'
+- keyword: test('reports on the parks its configuration names, in the region it names,
+    and moves with a second configuration', async ({
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
+  sha: 7381913914cf8f46dbf103424e5cc9b8ba0f49be9b22edea3abe0caa5357495c
   type: file
-reviewed: V50ZLbNiHWgTV0kuLOcmzbTGpivW6dCBZAUdhgGy8eQ=
+reviewed: PIRPHdIKWilGcyID2YB1mYi44IzOj6OIvq0JCFbcix8=
 status: accepted
 text: |
   Render test loading the page under two placements, each naming a different park, against a source

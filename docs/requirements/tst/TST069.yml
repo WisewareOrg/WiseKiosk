@@ -9,17 +9,17 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''draws one forecast measure at a time for the hours next
-    to come, switching on its configured interval'', async ({'
+- keyword: test('draws one forecast measure at a time for the hours next to come,
+    switching on its configured interval', async ({
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
+  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
   type: file
-- keyword: 'test(''the series-switch interval is the configuration’s and not
-    one fixed in the module'', async ({'
+- keyword: test('the series-switch interval is the configuration’s and not one fixed
+    in the module', async ({
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
+  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
   type: file
-reviewed: 4LsDvHcVGfkFY3ycvN0hee3D455paDccRBGzOqM6ulU=
+reviewed: BM25l9ddhQp4pm5LW2W1fmeJ8Hviy137ypXOx3HJe_Y=
 status: accepted
 text: |
   Two render tests. The first drives the page under a driven clock and asserts exactly one of the

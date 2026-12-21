@@ -8,17 +8,15 @@ links:
 normative: true
 ref: ''
 references:
-- keyword: func TestThePolicyComesToOnceEveryFiveMinutesForAPark(t *testing.T)
-    {
+- keyword: func TestThePolicyComesToOnceEveryFiveMinutesForAPark(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f
+  sha: b88f724d80efbc87783d1b22f3e924f8186ada257baa9d2759a37c4265cef0b3
   type: file
-- keyword: func TestIntegrationParkKeysAreCachedIndependently(t *testing.T)
-    {
+- keyword: func TestIntegrationParkKeysAreCachedIndependently(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f
+  sha: b88f724d80efbc87783d1b22f3e924f8186ada257baa9d2759a37c4265cef0b3
   type: file
-reviewed: 3y5iAi3J2Pm3xJKB4dCTUzo_KyJAIfXYCyFnF6wKm6k=
+reviewed: uGCVj3qTFBtQBBH7yZiduetlolPYZBTUaXhAssJCPsc=
 status: accepted
 text: |
   Unit test over the module's registered policy — the cache interval and the rate/burst figures it

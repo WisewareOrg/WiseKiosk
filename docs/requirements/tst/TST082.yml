@@ -8,12 +8,12 @@ links:
 normative: true
 ref: ''
 references:
-- keyword: 'test(''draws the wait times its own route answered with, and reads
-    no other source'', async ({'
+- keyword: test('draws the wait times its own route answered with, and reads no other
+    source', async ({
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
+  sha: 7381913914cf8f46dbf103424e5cc9b8ba0f49be9b22edea3abe0caa5357495c
   type: file
-reviewed: OvohPCTZ72JVWuVQWhKTKbZ6tFHSnUDrmTCbtRSAQEk=
+reviewed: xW8ZjZIk2fbSPZ4U3u6W8IB4xklxV1bUGIaKCCJQRus=
 status: accepted
 text: |
   Render test driving the module against one staged wait-times source and asserting the wait rendered
