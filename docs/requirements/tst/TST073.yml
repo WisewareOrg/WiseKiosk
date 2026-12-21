@@ -8,17 +8,17 @@ links:
 normative: true
 ref: ''
 references:
-- keyword: func TestTST073_ShapingBuildsTheParksRidesFromTheCapturedResponse(t *testing.T)
+- keyword: func TestShapingBuildsTheParksRidesFromTheCapturedResponse(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
   sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f
   type: file
-- keyword: func TestTST073_AResponseMissingAValueTheRideNeedsIsNotShaped(t *testing.T)
+- keyword: func TestAResponseMissingAValueTheRideNeedsIsNotShaped(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
   sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f
   type: file
-- keyword: func TestTST073_ShapingBuildsTheParksHoursFromTheCapturedResponse(t *testing.T)
+- keyword: func TestShapingBuildsTheParksHoursFromTheCapturedResponse(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
   sha: a4a47e5f3931d64e1efcf2c92dd1e9e21233d79f19ce7d484c24cae491e61a2f

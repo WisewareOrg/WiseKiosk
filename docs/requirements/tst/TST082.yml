@@ -8,7 +8,7 @@ links:
 normative: true
 ref: ''
 references:
-- keyword: 'test(''TST082: draws the wait times its own route answered with, and reads
+- keyword: 'test(''draws the wait times its own route answered with, and reads
     no other source'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
   sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf

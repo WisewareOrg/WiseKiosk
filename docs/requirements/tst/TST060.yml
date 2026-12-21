@@ -15,7 +15,7 @@ rationale: |
   draw half of it.
 ref: ''
 references:
-- keyword: 'test(''TST060: draws what it is doing now, the hours to come and the days
+- keyword: 'test(''draws what it is doing now, the hours to come and the days
     to come, each separably'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf

@@ -15,7 +15,7 @@ rationale: |
   and draw its answer faithfully.
 ref: ''
 references:
-- keyword: 'test(''TST057: reports on the point its configuration names, in the region
+- keyword: 'test(''reports on the point its configuration names, in the region
     it names'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf

@@ -8,7 +8,7 @@ links:
 normative: true
 ref: ''
 references:
-- keyword: 'test(''TST078: draws a ride’s wait as the mark its own payload names,
+- keyword: 'test(''draws a ride’s wait as the mark its own payload names,
     not the page’s clock or the park’s hours'', async ({'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
   sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf

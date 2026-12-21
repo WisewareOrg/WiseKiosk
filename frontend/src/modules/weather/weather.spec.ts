@@ -164,7 +164,7 @@ async function boxOf(page: Page, selector: string): Promise<Box> {
   return { left: x, top: y, right: x + width, bottom: y + height };
 }
 
-test('TST056: draws the weather its own route answered with, and reads no other source', async ({
+test('draws the weather its own route answered with, and reads no other source', async ({
   page,
   baseURL,
 }) => {
@@ -191,7 +191,7 @@ test('TST056: draws the weather its own route answered with, and reads no other 
   expect(channelsBeyondTheTier(traffic, baseURL)).toEqual([]);
 });
 
-test('TST057: reports on the point its configuration names, in the region it names', async ({
+test('reports on the point its configuration names, in the region it names', async ({
   page,
 }) => {
   // One mock, two placements: the answer is a function of the ask, so the two points are told apart
@@ -229,7 +229,7 @@ test('TST057: reports on the point its configuration names, in the region it nam
   await expect(there).not.toContainText(String(WARM));
 });
 
-test('TST060: draws what it is doing now, the hours to come and the days to come, each separably', async ({
+test('draws what it is doing now, the hours to come and the days to come, each separably', async ({
   page,
 }) => {
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
@@ -283,7 +283,7 @@ test('TST060: draws what it is doing now, the hours to come and the days to come
   await expect(page.locator('[data-weather-yaxis-tick]')).toHaveCount(5);
 });
 
-test('TST070: shows the temperature expected for each hour and each day of the outlook', async ({
+test('shows the temperature expected for each hour and each day of the outlook', async ({
   page,
 }) => {
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
@@ -311,7 +311,7 @@ test('TST070: shows the temperature expected for each hour and each day of the o
   );
 });
 
-test('TST068: shows the chance of precipitation expected for each hour and each day of the outlook', async ({
+test('shows the chance of precipitation expected for each hour and each day of the outlook', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -336,7 +336,7 @@ test('TST068: shows the chance of precipitation expected for each hour and each 
   );
 });
 
-test('TST069: draws one forecast measure at a time for the hours next to come, switching on its configured interval', async ({
+test('draws one forecast measure at a time for the hours next to come, switching on its configured interval', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -366,7 +366,7 @@ test('TST069: draws one forecast measure at a time for the hours next to come, s
   await expect(series).toHaveText('Temperature');
 });
 
-test('TST069: the series-switch interval is the configuration’s and not one fixed in the module', async ({
+test('the series-switch interval is the configuration’s and not one fixed in the module', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -386,7 +386,7 @@ test('TST069: the series-switch interval is the configuration’s and not one fi
   await expect(series).toHaveText('Precipitation');
 });
 
-test('TST061: follows its source to a new reading inside the freshness bound, without reloading', async ({
+test('follows its source to a new reading inside the freshness bound, without reloading', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -437,7 +437,7 @@ test('TST061: follows its source to a new reading inside the freshness bound, wi
 /** A switch interval longer than the read interval, so no series switch falls inside a refresh. */
 const NO_SWITCH_SECONDS = 3600;
 
-test('TST117: moves every hour up one place when a refresh after the forecast hour turns starts the window an hour on', async ({ page }) => {
+test('moves every hour up one place when a refresh after the forecast hour turns starts the window an hour on', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, NO_SWITCH_SECONDS));
@@ -463,7 +463,7 @@ test('TST117: moves every hour up one place when a refresh after the forecast ho
   expect(afterTheHourTurns.urls, 'the module asked again').toHaveLength(1);
 });
 
-test('TST117: moves every day up one place when a refresh after the local day turns starts the range a day on', async ({ page }) => {
+test('moves every day up one place when a refresh after the local day turns starts the range a day on', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
@@ -628,7 +628,7 @@ function everyHour(code: number, isDay: boolean): { code: number; isDay: boolean
   return Array.from({ length: 12 }, () => ({ code, isDay }));
 }
 
-test('TST065: draws the present reading on the side of the day the payload gives it', async ({ page }) => {
+test('draws the present reading on the side of the day the payload gives it', async ({ page }) => {
   // The two payloads differ in the flag alone — same code, same figures — so whatever moves between
   // them is the distinction's and nothing else's.
   await serveModuleData(page, () => ({
@@ -651,7 +651,7 @@ test('TST065: draws the present reading on the side of the day the payload gives
   await expect(present).toHaveText(GLYPHS.clearNight);
 });
 
-test('TST065: draws each hour on its own side of the day, not the present reading’s', async ({ page }) => {
+test('draws each hour on its own side of the day, not the present reading’s', async ({ page }) => {
   // A day reading with the night falling across the hours to come — the case the present reading's
   // own flag cannot answer, and the case a component reading the page's clock gets wrong wherever
   // the display does not hang at the place reported on.

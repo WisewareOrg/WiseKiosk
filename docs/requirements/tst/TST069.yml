@@ -9,12 +9,12 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST069: draws one forecast measure at a time for the hours next
+- keyword: 'test(''draws one forecast measure at a time for the hours next
     to come, switching on its configured interval'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
   type: file
-- keyword: 'test(''TST069: the series-switch interval is the configuration’s and not
+- keyword: 'test(''the series-switch interval is the configuration’s and not
     one fixed in the module'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf

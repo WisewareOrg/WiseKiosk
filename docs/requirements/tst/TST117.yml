@@ -41,27 +41,27 @@ references:
   path: frontend/tests/render/element-churn.spec.ts
   sha: f17226dc6deff209596afc3ddc1eb50bd9e79cd236c273478f5d6ec6f4b72e87
   type: file
-- keyword: 'test(''TST117: tours into a last page short a ride, drawing its empty
+- keyword: 'test(''tours into a last page short a ride, drawing its empty
     slot blank, and back out to the first page'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
   sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
   type: file
-- keyword: 'test(''TST117: a tour tick relabels each row’s wait in place as the ride
+- keyword: 'test(''a tour tick relabels each row’s wait in place as the ride
     changes between a wait and a state'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
   sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
   type: file
-- keyword: 'test(''TST117: re-measures the marquee after a poll refresh reorders rows
+- keyword: 'test(''re-measures the marquee after a poll refresh reorders rows
     in place, not just at mount'''
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
   sha: e5659e45b26aae02f42198f0b54e04a5794dd943d36f7b06fc27213e727f7ecf
   type: file
-- keyword: 'test(''TST117: moves every hour up one place when a refresh after the
+- keyword: 'test(''moves every hour up one place when a refresh after the
     forecast hour turns starts the window an hour on'''
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
   type: file
-- keyword: 'test(''TST117: moves every day up one place when a refresh after the local
+- keyword: 'test(''moves every day up one place when a refresh after the local
     day turns starts the range a day on'''
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf

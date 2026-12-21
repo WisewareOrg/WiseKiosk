@@ -9,7 +9,7 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST068: shows the chance of precipitation expected for each hour
+- keyword: 'test(''shows the chance of precipitation expected for each hour
     and each day of the outlook'', async ({'
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf

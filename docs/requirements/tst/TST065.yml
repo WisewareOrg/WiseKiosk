@@ -18,12 +18,12 @@ rationale: |
   has one answer to give.
 ref: ''
 references:
-- keyword: 'test(''TST065: draws the present reading on the side of the day the payload
+- keyword: 'test(''draws the present reading on the side of the day the payload
     gives it'', async ({ page }) => {'
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
   type: file
-- keyword: 'test(''TST065: draws each hour on its own side of the day, not the present
+- keyword: 'test(''draws each hour on its own side of the day, not the present
     reading’s'', async ({ page }) => {'
   path: frontend/src/modules/weather/weather.spec.ts
   sha: 1d0d482fddc18ebc2a22bc120d9c9f6fc095635709ee8462dddfb57512215daf
