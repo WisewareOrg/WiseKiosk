@@ -88,7 +88,8 @@ func FuzzProcessPhoto(f *testing.F) {
 }
 
 func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows(t *testing.T) {
-	for _, box := range testBoxes {
+	boxes := []image.Point{image.Pt(400, 300), image.Pt(600, 200)}
+	for _, box := range boxes {
 		for class, size := range map[string]image.Point{
 			"wider than the box":   image.Pt(box.X*3/2, box.Y),
 			"taller than the box":  image.Pt(box.X, box.Y*3/2),
@@ -114,7 +115,7 @@ func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows(t *testing
 	}
 
 	t.Run("a ramp keeps its centre band", func(t *testing.T) {
-		box := testBoxes[0]
+		box := boxes[0]
 		source := phototest.Ramp(900, 300, 255)
 
 		served, err := Process(phototest.Encode(source, phototest.Lossless), box.X, box.Y)

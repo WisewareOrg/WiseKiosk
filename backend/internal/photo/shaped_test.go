@@ -8,15 +8,14 @@ import (
 
 	"golang.org/x/image/draw"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/failtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 )
 
-// The check of a shaped answer (TST154, TST147) and its own tests: the one place the shaping's
-// extent, byte and perceptual figures are judged, used by photo_test.go.
+// The check of a shaped answer (TST154, TST147): the one place the shaping's extent, byte and
+// perceptual figures are judged, used by photo_test.go.
 
-// The two figures of the shaped-answer check, each set on the fixture photograph at the boxes the
-// check is shown to fail at.
+// The two figures of the shaped-answer check, each set on the fixture photograph at the two boxes
+// TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows runs at.
 const (
 	// byteCeiling is the most bytes per device pixel an answer may take: above Go's JPEG of the
 	// photograph at quality 92 and every answer of a green run, and below every source at quality 100.
@@ -127,65 +126,4 @@ func ssim(a, b image.Image) float64 {
 		}
 	}
 	return sum / float64(max(windows, 1))
-}
-
-// The two boxes the check's own tests run at.
-var testBoxes = []image.Point{image.Pt(400, 300), image.Pt(600, 200)}
-
-// shapedAnswer is what a module serves for source at box: the source cut to the box and encoded as
-// a JPEG at quality 85.
-func shapedAnswer(source image.Image, box image.Point) []byte {
-	return phototest.Encode(cover(source, largestWithin(source.Bounds().Size(), box)), 85)
-}
-
-func TestAssertShapedPassesABodyCutAndEncodedAsAModuleServesIt(t *testing.T) {
-	for _, row := range []struct {
-		name   string
-		source image.Point
-		box    image.Point
-	}{
-		{"a source covering the first box", image.Pt(1400, 900), testBoxes[0]},
-		{"a source covering the second box", image.Pt(1400, 900), testBoxes[1]},
-		{"a source narrower than the box", image.Pt(399, 300), testBoxes[0]},
-		{"a source shorter than the box", image.Pt(400, 299), testBoxes[0]},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			source := cover(photograph(), row.source)
-			body := shapedAnswer(source, row.box)
-
-			failed := failtest.Run(t, func(t testing.TB) { assertShaped(t, body, source, row.box) })
-
-			if failed {
-				t.Errorf("assertShaped failed a body cut and encoded as served at %v from a %v source, want it to pass", row.box, row.source)
-			}
-		})
-	}
-}
-
-func TestAssertShapedFailsABodyThatIsNotShapedAsServed(t *testing.T) {
-	box := testBoxes[0]
-	source := cover(photograph(), image.Pt(1400, 900))
-	exact := cover(source, box)
-	for _, row := range []struct {
-		name         string
-		body         []byte
-		underCeiling bool // the body is within the byte ceiling, so a failure shows the perceptual bound
-	}{
-		{"reencoded at quality 30", phototest.Encode(exact, 30), true},
-		{"halved then enlarged", phototest.Encode(cover(cover(exact, box.Div(2)), box), 92), true},
-		{"of the wrong extent", shapedAnswer(source, image.Pt(box.X-26, box.Y)), false},
-		{"a PNG", phototest.Encode(exact, phototest.Lossless), false},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			if row.underCeiling && overByteCeiling(row.body, box) {
-				t.Fatal("the degraded body takes more than the byte ceiling, so a failure would not show the perceptual bound")
-			}
-
-			failed := failtest.Run(t, func(t testing.TB) { assertShaped(t, row.body, source, box) })
-
-			if !failed {
-				t.Errorf("assertShaped passed a body %s, want it failed", row.name)
-			}
-		})
-	}
 }

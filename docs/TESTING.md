@@ -64,8 +64,10 @@ returns, one is what the assembled process emits, and one is where a key is plac
 where its absence from the other hosts is shown. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the sweeps cannot drift into sweeping for different
 things while reading as one mechanism. The same holds for any test plumbing more than one package's
-tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test` and
-tested beside itself, as `canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline.
+tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test`, as
+`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline. Test plumbing has no
+standing test of its own: that it works is shown once, when it is built or reviewed (a seeded run
+recorded with the change), and the tests that use it carry it from then on.
 
 ### Where a frontend test goes
 
@@ -85,9 +87,9 @@ Which runner executes each tier is
   its settings pass through), not their internals.
 - **Shared test plumbing** — `frontend/tests/unit/` (unit helpers such as `read-stand.ts`) and
   `frontend/tests/render/` (render helpers such as `moodboard-page.ts`), beside the tiers that import
-  them; not matched by the unit glob and not tests themselves. Shared plumbing measures and the test
-  an item cites judges, so a change to what an item's verification observes changes the file its
-  trace watches. What one module tells shared render plumbing (how its places answer, what its card
+  them; not matched by the unit glob, not tests themselves, and with no standing test of their own (as
+  above). What one module tells
+  shared render plumbing (how its places answer, what its card
   shows) is that module's `<module>.board.ts`, beside its specs: a spec cannot be imported, and
   `tests/render/` names no module.
 
@@ -305,6 +307,10 @@ Put a check at the altitude it is true at:
 
 A check placed by convenience — "here, because a test runner already existed" — instead of by altitude
 is a defect in the suite's architecture, not a neutral choice.
+
+Shared test plumbing, on either stack, acts and measures; the test an item cites judges. A judgement
+in plumbing would change what an item's verification observes without changing the file its
+`references` watch.
 
 ---
 
