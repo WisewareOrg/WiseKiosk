@@ -109,7 +109,7 @@ async function turnDrawn(page: Page) {
     const card = module.querySelector<HTMLElement>('[data-card]')!;
     const drawn = (selector: string) => {
       const element = module.querySelector<HTMLElement>(selector);
-      return element !== null && getComputedStyle(element).visibility === 'visible';
+      return element !== null && element.checkVisibility({ visibilityProperty: true });
     };
     const paragraph = (selector: string) => {
       const element = module.querySelector<HTMLElement>(selector);
