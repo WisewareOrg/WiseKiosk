@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"runtime"
+	"slices"
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
@@ -24,6 +25,9 @@ func bytesAllocatedBy(f func()) uint64 {
 
 func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *testing.T) {
 	jpg, png := phototest.Encode(phototest.Ramp(160, 120, 255), 75), phototest.Encode(phototest.Ramp(160, 120, 255), phototest.Lossless)
+	widest := slices.Clone(jpg)
+	frame := bytes.Index(widest, []byte{0xFF, 0xC0})
+	copy(widest[frame+5:], []byte{0xFF, 0xFF, 0xFF, 0xFF})
 	for _, cut := range [][]byte{jpg[:len(jpg)/2], png[:len(png)/2]} {
 		if _, _, err := image.DecodeConfig(bytes.NewReader(cut)); err != nil {
 			t.Fatalf("a body cut in half no longer keeps its header: %v", err)
@@ -42,7 +46,8 @@ func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *te
 		{"an empty body", nil, 0},
 		{"a GIF", []byte("GIF89a not a picture"), 0},
 		{"a JPEG past the bound", phototest.Encode(phototest.Ramp(101, 19802, 255), 75), 2_000_002},
-		{"a PNG one pixel past", phototest.PastDecodeBound(), 2_000_001},
+		{"a PNG one pixel past", phototest.Encode(phototest.Ramp(1, maxPixels+1, 255), phototest.Lossless), maxPixels + 1},
+		{"a JPEG declaring 65535 × 65535, the most its header holds", widest, 65535 * 65535},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			var err error
@@ -62,11 +67,8 @@ func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *te
 			}
 		})
 	}
-	if _, err := Process(phototest.Encode(phototest.Ramp(2000, 1000, 255), phototest.Lossless), 1, 1); err != nil {
+	if _, err := Process(phototest.Encode(phototest.Ramp(1, maxPixels, 255), phototest.Lossless), 1, 1); err != nil {
 		t.Errorf("a PNG declaring exactly the decode bound: Process err = %v, want none", err)
-	}
-	if !overPixelBound(int64(65535), int64(65535)) {
-		t.Error("overPixelBound(65535, 65535) = false, want true: the largest JPEG declaration is over the bound")
 	}
 }
 
