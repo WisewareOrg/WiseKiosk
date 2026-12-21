@@ -96,8 +96,7 @@ export const modules: Record<string, ModuleEntry> = {
     component: Camping,
     // The reading is each of its campgrounds in turn, in modules/camping/camping.ts.
     read: readCamping,
-    // How often the module is re-read; the backend holds each campground list for a day, so a read
-    // seldom changes the answer (docs/contracts/module-contract.md § Cadence and TTL are chosen together).
+    // How often the module is re-read (docs/contracts/module-contract.md § Cadence and TTL are chosen together).
     readIntervalMs: 5 * 60 * 1000,
   },
 };

@@ -10,7 +10,7 @@ The recipe runs Playwright over three populations — the framework's own render
 component's render spec beside it in its folder under `frontend/src/lib/`, mounted through a
 `.mock.svelte` beside the component — at each of the three
 supported viewports, against a dev server running the production Vite configuration with the module
-registry augmented by the tier's stubs. Each fixture is a configuration the test fulfils on the
+registry augmented by the tier's mocks. Each fixture is a configuration the test fulfils on the
 `config.json` route, so one server serves every case and each test states the configuration it
 asserts against.
 
@@ -30,12 +30,12 @@ own run rather than against the row below it.
 | Must fail | A region scrolls what leaves it | `overflow: auto` on `.region` | 1 failed, 2 passed |
 | Must fail | A region clips by a route that is not `overflow` | `clip-path: inset(0)` on `.region` | 1 failed, 2 passed |
 | Must fail | Content anchored to the wrong side of its region | the two axis properties in `placementStyle` crossed | 1 failed, 5 passed — the anchoring read |
-| Must fail | A surface above the ceiling spelled outside sRGB | a stub grounded in `oklch(0.95 0 0)`, against the sRGB-only token reader | 1 failed, 9 passed |
+| Must fail | A surface above the ceiling spelled outside sRGB | a mock grounded in `oklch(0.95 0 0)`, against the sRGB-only token reader | 1 failed, 9 passed |
 | Must fail | Content is carried below full emission | `--emission-content: #ccc` | 2 failed |
 | Must fail | A type step is fixed in device pixels | `--type-caption: 12px` | 3 failed |
 | Must fail | The declared band is ignored | `edgeBandLength` returns `0px` whatever it is given | 4 failed (clearance), 3 failed 1 passed (depth) |
 | Must fail | A band is compiled in where none is declared | `edgeBandLength` returns `3vh` for an absent depth | 1 failed, 3 passed |
-| Must fail | Any emitting surface clears the ceiling | eight stub modules, one per device the ceiling refuses — a lit panel, a card's border, a region fill, an outline, a shadow scrim, the fill and the scrim spelled as gradients, and a ground spelled outside sRGB | each is a standing test rather than a reverted seed |
+| Must fail | Any emitting surface clears the ceiling | eight mock modules, one per device the ceiling refuses — a lit panel, a card's border, a region fill, an outline, a shadow scrim, the fill and the scrim spelled as gradients, and a ground spelled outside sRGB | each is a standing test rather than a reverted seed |
 | Must fail | The weather drawn is the one its route answered with | the present temperature drawn as a constant instead of from the payload prop | 5 failed, 9 passed — the reading, the two-point, the freshness, the stale-reading and the unrecognised-sky reads |
 | Must fail | The configured point drives the request | the registry's fetcher asking a fixed latitude and longitude instead of the placement's | 1 failed, 13 passed |
 | Must fail | The three parts are drawn separably | one element carrying all three parts' hooks | 5 failed, 9 passed — the separability read and the four day-and-night reads |
@@ -74,7 +74,7 @@ excluded. Each row edits `deploy/config.example.json` in place and reverts with
 `git checkout -- deploy/config.example.json`; verified at 0b03740.
 
 **The emission seeds are tests rather than seeds.** Each device
-TST045<!-- Emitting-surface test --> names is a stub module the emission spec places and then asserts
+TST045<!-- Emitting-surface test --> names is a mock module the emission spec places and then asserts
 the scan reports, so the check's own fallibility is re-run on every CI run instead of being a
 procedure somebody remembers. The legal direction runs beside them: the grouping vocabulary at its
 stated emission, and the two things the exemption exists for — text at full emission and imagery

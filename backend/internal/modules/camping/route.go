@@ -119,8 +119,6 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request bo
 		f.Record(path, err)
 		if err != nil {
 			first = cmp.Or(first, err)
-			// A place with a photo in hand returns it, and the photos not asked for are asked for on the
-			// place's next request; with none in hand, and the page still waiting, the next photo may land.
 			var failure *upstream.Error
 			if errors.As(err, &failure) && failure.Outcome == upstream.Timeout &&
 				(slices.ContainsFunc(h.shaped, landed) || !waiting()) {

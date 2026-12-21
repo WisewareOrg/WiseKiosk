@@ -71,6 +71,9 @@ recorded with the change), and the tests that use it carry it from then on.
 
 ### Where a frontend test goes
 
+A test double is called a mock in this repository, whatever it replaces; the words stub, fake and
+stand-in are not used. A library's own identifiers, such as `vi.stubGlobal`, keep their names.
+
 Which runner executes each tier is
 [ADR 0027 rev 1](decisions/0027-frontend-test-runners.md)'s; where a test *sits* is here, because
 "a new test is wired in by its location alone" is only actionable if the location is stated.
@@ -245,8 +248,7 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
 
   **A cited test's declared name carries no item id.** The trace runs one way, from the item outward: the item's
   `references` entry names the test, and nothing reads a test's name ([`requirements/README.md`](requirements/README.md)
-  § The V&V model: "No test file names a requirement ID"). Ids still standing in older module test names are removed
-  when those files are next edited.
+  § The V&V model: "No test file names a requirement ID").
   What such an entry guarantees, and what editing a referenced test costs, is a property of the
   specification rather than of the suite, so it is stated where the specification is:
   [`requirements/README.md`](requirements/README.md) § The V&V model.

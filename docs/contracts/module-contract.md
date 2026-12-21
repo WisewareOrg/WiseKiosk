@@ -516,8 +516,8 @@ made for until its reselection, as it holds crafting's card
 (SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->).
 The page reads the module every five minutes, as it reads crafting, a free choice: it is how soon a
 reselected or refilled place reaches the screen, which nothing in the specification bounds. The
-defaults for the count of places and the photos per campground are the module's UI design spec's
-(The rulings this composition rests on), set in the configuration schema; the interval's is
+defaults for the count of places and the photos per campground are set in the configuration schema
+([`schema.json`](../../frontend/src/config/schema.json)); the interval's is
 SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->'s,
 its floor rule needing one.
 
