@@ -71,11 +71,11 @@ references:
   path: frontend/src/modules/clock/clock.spec.ts
   sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
   type: file
-- keyword: 'test(''TST117: a turn change'
+- keyword: test('a turn change, a photo step and a landed read
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-reviewed: GsnLmZmmBS49NmUohZFfYxgBpnhUx-3Djydgie8cpac=
+reviewed: _Rjze9Vmcz_qYz2vbFCn6j5onkVviaqqsgt3y6MI9L4=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment

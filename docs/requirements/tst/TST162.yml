@@ -4,7 +4,7 @@ header: |
   a camping place shows its own campground's name, park, state, descriptions and photos, and nothing else
 level: 167
 links:
-- SRS097: kTRxjIfF_rkkRly_HFSA1ExTmxnS5BuhtL-wcOyAh78=
+- SRS097: YHi07NQpmUzacEGCRlBGx-HyE-jcHgHEYWhM6TlS2ks=
 normative: true
 rationale: ''
 ref: ''
@@ -13,11 +13,11 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
   type: file
-- keyword: 'test(''TST129: carries no text'
+- keyword: test('carries no text, image or link
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-reviewed: pTC0aNxtjx_FHaD00MmzK-6OPGkZxLVV_oB1oeV6wn4=
+reviewed: JiqIL4L_zlf0X9RWHG7B1DMFwTcl9saR4M0jsEOY3Uk=
 status: proposed
 text: |
   Given, at the module's route, campgrounds each carrying their own name, park, descriptions and

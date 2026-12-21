@@ -13,11 +13,11 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
   type: file
-- keyword: 'test(''TST137: shows a changed answer'
+- keyword: test('shows a place drawn afresh
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-reviewed: plLDqCT6wxTuIvbG46cQ8bmGBc-HYrfAA02FW_dUZNE=
+reviewed: jozj2mOQE0PI8GsVrvnyUyD3G9G1WMxpAmeKhKVIqaA=
 status: proposed
 text: |
   Given, at the module's route under a driven clock, a campground shown in a place, apply requests

@@ -13,11 +13,11 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
-- keyword: 'test(`TST154: asks for the box it draws each photo in'
+- keyword: test(`asks for the box it draws each photo in
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
+  sha: bafd5520e3ee585a0bb3c580c6b03ed5e9d4868100a5eeea798f6e4c19bc1755
   type: file
-reviewed: jSlup_uhtDC5SA_Uf5COHOjIbLiyWY3m96rjFz7NLzc=
+reviewed: DJT3IcbeCTQ-xw2V7WhKVUldID0ApyZades9h6hXdmI=
 status: accepted
 text: |
   Given, at the module's route, a place whose source's photo is larger than either of two boxes,

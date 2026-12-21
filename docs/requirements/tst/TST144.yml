@@ -1,32 +1,26 @@
 active: true
 derived: false
 header: |
-  a camping header line wider than the card is brought into view
+  a camping name wider than the card is brought wholly into view within its interval
 level: 166
 links:
-- SRS107: AAaPm5ICskwEjs7KrobxqGJwv4tZrxNjsDdSKnpBio0=
+- SRS107: prmMHlY92gkxhLly8aVXiwZ2loFRekCfiNPAsU2OOAU=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST144: hands a campground name'
+- keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-- keyword: it('runs one column through the whole cycle
-  path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: 5cc84d8d78c8cc50a2f754acc480118cbdfd682c25f3a5a375adfaa0dab7ad50
-  type: file
-reviewed: P5XhrMsjjnmEdQ3UR-NM0fbXLNW3-hm7AmLLGXuZRjw=
+reviewed: cN_QDLFYPoJWYfV5XDN9QQcaBMGkjl7IYfsH_gtZ92I=
 status: proposed
 text: |
-  Given a rendered page under a driven clock with a campground name and a park line each
-  wider than the card, apply a turn, and observe each line moved off its start once the opening hold
-  is over; and, in the shared reveal's own tests, observe an overflowing line carried to the end of
-  what it hides and returned ("read … its whole name", by the reveal the module's UI design spec
-  states, Header).
+  Given, on a rendered page under a driven clock, a campground whose name is wider than the card, at
+  the shortest interval the configuration admits for its number of photos, apply its interval, and
+  observe the whole of the name brought into view within it.
 verification-justification: |
-  Settles that each line wider than the card moves once the opening hold is over and, by the shared
-  reveal's own tests, the whole reveal. Leaves unproven how far a turn carries a long line, and names
+  Settles a name wider than the card carried wholly into view within its campground's interval at
+  the shortest interval admitted. Leaves unproven whether a viewer reads it in that time, and names
   and viewports the suites do not supply.
 verification-method: test

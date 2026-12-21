@@ -9,19 +9,19 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST112: shows one project'
+- keyword: test('shows one project at a time
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
+  sha: bafd5520e3ee585a0bb3c580c6b03ed5e9d4868100a5eeea798f6e4c19bc1755
   type: file
-- keyword: 'test(''TST112: a place answering before'
+- keyword: test('a place answering before the turn shown
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
+  sha: bafd5520e3ee585a0bb3c580c6b03ed5e9d4868100a5eeea798f6e4c19bc1755
   type: file
-- keyword: 'test(''TST112: a reply outstanding'
+- keyword: test('a reply outstanding
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
+  sha: bafd5520e3ee585a0bb3c580c6b03ed5e9d4868100a5eeea798f6e4c19bc1755
   type: file
-reviewed: ZEfWumlAU95psPkI6ABcn_GE_YyHFt5RaINU2OIwA5o=
+reviewed: puOA4X5GWbT32Xm2B6rLzxllj0_4qU1nyO8GpdCPBd8=
 status: accepted
 text: |
   Given a rendered page under a driven clock at a configured interval other than the schema default,

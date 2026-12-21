@@ -23,9 +23,9 @@ references:
   type: file
 - keyword: test('shows loading, then each campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-reviewed: Ackz_QUWj2H2q8-WOMDqbF9CsTVzg6BAt3PIKUh_dUs=
+reviewed: 7182IFfNgUNeEuQFNDWQf8HMcooSgFkRzZBEG18R_Eg=
 status: proposed
 text: |
   Given, at the module's route, places whose campgrounds' parks are refused or will not parse, or

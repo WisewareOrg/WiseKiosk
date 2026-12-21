@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  an empty camping place is filled at random with a different campground of those the module may show
+  camping places show different campgrounds, and in time every one the module may show
 level: 169
 links:
 - SRS095: sU6_qBDrjxeqsDJyx_pzzNnbaeJFk52Tde-9aMd6zAY=
@@ -13,23 +13,16 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
   type: file
-reviewed: CKCOAvOjG4-ZDTgOmkAI1NjxwEAUpuRQ-4w1cGxtIpo=
+reviewed: BxsJLUmgvTVjTVoHRtLYS6JQd-wbDNv7tb_-n3AXWGs=
 status: proposed
 text: |
-  Given, at the module's route against a staged source whose campgrounds each carry distinct
-  fields, and no campground kept, apply a request for each place, and observe each answered with a
-  different one of the campgrounds the list names, and a list holding fewer campgrounds than places
-  drawn from whole, the rest answered as having none ("different ones"). Given a place whose drawn
-  campground's photos all answer but will not decode, apply that request and the next, and observe the
-  first answered with a failure by its cause and the place drawn for afresh on the second ("from those
-  it may show"). Given, at the module's route against a staged list of several eligible campgrounds,
-  the module's source of chance driven by the test, apply fills of one empty place under draws
-  selecting differently, and observe each filled with the campground its draw selects, and a
-  campground another place holds never chosen; and, given the source of chance not driven and a list
-  of three eligible campgrounds, apply many fills of one place, each after its box changes, and
-  observe each of the three chosen at least once ("drawn at random").
+  Given, at the module's route, a list of more eligible campgrounds than places, apply a request for
+  every empty place, and observe every place answered with a campground, each a different one; given
+  fewer eligible campgrounds than places, observe each answered in one place and the rest as having
+  none. Given a short list of eligible campgrounds, apply, under a driven clock, requests for one
+  place a day apart, many times, and observe every one of them answered at least once.
 verification-justification: |
-  Settles that places hold different campgrounds, that a campground that cannot be shown leaves its
-  place to a new draw, and that the fill follows the module's chance with none excluded by a fixed
-  rule. Leaves unproven that the chance is fair.
+  Settles every place filled with a different campground, a list shorter than the places shown whole
+  with the rest left with none, and every campground of a short list answered over many days. Leaves
+  unproven that a list longer than the one staged is reached in time.
 verification-method: test

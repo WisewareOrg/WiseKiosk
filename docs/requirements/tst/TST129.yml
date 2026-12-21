@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  a campground is shown by its trimmed name, its park and state and its own descriptions in order, with nothing else on the card
+  a campground is shown by its name as a person would say it, its park, its state where known and its own descriptions
 level: 151
 links:
-- SRS097: kTRxjIfF_rkkRly_HFSA1ExTmxnS5BuhtL-wcOyAh78=
+- SRS097: YHi07NQpmUzacEGCRlBGx-HyE-jcHgHEYWhM6TlS2ks=
 normative: true
 rationale: ''
 ref: ''
@@ -17,52 +17,35 @@ references:
   path: backend/internal/modules/camping/camping_test.go
   sha: ede55a0569ba30170fb330617392564be6956e04f3bd9c2f31ca6e9e4c956299
   type: file
-- keyword: 'test(''TST129: draws the campground’s name'
+- keyword: test('draws a campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-- keyword: 'test(''TST129: draws the park’s full name'
+- keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-reviewed: c7GNee3xPCiXgapP3h156ZeMzbDY_AYFsTJLnUhV5pg=
+reviewed: 8wmZ7Ina_G3Yghdv_R8HRrJ3Oxa9bgiuZFs2ttUPSG0=
 status: proposed
 text: |
-  Given captured names and constructed cases in the module's shaping, without a network,
-  apply the name rule the module's UI design spec states (Header, line 1) to surrounding whitespace;
-  to a dash with whitespace on each side followed by more text, for a hyphen-minus, an en dash, an em
-  dash, a run of two hyphen-minus and a hyphen-minus then an en dash; to two such dashes; to a comma
-  followed by "Milepost" in lower, upper and mixed case, with a space between them and with none; to a
-  final parenthetical, with the space before it; and to stacked tails; and observe each removed with
-  what follows it, from the first dash where there are two, until none remains. Apply it to a hyphen
-  inside a word, a dash without whitespace on each side and a parenthetical inside the name, and
-  observe each left whole; and to a name the removals would empty, and observe it shown as published
-  ("its name as a person would say it"). Given captured records in the module's shaping, without a
-  network, apply the park-and-state rule the module's UI design spec states (Header, line 2) to a
-  campground with a physical address, to one with none in a park lying in exactly one state, to one
-  with none in a park lying in several, and to campgrounds whose mailing address names a state, one
-  with a physical address naming another and one with no physical address in a park lying in several
-  states, and observe the park's full name in each, and as its state the physical address's, the
-  park's, none, the physical address's and none respectively ("the park it is in and the state the
-  source establishes for the campground"). Given a rendered page with the module's route stubbed to
-  answer a campground whose name is longer than its trimmed published form would be, apply a photo
-  turn and a text turn, and observe the header's first line drawn as exactly the name the answer
-  carries, on both turns ("its name as a person would say it", the header's lines being the module's
-  UI design spec's, Header); and, stubbed to answer a campground with a park and a state and one with
-  a park and no state, apply a turn for each, and observe the header's second line drawn as the park's
-  full name followed by the state for the first, and as the park alone for the second ("the park it is
-  in and the state the source establishes for the campground"). Given a rendered page with a
-  campground whose park has a description and one whose park has none, apply a text turn for each, and
-  observe the park's description drawn above the campground's own for the first, and the campground's
-  drawn alone with nothing in the park's place for the second ("its own … descriptions", in the order
-  the module's UI design spec states, Body, text turn). Given a rendered page with the module's route
-  stubbed, apply a photo turn and a text turn, and observe the card carry no text but the campground's
-  name, its park and state and its two descriptions, no image but its photos, and no link ("and
-  nothing else").
+  Given, in the module's shaping, published names with surrounding whitespace, ending in a clause
+  after a spaced dash, in a milepost or in a final parenthetical, or in several such tails, names
+  carrying such a mark inside them rather than as a tail, and a name the removals would empty, apply
+  its naming, and observe each tail removed with what follows it, each inner mark kept, and the last
+  name shown as published. Given, in the module's shaping, a campground with a physical address, one
+  with none in a park lying in one state, one with none in a park lying in several, one whose
+  mailing address names a state other than its physical address's, and one with no physical address
+  in a park lying in several states whose mailing address names one, apply its placing, and observe
+  as its state the physical address's, the park's, none, the physical address's, and none. Given, on
+  a rendered page under a driven clock, a campground with a park and a state and one with a park and
+  none, apply a turn for each, and observe its name as answered, its park, its state where it has
+  one, and its descriptions; and, given a campground whose park's name is wider than the card, at
+  the shortest interval the configuration admits for its number of photos, apply its interval, and
+  observe the whole of the park's name brought into view within it.
 verification-justification: |
-  Settles the name rule on the captured names and on constructed forms, the order of the state's
-  sources and the cases that yield none, the header and the descriptions' order as drawn, and nothing
-  else on the card. Leaves unproven whether a trimmed name reads as a person would say it, a tail of a
-  kind the rule does not name, that the source's records are right, and the chain from a record to the
-  drawn card in one run.
+  Settles the name rule over each tail form staged, the state from each source staged and the cases
+  where none is known, the rendered card carrying the answered name, park, state and descriptions,
+  and a park's name wider than the card brought wholly into view within its interval. Leaves
+  unproven whether a trimmed name reads as a person would say it, a tail of a kind the checks do not
+  stage, and that the source's records are right.
 verification-method: test

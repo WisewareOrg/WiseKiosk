@@ -9,14 +9,6 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST133: draws a read with no campground'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
-  type: file
-- keyword: 'test(''TST133: draws a read no place answered'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
-  type: file
 - keyword: it('hands on only
   path: frontend/src/modules/camping/camping.test.ts
   sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
@@ -25,7 +17,11 @@ references:
   path: frontend/src/modules/camping/camping.test.ts
   sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
   type: file
-reviewed: MUc9pphzEhjbg_KYmzlrxhpKeCnq4XIS17vwIN1EMTE=
+- keyword: test(`says why on the card when no campground comes back
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  type: file
+reviewed: sxe8s4k8qgqcTuxBD4ClJIK3eYn9xlYTXd3kWsohUh0=
 status: proposed
 text: |
   Given, in the page's read, a read of the module's route in which no place comes back with a

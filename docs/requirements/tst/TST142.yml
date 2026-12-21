@@ -4,16 +4,16 @@ header: |
   a photo carried in the camping answer decodes and displays on the served page under its shipped policy
 level: 164
 links:
-- SRS097: kTRxjIfF_rkkRly_HFSA1ExTmxnS5BuhtL-wcOyAh78=
+- SRS097: YHi07NQpmUzacEGCRlBGx-HyE-jcHgHEYWhM6TlS2ks=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST142: displays each photo'
+- keyword: test('displays each photo the answer carried
   path: frontend/src/modules/camping/camping.policy.spec.ts
-  sha: 1f6a2343817d8c8e04c352401162e88593e78a0711685cc9fe61b779f858d461
+  sha: 5a3ac99a6b4cb4da8ad9df0f8873a487161e37f23f181a796d2715e9d2c786c5
   type: file
-reviewed: GQI8PDGxiPYbqHB0EOcqM-R4Pf6AO_Stmd5gefaO_TQ=
+reviewed: OeKY4hj7PK9mW9cYrhl3oavoRzeJJzdw9db035HhTzU=
 status: proposed
 text: |
   Given the served page under the policy it ships with, its route stubbed to answer a place with a

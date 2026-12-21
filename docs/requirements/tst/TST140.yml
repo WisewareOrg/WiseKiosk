@@ -1,59 +1,43 @@
 active: true
 derived: false
 header: |
-  campgrounds rotate one at a time at the configured interval, each photo for its share, and a read neither restarts nor holds the rotation
+  campgrounds rotate one at a time at the configured interval, each photo and description shown within it, and a read neither restarts nor holds the rotation
 level: 162
 links:
-- SRS107: AAaPm5ICskwEjs7KrobxqGJwv4tZrxNjsDdSKnpBio0=
+- SRS107: prmMHlY92gkxhLly8aVXiwZ2loFRekCfiNPAsU2OOAU=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST140: shows one campground at a time'
+- keyword: test('shows one campground at a time
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-- keyword: 'test(''TST140: a read landing mid-rotation'
+- keyword: test('a read landing mid-turn
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-- keyword: 'test(''TST140: a place answering before'
+- keyword: test('a read left outstanding
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-- keyword: 'test(`TST140: shows each of'
+- keyword: test(`shows each of
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
+  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
   type: file
-- keyword: test(`after ${row.intervals} intervals shows turn
-  path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
-  type: file
-- keyword: 'test(`TST112: '
-  path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 678ec60ff409263a94f74090c0923989b77dff5fc2d5b5319afe508504c3590c
-  type: file
-- keyword: 'test(''TST140: a read left outstanding'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
-  type: file
-reviewed: wke1bktY97ZiKE_tYtMVT3-LBhAgDZbeT6wcT7vVKiQ=
+reviewed: N9snil34mKtERkFxHliYTm2sVjKyIpEtdFcVO2NK8Fw=
 status: proposed
 text: |
-  Given a rendered page under a driven clock at a configured interval other than the schema
-  default, apply turns, a read landing mid-turn, and a read left outstanding, and observe one
-  campground shown at a time in the order handed, as its photo turn and then its text turn, the
-  rotation advancing at each interval, the turn after a landed read being the next in order rather
-  than the first, and the turns advancing while a read is outstanding ("one at a time, advancing at
-  the configured interval", "without a read restarting or holding the rotation", the two turns being
-  the module's UI design spec's, The reading). Given a rendered page under a driven clock at a
-  configured interval other than the schema default, campgrounds handed with one photo, with two and
-  with three, apply a photo turn for each, and observe each photo shown once, in the order handed, for
-  the interval divided by their number, and a single photo holding the whole turn ("to see each of its
-  photos", at the share the module's UI design spec states, Body, photo turn).
+  Given a rendered page under a driven clock at a configured interval other than the schema default,
+  apply turns, a read landing mid-turn and a read left outstanding, and observe one campground shown
+  at a time in the order handed, advancing at each interval, the turn after a landed read the next
+  in order rather than the first, and the turns advancing while a read is outstanding. Given, on a
+  rendered page under a driven clock, campgrounds with one photo and with several, at the shortest
+  interval the configuration admits for their number of photos, apply each campground's interval,
+  and observe each of its photos and each of its descriptions shown within it.
 verification-justification: |
-  Settles one campground at a time in the order handed, its two turns, each photo's equal share at a
-  non-default interval for one, two and three photos, and the rotation neither restarted nor held by a
-  read. Leaves unproven the interval to the second, other photo numbers, whether a viewer can read a
-  description within its turn, and configurations the suite does not supply.
+  Settles one campground at a time in the order handed at a non-default interval, the rotation
+  neither restarted nor held by a read, and each photo and description shown within its interval at
+  the shortest interval admitted. Leaves unproven the interval to the second, whether a viewer can
+  read a description in the time it is shown, and configurations the suite does not supply.
 verification-method: test

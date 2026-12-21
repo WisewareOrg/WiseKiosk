@@ -9,11 +9,11 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST113:'
+- keyword: test('displays a photo the card answer carried
   path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: f8718b7f63932baab6445a7061e3fb597313c445cf2ad7fde22e6a9441423ece
+  sha: a750a44b250b025742e8f1bbabdbd16a8f83365bd69ca1cae80394ae57533551
   type: file
-reviewed: ntOeeAq7eTm9YHg3Jnc8V9Qq54kFLDmZyp_Y2OAEp9E=
+reviewed: jGW8csB4giQfiTMW2B9mpSOVRzNfwSWtM-Ug0USZa8w=
 status: accepted
 text: |
   Given the served page under the policy it ships with, its route stubbed to answer a place with a

@@ -5,6 +5,7 @@
   import Card from '../../lib/card/Card.svelte';
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
   import { createCarousel } from '../../lib/moodboard/carousel.svelte.ts';
+  import MoodBoard from '../../lib/moodboard/MoodBoard.svelte';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
   import { photoBox, type CampingEntry } from './camping';
@@ -82,77 +83,45 @@
 </script>
 
 {#if reachable}
-  <div class="camping" data-camping>
-    {#if reading.state === 'loading'}
-      <p class="waiting" data-module-loading>Reading campgrounds…</p>
-    {/if}
-    <div class="turn" class:unseen={current === undefined}>
-      <Card status={closed}>
-        {#snippet header()}
-          <span class="lines">
-            <span class="column">
-              <span class="name section-label" data-camping-title use:clock.marquee={name}>{name}</span>
-            </span>
-            <span class="column second-line">
-              <span class="park" data-camping-park use:clock.marquee={parkLine}>{parkLine}</span>
-            </span>
+  <MoodBoard
+    unseen={current === undefined}
+    loading={reading.state === 'loading' ? 'Reading campgrounds…' : undefined}
+    unavailable={undefined}
+    module="camping"
+  >
+    <Card status={closed}>
+      {#snippet header()}
+        <span class="lines">
+          <span class="column">
+            <span class="name section-label" data-camping-title use:clock.marquee={name}>{name}</span>
           </span>
-        {/snippet}
-        <div class="bodies">
-          <div class="photos" class:hidden={current?.kind !== 'photo'} data-camping-photos>
-            <img class="photo" data-camping-photo use:photoBox={config} src={shown} alt="" />
-          </div>
-          <div class="text" class:hidden={current?.kind !== 'text'} data-camping-text>
-            <div class="prose">
-              <p class:none={campground?.parkDescription === ''} data-camping-park-description>
-                {campground?.parkDescription ?? ''}
-              </p>
-              <span class="rule" class:none={campground?.parkDescription === ''} data-camping-divider></span>
-              <p data-camping-description>{campground?.description ?? ''}</p>
-            </div>
+          <span class="column second-line">
+            <span class="park" data-camping-park use:clock.marquee={parkLine}>{parkLine}</span>
+          </span>
+        </span>
+      {/snippet}
+      <div class="bodies">
+        <div class="photos" class:hidden={current?.kind !== 'photo'} data-camping-photos>
+          <img class="photo" data-camping-photo use:photoBox={config} src={shown} alt="" />
+        </div>
+        <div class="text" class:hidden={current?.kind !== 'text'} data-camping-text>
+          <div class="prose">
+            <p class:none={campground?.parkDescription === ''} data-camping-park-description>
+              {campground?.parkDescription ?? ''}
+            </p>
+            <span class="rule" class:none={campground?.parkDescription === ''} data-camping-divider></span>
+            <p data-camping-description>{campground?.description ?? ''}</p>
           </div>
         </div>
-        {#snippet footer()}
-          <ProgressBar count={Math.max(turns.length, 1)} current={carousel.index} capacity={(cfg.count as number) * 2} />
-        {/snippet}
-      </Card>
-    </div>
-  </div>
+      </div>
+      {#snippet footer()}
+        <ProgressBar count={Math.max(turns.length, 1)} current={carousel.index} capacity={(cfg.count as number) * 2} />
+      {/snippet}
+    </Card>
+  </MoodBoard>
 {/if}
 
 <style>
-  .camping {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    width: var(--frame-column-width);
-    min-height: var(--content-min-height, auto);
-    text-align: left;
-  }
-
-  .waiting,
-  .turn {
-    grid-area: 1 / 1;
-  }
-
-  .turn {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
-  }
-
-  .unseen {
-    visibility: hidden;
-  }
-
-  .waiting {
-    align-self: start;
-    margin: 0;
-    font-size: var(--type-body);
-    font-weight: var(--type-body-weight);
-  }
-
   .lines {
     display: flex;
     flex: 1 1 auto;
