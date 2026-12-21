@@ -57,7 +57,7 @@ scatter rather than one shape.
 
 ## Type scale
 
-Seven steps, sized against the display's own height so the scale holds across every resolution the
+Eight steps, sized against the display's own height so the scale holds across every resolution the
 display supports — the same reasoning
 SRS033<!-- Text holds a minimum size against the display, at every resolution --> states for the
 floor beneath all of them. `vh` rather than a device-pixel or root-relative unit, for the same
@@ -72,8 +72,14 @@ reason: it is what survives the panel changing.
 | section-header | `1.9vh`, uppercase, `0.12em` tracking | 700 | a module or group label sitting above a divider |
 | body | `2.2vh` | 500–600 | primary readable content lines |
 | caption | `1.7vh` | 600 | secondary or meta text — labels, units, timestamps |
+| prose | `1.9vh`, mixed case | 400 | running text read in sentences — a paragraph that wraps over several lines |
 
-The floor beneath these seven steps is chosen under **Calibrated bounds** below, rather than left to
+`prose` is the step set for running text over several lines, so it is the one that states a
+line-height: `1.35`, measured in the camping module's
+[UI design spec](../../frontend/src/modules/camping/README.md), which states why. Every other step is
+set for a line and keeps the face's own leading where it wraps.
+
+The floor beneath these eight steps is chosen under **Calibrated bounds** below, rather than left to
 the check that will assert it — this contract is its origin. Every step sits above the floor;
 `caption` — the smallest — is authored near it deliberately, as glanced meta-text, while the reading
 steps sit well above. An author who needs a step below `caption` checks it against that figure rather
@@ -170,6 +176,13 @@ right-edge region reading right, one in a left-edge region reading left — the 
 `--edge-band` (**Spacing scale and the edge band**, above): a placement fact computed once by the
 frame and exposed as a value a module consumes, never recomputed per module. A module is not required
 to use either.
+
+`--content-min-height` is a separate placement fact, about height rather than the anchor: one value
+set by `RegionFrame` alongside the region's own declarations, `0` for the three centre bands
+(`upper_third`, `middle_center`, `lower_third`), whose height the frame sets, and `auto` for every
+other region, whose height its content sets. A module whose card gives height up in a band reads it
+as `min-height: var(--content-min-height, auto)` on its root; `auto` is the documented default for
+content rendered outside a region context where none is set.
 
 `--frame-column-width` is the same kind of value: one frame column's width, computed once by the frame
 (`FRAME_COLUMN_WIDTH` in `frontend/src/lib/regions.ts`, which holds its formula) and inherited by every

@@ -4,33 +4,30 @@ header: |
   A project title wider than the card is brought into view
 level: 136
 links:
-- SRS087: KKsWsYUMJIUdBItGe4Q-6QgdkDcg7eQSEGmcY0WfO-o=
+- SRS087: hAzfTUEaBA9tNv_wOj-LyLoFzp6ge9ypzmkA8mm6TB0=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST114:'
+- keyword: test('moves a title wider than the card
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
-  type: file
-- keyword: it('runs one column through the whole cycle
-  path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: 5cc84d8d78c8cc50a2f754acc480118cbdfd682c25f3a5a375adfaa0dab7ad50
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
 - keyword: test('marks and scrolls a column whose text overflows it
   path: frontend/src/lib/marquee/marquee.spec.ts
   sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
   type: file
-reviewed: m1Y9nk_VIZ2G3sfb1o53hP0Ml4Ctyuv0YXcZvc6fwOc=
+- keyword: it('runs one column through the whole cycle
+  path: frontend/src/lib/marquee/marquee-clock.test.ts
+  sha: f4ba92ec42036caca7054d3339ab4cf140c5fa954cc4af8f4c145c5848450af5
+  type: file
+reviewed: qpgxnXFbdsY0_sJk5oXfhhpBLjawMIDtIh_L1Ei0Bns=
 status: accepted
 text: |
-  Given a rendered page under a driven clock with a project title wider than the card, apply a turn,
-  and observe the title moved off its start once the opening hold is over; and, in the shared title
-  reveal's own tests, observe an overflowing title carried to the end of what it hides and returned.
+  Given, under a driven clock, a project whose title is wider than the card, apply a turn, and
+  observe the title moved off its start within it.
 verification-justification: |
-  Settles, on a rendered page under a driven clock with a title wider than the card, that the title
-  moves off its start once the opening hold is over, and, by the shared reveal's own tests, that it is
-  carried to the end of what it hides and returned. Leaves unproven how far a turn of a given interval
-  carries a long title, which no check reads against a figure, and titles and viewports the suites do
-  not supply.
+  Settles a title wider than the card moved off its start within its turn. Leaves unproven how far a
+  turn of a given interval carries a long title, which no check this item cites reads, and titles
+  and viewports the suite does not supply.
 verification-method: test

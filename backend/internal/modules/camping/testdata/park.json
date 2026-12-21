@@ -1,0 +1,16 @@
+{
+ "total": "1",
+ "limit": "50",
+ "start": "0",
+ "data": [
+  {
+   "id": "061D9754-B947-48FD-99BE-1FE1AAD1BB90",
+   "fullName": "Dinosaur National Monument",
+   "parkCode": "dino",
+   "description": "150 million years ago, dinosaurs roamed here. Their fossils are still embedded in the rocks. Today, mountains, desert, and rivers flowing in canyons support a variety of life. Petroglyphs reveal the lives and connections of Indigenous people to this land. Homesteaders and outlaws found refuge here. Whether your passion is science, adventure, history, or scenery, Dinosaur offers much to explore.",
+   "states": "CO,UT",
+   "name": "Dinosaur",
+   "designation": "National Monument"
+  }
+ ]
+}

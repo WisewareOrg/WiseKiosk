@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The configuration refuses a key a craft's options do not offer
+level: 173
+links:
+- SRS074: JdpPxa8Tmlm-PJSHoIcQme7Kypu5Tu9EVO5jV81gcHo=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: it('refuses a key a feed does not offer
+  path: frontend/src/config/validate.test.ts
+  sha: 27e9919016d6b0615efa35064b5e9364b9a6e1ddf74084ac07c5c9e4aaac44ef
+  type: file
+reviewed: HqVH_LVyQxsP-uMXo8Odxkt60HsVBVCsObOHESq-QYY=
+status: proposed
+text: |
+  Given a configuration whose options for one craft carry, beside a count and window it admits, a
+  key the module does not offer, apply the configuration's validation, and observe the configuration
+  refused.
+verification-justification: |
+  Settles a key the module does not offer refused in a craft's options. Leaves unproven a key given
+  beside the crafts rather than inside one, which the check does not stage.
+verification-method: test

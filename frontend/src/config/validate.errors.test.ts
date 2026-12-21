@@ -2,7 +2,7 @@ import type { ErrorObject } from 'ajv';
 import { describe, expect, it, vi } from 'vitest';
 
 // The real compiled validator always sets a populated `.errors`, each entry carrying a `.message`, on
-// a rejection. This substitutes a fake to drive validate.ts's fallbacks for the three shapes it
+// a rejection. This substitutes a mock to drive validate.ts's fallbacks for the three shapes it
 // never produces: no `.errors`, an empty one, and an error with no `.message`.
 vi.mock('virtual:config-validator', () => ({
   default: Object.assign((): boolean => false, { errors: undefined as ErrorObject[] | null | undefined }),

@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The deployer's key for the camping module's source reaches no host but its records host
+level: 94
+links:
+- SYS003: x73sA6VMR9aDga-PqTW6L49gj-iwZdgTOg5xG8VhAwM=
+normative: true
+rationale: |
+  A key sent to any other host, the source's own image host included, hands a credential to a host
+  the source never named as its recipient. The form the key travels in is the design's, chosen in
+  the module contract's camping record to keep it off the leak paths
+  SRS008<!-- No secret value in any backend output --> names.
+ref: ''
+reviewed: 2VHljTlUR6EaYYhQz4YLwq263wZ5XZ0MsaiJbLbldQE=
+status: accepted
+text: |
+  The deployer's key for the camping module's source shall reach no host but that source's records
+  host.
+verification-justification: |
+  Settles, at the module's route over staged hosts, the key reaching the records host and no request
+  to the image host carrying it, in a header or in its address. Leaves unproven requests the staged
+  reads do not cause, and what the records host does with the key, its absence from replies and logs
+  being SRS008<!-- No secret value in any backend output -->'s.
+verification-method: test

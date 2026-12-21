@@ -1,0 +1,66 @@
+active: true
+derived: false
+header: |
+  a campground is shown by its name without its administrative tails, its park, its state where known and its own descriptions
+level: 151
+links:
+- SRS097: 0NGOJO_Fw44WEyWkgmSNrIU9CLUhxBpCmBb2z82rcfk=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestANameLosesItsTailsAndKeepsItsInnerMarks
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
+  type: file
+- keyword: func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
+  type: file
+- keyword: test('draws a campground
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: test('brings a name and a park line
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: test('marks and scrolls a column whose text overflows it
+  path: frontend/src/lib/marquee/marquee.spec.ts
+  sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
+  type: file
+- keyword: it('runs one column through the whole cycle
+  path: frontend/src/lib/marquee/marquee-clock.test.ts
+  sha: f4ba92ec42036caca7054d3339ab4cf140c5fa954cc4af8f4c145c5848450af5
+  type: file
+- keyword: test(`shows each of
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: func TestAPlaceIsAnsweredWithTheNameAndStateTheModulesRulesGiveAndNeverAnIneligibleCampground
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+reviewed: 8ZADOAHe4HVrgVGxk6pgRwO-Htu3UJxApgXRNiCK-Xk=
+status: accepted
+text: |
+  Given published names with surrounding whitespace, ending in a clause after a spaced dash, in a
+  milepost or in a final parenthetical, or in several such tails, names carrying such a mark inside
+  them rather than as a tail, and a name the removals would empty, apply them as campgrounds' names,
+  and observe each tail removed with what follows it, each inner mark kept, and the last name shown
+  as published. Given a campground with a physical address, one with none in a park lying in one state,
+  one with none in a park lying in several, one whose mailing address names a state other than its
+  physical address's, and one with no physical address in a park lying in several states whose
+  mailing address names one, apply each as a campground, and observe as its state the physical
+  address's, the park's, none, the physical address's, and none. Given, under a driven clock, a
+  campground with a park and a state and one with a park and none, apply a turn for each, and
+  observe its name as answered, its park, its state where it has one, and its descriptions; and,
+  given a campground whose park's name is wider than the card, at the shortest interval the
+  configuration admits for its number of photos, apply its interval, and observe the whole of the
+  park's name brought into view within it.
+verification-justification: |
+  Settles the name rule over each tail form staged, the state from each source staged and the cases
+  where none is known, the rendered card carrying the answered name, park, state and descriptions,
+  and a park's name wider than the card brought wholly into view within its interval. Leaves
+  unproven a tail of a kind the checks do not stage, and that the source's records are right.
+verification-method: test

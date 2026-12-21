@@ -4,36 +4,40 @@ header: |
   Each photo the route answers is its box's size, or as large as its source allows, within the perceptual bound and the byte ceiling
 level: 147
 links:
-- SRS116: FqHR3sOngQK0cj8SWcYweg573ctKvT05mqpAmAYJVc0=
+- SRS116: s3UcmNy3QGkQGCoTHUm92bL7zNVulG7PUCuAfGd95F8=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST154_EachPhotoIsAnsweredAtItsBoxOrAsLargeAsItsSourceAllowsWithinThePerceptualBoundAndTheByteCeiling
+- keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
-- keyword: 'test(`TST154: asks for the box it draws each photo in'
+- keyword: test('asks for the box its photo element is drawn in, in device pixels,
+    a read begun on a failed feed’s turn too'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: tUj1zPCQShmIz04PpvY6_y3qF4EpdGQX_Dl8ouMEs7U=
+- keyword: '])(''asks for the box its photo element is drawn in, in device pixels
+    rounded down'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+- keyword: func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows
+  path: backend/internal/photo/photo_test.go
+  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
+  type: file
+reviewed: YAg98SvOaT3wZGEqvxgHif254VragKTn-7QU6PuFd4o=
 status: accepted
 text: |
-  Given, at the module's route against a staged source, boxes of two shapes in whole device pixels,
-  and for each box photos larger than it on both sides, larger on one side only, one
-  pixel larger on one side, exactly its size and one pixel smaller on one side, each published as a
-  lossless image with a photograph's detail and as a JPEG at its box's size whose bytes per device
-  pixel exceed the check's ceiling, apply a request for a place at each box and then for that place at
-  the other box, and observe each answer an encoded image whose sides equal the box's, or, where the source is smaller, are as large as the source allows
-  and no larger, within the check's perceptual bound of the same image encoded without loss, and no
-  larger in bytes than the check's ceiling for its dimensions. Given a rendered page at a device pixel
-  ratio above one, the module placed in turn in regions whose photo boxes differ in shape, one of them
-  a fraction of a pixel on a side, apply a read, and observe each request ask for the box the page
-  draws that place's photo in, in device pixels, rounded to a whole pixel.
+  Given a place whose source's photo is larger than either of two boxes, asked for at one box and
+  then at the other, apply the requests, and observe each answer's photo at the box asked for, in
+  device pixels. Given a device pixel ratio above one and the module placed in regions whose photo
+  boxes differ in shape, one a fraction of a pixel on a side, apply a read, and observe each request
+  ask for the box the page draws that place's photo in, in device pixels, rounded to a whole pixel.
 verification-justification: |
-  Settles, for each proportion and encoding staged, boxes of two shapes and a change of box, that
-  every answer is its box's size or as large as its source allows, within the perceptual bound and
-  the byte ceiling, and that the page asks for the box it draws in. Leaves unproven the cost on the
-  device, and that the check's figures mark where a viewer stops seeing a difference.
+  Settles, at the module's route, the box asked reaching the photo shaping, each answer's photo at
+  that box, and the page asking for the box it draws in at a device pixel ratio above one, and, in the
+  shared photo code's test, a smaller source, the perceptual bound and the byte ceiling. Leaves
+  unproven the cost on the device.
 verification-method: test

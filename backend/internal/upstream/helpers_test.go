@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -19,24 +18,24 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 )
 
-// fakeClock is the clock a supplier reads, advanced by a test rather than waited
+// mockClock is the clock a supplier reads, advanced by a test rather than waited
 // on: no test here sleeps for a TTL or for a refill.
-type fakeClock struct {
+type mockClock struct {
 	mu sync.Mutex
 	t  time.Time
 }
 
-func newFakeClock() *fakeClock {
-	return &fakeClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
+func newMockClock() *mockClock {
+	return &mockClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}
 }
 
-func (c *fakeClock) now() time.Time {
+func (c *mockClock) now() time.Time {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.t
 }
 
-func (c *fakeClock) advance(d time.Duration) {
+func (c *mockClock) advance(d time.Duration) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.t = c.t.Add(d)
@@ -47,10 +46,10 @@ type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-// fakeSource is the source the suppliers under test call. It counts the calls
+// mockSource is the source the suppliers under test call. It counts the calls
 // that reached it, which is how a test tells an answer that went upstream from
 // one that did not, and keeps what the last call carried.
-type fakeSource struct {
+type mockSource struct {
 	mu      sync.Mutex
 	calls   int
 	urls    []string
@@ -61,12 +60,12 @@ type fakeSource struct {
 	release chan struct{}
 }
 
-// newFakeSource is a source answering 200 with a small JSON object.
-func newFakeSource() *fakeSource {
-	return &fakeSource{status: http.StatusOK, body: `{"reading":42}`}
+// newMockSource is a source answering 200 with a small JSON object.
+func newMockSource() *mockSource {
+	return &mockSource{status: http.StatusOK, body: `{"reading":42}`}
 }
 
-func (s *fakeSource) RoundTrip(r *http.Request) (*http.Response, error) {
+func (s *mockSource) RoundTrip(r *http.Request) (*http.Response, error) {
 	s.mu.Lock()
 	s.calls++
 	s.urls = append(s.urls, r.URL.String())
@@ -93,25 +92,25 @@ func (s *fakeSource) RoundTrip(r *http.Request) (*http.Response, error) {
 	}, nil
 }
 
-func (s *fakeSource) count() int {
+func (s *mockSource) count() int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.calls
 }
 
-func (s *fakeSource) headerOf(name string) string {
+func (s *mockSource) headerOf(name string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.header.Get(name)
 }
 
-func (s *fakeSource) answers(status int, body string) {
+func (s *mockSource) answers(status int, body string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.status, s.body, s.failure = status, body, nil
 }
 
-func (s *fakeSource) fails(err error) {
+func (s *mockSource) fails(err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.failure = err
@@ -120,7 +119,7 @@ func (s *fakeSource) fails(err error) {
 // hold stages a slow source: every call reaches it and then waits, until the
 // returned function is called. Calling that function twice is harmless, so a
 // test releases the source itself and registers the same call as its cleanup.
-func (s *fakeSource) hold() func() {
+func (s *mockSource) hold() func() {
 	release := make(chan struct{})
 
 	s.mu.Lock()
@@ -243,12 +242,12 @@ func waitFor(t *testing.T, what string, want func() bool) {
 	}
 }
 
-// stationRequest is what a fake module's request names.
+// stationRequest is what a mock module's request names.
 type stationRequest struct {
 	Station string `json:"station"`
 }
 
-// stationRoute is a fake module: a request naming no station is the module's own
+// stationRoute is a mock module: a request naming no station is the module's own
 // rejection, and one that names a station is served under that station from the
 // source the supplier calls.
 func stationRoute(module string, s *Supplier) Route[stationRequest, map[string]any] {
@@ -353,7 +352,7 @@ func wantFailure(t *testing.T, recorder *httptest.ResponseRecorder, status int, 
 }
 
 // queryOf returns the query parameter the last call carried.
-func (s *fakeSource) queryOf(name string) string {
+func (s *mockSource) queryOf(name string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(s.urls) == 0 {
@@ -366,29 +365,29 @@ func (s *fakeSource) queryOf(name string) string {
 	return parsed.Query().Get(name)
 }
 
-// stationURL is the URL the fake keyed module asks for a station at.
+// stationURL is the URL the mock keyed module asks for a station at.
 func stationURL(station string) string {
 	return source + "?station=" + url.QueryEscape(station)
 }
 
-// rig is a fixture supplier behind a fake module's route, on a clock the test
-// advances and over a fake source it counts.
+// rig is a fixture supplier behind a mock module's route, on a clock the test
+// advances and over a mock source it counts.
 type rig struct {
-	clock   *fakeClock
-	fake    *fakeSource
+	clock   *mockClock
+	mock    *mockSource
 	handler http.Handler
 }
 
 func newRig(t *testing.T, cfg Config) *rig {
 	t.Helper()
 
-	clock := newFakeClock()
-	fake := newFakeSource()
+	clock := newMockClock()
+	mock := newMockSource()
 	return &rig{
 		clock: clock,
-		fake:  fake,
+		mock:  mock,
 		handler: assemble(map[string]http.Handler{
-			"readings": asRoute(stationRoute("readings", newSupplier(cfg, fake, clock.now))),
+			"readings": asRoute(stationRoute("readings", newSupplier(cfg, mock, clock.now))),
 		}),
 	}
 }
@@ -409,44 +408,4 @@ func writeSecretFile(t *testing.T, name, contents string, mode os.FileMode) stri
 		t.Fatalf("writing %s: %v", path, err)
 	}
 	return path
-}
-
-// plant writes the canary value to a file and points the delivery variable at
-// that file.
-func plant(t *testing.T) {
-	t.Helper()
-
-	t.Setenv(secretName+"_FILE", writeSecretFile(t, "source-key", canary+"\n", 0o600))
-}
-
-// logSink collects the standard logger's output behind a lock, so a reader of
-// the collected text takes the same one every Write takes.
-type logSink struct {
-	mu        sync.Mutex
-	collected strings.Builder
-}
-
-func (s *logSink) Write(line []byte) (int, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.collected.Write(line)
-}
-
-func (s *logSink) text() string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.collected.String()
-}
-
-// captureLog points the standard logger at a sink for the test's duration and
-// restores the writer it replaced, which is not necessarily os.Stderr: an outer
-// harness redirecting the logger keeps its redirect.
-func captureLog(t *testing.T) *logSink {
-	t.Helper()
-
-	sink := &logSink{}
-	previous := log.Writer()
-	log.SetOutput(sink)
-	t.Cleanup(func() { log.SetOutput(previous) })
-	return sink
 }

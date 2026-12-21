@@ -12,9 +12,8 @@ import {
 } from './harness';
 
 /**
- * SRS069<!-- A module that stops drawing says so in its own place --> and
- * SRS070<!-- The display comes back on its own when the backend does -->, read against
- * `stubs/Throws.svelte`. Locale and zone pinned for the reason ../../src/modules/clock/clock.spec.ts
+ * A module that stops drawing says so in its own place, and the display comes back on its own when
+ * the backend does, read against `mocks/Throws.svelte`. Locale and zone pinned for the reason ../../src/modules/clock/clock.spec.ts
  * states.
  */
 test.use({ locale: 'en-US', timezoneId: 'UTC' });
@@ -42,8 +41,8 @@ const FIXTURE: Fixture = {
 /** The framework's marker (ModuleHost.svelte), not a module's own `[data-module-unavailable]`. */
 const FAULTED = '[data-module-faulted]';
 
-const THROWS = '[data-stub="throws"]';
-const SIBLING = '[data-stub="fits"]';
+const THROWS = '[data-mock="throws"]';
+const SIBLING = '[data-mock="fits"]';
 const CLOCK = '[data-clock]';
 
 const OUTAGE = '[data-backend-unreachable]';
@@ -78,7 +77,7 @@ test('says so where a module that threw stood, and nowhere else', async ({ page 
 
   await expect(page.locator(THROWS)).toHaveCount(0);
 
-  // Read after the marker: a stub that never threw also raises nothing.
+  // Read after the marker: a mock that never threw also raises nothing.
   expect(escaped, 'the fault was contained rather than raised at the page').toEqual([]);
 });
 

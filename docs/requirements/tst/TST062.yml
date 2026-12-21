@@ -21,17 +21,17 @@ ref: ''
 references:
 - keyword: func TestASourceIsAskedOncePerCacheIntervalForOneLocation
   path: backend/internal/upstream/rate_test.go
-  sha: 36e749bcaa2d49f7e0bea967b46534b785cfed33e000ba439158cec8e8a21cea
+  sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
   type: file
 - keyword: func TestASecondRequestIsNeverOutstandingWhileAFirstHasNotAnswered
   path: backend/internal/upstream/rate_test.go
-  sha: 36e749bcaa2d49f7e0bea967b46534b785cfed33e000ba439158cec8e8a21cea
+  sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
   type: file
 - keyword: func TestTST062_ThePolicyComesToFourRequestsAnHourForOneLocation
   path: backend/internal/modules/weather/weather_test.go
   sha: da918347b9acf5456e702e8fac6350d5fd16242644c81277fab74e46d1fc5be9
   type: file
-reviewed: FkzHRjZspm_DKzVb3Dju0QuBthBW0CImR-c8UPF30QQ=
+reviewed: KJPRLJbLsjbZ0MI-zDeJ2Pk7n0_vlzbtFVcMO3QbJYk=
 status: proposed
 text: |
   Integration test driving the module's route under a driven clock and a slow staged source that

@@ -1,36 +1,33 @@
 active: true
 derived: false
 header: |
-  A failing feed is asked once within its five-minute failure window
+  A failing feed is asked once within its parent's failure interval
 level: 131
 links:
-- SRS084: BTeDGOX5u4C5sva0xoa9SYjcERCAr7Qc58LyNbqr-fs=
+- SRS084: gH5hPXZwB50XFf17fgo7yB3RFko5t31naBDfzYXT4MM=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestAFailingFeedIsAskedOnceInFiveMinutes
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
-  type: file
-- keyword: func TestTST109_TheShippedPolicyHoldsNoSuccessBurstsOneColdReadingAndHoldsAFailureFiveMinutes
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1caaa81d0aaa6dc0dcad5b36a50caaa1a866e2dc7c2c946fb82f7f399de8307d
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
-  sha: 7ac4140f405afe90c62019ef22b610d7f89e45546eed2b4459f59d385a1740ee
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
   type: file
-reviewed: cXBZHS7cQZF_vla-BsSYsEayEWAbVSef-LDXFnP0ekA=
+- keyword: func TestASourceIsAskedOncePerFailureIntervalForOneLocation
+  path: backend/internal/upstream/rate_test.go
+  sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
+  type: file
+reviewed: SFZ2PNTAIQaAxMFm69guxLwGAOfBofAgJ-zMqPMv3rg=
 status: accepted
 text: |
-  Given the policy the module's route declares, observe its hold for a failure no shorter than five
-  minutes. Given, at the module's route under the module's own clock, a craft's feed refused, apply a
-  request for an empty place of that craft and another just short of five minutes later, and observe
-  the feed asked once. And, in the framework's tests, observe a failure asked for again within its
-  hold answered without a request.
+  Given a craft's feed refused, apply a request for an empty place of that craft and another just
+  short of its parent's interval later, and observe the feed asked once.
 verification-justification: |
-  Settles the declared figure and one request per failing feed short of its five minutes, the only
-  side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound across
-  a backend restart.
+  Settles one request for a failing feed over two requests just short of its parent's interval
+  apart, the only side a ceiling obliges. Leaves unproven what the source makes of being retried,
+  and the bound across a backend restart.
 verification-method: test

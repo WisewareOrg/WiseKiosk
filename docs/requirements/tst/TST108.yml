@@ -4,24 +4,32 @@ header: |
   A read asks a craft's feed no more often than it has places with none
 level: 130
 links:
-- SRS083: -mg7ACil82MGA-OoOc2FRIcGewjDrjj8QQHpSyGFDgI=
+- SRS083: AoHsqwiCsoac9kwMZizc-Kj14hLIaWhv32yF7eOgWLo=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
-reviewed: vvm2BTHjQEprByGHPIj1OqDdSYOv2946uuDqcbHQjCQ=
+- keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+reviewed: ySvAD3xmnECcQ7JdGEJ35oyYamZa2yErodTSnUG-e6s=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock against a staged source that counts the
-  feed's requests, a craft with some places keeping a project and others with none, apply a read's
-  requests for every place of that craft, and then a read in which every place keeps a project, each
-  up to just short of the kept projects' reselection, and observe the feed asked no more times in the
-  first read than the places with none, and not at all in the second.
+  Given a craft with some places keeping a project and others with none, apply a read's requests for
+  every place of that craft, and then a read in which every place keeps a project, and observe the
+  feed asked no more times in the first read than the places with none, and not at all in the
+  second.
 verification-justification: |
-  Settles the count at its edge, the places with none, and that a read of kept places asks the feed
-  nothing. Leaves unproven a path no staged request reaches.
+  Settles a read asking a craft's feed no more often than it has places with none, and not at all
+  when every place keeps a project. Leaves unproven a path no staged request reaches, and what the
+  source makes of a feed asked once a read for a place that stays empty.
 verification-method: test

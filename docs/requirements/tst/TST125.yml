@@ -1,0 +1,28 @@
+active: true
+derived: false
+header: |
+  camping places show different campgrounds, and in time every one the module may show
+level: 169
+links:
+- SRS095: pLxB4Kg8anFMn0TqdLlCmEsoRDJPskn-sLGwF47xc7o=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+reviewed: P7BCQvM1m6IG3uSwraZ5FLpwQJRnPi1goIXXLggVg5c=
+status: accepted
+text: |
+  Given a list of more eligible campgrounds than places, apply a request for every empty place, and
+  observe every place answered with a campground, each a different one; given fewer eligible
+  campgrounds than places, observe each answered in one place and the rest as having none. Given a
+  short list of eligible campgrounds, apply, under a driven clock, requests for one place a day
+  apart, many times, and observe every one of them answered at least once.
+verification-justification: |
+  Settles every place filled with a different campground, a list shorter than the places shown whole
+  with the rest left with none, and every campground of a short list answered over many days. Leaves
+  unproven that a list longer than the one staged is reached in time.
+verification-method: test

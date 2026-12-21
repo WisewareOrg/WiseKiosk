@@ -1,0 +1,31 @@
+active: true
+derived: false
+header: |
+  While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show
+level: 98
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  A viewer sees every place filled where there are campgrounds enough, and a settled sample rather
+  than one that reshuffles on every read, in time the whole range rather than the same few, since
+  the list carries no order a viewer is owed. A campground's record changes over weeks, so a day in
+  its place costs a viewer nothing, and how places are drawn, and from which moment the day runs, is
+  the module contract's camping record.
+ref: ''
+reviewed: 7_MIxScs_wnyHGV7uHncL30ZayIHQgUdQvcBBUANlGc=
+status: accepted
+text: |
+  While its source answers, the camping module shall show as many different campgrounds as it has
+  places, or every one it may show where fewer, each for a day, or until the display's configuration
+  changes if that is sooner, before its place is drawn afresh, and in time every campground it may
+  show.
+verification-justification: |
+  Settles, at the module's route under a driven clock with its source answering, a different
+  campground in every place, a list shorter than the places shown whole with the rest left with
+  none, every campground of a short list chosen over many fills, a kept campground holding its place
+  through the list dropping or changing it until its day is out, and, on a rendered page, a
+  reselected campground shown without a reload. Leaves unproven "in time" beyond the short list a
+  check draws from, the day across a real day on a running backend, and the day across a backend restart,
+  which drops what is held.
+verification-method: test

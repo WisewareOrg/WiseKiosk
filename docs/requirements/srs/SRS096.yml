@@ -1,0 +1,23 @@
+active: true
+derived: false
+header: |
+  Every campground the camping module shows takes travel trailers or RVs, and has a photo and a description of its own to show
+level: 99
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  The board is for a viewer who travels with a trailer or an RV, and a campground with no photo or no
+  description of its own would leave one of its turns blank. Which campgrounds qualify follows from
+  what the board is for, so no operator tunes it.
+ref: ''
+reviewed: PAudPdIbdppEFlOnJotTTGTyU-UGaqhzAGp_5SR1h0E=
+status: accepted
+text: |
+  Every campground the camping module shows shall take travel trailers or RVs and have a photo and a
+  description of its own to show.
+verification-justification: |
+  Settles, in the module's shaping over captured records, each exclusion and its boundary, a photo
+  counting only where the module may fetch it and a description only where it is not blank. Leaves
+  unproven that the source's account of what a campground allows is true of it.
+verification-method: test

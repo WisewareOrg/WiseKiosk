@@ -1,0 +1,24 @@
+active: true
+derived: false
+header: |
+  A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere
+level: 18
+links: []
+normative: true
+rationale: |
+  Camping is on the display's roster, a module being a need named for what a viewer gets
+  (ADR 0012 rev 4; the module contract, A module is its capability, not its supplier). The display is
+  a mood board for a viewer who travels with a trailer or an RV, places to be drawn to rather than a
+  trip to plan, so nothing a viewer sees is availability, a booking, a credit, the source's name, a
+  link or a QR code.
+ref: ''
+reviewed: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+status: accepted
+text: |
+  The display shall be capable of showing a sample of the campgrounds its source publishes that take
+  travel trailers or RVs, drawn afresh on an interval.
+verification-justification: |
+  Settles, through its children, what a display configured for camping draws and where it comes from.
+  Leaves unproven that a campground shown takes a trailer or an RV, or is as its photographs and
+  descriptions present it, the source being another party's system.
+verification-method: test

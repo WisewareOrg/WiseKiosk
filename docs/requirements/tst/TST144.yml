@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  a camping name wider than the card is brought wholly into view within its interval
+level: 166
+links:
+- SRS107: OSBaAVNk4y1CzjzAQVgF_9XpxyiijHUlk3wXk-n3AC0=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: test('brings a name and a park line
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: test('marks and scrolls a column whose text overflows it
+  path: frontend/src/lib/marquee/marquee.spec.ts
+  sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
+  type: file
+- keyword: it('runs one column through the whole cycle
+  path: frontend/src/lib/marquee/marquee-clock.test.ts
+  sha: f4ba92ec42036caca7054d3339ab4cf140c5fa954cc4af8f4c145c5848450af5
+  type: file
+reviewed: sfqQkMXOnsgQIWE-61m489kWW8ZPMw2yClUzy3PrMuE=
+status: accepted
+text: |
+  Given, under a driven clock, a campground whose name is wider than the card, at the shortest
+  interval the configuration admits for its number of photos, apply its interval, and observe the
+  whole of the name brought into view within it.
+verification-justification: |
+  Settles a name wider than the card carried wholly into view within its campground's interval at
+  the shortest interval admitted. Leaves unproven whether a viewer reads it in that time, and names
+  and viewports the suites do not supply.
+verification-method: test

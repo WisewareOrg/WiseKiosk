@@ -1,0 +1,62 @@
+active: true
+derived: false
+header: |
+  campgrounds rotate one at a time at the configured interval, each photo and description shown within it, and a read neither restarts nor holds the rotation
+level: 162
+links:
+- SRS107: OSBaAVNk4y1CzjzAQVgF_9XpxyiijHUlk3wXk-n3AC0=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: test('shows one campground at a time
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: test('a read landing mid-turn
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: test(`shows each of
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: test('keeps handing a module its last reading while its next read is outstanding'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
+  type: file
+- keyword: it('keeps each place’s last answer in the reading until the next pass answers
+    it'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+- keyword: test('moves to the next turn by key
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  type: file
+- keyword: test('restart returns the rotation to its first turn
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  type: file
+- keyword: test('a read landing in a text turn moves on to the next campground, not
+    the first
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+reviewed: wvKHk68KBXPlt-dY0Ek4d5dE_Jeb1CH_UzwOJgKOb8w=
+status: accepted
+text: |
+  Given, under a driven clock, a configured interval other than the schema default, apply turns, a
+  read landing mid-turn and a read left outstanding, and observe one campground shown at a time in
+  the order handed, advancing at each interval, the turn after a landed read the next in order
+  rather than the first, and the turns advancing while a read is outstanding. Given, under a driven
+  clock, campgrounds with one photo and with several, at the shortest interval the configuration
+  admits for their number of photos, apply each campground's interval, and observe each of its
+  photos and each of its descriptions shown within it.
+verification-justification: |
+  Settles one campground at a time in the order handed at a non-default interval, the rotation
+  neither restarted nor held by a read, and each photo and description shown within its interval at
+  the shortest interval admitted. Leaves unproven the interval to the second and configurations the
+  suite does not supply, and observes no time to read a description, which at the interval chosen is
+  the deployer's to judge.
+verification-method: test

@@ -1,0 +1,30 @@
+active: true
+derived: false
+header: |
+  Each campground the camping module shows is shown as the place it is, and nothing else
+level: 100
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  A viewer is owed where a campground is and what it is like, not the source's bookkeeping, and the
+  display is a mood board, so nothing
+  SYS013<!-- A viewer can see a sample of trailer and RV campgrounds, drawn afresh on an interval, without looking elsewhere -->'s
+  rationale lists is shown. The name's tails, the state's sources, the photos' order and the text
+  turn's layout are the module's UI design spec's (Header; Body).
+ref: ''
+reviewed: Hanl21wrzI1__7HSHMbrjL0JHAIrUxoTBOY450I2gNk=
+status: accepted
+text: |
+  Each campground the camping module shows shall be shown as the place it is: its name without the
+  administrative tails its source appends to it, the park it is in and, where known, the state it is
+  in, its own photos and descriptions, and nothing else.
+verification-justification: |
+  Settles the name rule over each tail form staged, the state from each source staged and the cases
+  where none is known, a place answered with its own campground's fields and photos and nothing else
+  its records carry, the rendered card carrying the answered name, park, state and descriptions and
+  no other text, image or link, a park's name wider than the card brought wholly into view within
+  its campground's interval at the shortest interval admitted, and a photo decoding on the served
+  page. Leaves unproven a tail of a kind the checks do not stage, and that the source's records are
+  right.
+verification-method: test

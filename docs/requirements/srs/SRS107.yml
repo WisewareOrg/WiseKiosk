@@ -1,0 +1,29 @@
+active: true
+derived: false
+header: |
+  The camping module shows its campgrounds one at a time at the configured interval, each with its photos and descriptions shown and its whole name brought into view within it, a read neither restarting nor holding the rotation
+level: 110
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  A viewer glancing across a room needs each campground held long enough to take in, and a read that
+  restarted or held the rotation would give the first campgrounds more of a viewer's time than the
+  rest. The photo turn's shares, the text turn and the header's reveal are the module's UI design
+  spec's (Body; Header; The turn floor), the rotation being crafting's, written again here rather than
+  promoted to the framework, every module standing alone.
+ref: ''
+reviewed: M1iknbkGY3arJlAbkghHswPhndOL6EviZWQBUfIxYQ4=
+status: accepted
+text: |
+  The camping module shall show its campgrounds one at a time, advancing at the configured interval,
+  each of a campground's photos and its descriptions shown, and the whole of its name brought into
+  view, within its interval, without a read restarting or holding the rotation.
+verification-justification: |
+  Settles, on a rendered page under a driven clock, one campground at a time in the order handed
+  advancing at each interval, a read landing mid-turn or left outstanding neither restarting nor
+  holding the rotation, and, at the shortest interval the configuration admits, each of a
+  campground's photos and descriptions shown and its whole name brought into view within its
+  interval. Leaves unproven the interval to the second, and obliges no time to read a description,
+  whether one can be read at the interval chosen being the deployer's to judge.
+verification-method: test

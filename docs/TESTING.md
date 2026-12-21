@@ -17,7 +17,7 @@ Each tier states what it **guarantees** and when it runs.
 | **Boundary** | The frontend and backend agree on every value that crosses: parameter names *and types*, success payloads, the structured upstream-failure body, the client-error rejection body, and every status code the frontend discriminates on | SYS005<!-- Single-definition internal contract --> / SRS015<!-- One schema, all boundary value classes --> | Every commit, in CI |
 | **Integration** | Routes serve; the TTL cache honours its TTL; parameter validation rejects bad input; config validation fails loudly on bad config | SRS009<!-- Every source reachable through the backend, statelessly --> / SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable --> / SRS012<!-- Request parameters validated against known-good per-source constraints --> / SRS002<!-- A module-scoped configuration error is reported at that module --> | Every commit, in CI |
 | **Render** | Each module renders from its props; the page assembles with a known-good config; and the assembled page is read for the values a viewer depends on: which region each module landed in, emission, type scale, region geometry, the configured edge band, reflow, and overflow; and a backend that stops answering under the served page is reported once for the page rather than by each module that would report for itself, beside a layout the report displaces rather than covers | [module contract](contracts/module-contract.md), part 1 / SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> / SRS030<!-- Only content is rendered above the emission ceiling --> / SRS032<!-- Readable text is carried at full emission --> / SRS033<!-- Text holds a minimum size against the display, at every resolution --> / SRS034<!-- The laid-out regions keep clear of the display edge --> / SRS035<!-- The masked edge band is the deployment's to declare --> / SRS026<!-- The display says when the backend is gone --> / SRS021<!-- Frontend runs on a Pi Zero-class browser host --> | Every commit, in CI |
-| **Secret canary** | A value planted as a source's secret reaches no backend output: not a success body, not an error body, not a response header, not a log line — swept across every route and across the failure path, not only the paths that succeed | SRS008<!-- No secret value in any backend output --> / [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) | Every commit, in CI |
+| **Secret canary** | A value planted as a source's secret reaches no backend output: not a success body, not an error body, not a response header, not a log line — swept across the failure path and, for each route that carries a key, in that route's own package, not only the paths that succeed | SRS008<!-- No secret value in any backend output --> / [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) | Every commit, in CI |
 | **Bounded footprint** | A backend driven under sustained mixed load — cached, uncached, rejected and failing requests together — ends where it started on memory, open descriptors and goroutines, so nothing it holds grows across a continuous run | SRS022<!-- A bounded running footprint --> | Every commit, in CI |
 | **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
 | **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
@@ -58,15 +58,21 @@ statistics, and is confined to Linux by its filename; the predicates it judges w
   over time, which is where the footprint tier lives because a footprint is a property of a process
   and not of a package.
 
-The canary tier is deliberately in two of those three places at once, `internal/upstream/` and
-`cmd/`, because the surfaces it sweeps are different: one is what a route returns, the other is what
-the assembled process emits. Their shared vocabulary — the planted value itself — is one exported
-constant rather than a literal in each, so the two tiers cannot drift into sweeping for different
+The canary tier is deliberately in three of those places at once, `internal/upstream/`, `cmd/` and a
+keyed module's own package, because the surfaces it sweeps are different: one is what the shared route
+returns, one is what the assembled process emits, and one is where a key is placed on a request and so
+where its absence from the other hosts is shown. Their shared vocabulary — the planted value itself — is one exported
+constant rather than a literal in each, so the sweeps cannot drift into sweeping for different
 things while reading as one mechanism. The same holds for any test plumbing more than one package's
-tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test` and
-tested beside itself, as `canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline.
+tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test`, as
+`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline. Test plumbing has no
+standing test of its own: that it works is shown once, when it is built or reviewed (a seeded run
+recorded with the change), and the tests that use it carry it from then on.
 
 ### Where a frontend test goes
+
+A test double is called a mock in this repository, whatever it replaces; the words stub, fake and
+stand-in are not used. A library's own identifiers, such as `vi.stubGlobal`, keep their names.
 
 Which runner executes each tier is
 [ADR 0027 rev 1](decisions/0027-frontend-test-runners.md)'s; where a test *sits* is here, because
@@ -75,13 +81,20 @@ Which runner executes each tier is
 - **Unit** — `frontend/src/**/*.test.ts`, beside the source it exercises. Vitest's configured
   population is that glob, so a file matching it is reached and a file outside it is not.
 - **Render** — the framework's own, `frontend/tests/render/*.spec.ts`, one file per obligation, with
-  the stub components a fixture places under `frontend/tests/render/stubs/`; and a module's, in that
+  the mock components a fixture places under `frontend/tests/render/mocks/`; and a module's, in that
   module's own directory. Playwright's root is the frontend package and each population is named to
   it as patterns, so neither is reached by being the runner's default directory.
 - **Shared component** — `frontend/src/lib/<component>/*.spec.ts`, beside the component, mounted through a
   `.mock.svelte` beside the component. A shared component's render spec tests the element against
   itself; a module's render tests cover its integration with shared elements (its data reaches them,
   its settings pass through), not their internals.
+- **Shared test plumbing** — `frontend/tests/unit/` (unit helpers such as `read-mock.ts`) and
+  `frontend/tests/render/` (render helpers such as `moodboard-page.ts`), beside the tiers that import
+  them; not matched by the unit glob, not tests themselves, and with no standing test of their own (as
+  above). What one module tells
+  shared render plumbing (how its places answer, what its card
+  shows) is that module's `<module>.board.ts`, beside its specs: a spec cannot be imported, and
+  `tests/render/` names no module.
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
 part 3; [ADR 0021 rev 6](decisions/0021-repository-layout.md) fixes the directory), which is inside
@@ -233,11 +246,9 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   the test ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)). **The citation is the trace and
   nothing reads a test's name**, so reading a test's obligation means reading the item that cites it.
 
-  **A module's cited tests carry the citing item's id in the name they declare as well** —
-  `TestTST0NN_…`, `test('TST0NN: …')` — so a run naming a failure names the obligation with it. That
-  is a reading aid local to a module's own test files rather than a rule of the tree, and it obliges
-  nothing: a cited test in a module's own files carries the id, a cited test in a framework file does
-  not, and the framework one carrying none is correctly named.
+  **A cited test's declared name carries no item id.** The trace runs one way, from the item outward: the item's
+  `references` entry names the test, and nothing reads a test's name ([`requirements/README.md`](requirements/README.md)
+  § The V&V model: "No test file names a requirement ID").
   What such an entry guarantees, and what editing a referenced test costs, is a property of the
   specification rather than of the suite, so it is stated where the specification is:
   [`requirements/README.md`](requirements/README.md) § The V&V model.
@@ -298,6 +309,10 @@ Put a check at the altitude it is true at:
 
 A check placed by convenience — "here, because a test runner already existed" — instead of by altitude
 is a defect in the suite's architecture, not a neutral choice.
+
+Shared test plumbing, on either stack, acts and measures; the test an item cites judges. A judgement
+in plumbing would change what an item's verification observes without changing the file its
+`references` watch.
 
 ---
 

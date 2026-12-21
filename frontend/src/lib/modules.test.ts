@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import Camping from '../modules/camping/Camping.svelte';
 import Clock from '../modules/clock/Clock.svelte';
+import Crafting from '../modules/crafting/Crafting.svelte';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
 import { modules } from './modules';
 
-/** The JSON body `read` posts, with the fetch stubbed to answer `{}`. */
+/** The JSON body `read` posts, with the fetch mocked to answer `{}`. */
 async function postedBody(read: () => Promise<unknown>): Promise<unknown> {
   let body: unknown;
   vi.stubGlobal('fetch', (_input: RequestInfo | URL, init?: RequestInit) => {
@@ -26,7 +28,7 @@ describe('the module registry', () => {
     expect(modules.clock.read).toBeUndefined();
   });
 
-  it('registers weather, read on the cadence SRS046/SRS047 set', () => {
+  it('registers weather, read on the cadence its requirements set', () => {
     expect(modules.weather.component).toBe(Weather);
     expect(modules.weather.readIntervalMs).toBe(5 * 60 * 1000);
   });
@@ -37,7 +39,17 @@ describe('the module registry', () => {
     expect(body).toEqual({ lat: 42.36, lon: -71.06 });
   });
 
-  it('registers park-wait-times, read on the cadence SRS062/SRS063 set', () => {
+  it('registers camping, read every five minutes', () => {
+    expect(modules.camping.component, 'camping draws with its own component').toBe(Camping);
+    expect(modules.camping.readIntervalMs, 'camping is read every five minutes').toBe(5 * 60 * 1000);
+  });
+
+  it('registers crafting, read every five minutes', () => {
+    expect(modules.crafting.component, 'crafting draws with its own component').toBe(Crafting);
+    expect(modules.crafting.readIntervalMs, 'crafting is read every five minutes').toBe(5 * 60 * 1000);
+  });
+
+  it('registers park-wait-times, read on the cadence its requirements set', () => {
     expect(modules.park_wait_times.component).toBe(ParkWaitTimes);
     expect(modules.park_wait_times.readIntervalMs).toBe(5 * 60 * 1000);
   });

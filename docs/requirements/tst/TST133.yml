@@ -1,0 +1,47 @@
+active: true
+derived: false
+header: |
+  a camping read none of whose places comes back with a campground says why, by its cause
+level: 155
+links:
+- SRS102: J1M7PKj0a9HUZbqF0W_qiCUGmy3ZD9URO3OW_0WLoE8=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: it('hands on only
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 5686f53f7c19e3f406f80754807ad3ffa1bada4d65a1ae54ad1ecfcb1e0df5ff
+  type: file
+- keyword: words a read with no campground by the cause
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 5686f53f7c19e3f406f80754807ad3ffa1bada4d65a1ae54ad1ecfcb1e0df5ff
+  type: file
+- keyword: test(`says why on the card when no campground comes back
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: it('hands the reading on as each place answers
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+- keyword: it('a later pass on which every place fails
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+reviewed: TIDWE75JAHo8FATowEGo5tl_Gayyq8wSuOU4MhXknpI=
+status: accepted
+text: |
+  Given a read in which some place comes back and none with a campground, for each cause its first
+  place meets, having none to show, the source failing and no answer within the time the framework
+  gives one read, apply it, and observe the reading say why by that cause. Given a read in which one
+  place comes back with a campground while every other fails or has none, apply it, and observe that
+  campground handed on and no reason given. Given a read in which some place comes back and none with
+  a campground, because none has one to show or because the source fails, apply it, and observe the
+  card say why.
+verification-justification: |
+  Settles the reading saying why by each cause staged exactly when no place comes back with a
+  campground, and the rendered card saying why when none has one to show and when the source fails.
+  Leaves unproven the rendered card for a read with no answer in time, a failure the staged source
+  does not produce, and whether a viewer across a room reads the card as a failure.
+verification-method: test

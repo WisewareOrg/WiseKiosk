@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  The camping module fetches photos only from its source's own image host, over https
+level: 93
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  A photo's address is third-party record content, so the module fetches photos only from the one
+  publisher it reads (SYS004<!-- Upstream data reaches the display only through the backend -->; the
+  module contract, part 5), which photos of a campground it asks for being
+  SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->'s.
+  It is the crafting module's bound on its photos' host, written again here rather than promoted to
+  the framework, every module standing alone.
+ref: ''
+reviewed: 0JDpLV9RM5nC2L7KkwYT5AdESxKf9ZgJsu2z1yzaHus=
+status: accepted
+text: |
+  The camping module shall fetch photos only from its source's own image host, over https.
+verification-justification: |
+  Settles, at the module's route, no request leaving for an address of each refused class a drawn
+  campground names among fetchable ones, and the image host fetched in any letter case. Leaves
+  unproven a hostile spelling the checks do not stage.
+verification-method: test

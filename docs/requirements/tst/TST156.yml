@@ -4,27 +4,40 @@ header: |
   A kept project is answered for its place whatever its feed later names or answers, until its box changes
 level: 145
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
-reviewed: IIzVaHzHwzNmpInJT96GDx3RZ65-hFaxhurdxhH4LEA=
+- keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  type: file
+- keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+reviewed: GBK0a_KjAx1DxywFqgNAgxs2rnatfxmjO4AfB8FoxkY=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock against a staged source, a project kept
-  in a place, apply, before twenty-four hours have passed since its photo loaded, requests for that
-  place after its post has left the window, after its feed has changed, after its feed has begun to
-  fail, and under another window, and observe each answered with that project, its own title and
-  photo. Given a craft whose recent window equals its count with every place filled, apply, before
-  twenty-four hours have passed, a request for each place at another box, and observe each place
-  chosen for afresh and answered with a project.
+  Given a project kept in a place, apply a request for that place under another window, and observe
+  it answered with that project, its own title and photo. Given, under a driven clock, a project
+  kept in a place, apply, just short of the reselection time its parent states, requests for that
+  place while its post has left the feed, the feed names other posts, or the feed fails, and observe
+  the kept project answered. Given a craft whose recent window equals its count with every place
+  filled, apply, before its reselection time, a request for each place at another box, and
+  observe each place chosen afresh and answered with a project.
 verification-justification: |
-  Settles that a kept project's place outlasts its post leaving the window, the feed changing, the
-  feed failing and another window, and that a box change refills every place even when the window
-  holds no unfetched photo. Leaves unproven a box change across a backend restart.
+  Settles a kept project's place outlasting another window, its post leaving the feed, the feed
+  changing and the feed failing up to just short of its reselection time, and a box change
+  refilling every place even when the window holds no unfetched photo. Leaves unproven a box change
+  across a backend restart.
 verification-method: test

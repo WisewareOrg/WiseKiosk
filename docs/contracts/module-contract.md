@@ -103,25 +103,33 @@ themeparks.wiki — and a new module joins it the same way.
 5. **A route registration** *(upstream-backed only).* One entry in the static, compile-time
    list: a field naming the module's own route type, and that route built in the list's one value,
    which is what binds the schema's path for this source to the library above. Everything the route runs on is written **in the module's own
-   package**, beside the shaping library: the supplier's `Config`, which carries every policy
-   governing the module's upstream calls — success cache TTL, negative cache TTL, rate limit and
-   burst, outbound timeout, and maximum accepted upstream response size — the shared
-   `upstream.Route` over the module's `Fetch`, and the route's constructor, which builds the
-   supplier from that `Config` over the transport it is given. Those values live in the `Config` and
-   nowhere else in code. **The two cache TTLs are read out of the module's requirements**, which carry each value
-   with its rationale; the rate limit and the response size ceiling leave the enumeration by the
-   other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
+   package**, beside the shaping library: a supplier `Config` for each kind of request the source
+   needs (one where all its requests want the same policy), each carrying every policy governing
+   that kind's upstream calls (success cache TTL, negative cache TTL, rate limit and burst, outbound
+   timeout, and maximum accepted upstream response size); the shared `upstream.Route` over the
+   module's `Fetch`, which calls `upstream.Get` with the supplier for each answer's kind of request;
+   and the route's constructor, which builds each supplier from its `Config` over the transport it
+   is given. Those values live in the `Config`s and nowhere else in code. **The two cache TTLs are
+   read out of the module's requirements**, which carry each value with its rationale; the rate
+   limit and the response size ceiling leave the enumeration by the other route, as the module's own free choices with a written record ([§ Writing the module's requirements](#writing-the-modules-requirements)).
    They live there rather than in a framework default because a figure chosen against one source is
    that source's, and a second module arriving at the same figures is what would make them worth
    holding centrally. The outbound timeout is that second case: the routes arrived at the same
    figure for the same reason, so it has a framework default, `upstream.DefaultTimeout`. The `Config`
    still names its timeout, normally that default, and a module may refine it against its source. A
    module that must hold a processed value, not the source's answer, holds it in its own route; that
-   hold's figure is a constant beside the `Config`, read out of a requirement as a TTL is
-   (crafting's one hold, `photoHold`, is twenty-four hours from the moment a photo answered: the card's
-   hold, kept for the box it was made for, is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
-   and the photo record's, kept per photo and box, is
-   SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s).
+   hold's figure is read out of a requirement as a TTL is, and is a constant beside the `Config` until a
+   second module arrives at the same figure for the same reason, when it is held centrally as the timeout
+   is. The mood-board hold is that second case: crafting and camping hold their cards and photo records
+   for the same twenty-four hours, so the figure is `moodboard.Hold`, in the mood board both routes are
+   built on. (Crafting's card is held for twenty-four hours from the start of the fill that made it, kept for the
+   box it was made for, and is SRS076<!-- The crafting module shows each craft a settled sample of different projects from its window's newest, each with its own title and photo, until its box changes or its reselection at twenty-four hours -->'s,
+   and the photo record, kept per photo and box from the moment that photo answered, is
+   SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->'s; camping's card hold is
+   SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->'s, and its list and photo holds are
+   SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->'s.)
+   The frontend shares the same way: the place reader, the rotation and the shell the two mood-board
+   modules draw live in `frontend/src/lib/moodboard`.
 
    The module provides, in that same package, **the route's schema handler**: the method the
    generated server interface declares for this path, whose one-line body hands the request to the
@@ -310,8 +318,10 @@ failure requires, and SRS001<!-- A failed module shows why, and only that module
 between modules, but neither reaches inside one module's reply. Park-wait-times states it for the
 parts of its response
 (SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->),
-and crafting for its crafts and places
-(SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). Why it is not a
+crafting for its crafts and places
+(SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->),
+and camping for its places
+(SRS102<!-- A failure costs the camping card only what failed, and in a read in which any place comes back the card says why if and only if none has a campground -->). Why it is not a
 framework item, and what reopens that, is
 [ADR 0012 rev 4](../decisions/0012-module-requirements-in-tree.md)'s.
 
@@ -369,7 +379,7 @@ its route's worst case, its sequential outbound calls at that timeout or the bud
 sets on them, below the deadline the page
 holds one read to ([`ARCHITECTURE.md`](../ARCHITECTURE.md) § Backend). Crafting
 keeps the default and the page asks for one card per place, one at a time, a free choice that meets
-SRS089<!-- The crafting module's reads neither hold up the display nor grow the module's memory, however many places they fill -->,
+SRS089<!-- The crafting module leaves the display unhindered for as long as it runs, however many places it fills -->,
 a read begun during a pass joining it. Each request has the deadline to itself and carries no read
 signal
 (SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->). That is a stated exception to the
@@ -446,12 +456,104 @@ capability survives the swap and becomes the test a candidate supplier is held t
 moves slower than the freshness figure, or that will not be asked as often as the rate figure
 allows, is a source this module cannot use.
 
-The route's two cache TTLs and the module's poll cadence are read out of those items rather than
-picked at the keyboard. Its rate limit is not: what the supplier `Config`'s rate figure is, is a free choice with
-the record above, and what a module does not restate is that the rate is bounded at all and not left
-for an operator to tune
+Each supplier `Config`'s two cache TTLs and the module's poll cadence are read out of those items
+rather than picked at the keyboard. Its rate limit is not: what each supplier `Config`'s rate figure
+is, is a free choice with the record above, and what a module does not restate is that the rate is
+bounded at all and not left for an operator to tune
 (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->) — the
 framework obliges that there be a bound, and the module says what the figure is.
+
+**Camping's record.** Camping takes the crafting module's design and differs only where its source
+does, each figure below being crafting's rule applied to camping's data. Nothing in the
+specification could be read to produce any of them, so this section is their record; where a
+requirement owns a figure, the record names the requirement rather than the figure.
+
+*How long it waits, and what one request costs.* Camping keeps `DefaultTimeout` for both its
+suppliers, and the page asks for one place at a time, a free choice that meets
+SRS118<!-- The camping module leaves the display unhindered for as long as it runs, however many places it fills -->,
+each request with the deadline to itself and no read signal
+(SRS102<!-- A failure costs the camping card only what failed, and in a read in which any place comes back the card says why if and only if none has a campground -->),
+the stated exception to the deadline the page gives one read that crafting takes. A cold place
+request's worst case is its source's list where none is held, then the drawn campground's park and
+each of its photos asked one after another, as many as the request names, every call at
+`DefaultTimeout`, plus judging the list and shaping the photos, whose cost on the display's `armv6l`
+host is the on-device check's to measure, plus any wait behind a fill an earlier request left
+running. The list is asked only as
+SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->
+allows, so only the first cold place after the held list lapses carries it. A request the page gives
+up on leaves its fill running and the campground kept, so the next request for that place gets it.
+
+*Its buckets.* The records supplier is asked once for the list and once for each place's park in a
+cold reading, so its burst is 1 + 24 = 25 at the largest count; the photos supplier is asked once
+for each photo of each place, so its burst is 24 × 14 = 336 at the largest count and photo number.
+Each admits 10 a minute, as crafting's do, which keeps the records supplier's most in an hour, 25 +
+60 × 10 = 625, below the 1,000 an hour its source publishes for one key; the image host is asked
+without a key and publishes no allowance. A fill the bucket refuses fails like any other and leaves
+its place to the next read.
+
+*Its ceilings.* The records cap is 8 MiB, about twice the largest answer its shaping is exercised
+against, its source's whole list in one answer (4,438,207 B, 665 campgrounds, as read on
+2026-12-17). A park's record is two orders of magnitude smaller and shares the cap, the supplier
+holding no answer, so the raw list lingers at most until the next write. The photo ceiling is 1 MiB,
+a transient download bound set above the largest resized photo sampled from the image host at the
+width the route asks for, 1000 px (712,772 B, the largest of 60 sampled on 2026-12-19, whose median
+was 242,634 B), which is crafting's rule for its own. A
+decoded photo is bounded besides at 2,000,000 px, crafting's figure, below most originals the host
+publishes (34 of 38 sampled on 2026-12-17, a median of 12 Mpx), which are refused from their headers.
+
+*Its holds.* Which success and failure each supplier holds, and what the route holds itself, are the
+design's; how long each is held is a requirement's. The records supplier holds no success and holds
+a failure for
+SRS106<!-- While its source is failing, the camping module asks it for the list or any one park at most once in five minutes -->'s
+span. The photos supplier holds no failure: the mood board's record of each photo that answered, kept for
+its box for
+SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->'s
+span, decides which photo is asked for again. The route holds the eligible campgrounds of one list
+answer, the list being several megabytes, for the span
+SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day -->
+allows; the mood board holds each place's campground for the box it was
+made for until its reselection, as it holds crafting's card
+(SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->).
+The page reads the module every five minutes, as it reads crafting, a free choice: it is how soon a
+reselected or refilled place reaches the screen, which nothing in the specification bounds. The
+defaults for the count of places and the photos per campground are set in the configuration schema
+([`schema.json`](../../frontend/src/config/schema.json)); the interval's is
+SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->'s,
+its floor rule needing one.
+
+*Its remaining free choices.* The mood board serves one request at a time, holding its lock across the
+list, park and photo requests, so at most one outbound request is in flight. It fills an empty place
+with a campground drawn at random from the eligible ones no place holds, which is how it comes in time to show every campground, as
+SRS095<!-- While its source answers, the camping module shows a different campground in each place, or every one it may show where fewer, each for a day, and in time every one it may show -->
+obliges, and asks for that campground's first photos on its image host, in the order its list names
+them, as many as the request names. A photo that fails without timing out, whether refused by the host, over a ceiling, or not decoding
+as a JPEG or a PNG image, the decoders the backend registers, is left out of its campground's photos
+and the next is asked for; a photo that times out ends the asking, keeping the photos that have
+already landed, unless none has yet landed and the page still waits for the place, when the next is
+asked for; the photos not asked are asked for on the place's next request. A kept campground's card is not frozen: each later request for its place asks again,
+on the same terms and in list order, for each photo the request names that has not landed and that
+the mood board's record does not hold, adding each that lands in its list position; a landed photo is
+not asked for again, and the card's reselection stays a day from its draw. A place none of whose
+campground's photos is admitted is answered with the first failure met, by its cause, and chosen for
+afresh on the next read. Each photo is shaped as crafting's is:
+cut about its centre to the box's proportions, scaled down and never up, and encoded as a JPEG at
+quality 85, with a transparent area left black. The key travels as a request header, which keeps it out of every cached answer's key and out of any failure that echoes an address, the leak paths
+SRS008<!-- No secret value in any backend output -->
+names; SRS091<!-- The deployer's key for the camping module's source reaches no host but its records host -->
+obliges only that it reaches no host but the records host. A request names a place and a number of photos within
+the configuration's bounds
+(SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->),
+and a box whose width and height are each at least 1, with no upper bound: the photo is never
+enlarged, so the box does not bound what the route allocates.
+
+*Two figures beyond the enumeration's list.* It asks its source's list with a limit of 1,000, one
+and a half times the 665 campgrounds of the list the records cap is argued from, so one answer
+carries the whole list; were the source to publish more than the limit, the module would draw from
+what came back, and were the list to outgrow the records cap, every empty place would fail until the
+cap is raised. And it asks the image host for each photo resized, because the host publishes most of
+its photos larger than the decode bound and would otherwise have them refused. The width it asks for
+is 1000 pixels, a cap on the size of the image host's answer, within the photo ceiling and the decode
+bound: a box wider than 1000 device pixels gets the 1000-pixel photo.
 
 Four of [`TESTING.md`](../TESTING.md)'s tiers bear on a module's decomposition, and one of them
 bears on every module's. The Render tier reads the component of part 1, which is what that document
@@ -537,18 +639,19 @@ UI design spec above.
    a captured or hand-written upstream response.
 2. *(every module)* Add the module's section to the configuration schema and check an example
    configuration by loading it in the page.
-3. *(upstream-backed only)* Write the supplier's `Config` in the module's own package, carrying
-   every policy of its upstream calls — success TTL, negative TTL, rate limit and burst, outbound
-   timeout, maximum response size. The two
-   cache TTLs carry the values the module's requirements
-   settled; the outbound timeout starts from the framework default and may be refined; the rate
-   limit and the response size are free choices, and this step is where each one's record is owed
-   ([§ Writing the module's requirements](#writing-the-modules-requirements)). Write the module's
-   `Fetch` beside it, judging the generated request and calling `upstream.Get` for each upstream
-   answer it needs, and the `upstream.Route` over it; write the route's schema handler as the one
-   line handing the request to that route; write the route's constructor, which builds the supplier
-   from `Config` over the transport it is given; then add the field naming the route type to the
-   shared registration list, and the route built over the assembly's transport to its value.
+3. *(upstream-backed only)* Write a supplier `Config` for each kind of request the source needs in
+   the module's own package, each carrying every policy of that kind's upstream calls — success TTL,
+   negative TTL, rate limit and burst, outbound timeout, maximum response size. The two cache TTLs
+   carry the values the module's requirements settled; the outbound timeout starts from the
+   framework default and may be refined; the rate limit and the response size are free choices, and
+   this step is where each one's record is owed ([§ Writing the module's
+   requirements](#writing-the-modules-requirements)). Write the module's `Fetch` beside them,
+   judging the generated request and calling `upstream.Get` for each upstream answer it needs, with
+   the supplier for that answer's kind of request, and the `upstream.Route` over it; write the
+   route's schema handler as the one line handing the request to that route; write the route's
+   constructor, which builds each supplier from its `Config` over the transport it is given; then
+   add the field naming the route type to the shared registration list, and the route built over the
+   assembly's transport to its value.
 4. *(upstream-backed only)* Add the module's payload and the request it answers to the boundary
    schema as named components, and tag the path `module-route`; the generated types both sides
    consume are emitted from them. Nothing in the build reads the tag, so it is not a step a red build
@@ -561,7 +664,7 @@ UI design spec above.
    upstream-backed, declare the `reachable` prop and honour the stand-down it signals
    ([§ An unavailable module and an unreachable backend are different states](#an-unavailable-module-and-an-unreachable-backend-are-different-states)).
 6. *(upstream-backed only)* Set the module's poll cadence to what its freshness obligation comes to,
-   and check it against that route's TTL
+   and check it against the success TTLs its route's supplier `Config`s carry
    ([§ Cadence and TTL are chosen together](#cadence-and-ttl-are-chosen-together)).
 7. *(every module)* Confirm the dependency direction still runs modules → framework, and that no
    shared framework source names the new module beyond its registration entry

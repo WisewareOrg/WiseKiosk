@@ -1,32 +1,45 @@
 active: true
 derived: false
 header: |
-  A kept project is scheduled for reselection at twenty-four hours after its photo loaded, and the next read shows its place's new project
+  A kept project is scheduled for reselection at the time its parent states, and the next read shows its place's new project
 level: 129
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
-- keyword: 'test(''TST107:'
+- keyword: test('shows a changed answer on the next read
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: CnDIBRP32mTqcFKAvax7mJSjqrVi8GNLF8PrIMQcj1I=
+- keyword: test('hands a module its next reading on its interval without reloading
+    the page'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
+  type: file
+- keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+reviewed: 3uCkJ4o5V5VnUe3DDWBp_bcCZ8yzEvgvv4FuSrJVe5A=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock, a project kept in its place, apply a
-  request for that place just short of twenty-four hours after its photo loaded and another once they
-  have passed, and observe the kept project answered for the first and the place chosen for afresh
-  from the window's newest for the second. Given, on the rendered page, a staged answer for a place
-  that changes between reads, apply the next read, and observe the changed answer shown without a
-  reload.
+  Given, under a driven clock, a project kept in its place, apply a request for that place just
+  short of the reselection time its parent states and another once that time has passed, and observe
+  the kept project answered for the first and the place chosen afresh from the window's newest for
+  the second. Given a place whose answer changes between reads, apply the next read, and observe the
+  changed answer shown without a reload.
 verification-justification: |
-  Settles the reselection on each side of its twenty-four hours, and that a read's new answer for a
-  place reaches the screen without a reload. Leaves unproven the reselection across a real day.
+  Settles, at the module's route, the reselection on each side of its time, and, on a rendered
+  page, a read's new answer for a place shown without a reload. Leaves unproven the reselection
+  across a real day on a running backend.
 verification-method: test

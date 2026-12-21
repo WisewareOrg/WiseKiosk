@@ -90,7 +90,7 @@ func showWaitMinutes(p *int) string {
 	return fmt.Sprintf("%d", *p)
 }
 
-func TestTST073_ShapingBuildsTheParksRidesFromTheCapturedResponse(t *testing.T) {
+func TestShapingBuildsTheParksRidesFromTheCapturedResponse(t *testing.T) {
 	rides, err := shapeRides(liveResponseBytes(t), noExclusion)
 	if err != nil {
 		t.Fatalf("shapeRides: unexpected error: %v", err)
@@ -189,7 +189,7 @@ func TestShapeWaitReadsEveryStatusTheSourceDeclares(t *testing.T) {
 	}
 }
 
-func TestTST073_AResponseMissingAValueTheRideNeedsIsNotShaped(t *testing.T) {
+func TestAResponseMissingAValueTheRideNeedsIsNotShaped(t *testing.T) {
 	cases := map[string]func(read map[string]any){
 		"an attraction with no name": func(read map[string]any) {
 			rows := read["liveData"].([]any)
@@ -261,7 +261,7 @@ func TestShapeRidesFiltersAnOperatingRowWithNoPostedWait(t *testing.T) {
 	}
 }
 
-func TestTST073_ShapingBuildsTheParksHoursFromTheCapturedResponse(t *testing.T) {
+func TestShapingBuildsTheParksHoursFromTheCapturedResponse(t *testing.T) {
 	// Read in the entry's own -04:00 offset.
 	now := time.Date(2026, 9, 13, 12, 0, 0, 0, time.UTC)
 
@@ -484,7 +484,7 @@ func TestLiveAndScheduleURLsNameTheParksEntity(t *testing.T) {
 	}
 }
 
-func TestTST079_ThePolicyHoldsAnAnswerNoLongerThanTheFreshnessBound(t *testing.T) {
+func TestThePolicyHoldsAnAnswerNoLongerThanTheFreshnessBound(t *testing.T) {
 	policy := Config()
 
 	const bound = 5 * time.Minute
@@ -493,7 +493,7 @@ func TestTST079_ThePolicyHoldsAnAnswerNoLongerThanTheFreshnessBound(t *testing.T
 	}
 }
 
-func TestTST080_ThePolicyComesToOnceEveryFiveMinutesForAPark(t *testing.T) {
+func TestThePolicyComesToOnceEveryFiveMinutesForAPark(t *testing.T) {
 	policy := Config()
 
 	const bound = 5 * time.Minute
@@ -507,7 +507,7 @@ func TestTST080_ThePolicyComesToOnceEveryFiveMinutesForAPark(t *testing.T) {
 	}
 }
 
-func TestTST081_ThePolicyComesToOnceEveryFiveMinutesForAFailingPark(t *testing.T) {
+func TestThePolicyComesToOnceEveryFiveMinutesForAFailingPark(t *testing.T) {
 	policy := Config()
 
 	const bound = 5 * time.Minute
@@ -551,7 +551,7 @@ func (s *successTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	}, nil
 }
 
-func TestTST080_IntegrationParkKeysAreCachedIndependently(t *testing.T) {
+func TestIntegrationParkKeysAreCachedIndependently(t *testing.T) {
 	live := liveResponseBytes(t)
 	schedule := scheduleResponseBytes(t)
 
@@ -613,10 +613,10 @@ func (f *failingTransport) RoundTrip(*http.Request) (*http.Response, error) {
 	}, nil
 }
 
-func TestTST081_IntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval(t *testing.T) {
+func TestIntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval(t *testing.T) {
 	transport := &failingTransport{}
 
-	// A short real interval: the supplier's fake clock is package-private to upstream.
+	// A short real interval: the supplier's mock clock is package-private to upstream.
 	const shrunkBound = 100 * time.Millisecond
 	cfg := Config()
 	cfg.NegativeTTL = shrunkBound

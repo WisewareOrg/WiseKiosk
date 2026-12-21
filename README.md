@@ -1,8 +1,8 @@
 # WiseKiosk
 
-A config-driven smart-mirror display. A full-screen browser page renders a fixed set of four modules
-— `clock`, `weather` (Open-Meteo), `park_wait_times` (themeparks.wiki), and `crafting` (the allfreeknitting.com, allfreesewing.com and
-favequilts.com feeds) — from a handful of public APIs, running unattended on a display
+A config-driven smart-mirror display. A full-screen browser page renders a fixed set of five modules
+— `clock`, `weather` (Open-Meteo), `park_wait_times` (themeparks.wiki), `crafting` (the allfreeknitting.com, allfreesewing.com and
+favequilts.com feeds), and `camping` (National Park Service campground and park records) — from a handful of public APIs, running unattended on a display
 behind one-way glass. What that glass returns where the display carries nothing is the point rather
 than a side effect: the page spends what light it spends on what it presents,
 and next to none anywhere else, so the surface it does not fill is mirror (SYS008<!-- The surface carrying no content is a mirror -->). How much that
@@ -58,8 +58,8 @@ Nothing is inherited from any prior mirror framework, and there is no compatibil
 The backend serves the page, `/api/*` and `/healthz` from one origin. These recipes run the whole
 app against the working tree — no configuration authored by hand, no edit to the shipped recipe. The
 local display configuration is seeded from `deploy/config.example.json` into the gitignored
-`frontend/public/config.json` on first run, and edited there; weather is keyless (Open-Meteo), so the
-data is live with no secrets to supply.
+`frontend/public/config.json` on first run, and edited there; weather is keyless (Open-Meteo), so it is live with no secrets to supply;
+camping needs a key file named by `NPS_API_KEY_FILE` and shows its failure without one.
 
 ```sh
 just serve          # terminal 1: the backend, reloading on change

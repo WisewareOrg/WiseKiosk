@@ -1,0 +1,56 @@
+active: true
+derived: false
+header: |
+  a shown campground keeps its place for its day, and the next read shows the one drawn afresh
+level: 159
+links:
+- SRS095: pLxB4Kg8anFMn0TqdLlCmEsoRDJPskn-sLGwF47xc7o=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: test('shows a place drawn afresh
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: test('hands a module its next reading on its interval without reloading
+    the page'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
+  type: file
+- keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestAnAmendedCardKeepsTheHeldMomentAndANilOrFailedAmendLeavesThePlace
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestAKeptCampgroundIsAnsweredAfterTheListItCameFromHasExpiredAndTheSourceDropsOrChangesIt
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+reviewed: nYmKK_WZxhC4aWzUj74fJr7f8gG4k5FBwxUQU2qXx1k=
+status: accepted
+text: |
+  Given, under a driven clock, a campground shown in a place, apply requests for that place before its
+  day has passed since its place was filled, while the list drops or changes it, or the request asks
+  another number of photos, and observe the same campground answered; apply a request just short of
+  its day after its place was filled and one once its day has passed, and observe the same campground
+  and then the place drawn afresh. Given a place drawn afresh, apply the next read, and observe the
+  new campground shown without a reload.
+verification-justification: |
+  Settles, at the module's route, a campground keeping its place through the list dropping or
+  changing it and another number of photos, its place drawn afresh on each side of its day, and, on
+  a rendered page, the next read showing the new campground without a reload. Leaves unproven the
+  day across a real day on a running backend, and a place kept across a backend restart, which drops
+  what is held.
+verification-method: test

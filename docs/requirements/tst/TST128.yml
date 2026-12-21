@@ -1,0 +1,31 @@
+active: true
+derived: false
+header: |
+  campgrounds without trailer or RV use, an image-host photo or a description are left out
+level: 150
+links:
+- SRS096: MjNEN4_5PpREUNp3oQFwatkAQDCMNtDIJyoJ0QnUfd4=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPhotoIsACandidate
+  path: backend/internal/modules/camping/camping_test.go
+  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
+  type: file
+- keyword: func TestAPlaceIsAnsweredWithTheNameAndStateTheModulesRulesGiveAndNeverAnIneligibleCampground
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+reviewed: Cpg5mVfXBU4Uf8yZm8nT8p0Yj83LGh3OwkbBFGSH_d4=
+status: accepted
+text: |
+  Given captured records, apply the module's judgement of the candidates to a campground allowing
+  neither trailers nor RVs; to one whose only photos are off the image host or on it over http,
+  which the module may not fetch; to one with an empty description of its own and one whose
+  description is only whitespace; and to campgrounds allowing trailers only, RVs only, or whose only
+  photo is on the image host; and observe the first four left out and the rest kept.
+verification-justification: |
+  Settles each exclusion and its boundary cases on the records captured. Leaves unproven that the
+  source's account of a campground is true of it.
+verification-method: test

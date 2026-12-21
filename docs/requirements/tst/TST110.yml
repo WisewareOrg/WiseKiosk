@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  A photo that answers is fetched at most once in twenty-four hours for one box, whatever asks for it
+  A photo that answers is fetched at most once in its parent's interval for one box, whatever asks for it
 level: 132
 links:
 - SRS085: EIc3DjCYTeCIY9po48C0wgWJSQ5svwo_P97CvIZfStw=
@@ -9,24 +9,40 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
-- keyword: func TestTST110_RequestsAtOnceForOnePlaceFetchItsPhotoOnceThoughTheFirstGivesUp
+- keyword: func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
-reviewed: 4hiOIvXpSHKx6z07AHvfaH3GtiSf6ZXl0ClyAmN76mM=
+- keyword: func TestRecordNotesABodyOrARefusalAndNothingElse
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: func TestASecondServeWaitsWhileAFillRuns
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+reviewed: jj6DKBVc599oGf8MsxwAoglnZ1AOcBxT0raJaMPgMjA=
 status: accepted
 text: |
-  Given, at the module's route under the module's own clock against a staged source, a photo fetched
-  for a place at a box, apply, up to just short of twenty-four hours after the fetch and at that box,
-  a later request for its place under another window, requests for that place at once, and a request
-  for a place of another craft whose feed names the same post, and observe the photo
-  not fetched again; and, given a photo that answers but will not decode, its place asked for twice,
-  observe it fetched once.
+  Given, under a driven clock, a project's photo fetched for a place at a box, apply, at that box, a
+  request for that place under another window, a request for a place of another craft whose feed
+  names the same post, and a request for that place just short of its parent's interval later, and
+  observe the photo not fetched again; given a photo that answers but will not decode, apply two
+  requests for its place, and observe it fetched once.
 verification-justification: |
-  Settles the once-a-day ceiling for one box whatever asks, a refused photo included, at the edge of
-  its day. Leaves unproven the bound across a backend restart, the photo record being in memory.
+  Settles, at the module's route, one photo at one box not fetched again up to just short of its
+  parent's interval whatever asks for it, a photo that will not decode included. Leaves unproven the
+  bound across a backend restart, the photo record being in memory.
 verification-method: test

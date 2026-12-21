@@ -9,29 +9,38 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST112: shows one project'
+- keyword: test('shows one project at a time
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-- keyword: 'test(''TST112: a reply landing'
+- keyword: test('a place answering before the turn shown
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-- keyword: 'test(''TST112: a reply outstanding'
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+- keyword: test('keeps handing a module its last reading while its next read is outstanding'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
   type: file
-- keyword: 'test(''TST112: a place answering before'
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bfb0708984098c51c4c0da8213d47b1eba5517bcfd03ef1677dab4397e9e9805
+- keyword: it('keeps each place’s last answer in the reading until the next pass answers
+    it'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
   type: file
-reviewed: 7I7njuuT3a250NbIotiPVkUJH5TR82e4SMwFyLxmRrk=
+- keyword: test('moves to the next turn by key
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  type: file
+- keyword: test('restart returns the rotation to its first turn
+  path: frontend/src/lib/moodboard/carousel.spec.ts
+  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  type: file
+reviewed: Up70OJCnBv2jM3OdYcT4FYhUJIscCcY_rmxcvnFeFBM=
 status: accepted
 text: |
-  Given a rendered page under a driven clock at a configured interval other than the schema default,
-  apply turns, a read landing mid-turn, and a read left outstanding, and observe one project shown at
-  a time in the order handed, the rotation advancing at each interval, the turn after a landed read
-  being the next in order rather than the first, and the turns advancing while a read is outstanding.
+  Given, under a driven clock, a configured interval other than the schema default, apply turns, a
+  read landing mid-turn, and a read left outstanding, and observe one project shown at a time in the
+  order handed, the rotation advancing at each interval, the turn after a landed read being the next
+  in order rather than the first, and the turns advancing while a read is outstanding.
 verification-justification: |
   Settles, on a rendered page under a driven clock at a non-default interval, that one project shows
   at a time in the order handed, the rotation advancing at each interval, and that a read landing

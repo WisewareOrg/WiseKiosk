@@ -1,0 +1,28 @@
+active: true
+derived: false
+header: |
+  While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day
+level: 106
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  The source is somebody else's free service and each request also costs the host the backend runs on,
+  while its list and a published photo change over weeks, so asking more than daily buys a viewer
+  nothing, the framework's rate bound standing behind it
+  (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->). What is
+  held to meet it is the module contract's camping record.
+ref: ''
+reviewed: W2Yc2T6ovP8xmNmZ5I04kfi1UEVkATYpJsX_tTO1HDg=
+status: accepted
+text: |
+  While its source answers, the camping module shall ask it for nothing a campground it draws to show
+  does not need, and for the list, or for a photo, no more than once in twenty-four hours, or until
+  the display's configuration changes if that is sooner.
+verification-justification: |
+  Settles, at the module's route, parks asked no more often than a read has places with none, a
+  drawn campground's photos alone fetched and no more than a request asks, and the list and a photo
+  at its box each asked once up to just short of twenty-four hours whatever camping asks, a photo
+  that will not decode included. Leaves unproven a path no staged request reaches, the bounds across a
+  backend restart, which drops what is held, and what the source makes of the rate.
+verification-method: test

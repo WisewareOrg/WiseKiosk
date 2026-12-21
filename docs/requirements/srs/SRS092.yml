@@ -1,0 +1,29 @@
+active: true
+derived: false
+header: |
+  A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value
+level: 95
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  Twenty-four keeps the rotation within what its bar draws as segments and fourteen is the most photos
+  any eligible campground carried as read on 2026-12-17, the floor's figures being measured and argued
+  in the module's UI design spec (Foot; The turn floor). An omitted interval rises to the floor so
+  that raising the photo count never refuses a configuration that set no interval.
+ref: ''
+reviewed: 72MWYZPPzLVazYks3bAUKe00wjvJTlbI7sLL-KVRtHQ=
+status: accepted
+text: |
+  The camping module shall let a deployer set how many campgrounds the display shows (1 to 24), how
+  many photos each (1 to 14) and how long each is shown, no shorter than the time a campground's turns
+  need to reveal its name and hold each photo, an omitted interval taking the longer of 45 seconds and
+  that floor, and any other value being refused.
+verification-justification: |
+  Settles, in the configuration's validation, each bound admitted at it and refused just past it, a
+  key the module does not offer refused, the floor at every photo count and the omitted interval on
+  each side of 45 seconds, and, in the page's read, the configured count and photo number
+  reaching the requests. Leaves unproven what the largest reading costs the hosts, which
+  SRS118<!-- The camping module leaves the display unhindered for as long as it runs, however many places it fills -->
+  bounds, and that the floor's figures hold for a viewer and for names the source publishes later.
+verification-method: test

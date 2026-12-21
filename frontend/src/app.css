@@ -49,6 +49,9 @@
   --type-body-weight: 600;
   --type-caption: 1.7vh;
   --type-caption-weight: 600;
+  --type-prose: 1.9vh;
+  --type-prose-weight: 400;
+  --type-prose-line-height: 1.35;
 
   /* Spacing scale, in the same unit as the type scale. */
   --space-xs: 0.5vh;

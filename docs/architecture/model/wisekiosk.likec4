@@ -29,6 +29,7 @@ specification {
   tag SYS010
   tag SYS011
   tag SYS012
+  tag SYS013
   tag SRS001
   tag SRS002
   tag SRS003
@@ -109,7 +110,19 @@ specification {
   tag SRS087
   tag SRS088
   tag SRS089
+  tag SRS090
+  tag SRS091
+  tag SRS092
+  tag SRS095
+  tag SRS096
+  tag SRS097
+  tag SRS102
+  tag SRS103
+  tag SRS106
+  tag SRS107
   tag SRS116
+  tag SRS118
+  tag SRS119
 }
 
 model {
@@ -254,9 +267,8 @@ model {
           through the type generated from the boundary schema, against the
           constraint this module declares, and asks the upstream client for the
           craft's feed and for the photo it names with its own mappings, its
-          suppliers holding no success. Holds each place's card for the box it
-          was made for until its hold ends, and fills an empty place from
-          its feed and a photo, choosing from the newest in the craft's window
+          suppliers holding no success. Fills an empty place from its feed and a
+          photo, choosing from the newest in the craft's window
           and leaving out posts with no photo, filed under a category that holds
           no project, or titled as an eBook or lookbook. Puts across the
           boundary a place's project as its title and its photo shaped to the box, as the
@@ -265,6 +277,52 @@ model {
           feeds name and only when its bytes are a JPEG or a PNG image. Owns the Config of the
           suppliers it asks through, the photos' holding no failure. Its mappings are pure, reading nothing and
           calling nothing.
+        '''
+      }
+
+      campingShaping = component 'Camping shaping' {
+        #SRS092
+        #SRS095
+        #SRS096
+        #SRS097
+        #SRS102
+        #SRS119
+        link ../../../backend/internal/modules/camping
+        description '''
+          The camping module's half of this container. Judges the place,
+          number of photos and box the request carries for one place, decoded
+          through the type generated from the boundary schema, against the
+          constraint this module declares, and asks the upstream client for
+          its source's list, the drawn campground's park and its photos with
+          its own mappings, its suppliers holding no success. Holds the
+          eligible campgrounds of one list answer for a day, and fills an
+          empty place with a campground drawn at random from those no place
+          holds, leaving out campgrounds a trailer or RV cannot use or that
+          lack a photo or a description. Names each without the source's
+          administrative tails and places it by its park and the state it can
+          establish. Puts across the boundary a place's campground with its
+          photos shaped to the box, as the module contract's camping record
+          states, or that the place has none. Owns the Configs of the two
+          suppliers it asks through, one for the list and parks and one for
+          the photos, the photos' holding no failure. Its mappings are pure,
+          reading nothing and calling nothing.
+        '''
+      }
+
+
+      moodBoard = component 'Mood-board machinery' {
+        link ../../../backend/internal/photo
+        link ../../../backend/internal/moodboard
+        description '''
+          The machinery the mood-board modules share. Holds each place's card
+          for the box it was made for until its hold ends, fills one place at a
+          time under a context the page cannot cancel, and keeps the record of
+          photos answered, so a photo is asked for at most once in the hold for
+          one box. Admits a photo as a JPEG or a PNG that decodes within a pixel
+          bound, cuts the largest centred part with the box's proportions,
+          scales it down to the box without enlarging it and returns it as a
+          JPEG, and admits a photo's address only on a named host, over https,
+          with no userinfo and no explicit port.
         '''
       }
 
@@ -453,6 +511,36 @@ model {
           stands this module down.
         '''
       }
+
+      camping = component 'Camping' {
+        #SYS013
+        #SRS092
+        #SRS095
+        #SRS097
+        #SRS102
+        #SRS107
+        #SRS118
+        #SRS119
+        description '''
+          Renders a sample of trailer and RV campgrounds into the region the
+          configuration gives it, one campground at a time, each as a photo
+          turn that steps through the campground's photos and a text turn
+          carrying the park's description over the campground's, both headed
+          by the campground's name over its park and state, and advancing on
+          its own clock at the interval its configuration sets, which it
+          refuses below the floor its header and photos need. A header line it
+          cannot hold at once is moved to bring the rest of it into view. Asks
+          for each place in turn, each request given the framework's read time
+          to itself, up to the count and with the photos per campground its
+          configuration names, at the box it draws the photos in, and shows
+          each campground as it arrives, and draws a read none of whose places
+          came back with a campground as the module's failure, worded by its
+          cause, the only turn. It draws what it is given: the reading is its
+          host's, on the cadence that keeps what a viewer reads from falling
+          far behind the source, and a backend that is gone stands this module
+          down.
+        '''
+      }
     }
 
     // Deliberately server->client, terminating on a container (../../ARCHITECTURE.md § Frontend).
@@ -470,6 +558,10 @@ model {
     weatherShaping -> upstreamClient 'Gets the answer for an address, mapped'
     waitTimesShaping -> upstreamClient 'Gets live and schedule answers, per park, mapped'
     craftingShaping -> upstreamClient 'Gets a craft feed and the photo it names, for each place, mapped'
+    craftingShaping -> moodBoard 'Holds each place\'s card and the photos answered, and shapes a photo to its box'
+    routeHandler -> campingShaping 'Calls Fetch'
+    campingShaping -> upstreamClient 'Gets the list, and the park and photos of the campground drawn, for each place, mapped'
+    campingShaping -> moodBoard 'Holds each place\'s card and the photos answered, and shapes a photo to its box'
     apiRouting -> routeHandler 'Writes through the shared rejection'
     upstreamClient -> secretResolution 'Resolves the secret, where one is named'
 
@@ -536,6 +628,26 @@ model {
     #SRS083
     #SRS084
     #SRS085
+    technology 'HTTPS'
+  }
+
+  nps = system 'National Park Service' {
+    description '''
+      The campground service the camping module reads: the National Park
+      Service's data API for campground and park records, asked with a key,
+      and the image host their photos are served from, asked without one.
+      One publisher, one source, final for this module. Run by somebody else
+      and outside the boundary. Which service this is, is an edit to this
+      repository: no requirement names it, and the module's obligations are
+      written against a campground source rather than against this one.
+    '''
+  }
+
+  upstreamClient -> nps 'Fetches the campground list and park records, and the photos they name' {
+    #SRS090
+    #SRS091
+    #SRS103
+    #SRS106
     technology 'HTTPS'
   }
 

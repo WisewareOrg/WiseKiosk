@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  A failure costs the camping card only what failed, and in a read in which any place comes back the card says why if and only if none has a campground
+level: 105
+links:
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  On the display's host one cold place can take many seconds to fill (the module contract's camping
+  record), and neither SYS001<!-- Failure is legible and proportionate --> nor
+  SRS001<!-- A failed module shows why, and only that module --> reaches inside one module's
+  reading, which is why each module states this for itself (the module contract, § Writing the
+  module's requirements). The card says why exactly when the confinement leaves it nothing to show,
+  and how it says why by cause is the module's UI design spec's (States).
+ref: ''
+reviewed: buksJKTBecLeE-6wbIm30fDL2WqjoAU6vBBdahsk-og=
+status: accepted
+text: |
+  A failure shall cost the camping module's card only what failed: every campground the backend
+  answers within the time the framework gives one read is shown, and, in a read in which any place
+  comes back, with a campground or as having none, the card says why if and only if none comes back
+  with a campground.
+verification-justification: |
+  Settles each source failure staged confined to its place, every campground answered within the
+  time the framework gives one read shown whatever the others do, the reading saying why by the cause
+  its first place met exactly when, some place having come back, none comes back with a campground,
+  the card saying why when none has one to show and when the source fails, and a kept campground
+  answered through its source failing. Leaves unproven the card's wording where the first place was
+  not answered in time, an oversized answer handled apart from a refused one, how long a cold read
+  takes on the device, and whether a viewer across a room reads the card as a failure.
+verification-method: test

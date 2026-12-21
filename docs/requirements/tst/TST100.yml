@@ -9,17 +9,20 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
-    *testing.T)
+- keyword: func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: 1caaa81d0aaa6dc0dcad5b36a50caaa1a866e2dc7c2c946fb82f7f399de8307d
+  sha: e9f63c596c77595cbdad9e17fae8ebff999934a993bb469c3d49d965f1a4ef18
   type: file
-reviewed: J8ypDRsW_-PPz0HQJeQLvwiCPfqEBxKBfdTHgOzxRlY=
+- keyword: func TestATitleWordMarksAPostOnlyAsAWholeWord
+  path: backend/internal/modules/crafting/crafting_test.go
+  sha: e9f63c596c77595cbdad9e17fae8ebff999934a993bb469c3d49d965f1a4ef18
+  type: file
+reviewed: l2JmDiRXtmkTi84uKMfQGS1e8T7-ClXVcEScZl0R350=
 status: accepted
 text: |
   Given hand-written feeds holding a post filed under each category the source uses for something
-  other than a made project, and a post with no photo, apply the module's shaping without a network,
-  and observe each left out of the candidates.
+  other than a made project, and a post with no photo, apply the module's shaping, and observe each
+  left out of the candidates.
 verification-justification: |
   Settles the candidate set for every non-project category the feeds hold and for a post with no
   photo. Leaves unproven categories the feeds do not hold, and a post filed as a project that is not

@@ -10,17 +10,17 @@ ref: ''
 references:
 - keyword: func TestPrettyNameResolvesToItsUUID(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
+  sha: b88f724d80efbc87783d1b22f3e924f8186ada257baa9d2759a37c4265cef0b3
   type: file
 - keyword: func TestPrettyNameMatchIsNormalized(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
+  sha: b88f724d80efbc87783d1b22f3e924f8186ada257baa9d2759a37c4265cef0b3
   type: file
 - keyword: func TestUnrecognizedConfigStringPassesThroughAsIs(t *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b98c7cea51479a70fc39a0abee20cb6f242fd5caa95276030837b9093c12662e
+  sha: b88f724d80efbc87783d1b22f3e924f8186ada257baa9d2759a37c4265cef0b3
   type: file
-reviewed: -u1QgGcnYSbd0Q0Evk5oqoQxZMF0yoJ9lZNN5RkdnD0=
+reviewed: o5cxYiT7md4IzFfMqB26NOVunoNWXRUjzvfWX_wu4xQ=
 status: accepted
 text: |
   Unit tests exercising the module's own HTTP handler, without a network: a configured park whose

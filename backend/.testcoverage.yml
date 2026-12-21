@@ -7,7 +7,15 @@ threshold:
   file: 90
   total: 90
 
-# boundary.gen.go is oapi-codegen output; no other generated Go exists under backend/.
+# boundary.gen.go is oapi-codegen output; no other generated Go exists under backend/. The test
+# plumbing packages (docs/TESTING.md) are test code, as the frontend's excluded test files are, with
+# no standing test of their own. Each is named, so a production package whose name happens to end
+# in "test" is still measured.
 exclude:
   paths:
     - \.gen\.go$
+    - ^internal/canarytest/
+    - ^internal/hosttest/
+    - ^internal/phototest/
+    - ^internal/modules/camping/campingtest/
+    - ^internal/modules/crafting/craftingtest/

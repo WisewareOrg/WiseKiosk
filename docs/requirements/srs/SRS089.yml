@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  The crafting module's reads neither hold up the display nor grow the module's memory, however many places they fill
+  The crafting module leaves the display unhindered for as long as it runs, however many places it fills
 level: 92
 links:
 - SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
@@ -15,12 +15,11 @@ rationale: |
   SRS026<!-- The display says when the backend is gone -->). How reads are paced, coalesced and given
   way to is the design's, recorded in the module contract's crafting record.
 ref: ''
-reviewed: AxNx-FG0Lfsm7Lad7SA3xHHSoz0AZh-H96XFeKSkvbM=
+reviewed: ptQnhmE3x9nQxtmbceBXAjd4Pxv40jdEHYm5MvWCM5I=
 status: accepted
 text: |
-  The crafting module shall carry out its reads, however many places they fill and for as long as the
-  display runs, without holding up the display's frames or its requests to the backend and without
-  growing the memory the module holds from one read to the next.
+  The crafting module shall, however many places it fills, leave the display drawing and updating
+  unhindered for as long as the display runs.
 verification-justification: |
   Settles, on a rendered page at the largest count with crafting's answers held open, that the
   display's own requests to the backend are answered within their deadlines, and, in the page's read

@@ -4,25 +4,28 @@ header: |
   A place with no project is filled with a different post of its craft's window, with that post's own title and photo
 level: 120
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
-reviewed: D8NDjbJ05NvK6ybxDa43N-TQAfklAnjO40FcA5zkiR0=
+- keyword: func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext
+  path: backend/internal/modules/crafting/route_test.go
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  type: file
+reviewed: L6DaE3zb-NIv1VTUrCc07f9LcUQs5QdW90AN4dSSIx4=
 status: accepted
 text: |
-  Given, at the module's route against a staged source whose posts each carry a distinct title and
-  photo, a craft with no project kept, apply a request for each of its places, and observe each
-  answered with a different one of the newest posts the request's window names, with that post's own
-  title and photo, and a feed holding fewer projects than the window drawn from whole without
-  failing. Given a place whose drawn photo answers but will not decode, apply that request and the
-  next, and observe the first answered with a failure by its cause and the place chosen for afresh on
-  the second.
+  Given, against a staged source whose posts each carry a distinct title and photo, a craft with no
+  project kept, apply a request for each of its places, and observe each answered with a different
+  one of the newest posts the request's window names, with that post's own title and photo, and a
+  feed holding fewer projects than the window drawn from whole without failing. Given a place whose
+  drawn photo answers but will not decode, apply that request and the next, and observe the first
+  answered with a failure by its cause and the place chosen for afresh on the second.
 verification-justification: |
   Settles that an empty place is filled from its window's newest with a different post and that
   post's own title and photo, and that a photo that will not decode leaves its place to be chosen

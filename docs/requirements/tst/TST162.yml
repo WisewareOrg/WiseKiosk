@@ -1,0 +1,32 @@
+active: true
+derived: false
+header: |
+  a camping place shows its own campground's name, park, state, descriptions and photos, and nothing else
+level: 167
+links:
+- SRS097: 0NGOJO_Fw44WEyWkgmSNrIU9CLUhxBpCmBb2z82rcfk=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: test('carries no text, image or link
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+reviewed: K39PVxsIMuyROS75u9yzIrpZoP1C2qPxT5fo_z66kIs=
+status: accepted
+text: |
+  Given campgrounds each carrying their own name, park, descriptions and photos, whose records also
+  carry a photo credit, fees, a reservation link, an address on the source's site and the source's
+  name outside the descriptions, apply a request for each place, and observe each answered with its
+  own campground's name, park, state, descriptions and photos and none of the rest; and observe the
+  card carry no other text, no other image and no link.
+verification-justification: |
+  Settles a place answered with its own campground's fields and photos and nothing else its records
+  carry, and the rendered card carrying no other text, image or link. Leaves unproven what a
+  photograph itself shows.
+verification-method: test

@@ -9,12 +9,12 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST068: shows the chance of precipitation expected for each hour
-    and each day of the outlook'', async ({'
+- keyword: test('shows the chance of precipitation expected for each hour and each
+    day of the outlook', async ({
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: ede1a26a31997070c8c8df0a1f166cf6bf77cd34697e4bd8e9c4b7e3c97020fc
+  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
   type: file
-reviewed: bmg2PS6eyGFIeBlWWJ1EtZwDqkfwoqZHss66Wpk8J1k=
+reviewed: 1ePLpslrw74opuf4Iuk7XZsjITqjeMPkc4h0PMUzgUk=
 status: accepted
 text: |
   Render test handing the component a payload whose hours and days each carry a precipitation figure,

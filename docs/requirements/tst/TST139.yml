@@ -1,0 +1,33 @@
+active: true
+derived: false
+header: |
+  a failing camping list or park is asked once within its parent's failure interval
+level: 161
+links:
+- SRS106: o5lrVKcQHgPE_YkjRcmKyGVPQW1PF_u0VxzjLeh2xxk=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestAFailingListOrParkIsAskedOnceInFiveMinutes
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+- keyword: func TestASourceIsAskedOncePerFailureIntervalForOneLocation
+  path: backend/internal/upstream/rate_test.go
+  sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
+  type: file
+reviewed: sZgf3xTFiOWrDX8uutHFhQGq3kaFf_nWhqLh0FVngrM=
+status: accepted
+text: |
+  Given the list refused, and separately one park refused, apply a request for an empty place and
+  another just short of its parent's interval later, and observe each asked once.
+verification-justification: |
+  Settles one request for a failing list or park over two requests just short of its parent's
+  interval apart, the only side a ceiling obliges. Leaves unproven what the source makes of being
+  retried, and the bound across a backend restart.
+verification-method: test

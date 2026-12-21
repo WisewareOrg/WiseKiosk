@@ -7,12 +7,12 @@ import { COVERAGE_EXCLUDE } from './coverage-exclude.ts';
 import viteConfig from './vite.config.ts';
 
 const PRODUCT_REGISTRY = fileURLToPath(new URL('./src/lib/modules.ts', import.meta.url));
-const STUB_REGISTRY = fileURLToPath(new URL('./tests/render/stubs/registry.ts', import.meta.url));
+const MOCK_REGISTRY = fileURLToPath(new URL('./tests/render/mocks/registry.ts', import.meta.url));
 
 /**
  * Redirects the module registry to the render tier's, which is the product's augmented with the
- * framework stubs. Matched on the resolved path rather than on the import specifier, so it catches
- * every importer's spelling of it and nothing else. The stub registry's own import of the product
+ * framework mocks. Matched on the resolved path rather than on the import specifier, so it catches
+ * every importer's spelling of it and nothing else. The mock registry's own import of the product
  * one is left alone, or the redirect would send that file to itself.
  */
 function augmentRegistry(): Plugin {
@@ -20,11 +20,11 @@ function augmentRegistry(): Plugin {
     name: 'wisekiosk:augment-registry',
     enforce: 'pre',
     async resolveId(source, importer, options) {
-      if (importer === STUB_REGISTRY) {
+      if (importer === MOCK_REGISTRY) {
         return null;
       }
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-      return resolved?.id === PRODUCT_REGISTRY ? STUB_REGISTRY : null;
+      return resolved?.id === PRODUCT_REGISTRY ? MOCK_REGISTRY : null;
     },
   };
 }
@@ -32,7 +32,7 @@ function augmentRegistry(): Plugin {
 /**
  * The production configuration with the module registry augmented. The framework obligations are
  * read against shapes no product module has to supply — a box that overflows, a surface above the
- * emission ceiling — so the stubs are added rather than the product's entries replaced: a module's
+ * emission ceiling — so the mocks are added rather than the product's entries replaced: a module's
  * own render test then exercises the registration the display ships with, which a substituted
  * registry could not tell apart from a registration that was never made.
  *

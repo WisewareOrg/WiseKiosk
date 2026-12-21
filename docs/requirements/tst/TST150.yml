@@ -1,0 +1,50 @@
+active: true
+derived: false
+header: |
+  the display's requests to the backend stay answered while camping's reads are out, and nothing held for camping grows across warm reads
+level: 171
+links:
+- SRS118: Pk5PAS3qgA8kqzafG5Hp-dHN_TWDrR_nST1sABX-fBc=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestRunningFootprintStaysBounded
+  path: backend/cmd/footprint_linux_test.go
+  sha: eebe3c43de31132559d6365a879a8da9aacc7986584a16c5721caddb3538f014
+  type: file
+- keyword: it('holds no more photos after many reads
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 5686f53f7c19e3f406f80754807ad3ffa1bada4d65a1ae54ad1ecfcb1e0df5ff
+  type: file
+- keyword: test('answers the display’s liveness while a module’s read is held open
+    on its connection'
+  path: frontend/tests/render/module-host.spec.ts
+  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
+  type: file
+- keyword: it('hands the reading on as each place answers
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+- keyword: it('releases a place’s card when the next pass replaces it
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+reviewed: QgyUOp-UPSfWl-dFU5xHSGUyP_Jqcdgj21nmhQRmzyc=
+status: accepted
+text: |
+  Given the camping module placed at its largest count and photo number, the backend holding each of
+  its route's answers open on its connection, apply a read, and observe the display's own requests
+  to the backend answered within their deadlines while camping's are outstanding. Given many reads
+  each answering every place with new photos, observe the photos the page holds after the last read
+  no more than after the first, within the check's tolerance. Given the camping module placed at its
+  largest count and photo number, a first read having filled every place and the list being held,
+  apply many reads, and observe no resource the backend holds growing across them.
+verification-justification: |
+  Settles the display's own requests answered while a module's read is held open, camping reading
+  through the same reader, which asks one place at a time, the photos camping's page holds bounded
+  across many reads, and, with every place filled at its largest configuration and the list held,
+  nothing the backend holds growing across warm reads. Leaves unproven the level the backend holds,
+  which no check reads against the host's memory, and the display's frames and memory on the device,
+  which only the device reads.
+verification-method: test

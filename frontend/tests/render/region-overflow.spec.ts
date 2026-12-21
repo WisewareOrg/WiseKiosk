@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, render, test, type Fixture } from './harness';
 
 /**
- * TST046. Content exceeding its region overflows rather than being clipped, scrolled or scaled.
+ * Content exceeding its region overflows rather than being clipped, scrolled or scaled.
  * Seeded both ways over two fixtures, because a fixture that overflows may cross a neighbouring
  * region and extend the document past the viewport — both permitted — so one fixture asserting both
  * would fail on a page behaving exactly as obliged.
@@ -17,13 +17,13 @@ const FITTING: Fixture = { modules: [{ region: 'middle_center', module: 'fits' }
 async function measure(page: Page) {
   return page.evaluate(() => {
     const region = document.querySelector('[data-region="middle_center"]');
-    const stub = document.querySelector('[data-stub]');
-    if (!region || !stub) {
+    const mock = document.querySelector('[data-mock]');
+    if (!region || !mock) {
       throw new Error('the fixture rendered no module in middle_center');
     }
     const outer = region.getBoundingClientRect();
-    const inner = stub.getBoundingClientRect();
-    const line = stub.querySelector('p');
+    const inner = mock.getBoundingClientRect();
+    const line = mock.querySelector('p');
 
     // Hit-testing just below the region's own bottom edge. This is the one reading that survives a
     // clip: `getBoundingClientRect` reports the same geometry whether content is painted or hidden,
@@ -38,8 +38,8 @@ async function measure(page: Page) {
       contentHeight: inner.height,
       exceeds: inner.height > outer.height + 0.5 || inner.width > outer.width + 0.5,
       lineFontSizePx: line ? Number.parseFloat(getComputedStyle(line).fontSize) : 0,
-      paintedBelowRegion: painted ? stub.contains(painted) : false,
-      lastLineBottom: [...stub.querySelectorAll('p')].at(-1)?.getBoundingClientRect().bottom ?? 0,
+      paintedBelowRegion: painted ? mock.contains(painted) : false,
+      lastLineBottom: [...mock.querySelectorAll('p')].at(-1)?.getBoundingClientRect().bottom ?? 0,
       documentScrollHeight: document.documentElement.scrollHeight,
       viewportHeight: window.innerHeight,
     };

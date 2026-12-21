@@ -1,0 +1,43 @@
+active: true
+derived: false
+header: |
+  each camping photo the route answers is its box's size, or as large as its source allows, within the perceptual bound and the byte ceiling
+level: 170
+links:
+- SRS119: O7QFYJb9dhUM2we6yJ88kDVi-HPAFJ54lnh2hOgJ30c=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: test('asks for the box its photo element is drawn in, in device pixels,
+    a read begun on the closed card too'
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: '])(''asks for the box its photo element is drawn in, in device pixels
+    rounded down'
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+- keyword: func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows
+  path: backend/internal/photo/photo_test.go
+  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
+  type: file
+reviewed: olhLNVf1VIb4GclcMHvZKWkvfPH4OYTGWjzFjZujIg8=
+status: accepted
+text: |
+  Given a place whose source's photos are larger than either of two boxes, asked for at one box and
+  then at the other, apply the requests, and observe each answer's photos at the box asked for, in
+  device pixels. Given a device pixel ratio above one and the module placed in regions whose photo
+  boxes differ in shape, one a fraction of a pixel on a side, apply a read, and observe each request
+  ask for the box the page draws that place's photos in, in device pixels, rounded to a whole pixel.
+verification-justification: |
+  Settles, at the module's route, the box asked reaching the photo shaping, each answer's photos at
+  that box, and the page asking for the box it draws in at a device pixel ratio above one, and, in the
+  shared photo code's test, a smaller source, the perceptual bound and the byte ceiling. Leaves
+  unproven the cost on the device.
+verification-method: test

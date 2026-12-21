@@ -1,0 +1,63 @@
+active: true
+derived: false
+header: |
+  every camping place answered in time is shown, whatever happens to the others
+level: 157
+links:
+- SRS102: J1M7PKj0a9HUZbqF0W_qiCUGmy3ZD9URO3OW_0WLoE8=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: test('shows loading, then a campground as soon as its place answers
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+- keyword: it('hands the reading on as each place answers
+  path: frontend/src/lib/moodboard/read.test.ts
+  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  type: file
+- keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
+  path: backend/internal/moodboard/board_test.go
+  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  type: file
+- keyword: test(`draws ${row.state}`
+  path: frontend/src/lib/moodboard/MoodBoard.spec.ts
+  sha: d338df7cab6f91453e668239ffda9b3b5c8122bab2b93caf257f51c6857847da
+  type: file
+- keyword: func TestAPlaceWhoseFirstPhotoTimesOutAfterThePageHasGivenUpAsksNoLaterPhoto
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestHangingFetchEndsAtTheDeadline
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+reviewed: 30bhPvc2k2iC7ylIzx84STHrmAq3FN7wCLbR073aeXU=
+status: accepted
+text: |
+  Given places whose campgrounds' parks are refused or will not parse, or whose photos do not
+  answer, while the rest answer, apply a request for each place, and observe every place whose
+  campground answered answered with it. Given a cold read in which the first place never answers and
+  the others answer just inside the time the framework gives one read, some with a failure or none,
+  apply it, and observe each answered campground shown as it answers and the card never shown as
+  unavailable. Given, under a driven clock, a campground kept in a place, apply a request for that
+  place before its day is out while the source fails, and observe that campground answered.
+verification-justification: |
+  Settles confinement for each failure staged, a place never answered holding up no other, every
+  campground answered just inside the time one read is given shown, and a kept campground answered
+  through its source failing. Leaves unproven an oversized answer handled apart from a refused one,
+  and how long a cold read takes on the device.
+verification-method: test

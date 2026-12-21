@@ -118,7 +118,7 @@ async function rideNamesIn(card: ReturnType<import('@playwright/test').Page['loc
   return card.locator(selector).locator('.ride-name').allTextContents();
 }
 
-test('TST071: reports on the parks its configuration names, in the region it names, and moves with a second configuration', async ({
+test('reports on the parks its configuration names, in the region it names, and moves with a second configuration', async ({
   page,
 }) => {
   // The answer is a function of the ask, so the rosters are told apart by request, not by order.
@@ -149,7 +149,7 @@ test('TST071: reports on the parks its configuration names, in the region it nam
   await expect(there.locator('.name')).toHaveText(ANIMAL_KINGDOM);
 });
 
-test('TST074: draws every configured park at once, none absent awaiting a rotation between parks', async ({
+test('draws every configured park at once, none absent awaiting a rotation between parks', async ({
   page,
 }) => {
   const roster = [MAGIC_KINGDOM, EPCOT, HOLLYWOOD_STUDIOS, ANIMAL_KINGDOM];
@@ -237,7 +237,7 @@ function rankedRoster(): ParkWaitTimesRide[] {
   ];
 }
 
-test('TST076: tours the remaining rides two at a time, on the configured interval, reaching every one of them', async ({
+test('tours the remaining rides two at a time, on the configured interval, reaching every one of them', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -262,7 +262,7 @@ test('TST076: tours the remaining rides two at a time, on the configured interva
   expect(await rideNamesIn(card, TOUR_ROW)).toEqual(['Mission: Space', 'Imagination!']);
 });
 
-test('TST117: a tour tick relabels each row’s wait in place as the ride changes between a wait and a state', async ({
+test('a tour tick relabels each row’s wait in place as the ride changes between a wait and a state', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -295,7 +295,7 @@ test('TST117: a tour tick relabels each row’s wait in place as the ride change
   expect(await kinds(), 'each row changed between a wait and a state').toEqual(['state', 'minutes']);
 });
 
-test('TST076: the rotation interval is the configuration’s, not one fixed in the module', async ({ page }) => {
+test('the rotation interval is the configuration’s, not one fixed in the module', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({
     status: 200,
@@ -313,7 +313,7 @@ test('TST076: the rotation interval is the configuration’s, not one fixed in t
   expect(await rideNamesIn(card, TOUR_ROW)).toEqual(['The Seas', 'Living with the Land']);
 });
 
-test('TST076: a placement that omits its own rotation interval tours on the schema’s default of eight seconds', async ({
+test('a placement that omits its own rotation interval tours on the schema’s default of eight seconds', async ({
   page,
 }) => {
   // `rotation_interval_seconds` is absent, so ajv fills the schema default.
@@ -334,7 +334,7 @@ test('TST076: a placement that omits its own rotation interval tours on the sche
   expect(await rideNamesIn(card, TOUR_ROW)).toEqual(['The Seas', 'Living with the Land']);
 });
 
-test('TST076: the footer marks the tour’s own position, one segment per page', async ({ page }) => {
+test('the footer marks the tour’s own position, one segment per page', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({
     status: 200,
@@ -400,7 +400,7 @@ test('advances two cards of different page counts on the same tick — neither m
   ).toEqual([0, 2]);
 });
 
-test('TST077: lays its cards out in the column and row counts its configuration names, and a second shape re-lays them', async ({
+test('lays its cards out in the column and row counts its configuration names, and a second shape re-lays them', async ({
   page,
 }) => {
   const roster = [MAGIC_KINGDOM, EPCOT, HOLLYWOOD_STUDIOS];
@@ -427,7 +427,7 @@ test('TST077: lays its cards out in the column and row counts its configuration 
   expect(new Set(shown), 're-laid rather than re-fetched, so the same roster still shows').toEqual(new Set(roster));
 });
 
-test('TST078: draws a ride’s wait as the mark its own payload names, not the page’s clock or the park’s hours', async ({
+test('draws a ride’s wait as the mark its own payload names, not the page’s clock or the park’s hours', async ({
   page,
 }) => {
   const openNow = { open: '2026-08-31T09:00:00-04:00', close: '2026-08-31T22:00:00-04:00' };
@@ -457,7 +457,7 @@ test('TST078: draws a ride’s wait as the mark its own payload names, not the p
   await expect(minutes).not.toHaveText(/Closed/);
 });
 
-test('TST079: follows its source to a new reading inside the freshness bound, without reloading', async ({
+test('follows its source to a new reading inside the freshness bound, without reloading', async ({
   page,
 }) => {
   await holdHostClock(page, HOST_TIME);
@@ -493,7 +493,7 @@ test('TST079: follows its source to a new reading inside the freshness bound, wi
   ).toBe(true);
 });
 
-test('TST082: draws the wait times its own route answered with, and reads no other source', async ({
+test('draws the wait times its own route answered with, and reads no other source', async ({
   page,
   baseURL,
 }) => {
@@ -805,7 +805,7 @@ test('holds the footer’s own position across the tour’s pages, including a l
   expect(await footerY()).toBe(footer0);
 });
 
-test('TST117: tours into a last page short a ride, drawing its empty slot blank, and back out to the first page', async ({ page }) => {
+test('tours into a last page short a ride, drawing its empty slot blank, and back out to the first page', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({
     status: 200,
@@ -1262,7 +1262,7 @@ test('leaves a ride name that already fits its own column unregistered, while an
   expect(await overflowOf(fittingRow), 'the short one really does fit').toBeLessThanOrEqual(0);
 });
 
-test('TST117: re-measures the marquee after a poll refresh reorders rows in place, not just at mount', async ({
+test('re-measures the marquee after a poll refresh reorders rows in place, not just at mount', async ({
   page,
 }) => {
   // Index-keyed rows persist across a reorder, so `update` must re-measure. `[data-marquee]` is the
@@ -1301,7 +1301,7 @@ test('TST117: re-measures the marquee after a poll refresh reorders rows in plac
   await advanceHostClock(page, READ_INTERVAL_MS);
   await expect(row0, 'the reorder landed').toHaveText(LONG);
   await expect(row1).toHaveText(SHORT);
-  // `page.clock` fakes rAF; this runs the queued measurement.
+  // `page.clock` mocks rAF; this runs the queued measurement.
   await page.clock.runFor(1000);
 
   await expect

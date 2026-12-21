@@ -22,6 +22,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -76,6 +79,7 @@ var requests = []struct {
 	{method: http.MethodPost, target: "/api/unknown", body: station("one"), want: http.StatusNotFound},
 	{method: http.MethodPost, target: "/api/keyed", want: http.StatusBadRequest},
 	{method: http.MethodPost, target: "/api/crafting", body: craftingPlace, want: http.StatusOK, vary: true},
+	{method: http.MethodPost, target: "/api/camping", body: campingPlace, want: http.StatusOK, vary: true},
 }
 
 // craftingPlace names the place of crafting's largest count that suffix numbers, every one at a box.
@@ -84,23 +88,58 @@ func craftingPlace(suffix string) string {
 	return fmt.Sprintf(`{"craft":%q,"position":%d,"fromNewest":16,"width":300,"height":200}`, []string{"knitting", "sewing", "quilting"}[n/16%3], n%16+1)
 }
 
-// craftingHosts answers crafting's feeds with sixteen posts and its photos with a small JPEG.
-func craftingHosts(next http.RoundTripper) roundTripFunc {
-	var photo bytes.Buffer
-	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
+// campingPlace names the place of camping's largest count that suffix numbers, asking its largest photo number.
+func campingPlace(suffix string) string {
+	n, _ := strconv.Atoi(suffix)
+	return fmt.Sprintf(`{"position":%d,"photos":14,"width":300,"height":200}`, n%24+1)
+}
+
+// campingHosts answers camping's list with thirty eligible campgrounds of fourteen photos each, its parks with a
+// one-state record and its photos with a small JPEG, and passes every other request on.
+func campingHosts(next http.RoundTripper) roundTripFunc {
+	var campgrounds []campingtest.Record
+	for c := range 30 {
+		campgrounds = append(campgrounds, campingtest.CampgroundN(c+1))
+	}
+	answers := map[string][]byte{
+		"developer.nps.gov/api/v1/campgrounds": campingtest.List(campgrounds...),
+		"developer.nps.gov/api/v1/parks":       campingtest.Park("p", "A Park", "A park.", "UT"),
+		campingtest.ImageHost:                  smallJPEG(),
+	}
 	return func(r *http.Request) (*http.Response, error) {
-		body := photo.Bytes()
-		if strings.HasSuffix(r.URL.Path, "/rss-feed") {
-			var items strings.Builder
-			for n := range 16 {
-				fmt.Fprintf(&items, `<item><title>%d</title><enclosure url="https://irepo.primecp.com/%s/%d.jpg"/></item>`, n, r.URL.Host, n)
-			}
-			body = []byte("<rss><channel>" + items.String() + "</channel></rss>")
-		} else if r.URL.Host != "irepo.primecp.com" {
+		body, staged := answers[r.URL.Host+r.URL.Path]
+		if r.URL.Host == campingtest.ImageHost {
+			body, staged = answers[campingtest.ImageHost], true
+		}
+		if !staged {
 			return next.RoundTrip(r)
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(body))}, nil
 	}
+}
+
+// craftingHosts answers each of crafting's feeds with sixteen posts of its own and its photos with a small JPEG.
+func craftingHosts(next http.RoundTripper) roundTripFunc {
+	photo := smallJPEG()
+	return func(r *http.Request) (*http.Response, error) {
+		var body []byte
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/rss-feed"):
+			body = craftingtest.Feed(craftingtest.PlainItems(r.URL.Host+"-", 16)...)
+		case r.URL.Host == craftingtest.ImageHost:
+			body = photo
+		default:
+			return next.RoundTrip(r)
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(body))}, nil
+	}
+}
+
+// smallJPEG is a 64 × 48 grey JPEG, the photo both mood boards' hosts answer with.
+func smallJPEG() []byte {
+	var photo bytes.Buffer
+	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
+	return photo.Bytes()
 }
 
 // station is the body naming one station, followed by the suffix a varying
@@ -128,13 +167,13 @@ func issue(server http.Handler, index int, suffix string) *httptest.ResponseReco
 // fixed interval, and judges the post-warmup series with the three predicates
 // beside it. An idle sample taken before anything has issued a request is what
 // the descriptor margin is measured against.
-// TST004, TST043, TST044
 func TestRunningFootprintStaysBounded(t *testing.T) {
-	plant(t)
+	canarytest.Plant(t, canarySecret)
+	t.Setenv("NPS_API_KEY_FILE", os.Getenv(canarySecret+"_FILE"))
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()
 	t.Cleanup(transport.CloseIdleConnections)
-	server := newServer(craftingHosts(transport), staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
+	server := newServer(campingHosts(craftingHosts(transport)), staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
 	// Before preflight, not after: preflight's two upstream calls leave pooled
 	// sockets behind, and a baseline holding them counts them into itself
@@ -193,7 +232,7 @@ func TestRunningFootprintStaysBounded(t *testing.T) {
 // preflight issues one of every request in the mix and asserts the status it
 // declares, so a mix that stopped reaching the paths it names fails here rather
 // than passing the whole run against a server answering nothing. It then fills
-// each of crafting's 48 places, so the run reads the largest count kept.
+// each of crafting's 48 places and camping's 24, so the run reads the largest count kept.
 func preflight(t *testing.T, server http.Handler) {
 	t.Helper()
 
@@ -205,6 +244,11 @@ func preflight(t *testing.T, server http.Handler) {
 	for place := range 48 {
 		if recorder := sendJSON(server, http.MethodPost, "/api/crafting", craftingPlace(strconv.Itoa(place))); recorder.Code != http.StatusOK {
 			t.Fatalf("crafting's place %d: status = %d, want 200 (%s)", place, recorder.Code, recorder.Body)
+		}
+	}
+	for place := range 24 {
+		if recorder := sendJSON(server, http.MethodPost, "/api/camping", campingPlace(strconv.Itoa(place))); recorder.Code != http.StatusOK {
+			t.Fatalf("camping's place %d: status = %d, want 200 (%s)", place, recorder.Code, recorder.Body)
 		}
 	}
 }

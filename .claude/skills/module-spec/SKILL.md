@@ -84,7 +84,7 @@ figure visible to a reviewer, who otherwise sees only the figures that were writ
    upstream-backed module also writes its request-validation `TST` under SRS012, beside step 3's
    stubs. A module that may cost its host something a framework item does not bound states that
    limit, linked to SYS007, and names in its justification any part only the device reads.
-3. **One `Pending:` `TST` stub per active `SRS`** — [pending-stub](../pending-stub/SKILL.md).
+3. **One `Pending:` `TST` stub per active `SRS`** — the global `doorstop-tree` skill.
 4. **Draw the module** — [arch-model](../arch-model/SKILL.md). Every module gains a component under the
    frontend; an upstream-backed one also gains a backend component, an external system and the edge to
    it. This lands in the **same change** as the items, because they land accepted and active and every
@@ -96,7 +96,7 @@ figure visible to a reviewer, who otherwise sees only the figures that were writ
    left undone.
 
 Item mechanics throughout — creating, linking, the two stamps, the per-item checklist — are
-[tree-item](../tree-item/SKILL.md)'s.
+the global `doorstop-tree` skill's.
 
 ## Commit granularity, and a red step 2
 

@@ -1,0 +1,31 @@
+active: true
+derived: false
+header: |
+  a camping photo is fetched only from the source's image host, over https
+level: 141
+links:
+- SRS090: caFlKNBE-aSk1-gMtW9Nx8AxqEK5KS-zs_OciBrtmoA=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestHostPathRefusesUserinfoAndAPortAndKeepsThePathsQuery
+  path: backend/internal/photo/photo_test.go
+  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
+  type: file
+reviewed: g9-KAOMxMuMftCFiIPflxCPZxlZdzo449CPq9Ib2yh4=
+status: accepted
+text: |
+  Given a drawn campground naming, among photos on its source's image host over https, photos at
+  addresses not over https and on any other host, that host's name embedded in or extended by
+  another or given another port included, and one on the image host in another letter case, apply a
+  request for its place, and observe requests leave only for the photos on the image host over
+  https, in any letter case.
+verification-justification: |
+  Settles, at the module's route, nothing fetched at an address of each refused class staged and the
+  image host fetched in any letter case. Leaves unproven a hostile spelling the checks do not stage.
+verification-method: test

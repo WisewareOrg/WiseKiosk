@@ -9,17 +9,22 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST116: shows a craft none of whose places comes back'
+- keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
-reviewed: t14eNgKGP7wj52YNmsB3J1WdRhOs0oJTkk4CxSlqjes=
+- keyword: it('takes each craft’s later entries in order too, while more than one
+    craft has them
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  type: file
+reviewed: sFAivvpFP0_7mmwQG2xk_I7FFJz-H32w253IrY82jYk=
 status: accepted
 text: |
-  Given, in the page's read against a stubbed route, crafts of different counts, one of which comes
-  back with no project, apply one read, and observe that the reading takes each craft's first entry,
-  then each craft's second, and so on, that craft's failure counting as its first, and a craft with no
-  further entry dropping out of later rounds.
+  Given crafts of different counts, one of which comes back with no project, apply one read, and
+  observe that the reading takes each craft's first entry, then each craft's second, and so on, that
+  craft's failure counting as its first, and a craft with no further entry dropping out of later
+  rounds.
 verification-justification: |
   Settles the interleaving the page hands its rotation. Leaves unproven the order of crafts within a
   round, which is the UI design spec's.

@@ -1,0 +1,33 @@
+active: true
+derived: false
+header: |
+  the backend admits a camping request's place, photo number and box at their bounds and rejects them just past
+level: 168
+links:
+- SRS012: rNOvaPZ60pRCsMIjm4K9oCqQxIqjTfKSD626iyrvOts=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswered
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
+  path: backend/internal/upstream/serve_test.go
+  sha: a9880a6dec614a375fcfdf7054e856873b89ef5edbb6770a10584d904e20e42f
+  type: file
+reviewed: kaj7kYorKILJ5PqJJMMVtMXPwwsdRmB1TBa6y8Zx04A=
+status: accepted
+text: |
+  Apply camping requests whose parameters sit at each bound the module's declared constraint sets,
+  just past each, with one absent, and, where it sets no upper bound, far above any value the page
+  could ask, a place the module already keeps a campground for included, and observe that each
+  request inside the constraint is admitted and each outside it is rejected as invalid parameters
+  with nothing asked of the source.
+verification-justification: |
+  Settles, for camping's source, that the route judges each request against the constraint the module
+  declares before it asks its source for anything or answers from a kept campground. Leaves unproven
+  that the declared constraint matches what the configuration admits, which the module contract's
+  camping record states.
+verification-method: test

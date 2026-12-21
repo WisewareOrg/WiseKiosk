@@ -4,28 +4,27 @@ header: |
   A place that does not come back with a project is left out
 level: 121
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST116: shows a craft none of whose places comes back'
+- keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
-- keyword: 'it(''TST096: asks every other place'
+- keyword: it('a craft’s failure only once every place of the craft has answered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
-reviewed: vrtyNdjz2sZEP8XDZ9t20Irmi56UyhvNnYPByQVfouE=
+reviewed: PVxToYJz1IsfGMdPF1MMzxJKCDQky9CP9s_qyw-xISE=
 status: accepted
 text: |
-  Given, in the page's read against a stubbed route and without a network, places answered with a
-  failure, as having no project, or not at all, beside a place answered with a project, apply one
-  read, and observe that only the place answered with a project is handed on, as its title and its
-  photo.
+  Given places answered with a failure, as having no project, or not at all, beside a place answered
+  with a project, apply one read, and observe only the place answered with a project handed on, as
+  its title and its photo.
 verification-justification: |
   Settles the leaving out of a place that does not come back with a project, for each way staged.
-  Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing in
-  a way other than those staged, which the framework's classification covers.
+  Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing
+  in a way other than those staged.
 verification-method: test

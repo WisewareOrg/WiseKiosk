@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 )
 
@@ -117,6 +118,8 @@ func TestApiSeamReceivesEveryApiPath(t *testing.T) {
 // admitted request is one that made a call: a server that built its modules
 // over some other transport would leave the count where it was.
 func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
+	// An unresolved key fails camping's route before any call, so the key is planted.
+	canarytest.Plant(t, "NPS_API_KEY")
 	var calls atomic.Int64
 	handler := assembled(t, roundTripFunc(func(*http.Request) (*http.Response, error) {
 		calls.Add(1)
@@ -128,6 +131,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		parkBody    = `{"parks":["Magic Kingdom"]}`
 		// craftingBody asks for knitting's first card from a window of one.
 		craftingBody = `{"craft":"knitting","position":1,"fromNewest":1,"width":1,"height":1}`
+		// campingBody asks for the first place's one photo.
+		campingBody = `{"position":1,"photos":1,"width":1,"height":1}`
 	)
 	cases := []struct {
 		name   string
@@ -143,6 +148,8 @@ func TestEachModuleRouteIsReachedThroughTheAssembly(t *testing.T) {
 		{"park path, the body weather admits", "/api/park-wait-times", weatherBody, http.StatusBadRequest, "", false},
 		{"crafting path, the body crafting admits", "/api/crafting", craftingBody, http.StatusBadGateway, `"module":"crafting"`, true},
 		{"crafting path, a body naming no craft", "/api/crafting", `{}`, http.StatusBadRequest, "", false},
+		{"camping path, the body camping admits", "/api/camping", campingBody, http.StatusBadGateway, `"module":"camping"`, true},
+		{"camping path, a body naming no place", "/api/camping", `{}`, http.StatusBadRequest, "", false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

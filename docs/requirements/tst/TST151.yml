@@ -1,0 +1,40 @@
+active: true
+derived: false
+header: |
+  the camping module refuses a photo over its download ceiling or its decode bound, and a list over its records ceiling
+level: 146
+links:
+- SRS014: xvMprbY5yEQ_CFgYhxVQ83Odizu1zM1AuDK_sQ2RZUQ=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOver
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
+  path: backend/internal/modules/camping/route_test.go
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  type: file
+- keyword: func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits
+  path: backend/internal/photo/photo_test.go
+  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
+  type: file
+- keyword: func TestBodyOverTheSizeBoundFails
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+reviewed: 7gUe_zyIy7GDcNSziClJHdc8shMkifB9xou_CqpxxaE=
+status: accepted
+text: |
+  Given a photo one byte over its download ceiling and one at it, a list one byte over its records
+  ceiling and one at it, and a photo declaring more pixels than the decode bound, apply a request
+  for an empty place with each, and observe the first of each pair refused and the second admitted,
+  and the photo past the decode bound refused.
+verification-justification: |
+  Settles, at the module's route, a photo and a list refused past their ceilings and admitted at them,
+  and, in the shared photo code every photo the route answers passes through, a photo past the decode
+  bound refused. Leaves unproven that the figures fit the display host's memory beside its browser,
+  free choices recorded in the module contract, and the scaler's transient below the bound.
+verification-method: test

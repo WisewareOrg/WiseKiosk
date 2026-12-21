@@ -9,23 +9,22 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST094_ARequestOutsideItsBoundsIsRejectedBeforeAnythingIsAskedOrAnswered
+- keyword: func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswered
   path: backend/internal/modules/crafting/route_test.go
-  sha: 632a0b3618c72ea1a52c8ee3fecbebc53eae343bac02d48a2b88462ebc45337c
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
   path: backend/internal/upstream/serve_test.go
-  sha: a3270d13f3267f55b305a2f7aae4cc774307e02f51994a882b7f1a08f892891f
+  sha: a9880a6dec614a375fcfdf7054e856873b89ef5edbb6770a10584d904e20e42f
   type: file
-reviewed: iSPhOzOiHQIbp8bM5I689VQMAAoEQB43HdsXYLrAN08=
+reviewed: 35Skr21TCl3HOGJwnRD1yHbY563P-L0ilviKgCVntfw=
 status: accepted
 text: |
-  Given crafting's route against a staged source, apply for each craft requests whose parameters sit
-  at each bound the module's declared constraint sets, just past each, with one absent, in a
-  combination the constraint refuses, and, where it sets no upper bound, far above any value the page
-  could ask, a place the module already keeps a project for included, and observe at the route and
-  the source that each request inside the constraint is admitted and each outside it is rejected as
-  invalid parameters with nothing asked of the source.
+  Given, for each craft, requests whose parameters sit at each bound the module's declared
+  constraint sets, just past each, with one absent, in a combination the constraint refuses, and,
+  where it sets no upper bound, far above any value the page could ask, a place the module already
+  keeps a project for included, apply each, and observe each request inside the constraint admitted
+  and each outside it rejected as invalid parameters with nothing asked of the source.
 verification-justification: |
   Settles, for crafting's source, that the route judges each request against the constraint the module
   declares before it asks its source for anything or answers from a kept project. Leaves unproven that

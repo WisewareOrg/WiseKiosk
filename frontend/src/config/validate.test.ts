@@ -363,15 +363,15 @@ describe('the configuration validator', () => {
   });
 });
 
-// The crafting module's section. The bounds are SRS074<!-- The crafting module admits per craft a count of 1 to 16 and a recent window of 1 to 50 no smaller than the count -->'s literals, stated again here rather than
-// derived from the backend's (TST095<!-- The configuration admits a craft's count and window at their bounds and refuses them just past -->: each side holds the same literals).
-describe('the crafting section of the configuration validator', () => {
-  const crafting = (options?: unknown) => ({
-    modules: [{ region: 'middle_center', module: 'crafting', ...(options === undefined ? {} : { options }) }],
-  });
-  // Spelled here on purpose, not read from schema.json: a schema default that drifts fails the defaults test.
-  const FEED_DEFAULTS = { count: 4, from_newest: 30 };
+// The crafting module's section. The bounds are the requirement's literals, stated again here rather than
+// derived from the backend's: each side holds the same literals.
+/** The options a placement of `module` given `options` is left with, or the faults that refused it. */
+const optionsOf = (module: string, options?: unknown) => {
+  const result = validateConfiguration({ modules: [{ region: 'middle_center', module, ...(options === undefined ? {} : { options }) }] });
+  return result.valid ? { valid: true as const, options: result.configuration.modules[0].options } : { valid: false as const, faults: result.faults };
+};
 
+describe('the crafting section of the configuration validator', () => {
   // The expected pair is the whole feed as the validator leaves it, so a row also fails on a
   // schema that admits the value but never fills the omitted half.
   it.each([
@@ -381,59 +381,124 @@ describe('the crafting section of the configuration validator', () => {
     { given: { count: 16, from_newest: 50 }, filled: { count: 16, from_newest: 50 } },
     { given: { count: 5, from_newest: 5 }, filled: { count: 5, from_newest: 5 } },
     { given: { from_newest: 4 }, filled: { count: 4, from_newest: 4 } },
-  ])('TST095: admits a feed asking $given and leaves it as $filled', ({ given, filled }) => {
-    const result = validateConfiguration(crafting({ knitting: given }));
+  ])('admits a feed asking $given and leaves it as $filled', ({ given, filled }) => {
+    const result = optionsOf('crafting', { knitting: given });
 
-    expect(result.valid).toBe(true);
-    if (!result.valid) {
-      return;
-    }
-    expect(result.configuration.modules[0].options).toMatchObject({ knitting: filled });
+    expect(result.valid, 'the feed is admitted').toBe(true);
+    expect(result.valid ? result.options : {}, 'and left with its omitted half filled').toMatchObject({ knitting: filled });
   });
 
   it.each([
-    { given: { count: 0 }, where: 'count', what: 'must be >= 1' },
-    { given: { count: 17 }, where: 'count', what: 'must be <= 16' },
-    { given: { count: 1, from_newest: 0 }, where: 'from_newest', what: 'must be >= 1' },
-    { given: { count: 4, from_newest: 51 }, where: 'from_newest', what: 'must be <= 50' },
-    { given: { count: 5, from_newest: 4 }, where: 'from_newest', what: 'must be >= 5' },
+    { given: { count: 0 }, at: '/modules/0/options/sewing/count', what: 'must be >= 1' },
+    { given: { count: 17 }, at: '/modules/0/options/sewing/count', what: 'must be <= 16' },
+    { given: { count: 1, from_newest: 0 }, at: '/modules/0/options/sewing/from_newest', what: 'must be >= 1' },
+    { given: { count: 4, from_newest: 51 }, at: '/modules/0/options/sewing/from_newest', what: 'must be <= 50' },
+    { given: { count: 5, from_newest: 4 }, at: '/modules/0/options/sewing/from_newest', what: 'must be >= 5' },
     // A window given alone is judged against the count the schema defaults to, which is the order
     // the allOf has to be written in.
-    { given: { from_newest: 3 }, where: 'from_newest', what: 'must be >= 4' },
-  ])('TST095: refuses a feed asking $given', ({ given, where, what }) => {
-    const result = validateConfiguration(crafting({ sewing: given }));
+    { given: { from_newest: 3 }, at: '/modules/0/options/sewing/from_newest', what: 'must be >= 4' },
+  ])('refuses a feed asking $given', ({ given, at, what }) => {
+    const result = optionsOf('crafting', { sewing: given });
 
-    expect(result.valid).toBe(false);
-    if (result.valid) {
-      return;
-    }
-    expect(result.faults).toContainEqual({ where: `/modules/0/options/sewing/${where}`, what });
+    expect(result.valid, 'the feed is refused').toBe(false);
+    expect(result.valid ? [] : result.faults, 'with a fault naming the bound it breaks').toContainEqual({ where: at, what });
   });
 
-  it('refuses a key the feed does not offer, naming it', () => {
-    const result = validateConfiguration(crafting({ quilting: { per_week: 2 } }));
+  it('refuses a key a feed does not offer', () => {
+    const result = optionsOf('crafting', { sewing: { count: 3, from_newest: 10, per_week: 2 } });
 
-    expect(result.valid).toBe(false);
-    if (result.valid) {
-      return;
-    }
-    expect(result.faults).toContainEqual(
-      expect.objectContaining({ where: '/modules/0/options/quilting', what: expect.stringContaining('per_week') }),
-    );
+    expect(result.valid, 'the feed is refused').toBe(false);
+    expect(result.valid ? [] : result.faults, 'with a fault naming the key').toContainEqual({ where: '/modules/0/options/sewing', what: 'must NOT have additional properties: per_week' });
+  });
+});
+
+// The camping module's section. The bounds, floors and defaults are the requirement's
+// literals, written out here rather than computed from the constants in validate.ts, so a floor that drifts fails a row.
+describe('the camping section of the configuration validator', () => {
+  const camping = (options?: unknown) => optionsOf('camping', options);
+
+  it.each([
+    { name: 'a count of 1', given: { count: 1 } },
+    { name: 'a count of 24', given: { count: 24 } },
+    { name: '1 photo', given: { photos_per_campground: 1 } },
+    { name: '14 photos', given: { photos_per_campground: 14 } },
+  ])('admits a camping count and photo number at their bounds: $name', ({ given }) => {
+    const result = camping(given);
+
+    expect(result.valid, 'the value at its bound is admitted').toBe(true);
+    expect(result.valid ? result.options : {}, 'and kept as given').toMatchObject(given);
   });
 
-  it('takes every default from the schema when the placement omits its options', () => {
-    const result = validateConfiguration(crafting());
+  it.each([
+    { name: 'a count of 0', given: { count: 0 }, where: 'count' },
+    { name: 'a count of 25', given: { count: 25 }, where: 'count' },
+    { name: '0 photos', given: { photos_per_campground: 0 }, where: 'photos_per_campground' },
+    { name: '15 photos', given: { photos_per_campground: 15 }, where: 'photos_per_campground' },
+  ])('refuses a camping count or photo number just past its bound: $name', ({ given, where }) => {
+    const result = camping(given);
 
-    expect(result.valid).toBe(true);
-    if (!result.valid) {
-      return;
-    }
-    expect(result.configuration.modules[0].options).toEqual({
-      rotation_interval_seconds: 11,
-      knitting: FEED_DEFAULTS,
-      sewing: FEED_DEFAULTS,
-      quilting: FEED_DEFAULTS,
+    expect(result.valid, 'the value just past its bound is refused').toBe(false);
+    expect(result.valid ? [] : result.faults, 'with a fault at that option').toContainEqual(expect.objectContaining({ where: `/modules/0/options/${where}` }));
+  });
+
+  // The floor is the longer of 12.21 s and 6 s a photo; the next smaller interval is a hundredth under it.
+  it.each(
+    Array.from({ length: 14 }, (_, index) => {
+      const photos = index + 1;
+      const floor = Math.max(12.21, 6 * photos);
+      return { photos, floor, below: Number((floor - 0.01).toFixed(2)) };
+    }),
+  )('at $photos photos admits an interval of $floor s and refuses the next smaller', ({ photos, floor, below }) => {
+    const admitted = camping({ photos_per_campground: photos, rotation_interval_seconds: floor });
+    const refused = camping({ photos_per_campground: photos, rotation_interval_seconds: below });
+
+    expect(admitted.valid, `an interval of ${floor} s is admitted`).toBe(true);
+    expect(refused.valid, `an interval of ${below} s is refused`).toBe(false);
+    expect(refused.valid ? [] : refused.faults, 'with a fault naming the floor').toContainEqual({
+      where: '/modules/0/options/rotation_interval_seconds',
+      what: `must be >= ${floor}`,
     });
+  });
+
+  it.each([
+    { photos: 1, interval: 45 },
+    { photos: 6, interval: 45 },
+    { photos: 7, interval: 45 },
+    { photos: 8, interval: 48 },
+    { photos: 14, interval: 84 },
+  ])('fills an omitted interval at $photos photos as $interval s', ({ photos, interval }) => {
+    expect(camping({ photos_per_campground: photos }), `the interval is filled as ${interval} s`).toEqual({
+      valid: true,
+      options: { count: 8, photos_per_campground: photos, rotation_interval_seconds: interval },
+    });
+  });
+
+  it('refuses a key camping does not offer', () => {
+    const result = camping({ count: 8, photos_per_campground: 6, rotation_interval_seconds: 45, per_week: 2 });
+
+    expect(result.valid, 'the key is refused').toBe(false);
+    expect(result.valid ? [] : result.faults, 'with a fault naming it').toContainEqual({ where: '/modules/0/options', what: 'must NOT have additional properties: per_week' });
+  });
+});
+
+// A default a module's section states must reach only that module's placements; a deployer sees a leaked one as a
+// configuration error naming a key they never wrote.
+describe('the module sections of the configuration validator', () => {
+  it.each([
+    { module: 'camping', defaults: { count: 8, photos_per_campground: 6, rotation_interval_seconds: 45 } },
+    {
+      module: 'crafting',
+      defaults: {
+        rotation_interval_seconds: 11,
+        knitting: { count: 4, from_newest: 30 },
+        sewing: { count: 4, from_newest: 30 },
+        quilting: { count: 4, from_newest: 30 },
+      },
+    },
+    { module: 'clock', defaults: { twenty_four_hour: false, show_seconds: true, show_date: true } },
+  ])("keeps each module's omitted options to its own defaults: $module", ({ module, defaults }) => {
+    const result = optionsOf(module);
+
+    expect(result, 'the placement is admitted with its own defaults and no other key').toEqual({ valid: true, options: defaults });
   });
 });

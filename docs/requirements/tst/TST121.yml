@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  the camping key goes only to its source's records host
+level: 143
+links:
+- SRS091: REYYhuT6XMJU2JYtREH-VsacZgUEMWFqJ-ime-DQmTU=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute
+  path: backend/internal/modules/camping/canary_test.go
+  sha: 81c68f6775bb73c2bbb057f741c3504a723f134eddd25e2eed94caaa32e70c20
+  type: file
+- keyword: func TestAResolvedSecretReachesUpstreamAndNoResponse
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+- keyword: func TestASecretDoesNotFollowARedirect
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  type: file
+reviewed: gMNTGjnTedTNJ6HzYXhCk8ZBbYughbO_nJG8RRyEsEs=
+status: accepted
+text: |
+  Given a staged records host and a staged image host and the key delivered, apply a request for an
+  empty place, and observe that each request to the records host carries the key, and that no
+  request to the image host carries it, in a header or in its address.
+verification-justification: |
+  Settles where the key travels on the requests the staged reads cause; that it appears in no reply,
+  header or log is TST022<!-- Canary-secret leak test -->'s. Leaves unproven a request the staged
+  reads do not cause, and what the records host does with the key it is sent.
+verification-method: test

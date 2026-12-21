@@ -1,0 +1,33 @@
+active: true
+derived: false
+header: |
+  The camping module brings each photo to the browser driving the display at the size of its box, with no visible loss and no more bytes than that needs
+level: 121
+links:
+- SYS007: NFy-WbNRxUQwknLO07y9H-EFDWuo_jGKosorPOiOSes=
+- SYS013: KS62U0Z1OrnueMx-yHQiayM6PnxfOm3-QLkyKkoVIzQ=
+normative: true
+rationale: |
+  On a Pi Zero-class host the display decodes a photo each time it is shown, so pixels outside its box
+  and bytes a viewer cannot tell apart spend the turn's time and the host's memory on nothing seen,
+  while a photo smaller than its box is enlarged by the browser and loses what was published (#709
+  Crafting's photo swap stalls the Pi Zero W panel;
+  SYS007<!-- The declared minimum host, and staying within it -->). It is the crafting module's limit,
+  written again here rather than promoted to the framework, every module standing alone, how a photo
+  is brought to that size being the design's, recorded in the module contract's camping record.
+ref: ''
+reviewed: T1c9p5sh_MlN5Tox-65n7dNtTOVHSCKICOIg0HCs2q0=
+status: accepted
+text: |
+  The camping module shall bring each photo to the browser driving the display as an encoded image the
+  size of the box it is drawn in, in the display's device pixels, or as large as its source allows
+  where the source is smaller, with no loss a viewer could see at that size and in no more bytes than
+  that needs.
+verification-justification: |
+  Settles, at the module's route, the box a request asks reaching the photo shaping, each photo
+  answered at that box, and, on a rendered page at a device pixel ratio above one, that the box the
+  page asks for is the one it draws the photo in, and, in the shared photo code's test, a source
+  smaller than its box, the loss a viewer could see and the bytes, against its perceptual bound and
+  byte ceiling. Leaves unproven the time and memory this saves on the device, and that those figures
+  are where a viewer stops seeing a difference.
+verification-method: test

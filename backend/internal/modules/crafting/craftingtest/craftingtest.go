@@ -1,0 +1,64 @@
+// Package craftingtest writes the crafting source's feeds in the publisher's own shape, for the module's
+// tests and the process tier's footprint run. It is test plumbing (docs/TESTING.md, a non-test package
+// named <thing>test).
+package craftingtest
+
+import (
+	"bytes"
+	"encoding/xml"
+	"fmt"
+)
+
+// ImageHost is the host the publisher names its photos on.
+const ImageHost = "irepo.primecp.com"
+
+// NoPhoto marks an item written without an enclosure.
+const NoPhoto = "\x00no photo"
+
+// Item is one post of a written feed. Its photo defaults to PhotoURL(Title), and NoPhoto writes no
+// enclosure.
+type Item struct {
+	Title      string
+	Categories []string
+	Photo      string
+}
+
+// PhotoURL is the address a feed names for the photo of the post titled title.
+func PhotoURL(title string) string { return "https://" + ImageHost + "/" + title + ".jpg" }
+
+// PlainItems is n posts titled prefix1..prefixN, newest first.
+func PlainItems(prefix string, n int) []Item {
+	items := make([]Item, n)
+	for i := range items {
+		items[i] = Item{Title: fmt.Sprintf("%s%d", prefix, i+1)}
+	}
+	return items
+}
+
+func escaped(text string) string {
+	var out bytes.Buffer
+	_ = xml.EscapeText(&out, []byte(text))
+	return out.String()
+}
+
+// Feed is an RSS feed of the items, newest first: channel > item with title, category and
+// enclosure@url.
+func Feed(items ...Item) []byte {
+	var out bytes.Buffer
+	out.WriteString(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>`)
+	for _, item := range items {
+		out.WriteString("<item><title>" + escaped(item.Title) + "</title>")
+		for _, category := range item.Categories {
+			out.WriteString("<category>" + escaped(category) + "</category>")
+		}
+		if item.Photo == "" {
+			item.Photo = PhotoURL(item.Title)
+		}
+		if item.Photo != NoPhoto {
+			out.WriteString(`<enclosure url="` + escaped(item.Photo) + `"/>`)
+		}
+		out.WriteString("</item>")
+	}
+	out.WriteString("</channel></rss>")
+	return out.Bytes()
+}

@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 )
 
 // The outcome table is the one place a failure becomes a status and a wire body.
@@ -16,7 +18,7 @@ import (
 // moved fails beside the row it moved from. They are not spelled through the
 // code's own names: a name changed with its value would pass.
 
-// failingWith is a fake module whose Fetch answers what a test sets.
+// failingWith is a mock module whose Fetch answers what a test sets.
 func failingWith(module string, answer error) Route[stationRequest, map[string]any] {
 	return Route[stationRequest, map[string]any]{
 		Module: module,
@@ -53,8 +55,8 @@ func secretUnresolvable(t *testing.T) error {
 	// The path the secret was looked for at, which the wire message must not
 	// carry.
 	t.Setenv(secretName+"_FILE", filepath.Join(t.TempDir(), "no-such-secret"))
-	fake := newFakeSource()
-	_, err := Get(context.Background(), newSupplier(keyedConfig(), fake, newFakeClock().now), source+"q", raw)
+	mock := newMockSource()
+	_, err := Get(context.Background(), newSupplier(keyedConfig(), mock, newMockClock().now), source+"q", raw)
 	if err == nil {
 		t.Fatal("a keyed Get with no secret to read answered no error")
 	}
@@ -102,7 +104,6 @@ func outcomeRows() []outcomeRow {
 	}
 }
 
-// TST029<!-- Rejected-request client-contract test -->
 func TestEveryOutcomeCarriesItsOwnStatusAndCause(t *testing.T) {
 	for _, row := range outcomeRows() {
 		t.Run(row.name, func(t *testing.T) {
@@ -164,7 +165,6 @@ func TestAPayloadIsWrittenAsItsEncodingAlone(t *testing.T) {
 	}
 }
 
-// TST029<!-- Rejected-request client-contract test -->
 func TestNoTwoCausesShareASpelling(t *testing.T) {
 	// Every cause the server answers with, compared against every other, read off
 	// the wire. A row consolidated onto another's spelling stays green in every
@@ -195,9 +195,8 @@ func TestNoTwoCausesShareASpelling(t *testing.T) {
 
 // A module returning an error no row names is a module bug. It is logged with the
 // module named and answered as an undistinguished failure, not left unwritten.
-// TST029<!-- Rejected-request client-contract test -->
 func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
-	logged := captureLog(t)
+	logged := canarytest.CaptureLog(t)
 
 	recorder := answered(failingWith("readings", errors.New("a module bug")))
 
@@ -208,27 +207,27 @@ func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
 	if got := recorder.Body.String(); got != want {
 		t.Errorf("body = %q, want %q", got, want)
 	}
-	if !strings.Contains(logged.text(), "readings") {
-		t.Errorf("logged %q, want the module named", logged.text())
+	if !strings.Contains(logged.String(), "readings") {
+		t.Errorf("logged %q, want the module named", logged.String())
 	}
 }
 
 func TestAFailedExchangeIsThisModulesFailure(t *testing.T) {
 	rig := newRig(t, testConfig())
 
-	rig.fake.answers(http.StatusServiceUnavailable, "upstream is down")
+	rig.mock.answers(http.StatusServiceUnavailable, "upstream is down")
 	fields := wantFailure(t, rig.askStation("one"), http.StatusBadGateway, "readings", "upstream-status")
 	if message, _ := fields["message"].(string); !strings.Contains(message, "503") {
 		t.Errorf("message = %q, want the upstream status named", message)
 	}
 
-	rig.fake.answers(http.StatusOK, "this is not JSON")
+	rig.mock.answers(http.StatusOK, "this is not JSON")
 	wantFailure(t, rig.askStation("two"), http.StatusBadGateway, "readings", "malformed-payload")
 }
 
 func TestASourceThatCannotBeReachedIsThisModulesFailure(t *testing.T) {
 	rig := newRig(t, testConfig())
-	rig.fake.fails(errors.New("dial tcp: connection refused"))
+	rig.mock.fails(errors.New("dial tcp: connection refused"))
 
 	wantFailure(t, rig.askStation("one"), http.StatusBadGateway, "readings", "unreachable")
 }

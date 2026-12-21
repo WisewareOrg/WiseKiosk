@@ -1,0 +1,34 @@
+active: true
+derived: false
+header: |
+  a photo carried in the camping answer decodes and displays under the display's shipped policy
+level: 164
+links:
+- SRS097: 0NGOJO_Fw44WEyWkgmSNrIU9CLUhxBpCmBb2z82rcfk=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: 'test(''displays an image drawn from a blob: URL under the shipped policy'''
+  path: frontend/tests/render/image-policy.spec.ts
+  sha: 3fbf190a4c4ffc30bff0edc67b66a30107ed6f858cd2bafe875c1e52d3b197ee
+  type: file
+- keyword: it('hands on only
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: 5686f53f7c19e3f406f80754807ad3ffa1bada4d65a1ae54ad1ecfcb1e0df5ff
+  type: file
+- keyword: test(`shows each of
+  path: frontend/src/modules/camping/camping.spec.ts
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  type: file
+reviewed: TY5nWZ6dmCB2X1Mk2yLF2_47RPD8_sOA0zs1qEmhQVQ=
+status: accepted
+text: |
+  Given the policy the display ships with and a place answered with a campground and its photos, apply
+  one read and a photo turn, and observe each photo decoded and displayed, its natural width above
+  zero.
+verification-justification: |
+  Settles that the shipped page admits and decodes an image drawn from a blob: URL, and that camping
+  draws each photo from a blob: URL of the media type its answer names. Leaves unproven that they
+  decode on the device a viewer looks at, and the backend's own bytes, the route being stubbed.
+verification-method: test

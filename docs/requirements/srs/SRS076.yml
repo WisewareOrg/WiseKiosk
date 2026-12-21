@@ -13,7 +13,7 @@ rationale: |
   module's poll cadence, composed with the reselection (the module contract, § Cadence and TTL are
   chosen together).
 ref: ''
-reviewed: gN-ZUMCUJHXIkGVEK0AtvfMtyqE1nPgNoxf4SEDVY_8=
+reviewed: hgr3ieizUJYGgpHn2R2Dim48mQSMLVHYYJ57SvwJkHs=
 status: accepted
 text: |
   For each craft, the crafting module shall show up to the count of different projects its
@@ -28,6 +28,6 @@ verification-justification: |
   whatever its feed does until its box changes or its reselection at twenty-four hours. Leaves
   unproven the reselection across a real day on a running backend, which post fills a place, the
   draw being random, and that a photo displays on the viewer's device,
-  TST113<!-- A project's photo decodes and displays on the served page under its shipped policy -->
+  TST113<!-- A project's photo decodes and displays under the display's shipped policy -->
   reading it in the harness's browser.
 verification-method: test

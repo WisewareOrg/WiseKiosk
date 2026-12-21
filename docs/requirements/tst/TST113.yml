@@ -1,25 +1,33 @@
 active: true
 derived: false
 header: |
-  A project's photo decodes and displays on the served page under its shipped policy
+  A project's photo decodes and displays under the display's shipped policy
 level: 135
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'test(''TST113:'
-  path: frontend/src/modules/crafting/crafting.policy.spec.ts
-  sha: f8718b7f63932baab6445a7061e3fb597313c445cf2ad7fde22e6a9441423ece
+- keyword: 'test(''displays an image drawn from a blob: URL under the shipped policy'''
+  path: frontend/tests/render/image-policy.spec.ts
+  sha: 3fbf190a4c4ffc30bff0edc67b66a30107ed6f858cd2bafe875c1e52d3b197ee
   type: file
-reviewed: ntOeeAq7eTm9YHg3Jnc8V9Qq54kFLDmZyp_Y2OAEp9E=
+- keyword: it('takes each craft
+  path: frontend/src/modules/crafting/crafting.test.ts
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  type: file
+- keyword: test('draws only what its own route answered
+  path: frontend/src/modules/crafting/crafting.spec.ts
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  type: file
+reviewed: 24jjAEqtqbvJR1kc7V5i6LSg5M1AEJqOna8OGThnaDg=
 status: accepted
 text: |
-  Given the served page under the policy it ships with, its route stubbed to answer a place with a
-  project, apply one read, and observe that project's photo decoded and displayed, its natural width
-  above zero.
+  Given the policy the display ships with and a place answered with a project, apply one read, and
+  observe that project's photo decoded and displayed, its natural width above zero.
 verification-justification: |
-  Settles that the shipped page admits and decodes a project's photo. Leaves unproven that it decodes
-  on the device a viewer looks at, and the backend's own bytes, the route being stubbed.
+  Settles that the shipped page admits and decodes an image drawn from a blob: URL, and that crafting
+  draws each project's photo from a blob: URL. Leaves unproven that it decodes on the device a viewer
+  looks at, and the backend's own bytes, the route being stubbed.
 verification-method: test

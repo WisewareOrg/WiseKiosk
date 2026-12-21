@@ -4,29 +4,24 @@ header: |
   Every place of each craft with no project is asked for on each read, under the count and window its configuration names
 level: 118
 links:
-- SRS076: ad-TNnvjs6kuY4bUu--vwhfVobSAAdrlJoFm0TPR1-o=
+- SRS076: 3gP57wK1tfqQy29d27H-7F433T_3WqsVf-9SqEFdAOY=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST096: asks for each craft'
+- keyword: asks for each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
+  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
   type: file
-- keyword: 'it(''TST096: asks every other place'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: c423ef89f9877406d1831a8cd655838fd340e146a5c3deff5054713b5a25161c
-  type: file
-reviewed: VOpHPR5qDMTzq3mN3bg5-x23yxRE6Sy0A359ijbkOgY=
+reviewed: NG6MRWM3ABuIuumVtDa9Li7mf7Y0JMTZHi6COoaVEiU=
 status: accepted
 text: |
   Given a configuration naming for each craft a count and recent window that differ from each other
-  craft's and from the schema defaults, apply one read, and observe at the stubbed route that each
-  craft is asked for no more places than its count, each under its own craft's window, and that every
-  place with no project is asked for. Given a place whose answer never comes, apply one read, and
-  observe every other place with no project still asked for on that read.
+  craft's and from the schema defaults, apply one read, and observe each craft asked for no more
+  places than its count, each under its own craft's window, and every place with no project asked
+  for.
 verification-justification: |
-  Settles that the configured count and window reach the requests, and that every place without a
-  project is asked on each read whatever another place's answer does. Leaves unproven the whole chain
-  from a request to the fill, which the route's checks hold.
+  Settles the configured count and window reaching each read's requests, and every place without a
+  project asked for. Leaves unproven the whole chain from a request to the fill, which the route's
+  checks hold.
 verification-method: test
