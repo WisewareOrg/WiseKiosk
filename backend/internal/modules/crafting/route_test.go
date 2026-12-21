@@ -137,7 +137,7 @@ func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos(t *test
 		want    []string       // the outcomes, in any order
 		fetched []string       // the photos of these titles are asked of the image host, each once
 	}{
-		{"photos at addresses of each refused class, and posts beyond the window", func(w *world) {
+		{"a photo over http beside one in capitals on the image host, and posts beyond the window", func(w *world) {
 			items := slices.Concat([]craftingtest.Item{{Title: "k1"}}, refusedClasses, []craftingtest.Item{{Title: "k2"}, {Title: "k3", Photo: "https://IREPO.PrimeCP.com/k3.jpg"}, {Title: "k4"}, {Title: "k5"}})
 			w.stageFeed(knittingFeed, items...)
 		}, []string{"k1", "k2", "k3", "s1", "s2", "s3", "q1", "q2", "q3"}, append([]string{"k1", "k2", "k3"}, others...)},

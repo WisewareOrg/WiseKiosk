@@ -206,7 +206,7 @@ func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos(t *
 		want    []string // the outcomes, in any order
 		fetched []string // every request to the image host, in any order
 	}{
-		{name: "photos at addresses of each refused class", stage: func(w *world) {
+		{name: "a photo over http beside one in capitals on the image host", stage: func(w *world) {
 			w.stage(hostile, mixed)
 			w.ServePhoto(photoAt("/v1.jpg"))
 		}, want: []string{"mixed", "none", "none"}, fetched: []string{photoAt("/v1.jpg"), photoAt("/v2.jpg")}},
