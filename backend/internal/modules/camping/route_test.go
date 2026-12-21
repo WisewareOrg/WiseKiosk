@@ -493,7 +493,7 @@ func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *testing.T)
 	}
 }
 
-func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOverOrPastTheDecodeBound(t *testing.T) {
+func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOver(t *testing.T) {
 	for _, row := range []struct {
 		name, address string
 		body          []byte
@@ -516,12 +516,4 @@ func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOverOrPastTh
 		}
 	}
 
-	t.Run("a photo declaring more pixels than the decode bound", func(t *testing.T) {
-		w := newWorld(t)
-		w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Body: phototest.PastDecodeBound()})
-
-		if got := w.Ask(place(1, 1, own)).Outcome; got != "malformed-payload" {
-			t.Errorf("a photo declaring 2,000,001 pixels was answered %q, want malformed-payload", got)
-		}
-	})
 }

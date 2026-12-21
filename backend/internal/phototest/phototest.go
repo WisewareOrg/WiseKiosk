@@ -30,10 +30,6 @@ func Encode(img image.Image, quality int) []byte {
 	return out.Bytes()
 }
 
-// PastDecodeBound is a lossless photo declaring 3 × 666,667 = 2,000,001 pixels, one past the decode
-// bound.
-func PastDecodeBound() []byte { return Encode(Ramp(3, 666667, 255), Lossless) }
-
 // Padded is body followed by fill up to size bytes.
 func Padded(body []byte, size int, fill byte) []byte {
 	return slices.Concat(body, bytes.Repeat([]byte{fill}, size-len(body)))

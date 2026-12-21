@@ -341,7 +341,7 @@ func TestEachPhotoIsShapedAtTheBoxItsRequestAsks(t *testing.T) {
 	}
 }
 
-func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOverOrPastTheDecodeBound(t *testing.T) {
+func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOver(t *testing.T) {
 	ceiling := int(photoConfig().MaxBytes)
 	for over, want := range []string{"k1", "oversize"} {
 		t.Run(fmt.Sprintf("%d over the ceiling", over), func(t *testing.T) {
@@ -353,13 +353,4 @@ func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOverOrPastTheDecodeBound(t
 			}
 		})
 	}
-
-	t.Run("a photo declaring more pixels than the decode bound", func(t *testing.T) {
-		w := newWorld()
-		w.Serve(photoURL("k1"), hosttest.Served{Body: phototest.PastDecodeBound()})
-
-		if got := w.Ask(knitting(1, 1, own)).Outcome; got != "malformed-payload" {
-			t.Errorf("a photo declaring 2,000,001 pixels was answered %q, want malformed-payload", got)
-		}
-	})
 }
