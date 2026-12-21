@@ -15,6 +15,5 @@ exclude:
   paths:
     - \.gen\.go$
     - ^internal/canarytest/
-    - ^internal/fuzztest/
     - ^internal/hosttest/
     - ^internal/phototest/
