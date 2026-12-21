@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswered
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
 - keyword: func TestNonConformingParametersAreRejectedWithNoUpstreamCall
   path: backend/internal/upstream/serve_test.go
   sha: a9880a6dec614a375fcfdf7054e856873b89ef5edbb6770a10584d904e20e42f
   type: file
-reviewed: SlAp8oLuohNcWw6AT3qU6z2_F8Lfl6X2IgkhoyBd1tk=
+reviewed: kaj7kYorKILJ5PqJJMMVtMXPwwsdRmB1TBa6y8Zx04A=
 status: accepted
 text: |
   Apply camping requests whose parameters sit at each bound the module's declared constraint sets,

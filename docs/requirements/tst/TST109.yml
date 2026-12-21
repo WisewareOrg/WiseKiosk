@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestAFailingFeedIsAskedOnceInFiveMinutes
   path: backend/internal/modules/crafting/route_test.go
-  sha: f083d99847753ab2d2cb4a20c644b52a33b2cf708e39bd09efdb8977c21dfc53
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
@@ -21,7 +21,7 @@ references:
   path: backend/internal/upstream/rate_test.go
   sha: 8123d754ee7853dd0f565f6b3d95fb28d76f6c0116ead1bf4775e39fcb904667
   type: file
-reviewed: cDEVMkeFDxJ8tp1fGhfgSYY3yT7VUm667PzzVAb2Zz0=
+reviewed: HFpnrj3CV4B-jMjtxIaHyTPQmVmn0tX2zR1qjoJGncg=
 status: accepted
 text: |
   Given a craft's feed refused, apply a request for an empty place of that craft and another just

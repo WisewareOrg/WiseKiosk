@@ -11,19 +11,19 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
 - keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
 - keyword: test('shows loading, then a campground as soon as its place answers
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
@@ -39,14 +39,13 @@ references:
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoTimesOutAfterThePageHasGivenUpAsksNoLaterPhoto
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
-- keyword: test('shows a campground as its place answers behind a first place that
-    never does
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
+- keyword: func TestHangingFetchEndsAtTheDeadline
+  path: backend/internal/upstream/get_test.go
+  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
   type: file
-reviewed: lMNO_RWve_nzi3aQEw_pj2aT7i9yOTKVnNcf7KzdO4M=
+reviewed: xEOs6v11n5kR0JMKHdL5vvPMI3eb_Q6LHtreASzWCVM=
 status: accepted
 text: |
   Given places whose campgrounds' parks are refused or will not parse, or whose photos do not

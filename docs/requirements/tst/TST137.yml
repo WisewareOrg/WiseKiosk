@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
 - keyword: test('shows a place drawn afresh
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
   type: file
 - keyword: test('hands a module its next reading on its interval without reloading
     the page'
@@ -36,9 +36,9 @@ references:
   type: file
 - keyword: func TestAKeptCampgroundIsAnsweredAfterTheListItCameFromHasExpiredAndTheSourceDropsOrChangesIt
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
-reviewed: WV9MNiw5HGgMO2xrpBZsPiQVxLYJtkuJm0q7cZNr_Kg=
+reviewed: PgJYBWvUHV_Wsp0nCR1oC5gFsKJ0ESbncrGVOCFw2RA=
 status: accepted
 text: |
   Given, under a driven clock, a campground shown in a place, apply requests for that place before a

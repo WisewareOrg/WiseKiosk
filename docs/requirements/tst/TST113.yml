@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: test('draws only what its own route answered
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 9e318d44f4ed5ab49e9769d3c7093b99e05a51633bd093976b3cc9939739ace2
+  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: rOQqDo5JGEOuJjkZns4ivZRHR3QEzR8Xc1liZXNd8bc=
+reviewed: 0f16dFPQwKC3TNVCwG0F1Jl0Ien1ljZAO0jgZCwQ2W0=
 status: accepted
 text: |
   Given the served page under the policy it ships with, its route stubbed to answer a place with a

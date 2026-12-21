@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange
   path: backend/internal/modules/crafting/route_test.go
-  sha: f083d99847753ab2d2cb4a20c644b52a33b2cf708e39bd09efdb8977c21dfc53
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/crafting/route_test.go
-  sha: f083d99847753ab2d2cb4a20c644b52a33b2cf708e39bd09efdb8977c21dfc53
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
   path: backend/internal/moodboard/board_test.go
@@ -25,7 +25,7 @@ references:
   path: backend/internal/moodboard/board_test.go
   sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
   type: file
-reviewed: g52zAojlNX50iSyA3e7PHN2MEsCPNWHRl5oE-G8H7-8=
+reviewed: 6qmwWaFauvtRn0MyrAKxkxIvxeSLf2CS3m12EUn9a2o=
 status: accepted
 text: |
   Given a project kept in a place, apply a request for that place under another window, and observe

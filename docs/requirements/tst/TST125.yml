@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
-reviewed: qnHsS1TnlfDwtmzX9WoWNnmfgdTp6k3GVjyQa_H0h-g=
+reviewed: P7BCQvM1m6IG3uSwraZ5FLpwQJRnPi1goIXXLggVg5c=
 status: accepted
 text: |
   Given a list of more eligible campgrounds than places, apply a request for every empty place, and

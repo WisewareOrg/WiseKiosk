@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse
   path: backend/internal/modules/camping/route_test.go
-  sha: a45a13a24483252d5ce4291e71bed739d4344b3b698519045511deb394aa52a2
+  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
   type: file
 - keyword: test('carries no text, image or link
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 3ec6dc1a2858e04df753864793175687c57cc06663c8917a36c64c73d918fdac
+  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
   type: file
-reviewed: eRXUxV2zwYLKey0EeVfS3__c6Dy6kB1L3KN2XW_ak7o=
+reviewed: K39PVxsIMuyROS75u9yzIrpZoP1C2qPxT5fo_z66kIs=
 status: accepted
 text: |
   Given campgrounds each carrying their own name, park, descriptions and photos, whose records also

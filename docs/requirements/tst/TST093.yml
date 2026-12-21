@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos
   path: backend/internal/modules/crafting/route_test.go
-  sha: f083d99847753ab2d2cb4a20c644b52a33b2cf708e39bd09efdb8977c21dfc53
+  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
   type: file
 - keyword: func TestHostPathRefusesUserinfoAndAPortAndKeepsThePathsQuery
   path: backend/internal/photo/photo_test.go
   sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
   type: file
-reviewed: 9pdGUSh1BPWEP8uQ6y9387xwZVfxpMOpaFFFPXk7m70=
+reviewed: hX5dzsIh5oJ-2-AMunFH46cPXKge8dFJBA71hY13150=
 status: accepted
 text: |
   Given a craft's feed naming, among posts whose photos are on its source's image host over https,
