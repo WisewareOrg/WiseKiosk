@@ -95,7 +95,7 @@ describe('the place reader', () => {
     const opens: (() => void)[] = [];
     standOf(
       spec(NAMES, async (input, init) => {
-        if (!holding) return fetch(input, init);
+        if (!holding) return JSON.parse(init?.body as string).name === 'b' ? new Response(null, { status: 204 }) : fetch(input, init);
         signals.push(init?.signal as AbortSignal);
         await new Promise<void>((resolve) => opens.push(resolve));
         return Response.json({ photo: Buffer.from('late').toString('base64') });
@@ -103,7 +103,7 @@ describe('the place reader', () => {
     );
     const same = config();
     const reading = (await stand.pass(same)) as { data: { entries: readonly Entry[] } };
-    expect(reading.data.entries, 'three cards held after the first pass').toHaveLength(3);
+    expect(reading.data.entries, 'two cards held after the first pass, place b answering none').toHaveLength(2);
     holding = true;
     const running = read(same).catch((error: unknown) => error);
     await vi.advanceTimersByTimeAsync(10);
