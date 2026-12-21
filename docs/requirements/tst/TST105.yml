@@ -4,7 +4,7 @@ header: |
   Every place a cold read can fill in time is shown, whatever happens to the others
 level: 127
 links:
-- SRS081: LNiTkE-MBSs8N0HqhQDzpkvZue8wuyvMoOcUvOHwPpM=
+- SRS081: L0OG08fdWDno5L9pdqF3_CEqbBlSY7VFYP9b05UbL3A=
 normative: true
 rationale: ''
 ref: ''
@@ -13,48 +13,22 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
-- keyword: 'it(''SRS081, SRS102: hands on a place answered just inside its own deadline'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'it(''SRS081, SRS102: a place answering after the reading was handed over'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'test(''TST107:'
+- keyword: test('shows loading, then each project
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
+  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
   type: file
-- keyword: test('shows that it is reading until its route answers
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
-  type: file
-- keyword: 'test(''TST105: shows each project'
-  path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
-  type: file
-- keyword: 'TST096: asks for each craft'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
-  type: file
-reviewed: TDlcjX2TFZj_RSxcJ8THZCjdLo9w8xPaRwL8HU33jeU=
+reviewed: LXUhxdo4RKhOkVlbiqWYEMLbm04EVWatC_qAzZ-gYKY=
 status: accepted
 text: |
-  Given, at the module's route through the real supplier against a staged feed host, one craft's
-  feed staged in turn to be refused by its status, not to parse, or to be read empty while the
+  Given, at the module's route, one craft's feed refused, not parsing, or read empty while the
   others answer, apply a request for every place of every craft, and observe every other craft's
-  places answered with their projects; and, in the framework's tests, a feed refused by its status
-  or over the size ceiling reaching the module as a failure of its fetch. Given, in the framework's
-  tests, the page's read under a driven clock against a stubbed route, a cold read whose every place
-  is answered just inside the time the framework gives one read, apply the read, and observe every
-  place's project handed on; and, given the module's configuration at its largest count, apply a
-  read, and observe every place asked for. Given a rendered page with the module's route stubbed,
-  the first place asked not answered at all, and the places after it answered slowly in turn, one
-  with a failure and one with none, apply a cold read, and observe the module's loading state and
-  then each project shown as its place answers, the first before the last place answers, and never
-  the unavailable state.
+  places answered with their projects. Given, on a rendered page, a cold read in which the first
+  place never answers and the places after it answer in turn just inside the time the framework
+  gives one read, one with a failure and one with none, apply it, and observe the module's loading
+  state, then each project shown as its place answers, the first before the last place answers, and
+  never the unavailable state.
 verification-justification: |
-  Settles confinement for each feed failure staged, every place of a cold read shown when each fills
-  just inside the time one read is given, and on the page a place left with none by any cause leaving
-  the others shown. Leaves unproven an oversized feed handled apart from a refused one.
+  Settles confinement for each feed failure staged, a place never answered holding up no other, and
+  every project answered just inside the time one read is given shown as it answers. Leaves unproven
+  an oversized feed handled apart from a refused one, and how long a cold read takes on the device.
 verification-method: test

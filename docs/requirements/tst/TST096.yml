@@ -9,11 +9,11 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'TST096: asks for each craft'
+- keyword: asks for each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
+  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
   type: file
-reviewed: GGs5l4kQLwbnqRgWxbdrME2i3ziUmFL9PK8XPJkqNt0=
+reviewed: 42MQiZSjZBksFF7u5567U8vs4pF1GC8TCB6-Sq7X-GQ=
 status: accepted
 text: |
   Given, in the module's page read, a configuration naming for each craft a count and recent window

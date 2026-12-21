@@ -21,31 +21,11 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
   type: file
-- keyword: 'it(''SRS102: asks one place at a time'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'it(''SRS081, SRS102: hands on a place answered just inside its own deadline'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'it(''SRS081, SRS102: a place answering after the reading was handed over'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'test(''TST137:'
+- keyword: test('shows loading, then each campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
+  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
   type: file
-- keyword: test('shows that it is reading until its route answers
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
-  type: file
-- keyword: 'test(''TST135: shows each campground'
-  path: frontend/src/modules/camping/camping.spec.ts
-  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
-  type: file
-reviewed: fO8yJrTwMJzU-xRQ2p2XK5b6_4MEotHms0Dwslnux2g=
+reviewed: SXZKuEchtapi5DowyfACYHKNSM0ItIiqoJ9Sfl1OBOo=
 status: proposed
 text: |
   Given, at the module's route, places whose campgrounds' parks are refused or will not parse, or

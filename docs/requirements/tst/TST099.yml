@@ -9,23 +9,18 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'it(''TST116: shows a craft none of whose places comes back'
+- keyword: hands on only the places that came back with a project
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
+  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
   type: file
-- keyword: 'it(''SRS102: a fetch that throws is that place’s unread'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-reviewed: h4dadpEVSPhTikC0FdJtE5mxC1yWrX_bjKnSqr2Z8dM=
+reviewed: A9fGYoq58nuxYKHXv-0ySeOknnYPmzALdkdJ6DjPzyI=
 status: accepted
 text: |
-  Given, in the page's read against a stubbed route and without a network, places answered with a
-  failure, as having no project, or not at all, beside a place answered with a project, apply one
-  read, and observe that only the place answered with a project is handed on, as its title and its
-  photo.
+  Given, in the module's page read, places answered with a failure, as having no project, or not at
+  all, beside a place answered with a project, apply one read, and observe only the place answered
+  with a project handed on, as its title and its photo.
 verification-justification: |
   Settles the leaving out of a place that does not come back with a project, for each way staged.
-  Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing in
-  a way other than those staged, which the framework's classification covers.
+  Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing
+  in a way other than those staged.
 verification-method: test

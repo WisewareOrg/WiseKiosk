@@ -13,39 +13,29 @@ references:
   path: backend/cmd/footprint_linux_test.go
   sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
   type: file
-- keyword: 'it(''SRS102: asks one place at a time'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'it(''SRS118: releases a place’s card'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
 - keyword: 'test(''TST150: answers the display’s liveness'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
+  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
   type: file
-- keyword: 'it(''SRS118: holds no more photos after the last of many reads'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
+- keyword: it('holds no more photos after many reads
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
   type: file
-reviewed: DMPmiZwozTK6UcMcy4Mpnve5mfOMl1LFKqFqYUYWd8M=
+reviewed: H84urKyN3XJ1D96__xPTFb5U_C6VzN8XyhHoIBxpCW8=
 status: proposed
 text: |
   Given a rendered page placing the camping module at its largest count and photo number, the
   backend holding each of its route's answers open on its connection, apply a read, and observe the
   display's own requests to the backend answered within their deadlines while camping's are
-  outstanding. Given, in the framework's tests, the page's read under a driven clock against a
-  stubbed route, apply reads in which every place is answered with new photos, over the check's run,
-  and observe the photos the page holds after the last read no more than after the first, within the
-  check's tolerance; and, given the module's configuration at its largest count and photo number,
-  apply a read, and observe every place asked for and a campground's photos released once its next
-  answer replaces it. Given the backend's footprint run with the camping module placed at its
-  largest count and photo number, a first read having filled every place and the list being held,
-  apply its reads over the run, and observe no resource the backend holds growing across them.
+  outstanding. Given, in the camping module's page read, many reads each answering every place with
+  new photos, observe the photos the page holds after the last read no more than after the first,
+  within the check's tolerance. Given the backend's footprint run with the camping module placed at
+  its largest count and photo number, a first read having filled every place and the list being
+  held, apply its reads over the run, and observe no resource the backend holds growing across them.
 verification-justification: |
-  Settles the display's own requests answered while camping's are out, the photos the page holds
-  bounded across reads, and nothing the backend holds growing across warm reads. Leaves unproven the
-  level the backend holds, which no check reads against the host's memory, the display's frames and
-  the memory level on the device, which only the device reads.
+  Settles the display's own requests answered while camping's are held open at its largest
+  configuration, the photos camping's page holds bounded across many reads, and, with every place
+  filled and the list held, nothing the backend holds growing across warm reads. Leaves unproven the
+  level the backend holds, which no check reads against the host's memory, and the display's frames
+  and memory on the device, which only the device reads.
 verification-method: test

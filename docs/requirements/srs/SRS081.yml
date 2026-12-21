@@ -15,17 +15,16 @@ rationale: |
   reading, and why this stays crafting's item is recorded in the module contract, § Writing the
   module's requirements.
 ref: ''
-reviewed: u1WnZH78-8CkIozq8QA0jVDvK5awNGe1d99_74lrczs=
+reviewed: 8bxFPf20QOYNshNgzstJWu15M0N__-wdRmIlXDGirq0=
 status: accepted
 text: |
   The crafting module shall show the project of every place whose project the backend answers within
   the time the framework gives one read, whatever happens to its other places and however long they
   take.
 verification-justification: |
-  Settles, at the route, each feed failure staged confined to its craft, and, in the page's read and
-  on a rendered page, a cold read whose every place fills just inside the time the framework gives
-  one read, many times that in all, shown as loading and then every place's project, a place left
-  with none by any cause leaving the others shown. Leaves unproven an oversized feed handled apart
-  from a refused one, met only by the framework's tests, and how long a cold read takes on the
-  device.
+  Settles, at the route, each feed failure staged confined to its craft, and, on a rendered page, a
+  cold read whose places answer just inside the time the framework gives one read shown as loading
+  and then each project as it answers, a place left with none by any cause leaving the others shown.
+  Leaves unproven an oversized feed handled apart from a refused one, and how long a cold read takes
+  on the device.
 verification-method: test

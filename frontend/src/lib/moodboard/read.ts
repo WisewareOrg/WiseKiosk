@@ -48,6 +48,7 @@ export function createPlaceReader<Ask, Card, Entry, Failure>(
     latest: SvelteMap<number, Place<Card, Failure>>;
     reading: { readonly status: 200; readonly data: Entries<Entry> };
     running?: Promise<Reading<Entry, Failure>>;
+    abort?: AbortController;
     element?: HTMLElement;
   };
   const placements = new WeakMap<ModuleOptions, Placement>();
@@ -75,51 +76,70 @@ export function createPlaceReader<Ask, Card, Entry, Failure>(
 
     const { asks, latest, reading } = placement;
     const { promise, resolve, reject } = Promise.withResolvers<Reading<Entry, Failure>>();
+    const pass = new AbortController();
     placement.running = promise;
+    placement.abort = pass;
     const thisPlacement = placement;
     void (async () => {
       await document.fonts.ready;
-      const rect = thisPlacement.element!.getBoundingClientRect();
-      const box = { width: Math.floor(rect.width * devicePixelRatio), height: Math.floor(rect.height * devicePixelRatio) };
+      if (pass.signal.aborted) throw new Error('the placement stood down');
+      if (!thisPlacement.element) throw new Error('no element is registered to measure');
+      const rect = thisPlacement.element.getBoundingClientRect();
+      const box = {
+        width: Math.floor(rect.width * devicePixelRatio),
+        height: Math.floor(rect.height * devicePixelRatio),
+      };
 
-      let firstFailure: Failure | undefined;
-      let failed = false;
+      let firstFailed: Extract<Place<Card, Failure>, { kind: 'failed' }> | undefined;
+      let cameBack = false;
       for (const [place, ask] of asks.entries()) {
         let answered: Place<Card, Failure>;
         try {
-          answered = await spec.fetch(ask, box, AbortSignal.timeout(REQUEST_TIMEOUT_MS));
-          if (answered.kind === 'failed' && !failed) {
-            failed = true;
-            firstFailure = answered.failure;
-          }
+          answered = await spec.fetch(ask, box, AbortSignal.any([pass.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]));
         } catch {
           answered = { kind: 'unread' };
         }
+        if (pass.signal.aborted) {
+          if (answered.kind === 'card') spec.release(answered.card);
+          throw new Error('the placement stood down');
+        }
+        if (answered.kind === 'failed') firstFailed ??= answered;
+        if (answered.kind === 'card' || answered.kind === 'none') cameBack = true;
         const replaced = latest.get(place);
         latest.set(place, answered);
         if (replaced?.kind === 'card') spec.release(replaced.card);
-        // Handed over once there is something to draw and some place has come back; a card kept
-        // from an earlier pass counts until its own place answers again.
-        if (reading.data.entries.length > 0 && [...latest.values()].some((o) => o.kind === 'card' || o.kind === 'none')) {
-          resolve(reading);
-        }
+        if (reading.data.entries.length > 0 && cameBack) resolve(reading);
       }
 
-      if (failed) resolve(firstFailure as Failure);
+      if (cameBack) resolve(reading);
+      else if (firstFailed) resolve(firstFailed.failure);
       else reject(new Error('no card request was answered'));
     })()
       .catch(reject)
       .finally(() => {
-        thisPlacement.running = undefined;
+        if (thisPlacement.running === promise) {
+          thisPlacement.running = undefined;
+          thisPlacement.abort = undefined;
+        }
       });
     return promise;
   };
 
+  /**
+   * Gives the reader the box its photo is drawn in, and takes it back with the element: when the
+   * element goes, the pass stops, and the photos the reader holds are released and dropped.
+   */
   const photoBox: Action<HTMLElement, ModuleOptions> = (node, config) => {
-    placementOf(config).element = node;
+    const placement = placementOf(config);
+    placement.element = node;
     return {
       destroy() {
-        placementOf(config).element = undefined;
+        placement.abort?.abort();
+        placement.running = undefined;
+        placement.abort = undefined;
+        for (const held of placement.latest.values()) if (held.kind === 'card') spec.release(held.card);
+        placement.latest.clear();
+        placement.element = undefined;
       },
     };
   };
@@ -132,7 +152,13 @@ export function objectUrls(photos: readonly string[], mediaType: string): string
   const urls: string[] = [];
   try {
     for (const photo of photos) {
-      urls.push(URL.createObjectURL(new Blob([Uint8Array.fromBase64(photo)], { type: mediaType })));
+      urls.push(
+        URL.createObjectURL(
+          new Blob([Uint8Array.fromBase64(photo)], {
+            type: mediaType,
+          }),
+        ),
+      );
     }
   } catch (error) {
     for (const url of urls) URL.revokeObjectURL(url);

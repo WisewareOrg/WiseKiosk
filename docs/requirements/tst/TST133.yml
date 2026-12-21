@@ -9,23 +9,23 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'TST133: words a read none of whose places'
-  path: frontend/src/modules/camping/camping.test.ts
-  sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
-  type: file
 - keyword: 'test(''TST133: draws a read with no campground'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
+  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
   type: file
 - keyword: 'test(''TST133: draws a read no place answered'
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
+  sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
   type: file
 - keyword: it('hands on only
   path: frontend/src/modules/camping/camping.test.ts
-  sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
+  sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
   type: file
-reviewed: dJA3-WuXGH_s-K-flytoOZrIZA7CfRGYbQw3ACF80do=
+- keyword: words a read with no campground by the cause
+  path: frontend/src/modules/camping/camping.test.ts
+  sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
+  type: file
+reviewed: MUc9pphzEhjbg_KYmzlrxhpKeCnq4XIS17vwIN1EMTE=
 status: proposed
 text: |
   Given, in the page's read, a read of the module's route in which no place comes back with a

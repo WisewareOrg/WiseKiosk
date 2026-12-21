@@ -1,4 +1,4 @@
-import type { CraftingOptions, ModuleOptions } from '../../config/types';
+import type { CraftingOptions } from '../../config/types';
 import {
   postApiCrafting,
   type CraftingCraft,

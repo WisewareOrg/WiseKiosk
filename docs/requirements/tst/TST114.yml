@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: 'test(''TST114:'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
+  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
   type: file
-reviewed: 2FTJdLGe4weuSKlhuwS-qVm97GVF1N6GbUS8-kYofVs=
+reviewed: iIL2fEAF60mHkkyWEW5Guh-yljVI6HM-VU1C-4sso8E=
 status: accepted
 text: |
   Given, on a rendered page under a driven clock, a project whose title is wider than the card,

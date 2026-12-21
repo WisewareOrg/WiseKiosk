@@ -13,49 +13,29 @@ references:
   path: backend/cmd/footprint_linux_test.go
   sha: 9ecae5acc641fbd02b787ba688e918295475857e385cf48b617f2f9f0218b7cd
   type: file
-- keyword: 'it(''TST118: revokes'
-  path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
-  type: file
-- keyword: 'it(''SRS102: asks one place at a time'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'it(''SRS118: releases a place’s card'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
 - keyword: 'test(''TST118: answers the display’s liveness'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
+  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
   type: file
-- keyword: 'it(''SRS118: holds no more photos after the last of many reads'
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: 'TST096: asks for each craft'
+- keyword: it('holds no more photos after many reads
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
+  sha: d75658ad34c4c9fa62d86b18271a16283ad0127d33c9d6c409758ef7c93763ac
   type: file
-reviewed: WxCXNrtSmzvIP3PeiFgjz5vJhMNQMW9tQ5duwl4Hgik=
+reviewed: BKRXbPlnBPaEvOEHoAsgCO20HcKIGvSGpojBUyBmS8E=
 status: accepted
 text: |
-  Given a rendered page placing the module at its largest count, the backend holding each of its
-  route's answers open on its connection, apply a read, and observe the display's own requests to
-  the backend answered within their deadlines while crafting's are outstanding. Given, in the
-  framework's tests, the page's read under a driven clock against a stubbed route, apply reads in
-  which every place is answered with a new photo, over the check's run, and observe the photos the
-  page holds after the last read no more than after the first, within the check's tolerance; and,
-  given the module's configuration at its largest count, apply a read, and observe every place asked
-  for and a place's photo released once its next answer replaces it. Given the backend's footprint
-  run with the crafting module placed at its largest count, apply its reads over the run, and
-  observe no resource the backend holds growing across them.
+  Given a rendered page placing the crafting module at its largest count, the backend holding each
+  of its route's answers open on its connection, apply a read, and observe the display's own
+  requests to the backend answered within their deadlines while crafting's are outstanding. Given,
+  in the crafting module's page read, many reads each answering every place with a new photo,
+  observe the photos the page holds after the last read no more than after the first, within the
+  check's tolerance. Given the backend's footprint run with the crafting module placed at its
+  largest count, a first read having filled every place, apply its reads over the run, and observe
+  no resource the backend holds growing across them.
 verification-justification: |
-  Settles, on a rendered page at the largest count with crafting's answers held open, that the
-  display's own requests to the backend are answered within their deadlines, and, in the page's read
-  over many reads, that the photos it holds do not grow beyond the check's tolerance, and, in the
-  backend's footprint run with crafting at its largest count, that nothing the backend holds grows
-  across reads. Leaves unproven the display's frames during a cold or warm read and the memory level
-  when the backend shares the display's host, which only the device reads (the appliance's own device
-  checks).
+  Settles the display's own requests answered while crafting's are held open at its largest count,
+  the photos crafting's page holds bounded across many reads, and, with every place filled, nothing
+  the backend holds growing across warm reads. Leaves unproven the level the backend holds, which no
+  check reads against the host's memory, and the display's frames and memory on the device, which
+  only the device reads.
 verification-method: test

@@ -15,13 +15,9 @@ references:
   type: file
 - keyword: 'test(`TST154: asks for the box it draws each photo in'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 863bc739acade5a76c9c9db48397283cc0de1bc533333781ca54b5899050bc08
+  sha: 8089a26e41d854f0b417ee73e25d4fe095f906e9ca2b95227fe6f91cd4f469e6
   type: file
-- keyword: it('asks at the photo’s box in device pixels
-  path: frontend/src/lib/moodboard/read.test.ts
-  sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-reviewed: dV58r5kKwRv2RMNW9-D_uhtaXii6J-IC9vVaEmnw0-E=
+reviewed: jSlup_uhtDC5SA_Uf5COHOjIbLiyWY3m96rjFz7NLzc=
 status: accepted
 text: |
   Given, at the module's route, a place whose source's photo is larger than either of two boxes,

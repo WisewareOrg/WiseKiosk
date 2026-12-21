@@ -1,4 +1,4 @@
-import type { CampingOptions, ModuleOptions } from '../../config/types';
+import type { CampingOptions } from '../../config/types';
 import { postApiCamping, type postApiCampingResponseError } from '../../lib/boundary/client';
 import { createPlaceReader, objectUrls, type Cause, type Entries, type Reading } from '../../lib/moodboard/read';
 
