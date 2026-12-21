@@ -17,12 +17,12 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: h8fDVfIKvgD6bK9VjG2shTdeNY2zWdZrHaeihMzT6Ok=
+reviewed: Dnjgv-OuFGvpGOmOTMcw6p7SlG3D7lYqeuRaLAWQyx4=
 status: accepted
 text: |
-  Given, in the module's page read, places answered with a failure, as having no project, or not at
-  all, beside a place answered with a project, apply one read, and observe only the place answered
-  with a project handed on, as its title and its photo.
+  Given places answered with a failure, as having no project, or not at all, beside a place answered
+  with a project, apply one read, and observe only the place answered with a project handed on, as
+  its title and its photo.
 verification-justification: |
   Settles the leaving out of a place that does not come back with a project, for each way staged.
   Leaves unproven a photo that comes back but does not decode in the browser, and an answer failing

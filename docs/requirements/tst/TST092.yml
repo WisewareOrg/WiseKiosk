@@ -13,12 +13,12 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: eAseSR8-_L48XrDrAbHeYeBDKVJ_XgTuXjf_YvUCxm0=
+reviewed: TOEjNRAGzwoA5BZ7Nh_JqP2M-I5MJrmAE1pu3cbFThI=
 status: accepted
 text: |
-  Given a rendered page placing the crafting module with its routes staged, apply the module's reads
-  and turns, and observe in the traffic the page causes that no request leaves for any origin but the
-  backend's, its photos included.
+  Given the crafting module placed with its routes staged, apply the module's reads and turns, and
+  observe in the traffic the page causes that no request leaves for any origin but the backend's,
+  its photos included.
 verification-justification: |
   Settles, for the crafting module, that the page fetches nothing but from the backend, its photos
   included. Leaves unproven that the page is unable to reach another origin, the check observing

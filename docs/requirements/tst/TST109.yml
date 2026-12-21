@@ -13,11 +13,11 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: COqlvwx3PlITOQLdJ7abj_eRIXaf_My6QVldWqA744w=
+reviewed: T-Ll9TAM5cKF6PWYhlL8mVKGA8ynFNiFcg4twEQUT9w=
 status: accepted
 text: |
-  Given, at the module's route, a craft's feed refused, apply a request for an empty place of that
-  craft and another just short of five minutes later, and observe the feed asked once.
+  Given a craft's feed refused, apply a request for an empty place of that craft and another just
+  short of five minutes later, and observe the feed asked once.
 verification-justification: |
   Settles one request for a failing feed over two requests just short of five minutes apart, the
   only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound

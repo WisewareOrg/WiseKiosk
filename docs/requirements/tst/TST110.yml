@@ -17,15 +17,14 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: C1aCnxetGNq5nwGsXhGL4CwQvTdmrZD6xv90Pi_CS08=
+reviewed: e2ThHlLSdcpMjp3NtNOv7vYCP2U-yESapKL_J3VdnIM=
 status: accepted
 text: |
-  Given, at the module's route under a driven clock, a project's photo fetched for a place at a box,
-  apply, at that box, a request for that place under another window, a request at the module's route
-  for a place of another craft whose feed names the same post, and a request for that place just
-  short of twenty-four hours later, and observe the photo not fetched again; given, at the module's
-  route, a photo that answers but will not decode, apply two requests for its place, and observe it
-  fetched once.
+  Given, under a driven clock, a project's photo fetched for a place at a box, apply, at that box, a
+  request for that place under another window, a request for a place of another craft whose feed
+  names the same post, and a request for that place just short of twenty-four hours later, and
+  observe the photo not fetched again; given a photo that answers but will not decode, apply two
+  requests for its place, and observe it fetched once.
 verification-justification: |
   Settles, at the module's route, one photo at one box not fetched again up to just short of its day
   whatever asks for it, a photo that will not decode included. Leaves unproven the bound across a

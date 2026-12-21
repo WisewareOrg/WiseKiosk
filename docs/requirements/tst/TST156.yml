@@ -17,17 +17,16 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: kr59_EOIzKz3WTUyCd8Qk0ZbSfUPP9b-PsvBoXXGzK0=
+reviewed: D9BuwrVnp-p_qnMLsEv0lRHcyvuDPrmw3EN0-ZCZkLI=
 status: accepted
 text: |
-  Given, at the module's route, a project kept in a place, apply a request for that place under
-  another window, and observe it answered with that project, its own title and photo. Given, at the
-  module's route under a driven clock, a project kept in a place, apply, just short of twenty-four
-  hours after its photo loaded, requests for that place while its post has left the feed, the feed
-  names other posts, or the feed fails, and observe the kept project answered. Given, at the
-  module's route, a craft whose recent window equals its count with every place filled, apply,
-  before twenty-four hours have passed, a request for each place at another box, and observe each
-  place chosen afresh and answered with a project.
+  Given a project kept in a place, apply a request for that place under another window, and observe
+  it answered with that project, its own title and photo. Given, under a driven clock, a project
+  kept in a place, apply, just short of twenty-four hours after its photo loaded, requests for that
+  place while its post has left the feed, the feed names other posts, or the feed fails, and observe
+  the kept project answered. Given a craft whose recent window equals its count with every place
+  filled, apply, before twenty-four hours have passed, a request for each place at another box, and
+  observe each place chosen afresh and answered with a project.
 verification-justification: |
   Settles a kept project's place outlasting another window, its post leaving the feed, the feed
   changing and the feed failing up to just short of its twenty-four hours, and a box change

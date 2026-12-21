@@ -26,13 +26,13 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
   type: file
-reviewed: e75HBKDZ167bZoQrEMi0D-IUav7lqtQcEx7BJIsZPk0=
+reviewed: u8Rx3_cQq9H0bminNVpiitGorY6KJouH4y3Q-l0xT_I=
 status: accepted
 text: |
-  Given a rendered page under a driven clock at a configured interval other than the schema default,
-  apply turns, a read landing mid-turn, and a read left outstanding, and observe one project shown at
-  a time in the order handed, the rotation advancing at each interval, the turn after a landed read
-  being the next in order rather than the first, and the turns advancing while a read is outstanding.
+  Given, under a driven clock, a configured interval other than the schema default, apply turns, a
+  read landing mid-turn, and a read left outstanding, and observe one project shown at a time in the
+  order handed, the rotation advancing at each interval, the turn after a landed read being the next
+  in order rather than the first, and the turns advancing while a read is outstanding.
 verification-justification: |
   Settles, on a rendered page under a driven clock at a non-default interval, that one project shows
   at a time in the order handed, the rotation advancing at each interval, and that a read landing

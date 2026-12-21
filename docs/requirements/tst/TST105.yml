@@ -21,16 +21,15 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
   type: file
-reviewed: kUa8C91mED8XUAzvcf-_-3f7ooFcQBYUrTzMZ2tpAlk=
+reviewed: LByO1p00Sjoi4j_x98PDWqvNOQxHNquTtxfxt64izYs=
 status: accepted
 text: |
-  Given, at the module's route, one craft's feed refused, not parsing, or read empty while the
-  others answer, apply a request for every place of every craft, and observe every other craft's
-  places answered with their projects. Given, on a rendered page, a cold read in which the first
-  place never answers and the places after it answer in turn just inside the time the framework
-  gives one read, one with a failure and one with none, apply it, and observe the module's loading
-  state, then each project shown as its place answers, the first before the last place answers, and
-  never the unavailable state.
+  Given one craft's feed refused, not parsing, or read empty while the others answer, apply a
+  request for every place of every craft, and observe every other craft's places answered with their
+  projects. Given a cold read in which the first place never answers and the places after it answer
+  in turn just inside the time the framework gives one read, one with a failure and one with none,
+  apply it, and observe the module's loading state, then each project shown as its place answers,
+  the first before the last place answers, and never the unavailable state.
 verification-justification: |
   Settles confinement for each feed failure staged, a place never answered holding up no other, and
   every project answered just inside the time one read is given shown as it answers. Leaves unproven

@@ -13,12 +13,12 @@ references:
   path: backend/internal/modules/crafting/crafting_test.go
   sha: e9f63c596c77595cbdad9e17fae8ebff999934a993bb469c3d49d965f1a4ef18
   type: file
-reviewed: mEz7EYuI5Sdr9UBn5-A4HKul7TymZX0eyttGuv1M-pI=
+reviewed: MX899ecqmt4FCAFdJMZeBtwQGINqtQWu-1jkZlJDXy0=
 status: accepted
 text: |
   Given hand-written feeds holding a post filed under each category the source uses for something
-  other than a made project, and a post with no photo, apply the module's shaping without a network,
-  and observe each left out of the candidates.
+  other than a made project, and a post with no photo, apply the module's shaping, and observe each
+  left out of the candidates.
 verification-justification: |
   Settles the candidate set for every non-project category the feeds hold and for a post with no
   photo. Leaves unproven categories the feeds do not hold, and a post filed as a project that is not

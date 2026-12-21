@@ -25,17 +25,16 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: BgITNtwbt-WhMZOU8xU5mCdnSM04QYA1M_PB_AvtnGk=
+reviewed: DxXGaRhAUXnju1s6VOndbUeMJbXcdf089FEO5Yc0eUw=
 status: accepted
 text: |
-  Given, at the module's route against a staged source, a craft's feed read empty, every post of its
-  window kept in another place, or its feed refused, apply a request for a place, and observe it
-  answered as having no project in the first two and with the feed's failure in the third. Given, in
-  the page's read against a stubbed route, a read in which some place comes back, one answered as
-  having none while every other fails included, apply it, and observe a craft none of whose places
-  comes back with a project, by a failure, by none or by no answer, shown as its failure in its first
-  place with its other places left out, and a craft one of whose places comes back shown by that
-  place alone.
+  Given, against a staged source, a craft's feed read empty, every post of its window kept in
+  another place, or its feed refused, apply a request for a place, and observe it answered as having
+  no project in the first two and with the feed's failure in the third. Given a read in which some
+  place comes back, one answered as having none while every other fails included, apply it, and
+  observe a craft none of whose places comes back with a project, by a failure, by none or by no
+  answer, shown as its failure in its first place with its other places left out, and a craft one of
+  whose places comes back shown by that place alone.
 verification-justification: |
   Settles each way staged that a place is left without a project at the route, and that a craft left
   with none is shown as its failure while a craft with one is not, a feed failing to parse being

@@ -17,15 +17,15 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: uczFGtcjWTg7Q5G59HJOoqBs5p-7hSxzmEMXLssXv1E=
+reviewed: rKwqo-ryyMfCNPzPxiR3PCtzf06d98DW_FlxjdOmG1E=
 status: accepted
 text: |
-  Given a rendered page with the module's route stubbed, apply a read in which one craft's places all
-  come back without a project, and observe that craft drawn as one turn of its own in its place; and
-  apply a read in which no craft's place comes back with a project, one answered as having none, and
-  observe each craft drawn as its own failure turn. Given, in the page's read against a stubbed route,
-  a craft's places left without a project by its feed answering with a failure, by answering as having
-  none, or by not being answered, apply a read, and observe its failure worded by that cause.
+  Apply a read in which one craft's places all come back without a project, and observe that craft
+  drawn as one turn of its own in its place; and apply a read in which no craft's place comes back
+  with a project, one answered as having none, and observe each craft drawn as its own failure turn.
+  Given a craft's places left without a project by its feed answering with a failure, by answering
+  as having none, or by not being answered, apply a read, and observe its failure worded by that
+  cause.
 verification-justification: |
   Settles the failure turn on the page and its wording by each cause in the page's read. Leaves
   unproven whether a viewer across a room reads it as a failure.

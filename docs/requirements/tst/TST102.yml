@@ -13,13 +13,13 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: cKLqFFI6ki7GOPVpVmocTwOfPSiTjGLFT5IICJ7fQmc=
+reviewed: hotj8fQ3FU66CBaObXgzwwDXGXXWKICAKO_HtWhrL2I=
 status: accepted
 text: |
-  Given, in the page's read against a stubbed route, crafts of different counts, one of which comes
-  back with no project, apply one read, and observe that the reading takes each craft's first entry,
-  then each craft's second, and so on, that craft's failure counting as its first, and a craft with no
-  further entry dropping out of later rounds.
+  Given crafts of different counts, one of which comes back with no project, apply one read, and
+  observe that the reading takes each craft's first entry, then each craft's second, and so on, that
+  craft's failure counting as its first, and a craft with no further entry dropping out of later
+  rounds.
 verification-justification: |
   Settles the interleaving the page hands its rotation. Leaves unproven the order of crafts within a
   round, which is the UI design spec's.

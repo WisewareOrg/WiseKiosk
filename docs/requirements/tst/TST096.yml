@@ -13,13 +13,13 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: e57fa029ee54712c2b38a16e0449a56eed677580d766ec0781003f0743c350e8
   type: file
-reviewed: BQGwvy5JmFzRVdxsDKp3ExV3y_0E4boPn7MxPTJRV8Q=
+reviewed: sxdokpaxEpdBG4RYu0slW2VR7o1nv-sIQFhFuXRlFDM=
 status: accepted
 text: |
-  Given, in the module's page read, a configuration naming for each craft a count and recent window
-  that differ from each other craft's and from the schema defaults, apply one read, and observe each
-  craft asked for no more places than its count, each under its own craft's window, and every place
-  with no project asked for.
+  Given a configuration naming for each craft a count and recent window that differ from each other
+  craft's and from the schema defaults, apply one read, and observe each craft asked for no more
+  places than its count, each under its own craft's window, and every place with no project asked
+  for.
 verification-justification: |
   Settles the configured count and window reaching each read's requests, and every place without a
   project asked for. Leaves unproven the whole chain from a request to the fill, which the route's

@@ -13,15 +13,14 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: mEXUy3_fhAfEcRTGZJYaRLEHC3FBdb3PbWGAsTYZAvY=
+reviewed: 4etOiSUlOh5LrOxY21PSMA4bn0dZxgWegBXb7INY2TY=
 status: accepted
 text: |
-  Given, at the module's route, for each craft, requests whose parameters sit at each bound the
-  module's declared constraint sets, just past each, with one absent, in a combination the
-  constraint refuses, and, where it sets no upper bound, far above any value the page could ask, a
-  place the module already keeps a project for included, apply each, and observe each request inside
-  the constraint admitted and each outside it rejected as invalid parameters with nothing asked of
-  the source.
+  Given, for each craft, requests whose parameters sit at each bound the module's declared
+  constraint sets, just past each, with one absent, in a combination the constraint refuses, and,
+  where it sets no upper bound, far above any value the page could ask, a place the module already
+  keeps a project for included, apply each, and observe each request inside the constraint admitted
+  and each outside it rejected as invalid parameters with nothing asked of the source.
 verification-justification: |
   Settles, for crafting's source, that the route judges each request against the constraint the module
   declares before it asks its source for anything or answers from a kept project. Leaves unproven that

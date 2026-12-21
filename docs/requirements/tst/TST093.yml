@@ -13,15 +13,15 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: xzVQlTDjFUTJzDpxAtv7Wo89etbeiw7BR_J-qNsV4Bo=
+reviewed: N_VLBpJXqrS-ZUxOBuUBxPZAhZ4VyHFArOyZFZ_JLB8=
 status: accepted
 text: |
-  Given, at the module's route, a craft's feed naming, among posts whose photos are on its source's
-  image host over https, posts whose photos are at addresses not over https or on any other host,
-  that host's name embedded in or extended by another or given another port included, one on the
-  image host in another letter case, and posts beyond the window a request names, apply a request
-  for every place of that craft, and observe requests leave only for the photos on the image host
-  over https, in any letter case, of posts inside the window.
+  Given a craft's feed naming, among posts whose photos are on its source's image host over https,
+  posts whose photos are at addresses not over https or on any other host, that host's name embedded
+  in or extended by another or given another port included, one on the image host in another letter
+  case, and posts beyond the window a request names, apply a request for every place of that craft,
+  and observe requests leave only for the photos on the image host over https, in any letter case,
+  of posts inside the window.
 verification-justification: |
   Settles, at the module's route, nothing fetched at an address of each refused class staged or for
   a post beyond the window, and the image host fetched in any letter case. Leaves unproven a hostile

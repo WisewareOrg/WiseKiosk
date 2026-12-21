@@ -13,13 +13,13 @@ references:
   path: backend/internal/modules/crafting/route_test.go
   sha: a85ad113f5f6a153b5e5f1aeacf77c2232666b4e3b216d1f8eaa36eb0ae5aa95
   type: file
-reviewed: rwej2EzQkcwgoTT6GTbmLCbwUF_TjeCqOIJct73Hh-U=
+reviewed: 7OLEPQam0ae-bTZra57LLLikJGnstRpO8_GbcUfyo0Y=
 status: accepted
 text: |
-  Given, at the module's route, a craft with some places keeping a project and others with none,
-  apply a read's requests for every place of that craft, and then a read in which every place keeps
-  a project, and observe the feed asked no more times in the first read than the places with none,
-  and not at all in the second.
+  Given a craft with some places keeping a project and others with none, apply a read's requests for
+  every place of that craft, and then a read in which every place keeps a project, and observe the
+  feed asked no more times in the first read than the places with none, and not at all in the
+  second.
 verification-justification: |
   Settles a read asking a craft's feed no more often than it has places with none, and not at all
   when every place keeps a project. Leaves unproven a path no staged request reaches, and what the

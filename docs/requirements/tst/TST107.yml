@@ -22,14 +22,14 @@ references:
   path: frontend/tests/render/module-host.spec.ts
   sha: 703ab6c543b262afcc0868e06ea33a3543bd6b35b0f29a46a416a3c540cd1bbe
   type: file
-reviewed: r3Cv9j7fhYi9bOXpsCI8ZnXtbHWOHnXFB2DhprMWZN0=
+reviewed: Kqd_niR58QzcEeWVNmRzCWTVLxOEBQzv-AGgcspeuWE=
 status: accepted
 text: |
-  Given, at the module's route under a driven clock, a project kept in its place, apply a request
-  for that place just short of twenty-four hours after its photo loaded and another once they have
-  passed, and observe the kept project answered for the first and the place chosen afresh from the
-  window's newest for the second. Given, on a rendered page, a place whose answer changes between
-  reads, apply the next read, and observe the changed answer shown without a reload.
+  Given, under a driven clock, a project kept in its place, apply a request for that place just
+  short of twenty-four hours after its photo loaded and another once they have passed, and observe
+  the kept project answered for the first and the place chosen afresh from the window's newest for
+  the second. Given a place whose answer changes between reads, apply the next read, and observe the
+  changed answer shown without a reload.
 verification-justification: |
   Settles, at the module's route, the reselection on each side of its twenty-four hours, and, on a
   rendered page, a read's new answer for a place shown without a reload. Leaves unproven the

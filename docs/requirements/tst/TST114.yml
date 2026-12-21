@@ -13,11 +13,11 @@ references:
   path: frontend/src/modules/crafting/crafting.spec.ts
   sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
   type: file
-reviewed: nqFhDr2zX1fTGkukb1a7FPCXxtmjDv0hNBIeT4dzdHA=
+reviewed: zLS9marJmbmaLTS22WbghMJMkwFaAyYqH3RpyEopjmc=
 status: accepted
 text: |
-  Given, on a rendered page under a driven clock, a project whose title is wider than the card,
-  apply a turn, and observe the title moved off its start within it.
+  Given, under a driven clock, a project whose title is wider than the card, apply a turn, and
+  observe the title moved off its start within it.
 verification-justification: |
   Settles a title wider than the card moved off its start within its turn. Leaves unproven how far a
   turn of a given interval carries a long title, which no check this item cites reads, and titles

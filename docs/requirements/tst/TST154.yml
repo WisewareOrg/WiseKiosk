@@ -23,15 +23,14 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 47741e38f745c0d36c24d77900ae819ccb7d3935230580308f13d4b3591fa626
   type: file
-reviewed: 1PE0byCXYbXD3fd10CUTHYYSlYCKIaYcJ7vaDZAOwTE=
+reviewed: RvVtNYUUXe6z5Y8uLaWaEbjy7zBJPKLLsP3HI7-HpZk=
 status: accepted
 text: |
-  Given, at the module's route, a place whose source's photo is larger than either of two boxes,
-  asked for at one box and then at the other, apply the requests, and observe each answer's photo at
-  the box asked for, in device pixels. Given a rendered page at a device pixel ratio above one
-  placing the module in regions whose photo boxes differ in shape, one a fraction of a pixel on a
-  side, apply a read, and observe each request ask for the box the page draws that place's photo in,
-  in device pixels, rounded to a whole pixel.
+  Given a place whose source's photo is larger than either of two boxes, asked for at one box and
+  then at the other, apply the requests, and observe each answer's photo at the box asked for, in
+  device pixels. Given a device pixel ratio above one and the module placed in regions whose photo
+  boxes differ in shape, one a fraction of a pixel on a side, apply a read, and observe each request
+  ask for the box the page draws that place's photo in, in device pixels, rounded to a whole pixel.
 verification-justification: |
   Settles, at the module's route, the box asked reaching the photo shaping, each answer's photo at
   that box, and the page asking for the box it draws in at a device pixel ratio above one. Leaves

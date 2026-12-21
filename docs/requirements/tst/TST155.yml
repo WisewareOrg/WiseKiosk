@@ -25,13 +25,12 @@ references:
   path: backend/internal/photo/photo_test.go
   sha: 813d9626b289e5b7497824a7c821fc9795e9fde51e7ccb9a8f248b15a0a996a0
   type: file
-reviewed: jCTfrbrFeZzDKZGPZmsAFOm56bnj5dXP1TyItg-2TOY=
+reviewed: OXqL4MfnT1sG2-ye5oRlCECieQGo0Ugw6vooe2BauFM=
 status: accepted
 text: |
-  Given, at the module's route, a photo one byte over its download ceiling and one at it, and a
-  photo declaring more pixels than the decode bound, apply a request for an empty place with each,
-  and observe the photo over the ceiling refused, the one at it admitted, and the photo past the
-  decode bound refused.
+  Given a photo one byte over its download ceiling and one at it, and a photo declaring more pixels
+  than the decode bound, apply a request for an empty place with each, and observe the photo over
+  the ceiling refused, the one at it admitted, and the photo past the decode bound refused.
 verification-justification: |
   Settles, at the module's route, a photo refused one byte past its download ceiling and admitted at
   it, and, in the shared photo code every photo the route answers passes through, a photo past the
