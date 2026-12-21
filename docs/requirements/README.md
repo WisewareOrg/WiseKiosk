@@ -205,8 +205,8 @@ never left inactive.
 An item no longer needed is deleted: its file is removed, and every reference to it, whether a link,
 a citation in another item, a `references` keyword, a test title or a document, is fixed in the same
 change. It is never retired, kept inactive or given a `Retired:` prefix. The reason it fell goes in
-the commit that removes it, where `git log` keeps it. The items still marked retired are removed by the
-follow-up that deletes the retired items; this rule applies to every deletion from then on.
+the commit that removes it, where `git log` keeps it. The items still marked retired are removed by
+[#775 delete the six retired items](https://github.com/WisewareOrg/WiseKiosk/issues/775); this rule applies to every deletion from then on.
 
 A child of a deleted item is deleted or re-parented in the same change, whichever its own content
 supports. An **active** child left linked to a missing parent fails the gate: Doorstop reports `no
