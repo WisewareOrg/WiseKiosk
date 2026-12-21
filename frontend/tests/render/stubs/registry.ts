@@ -7,7 +7,7 @@ import GradientFill from './GradientFill.svelte';
 import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
 import LibCardHost from '../../../src/lib/card/Card.mock.svelte';
-import LibCarouselHost from '../../../src/lib/moodboard/carousel.mock.svelte';
+import LibCarouselHost from '../../../src/lib/moodboard/Carousel.mock.svelte';
 import LibMoodBoardHost from '../../../src/lib/moodboard/MoodBoard.mock.svelte';
 import LibMarqueeHost from '../../../src/lib/marquee/Marquee.mock.svelte';
 import LibProgressBarHost from '../../../src/lib/progress-bar/ProgressBar.mock.svelte';
