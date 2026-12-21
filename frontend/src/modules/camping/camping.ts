@@ -1,5 +1,5 @@
 import type { CampingOptions } from '../../config/types';
-import { postApiCamping, type postApiCampingResponseError } from '../../lib/boundary/client';
+import { postApiCamping, type CampingPayload, type postApiCampingResponseError } from '../../lib/boundary/client';
 import { createPlaceReader, objectUrls, type Cause, type Entries, type Reading } from '../../lib/moodboard/read';
 
 /**
@@ -10,11 +10,11 @@ export type CampingEntry =
   | {
       readonly available: true;
       readonly place: number;
-      readonly name: string;
-      readonly park: string;
-      readonly state: string;
-      readonly parkDescription: string;
-      readonly description: string;
+      readonly name: CampingPayload['name'];
+      readonly park: CampingPayload['park'];
+      readonly state: CampingPayload['state'];
+      readonly parkDescription: CampingPayload['parkDescription'];
+      readonly description: CampingPayload['description'];
       readonly photos: readonly string[];
     }
   | { readonly available: false; readonly place: number; readonly message: string };
@@ -33,7 +33,7 @@ const WORDING = {
 } as const satisfies Record<Cause, string>;
 
 type Ask = { position: number; photos: number };
-type Available = Omit<Extract<CampingEntry, { available: true }>, 'place'>;
+type AvailableCard = Omit<Extract<CampingEntry, { available: true }>, 'place'>;
 
 /**
  * The camping reading, over `createPlaceReader`, with each photo an object URL the component draws.
@@ -42,13 +42,13 @@ type Available = Omit<Extract<CampingEntry, { available: true }>, 'place'>;
  */
 export const { read: readCamping, photoBox } = createPlaceReader<
   Ask,
-  Available,
+  AvailableCard,
   CampingEntry,
   postApiCampingResponseError
 >({
   asks: (config) => {
     const { count, photos_per_campground: photos } = config as Required<CampingOptions>;
-    return Array.from({ length: count as number }, (_, at) => ({ position: at + 1, photos: photos as number }));
+    return Array.from({ length: count }, (_, at) => ({ position: at + 1, photos: photos }));
   },
   async fetch({ position, photos }, { width, height }, signal) {
     const answer = await postApiCamping({ position, photos, width, height }, { signal });

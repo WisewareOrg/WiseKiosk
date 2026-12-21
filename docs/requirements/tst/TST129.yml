@@ -19,13 +19,13 @@ references:
   type: file
 - keyword: test('draws a campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
 - keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
-reviewed: 8wmZ7Ina_G3Yghdv_R8HRrJ3Oxa9bgiuZFs2ttUPSG0=
+reviewed: GA_TXJEcv_N6-mBajHT160BsKNshcLUv8vh1lml-ILw=
 status: proposed
 text: |
   Given, in the module's shaping, published names with surrounding whitespace, ending in a clause

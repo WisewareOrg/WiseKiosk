@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: test('answers the display’s liveness while camping
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
-reviewed: n7Yx05g_cGq-tMtWtQN_l2FBDoEegXiUH62xjwbQfnU=
+reviewed: CXY0gRHjPMKRv-2WkAecpKlk9E9q-3xxcNVBqJmFQgE=
 status: proposed
 text: |
   Given a rendered page placing the camping module at its largest count and photo number, the

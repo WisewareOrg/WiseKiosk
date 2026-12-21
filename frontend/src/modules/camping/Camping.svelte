@@ -25,7 +25,7 @@
   const reading = $derived(payload as CampingProps['payload']);
 
   /** The interval's default is filled by the camping rows of config/schema.json, since it depends on the photo count. */
-  const rotationSeconds = $derived(cfg.rotation_interval_seconds as number);
+  const rotationSeconds = $derived(cfg.rotation_interval_seconds);
 
   const turns: Turn[] = $derived.by(() => {
     if (reading.state === 'unavailable') return [{ key: 0, kind: 'closed', message: reading.failure.message }];
@@ -77,7 +77,6 @@
   $effect(() => {
     if (!hasCampground) {
       carousel.restart();
-      photo = 0;
     }
   });
 </script>
@@ -115,7 +114,7 @@
         </div>
       </div>
       {#snippet footer()}
-        <ProgressBar count={Math.max(turns.length, 1)} current={carousel.index} capacity={(cfg.count as number) * 2} />
+        <ProgressBar count={Math.max(turns.length, 1)} current={carousel.index} capacity={cfg.count * 2} />
       {/snippet}
     </Card>
   </MoodBoard>
@@ -210,6 +209,5 @@
 
   .none {
     display: none;
-    visibility: hidden;
   }
 </style>

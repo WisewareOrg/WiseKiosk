@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: test(`says why on the card when no campground comes back
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
-reviewed: sxe8s4k8qgqcTuxBD4ClJIK3eYn9xlYTXd3kWsohUh0=
+reviewed: U5vLSoe747b622Cy_2Otrz0q9oUQKA-Af75zZ8vq57k=
 status: proposed
 text: |
   Given, in the page's read, a read of the module's route in which no place comes back with a

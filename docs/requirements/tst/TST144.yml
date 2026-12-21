@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
-reviewed: cN_QDLFYPoJWYfV5XDN9QQcaBMGkjl7IYfsH_gtZ92I=
+reviewed: RNey99ukJH8nre2QX0mH9yzAhEuBspCHlD_p6oEYqao=
 status: proposed
 text: |
   Given, on a rendered page under a driven clock, a campground whose name is wider than the card, at

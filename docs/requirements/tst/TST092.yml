@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: test('draws only what its own route answered
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bafd5520e3ee585a0bb3c580c6b03ed5e9d4868100a5eeea798f6e4c19bc1755
+  sha: d59ac27c8c848138bd08472b6925c719c5ef3661664533d25785e7d013e5a720
   type: file
-reviewed: y-F7oA0uLAV25bN2X6PEkpBi_87mn8izWvcl5sndie8=
+reviewed: DoGXFeqhIannzX0W7SxXeKzhdHwfDgdZ_QNwaEL4cJI=
 status: accepted
 text: |
   Given a rendered page placing the crafting module with its routes staged, apply the module's reads

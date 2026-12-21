@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: test('moves a title wider than the card
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: bafd5520e3ee585a0bb3c580c6b03ed5e9d4868100a5eeea798f6e4c19bc1755
+  sha: d59ac27c8c848138bd08472b6925c719c5ef3661664533d25785e7d013e5a720
   type: file
-reviewed: Mzamc1RNINcUmRGqbZAu7Dsmq__mtWZYSDI9eqQD-U4=
+reviewed: A79-WsRq2uOSYZNEGSJI-cgzKpHIYmDMzNtNggwrrVU=
 status: accepted
 text: |
   Given, on a rendered page under a driven clock, a project whose title is wider than the card,

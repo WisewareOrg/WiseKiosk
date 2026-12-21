@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: test('shows a place drawn afresh
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
-reviewed: jozj2mOQE0PI8GsVrvnyUyD3G9G1WMxpAmeKhKVIqaA=
+reviewed: d6IuLkVwev2DzNDAHMcsxibhCGpKbxuteL6bJUTaA2A=
 status: proposed
 text: |
   Given, at the module's route under a driven clock, a campground shown in a place, apply requests

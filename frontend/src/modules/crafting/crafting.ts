@@ -5,7 +5,7 @@ import {
   type CraftingPayload,
   type postApiCraftingResponseError,
 } from '../../lib/boundary/client';
-import { createPlaceReader, objectUrls, type Cause } from '../../lib/moodboard/read';
+import { createPlaceReader, objectUrls, type Cause, type Entries, type Reading } from '../../lib/moodboard/read';
 
 /** One turn of the rotation: a card with its photo as an object URL, or a craft's failure; each carries the place it is, by ask index. */
 export type CraftingEntry =
@@ -19,10 +19,10 @@ export type CraftingEntry =
   | { readonly available: false; readonly place: number; readonly craft: CraftingCraft; readonly message: string };
 
 /** The reading the component draws: the entries in rotation order, computed on each access. */
-export type CraftingEntries = { readonly entries: readonly CraftingEntry[] };
+export type CraftingEntries = Entries<CraftingEntry>;
 
 /** Crafting's `Reading`. */
-export type CraftingReading = { readonly status: 200; readonly data: CraftingEntries } | postApiCraftingResponseError;
+export type CraftingReading = Reading<CraftingEntry, postApiCraftingResponseError>;
 
 /** Each craft's failure wording by cause; its keys are the crafts in the order the rotation takes them. */
 const WORDING = {
@@ -46,7 +46,7 @@ function asksOf(crafts: Required<CraftingOptions>) {
 }
 
 type Ask = { craft: CraftingCraft; position: number; fromNewest: number };
-type Available = Omit<Extract<CraftingEntry, { available: true }>, 'place'>;
+type AvailableCard = Omit<Extract<CraftingEntry, { available: true }>, 'place'>;
 
 /**
  * The crafting reading, over `createPlaceReader`, with the photo an object URL the component draws.
@@ -54,7 +54,7 @@ type Available = Omit<Extract<CraftingEntry, { available: true }>, 'place'>;
  */
 export const { read: readCrafting, photoBox } = createPlaceReader<
   Ask,
-  Available,
+  AvailableCard,
   CraftingEntry,
   postApiCraftingResponseError
 >({

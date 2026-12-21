@@ -93,6 +93,8 @@ first turn, so the card opens on a campground's photo and never mid-way on a des
 
 ## Placement and shape
 
+One card per module is supported, so a display places this module at most once.
+
 The module composes the same card in every region; the region decides how much of it there is room
 for. The roster has three shapes of region
 ([ADR 0025 rev 3](../../../../docs/decisions/0025-display-region-roster.md); the frame's tracks are

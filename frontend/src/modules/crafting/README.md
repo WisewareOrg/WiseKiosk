@@ -55,6 +55,9 @@ Stated here so the spec reads whole.
 - **The failed card keeps its header band and divider, empty, holding the title line's height; the
   reason is the card's only text; the rotation bar stays drawn on the failed turn and steps onto its
   segment**.
+- **In a third the card takes the height the frame gives it, and the photo fills what the header and
+  bar leave; in every other region the card keeps its own height**, whatever the other modules in the
+  frame leave.
 - **The module composes inside whatever region it is handed** and does not choose or
   size its place on the display; a sensible configuration is the operator's responsibility.
 
@@ -77,6 +80,8 @@ shared `.card` chrome in [`app.css`](../../app.css). The card is **not** a separ
 module's: it differs from park's only in what fills it.
 
 ## Placement and shape
+
+One card per module is supported, so a display places this module at most once.
 
 The module composes the same card in every region; the region decides how much of it there is room
 for. The roster has three shapes of region

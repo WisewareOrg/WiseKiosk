@@ -17,7 +17,7 @@
   const reading = $derived(payload as CraftingProps['payload']);
 
   /** Schema default filled by ajv's `useDefaults` (vite-plugin-config-validator.ts). */
-  const rotationSeconds = $derived(cfg.rotation_interval_seconds as number);
+  const rotationSeconds = $derived(cfg.rotation_interval_seconds);
 
   /** The most turns the three crafts can add up to; the bar draws this many slots. */
   const capacity = $derived(

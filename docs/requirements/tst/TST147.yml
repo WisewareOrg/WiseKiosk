@@ -15,9 +15,9 @@ references:
   type: file
 - keyword: test(`asks for the box it draws each photo in
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: ad27252f5594bf22cc7f168b9fa91bbdb96065daa206aef272d949fc0b3be08b
+  sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
-reviewed: yeL_fcCtc7yP1WvAxD2oP2z5Eiy0hRAURZSsGNO8-F0=
+reviewed: VqJRTPMdjzPPb9ngVzZ9A93P91iHFOEhLozZqWpZ9dk=
 status: proposed
 text: |
   Given, at the module's route, a place whose source's photos are larger than either of two boxes,
