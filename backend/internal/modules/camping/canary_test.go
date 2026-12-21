@@ -3,6 +3,8 @@ package camping
 import (
 	"encoding/json"
 	"net/http"
+	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -56,4 +58,35 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 		}
 		canarytest.AssertClean(t, "the unresolvable key", a.Recorder, logged)
 	})
+}
+
+// travel is how many requests went to the records host and how many of them carried the key in
+// X-Api-Key, how many requests to any host carried it in their address, and how many went to the
+// image host and how many of those carried it in any header.
+type travel struct{ records, recordsWithKey, keyInAddress, image, imageKeyInHeader int }
+
+func (w *world) keyTravel() travel {
+	var got travel
+	for _, request := range w.Seen() {
+		address, _ := url.Parse(request.URL)
+		if strings.Contains(request.URL, canarytest.Value) {
+			got.keyInAddress++
+		}
+		switch address.Host {
+		case "developer.nps.gov":
+			got.records++
+			if request.Header.Get("X-Api-Key") == canarytest.Value {
+				got.recordsWithKey++
+			}
+		case "www.nps.gov":
+			got.image++
+			for _, values := range request.Header {
+				if slices.ContainsFunc(values, func(v string) bool { return strings.Contains(v, canarytest.Value) }) {
+					got.imageKeyInHeader++
+					break
+				}
+			}
+		}
+	}
+	return got
 }

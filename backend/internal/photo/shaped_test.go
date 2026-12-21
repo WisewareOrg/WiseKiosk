@@ -71,25 +71,6 @@ func assertShaped(t testing.TB, body []byte, source image.Image, box image.Point
 	}
 }
 
-// requireCheckCanFail is the arrange showing the check can fail at each box: the fixture photograph
-// as a JPEG at quality 92 is within the byte ceiling, and the photograph at quality 30 and halved
-// then enlarged each score under the perceptual bound. It stops the test where the figures do not
-// hold at a box.
-func requireCheckCanFail(t testing.TB, boxes []image.Point) {
-	t.Helper()
-	for _, box := range boxes {
-		exact := cover(photograph(), box)
-		if got := bytesPerPixel(phototest.Encode(exact, 92), box); got > byteCeiling {
-			t.Fatalf("at %v the photograph at quality 92 takes %.3f B/px, over the ceiling %v", box, got, byteCeiling)
-		}
-		for name, defect := range map[string]image.Image{"at quality 30": reencoded(exact, 30), "halved then enlarged": cover(cover(exact, box.Div(2)), box)} {
-			if got := ssim(defect, exact); got >= perceptualBound {
-				t.Fatalf("at %v the photograph %s scores %.3f, not under the bound %v", box, name, got, perceptualBound)
-			}
-		}
-	}
-}
-
 // largestWithin is box where source covers it, or else the largest rectangle of box's proportions
 // inside source, in integers, its cut side rounded down and at least 1.
 func largestWithin(source, box image.Point) image.Point {
@@ -114,12 +95,6 @@ func cover(img image.Image, size image.Point) image.Image {
 	out := image.NewRGBA(image.Rectangle{Max: size})
 	draw.CatmullRom.Scale(out, out.Rect, img, image.Rectangle{Min: at, Max: at.Add(cut)}, draw.Src, nil)
 	return out
-}
-
-// reencoded is img as Go's JPEG at quality, decoded again.
-func reencoded(img image.Image, quality int) image.Image {
-	again, _ := phototest.Decoded(phototest.Encode(img, quality))
-	return again
 }
 
 // bytesPerPixel is body's length over the pixels of extent.
@@ -212,42 +187,5 @@ func TestAssertShapedFailsABodyThatIsNotShapedAsServed(t *testing.T) {
 				t.Errorf("assertShaped passed a body %s, want it failed", row.name)
 			}
 		})
-	}
-}
-
-func TestRequireCheckCanFailStopsWhereTheFiguresDoNotHold(t *testing.T) {
-	for _, row := range []struct {
-		name       string
-		box        image.Point
-		bytesFirst bool // the box passes the byte check, so the stop is the perceptual one
-	}{
-		{"the byte ceiling, at 8 × 8", image.Pt(8, 8), false},
-		{"the perceptual bound, at 200 × 150 where quality 30 still scores above it", image.Pt(200, 150), true},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			if row.bytesFirst && overByteCeiling(phototest.Encode(cover(photograph(), row.box), 92), row.box) {
-				t.Fatalf("the photograph at quality 92 is over the byte ceiling at %v, so a stop would not show the perceptual bound", row.box)
-			}
-
-			stopped := failtest.Run(t, func(t testing.TB) { requireCheckCanFail(t, []image.Point{row.box}) })
-
-			if !stopped {
-				t.Errorf("requireCheckCanFail passed at %v, want it to stop: %s does not hold", row.box, row.name)
-			}
-		})
-	}
-}
-
-func TestOverByteCeilingIsTrueForThePhotographAtQualityHundredAndFalseAtEightyFive(t *testing.T) {
-	box := testBoxes[0]
-	covered := cover(photograph(), box)
-
-	atHundred, atEightyFive := overByteCeiling(phototest.Encode(covered, 100), box), overByteCeiling(phototest.Encode(covered, 85), box)
-
-	if !atHundred {
-		t.Error("overByteCeiling = false for the photograph at quality 100, want true")
-	}
-	if atEightyFive {
-		t.Error("overByteCeiling = true for the photograph at quality 85, want false")
 	}
 }

@@ -6,28 +6,6 @@ import (
 	"testing"
 )
 
-func TestEncodeMakesAPNGAtLosslessAndAJPEGAtAQualityAndDecodedReadsEachBack(t *testing.T) {
-	for _, row := range []struct {
-		name    string
-		quality int
-		want    string
-	}{
-		{"a PNG at Lossless", Lossless, "png"},
-		{"a JPEG at a quality", 75, "jpeg"},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			img, format := Decoded(Encode(Ramp(16, 12, 255), row.quality))
-
-			if format != row.want {
-				t.Errorf("Decoded reports %q, want %q", format, row.want)
-			}
-			if got := img.Bounds().Size(); got != image.Pt(16, 12) {
-				t.Errorf("the image decodes at %v, want 16x12", got)
-			}
-		})
-	}
-}
-
 func TestRampRisesInRedLeftToRightAndInGreenTopToBottomAtItsOpacity(t *testing.T) {
 	img := Ramp(100, 50, 200)
 

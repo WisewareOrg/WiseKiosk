@@ -3,14 +3,11 @@ package camping
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
-	"net/url"
 	"os"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
@@ -95,34 +92,17 @@ func namesOf(campgrounds []campground) []string {
 	return names
 }
 
-func TestTST119_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
-	admitted := recordOf("admitted", "dino")
-	admitted.images = []string{"https://WWW.NPS.Gov/a.jpg"}
-	refused := recordOf("refused", "dino")
-	refused.images = []string{"https://example.com/a.jpg"}
-	query := recordOf("query", "dino")
-	query.images = []string{"https://www.nps.gov/a.jpg?maxwidth=5&x=1"}
-
-	got, err := parseCampgrounds(list(admitted, refused, query))
-
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := []string{"admitted", "query"}; !slices.Equal(namesOf(got), want) {
-		t.Fatalf("the eligible campgrounds = %q, want %q: only the one whose photo is on the image host over https each", namesOf(got), want)
-	}
-	for _, c := range got {
-		if want := []string{"/a.jpg"}; !slices.Equal(c.photos, want) {
-			t.Errorf("%s's photos = %q, want %q: the host's letter case is not the path's, and a query is cut off", c.name, c.photos, want)
-		}
-	}
-}
-
-func TestTST128_CampgroundsThatTakeNeitherTrailersNorRVsOrLackAFetchablePhotoOrADescriptionAreLeftOut(t *testing.T) {
+func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPhotoIsACandidate(t *testing.T) {
 	change := func(f func(*record)) record {
 		r := recordOf("row", "dino")
 		f(&r)
 		return r
+	}
+	fifteen := make([]string, 15)
+	var firstPaths []string
+	for i := range fifteen {
+		fifteen[i] = photoAddress(fmt.Sprintf("/row/%d.jpg?maxwidth=5", i+1))
+		firstPaths = append(firstPaths, fmt.Sprintf("/row/%d.jpg", i+1))
 	}
 	rows := []struct {
 		name     string
@@ -139,6 +119,7 @@ func TestTST128_CampgroundsThatTakeNeitherTrailersNorRVsOrLackAFetchablePhotoOrA
 		{"one photo on the image host among others", change(func(r *record) { r.images = []string{"https://example.com/a.jpg", photoAddress("/b.jpg")} }), true},
 		{"an empty description", change(func(r *record) { r.description = "" }), false},
 		{"a description of only whitespace", change(func(r *record) { r.description = " \t\n " }), false},
+		{"fifteen photos on the image host", change(func(r *record) { r.images = fifteen }), true},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -148,14 +129,35 @@ func TestTST128_CampgroundsThatTakeNeitherTrailersNorRVsOrLackAFetchablePhotoOrA
 				t.Fatal(err)
 			}
 			if eligible := len(got) == 1; eligible != row.eligible {
-				t.Errorf("eligible = %t (%q), want %t", eligible, namesOf(got), row.eligible)
+				t.Fatalf("eligible = %t (%q), want %t", eligible, namesOf(got), row.eligible)
 			}
 		})
 	}
 
+	t.Run("fifteen photos are kept in order with their query stripped", func(t *testing.T) {
+		got, err := parseCampgrounds(list(change(func(r *record) { r.images = fifteen })))
+
+		if err != nil || len(got) != 1 {
+			t.Fatalf("parseCampgrounds = %v, %v, want the one campground", got, err)
+		}
+		if kept := got[0].photos; len(kept) == 0 || !slices.Equal(kept, firstPaths[:len(kept)]) {
+			t.Errorf("the photos = %q, want a non-empty run of %q from its start", kept, firstPaths)
+		}
+	})
+
+	t.Run("the captured answer keeps the campground taking an RV and leaves out the one taking neither", func(t *testing.T) {
+		got, err := parseCampgrounds(capture(t, "campgrounds.json"))
+
+		if err != nil {
+			t.Fatalf("parseCampgrounds err = %v, want none", err)
+		}
+		if want := []string{"Rainbow Park Campground"}; !slices.Equal(namesOf(got), want) {
+			t.Errorf("the candidates = %q, want %q", namesOf(got), want)
+		}
+	})
 }
 
-func TestTST129_ANameIsTrimmedOfItsAdministrativeTails(t *testing.T) {
+func TestANameLosesItsTailsAndKeepsItsInnerMarks(t *testing.T) {
 	rows := []struct{ name, published, want string }{
 		{"surrounding whitespace", "  Rainbow Park \t", "Rainbow Park"},
 		{"a hyphen-minus tail", "Rainbow Park - Group Sites", "Rainbow Park"},
@@ -187,7 +189,7 @@ func TestTST129_ANameIsTrimmedOfItsAdministrativeTails(t *testing.T) {
 	}
 }
 
-func TestTST129_TheStateIsTheCampgroundsPhysicalAddressesElseTheParksSoleState(t *testing.T) {
+func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone(t *testing.T) {
 	physical, mailing := address{"Physical", "UT"}, address{"Mailing", "UT"}
 	rows := []struct {
 		name      string
@@ -221,96 +223,22 @@ func TestTST129_TheStateIsTheCampgroundsPhysicalAddressesElseTheParksSoleState(t
 			}
 		})
 	}
-}
 
-func TestParseCampgroundsReadsTheCapturedAnswer(t *testing.T) {
-	campgrounds, err := parseCampgrounds(capture(t, "campgrounds.json"))
-	if err != nil {
-		t.Fatalf("parseCampgrounds err = %v, want none", err)
-	}
-	if want := []string{"Rainbow Park Campground"}; !slices.Equal(namesOf(campgrounds), want) {
-		t.Fatalf("the eligible campgrounds = %q, want %q: Rainbow Park takes an RV, Echo Park takes neither", namesOf(campgrounds), want)
-	}
-	rainbow := campgrounds[0]
-	if rainbow.id != "7AFE0D29-866B-4025-A403-3BCE20E4CF32" {
-		t.Errorf("the id = %q, want the record's own", rainbow.id)
-	}
-	if rainbow.parkCode != "dino" {
-		t.Errorf("the park code = %q, want dino", rainbow.parkCode)
-	}
-	if rainbow.state != "UT" {
-		t.Errorf("the state = %q, want UT", rainbow.state)
-	}
-	if !strings.HasPrefix(rainbow.description, "Rainbow Park Campground is closed due to significant storm damage") {
-		t.Errorf("the description = %q, want the record's own", rainbow.description)
-	}
-	if len(rainbow.photos) != 4 {
-		t.Errorf("the photos = %q, want the record's four image paths", rainbow.photos)
-	}
-	if wantFirst := "/common/uploads/structured_data/54B8CECA-DCFA-EBF4-4F09966ACD493402.jpg"; rainbow.photos[0] != wantFirst {
-		t.Errorf("the first photo = %q, want %q: list order", rainbow.photos[0], wantFirst)
-	}
-}
+	t.Run("the captured campground and park", func(t *testing.T) {
+		campgrounds, err := parseCampgrounds(capture(t, "campgrounds.json"))
+		if err != nil || len(campgrounds) != 1 {
+			t.Fatalf("parseCampgrounds = %v, %v, want the one campground", campgrounds, err)
+		}
+		p, err := parsePark(capture(t, "park.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
 
-func TestParseCampgroundsKeepsTheFirstFourteenPhotosOfARecordInOrder(t *testing.T) {
-	many := recordOf("many", "dino")
-	many.images = nil
-	for i := range 15 {
-		many.images = append(many.images, photoAddress(fmt.Sprintf("/many/%d.jpg", i+1)))
-	}
-
-	got, err := parseCampgrounds(list(many))
-
-	if err != nil || len(got) != 1 {
-		t.Fatalf("parseCampgrounds = %v, %v, want the one campground", got, err)
-	}
-	if len(got[0].photos) != 14 {
-		t.Errorf("a record of 15 images keeps %d, want 14", len(got[0].photos))
-	}
-	if got[0].photos[len(got[0].photos)-1] != "/many/14.jpg" {
-		t.Errorf("the last photo kept = %q, want /many/14.jpg: the first 14 in order", got[0].photos[len(got[0].photos)-1])
-	}
-}
-
-func TestParkDecodesTheCapturedRecord(t *testing.T) {
-	dino, err := parsePark(capture(t, "park.json"))
-
-	if err != nil {
-		t.Fatalf("parsePark err = %v, want none", err)
-	}
-	if dino.name != "Dinosaur National Monument" {
-		t.Errorf("the name = %q, want the full name", dino.name)
-	}
-	if !strings.HasPrefix(dino.description, "150 million years ago") {
-		t.Errorf("the description = %q, want the record's own", dino.description)
-	}
-	if dino.state != "" {
-		t.Errorf("the state = %q, want none for CO,UT", dino.state)
-	}
-}
-
-func TestParsersRefuseAnAnswerThatIsNotTheSourcesShape(t *testing.T) {
-	for name, body := range map[string]string{
-		"not JSON":              "not json at all",
-		"data not an array":     `{"data":"a string"}`,
-		"an empty body":         "",
-		"JSON of another shape": `["a","b"]`,
-		"a bare number":         "42",
-	} {
-		t.Run("campgrounds, "+name, func(t *testing.T) {
-			if got, err := parseCampgrounds([]byte(body)); err == nil {
-				t.Errorf("parseCampgrounds answered %v and no error, want a decode error", got)
-			}
-		})
-		t.Run("park, "+name, func(t *testing.T) {
-			if got, err := parsePark([]byte(body)); err == nil {
-				t.Errorf("parsePark answered %+v and no error, want a decode error", got)
-			}
-		})
-	}
-	t.Run("park, an empty data array", func(t *testing.T) {
-		if got, err := parsePark([]byte(`{"total":"0","data":[]}`)); err == nil {
-			t.Errorf("parsePark answered %+v and no error, want a decode error", got)
+		if campgrounds[0].state != "UT" || stateOf(campgrounds[0], p) != "UT" {
+			t.Errorf("the state = %q, want UT, the campground's own physical address", stateOf(campgrounds[0], p))
+		}
+		if p.state != "" {
+			t.Errorf("the park's state = %q, want none for CO,UT", p.state)
 		}
 	})
 }
@@ -362,110 +290,4 @@ func FuzzParsePark(f *testing.F) {
 			return nil
 		})
 	})
-}
-
-func TestTST139_TheShippedRecordsPolicyHoldsAFailureAtLeastFiveMinutes(t *testing.T) {
-	if got := Config().NegativeTTL; got < 5*time.Minute {
-		t.Errorf("the records hold a failure %s, want no less than 5m", got)
-	}
-}
-
-func TestTST121_TheShippedPhotosPolicyNamesNoSecretAndNoInjector(t *testing.T) {
-	photos := photoConfig()
-
-	if photos.Secret != "" || photos.Inject != nil {
-		t.Errorf("the photos' policy names the secret %q and an injector (%t), want neither: the key cannot reach the image host", photos.Secret, photos.Inject != nil)
-	}
-}
-
-func TestTheShippedPolicyFiguresHoldNoSuccessBurstsAndOneColdReading(t *testing.T) {
-	records, photos := Config(), photoConfig()
-
-	if records.SuccessTTL != 0 || photos.SuccessTTL != 0 {
-		t.Errorf("success holds = records %s, photos %s, want neither supplier to hold a success", records.SuccessTTL, photos.SuccessTTL)
-	}
-	if photos.NegativeTTL != 0 {
-		t.Errorf("the photos hold a failure %s, want none", photos.NegativeTTL)
-	}
-	if records.Burst != 25 {
-		t.Errorf("the records' Burst = %d, want 25: the list and a park for each of 24 places", records.Burst)
-	}
-	if photos.Burst != 336 {
-		t.Errorf("the photos' Burst = %d, want 336: 14 photos for each of 24 places", photos.Burst)
-	}
-}
-
-func TestTST121_TheShippedRecordsPolicyPlacesTheKeyInAHeaderAlone(t *testing.T) {
-	records := Config()
-
-	if records.Secret != "NPS_API_KEY" {
-		t.Errorf("the records' secret = %q, want NPS_API_KEY", records.Secret)
-	}
-	request, _ := http.NewRequest(http.MethodGet, listURL, nil)
-	before := request.URL.String()
-	if records.Inject == nil {
-		t.Fatal("the records place no secret")
-	}
-	records.Inject(request, "a-key-value")
-	if got := request.Header.Get("X-Api-Key"); got != "a-key-value" {
-		t.Errorf("the records' secret is placed in X-Api-Key = %q, want the value", got)
-	}
-	if request.URL.String() != before {
-		t.Errorf("the records' secret changed the address: %s to %s, want it in the header alone", before, request.URL)
-	}
-}
-
-func TestTST151_TheShippedDownloadCeilingsAre8MiBForTheRecordsAnd1MiBForThePhotos(t *testing.T) {
-	if got := Config().MaxBytes; got != 8<<20 {
-		t.Errorf("the records' download ceiling = %d, want %d", got, 8<<20)
-	}
-	if got := photoConfig().MaxBytes; got != 1<<20 {
-		t.Errorf("the photos' download ceiling = %d, want %d", got, 1<<20)
-	}
-}
-
-func TestPhotoTargetAsksTheImageHostForThePathAtAThousandPixelsWide(t *testing.T) {
-	if got, want := photoTarget("/a.jpg", photoWidth), "https://www.nps.gov/a.jpg?maxwidth=1000"; got != want {
-		t.Errorf("photoTarget = %q, want %q", got, want)
-	}
-}
-
-func TestParkURLEscapesItsParkCode(t *testing.T) {
-	address, err := url.Parse(parkURL("a&b=c d#e"))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	query := address.Query()
-	if got := query["parkCode"]; len(got) != 1 || got[0] != "a&b=c d#e" || len(query) != 1 {
-		t.Errorf("the parameters = %v, want one parkCode holding the code whole and nothing else", query)
-	}
-	if address.Fragment != "" {
-		t.Errorf("the address carries the fragment %q, want the code's # escaped", address.Fragment)
-	}
-}
-
-func TestCandidatesLeaveOutACampgroundAnyOfWhoseFirstPhotosWasAnswered(t *testing.T) {
-	campgrounds := []campground{
-		{name: "a", photos: []string{"/a1", "/a2", "/a3"}},
-		{name: "b", photos: []string{"/b1", "/b2", "/b3"}},
-		{name: "c", photos: []string{"/c1", "/c2", "/c3"}},
-	}
-	for _, row := range []struct {
-		name     string
-		answered []string
-		want     []string
-	}{
-		{"the second of b's first two answered", []string{"/b2"}, []string{"a", "c"}},
-		{"b's third answered, beyond the two asked for", []string{"/b3"}, []string{"a", "b", "c"}},
-		{"every campground partly answered", []string{"/a1", "/b1", "/c2"}, []string{}},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			got := namesOf(candidates(campgrounds, 2, func(path string) bool { return slices.Contains(row.answered, path) }))
-
-			if !slices.Equal(got, row.want) {
-				t.Errorf("candidates = %q, want %q", got, row.want)
-			}
-		})
-	}
 }

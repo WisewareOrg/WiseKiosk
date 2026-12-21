@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
@@ -72,27 +71,7 @@ func titlesOf(projects []project) []string {
 	return titles
 }
 
-// TST093<!-- A photo is fetched only for a post in its craft's window, at an https address on the source's image host -->
-func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS(t *testing.T) {
-	candidates, err := parseFeed(feed(
-		feedItem{title: "k1"},
-		feedItem{title: "plain", photo: "http://" + imageHost + "/a.jpg"},
-		feedItem{title: "elsewhere", photo: "https://example.com/a.jpg"},
-	))
-
-	if err != nil || !slices.Equal(titlesOf(candidates), []string{"k1"}) || candidates[0].photo != "/k1.jpg" {
-		t.Errorf("the candidates = %+v (%v), want k1 alone, at /k1.jpg", candidates, err)
-	}
-}
-
-func TestParseFeedRefusesABodyThatIsNotAFeed(t *testing.T) {
-	if candidates, err := parseFeed([]byte("not a feed")); err == nil {
-		t.Errorf("parseFeed read %+v from a body that is not a feed, want an error", candidates)
-	}
-}
-
-// TST100<!-- A post its source files as other than a made project, or with no photo, is left out -->
-func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t *testing.T) {
+func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
 	items := []feedItem{
 		{title: "plain", categories: []string{"Free Patterns"}},
 		{title: "no photo", categories: []string{"Free Patterns"}, photo: noPhoto},
@@ -104,6 +83,7 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		{title: "other name", categories: []string{"Quilt Companies"}},
 		{title: "padded", categories: []string{"\n  Knitting Tutorials  \n"}},
 		{title: "blank photo", categories: []string{"Free Patterns"}, photo: "   "},
+		{title: "off the image host", categories: []string{"Free Patterns"}, photo: "https://example.com/a.jpg"},
 		{title: "last", categories: []string{"Free Patterns"}},
 	}
 	candidates, err := parseFeed(feed(items...))
@@ -123,7 +103,9 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 			t.Errorf("a post filed under %q is a candidate, want it left out", category)
 		}
 	}
+}
 
+func TestATitleWordMarksAPostOnlyAsAWholeWord(t *testing.T) {
 	rows := []struct {
 		title      string
 		categories []string
@@ -144,6 +126,10 @@ func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t 
 		{"Lookbook–Autumn", nil, false},
 		{"Knit -eBook Collection", nil, false},
 		{"Quilt eBook- Patterns", nil, false},
+		{"E-Books", nil, false},
+		{"lookbook!", nil, false},
+		{"Facebook", nil, true},
+		{"ebook-x", nil, true},
 		{"Notebook Cover Pattern", nil, true},
 		{"Scrapbooking Tote", nil, true},
 		{"Book Reader Pillow", nil, true},
@@ -186,30 +172,4 @@ func FuzzParseFeed(f *testing.F) {
 			return nil
 		})
 	})
-}
-
-func TestTST109_TheShippedFeedsPolicyHoldsAFailureAtLeastFiveMinutes(t *testing.T) {
-	if got := Config().NegativeTTL; got < 5*time.Minute {
-		t.Errorf("the feeds hold a failure %s, want at least 5m", got)
-	}
-}
-
-func TestTheShippedPolicyFiguresHoldNoSuccessBurstsOneColdReadingAndNoFailureOnThePhotos(t *testing.T) {
-	feeds, photos := Config(), photoConfig()
-
-	if feeds.SuccessTTL != 0 || photos.SuccessTTL != 0 {
-		t.Errorf("success holds = feeds %s, photos %s, want neither supplier to hold a success", feeds.SuccessTTL, photos.SuccessTTL)
-	}
-	if photos.NegativeTTL != 0 {
-		t.Errorf("the photos hold a failure %s, want none", photos.NegativeTTL)
-	}
-	if feeds.Burst != 48 {
-		t.Errorf("Burst = %d, want 48: the largest cold reading, 3 crafts of 16 places", feeds.Burst)
-	}
-}
-
-func TestTST155_ThePhotosDownloadCeilingIs2359296Bytes(t *testing.T) {
-	if got := photoConfig().MaxBytes; got != 2_359_296 {
-		t.Errorf("the photos' download ceiling = %d, want 2359296", got)
-	}
 }

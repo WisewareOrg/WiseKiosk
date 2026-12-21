@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -78,14 +77,6 @@ func TestAskReadsARoutesAnswerAsACardANoneOrAFailure(t *testing.T) {
 				t.Errorf("the recorder holds %q, want the answer as written", got.Recorder.Body)
 			}
 		})
-	}
-}
-
-func TestPositionsBuildsOneRequestForEachPositionFromOne(t *testing.T) {
-	got := Positions(3, func(position int) int { return position * 10 })
-
-	if want := []int{10, 20, 30}; !slices.Equal(got, want) {
-		t.Errorf("Positions = %v, want %v", got, want)
 	}
 }
 
