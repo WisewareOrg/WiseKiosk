@@ -30,7 +30,7 @@ references:
   sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
   type: file
 reviewed: lEs_NqVf0aNx7nZvpN9byz7Hg_hbU17Hg9Fh5oW0-2M=
-status: proposed
+status: accepted
 text: |
   Given a configuration naming the camping module's count of places and number of photos per
   campground, apply the configuration's validation to a count of 1 and of 24 and a number of photos of

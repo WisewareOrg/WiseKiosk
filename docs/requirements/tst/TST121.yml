@@ -14,7 +14,7 @@ references:
   sha: 8b78ab168393f66a218795d47409f6d573d8c6652ef6cf70881cc9bf94dbce21
   type: file
 reviewed: 2RuYInEvLbjiL-kInYCOlcZw_A66FLDuezIlhNrNqJI=
-status: proposed
+status: accepted
 text: |
   Given, at the module's route, a staged records host and a staged image host and the key delivered
   through its file, apply a request for an empty place, and observe that each request to the records

@@ -18,7 +18,7 @@ references:
   sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
 reviewed: cuE5tUcMi75e9vBeZJRxu0yG_v-DCMVyAR5FIRsC8yA=
-status: proposed
+status: accepted
 text: |
   Given, at the module's route, campgrounds each carrying their own name, park, descriptions and
   photos, whose records also carry a photo credit, fees, a reservation link, an address on the

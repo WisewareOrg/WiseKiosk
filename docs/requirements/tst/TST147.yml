@@ -18,7 +18,7 @@ references:
   sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
 reviewed: VqJRTPMdjzPPb9ngVzZ9A93P91iHFOEhLozZqWpZ9dk=
-status: proposed
+status: accepted
 text: |
   Given, at the module's route, a place whose source's photos are larger than either of two boxes,
   asked for at one box and then at the other, apply the requests, and observe each answer's photos

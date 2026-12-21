@@ -14,7 +14,7 @@ references:
   sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
   type: file
 reviewed: m2JPa3a7U-76RywyTeoer0yhLsDtCM2rXMYEBU-JBMg=
-status: proposed
+status: accepted
 text: |
   Given a configuration whose camping options carry, beside a count, photo number and interval it
   admits, a key the module does not offer, apply the configuration's validation, and observe the

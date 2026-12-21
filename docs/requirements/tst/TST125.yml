@@ -14,7 +14,7 @@ references:
   sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
   type: file
 reviewed: BxsJLUmgvTVjTVoHRtLYS6JQd-wbDNv7tb_-n3AXWGs=
-status: proposed
+status: accepted
 text: |
   Given, at the module's route, a list of more eligible campgrounds than places, apply a request for
   every empty place, and observe every place answered with a campground, each a different one; given

@@ -22,7 +22,7 @@ references:
   sha: 60a80fba8488425dc6d5ad8ea2081e65657649a7675df37ec1de9e4bb8b42a33
   type: file
 reviewed: U5vLSoe747b622Cy_2Otrz0q9oUQKA-Af75zZ8vq57k=
-status: proposed
+status: accepted
 text: |
   Given, in the page's read, a read of the module's route in which no place comes back with a
   campground, for each kind of cause, a place having none to show, the source failing and no answer

@@ -14,7 +14,7 @@ references:
   sha: 5a3ac99a6b4cb4da8ad9df0f8873a487161e37f23f181a796d2715e9d2c786c5
   type: file
 reviewed: OeKY4hj7PK9mW9cYrhl3oavoRzeJJzdw9db035HhTzU=
-status: proposed
+status: accepted
 text: |
   Given the served page under the policy it ships with, its route stubbed to answer a place with a
   campground and its photos, apply one read and a photo turn, and observe each photo decoded and

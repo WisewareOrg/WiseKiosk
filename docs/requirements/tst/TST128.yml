@@ -14,7 +14,7 @@ references:
   sha: ede55a0569ba30170fb330617392564be6956e04f3bd9c2f31ca6e9e4c956299
   type: file
 reviewed: CMzlcw6bbL_Ms4eM7FqLj4UqKYL_jTA6UD9MTZ1oTns=
-status: proposed
+status: accepted
 text: |
   Given captured records, in the module's shaping, apply its judgement of the candidates to a
   campground allowing neither trailers nor RVs; to one whose only photos are off the image host or
