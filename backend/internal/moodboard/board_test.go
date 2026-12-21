@@ -3,6 +3,7 @@ package moodboard
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -12,6 +13,40 @@ import (
 
 // card is the payload the board holds in these tests.
 type card struct{ Title string }
+
+// board is a Board under test, its fills reduced to the one photo /a.jpg and a card titled by the fill's call.
+type board struct {
+	*Board[card]
+	fills int
+}
+
+func newBoard(places int) *board { return &board{Board: New[card](places)} }
+
+// record runs a fill of place at w × h that records /a.jpg with err and holds no card.
+func (b *board) record(place, w, h int, err error) {
+	_, _ = b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
+		f.Record("/a.jpg", err)
+		return nil, nil
+	})
+}
+
+// done is whether a fill of place at w × h finds /a.jpg answered.
+func (b *board) done(place, w, h int) (done bool) {
+	_, _ = b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
+		done = f.Done("/a.jpg")
+		return nil, nil
+	})
+	return done
+}
+
+// served is the card place is answered with at w × h, a fill holding a card numbered by the fills run.
+func (b *board) served(place, w, h int) card {
+	got, _ := b.Serve(context.Background(), place, w, h, func(context.Context, Fill) (*card, error) {
+		b.fills++
+		return &card{Title: strconv.Itoa(b.fills)}, nil
+	})
+	return *got
+}
 
 func TestRecordNotesABodyOrARefusalAndNothingElse(t *testing.T) {
 	for _, row := range []struct {
@@ -28,49 +63,34 @@ func TestRecordNotesABodyOrARefusalAndNothingElse(t *testing.T) {
 		{"rate limited", &upstream.Error{Outcome: upstream.RateLimited}, false},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			synctest.Test(t, func(t *testing.T) {
-				board := New[card](2)
-				_, _ = board.Serve(context.Background(), 0, 10, 10, func(_ context.Context, f Fill) (*card, error) {
-					f.Record("/a.jpg", row.err)
-					return nil, nil
-				})
-				var done bool
-				_, _ = board.Serve(context.Background(), 1, 10, 10, func(_ context.Context, f Fill) (*card, error) {
-					done = f.Done("/a.jpg")
-					return nil, nil
-				})
-				if done != row.wantDone {
-					t.Errorf("Done = %t in a later fill, want %t", done, row.wantDone)
-				}
-			})
+			b := newBoard(2)
+			b.record(0, 10, 10, row.err)
+
+			done := b.done(1, 10, 10)
+
+			if done != row.wantDone {
+				t.Errorf("Done = %t in a later fill, want %t", done, row.wantDone)
+			}
 		})
 	}
 }
 
 func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		board := New[card](1)
-		_, _ = board.Serve(context.Background(), 0, 10, 10, func(_ context.Context, f Fill) (*card, error) {
-			f.Record("/a.jpg", nil)
-			return nil, nil
-		})
-		var sameBox, otherBox, shortOfTheHold, atTheHold bool
-		asks := func(width, height int, done *bool) {
-			_, _ = board.Serve(context.Background(), 0, width, height, func(_ context.Context, f Fill) (*card, error) {
-				*done = f.Done("/a.jpg")
-				return nil, nil
-			})
-		}
+		b := newBoard(1)
+		b.record(0, 10, 10, nil)
 
-		asks(10, 10, &sameBox)
-		asks(10, 11, &otherBox)
+		sameBox, otherBox := b.done(0, 10, 10), b.done(0, 10, 11)
 		time.Sleep(24*time.Hour - time.Second)
-		asks(10, 10, &shortOfTheHold)
+		shortOfTheHold := b.done(0, 10, 10)
 		time.Sleep(time.Second)
-		asks(10, 10, &atTheHold)
+		atTheHold := b.done(0, 10, 10)
 
-		if !sameBox || !shortOfTheHold {
-			t.Errorf("Done = %t at once and %t 1 s short of 24 hours at the recorded box, want true for both", sameBox, shortOfTheHold)
+		if !sameBox {
+			t.Error("Done = false at once at the recorded box, want true")
+		}
+		if !shortOfTheHold {
+			t.Error("Done = false 1 s short of 24 hours at the recorded box, want true")
 		}
 		if otherBox {
 			t.Error("Done = true at another box, want false: the record is per box")
@@ -81,25 +101,52 @@ func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox(t *testing.T) {
 	})
 }
 
+func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		b := newBoard(1)
+		filled := b.served(0, 10, 10)
+
+		again := b.served(0, 10, 10)
+		otherBox := b.served(0, 10, 11)
+		time.Sleep(24*time.Hour - time.Second)
+		shortOfTheHold := b.served(0, 10, 11)
+		time.Sleep(time.Second)
+		atTheHold := b.served(0, 10, 11)
+
+		if again != filled {
+			t.Errorf("the place was answered %v then %v at its box, want the held card again", filled, again)
+		}
+		if shortOfTheHold != otherBox {
+			t.Errorf("1 s short of 24 hours the place was answered %v, want the card held at its box, %v", shortOfTheHold, otherBox)
+		}
+		if otherBox == filled {
+			t.Errorf("another box was answered %v, want a card filled afresh", otherBox)
+		}
+		if atTheHold == shortOfTheHold {
+			t.Errorf("at 24 hours the place was answered %v, want a card filled afresh", atTheHold)
+		}
+	})
+}
+
 func TestASecondServeWaitsWhileAFillRuns(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		board := New[card](2)
+		b := newBoard(2)
 		release, firstIn, secondIn := make(chan struct{}), false, false
 		go func() {
-			_, _ = board.Serve(context.Background(), 0, 10, 10, func(context.Context, Fill) (*card, error) {
+			_, _ = b.Serve(context.Background(), 0, 10, 10, func(context.Context, Fill) (*card, error) {
 				firstIn = true
 				<-release
 				return nil, nil
 			})
 		}()
 		synctest.Wait()
+
 		go func() {
-			_, _ = board.Serve(context.Background(), 1, 10, 10, func(context.Context, Fill) (*card, error) {
+			_, _ = b.Serve(context.Background(), 1, 10, 10, func(context.Context, Fill) (*card, error) {
 				secondIn = true
 				return nil, nil
 			})
 		}()
-
 		synctest.Wait()
 		secondInWhileFirstFills := secondIn
 		close(release)
@@ -119,29 +166,26 @@ func TestASecondServeWaitsWhileAFillRuns(t *testing.T) {
 
 func TestAFillFinishesAndIsHeldAfterItsRequestIsCancelled(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		board := New[card](1)
+		b := newBoard(1)
 		ctx, cancel := context.WithCancel(context.Background())
 		var seen error
-		calls := 0
-		fill := func(ctx context.Context, _ Fill) (*card, error) {
-			calls++
+		_, _ = b.Serve(ctx, 0, 10, 10, func(ctx context.Context, _ Fill) (*card, error) {
 			cancel()
 			time.Sleep(time.Second)
 			seen = ctx.Err()
 			return &card{Title: "held"}, nil
-		}
+		})
 
-		_, _ = board.Serve(ctx, 0, 10, 10, fill)
-		held, _ := board.Serve(context.Background(), 0, 10, 10, fill)
+		held := b.served(0, 10, 10)
 
 		if seen != nil {
 			t.Errorf("the fill's context err = %v after the request was cancelled, want none", seen)
 		}
-		if held == nil || held.Title != "held" {
+		if held.Title != "held" {
 			t.Errorf("the next Serve = %v, want the held card", held)
 		}
-		if calls != 1 {
-			t.Errorf("fill ran %d times, want once: the next Serve is answered from the held card", calls)
+		if b.fills != 0 {
+			t.Errorf("fill ran %d more times, want none: the next Serve is answered from the held card", b.fills)
 		}
 	})
 }
