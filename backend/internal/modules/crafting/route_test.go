@@ -75,7 +75,7 @@ func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswe
 	for _, c := range crafts {
 		for _, row := range []struct {
 			name     string
-			request  boundary.CraftingRequest
+			request  any
 			admitted bool
 		}{
 			{"place 1, window 1, box 1 × 1", place(c.key, 1, 1, image.Pt(1, 1)), true},
@@ -90,6 +90,7 @@ func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswe
 			{"width 0", place(c.key, 1, 1, image.Pt(0, 60)), false},
 			{"height 0", place(c.key, 1, 1, image.Pt(60, 0)), false},
 			{"a craft the module does not carry", place("crochet", 1, 1, box), false},
+			{"window absent", map[string]any{"craft": c.key, "position": 1, "width": 60, "height": 60}, false},
 		} {
 			t.Run(fmt.Sprintf("%s %s", c.key, row.name), func(t *testing.T) {
 				filled, a, asked := newWorld().AfterKept(place(c.key, 1, 1, box), row.request)
@@ -164,18 +165,18 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 					row.stage(w)
 				}
 
-				var got []string
+				var got, photos, ownPhotos []string
 				for _, request := range slices.Concat(requestsFor(boundary.Knitting, 3, 3), requestsFor(boundary.Sewing, 3, 3), requestsFor(boundary.Quilting, 3, 3)) {
 					a := w.Ask(request)
 					got = append(got, a.Outcome)
-					if a.Card == nil {
-						continue
-					}
-					if got := w.PhotoOf(a.Card.Photo); got != photoURL(a.Card.Title) {
-						t.Errorf("%s is answered with the JPEG served at %q, want its own post's, %q", a.Card.Title, got, photoURL(a.Card.Title))
+					if a.Card != nil {
+						photos, ownPhotos = append(photos, w.PhotoOf(a.Card.Photo)), append(ownPhotos, photoURL(a.Card.Title))
 					}
 				}
 
+				if !slices.Equal(photos, ownPhotos) {
+					t.Errorf("the cards were answered with the JPEGs served at %v, want each its own post's, %v", photos, ownPhotos)
+				}
 				if slices.Sort(got); !slices.Equal(got, slices.Sorted(slices.Values(row.want))) {
 					t.Errorf("outcomes = %v, want %v in any order", got, row.want)
 				}
@@ -223,7 +224,10 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 			t.Errorf("the place was first answered %q, want k1", kept.Outcome)
 		}
 		if underAnotherWindow.Outcome != "k1" {
-			t.Errorf("under another window, its feed failing, the place was answered %q, want its kept project k1", underAnotherWindow.Outcome)
+			t.Fatalf("under another window, its feed failing, the place was answered %q, want its kept project k1", underAnotherWindow.Outcome)
+		}
+		if got := w.PhotoOf(underAnotherWindow.Card.Photo); got != photoURL("k1") {
+			t.Errorf("under another window the kept project carries the JPEG served at %q, want its own, %q", got, photoURL("k1"))
 		}
 		if justShort.Outcome != "k1" {
 			t.Errorf("1 s short of 24 hours, its feed failing, the place was answered %q, want its kept project k1", justShort.Outcome)
@@ -242,18 +246,21 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 		w.Outcomes(requestsFor(boundary.Knitting, 2, 2)...)
 
 		var got []string
+		var sizes []image.Point
 		for _, position := range []int{1, 2} {
 			a := w.Ask(knitting(position, 2, box))
 			got = append(got, a.Outcome)
 			if a.Card != nil {
-				if photo, _ := phototest.Decoded(a.Card.Photo); photo.Bounds().Size() != box {
-					t.Errorf("%s is answered at %v, want the box %v it was asked at", a.Card.Title, photo.Bounds().Size(), box)
-				}
+				photo, _ := phototest.Decoded(a.Card.Photo)
+				sizes = append(sizes, photo.Bounds().Size())
 			}
 		}
 
 		if slices.Sort(got); !slices.Equal(got, []string{"k1", "k2"}) {
 			t.Errorf("the places were answered %v at the new box, want k1 and k2 chosen afresh", got)
+		}
+		if !slices.Equal(sizes, []image.Point{box, box}) {
+			t.Errorf("the places' photos are %v, want each at the box %v they were asked at", sizes, box)
 		}
 	})
 }
@@ -267,10 +274,10 @@ func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice(t *testing.T
 		got := w.Outcomes(requestsFor(boundary.Knitting, 4, 4)...)
 		time.Sleep(24*time.Hour - time.Second)
 		feedsAfterFirstRead, photosAfterFirstRead := w.Asked(knittingFeed), len(w.AskedOf(imagePrefix))
-		w.Outcomes(requestsFor(boundary.Knitting, 4, 4)...)
+		w.Outcomes(append(requestsFor(boundary.Knitting, 4, 4), knitting(1, 6, own))...)
 
-		if slices.Contains(got, "none") {
-			t.Errorf("the places were answered %v, want a project in each", got)
+		if slices.Sort(got); !slices.Equal(got, []string{"k1", "k2", "k3", "k4"}) {
+			t.Errorf("the places were answered %v, want a staged project in each, k1 to k4", got)
 		}
 		if asked := feedsAfterFirstRead - feedsBefore; asked > 2 {
 			t.Errorf("a read of 4 places, 2 of them with none, asked the feed %d times, want no more than 2", asked)
@@ -282,7 +289,7 @@ func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice(t *testing.T
 			t.Errorf("the image host was asked %d photos for the first read, want the 2 new ones", got)
 		}
 		if got := len(w.AskedOf(imagePrefix)) - photosAfterFirstRead; got != 0 {
-			t.Errorf("the image host was asked %d photos for the second read, want none again", got)
+			t.Errorf("the image host was asked %d photos for the second read and place 1 under another window, want none again", got)
 		}
 	})
 
@@ -348,7 +355,7 @@ func TestEachPhotoIsShapedAtTheBoxItsRequestAsks(t *testing.T) {
 }
 
 func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOverOrPastTheDecodeBound(t *testing.T) {
-	const ceiling = 2359296
+	ceiling := int(photoConfig().MaxBytes)
 	for over, want := range []string{"k1", "oversize"} {
 		t.Run(fmt.Sprintf("%d over the ceiling", over), func(t *testing.T) {
 			w := newWorld()

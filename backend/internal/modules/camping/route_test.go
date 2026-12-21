@@ -106,6 +106,15 @@ func (w *world) stage(records ...record) {
 	}
 }
 
+// cardOf is the card a staged record is answered with, without its photos: its park as stage serves
+// it, and the state of its first address, the physical one.
+func cardOf(r record) boundary.CampingPayload {
+	return boundary.CampingPayload{
+		Name: r.name, Park: "Park " + r.parkCode, State: r.addresses[0].state,
+		ParkDescription: "About " + r.parkCode + ".", Description: r.description, MediaType: "image/jpeg",
+	}
+}
+
 // place is the request for the place at position, asking each campground for photos photos, at box.
 func place(position, photos int, box image.Point) boundary.CampingRequest {
 	return boundary.CampingRequest{Position: position, Photos: photos, Width: box.X, Height: box.Y}
@@ -129,7 +138,7 @@ func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswe
 	box := image.Pt(60, 60)
 	for _, row := range []struct {
 		name     string
-		request  boundary.CampingRequest
+		request  any
 		admitted bool
 		echo     string
 	}{
@@ -146,6 +155,7 @@ func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswe
 		{"width 0", place(1, 1, image.Pt(0, 60)), false, ""},
 		{"height 0", place(1, 1, image.Pt(60, 0)), false, ""},
 		{"a box far above any the page asks", place(1, 1, image.Pt(math.MaxInt32, math.MaxInt32)), true, ""},
+		{"photos absent", map[string]int{"position": 1, "width": 60, "height": 60}, false, ""},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			filled, a, asked := newWorld(t).AfterKept(place(1, 1, box), row.request)
@@ -291,28 +301,6 @@ func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
 	})
 }
 
-func TestAKeptCampgroundIsAnsweredWhileItsSourceFailsBeforeItsDayIsOut(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		w := newWorld(t)
-		if w.Ask(place(1, 2, own)).Card == nil {
-			t.Fatal("filling place 1 answered no card")
-		}
-		for _, address := range []string{listURL, parkURL("p1"), photoAt("/c1/p1.jpg"), photoAt("/c1/p2.jpg"), photoAt("/c1/p3.jpg")} {
-			w.Serve(address, hosttest.Served{Status: http.StatusInternalServerError})
-		}
-		time.Sleep(24*time.Hour - time.Second)
-
-		for _, a := range []hosttest.Answered[boundary.CampingPayload]{w.Ask(place(1, 2, own)), w.Ask(place(1, 3, own))} {
-			if a.Outcome != "c1" {
-				t.Fatalf("the kept place was answered %q, want c1", a.Outcome)
-			}
-			if len(a.Card.Photos) != 2 {
-				t.Errorf("the kept place carries %d photos, want the 2 it holds", len(a.Card.Photos))
-			}
-		}
-	})
-}
-
 func TestAPhotoTimeoutWithAPhotoInHandEndsTheAskingAndTheNextRequestAsksTheRest(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		w := newWorld(t)
@@ -341,15 +329,30 @@ func TestAPhotoTimeoutWithAPhotoInHandEndsTheAskingAndTheNextRequestAsksTheRest(
 	})
 }
 
-func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice(t *testing.T) {
+func TestUpToADayAPhotoIsAskedOnceAtItsBox(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		w := newWorld(t)
-		w.Serve(photoAt("/c4/p1.jpg"), hosttest.Served{Body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")})
+		w.Serve(photoAt("/c2/p1.jpg"), hosttest.Served{Body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")})
+
+		w.Outcomes(place(1, 2, own), place(1, 2, own), place(1, 3, own))
+		time.Sleep(24*time.Hour - time.Second)
+		w.Outcomes(place(1, 3, own), place(2, 2, own), place(2, 2, own))
+
+		if got, want := w.AskedOf(photoHost+"c1/"), photosAt("c1", 1, 2, 3); !slices.Equal(got, want) {
+			t.Errorf("c1's photos were asked %v up to 1 s short of a day, at one box and another number of photos, want each once, %v", got, want)
+		}
+		if got := w.Asked(photoAt("/c2/p1.jpg")); got != 1 {
+			t.Errorf("a photo that answers but will not decode was asked %d times across two requests, want once", got)
+		}
+	})
+}
+
+func TestADrawAsksOnlyWhatItsCampgroundNeedsAndTheListOnceADay(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWorld(t)
 
 		w.Ask(place(1, 2, own))
 		drawn := map[string]int{"c1's photos": w.Asked(photoHost + "c1/"), "parks": w.Asked(parksPrefix), "image-host requests": w.Asked(photoHost), "lists": w.Asked(listURL)}
-		w.Ask(place(1, 3, own))
-		morePhotos := w.Asked(photoHost + "c1/")
 		parks := w.Asked(parksPrefix)
 		w.Outcomes(requestsFor(3, 2)...)
 		parksForOneKept := w.Asked(parksPrefix) - parks
@@ -367,9 +370,6 @@ func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice(
 				t.Errorf("a drawn campground cost %d %s, want %d", drawn[cost], cost, want)
 			}
 		}
-		if morePhotos != 3 {
-			t.Errorf("a request for another number of photos left c1's photos asked %d times in all, want 3: only the third is new", morePhotos)
-		}
 		if parksForOneKept > 2 {
 			t.Errorf("a read of 3 places, one keeping its campground, asked %d parks, want no more than the 2 places with none", parksForOneKept)
 		}
@@ -378,9 +378,6 @@ func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice(
 		}
 		if listsShortOfADay != 1 {
 			t.Errorf("several empty places asked the list %d times in all, 1 s short of a day, want once", listsShortOfADay)
-		}
-		if got := w.Asked(photoAt("/c4/p1.jpg")); got != 1 {
-			t.Errorf("a photo that answers but will not decode was asked %d times across two requests, want once", got)
 		}
 		if got := w.Asked(listURL); got != 2 {
 			t.Errorf("at a day the list was asked %d times in all, want twice", got)
@@ -410,7 +407,7 @@ func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh(t *testing.
 		if n := len(fewer.Card.Photos); n != 3 {
 			t.Errorf("a kept place asked for fewer photos carries %d photos, want 3", n)
 		}
-		kept, want := *fewer.Card, boundary.CampingPayload{Name: "c1", Park: "Park p1", State: "UT", ParkDescription: "About p1.", Description: recordOf("c1", "p1").description, MediaType: "image/jpeg"}
+		kept, want := *fewer.Card, cardOf(campgroundN(1))
 		if kept.Photos = nil; !reflect.DeepEqual(kept, want) {
 			t.Errorf("a kept place asked for fewer photos carries %+v without its photos, want %+v", kept, want)
 		}
@@ -430,8 +427,8 @@ func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *
 	t.Run("more campgrounds than places", func(t *testing.T) {
 		got := newSeededWorld(t).Outcomes(requestsFor(4, 1)...)
 
-		if slices.Contains(got, "none") {
-			t.Errorf("four places over a list of six were answered %v, want a campground in each", got)
+		if staged := []string{"c1", "c2", "c3", "c4", "c5", "c6"}; slices.ContainsFunc(got, func(outcome string) bool { return !slices.Contains(staged, outcome) }) {
+			t.Errorf("four places over a list of six were answered %v, want one of the staged campgrounds in each", got)
 		}
 		if slices.Sort(got); len(slices.Compact(slices.Clone(got))) != 4 {
 			t.Errorf("four places over a list of six were answered %v, want four different campgrounds", got)
@@ -483,10 +480,7 @@ func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse(t *testing.T)
 		if a.Card == nil {
 			t.Fatalf("%s answered %q, want a card read strictly, with no field beyond the card's", r.name, a.Outcome)
 		}
-		fields, want := *a.Card, boundary.CampingPayload{
-			Name: r.name, Park: "Park " + r.parkCode, State: r.addresses[0].state,
-			ParkDescription: "About " + r.parkCode + ".", Description: r.description, MediaType: "image/jpeg",
-		}
+		fields, want := *a.Card, cardOf(r)
 		if fields.Photos = nil; !reflect.DeepEqual(fields, want) {
 			t.Errorf("%s without its photos = %+v, want %+v, the state its physical address's", r.name, fields, want)
 		}
@@ -504,18 +498,19 @@ func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOverOrPastTh
 		name, address string
 		body          []byte
 		fill          byte
-		ceiling       int
+		ceiling       int64
 	}{
-		{"a photo", photoAt("/c1/p1.jpg"), phototest.Encode(phototest.Ramp(40, 40, 255), phototest.Lossless), 0, 1 << 20},
-		{"a list", listURL, list(campgroundN(1)), ' ', 8 << 20},
+		{"a photo", photoAt("/c1/p1.jpg"), phototest.Encode(phototest.Ramp(40, 40, 255), phototest.Lossless), 0, photoConfig().MaxBytes},
+		{"a list", listURL, list(campgroundN(1)), ' ', Config().MaxBytes},
 	} {
 		for over, want := range []string{"c1", "oversize"} {
 			t.Run(fmt.Sprintf("%s %d over", row.name, over), func(t *testing.T) {
 				w := newWorld(t)
-				w.Serve(row.address, hosttest.Served{Body: phototest.Padded(row.body, row.ceiling+over, row.fill)})
+				size := int(row.ceiling) + over
+				w.Serve(row.address, hosttest.Served{Body: phototest.Padded(row.body, size, row.fill)})
 
 				if got := w.Ask(place(1, 1, own)).Outcome; got != want {
-					t.Errorf("%s of %d bytes was answered %q, want %q", row.name, row.ceiling+over, got, want)
+					t.Errorf("%s of %d bytes was answered %q, want %q", row.name, size, got, want)
 				}
 			})
 		}

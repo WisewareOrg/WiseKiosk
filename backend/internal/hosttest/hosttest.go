@@ -179,8 +179,11 @@ func NewRoute[Request, Card any](build func(http.RoundTripper) http.HandlerFunc,
 }
 
 // Ask posts request as the page does, and measures the answer.
-func (r *Route[Request, Card]) Ask(request Request) Answered[Card] {
-	encoded, _ := json.Marshal(request)
+func (r *Route[Request, Card]) Ask(request Request) Answered[Card] { return r.post(request) }
+
+// post posts body, encoded as JSON, and measures the answer.
+func (r *Route[Request, Card]) post(body any) Answered[Card] {
+	encoded, _ := json.Marshal(body)
 	recorder := httptest.NewRecorder()
 	r.serve(recorder, httptest.NewRequest(http.MethodPost, r.path, bytes.NewReader(encoded)))
 
@@ -210,12 +213,13 @@ func (r *Route[Request, Card]) Outcomes(requests ...Request) []string {
 	return got
 }
 
-// AfterKept is what asking request measured once kept has filled its place: whether kept was
-// answered with a card, the answer to request, and the requests the hosts had over it.
-func (r *Route[Request, Card]) AfterKept(kept, request Request) (filled bool, answer Answered[Card], asked int) {
+// AfterKept is what posting body measured once kept has filled its place: whether kept was answered
+// with a card, the answer to body, and the requests the hosts had over it. Body is a Request, or a
+// map where a request needs a field left out.
+func (r *Route[Request, Card]) AfterKept(kept Request, body any) (filled bool, answer Answered[Card], asked int) {
 	filled = r.Ask(kept).Card != nil
 	before := r.Asked("")
-	answer = r.Ask(request)
+	answer = r.post(body)
 	return filled, answer, r.Asked("") - before
 }
 
