@@ -9,7 +9,7 @@ const HARNESS_TEST = {
   message: 'Take `test` from tests/render/harness.ts, so the render tier’s suite-wide fixtures run.',
 };
 const MOOD_BOARD_CLOCK = {
-  name: '../../../tests/render/harness',
+  regex: '/tests/render/harness(\\.ts)?$',
   importNames: ['advanceHostClock', 'holdHostClock'],
   message: 'Move the clock through the board’s `advanceTo`, so `board.now` is the time since it rendered.',
 };
@@ -43,6 +43,6 @@ export default tseslint.config(
     // A mood-board module's page object owns the held clock, so its `now` is always true.
     files: ['src/modules/*/*.spec.ts', 'src/modules/*/*.board.ts'],
     ignores: ['src/modules/{clock,weather,park_wait_times}/**'],
-    rules: { 'no-restricted-imports': ['error', { paths: [HARNESS_TEST, MOOD_BOARD_CLOCK] }] },
+    rules: { 'no-restricted-imports': ['error', { paths: [HARNESS_TEST], patterns: [MOOD_BOARD_CLOCK] }] },
   },
 );

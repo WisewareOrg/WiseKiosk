@@ -246,8 +246,9 @@ export class MoodBoardPage<Place, Fields> {
    * A cold read in which the first place never answers, every place but the last answers after the
    * first's deadline, and the last answers just inside its own: whether loading was drawn while none
    * had come back, how long after the last place was asked `second` was first shown (Infinity if not
-   * within that ask's deadline), whether loading was still drawn then, whether `last` was shown within
-   * a rotation of answering, and how many unavailable states were drawn.
+   * within that ask's deadline), whether loading was still drawn then, how long after it answered
+   * `last` was first shown (Infinity if not within two turns a place), and how many unavailable
+   * states were drawn.
    */
   async stagger(places: readonly Place[], intervalS: number, titles: { second: string; last: string }) {
     const staged = await this.stage(places);
@@ -265,8 +266,8 @@ export class MoodBoardPage<Place, Fields> {
     const lastAnswered = this.page.waitForResponse((response) => response.url().endsWith(`/api/${this.module.module}`) && this.module.placeOf(response.request().postDataJSON()) === places.length - 1);
     release.at(-1)!();
     await lastAnswered;
-    const lastShown = (await this.stepUntilShown(titles.last, intervalS, places.length * 2 * intervalS * 1000)) < Infinity;
-    return { loadingAtFirst, secondShownAfterMs, loadingWithSecond, lastShown, unavailable: await this.page.locator('[data-module-unavailable]').count() };
+    const lastShownAfterMs = await this.stepUntilShown(titles.last, intervalS, places.length * 2 * intervalS * 1000);
+    return { loadingAtFirst, secondShownAfterMs, loadingWithSecond, lastShownAfterMs, unavailable: await this.page.locator('[data-module-unavailable]').count() };
   }
 
   /** Moves the clock a turn at a time until `title` is shown, for less than `withinMs`: how long it took, or Infinity. */

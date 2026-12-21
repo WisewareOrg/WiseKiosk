@@ -193,7 +193,7 @@ test('shows loading, then each campground as its place answers just inside the r
   expect(shown.loadingAtFirst, 'loading while no place has come back').toBe(true);
   expect(shown.secondShownAfterMs, 'B is shown inside the read timeout of C’s ask').toBeLessThan(REQUEST_TIMEOUT_MS);
   expect(shown.loadingWithSecond, 'and the loading marker is gone').toBe(0);
-  expect(shown.lastShown, 'C is shown once it answers').toBe(true);
+  expect(shown.lastShownAfterMs, 'C is shown within a rotation of answering: five campgrounds of two 20 s turns').toBeLessThanOrEqual(5 * 2 * 20_000);
   expect(shown.unavailable, 'and the module is never unavailable').toBe(0);
 });
 
@@ -232,18 +232,19 @@ test.describe('the box asked, in device pixels', () => {
 
   for (const { region, fractional } of [
     { region: 'upper_third', fractional: true },
-    { region: 'top_left', fractional: expect.any(Boolean) },
+    { region: 'top_left', fractional: false },
   ]) {
     test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ board }) => {
       const places = [named('Alpine'), named('Bog')];
       const first = await board.open(places, { intervalS: 200, region, edgeBand: 24, lateFont: true });
       const photo = await board.photoBox();
+      // TST147 needs one region whose box is a fraction of a pixel on a side; this row is it.
+      if (fractional) expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the ${region} photo box ${photo.width} × ${photo.height} has a side that is a fraction of a pixel`).toBe(true);
 
       const outage = await board.nextRead([FAILED, FAILED]);
       const onTheClosedCard = await board.nextRead(places);
 
       expect(outage.turn.kind, 'the failed read is the closed card').toBe('closed');
-      expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the photo box ${photo.width} × ${photo.height} has a side that is a fraction of a pixel, where the region is one that does`).toEqual(fractional);
       expect(boxesAsked([...first.bodies, ...onTheClosedCard.bodies]), 'every read, the one begun on the closed card too, asked for the drawn box in device pixels, rounded down').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
     });
   }

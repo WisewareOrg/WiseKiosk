@@ -60,8 +60,8 @@ func requestsFor(craft boundary.CraftingCraft, n, window int) []boundary.Craftin
 	return hosttest.Positions(n, func(position int) boundary.CraftingRequest { return place(craft, position, window, own) })
 }
 
-// photosOf is the staged addresses of the photos of the posts titled titles, sorted.
-func photosOf(titles ...string) []string {
+// photosTitled is the staged addresses of the photos of the posts titled titles, sorted.
+func photosTitled(titles ...string) []string {
 	var got []string
 	for _, title := range titles {
 		got = append(got, photoURL(title))
@@ -179,7 +179,7 @@ func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
 				if slices.Sort(got); !slices.Equal(got, slices.Sorted(slices.Values(row.want))) {
 					t.Errorf("outcomes = %v, want %v in any order", got, row.want)
 				}
-				if got, want := w.AskedOf(imagePrefix), photosOf(row.fetched...); !slices.Equal(got, want) {
+				if got, want := w.AskedOf(imagePrefix), photosTitled(row.fetched...); !slices.Equal(got, want) {
 					t.Errorf("the image host was asked %v, want %v", got, want)
 				}
 			})
@@ -199,7 +199,7 @@ func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext(t *testing
 	if second.Outcome != "none" {
 		t.Errorf("the place was next answered %q, want none: the post is not asked again", second.Outcome)
 	}
-	if got := w.AskedOf(imagePrefix); !slices.Equal(got, photosOf("k1")) {
+	if got := w.AskedOf(imagePrefix); !slices.Equal(got, photosTitled("k1")) {
 		t.Errorf("the image host was asked %v, want the photo that answered but would not decode, once", got)
 	}
 }

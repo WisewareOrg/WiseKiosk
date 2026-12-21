@@ -118,7 +118,7 @@ test('shows loading, then each project as its place answers just inside the read
   expect(shown.loadingAtFirst, 'loading while no place has come back').toBe(true);
   expect(shown.secondShownAfterMs, 'k2 is shown inside the read timeout of s2’s ask').toBeLessThan(REQUEST_TIMEOUT_MS);
   expect(shown.loadingWithSecond, 'and the loading marker is gone').toBe(0);
-  expect(shown.lastShown, 's2 is shown once it answers').toBe(true);
+  expect(shown.lastShownAfterMs, 's2 is shown within a rotation of answering: five places of one 11 s turn').toBeLessThanOrEqual(5 * 11_000);
   expect(shown.unavailable, 'and the module is never unavailable').toBe(0);
 });
 
@@ -150,18 +150,19 @@ test.describe('the box asked, in device pixels', () => {
 
   for (const { region, fractional } of [
     { region: 'upper_third', fractional: true },
-    { region: 'top_left', fractional: expect.any(Boolean) },
+    { region: 'top_left', fractional: false },
   ]) {
     test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ board }) => {
       const places = ['Cabled hat', FAILED, 'Nine patch'];
       const first = await board.open(places, { intervalS: 200, region, edgeBand: 24, lateFont: true });
       const photo = await board.photoBox();
+      // TST154 needs one region whose box is a fraction of a pixel on a side; this row is it.
+      if (fractional) expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the ${region} photo box ${photo.width} × ${photo.height} has a side that is a fraction of a pixel`).toBe(true);
 
       const onTheFailedTurn = await board.at(250_000);
       const next = await board.nextRead(places);
 
       expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
-      expect(!Number.isInteger(photo.width) || !Number.isInteger(photo.height), `the photo box ${photo.width} × ${photo.height} has a side that is a fraction of a pixel, where the region is one that does`).toEqual(fractional);
       expect(boxesAsked([...first.bodies, ...next.bodies]), 'every read, the one begun on the failed feed’s turn too, asked for the drawn box in device pixels, rounded down').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
     });
   }
