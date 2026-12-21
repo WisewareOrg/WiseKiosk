@@ -11,15 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
-  type: file
-- keyword: func TestNonSuccessStatusIsItsOwnOutcomeAndCarriesTheCode
-  path: backend/internal/upstream/get_test.go
-  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
-  type: file
-- keyword: func TestBodyOverTheSizeBoundFails
-  path: backend/internal/upstream/get_test.go
-  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
+  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
 - keyword: 'it(''SRS081, SRS102: hands on a place answered just inside its own deadline'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -28,10 +20,6 @@ references:
 - keyword: 'it(''SRS081, SRS102: a place answering after the reading was handed over'
   path: frontend/src/lib/moodboard/read.test.ts
   sha: 345c5e6cafe74513e70f2469606fe3698024d4ef5368074c9ee29cd04abb3433
-  type: file
-- keyword: func TestParseFeedRefusesABodyThatIsNotAFeed
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
   type: file
 - keyword: 'test(''TST107:'
   path: frontend/src/modules/crafting/crafting.spec.ts
@@ -49,7 +37,7 @@ references:
   path: frontend/src/modules/crafting/crafting.test.ts
   sha: 74bb40e9ccd8b952f25f8d9f943e5b3916c1b1a96fd5eead5e2908cc87a91780
   type: file
-reviewed: _RDhfJVmrbGRxF1bNwAf8TQTWETboE-U1x1Dtrxn0QI=
+reviewed: TDlcjX2TFZj_RSxcJ8THZCjdLo9w8xPaRwL8HU33jeU=
 status: accepted
 text: |
   Given, at the module's route through the real supplier against a staged feed host, one craft's

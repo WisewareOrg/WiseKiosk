@@ -111,7 +111,7 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request bo
 		if f.Done(path) {
 			continue
 		}
-		body, err := upstream.Get(ctx, p.photos, photoTarget(path, photoWidth), func(body []byte) ([]byte, error) {
+		body, err := upstream.Get(ctx, p.photos, photoTarget(path), func(body []byte) ([]byte, error) {
 			return photo.Process(body, request.Width, request.Height)
 		})
 		f.Record(path, err)

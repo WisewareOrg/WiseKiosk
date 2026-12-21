@@ -4,27 +4,22 @@ header: |
   a failing camping list or park is asked once within its five-minute failure window
 level: 161
 links:
-- SRS106: bmGEidxZEt3EWQEXJFGdc1auR45QlGyeEiZOBRnLKus=
+- SRS106: o5lrVKcQHgPE_YkjRcmKyGVPQW1PF_u0VxzjLeh2xxk=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestAFailingListOrParkIsAskedOnceInFiveMinutes
   path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
   type: file
-reviewed: FNGmTg3zL2xBSFv_GnKjWCfXRK34FOHGBD2MiAfbwHM=
+reviewed: vsN8IFGlJvBWMEK0YIQ6c2JjtuJfsC62hcKFQckELs4=
 status: proposed
 text: |
-  Given the policy the module's route declares for its list and parks, observe its hold for a
-  failure no shorter than five minutes. Given, at the module's route, the list refused, apply a
-  request for an empty place and another, and observe the list asked once; and, with every
-  campground of the list in one park whose record is refused, apply the same two requests, and
-  observe that park asked once. And, in the framework's tests under their own clock, observe a
-  failure asked for again just short of its hold answered without a request ("no more than once in
-  five minutes").
+  Given, at the module's route, the list refused, and separately one park refused, apply a request
+  for an empty place and another just short of five minutes later, and observe each asked once.
 verification-justification: |
-  Settles the declared figure and one request per failing list or park short of its five minutes, the
-  only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the bound
-  across a backend restart.
+  Settles one request for a failing list or park over two requests just short of five minutes apart,
+  the only side a ceiling obliges. Leaves unproven what the source makes of being retried, and the
+  bound across a backend restart.
 verification-method: test

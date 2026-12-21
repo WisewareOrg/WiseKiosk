@@ -11,17 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST138_TheListIsAskedOnceADayForAnyNumberOfEmptyPlaces
   path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
   type: file
-- keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-reviewed: Di1eWGUMTePZ20ekVqZkDJ5MOHg-jGn6gx7-9-qMB-Y=
+reviewed: XvH5PPzToYJ0MM4TnykuLja1ThnVw8GRd1h10aVke8I=
 status: proposed
 text: |
   Given, at the module's route, places some of which keep a campground, apply a read's requests, and

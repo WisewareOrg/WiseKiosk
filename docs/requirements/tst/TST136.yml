@@ -11,25 +11,9 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
   type: file
-- keyword: func TestASecondConcurrentServeReachesFillOnlyAfterTheFirstReturns
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-- keyword: func TestAFillRunsUnderAContextTheRequestsCancellationDoesNotReachAndItsCardIsHeld
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-- keyword: func TestRecordNotesAPhotoAnsweredForABodyOrARefusal
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-- keyword: func TestAHeldCardIsFilledAgainAtTheHoldAndNotOneSecondBefore
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-reviewed: gYsxdDAL1QNbn83LUk0m73ia6pDpRHKmjMXC0IOXQec=
+reviewed: FD6eYoFxJhcM20necGlVu2zB2yOv3FYz78M5ngwoabc=
 status: proposed
 text: |
   Given, at the module's route against a staged source, a campground's photos fetched for a place at

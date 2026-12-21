@@ -11,15 +11,14 @@ rationale: |
   recovered feed is soon back on the display, and no shorter, since a source is least able to bear
   load while it is failing (the module contract, § Writing the module's requirements).
 ref: ''
-reviewed: mTg9BLeKCXW1yN3AadnABBVmkZu1z8rXSARDY6-0rvs=
+reviewed: 5EavtV6J6_kLBcozfxEjVmPs9PigYWCDxvsseyhTh70=
 status: accepted
 text: |
   The crafting module shall issue no more than one request to its source for any one craft's feed in
   any five minutes while that source is failing to answer.
 verification-justification: |
-  Settles that the route declares a failure hold of no less than five minutes, that a refused feed
-  is asked once over two requests just short of five minutes apart, and, by the framework's test,
-  that a failure asked for again within its hold is answered without a request, the ceiling obliging
-  nothing past its edge. Leaves unproven the bound across a backend restart, the failure being held
-  in memory, and what the source makes of being retried while it is down.
+  Settles, at the module's route, a refused feed asked once over two requests just short of five
+  minutes apart, the ceiling obliging nothing past its edge. Leaves unproven the bound across a
+  backend restart, the failure being held in memory, and what the source makes of being retried
+  while it is down.
 verification-method: test

@@ -14,14 +14,13 @@ rationale: |
   a read's cadence the module contract's, and the framework's rate bound stands behind both
   (SRS011<!-- Upstream request rate is bounded, and the bound is not operator-tunable -->).
 ref: ''
-reviewed: lJ7E4F39d3-UofA8hTUPb3gVD0wmmjfGkTUkm_wFhXM=
+reviewed: b-jdXPWSo2C29cZAJnxjXaqtJojBap2rAdQ98eAmeMs=
 status: accepted
 text: |
   The crafting module shall request a craft's feed no more than once in a read for each place of that
   craft that has none.
 verification-justification: |
-  Settles, at the module's route under its own clock against a staged source, that a read asks a
-  craft's feed no more often than it has places with none, and not at all when every place keeps a
-  project, up to just short of the reselection. Leaves unproven a path no staged request reaches,
-  and what the source makes of a feed asked once a read for a place that stays empty.
+  Settles, at the module's route, a read asking a craft's feed no more often than it has places with
+  none, and not at all when every place keeps a project. Leaves unproven a path no staged request
+  reaches, and what the source makes of a feed asked once a read for a place that stays empty.
 verification-method: test

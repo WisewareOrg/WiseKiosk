@@ -9,35 +9,24 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange
   path: backend/internal/modules/crafting/route_test.go
-  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
+  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
-- keyword: func TestAHeldCardIsServedForItsBoxWithinTheHoldWithoutFillingAndAsACopy
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-- keyword: func TestAHeldCardIsFilledAgainWhenTheBoxChanges
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-- keyword: func TestDoneIsTrueForAPathRecordedAtThisBoxWithinTheHoldAndFalseForAnotherBoxAndAtTheHold
-  path: backend/internal/moodboard/board_test.go
-  sha: 617cdcb4eb92f43006638742f2c5dc53ebe6994c15d51d01f9370a91f6a018ba
-  type: file
-reviewed: XVO3lyP9S2LjIvWfwULt60tRq8JnhVEho4wjcigEqGk=
+reviewed: g0OpJ56J5h8ZnI4OkztK-lLz5SXoELunTV7DWT-RZc8=
 status: accepted
 text: |
-  Given, at the module's route against a staged source, a project kept in a place, apply a request
-  for that place under another window, and observe it answered with that project, its own title and
-  photo. Given, in the framework's tests under their own clock, a card held for a place, apply,
-  before twenty-four hours have passed since it was filled, a request for that place however its
-  post, its feed or its window has since changed or failed, and observe the held card answered
-  without its fill run. Given a craft whose recent window equals its count with every place filled,
-  apply, before twenty-four hours have passed, a request for each place at another box, and observe
-  each place chosen for afresh and answered with a project.
+  Given, at the module's route, a project kept in a place, apply a request for that place under
+  another window, and observe it answered with that project, its own title and photo. Given, at the
+  module's route under a driven clock, a project kept in a place, apply, just short of twenty-four
+  hours after its photo loaded, requests for that place while its post has left the feed, the feed
+  names other posts, or the feed fails, and observe the kept project answered. Given, at the
+  module's route, a craft whose recent window equals its count with every place filled, apply,
+  before twenty-four hours have passed, a request for each place at another box, and observe each
+  place chosen afresh and answered with a project.
 verification-justification: |
-  Settles that a kept project's place outlasts its post leaving the window, the feed changing, the
-  feed failing and another window, and that a box change refills every place even when the window
-  holds no unfetched photo. Leaves unproven a box change across a backend restart.
+  Settles a kept project's place outlasting another window, its post leaving the feed, the feed
+  changing and the feed failing up to just short of its twenty-four hours, and a box change
+  refilling every place even when the window holds no unfetched photo. Leaves unproven a box change
+  across a backend restart.
 verification-method: test

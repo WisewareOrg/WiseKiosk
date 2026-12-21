@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
   type: file
 - keyword: 'it(''SRS102: asks one place at a time'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -37,7 +37,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-reviewed: PJZA2gak6USoU71LVrq_BF7WY2FjbiWsuD0mKGMyL1w=
+reviewed: 21hIPTSAjMPaYaZCfXyxgyo89zr5zJEwRR57uRXQevg=
 status: proposed
 text: |
   Given, at the module's route, places whose campgrounds' parks are refused or will not parse, or

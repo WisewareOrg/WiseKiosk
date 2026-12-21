@@ -13,14 +13,13 @@ rationale: |
   Writing the module's requirements). It is the crafting module's failing bound, written again here
   rather than promoted to the framework, every module standing alone.
 ref: ''
-reviewed: 7wHKS9z-E3QX6y-HgO4eYSFcuedgBFj7laCQcSUjLG8=
+reviewed: GS3kJUxaklACYeq0j6lftDkjWgDlfoFOfJocWn7Q_I0=
 status: accepted
 text: |
   While its source is failing, the camping module shall ask it for the list or any one park no more
   than once in five minutes.
 verification-justification: |
-  Settles the route's declared failure hold of no less than five minutes, a refused list and a refused
-  park each asked once over two requests just short of five minutes apart, and, by the framework's
-  test, a failure within its hold answered without a request. Leaves unproven the bound across a
-  backend restart, and what the source makes of being retried while it is down.
+  Settles a refused list and a refused park each asked once over two requests just short of five
+  minutes apart. Leaves unproven the bound across a backend restart, and what the source makes of
+  being retried while it is down.
 verification-method: test

@@ -63,8 +63,7 @@ func (f Fill) Done(path string) bool {
 	return ok && time.Since(at) < Hold
 }
 
-// Record notes the photo at path as answered when err is nil or a refusal (Malformed or Oversize:
-// SRS085<!-- The crafting module asks for any one photo at most once in twenty-four hours for one box while it answers -->).
+// Record notes the photo at path as answered when err is nil or a refusal (Malformed or Oversize).
 func (f Fill) Record(path string, err error) {
 	var failure *upstream.Error
 	refused := errors.As(err, &failure) && (failure.Outcome == upstream.Malformed || failure.Outcome == upstream.Oversize)

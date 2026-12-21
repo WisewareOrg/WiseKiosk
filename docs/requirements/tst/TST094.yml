@@ -9,15 +9,11 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST094_ValidatePlaceAdmitsEachBoundAndRefusesJustPast
+- keyword: func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswered
   path: backend/internal/modules/crafting/route_test.go
-  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
+  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
-- keyword: func TestTST094_AnInvalidRequestIsRefusedBeforeItsKeptPlaceIsAnsweredOrAnythingAsked
-  path: backend/internal/modules/crafting/route_test.go
-  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
-  type: file
-reviewed: IM5tJzlC5Vzdc2gMeYI-_AKanTYOfbR7b0jh1VbQP-8=
+reviewed: s-lHyN6IDs7hoL0PHPJ11nM3jFpNM0-USoavAN1H5qc=
 status: accepted
 text: |
   Given, at the module's route, for each craft, requests whose parameters sit at each bound the

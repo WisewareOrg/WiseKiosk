@@ -4,35 +4,26 @@ header: |
   A photo is fetched only for a post in its craft's window, at an https address on the source's image host
 level: 115
 links:
-- SRS073: La0SCfYQuJcsm27TcoEYzgjRFX8ZkKbSvaFLa66MJ1g=
+- SRS073: ayk-3iL7bIjwpmybRHeuUpbxR8vw544mMsHGmeW5Rr0=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST093_APhotoAddressIsAdmittedOnlyOnTheImageHostOverHTTPS
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
-  type: file
-- keyword: func TestHostPathAdmitsOnlyAnHTTPSAddressOnItsHostWithNoUserinfoOrPort
-  path: backend/internal/photo/photo_test.go
-  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
-  type: file
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
+  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
-reviewed: gGRnsqZucbDrOViiOS-ulhsidxdw-5GKlm3ZrTSLlXc=
+reviewed: xh7spRWAoefpxjwLYLOck-L_lSUs8t8nDuxOXbcznOQ=
 status: accepted
 text: |
-  Given photo addresses in the module's shaping, without a network, apply an http scheme, a loopback
-  or internal address, the image host before an at-sign with another host after it, the image host
-  followed by another domain, a different port, and an unrelated host by name and as a public IP
-  literal, and observe each refused, and the image host in another letter case admitted. Given, at the
-  module's route against a staged source, a feed naming beside image-host photos a photo at each of
-  those addresses and posts beyond the window a request names, apply a request for every place of
-  that craft, and observe at the source that only image-host photos of posts inside the window are
-  fetched.
+  Given, at the module's route, a craft's feed naming, among posts whose photos are on its source's
+  image host over https, posts whose photos are at addresses not over https or on any other host,
+  that host's name embedded in or extended by another or given another port included, one on the
+  image host in another letter case, and posts beyond the window a request names, apply a request
+  for every place of that craft, and observe requests leave only for the photos on the image host
+  over https, in any letter case, of posts inside the window.
 verification-justification: |
-  Settles the fetchable set across the hostile spellings staged and the window's edge. Leaves
-  unproven a hostile spelling the checks do not stage.
+  Settles, at the module's route, nothing fetched at an address of each refused class staged or for
+  a post beyond the window, and the image host fetched in any letter case. Leaves unproven a hostile
+  spelling the checks do not stage.
 verification-method: test

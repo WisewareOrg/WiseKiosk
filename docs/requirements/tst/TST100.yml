@@ -9,12 +9,11 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST100_PostsInANamedCategoryOrWithNoPhotoAreDroppedFromTheCandidates(t
-    *testing.T)
+- keyword: func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut
   path: backend/internal/modules/crafting/crafting_test.go
-  sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
+  sha: 898ed93d8d126c3aaf7e1dbb007aaf03b44df682f540a4c6abd40022416a0112
   type: file
-reviewed: TpCnecGr48Y3zIVYVJ2159t3gjKw2rikL8UwqpP2GfM=
+reviewed: XDzPnzJgv7yUfxVUd14lcUUlutoU-DMSmEyQXyjl2jw=
 status: accepted
 text: |
   Given hand-written feeds holding a post filed under each category the source uses for something

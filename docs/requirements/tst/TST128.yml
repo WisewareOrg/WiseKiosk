@@ -9,11 +9,11 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST128_CampgroundsThatTakeNeitherTrailersNorRVsOrLackAFetchablePhotoOrADescriptionAreLeftOut
+- keyword: func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPhotoIsACandidate
   path: backend/internal/modules/camping/camping_test.go
-  sha: 85fff4ebba397e8ab6dbd1f6cb229182f27f1b747910a76e0925fb2ede4185c7
+  sha: ede55a0569ba30170fb330617392564be6956e04f3bd9c2f31ca6e9e4c956299
   type: file
-reviewed: jIwXq9nw_xygexRl-452xH5ibsnbWKn1h1fL8lwfGBM=
+reviewed: CMzlcw6bbL_Ms4eM7FqLj4UqKYL_jTA6UD9MTZ1oTns=
 status: proposed
 text: |
   Given captured records, in the module's shaping, apply its judgement of the candidates to a

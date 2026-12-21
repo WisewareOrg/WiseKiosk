@@ -9,11 +9,11 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/moodboard"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -39,9 +39,9 @@ func parkURL(code string) string {
 	return "https://" + recordsHost + "/api/v1/parks?" + url.Values{"parkCode": {code}}.Encode()
 }
 
-// photoTarget is the address of the photo at path on the image host, asked at width pixels.
-func photoTarget(path string, width int) string {
-	return "https://" + imageHost + path + "?maxwidth=" + fmt.Sprint(width)
+// photoTarget is the address of the photo at path on the image host, asked at photoWidth pixels.
+func photoTarget(path string) string {
+	return "https://" + imageHost + path + "?maxwidth=" + fmt.Sprint(photoWidth)
 }
 
 // The bounds a request is judged against.
@@ -185,26 +185,19 @@ func validatePlace(request boundary.CampingRequest) error {
 	return nil
 }
 
-// candidates is the eligible campgrounds none of whose first photos excluded reports.
-func candidates(eligible []campground, photos int, excluded func(path string) bool) []campground {
+// candidates is the eligible campgrounds none of whose first photos is done.
+func candidates(eligible []campground, photos int, done func(path string) bool) []campground {
 	var out []campground
 	for _, c := range eligible {
-		answered := false
-		for _, path := range c.photos[:min(photos, len(c.photos))] {
-			if excluded(path) {
-				answered = true
-				break
-			}
-		}
-		if !answered {
+		if !slices.ContainsFunc(c.photos[:min(photos, len(c.photos))], done) {
 			out = append(out, c)
 		}
 	}
 	return out
 }
 
-// listHold is how long the eligible campgrounds of one list answer are kept (SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->), the span a held card is served.
-const listHold = moodboard.Hold
+// listHold is how long the eligible campgrounds of one list answer are kept (SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo for one box at most once a day -->), the list's own span.
+const listHold = 24 * time.Hour
 
 // photoCeiling is the most bytes a photo's download may carry.
 const photoCeiling = 1 << 20

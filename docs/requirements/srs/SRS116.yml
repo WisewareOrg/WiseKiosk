@@ -16,7 +16,7 @@ rationale: |
   size, and the encoding that meets its bytes, are the design's, recorded in the module contract's
   crafting record.
 ref: ''
-reviewed: 9zGs6P8rKMkFllUqvX-SNCyIo9dtbCRSAHYw26KXegw=
+reviewed: N1_Na99v8CbIgtNcoQ1xmgNpYM9k9paO7F3rrtDuI5w=
 status: accepted
 text: |
   The crafting module shall bring each photo to the browser driving the display as an encoded image
@@ -24,11 +24,11 @@ text: |
   allows where the source is smaller, with no loss a viewer could see at that size and in no more
   bytes than that needs.
 verification-justification: |
-  Settles, at the module's route against staged sources of each proportion and encoding and boxes of
-  two shapes, that each photo answered is its box's size on each side in device pixels, or as large
-  as its source allows, within the check's perceptual bound of the same image encoded without loss
-  and within its bytes-per-pixel ceiling, and, on a rendered page at a device pixel ratio above one,
-  that the box the page asks for is the one it draws the photo in. Leaves unproven the time and
-  memory this saves on the device, which only the device reads, and that the check's two figures are
-  where a viewer stops seeing a difference, judged when they are set.
+  Settles, at the module's route, the box a request asks reaching the photo shaping, each photo
+  answered at that box, and, on a rendered page at a device pixel ratio above one, that the box the
+  page asks for is the one it draws the photo in. Leaves unproven, through the module's own checks,
+  a source smaller than its box, the loss a viewer could see and the bytes, which the shared photo
+  shaping's own check holds once against its perceptual bound and byte ceiling (R22), the time and
+  memory this saves on the device, and that those figures are where a viewer stops seeing a
+  difference.
 verification-method: test

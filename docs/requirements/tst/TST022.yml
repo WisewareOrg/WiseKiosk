@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute
   path: backend/internal/modules/camping/canary_test.go
-  sha: 0dffa9be03a32c7f02906445f927c89762e90eab31452aa719cedaf8c8a6139e
+  sha: 8b78ab168393f66a218795d47409f6d573d8c6652ef6cf70881cc9bf94dbce21
   type: file
-reviewed: KTUYNoUlkKQjitlerG5dVYspgYIgE5uqg6IM3kPRt3U=
+reviewed: 3rJHQCh1Fk-7Jbrku-fWmtRcAh0gebmeLeoG9bUG4Qg=
 status: proposed
 text: |
   Canary test planting a known secret value through <NAME>_FILE delivery, exercising every route

@@ -9,15 +9,15 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST162_APlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse
+- keyword: func TestAPlaceIsAnsweredWithItsOwnCampgroundsFieldsAndNothingElse
   path: backend/internal/modules/camping/route_test.go
-  sha: 5b43fe2402ee0abe6e628a57b81c8575b080bff7526b5a9850fc317c82a01aec
+  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
   type: file
 - keyword: 'test(''TST129: carries no text'
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-reviewed: R6smXH7hM3O-KDXIEcCsAkam92BPvk4Sg9QqBZufoy8=
+reviewed: rkHH9TtwZ7gWAHMJYL3SMmt5LrOuTZQhAKgRmM4UIaE=
 status: proposed
 text: |
   Given, at the module's route, campgrounds each carrying their own name, park, descriptions and

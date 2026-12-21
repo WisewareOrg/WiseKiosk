@@ -11,9 +11,13 @@ ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromItsWindowAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/crafting/route_test.go
-  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
+  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
-reviewed: nUu41pB2OzrCzPZhabGa0Udbi4byEyBEY6fXEQBTs78=
+- keyword: func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext
+  path: backend/internal/modules/crafting/route_test.go
+  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
+  type: file
+reviewed: 95RPmEIzsEfPkPbw2Szk_8FuLnlt0ufl3YFcZE_HtbE=
 status: accepted
 text: |
   Given, at the module's route against a staged source whose posts each carry a distinct title and

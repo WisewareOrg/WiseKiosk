@@ -9,38 +9,20 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST155_APhotoIsDecodedOnlyWholeAndWithinTheDecodeBound
-  path: backend/internal/photo/photo_test.go
-  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
-  type: file
-- keyword: func TestTST155_ADeclarationWhosePixelsPassThirtyTwoBitsIsOverTheDecodeBound
-  path: backend/internal/photo/photo_test.go
-  sha: 6e2fc935343e90ed40622c71132001c3541652130b19ffdaad8bfe177a73d86a
-  type: file
-- keyword: func TestTST155_ThePhotosDownloadCeilingIs2359296Bytes
-  path: backend/internal/modules/crafting/crafting_test.go
-  sha: cee5c2d2d1831edfb38477752e9a0c5f9d6c667dfc833ff987785ec40b306f51
-  type: file
-- keyword: func TestBodyOverTheSizeBoundFails
-  path: backend/internal/upstream/get_test.go
-  sha: c616e52a12280987ee7fcc24d4e80d832a5ea0929d6f68f832471ff77813afb9
-  type: file
-- keyword: func TestTST155_ARouteAnswersAPhotoAtTheDownloadCeilingAndRefusesOneByteOver
+- keyword: func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOverOrPastTheDecodeBound
   path: backend/internal/modules/crafting/route_test.go
-  sha: 2f0d280319869f2b6685a3e7abca9ed416844629d32cb2a15de2895209a203fc
+  sha: c78fcc7a18dfb05dc9c8a220ea75c1c80e3fdb1ec8b5908f927dd84806bca1bf
   type: file
-reviewed: dlOzhLtiEnH3TeQyUyhQ21caKdTR6lTHAmC87BHmN-I=
+reviewed: MFLtqdtW9kn4jsjhGcpmIADOwi-T28mtoqAGb5YgCcQ=
 status: accepted
 text: |
-  Given, in the module's shaping without a network, a JPEG and a PNG declaring more pixels than the
-  module's decode bound and a PNG declaring exactly the bound, apply decoding, and observe the first
-  two refused from their headers, allocating less than their pixels would occupy, and the third
-  admitted. Given, at the module's route against a staged source, a photo body one byte over the
-  module's download ceiling and a PNG at it, apply a request for each, and observe the first refused
-  and the second admitted.
+  Given, at the module's route, a photo one byte over its download ceiling and one at it, and a
+  photo declaring more pixels than the decode bound, apply a request for an empty place with each,
+  and observe the photo over the ceiling refused, the one at it admitted, and the photo past the
+  decode bound refused.
 verification-justification: |
-  Settles that the shaping refuses from its header a photo whose decode would pass the bound and that
-  the route refuses a download past the ceiling, each bound admitting a PNG that sits on it. Leaves
-  unproven that either figure fits the display host's memory beside its browser, free choices recorded
-  in the module contract; and the scaler's transient below the bound.
+  Settles, at the module's route, a photo refused one byte past its download ceiling and admitted at
+  it, and a photo past the decode bound refused. Leaves unproven that either figure fits the display
+  host's memory beside its browser, free choices recorded in the module contract, and the scaler's
+  transient below the bound.
 verification-method: test
