@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/camping/route_test.go
-  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
+  sha: 97fb668f58aa78293639d057d4a801effd81f081c711472967e82f919095139d
   type: file
 - keyword: 'test(`TST147: asks for the box'
   path: frontend/src/modules/camping/camping.spec.ts
   sha: f8c9e549b5f27f9145ae2d250ecfb764ee3d4cc90647ab5298776b8c14583c45
   type: file
-reviewed: PbSp8EZAgLz-gDcNfMoaSlk2elsT0DEcUBZNYw6O9ic=
+reviewed: jGiUwyWKs7qIE-WYDbLq3ghwO937TcDggws6eQv5GWs=
 status: proposed
 text: |
   Given, at the module's route, a place whose source's photos are larger than either of two boxes,

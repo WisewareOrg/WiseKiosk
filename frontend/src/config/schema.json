@@ -82,7 +82,7 @@
                 "required": ["module"],
                 "properties": { "module": { "const": "crafting" } }
               },
-              "$comment": "Crafting's defaults are stated here, not beside its properties: with allErrors and useDefaults ajv writes the defaults of every anyOf branch of options, failing or not, so defaults beside the properties would leak into any other placement.",
+              "$comment": "Crafting's defaults are stated here, not beside its properties: with allErrors and useDefaults, ajv writes defaults stated beside crafting's properties into the options of other modules' placements.",
               "then": {
                 "properties": {
                   "options": {
@@ -104,7 +104,30 @@
                   "properties": { "module": { "const": "camping" } }
                 },
                 "then": {
-                  "properties": { "options": { "$ref": "#/$defs/campingOptions", "default": {} } }
+                  "properties": {
+                    "options": {
+                      "$ref": "#/$defs/campingOptions",
+                      "type": "object",
+                      "$comment": "Camping's interval floor F(k) = max(12.21, 6k) and default D(k) = max(45, F(k)) for k photos per campground are the camping README's (The turn floor; Body, photo turn). The rows sit here and not in campingOptions because ajv evaluates allOf before properties fills the photo default, so rows there would admit an under-floor interval at the default photo count.",
+                      "allOf": [
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 1 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 12.21, "default": 45 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 2 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 12.21, "default": 45 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 3 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 18, "default": 45 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 4 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 24, "default": 45 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 5 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 30, "default": 45 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 6 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 36, "default": 45 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 7 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 42, "default": 45 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 8 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 48, "default": 48 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 9 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 54, "default": 54 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 10 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 60, "default": 60 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 11 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 66, "default": 66 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 12 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 72, "default": 72 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 13 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 78, "default": 78 } } } },
+                        { "if": { "type": "object", "required": ["photos_per_campground"], "properties": { "photos_per_campground": { "const": 14 } } }, "then": { "type": "object", "properties": { "rotation_interval_seconds": { "type": "number", "minimum": 84, "default": 84 } } } }
+                      ],
+                      "default": {}
+                    }
+                  }
                 }
               }
             }
@@ -305,7 +328,6 @@
     "campingOptions": {
       "title": "Camping options",
       "description": "The camping module's section: what a placement of the module asks of it. Every key is omissible, and a placement configured with none of them takes the defaults below (SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->).",
-      "$comment": "The interval's floor and default depend on another property, which JSON Schema cannot state; validate.ts enforces and fills them.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

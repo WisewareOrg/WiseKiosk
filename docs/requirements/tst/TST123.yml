@@ -4,40 +4,32 @@ header: |
   the configuration admits a camping count, photo number and turn interval at their bounds and refuses them just past, and the configured count and photo number reach each read's requests
 level: 172
 links:
-- SRS092: HeZfEoh5tE7b5OpC23Q4IeIxd_kbepNh4wkcj7Evk_w=
+- SRS092: fRdVQkDl1JqWhasRyASgvH9pyzVIZWiM8AX1UX_brW0=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: 'TST123: admits a count of'
-  path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
-  type: file
-- keyword: 'TST123: refuses a count of'
-  path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
-  type: file
-- keyword: 'TST123: admits $photos photos'
-  path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
-  type: file
-- keyword: 'TST123: refuses %s photos'
-  path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
-  type: file
-- keyword: 'TST123: at $photos photos admits'
-  path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
-  type: file
-- keyword: 'TST123: fills every default'
-  path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
-  type: file
 - keyword: asks for the configured
   path: frontend/src/modules/camping/camping.test.ts
   sha: db96784158145feea34145232967b4523f0c74c3493fccd413496c383a8faeb7
   type: file
-reviewed: HLl1LVjAAPmm78ZuJFSb4nG4VK4De5rK01LRZ2t0dF4=
+- keyword: admits a camping count and photo number at their bounds
+  path: frontend/src/config/validate.test.ts
+  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  type: file
+- keyword: refuses a camping count or photo number just past
+  path: frontend/src/config/validate.test.ts
+  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  type: file
+- keyword: at $photos photos admits an interval of
+  path: frontend/src/config/validate.test.ts
+  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  type: file
+- keyword: fills an omitted interval at
+  path: frontend/src/config/validate.test.ts
+  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  type: file
+reviewed: lEs_NqVf0aNx7nZvpN9byz7Hg_hbU17Hg9Fh5oW0-2M=
 status: proposed
 text: |
   Given a configuration naming the camping module's count of places and number of photos per

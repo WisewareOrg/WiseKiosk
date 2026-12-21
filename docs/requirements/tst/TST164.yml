@@ -1,0 +1,25 @@
+active: true
+derived: false
+header: |
+  the configuration refuses a key the camping options do not offer
+level: 174
+links:
+- SRS092: fRdVQkDl1JqWhasRyASgvH9pyzVIZWiM8AX1UX_brW0=
+normative: true
+rationale: ''
+ref: ''
+references:
+- keyword: it('refuses a key camping does not offer
+  path: frontend/src/config/validate.test.ts
+  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
+  type: file
+reviewed: m2JPa3a7U-76RywyTeoer0yhLsDtCM2rXMYEBU-JBMg=
+status: proposed
+text: |
+  Given a configuration whose camping options carry, beside a count, photo number and interval it
+  admits, a key the module does not offer, apply the configuration's validation, and observe the
+  configuration refused.
+verification-justification: |
+  Settles a key the module does not offer refused in the camping options. Leaves unproven the
+  refusal's wording, which the parent does not oblige.
+verification-method: test

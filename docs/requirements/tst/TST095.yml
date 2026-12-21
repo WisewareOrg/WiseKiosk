@@ -4,20 +4,20 @@ header: |
   The configuration admits a craft's count and window at their bounds and refuses them just past
 level: 117
 links:
-- SRS074: NDxh6eRuRXljUlSu9r86lZTX-I9hzpfpfUnnmtpawxU=
+- SRS074: JdpPxa8Tmlm-PJSHoIcQme7Kypu5Tu9EVO5jV81gcHo=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: '])(''TST095: admits a feed asking'
+- keyword: '])(''admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
+  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
   type: file
-- keyword: '])(''TST095: refuses a feed asking'
+- keyword: '])(''refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 037dba30ba55664eec80d0c4e0bd70665862738742b860ba3b9ebfaf2d66cca1
+  sha: 7a1447c8ac7dc0a730bd2da886b408d5ef8ff3b2af545752255748761c9a2fca
   type: file
-reviewed: WwFopYFcXxy6Nx_wjV1LODVDZEvTVvRrDbaP9tpBwTA=
+reviewed: Ocu-9zfykwEKL9Ilh06gv33_TzeADYNVbTbDk9kT3fU=
 status: accepted
 text: |
   Given a configuration naming one craft's count and recent window, apply the configuration's

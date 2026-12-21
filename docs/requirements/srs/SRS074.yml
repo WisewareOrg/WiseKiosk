@@ -11,7 +11,7 @@ rationale: |
   as segments (the module's UI design spec, Foot), a failure entry counting inside them, and fifty is
   a free choice bounding how far back a sample may reach.
 ref: ''
-reviewed: lcKVGHDn_GHIwVr24mT_5vzVSvPrUoGF5n5IXwuTpAM=
+reviewed: Sa7aCxwlEOkaaLgvEFazVL-o-fgCq5S8EGC2R56u9OM=
 status: accepted
 text: |
   The crafting module shall admit in its configuration, for each craft, a count of projects to show,
@@ -19,8 +19,9 @@ text: |
   newest projects to choose them from, and no other values.
 verification-justification: |
   Settles, in the configuration's validation, that a count and a window are admitted at each bound
-  and refused just past it or with the window below the count. Leaves unproven what the largest
-  reading these bounds permit costs the hosts, which
+  and refused just past it or with the window below the count, and a key the module does not offer
+  in a craft's options refused. Leaves unproven what the largest reading these bounds permit costs
+  the hosts, which
   SRS089<!-- The crafting module leaves the display unhindered for as long as it runs, however many places it fills -->
   bounds.
 verification-method: test
