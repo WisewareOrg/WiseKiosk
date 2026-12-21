@@ -1,7 +1,7 @@
 active: true
 derived: false
 header: |
-  a kept campground holds its place whatever its source does until its box changes or its reselection a day after its photos loaded, and the next read shows the new one
+  a shown campground keeps its place for a day, and the next read shows the one drawn afresh
 level: 159
 links:
 - SRS095: sU6_qBDrjxeqsDJyx_pzzNnbaeJFk52Tde-9aMd6zAY=
@@ -9,37 +9,27 @@ normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
   type: file
 - keyword: 'test(''TST137: shows a changed answer'
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-reviewed: 98vaDCDlWxIQsOqbcacDuBJwfmp9Dsobsdk8LPJXB-4=
+reviewed: qGiftTAyKR9HdSp76q3C13xhYbSDPhGrdXQqjK-ki0w=
 status: proposed
 text: |
-  Given, at the module's route against a staged source, a campground kept in a place, apply a
-  request for that place with another number of photos, and observe it answered with that
-  campground, its own name, park and state, descriptions and no more of its own photos than the
-  request asks for ("kept in its place", with the photo number the configuration names). Given, in
-  the framework's tests under their own clock, a card held for a place, apply, before twenty-four
-  hours have passed since it was filled, a request for that place however the list or the source has
-  since dropped, changed or begun to fail what it was filled from, and observe the held card
-  answered without its campground drawn afresh. Given, at the module's route, every place filled, apply, before
-  twenty-four hours have passed, a request for each place at another box, and observe each place
-  drawn for afresh and answered with a campground ("until its box changes"). Given, in the
-  framework's tests under their own clock, a card held in its place, apply a request for that place
-  just short of twenty-four hours after its photos loaded and another once they have passed, and
-  observe the held card answered for the first and the place filled afresh for the second ("or its
-  reselection a day after its photos loaded"). Given, on the rendered page, a staged answer for a
-  place that changes between reads, apply the next read, and observe the changed answer shown
-  without a reload ("until its box changes or its reselection", as the screen shows it).
+  Given, at the module's route under a driven clock, a campground shown in a place, apply requests
+  for that place before a day has passed since its place was filled, while the list drops or changes
+  it, or the request asks another number of photos, and observe the same campground answered; apply
+  a request just short of a day after its place was filled and one once the day has passed, and
+  observe the same campground and then the place drawn afresh. Given, on a rendered page, a place
+  drawn afresh, apply the page's next read, and observe the new campground shown without a reload.
 verification-justification: |
-  Settles that a kept campground's place outlasts the list dropping or changing it, the source failing
-  and another number of photos, its photos then no more than asked, that a box change refills every
-  place, the reselection on each side of its day, and a read's new answer reaching the screen without
-  a reload. Leaves unproven a box change across a backend restart, and the reselection across a real
-  day.
+  Settles, at the module's route, a campground keeping its place through the list dropping or
+  changing it and another number of photos, its place drawn afresh on each side of its day, and, on
+  a rendered page, the next read showing the new campground without a reload. Leaves unproven the
+  day across a real day on a running backend, and a place kept across a backend restart, which drops
+  what is held.
 verification-method: test

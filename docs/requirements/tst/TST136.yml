@@ -4,27 +4,24 @@ header: |
   a camping photo that answers is fetched at most once in twenty-four hours for one box, whatever asks for it
 level: 158
 links:
-- SRS103: rqxmwGYbmS_oABXx5Ksbr2rjZnUWaSo2HYLcF54vOt0=
+- SRS103: X2lKiDsoxlC22RhS5uJ1arL_YhS9sqxao2-Z0l6uzHk=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
+- keyword: func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice
   path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
   type: file
-reviewed: FD6eYoFxJhcM20necGlVu2zB2yOv3FYz78M5ngwoabc=
+reviewed: 1valaMl0xoAzZsuqqJ5-dpvPYKb6pPh9NgKkKq3qrOM=
 status: proposed
 text: |
-  Given, at the module's route against a staged source, a campground's photos fetched for a place at
-  a box, apply, at that box, a later request for its place with another number of photos, and
-  observe none of those photos fetched again; given, in the framework's tests under their own clock,
-  a photo fetched for a place at a box, apply, up to just short of twenty-four hours after the fetch
-  and at that box, a later request and requests for that place at once, and observe the photo not
-  fetched again; and, given a photo that answers but will not decode, its place asked for twice,
-  observe it fetched once ("for a photo for one box, no more than once in twenty-four hours").
+  Given, at the module's route under a driven clock, a campground's photo fetched for a place at a
+  box, apply a request for that place at that box, and one asking another number of photos, up to
+  just short of twenty-four hours later, and observe the photo not fetched again; given a photo that
+  answers but will not decode, apply two requests for its place, and observe it fetched once.
 verification-justification: |
-  Settles the once-a-day ceiling for one photo at one box whatever asks, a photo that will not decode
-  included, at the edge of its day. Leaves unproven the bound across a backend restart, the photo
-  record being in memory.
+  Settles, at the module's route, one photo at one box not fetched again up to just short of its day
+  whatever camping's requests ask, a photo that will not decode included. Leaves unproven the bound
+  across a backend restart, the photo record being in memory.
 verification-method: test

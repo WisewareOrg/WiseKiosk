@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestTST125_AnUndrivenDrawChoosesEveryEligibleCampgroundGivenManyFills
   path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
   type: file
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
   type: file
-reviewed: wwyfbMgM54ZpHYhT5SJu8thbRFvoVBjx3-yJkYAbQMg=
+reviewed: _30CFVUEGPsjaQcBO7cj5Beop_Sr6A5JCfoRPOAQJOU=
 status: proposed
 text: |
   Given, at the module's route against a staged source whose campgrounds each carry distinct

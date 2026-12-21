@@ -4,20 +4,16 @@ header: |
   the camping source is asked only for what a drawn campground needs, and for the list at most once a day
 level: 160
 links:
-- SRS103: rqxmwGYbmS_oABXx5Ksbr2rjZnUWaSo2HYLcF54vOt0=
+- SRS103: X2lKiDsoxlC22RhS5uJ1arL_YhS9sqxao2-Z0l6uzHk=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestTST138_TheListIsAskedOnceADayForAnyNumberOfEmptyPlaces
+- keyword: func TestUpToADayTheSourceIsAskedOnlyForWhatDrawnCampgroundsNeedAndNothingTwice
   path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
   type: file
-- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
-  path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
-  type: file
-reviewed: XvH5PPzToYJ0MM4TnykuLja1ThnVw8GRd1h10aVke8I=
+reviewed: VoNn-wF_8f50utWxXpwqI34CIGGv4wpXGLUDOO40znM=
 status: proposed
 text: |
   Given, at the module's route, places some of which keep a campground, apply a read's requests, and

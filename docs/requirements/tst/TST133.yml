@@ -4,19 +4,11 @@ header: |
   a camping read none of whose places comes back with a campground says why, by its cause
 level: 155
 links:
-- SRS102: 8xMxD4xMtmQhUi0aDTxz9YJ2Xll716OBPDAItzinUo0=
+- SRS102: v2-5yPye3SgAGufYiy50cW-lF1fOAcPKuleQVRCkm7c=
 normative: true
 rationale: ''
 ref: ''
 references:
-- keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
-  path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
-  type: file
-- keyword: 'TST133: every photo of the drawn campground refused'
-  path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
-  type: file
 - keyword: 'TST133: words a read none of whose places'
   path: frontend/src/modules/camping/camping.test.ts
   sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
@@ -33,7 +25,7 @@ references:
   path: frontend/src/modules/camping/camping.test.ts
   sha: d220f8a00fdd6a07188570618c23c97fc93e0cb7c0e0c69ddb7b0f1047b584e4
   type: file
-reviewed: ddzhSDsqnWmEw3NzFLPWiZHmQ0Ekh-IYCsttxXlkiyM=
+reviewed: dJA3-WuXGH_s-K-flytoOZrIZA7CfRGYbQw3ACF80do=
 status: proposed
 text: |
   Given, in the page's read, a read of the module's route in which no place comes back with a

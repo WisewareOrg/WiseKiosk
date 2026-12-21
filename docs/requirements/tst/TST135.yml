@@ -4,14 +4,22 @@ header: |
   every camping place answered in time is shown, whatever happens to the others
 level: 157
 links:
-- SRS102: 8xMxD4xMtmQhUi0aDTxz9YJ2Xll716OBPDAItzinUo0=
+- SRS102: v2-5yPye3SgAGufYiy50cW-lF1fOAcPKuleQVRCkm7c=
 normative: true
 rationale: ''
 ref: ''
 references:
 - keyword: func TestEachPlaceIsFilledFromTheListAndKeptUntilItsBoxChangesOrItsReselection
   path: backend/internal/modules/camping/route_test.go
-  sha: a0cd400753b945bb481d1df0c28ecaa2df084f370d8e5cfd0717b70498069588
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
+  type: file
+- keyword: func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
+  type: file
+- keyword: func TestAKeptCampgroundIsAnsweredWhileItsSourceFailsBeforeItsDayIsOut
+  path: backend/internal/modules/camping/route_test.go
+  sha: 5cf3ae15a11bf4c3ab85fce7d1d99bc7da222a07025f11f094c070270b83e4c3
   type: file
 - keyword: 'it(''SRS102: asks one place at a time'
   path: frontend/src/lib/moodboard/read.test.ts
@@ -37,7 +45,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 392d5f8d767ada9d3f6d2b3ca515f1a288285f13eba01cace5c65d595648652d
   type: file
-reviewed: 21hIPTSAjMPaYaZCfXyxgyo89zr5zJEwRR57uRXQevg=
+reviewed: fO8yJrTwMJzU-xRQ2p2XK5b6_4MEotHms0Dwslnux2g=
 status: proposed
 text: |
   Given, at the module's route, places whose campgrounds' parks are refused or will not parse, or
@@ -45,9 +53,12 @@ text: |
   every place whose campground answered answered with it. Given, on a rendered page, a cold read in
   which the first place never answers and the others answer just inside the time the framework gives
   one read, some with a failure or none, apply it, and observe each answered campground shown as it
-  answers and the card never shown as unavailable.
+  answers and the card never shown as unavailable. Given, at the module's route under a driven
+  clock, a campground kept in a place, apply a request for that place before its day is out while
+  the source fails, and observe that campground answered.
 verification-justification: |
-  Settles confinement for each failure staged, a place never answered holding up no other, and every
-  campground answered just inside the time one read is given shown. Leaves unproven an oversized
-  answer handled apart from a refused one, and how long a cold read takes on the device.
+  Settles confinement for each failure staged, a place never answered holding up no other, every
+  campground answered just inside the time one read is given shown, and a kept campground answered
+  through its source failing. Leaves unproven an oversized answer handled apart from a refused one,
+  and how long a cold read takes on the device.
 verification-method: test

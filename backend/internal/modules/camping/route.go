@@ -73,9 +73,10 @@ func (p *places) serve(ctx context.Context, request boundary.CampingRequest) (*b
 	if err := validatePlace(request); err != nil {
 		return nil, upstream.Invalid(err.Error())
 	}
+	waiting := func() bool { return ctx.Err() == nil }
 	h, err := p.board.Amend(ctx, request.Position-1, request.Width, request.Height,
 		func(ctx context.Context, f moodboard.Fill, h *held) (*held, error) {
-			return p.fill(ctx, f, h, request)
+			return p.fill(ctx, f, h, request, waiting)
 		})
 	if h == nil {
 		return nil, err
@@ -91,8 +92,9 @@ func (p *places) serve(ctx context.Context, request boundary.CampingRequest) (*b
 
 // fill draws a campground no place holds when h is nil, and otherwise takes h; then asks, in list
 // order, for each photo the request names that has not landed and the mood board's record does not
-// hold. A held card's failed retry leaves it as it was.
-func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request boundary.CampingRequest) (*held, error) {
+// hold. A held card's failed retry leaves it as it was. waiting reports whether the page still waits
+// for the place; it stands in for the request's context, which fill must not be handed.
+func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request boundary.CampingRequest, waiting func() bool) (*held, error) {
 	if h == nil {
 		var err error
 		if h, err = p.draw(ctx, f, request); h == nil {
@@ -117,21 +119,25 @@ func (p *places) fill(ctx context.Context, f moodboard.Fill, h *held, request bo
 		f.Record(path, err)
 		if err != nil {
 			first = cmp.Or(first, err)
-			// A timeout has cost the supplier's whole deadline with the board's lock held, so the fill
-			// stops rather than spend another deadline on the next photo.
+			// A place with a photo in hand returns it, and the photos not asked for are asked for on the
+			// place's next request; with none in hand, and the page still waiting, the next photo may land.
 			var failure *upstream.Error
-			if errors.As(err, &failure) && failure.Outcome == upstream.Timeout {
+			if errors.As(err, &failure) && failure.Outcome == upstream.Timeout &&
+				(slices.ContainsFunc(h.shaped, landed) || !waiting()) {
 				break
 			}
 			continue
 		}
 		h.shaped[i] = body
 	}
-	if !slices.ContainsFunc(h.shaped, func(body []byte) bool { return body != nil }) {
+	if !slices.ContainsFunc(h.shaped, landed) {
 		return nil, first
 	}
 	return h, nil
 }
+
+// landed reports whether a photo has landed.
+func landed(body []byte) bool { return body != nil }
 
 // draw picks a campground no place holds and shapes its card without photos.
 func (p *places) draw(ctx context.Context, f moodboard.Fill, request boundary.CampingRequest) (*held, error) {

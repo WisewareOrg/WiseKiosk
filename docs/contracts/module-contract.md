@@ -527,7 +527,8 @@ obliges, and asks for that campground's first photos on its image host, in the o
 them, as many as the request names. A photo that fails without timing out, whether refused by the host, over a ceiling, or not decoding
 as a JPEG or a PNG image, the decoders the backend registers, is left out of its campground's photos
 and the next is asked for; a photo that times out ends the asking, keeping the photos that have
-already landed. A kept campground's card is not frozen: each later request for its place asks again,
+already landed, unless none has yet landed and the page still waits for the place, when the next is
+asked for; the photos not asked are asked for on the place's next request. A kept campground's card is not frozen: each later request for its place asks again,
 on the same terms and in list order, for each photo the request names that has not landed and that
 the mood board's record does not hold, adding each that lands in its list position; a landed photo is
 not asked for again, and the card's reselection stays a day from its draw. A place none of whose
