@@ -15,6 +15,7 @@ export const COVERAGE_EXCLUDE = [
   'src/lib/payload.ts',
   '**/*.test.ts',
   '**/*.spec.ts',
+  '**/*.board.ts',
   '**/*.mock.svelte',
   '**/*.d.ts',
 ];

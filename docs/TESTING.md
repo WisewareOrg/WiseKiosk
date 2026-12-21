@@ -84,8 +84,12 @@ Which runner executes each tier is
   itself; a module's render tests cover its integration with shared elements (its data reaches them,
   its settings pass through), not their internals.
 - **Shared test plumbing** — `frontend/tests/unit/` (unit helpers such as `read-stand.ts`) and
-  `frontend/tests/render/` (render helpers such as `moodboard-rig.ts`), beside the tiers that import
-  them; not matched by the unit glob and not tests themselves.
+  `frontend/tests/render/` (render helpers such as `moodboard-page.ts`), beside the tiers that import
+  them; not matched by the unit glob and not tests themselves. Shared plumbing measures and the test
+  an item cites judges, so a change to what an item's verification observes changes the file its
+  trace watches. What one module tells shared render plumbing (how its places answer, what its card
+  shows) is that module's `<module>.board.ts`, beside its specs: a spec cannot be imported, and
+  `tests/render/` names no module.
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
 part 3; [ADR 0021 rev 6](decisions/0021-repository-layout.md) fixes the directory), which is inside
