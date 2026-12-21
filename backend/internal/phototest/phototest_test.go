@@ -1,6 +1,7 @@
 package phototest
 
 import (
+	"bytes"
 	"image"
 	"image/color"
 	"testing"
@@ -30,5 +31,16 @@ func TestDecodedReportsNoFormatForABodyWhoseHeaderPassesButWhosePixelsDoNotDecod
 
 	if format != "" || !img.Bounds().Empty() {
 		t.Errorf("Decoded of a PNG cut in half reports %q and an image of %v, want no format and an empty image", format, img.Bounds())
+	}
+}
+
+func TestPastDecodeBoundDeclaresOnePixelPastTheBound(t *testing.T) {
+	config, _, err := image.DecodeConfig(bytes.NewReader(PastDecodeBound()))
+
+	if err != nil {
+		t.Fatalf("PastDecodeBound does not decode its header: %v", err)
+	}
+	if got := config.Width * config.Height; got != 2_000_001 {
+		t.Errorf("PastDecodeBound declares %d pixels, want 2,000,001", got)
 	}
 }

@@ -87,8 +87,11 @@ func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
 		{title: "last", categories: []string{"Free Patterns"}},
 	}
 	candidates, err := parseFeed(feed(items...))
-	if want := []string{"plain", "video tutorials", "longer than a name", "last"}; err != nil || !slices.Equal(titlesOf(candidates), want) {
-		t.Errorf("the candidates = %q (%v), want %q", titlesOf(candidates), err, want)
+	if err != nil {
+		t.Fatalf("parseFeed err = %v, want none", err)
+	}
+	if want := []string{"plain", "video tutorials", "longer than a name", "last"}; !slices.Equal(titlesOf(candidates), want) {
+		t.Errorf("the candidates = %q, want %q", titlesOf(candidates), want)
 	}
 
 	// The categories PR #662 (the crafting module's requirements) captured from the live feeds as

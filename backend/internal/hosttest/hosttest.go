@@ -1,20 +1,27 @@
-// Package hosttest is what the module route tests share: the staged transport, every
-// host a module may call as one http.RoundTripper that answers what a test
-// staged, counts what was asked, and the
-// reading of a route's answer. It is
-// test plumbing (docs/TESTING.md, a non-test package named <thing>test).
+// Package hosttest is what the module route tests share: every host a module may call as one
+// http.RoundTripper that answers what a test staged and counts what was asked, photos told apart by
+// their side, and a module's route asked and its answer measured as the page asks and reads it. It
+// is test plumbing (docs/TESTING.md, a non-test package named <thing>test).
 package hosttest
 
 import (
 	"bytes"
 	"cmp"
 	"encoding/json"
+	"image"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 )
+
+// Own is a box larger than every photo a World stages, so a photo asked at it comes out at its own
+// extent.
+var Own = image.Pt(1<<30, 1<<30)
 
 // Served is one staged answer. A zero Status means 200. A Hang answers nothing: the exchange
 // stays open until the request's context ends, then fails with the context's error, as a host
@@ -37,11 +44,37 @@ type World struct {
 	answers  map[string]Served
 	asks     map[string]int
 	requests []Request
+	// sides is each photo's side, by address.
+	sides map[string]int
 }
 
 // New returns a World with nothing staged.
 func New() *World {
-	return &World{answers: map[string]Served{}, asks: map[string]int{}}
+	return &World{answers: map[string]Served{}, asks: map[string]int{}, sides: map[string]int{}}
+}
+
+// ServePhoto answers address with a square JPEG whose side, at least 30, no other photo the World
+// serves has; an address served again keeps its side.
+func (w *World) ServePhoto(address string) {
+	w.mu.Lock()
+	side := cmp.Or(w.sides[address], 30+len(w.sides))
+	w.sides[address] = side
+	w.mu.Unlock()
+	w.Serve(address, Served{Body: phototest.Encode(phototest.Ramp(side, side, 255), 75)})
+}
+
+// PhotoOf is the address of the photo ServePhoto served whose side body decodes to as a JPEG, or ""
+// where body is not a JPEG or matches none.
+func (w *World) PhotoOf(body []byte) string {
+	photo, format := phototest.Decoded(body)
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for address, side := range w.sides {
+		if format == "jpeg" && photo.Bounds().Size() == image.Pt(side, side) {
+			return address
+		}
+	}
+	return ""
 }
 
 // Serve stages the answer the host gives for address.
@@ -92,11 +125,16 @@ func (w *World) Staged(address string) []byte {
 	return w.answers[address].Body
 }
 
-// Len is the number of addresses staged.
-func (w *World) Len() int {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	return len(w.answers)
+// AskedOf is the address of every request received for an address beginning with prefix, sorted.
+func (w *World) AskedOf(prefix string) []string {
+	var got []string
+	for _, request := range w.Seen() {
+		if strings.HasPrefix(request.URL, prefix) {
+			got = append(got, request.URL)
+		}
+	}
+	slices.Sort(got)
+	return got
 }
 
 // Seen is every request received, in order, with a clone of its headers.
@@ -121,12 +159,30 @@ type Answered[Card any] struct {
 	Recorder *httptest.ResponseRecorder
 }
 
-// Ask posts body to route at path as the page does, and measures the answer; name is the card's
-// name.
-func Ask[Card any](route http.HandlerFunc, path string, name func(Card) string, body any) Answered[Card] {
-	encoded, _ := json.Marshal(body)
+// Refused reports whether the route refused the request as invalid parameters.
+func (a Answered[Card]) Refused() bool {
+	return a.Status == http.StatusBadRequest && a.Outcome == "invalid-parameters"
+}
+
+// Route is a module's route over a World's hosts, asked as the page asks it. Build one with NewRoute.
+type Route[Request, Card any] struct {
+	*World
+	serve http.HandlerFunc
+	path  string
+	name  func(Card) string
+}
+
+// NewRoute is the route build makes over a new World, posted to at path; name is a card's name.
+func NewRoute[Request, Card any](build func(http.RoundTripper) http.HandlerFunc, path string, name func(Card) string) *Route[Request, Card] {
+	w := New()
+	return &Route[Request, Card]{World: w, serve: build(w), path: path, name: name}
+}
+
+// Ask posts request as the page does, and measures the answer.
+func (r *Route[Request, Card]) Ask(request Request) Answered[Card] {
+	encoded, _ := json.Marshal(request)
 	recorder := httptest.NewRecorder()
-	route(recorder, httptest.NewRequest(http.MethodPost, path, bytes.NewReader(encoded)))
+	r.serve(recorder, httptest.NewRequest(http.MethodPost, r.path, bytes.NewReader(encoded)))
 
 	got := Answered[Card]{Status: recorder.Code, Outcome: "none", Recorder: recorder}
 	var card Card
@@ -134,7 +190,7 @@ func Ask[Card any](route http.HandlerFunc, path string, name func(Card) string, 
 	decoder.DisallowUnknownFields()
 	switch {
 	case recorder.Code == http.StatusOK && decoder.Decode(&card) == nil:
-		got.Card, got.Outcome = &card, name(card)
+		got.Card, got.Outcome = &card, r.name(card)
 	case recorder.Code == http.StatusOK:
 		got.Outcome = "unreadable"
 	case recorder.Code != http.StatusNoContent:
@@ -143,6 +199,24 @@ func Ask[Card any](route http.HandlerFunc, path string, name func(Card) string, 
 		got.Outcome = failure.Cause
 	}
 	return got
+}
+
+// Outcomes asks each request in turn and is the outcome of each.
+func (r *Route[Request, Card]) Outcomes(requests ...Request) []string {
+	var got []string
+	for _, request := range requests {
+		got = append(got, r.Ask(request).Outcome)
+	}
+	return got
+}
+
+// AfterKept is what asking request measured once kept has filled its place: whether kept was
+// answered with a card, the answer to request, and the requests the hosts had over it.
+func (r *Route[Request, Card]) AfterKept(kept, request Request) (filled bool, answer Answered[Card], asked int) {
+	filled = r.Ask(kept).Card != nil
+	before := r.Asked("")
+	answer = r.Ask(request)
+	return filled, answer, r.Asked("") - before
 }
 
 // Positions is the n requests at positions 1 to n, each as at builds it.

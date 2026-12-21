@@ -42,7 +42,7 @@ func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *te
 		{"an empty body", nil, 0},
 		{"a GIF", []byte("GIF89a not a picture"), 0},
 		{"a JPEG past the bound", phototest.Encode(phototest.Ramp(101, 19802, 255), 75), 2_000_002},
-		{"a PNG one pixel past", phototest.Encode(phototest.Ramp(3, 666667, 255), phototest.Lossless), 2_000_001},
+		{"a PNG one pixel past", phototest.PastDecodeBound(), 2_000_001},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			var err error
@@ -150,7 +150,10 @@ func TestHostPathRefusesUserinfoAndAPortAndKeepsThePathsQuery(t *testing.T) {
 
 	path, admitted := HostPath("https://IMAGES.Example/a.jpg?w=1", host)
 
-	if !admitted || path != "/a.jpg?w=1" {
-		t.Errorf("the host in another letter case: HostPath = %q, %t, want /a.jpg?w=1 admitted, its query kept", path, admitted)
+	if !admitted {
+		t.Error("the host in another letter case: HostPath refused it, want it admitted")
+	}
+	if path != "/a.jpg?w=1" {
+		t.Errorf("the host in another letter case: HostPath = %q, want /a.jpg?w=1, its query kept", path)
 	}
 }

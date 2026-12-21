@@ -219,8 +219,11 @@ func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone(t *testing.T)
 			t.Fatal(err)
 		}
 
-		if campground.state != "UT" || stateOf(campground, p) != "UT" {
-			t.Errorf("the state = %q, want UT, the campground's own physical address", stateOf(campground, p))
+		if campground.state != "UT" {
+			t.Errorf("the campground's own state = %q, want UT, its physical address's", campground.state)
+		}
+		if got := stateOf(campground, p); got != "UT" {
+			t.Errorf("the state = %q, want UT, the campground's own", got)
 		}
 		if p.state != "" {
 			t.Errorf("the park's state = %q, want none for CO,UT", p.state)

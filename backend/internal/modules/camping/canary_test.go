@@ -21,20 +21,26 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 	t.Run("a served card", func(t *testing.T) {
 		w := newWorld(t)
 
-		a := w.ask(place(1, 2, own))
+		a := w.Ask(place(1, 2, own))
 
 		if a.Card == nil {
 			t.Fatalf("the request answered %q, want a card", a.Outcome)
 		}
 		got := w.keyTravel()
-		if got.records == 0 || got.recordsWithKey != got.records {
-			t.Errorf("%d of %d records requests carried the planted value as X-Api-Key, want every one: the sweep is meaningless otherwise", got.recordsWithKey, got.records)
+		if got.records == 0 {
+			t.Fatal("no request reached the records host, want at least one: the sweep is meaningless otherwise")
+		}
+		if got.recordsWithKey != got.records {
+			t.Errorf("%d of %d records requests carried the planted value as X-Api-Key, want every one", got.recordsWithKey, got.records)
 		}
 		if got.keyInAddress != 0 {
 			t.Errorf("%d requests carried the planted value in their address, want none", got.keyInAddress)
 		}
-		if got.image == 0 || got.imageKeyInHeader != 0 {
-			t.Errorf("%d of %d image-host requests carried the planted value in a header, want none of at least one", got.imageKeyInHeader, got.image)
+		if got.image == 0 {
+			t.Error("no request reached the image host, want at least one to sweep")
+		}
+		if got.imageKeyInHeader != 0 {
+			t.Errorf("%d of %d image-host requests carried the planted value in a header, want none", got.imageKeyInHeader, got.image)
 		}
 		canarytest.AssertClean(t, "the served card", a.Recorder, logged)
 	})
@@ -43,7 +49,7 @@ func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
 		w := newWorld(t)
 		t.Setenv(keyName+"_FILE", "")
 
-		a := w.ask(place(1, 2, own))
+		a := w.Ask(place(1, 2, own))
 
 		var failure struct{ Cause, Module, Message string }
 		_ = json.Unmarshal(a.Recorder.Body.Bytes(), &failure)
