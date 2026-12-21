@@ -2,10 +2,13 @@
 
 **Status:** accepted
 **Decided:** 2026-07-22 (issue #21)
-**Rev:** 2
+**Rev:** 3
 
 ## Revisions
 
+- **rev 3** — 2026-12-20 — drops the citation of the deleted repository review checklist from the
+  deliberately-unbuilt list, whose reason stands in its own words; what was chosen is unchanged, so
+  the `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 2** — 2026-09-04 — replaces two stale references to a `pip` Dependabot ecosystem with
   timeless statements of the `pip` update-tracking entry; what was chosen is unchanged, so the
   Decided date does not move (#223 renovate cutover).
@@ -45,7 +48,7 @@ the single documentation toolchain.
   This machinery is mature, maintained, and purpose-built for exactly the SYS→SRS→TST shape; on
   every alternative it would be bespoke code owned here forever.
 - **Doorstop stays canonical.** This does **not** supersede
-  [ADR 0002 rev 4](0002-requirements-management-doorstop.md): the YAML items under
+  [ADR 0002 rev 5](0002-requirements-management-doorstop.md): the YAML items under
   `docs/requirements/` remain the requirements source and `doorstop --error-all` remains the gate.
   A **thin, presentation-free transform** generates need objects from the YAML at build time
   (generated, gitignored — never hand-authored); only Doorstop's HTML render is retired.
@@ -60,7 +63,7 @@ the single documentation toolchain.
   `pages: write` + `id-token: write` via OIDC — elevated *permissions*, still **no stored
   credentials**, so the secret-free-CI stance holds.
 - **Diagrams are not load-bearing in this choice.** The Mermaid splice
-  ([ADR 0003 rev 4](0003-architecture-as-code-likec4.md)) keeps serving GitHub; how LikeC4 output enters
+  ([ADR 0003 rev 5](0003-architecture-as-code-likec4.md)) keeps serving GitHub; how LikeC4 output enters
   the site (rendered Mermaid, SVG export, or LikeC4's interactive build) is decided at
   implementation and forecloses nothing here.
 
@@ -109,8 +112,7 @@ unchanged, pinned Python toolchain, single toolchain) is still met.
   alone holds `write` scopes, kept separate so the verification pipeline's blast radius does not
   grow.
 - **Deliberately unbuilt:** versioned docs, PDF export, custom theming beyond a stock theme —
-  each would be an abstraction with no second consumer today
-  ([`CONTRIBUTING.md`](../../CONTRIBUTING.md)'s review checklist, generality).
+  each would be an abstraction with no second consumer today.
 - **Premise that would reopen this:** if sphinx-needs is abandoned, or if the requirements tree
   is ever retired, Sphinx loses its decisive advantage and the trade reverts to MkDocs Material
   on prose ergonomics.

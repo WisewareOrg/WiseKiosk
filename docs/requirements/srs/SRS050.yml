@@ -4,7 +4,7 @@ header: |
   The weather module draws day and night apart
 level: 53
 links:
-- SYS010: PBixvYV0A6ubwj3kE-ahzsuqR4e-M8ibBtGNvWKW-GY=
+- SYS010: 2ULnRTLvK2lDXc2O5nw0Bjfj_cTo_Dd8kAJPqJbXYvI=
 normative: true
 rationale: |
   A payload carrying the distinction is drawn by a component free to ignore it, and a night sky drawn

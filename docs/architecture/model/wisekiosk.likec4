@@ -1,5 +1,5 @@
-// WiseKiosk architecture model (ADR 0019 rev 7). Edit here, then `just arch-export`
-// (ADR 0003 rev 4).
+// WiseKiosk architecture model (ADR 0019 rev 8). Edit here, then `just arch-export`
+// (ADR 0003 rev 5).
 // A tag parses only as the first entry of a body. A `link` path resolves against this directory.
 
 specification {
@@ -12,12 +12,12 @@ specification {
   element container
   element component
 
-  // ADR 0019 rev 7
+  // ADR 0019 rev 8
   deploymentNode host
   deploymentNode process
   deploymentNode artifact
 
-  // Doorstop identifiers (ADR 0019 rev 7).
+  // Doorstop identifiers (ADR 0019 rev 8).
   tag SYS001
   tag SYS002
   tag SYS003
@@ -140,7 +140,7 @@ model {
       deploys: the published container image and what it serves.
     '''
 
-    // ADR 0019 rev 7
+    // ADR 0019 rev 8
     backend = container 'Backend' {
       #SYS004
       #SYS006

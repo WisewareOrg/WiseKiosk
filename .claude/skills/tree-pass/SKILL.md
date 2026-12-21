@@ -141,21 +141,21 @@ a pending item means a loop over `document._iter()`.
 | Test strategy | `docs/TESTING.md` |
 | A repository convention a machine decides, or material CI produces | `docs/CI.md` — **outside the tree** |
 | An obligation on what ships beside the image, not on the kiosk | `docs/DEPLOYMENT.md` |
-| An authoring rule no machine can decide | `CONTRIBUTING.md`'s review checklist |
+| An authoring rule no machine can decide | the document owning its topic, as a review obligation |
 | A reason | the item's own `rationale` |
 | "Revisit if X" | a **reopen premise** in `rationale` |
 | Uncommitted feature | a GitHub issue, with the reopen path written into it |
 | A lint rule or threshold | tool configuration, described in `docs/CI.md` |
 
-The last three rows are [ADR 0011 rev 2](../../../docs/decisions/0011-requirement-or-convention.md)'s
+The last three rows are [ADR 0011 rev 3](../../../docs/decisions/0011-requirement-or-convention.md)'s
 routing. Two traps in applying it:
 
 - **A convention does not demote to the verification tier.** That tier is inside the tree, where a
   `TST` item carries a status, a fingerprint and gate enforcement — so putting a lint rule there
   keeps it a specification change, which is the thing demoting it was meant to avoid. It leaves the
   tree entirely.
-- **A rule with no activation path is a dead letter.** Before routing anything to the review
-  checklist, name who is prompted to apply it and when. ADR 0011 rev 2 deletes `inspection` items on
+- **A rule with no activation path is a dead letter.** Before routing anything to review, name the
+  document a review of the change reads and where it states the rule. ADR 0011 rev 3 deletes `inspection` items on
   exactly this ground; an authoring rule parked where nobody walks it fails the same test.
 
 Every item must carry a `verification-justification` — below `test`, what blocks a mechanical check;
@@ -178,7 +178,7 @@ repository.
 
 The middle row is the one that gets skipped, and it is the reason decisions leaked into a ticket in
 the first place: a surviving item carries its reasoning forever, **a deleted one leaves nothing**
-([ADR 0011 rev 2](../../../docs/decisions/0011-requirement-or-convention.md)). So the commit that deletes
+([ADR 0011 rev 3](../../../docs/decisions/0011-requirement-or-convention.md)). So the commit that deletes
 an item states what went, why, what covers the obligation now, and anything knowingly given up. That
 is findable from the absence, which is the hard direction:
 
@@ -198,7 +198,7 @@ owns. It is not where a decision lives.
 ## Verification before proposing merge
 
 `just verify` green, confirmed in CI rather than locally. Independent review is mandatory when this
-session authored the change — see `CLAUDE.md`. Two reviewers with opposed briefs surface more than
+session authored the change. Two reviewers with opposed briefs surface more than
 one neutral reviewer: on the pass that produced this skill, the adversarial pair caught six lost
 obligations, a reversed decision, and three method mismatches that the authoring session had
 verified and believed sound.

@@ -8,7 +8,7 @@ normative: true
 rationale: |
   The display's roster is a product decision, and park wait times is on it; a module is a need, so the
   park-wait-times module gets one need of its own decomposed by items carrying what is true of this
-  module and of nothing else (ADR 0012 rev 3).
+  module and of nothing else (ADR 0012 rev 4).
   The obligation is a capability rather than an unconditional guarantee, and the configuration is the
   difference. A framework need holds whatever the display is asked to show, nothing being able to switch
   it off. A module is configured in or left out, so a need obliging the display to show the wait times
@@ -32,7 +32,7 @@ rationale: |
   figure is the styling contract's and the region is the configuration's, both already obliged of every
   module by SYS002<!-- The display's rendering keeps nothing from a viewer --> and its children.
 ref: ''
-reviewed: CDZ62TLRhLqTLcsdsMoDzfg-3GMwkzXJoiBvHy8vV-I=
+reviewed: sAtIcX38ppZfzEwJldp-5Edw1dkrwPhHHWcrBrY-fyY=
 status: accepted
 text: |
   The display shall be capable of showing how long the wait is for the rides at the theme parks it is

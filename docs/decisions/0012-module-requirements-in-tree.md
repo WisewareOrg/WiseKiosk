@@ -5,10 +5,13 @@
 cadence, what it shows and its host-cost limits, not its request pattern or payload shape; #709
 Crafting's photo swap stalls the Pi Zero W panel, PR #713). First decided 2026-07-26 (`SRS` pass of
 the tree rebuild #69).
-**Rev:** 3
+**Rev:** 4
 
 ## Revisions
 
+- **rev 4** — 2026-12-20 — the no-restated-universal rule is carried by the module contract a review
+  reads, rather than by the deleted repository review checklist; what was chosen is unchanged, so
+  the `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 3** — 2026-12-17 — a module's `SRS` items carry its upstream, its configuration bounds, its
   cadence, what it shows, and the limits on what it may cost the hosts it runs on; a host-cost item
   links `SYS007`<!-- The declared minimum host, and staying within it -->; the pattern its request parameters must match and its payload shape leave module
@@ -114,10 +117,10 @@ needs the same sentence.
 
 No gate can decide this. Doorstop cannot see that a module need restates
 `SYS001`<!-- Failure is legible and proportionate -->, so the rule is carried where every other
-unmachineable obligation in this project is carried: as a question on
-[`CONTRIBUTING.md`](../../CONTRIBUTING.md)'s review checklist, reached from the pull-request
-template. An authoring rule with no activation path is the dead letter
-[ADR 0011 rev 2](0011-requirement-or-convention.md) deletes items for being.
+unmachineable obligation in this project is carried: in the document owning its topic, the
+[module contract](../contracts/module-contract.md), which a review of a module requirement reads.
+An authoring rule with no activation path is the dead letter
+[ADR 0011 rev 3](0011-requirement-or-convention.md) deletes items for being.
 
 **There is no generic module need.** *"The system shall provide a set of configurable, enablable
 modules"* would be a hat over its own children — the enumerates-its-own-children tell. Its
@@ -139,8 +142,8 @@ this pass spent its length removing.
 **Modules outside the requirements tree entirely, specified by the module contract and per-module
 prose.** Rejected: a module's obligations are obligations on the running software — what it fetches,
 what it renders, how it fails — which is exactly what
-[ADR 0011 rev 2](0011-requirement-or-convention.md) puts in the tree. Leaving them to prose would place
-product behaviour outside the traceability claim [ADR 0005 rev 5](0005-traceability-gating.md) makes over
+[ADR 0011 rev 3](0011-requirement-or-convention.md) puts in the tree. Leaving them to prose would place
+product behaviour outside the traceability claim [ADR 0005 rev 6](0005-traceability-gating.md) makes over
 the product. Repository conventions leave the tree under that same rule; module behaviour is not one
 of them.
 
@@ -192,7 +195,7 @@ ticket.
 ## Consequences
 
 **The tree grows with content, bounded by the module roster.** Adding a module adds a need and its
-decomposition. That is the work, recorded where work is recorded — [ADR 0005 rev 5](0005-traceability-gating.md)
+decomposition. That is the work, recorded where work is recorded — [ADR 0005 rev 6](0005-traceability-gating.md)
 already treats the tree as the backlog, so a module's unwritten items are its scope rather than an
 omission. The count is not open-ended: the roster is a product decision stated in
 [`../../README.md`](../../README.md), so the need tier is the framework needs plus one per module on
@@ -228,7 +231,7 @@ built for it.
 - Activating the sweep may subsume them. That is its own ticket.
 
 **The pattern, the payload and the design's figures are recorded where the interface is.** Their
-shape is the boundary schema's ([ADR 0008 rev 8](0008-boundary-contract-openapi-codegen.md)). Their
+shape is the boundary schema's ([ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md)). Their
 reasons, such as why a bound has no upper limit or why a photo is encoded at a given quality, go in the
 module contract's record for that module. A request bound that follows a configuration bound says so
 there.

@@ -89,7 +89,7 @@ Neither runner is a runtime dependency; both are devDependencies and neither rea
   `verification-justification` says so, and this record does not widen any of them.
 - **No requirement item states any of this.** Which runner executes a check constrains the repository
   rather than the running software, which
-  [ADR 0011 rev 2](0011-requirement-or-convention.md) routes to a check and to
+  [ADR 0011 rev 3](0011-requirement-or-convention.md) routes to a check and to
   [`../TESTING.md`](../TESTING.md), never to the tree.
 
 **Premise that would reopen this:** a headless DOM implementation that performs real layout and

@@ -10,7 +10,7 @@ package = false
 dev = [
     "pre-commit==4.7.0",
     "sphinx==9.2.0",
-    "myst-parser==5.2.0",
+    "myst-parser==5.2.1",
     "sphinx-needs==9.4.0",
     "sphinxcontrib-mermaid==2.1.1",
     "furo==2025.12.19",
@@ -20,4 +20,4 @@ dev = [
 ]
 
 [tool.uv.sources]
-check-reqs = { git = "https://github.com/WisewareOrg/wise-ci", subdirectory = "check-reqs", rev = "67dd04260efdf66ec1104782a8975454fc8bc365" }
+check-reqs = { git = "https://github.com/WisewareOrg/wise-ci", subdirectory = "check-reqs", rev = "1e625207542d07c95e104400380fbfefda33620c" }

@@ -40,22 +40,22 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: WisewareOrg/wise-ci/check-eol@67dd04260efdf66ec1104782a8975454fc8bc365
+      - uses: WisewareOrg/wise-ci/check-eol@1e625207542d07c95e104400380fbfefda33620c
 
-      - uses: WisewareOrg/wise-ci/check-adrs@67dd04260efdf66ec1104782a8975454fc8bc365
+      - uses: WisewareOrg/wise-ci/check-adrs@1e625207542d07c95e104400380fbfefda33620c
 
-      - uses: WisewareOrg/wise-ci/check-docs-index@67dd04260efdf66ec1104782a8975454fc8bc365
+      - uses: WisewareOrg/wise-ci/check-docs-index@1e625207542d07c95e104400380fbfefda33620c
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
         run: uv sync --locked
 
       # lychee runs offline from the digest-pinned official image over the tracked Markdown set
-      # (ADR 0016 rev 13); docker is not assumed on a contributor machine, so the step is a named
+      # (ADR 0016 rev 14); docker is not assumed on a contributor machine, so the step is a named
       # CI-only exception (docs/CI.md § Gate wiring) rather than a `just verify` check.
       # The file list is materialised and tested non-empty before lychee runs: a failed or empty
       # listing has judged nothing and must not read as a clean scan.
@@ -99,7 +99,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -124,7 +124,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Python tooling environment, locked
@@ -157,7 +157,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install LikeC4 into the silo (docs/architecture/), locked
@@ -190,7 +190,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
@@ -225,7 +225,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
@@ -266,7 +266,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Go module's dependencies into the silo (backend/), locked
@@ -289,7 +289,7 @@ jobs:
 
   coverage:
     name: coverage
-    # The unit-test coverage bar (ADR 0005 rev 5, gate 3): go-test-coverage over the backend, and
+    # The unit-test coverage bar (ADR 0005 rev 6, gate 3): go-test-coverage over the backend, and
     # one merged Istanbul gate over every frontend `.ts` and `.svelte` file — the unit tier
     # (`@vitest/coverage-istanbul`) and the render tier (`vite-plugin-istanbul` +
     # `coverage-teardown.ts`) each write their own coverage-final.json, and
@@ -309,7 +309,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the Go module's dependencies into the silo (backend/), locked
@@ -352,7 +352,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: The image runs non-root, serves only a mounted configuration, carries no deployment content or secret material, keeps two instances independent, and reports its health in both directions
@@ -386,7 +386,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: The image builds for this leg's platform and comes up serving on it
@@ -410,7 +410,7 @@ jobs:
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
           add_shims_to_path: false
 
       - name: Install the frontend toolchain into the silo (frontend/), locked

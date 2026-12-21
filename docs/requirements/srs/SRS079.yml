@@ -4,7 +4,7 @@ header: |
   The crafting module shows the crafts interleaved by position
 level: 82
 links:
-- SYS012: awMYl-qNyeg1F1JOj5QbGTl8D25WthWNs-vfDisSr1c=
+- SYS012: YDsffo0dKiqPNGPp1W5xkuGVvc0nzqrIBFEhGb9ap-s=
 normative: true
 rationale: |
   Interleaving by position gives each craft a turn in every round its count reaches, so no craft's

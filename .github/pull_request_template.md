@@ -14,4 +14,3 @@ against — a reviewer with no spec can only ask "does this look plausible?" -->
 - [ ] A decision with a real rejected alternative is recorded as an ADR.
 - [ ] Any value crossing the frontend/backend boundary is generated from the one schema, not
       hand-declared.
-- [ ] The [review checklist](../CONTRIBUTING.md#review-checklist) is walked against this diff.

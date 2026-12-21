@@ -2,10 +2,13 @@
 
 **Status:** deprecated
 **Decided:** 2026-07-21 (requirements-system spike, issue #14)
-**Rev:** 4
+**Rev:** 5
 
 ## Revisions
 
+- **rev 5** — 2026-12-20 — drops the citation of the deleted repository review checklist from the
+  OpenFastTrace rejection, whose reason stands in its own words; what was chosen is unchanged, so
+  the `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 4** — 2026-09-04 — replaces the stale claim that a `pip` Dependabot ecosystem entry is what
   tracks the venv's dependencies with a timeless statement of the update-tracking entry itself; what
   was chosen is unchanged, so the Decided date does not move (#223 renovate cutover).
@@ -48,8 +51,7 @@ tooling only; no application Python ships.
   project of this size needs, for capability it will not use soon.
 - **OpenFastTrace** — a mature trace tool, but JVM-based. Rejected: it drags a Java toolchain into a
   Go + Svelte repo whose minimal, native-toolchain-free dependency footprint
-  ([`CONTRIBUTING.md`](../../CONTRIBUTING.md), review checklist item 7, *Dependencies*) actively resists exactly
-  that. Doorstop's Python is a
+  actively resists exactly that. Doorstop's Python is a
   lighter, more idiomatic addition.
 - **A homegrown Markdown register + validator script** — a table of IDs plus a `check-reqs.mjs` in
   the existing `scripts/` style. Rejected: it would work, but it teaches no established methodology

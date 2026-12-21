@@ -2,16 +2,19 @@
 
 **Status:** deprecated; stored-attribute set superseded by
 [ADR 0009 rev 3](0009-verification-justification-attribute.md); traceability scope narrowed and gate 4 retired
-by [ADR 0011 rev 2](0011-requirement-or-convention.md)
+by [ADR 0011 rev 3](0011-requirement-or-convention.md)
 **Decided:** 2026-09-07 (rev 3's coverage-bar reframe, in the #190 coverage closure gate planning
 session; rev 2's evidence-channel pivot taken 2026-08-23 in the #25 traceability gates planning
 session; the surrounding model was taken 2026-07-22 at the traceability-gating design discussion,
 under the requirements rewrite #18); rev 4's binding reframe and 100% ratchet target taken
 2026-09-08 in the #304 coverage gate glue planning session
-**Rev:** 5
+**Rev:** 6
 
 ## Revisions
 
+- **rev 6** — 2026-12-20 — the obligation to keep a `.doorstop.yml`'s `extensions:` block is cited
+  to the requirements README rather than to the deleted repository review checklist; what was chosen
+  is unchanged, so the `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
 - **rev 5** — 2026-12-11 — restates the re-review consequence: re-blessing is a deliberate read by the
   author of the change that moved the stamp, agent or human, rather than a human-only act. The
   gates, and what they fail on, are unchanged, so the Decided date does not move (#679 agents
@@ -100,7 +103,7 @@ to name; drift is still carried by the entry's file `sha`. Every reference to a 
 test carries a declaration-anchored keyword.
 
 This reaffirms
-[ADR 0002 rev 4](0002-requirements-management-doorstop.md): a `TST` item's `references` point at the
+[ADR 0002 rev 5](0002-requirements-management-doorstop.md): a `TST` item's `references` point at the
 real verifying files, for every verification method, and rev 1's partial supersession of that
 mechanism is withdrawn.
 
@@ -155,7 +158,7 @@ The numbering is historical, so a retired gate's number is not reused:
 
 Gate 2, a reverse-direction claim over every discovered test, is dropped for the reason given against
 the third objection above. Gate 4, an inspection file-claim over non-code silos, is retired by
-[ADR 0011 rev 2](0011-requirement-or-convention.md) for having no possible subject.
+[ADR 0011 rev 3](0011-requirement-or-convention.md) for having no possible subject.
 
 - **Gate 1 runs forward, from the tree outward**, proving each item's evidence exists, at the line
   that declares it, and has not drifted. **Gate 3 is tree-blind**: a coverage bar over first-party
@@ -235,7 +238,7 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
 - **Editing a verified test costs a re-review.** The drift hook hashes whole files, so a comment, an
   import reorder or a lint fix in a referenced spec unreviews every item referencing it, and
   `doorstop review <UID>` is the only way to clear it. That is deliberate pressure in the direction
-  [ADR 0002 rev 4](0002-requirements-management-doorstop.md) warns about — re-blessing is a deliberate
+  [ADR 0002 rev 5](0002-requirements-management-doorstop.md) warns about — re-blessing is a deliberate
   read by the author of the change that moved the stamp, agent or human, and must not become a
   reflex — and it is the cost this rev accepts in exchange for the tree
   noticing when its evidence moves.
@@ -243,15 +246,16 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
   Doorstop documents, not a sibling script, so gate 1 stays configured rather than authored. Gate 3's
   backend half is `go-test-coverage`, likewise configured; its frontend half is
   `scripts/merge-coverage.ts` — the per-file four-metric union and the completeness guard below are
-  this repository's own rule, so [ADR 0016 rev 13](0016-maintained-tools-for-standard-artifacts.md)'s
+  this repository's own rule, so [ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md)'s
   authored/configured line runs through gate 3 rather than around it. Vitest itself carries no
   coverage thresholds (`vitest.config.ts` states none); the one number gate 3 enforces is
   externalised to `frontend/coverage-thresholds.json`, a config an authored script reads, not a
   configured tool's own setting. Dropping gate 2 leaves gate 3 as the table's one partly authored
   entry. The configuration that arms the drift hook is fragile in a way no gate here covers: keeping
   the `extensions:` block present is an obligation on whoever edits a `.doorstop.yml`, and it leaves
-  no artifact, so a reader answers it in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)'s checklist
-  ([ADR 0011 rev 2](0011-requirement-or-convention.md)).
+  no artifact, so it is a review obligation
+  ([ADR 0011 rev 3](0011-requirement-or-convention.md)), stated in
+  [`../requirements/README.md`](../requirements/README.md) § *Traps*.
 - **An unclaimed test is not a build failure.** Nothing fails when a test the runner discovers is
   named by no item, so a structural test lands without inventing a `TST` for it. What that costs is
   visibility into that population, and nothing here buys it back — the gap is accepted rather than

@@ -4,7 +4,7 @@ header: |
   The clock reads the time off the host running the browser
 level: 39
 links:
-- SYS009: EV2rdzpd60z6qjN3e7vnJVzFmtl_gLoZp8ybYUJX_hI=
+- SYS009: RmD63rLADeNbSsL0VGCaJpQiY5hqJlWqKvxaqtK7vR0=
 normative: true
 rationale: |
   The clock is a local module: it renders from something already present rather than from an upstream,

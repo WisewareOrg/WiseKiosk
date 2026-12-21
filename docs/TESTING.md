@@ -88,7 +88,7 @@ Which runner executes each tier is
   them; not matched by the unit glob and not tests themselves.
 
 A module's own two tests sit with the module ([the module contract](contracts/module-contract.md),
-part 3; [ADR 0021 rev 5](decisions/0021-repository-layout.md) fixes the directory), which is inside
+part 3; [ADR 0021 rev 6](decisions/0021-repository-layout.md) fixes the directory), which is inside
 the unit glob for a shaping library's tests and is why the render runner's population is stated as
 two patterns rather than one place — a module's render test is reached by the same runner from a
 different place.
@@ -130,7 +130,7 @@ what the product does when an upstream returns what the shaping library did not 
 class, so a tree item here would restate it. What is left is machinery — making a fixture is a
 procedure an author follows, a scheduled credentialed job is a repository-facing check — so both sit
 in [`CI.md § Upstream contract checks`](CI.md#upstream-contract-checks)
-([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)), and the fuzz tier's own budget and
+([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)), and the fuzz tier's own budget and
 corpus convention are the same kind of machinery, routed the same way to
 [`CI.md § Backend fuzz`](CI.md#backend-fuzz).
 
@@ -142,7 +142,7 @@ The backend is Go and the frontend is TypeScript, so they share no types
 ([ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The tier is therefore not a pair of
 hand-maintained type declarations checked for agreement by a test — it is **one schema, with both
 sides generated from it at build, when missing, and never committed**
-([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
+([ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)), and the tier's job in CI is
 to prove the generation is real and that what is compiled is what was generated:
 
 - Generation from the one schema by the codegen mechanism, under each side's own toolchain, with
@@ -165,7 +165,7 @@ to prove the generation is real and that what is compiled is what was generated:
   possibly-stale copy could stand in for it instead.
 - That the frontend adds no second, runtime validator over proxied payloads, so agreement rests on
   generation and compilation rather than a bundled re-check —
-  [ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
+  [ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md), which carries the decision
   and its premise. No requirement states this: it was deleted as a prohibition against a case that
   does not exist.
 
@@ -181,7 +181,7 @@ Gate on these — they name what must be proven. Not on a coverage number. Each 
 form a test author needs and cited to whatever governs it: the [requirements
 tree](requirements/README.md) where the obligation is on the running software, the module contract
 or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
-([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)).
+([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)).
 
 - **Every value crossing the frontend/backend boundary is generated from one definition** →
   SYS005<!-- Single-definition internal contract --> /
@@ -234,7 +234,7 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   and this is not.
 - **A test's declaration is its trace, and the item owns that trace.** The `TST` item that a test
   discharges names *it* — one `references` entry per verifying site, keyed on the line that declares
-  the test ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)). **The citation is the trace and
+  the test ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)). **The citation is the trace and
   nothing reads a test's name**, so reading a test's obligation means reading the item that cites it.
 
   **A module's cited tests carry the citing item's id in the name they declare as well** —
@@ -259,7 +259,7 @@ construction, so a high number buys confidence it has not earned. Gate on the st
 above; read coverage to find what they missed.
 
 **`just check-coverage` gates a chosen coverage bar over first-party product source**
-(gate 3, [ADR 0005 rev 5](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
+(gate 3, [ADR 0005 rev 6](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
 it proves source is exercised, not that a `TST` item claims it. Each language's own config holds the
 number — `backend/.testcoverage.yml`, `frontend/coverage-thresholds.json` — never this record. One
 tool for the backend, an authored script over two tools for the frontend:
@@ -309,7 +309,7 @@ is a defect in the suite's architecture, not a neutral choice.
 
 The test architecture is reviewed **whenever a module is added** and **whenever the boundary
 transport** (the OpenAPI schema / codegen mechanism,
-[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
+[ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)) **changes**. This is
 scheduled deliberately: removing or reshaping a test feels like a regression even when the test
 proves nothing, so without a scheduled review the suite silently becomes permanent architecture
 nobody revisits. Code gets that review by default; tests must be given it explicitly.

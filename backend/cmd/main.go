@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	// addr is the service port, fixed by ADR 0020 rev 6.
+	// addr is the service port, fixed by ADR 0020 rev 7.
 	addr = ":8080"
 	// defaultStaticRoot is the bundle location for a run from the repository
 	// root; a container points -static-root at its own.
@@ -65,7 +65,7 @@ var serve = func(addr string, h http.Handler) error {
 // rest of the API path space, and the served tree for everything else. A nil
 // seam is the framework's own, which answers for every API path the schema
 // declares no route at. The schema's paths are registered by the generated
-// router, so no path it declares is written here (ADR 0008 rev 8).
+// router, so no path it declares is written here (ADR 0008 rev 9).
 //
 // A module data route's generated pattern is more specific than the /api/ seam,
 // so it takes that path — the schema decides where a route is and the module
@@ -99,7 +99,7 @@ func newServer(transport http.RoundTripper, static, seam http.Handler) http.Hand
 
 // schemaRoutes is the whole of the boundary schema's server interface, and the
 // explicit list of the modules the backend serves: the infrastructure route and
-// each module's route embedded here (ADR 0008 rev 8).
+// each module's route embedded here (ADR 0008 rev 9).
 type schemaRoutes struct {
 	health.Route
 	weather.WeatherRoute

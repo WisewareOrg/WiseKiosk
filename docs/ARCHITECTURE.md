@@ -5,7 +5,7 @@ The living structural description of WiseKiosk **as built**. It grows with the c
 > **Status: built as each part lands.** A narrative section carries _To be documented as it is built._
 > until the code it describes lands. The diagrams are the exception: they are generated from the
 > [architecture model](architecture/README.md), which is normative for structure
-> ([ADR 0003 rev 4](decisions/0003-architecture-as-code-likec4.md)). What `codegen mermaid` drops —
+> ([ADR 0003 rev 5](decisions/0003-architecture-as-code-likec4.md)). What `codegen mermaid` drops —
 > element descriptions, icons — is read in that model, and an element's responsibility statement stays
 > there rather than being copied beside it. What a component must *do* is the
 > [requirements tree](requirements/README.md) and the [ADRs](decisions/README.md). This document holds
@@ -15,7 +15,7 @@ The living structural description of WiseKiosk **as built**. It grows with the c
 
 One published container image serving a full-screen, config-driven smart-mirror display: a Go backend
 proxying public APIs and serving the built frontend, and a Svelte SPA rendering modules into regions of
-the page ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The product
+the page ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The product
 definition is the [README](../README.md); the intended architecture until this section describes the
 built one is SYS002<!-- The display's rendering keeps nothing from a viewer -->,
 SYS004<!-- Upstream data reaches the display only through the backend --> and
@@ -25,7 +25,7 @@ shape is a repository check, in [`CI.md`](CI.md), rather than a need.
 Those two containers project onto two package roots — `backend/` and `frontend/` — with the one
 boundary schema at `boundary/openapi.yaml` because it belongs to neither, and the release material in
 `deploy/` because it is outside the boundary
-([ADR 0021 rev 5](decisions/0021-repository-layout.md)).
+([ADR 0021 rev 6](decisions/0021-repository-layout.md)).
 
 Every diagram below is **generated from the validated [LikeC4 model](architecture/README.md)**, not
 drawn by hand. Edit `docs/architecture/model/` and run `just arch-export`, which regenerates each
@@ -37,7 +37,7 @@ overwritten on the next export, and drift fails the staleness gate. The workflow
 for, the boundary between them, which is what deploys — the published image and what it serves — and
 the one upstream outside it. An upstream data source is drawn individually and only once the module
 that reads it has a need in the tree
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so the level carries one
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so the level carries one
 box per such module and no aggregate standing in for the rest. The requirements name no supplier:
 which service a box is, is an edit to this repository rather than something the tree obliges.
 
@@ -80,7 +80,7 @@ the photos they name`" .-> Nps
 **Containers (C4 L2)** — what runs inside the boundary: the backend process, and the frontend bundle
 executing in the browser on the display host. They share one origin, because the backend serves that
 bundle and the configuration file as static content it never interprets
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md),
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md),
 [ADR 0007 rev 2](decisions/0007-config-validation-allocation.md)). What parameterises a deployment
 (SYS003<!-- A deployment is parameterised from outside the image -->) reaches that filesystem as two
 separate supplies: the secret for each source, resolved per request
@@ -137,12 +137,12 @@ one failed, and mirrors the rest`" .-> Viewer
 The Component level (C4 L3) is drawn per container, in the two sections below, and the Deployment level
 in [§ Deployment](#deployment). The Backend container and each of its components carry a `link` to the
 source implementing it; where that source sits is
-[ADR 0021 rev 5](decisions/0021-repository-layout.md).
+[ADR 0021 rev 6](decisions/0021-repository-layout.md).
 
 **Every accepted, active `SYS` or `SRS` item binds somewhere in this model, and where one cannot, the
 model grows to draw what it obliges** — there is no exemption record, and which items are unbound is
 `check-arch-trace`'s answer rather than this document's
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The **kind** of absence is
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The **kind** of absence is
 what a reader needs, and there is one: an item whose subject the model does not draw at all. The worked
 example is the published image — neither container nor component, so the obligations on it sit at the
 Deployment level, which is the level drawn to carry them.
@@ -151,7 +151,7 @@ Deployment level, which is the level drawn to carry them.
 
 Its source root is `backend/`, the Go module root, holding the shared framework under `internal/` and
 each upstream-backed module's shaping library under `internal/modules/<name>/`
-([ADR 0021 rev 5](decisions/0021-repository-layout.md)). Language and
+([ADR 0021 rev 6](decisions/0021-repository-layout.md)). Language and
 boundary-contract decision: [ADR 0001 rev 1](decisions/0001-backend-language-go.md); config-blindness:
 [ADR 0007 rev 2](decisions/0007-config-validation-allocation.md). What the backend must do is the
 [requirements tree](requirements/README.md); which obligations bind this container is the
@@ -165,7 +165,7 @@ at, then mounts the two beside liveness on one multiplexer — `/healthz`, `/api
 path served as a file from that tree. Nothing is read at start-up but its own flags, so there is no
 configuration to parse, no state held between requests and nothing to reload
 ([ADR 0007 rev 2](decisions/0007-config-validation-allocation.md)); the port and that flag are
-[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)'s, and the wiring
+[ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)'s, and the wiring
 around them is [`DEPLOYMENT.md`](DEPLOYMENT.md)'s. A path the served tree does not hold answers 404
 rather than the single-page bundle: the page is fetched once and navigates nowhere
 ([ADR 0018 rev 1](decisions/0018-frontend-svelte-vite-static-spa.md)), so an index fallback would
@@ -175,9 +175,9 @@ serve a route nothing requests, at the cost of rendering a missing bundle as a w
 serving, which is the one thing a single-host runtime can act on; it reaches no upstream, so a source
 that is down is that module's failure on the display rather than an unhealthy container. The
 image's `HEALTHCHECK` asks it with the image's own `wget`
-([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)). It answers `GET`
+([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)). It answers `GET`
 and `HEAD` alone, because the schema declares a `get:` and the generated registration is method-scoped
-([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)); another verb on that path
+([ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)); another verb on that path
 falls through to the served tree and gets its 404 rather than a 405, since the `/` seam matches the
 path that the method-scoped pattern does not. A handler mounted on the bare multiplexer — which is
 what a package's own test assembles — answers 405 there instead, so the two disagree by exactly the
@@ -243,7 +243,7 @@ SRS008<!-- No secret value in any backend output -->).
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
 A module's own half of this container is its shaping library, drawn when that module's need lands
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)); the route handler calls
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)); the route handler calls
 that box's `Fetch`, and the box asks the upstream client for each answer it needs, mapped by its own
 mapping — so neither half serves a payload without the other. The framework/module seam is drawn
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
@@ -292,7 +292,7 @@ sends its headers slowly could hold them open without limit; the display's own h
 milliseconds. Ten seconds is Go's conventional figure, far above anything a genuine client needs,
 and still stops slow-header connections piling up. It bounds the headers only: a slow body, an idle
 keep-alive connection and the number of connections stay unbounded, which
-[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md) records as an exception for a
+[ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md) records as an exception for a
 LAN with one display. Revisit it if the backend becomes reachable beyond the LAN.
 
 <!-- arch-export:begin generated/backendComponents.mmd -->
@@ -442,7 +442,7 @@ SYS007<!-- The declared minimum host, and staying within it --> declares.
 Its source root is `frontend/`, the npm package root, holding the
 framework half under `src/lib/`, each module's component under `src/modules/<name>/`, and the one
 configuration schema — carrying a named section per module, authored nowhere else — under
-`src/config/` ([ADR 0021 rev 5](decisions/0021-repository-layout.md)). Svelte 5 + Vite, a static single-page bundle
+`src/config/` ([ADR 0021 rev 6](decisions/0021-repository-layout.md)). Svelte 5 + Vite, a static single-page bundle
 served as static files ([ADR 0018 rev 1](decisions/0018-frontend-svelte-vite-static-spa.md)); each
 module's poll cadence is that module's own need
 ([the module contract](contracts/module-contract.md)); configuration validation is frontend-owned
@@ -453,7 +453,7 @@ restated here.
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
 A module's own half of this container is its Svelte component, drawn when that module's need lands
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The framework/module seam
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The framework/module seam
 is drawn rather than inferred: one component box appears per module whatever its shape — a local
 module has no other box anywhere in the model — and every other box on this level is shared
 framework. The edge to the Viewer still leaves this container rather than any one of those boxes,
@@ -527,7 +527,7 @@ time to a standalone validation function, so the bundle carries a function speci
 than a schema evaluator ([ADR 0028 rev 2](decisions/0028-bundled-config-validator.md)). The
 configuration-object TypeScript types are generated from the same file at build, when missing, so the
 schema is the one statement of the configuration's shape and the region roster
-([ADR 0025 rev 3](decisions/0025-display-region-roster.md)) has one machine-readable form that both
+([ADR 0025 rev 4](decisions/0025-display-region-roster.md)) has one machine-readable form that both
 the validator and the layout read.
 
 **The frame is a grid the region names anchor into, not a set of cells content fills.** Three columns
@@ -535,7 +535,7 @@ and seven rows: the two bars span the width at top and bottom, the corner rows a
 columns, and the three centre bands span the full width, taking equal shares of what the bars and
 corner rows leave. Every region
 is laid out beside the others rather than over them
-([ADR 0025 rev 3](decisions/0025-display-region-roster.md)), and a region the configuration names no
+([ADR 0025 rev 4](decisions/0025-display-region-roster.md)), and a region the configuration names no
 module for is not laid out at all. The bands are bounded rather than content-sized, so content too
 large for one leaves it rather than growing it
 (SRS031<!-- Content too large for its region overflows -->).
@@ -576,7 +576,7 @@ One schema definition, both sides generated from it — the load-bearing structu
 whole system (SYS005<!-- Single-definition internal contract -->,
 SRS015<!-- One schema, all boundary value classes -->–SRS016<!-- Both sides consume the generated types -->,
 [ADR 0001 rev 1](decisions/0001-backend-language-go.md)). The mechanism is
-[ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md): one hand-authored OpenAPI
+[ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md): one hand-authored OpenAPI
 schema (3.0.3, with 3.1 the stated migration target), owned by neither package, the Go side
 generated by `oapi-codegen` and the TypeScript side by `orval`, both at build, when missing, and
 never committed. The schema owns every value crossing the boundary — the fields a request carries,
@@ -584,10 +584,10 @@ success payloads, the structured upstream-failure and client-error rejection bod
 codes the frontend discriminates on. A module data route carries its request as a JSON body rather
 than as parameters, which is what keeps both sides' field names generated and keeps a parameter
 binder that reflects on every request out of this backend
-([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)).
+([ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)).
 
 The one schema is `boundary/openapi.yaml`, and what is generated from it lands inside the package
-that compiles it ([ADR 0021 rev 5](decisions/0021-repository-layout.md)). What generation and
+that compiles it ([ADR 0021 rev 6](decisions/0021-repository-layout.md)). What generation and
 compilation between them assert, and what they leave unproven, is [`CI.md`](CI.md)
 § *Generated boundary contract*.
 
@@ -628,7 +628,7 @@ offers no secret-bearing key (SRS007<!-- Configuration schema offers no secret-b
 ## Deployment
 
 **Deployment** — what the project publishes, the hosts that run it, and the files the operator places
-beside them ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). It is not one
+beside them ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). It is not one
 of C4's four core levels: C4's fourth is Code, and deployment is a supplementary diagram mapping
 containers onto the infrastructure they run on.
 
@@ -687,12 +687,12 @@ the obligations on it are obligations on the artifact rather than on the process
 published image on the container host, and as a process of the host's own operating system on the
 native host. Both are instances of the same Backend container, so what differs is the Deployment-level
 subject rather than the software
-([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
+([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
 
 The hosts here are **roles, not machines**. The container host and the display host have different
 floors, and in the configuration this is built for they are necessarily separate machines. Why each of
 those is so, and why a host carries a tag only where an item obliges the operator, is
-[ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
+[ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
 
 **The image carries a CA trust store.** Every module's upstream is fetched by the backend rather than
 by the browser (SYS004<!-- Upstream data reaches the display only through the backend -->), over

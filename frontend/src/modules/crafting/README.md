@@ -80,7 +80,7 @@ module's: it differs from park's only in what fills it.
 
 The module composes the same card in every region; the region decides how much of it there is room
 for. The roster has three shapes of region
-([ADR 0025 rev 3](../../../../docs/decisions/0025-display-region-roster.md); the frame's tracks are
+([ADR 0025 rev 4](../../../../docs/decisions/0025-display-region-roster.md); the frame's tracks are
 in [`regions.ts`](../../lib/regions.ts)), and the figures below are measured from a render at the
 kiosk viewport and the live `edge_band` of 3 (a 32.4 px band, so the frame's inner width is 1855.2 px
 and a column is 618.4 px).

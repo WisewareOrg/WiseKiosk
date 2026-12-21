@@ -5,12 +5,12 @@ What CI does for this repository, and what it refuses to let through.
 **None of this is a requirement.** A requirement obliges the running software, and every gate below
 constrains the repository instead — its source hygiene, its dependencies, its documentation, its own
 wiring. The product's obligations live in [`requirements/`](requirements/README.md) and are failed
-against there ([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)). Adding or retiring a gate is
+against there ([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)). Adding or retiring a gate is
 an edit here and a change to the check, not a specification change.
 
 **Most of what follows is not built yet.** The gates are described in the tense they will run in;
 where a gate is unbuilt its ticket is named. That is how this project records scoped work
-([ADR 0005 rev 5](decisions/0005-traceability-gating.md)).
+([ADR 0005 rev 6](decisions/0005-traceability-gating.md)).
 
 ## What CI provides
 
@@ -90,7 +90,7 @@ that reports without failing degrades to noise within a release.
   production invocation, non-zero exit asserted; plus `depguard`, confining every non-test backend
   file — generated code included — to the standard library, `golang.org/x` and this module's own
   packages. Its allow-list holds what passed
-  [ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)'s bounded-resource rule, so
+  [ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)'s bounded-resource rule, so
   a package outside it fails until it is judged against that rule. The configuration disables
   golangci-lint's generated-file skip outright and re-excludes a generated file from the five
   linters named above by path, so depguard alone still inspects one. Recorded in
@@ -205,10 +205,10 @@ Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 
 ## Unit-test coverage
 
-`check-coverage` is gate 3 ([ADR 0005 rev 5](decisions/0005-traceability-gating.md)): a coverage bar
+`check-coverage` is gate 3 ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)): a coverage bar
 over first-party product source, tree-blind — it proves source is exercised, not that a `TST` item
 claims it. `go-test-coverage` for the backend, configured
-([ADR 0016 rev 13](decisions/0016-maintained-tools-for-standard-artifacts.md)); an authored script
+([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)); an authored script
 over two Istanbul providers for the frontend:
 
 - **Backend** — `go -C backend test -covermode=atomic -coverpkg=./... -coverprofile=cover.out ./...`
@@ -307,7 +307,7 @@ why it is not a `just verify` dependency either (§ *Gate wiring*).
 
 The one OpenAPI schema is hand-authored and both sides' wire contract — Go's **routes, server and
 types**, TypeScript's **client and types** — is generated from it
-([ADR 0008 rev 8](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
+([ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)) — at build, when the
 generated file is absent, and never committed. A fresh checkout never carries either
 generated file, so every build regenerates both before anything downstream reads them: there is no
 committed copy for a schema edit, a hand-edit, or a generator version bump to drift from.
@@ -349,10 +349,9 @@ home and cited from the comment.
 
 Whether a comment is narrative rather than mechanism, and whether added comment volume earns its
 place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned
-(2026-08-16). The defect class it targeted is carried by the `review-diff.py` pre-commit hook, which
-surfaces [`CONTRIBUTING.md`](../CONTRIBUTING.md)'s *Comments* checklist questions before a commit, and by
-independent review, which produced zero comment-discipline findings across the five-PR adoption wave
-ADR 0016 rev 13 records. Reopens if a narrative block or comment bloat reaches `main` past both.
+(2026-08-16). The defect class it targeted is carried by independent review, which produced zero
+comment-discipline findings across the five-PR adoption wave ADR 0016 rev 14 records. Reopens if a
+narrative block or comment bloat reaches `main` past it.
 
 ## Dependency vulnerabilities
 
@@ -454,18 +453,18 @@ draft's own read-back artifact for its assets and notes, and holds no write scop
 job's own tools — mise's install of the committed lock, and the `pipx` fetch of
 `check-jsonschema` from PyPI — is the job's only other network activity, distinct from the evidence surfaces above.
 What builds and pushes the image is `.github/workflows/publish.yml`, against the set
-[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md) decides. That workflow
+[ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md) decides. That workflow
 runs only when the owner pushes a `vMAJOR.MINOR.PATCH` tag and dispatches it, tags the image by that
 semver, and creates and fills a draft release for that tag, reading everything it attached back as a
 workflow artifact; `verify`, `bring-up` and `image-swap` all check that artifact, and only once they
 all pass does a separate `publish` job re-read the draft and flip it to published
-([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)) — a separate `latest`
+([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)) — a separate `latest`
 job then moves `latest` to the published digest, for a non-pre-release
-([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)); the committed recipe
+([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)); the committed recipe
 references `latest` so it runs unedited ([`DEPLOYMENT.md`](DEPLOYMENT.md) § *Bring-up*); the release
 notes carry exactly one line naming that digest,
 `Image: ghcr.io/wisewareorg/wisekiosk@sha256:<digest>`
-([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)), and it is what an
+([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)), and it is what an
 operator who chooses to verify checks against. Before any registry write, the `draft` job's
 draft-release step fails the run when the tag's release is already published, or when more than one
 release carries the tag — a re-dispatch must never move a published release's semver image tag onto a
@@ -483,7 +482,7 @@ whole; until then, read anything this gate does not itself assert as intent.
 **This job runs on a tag dispatch rather than on a pull request**, so it is neither a required
 status check nor one of § *Gate wiring*'s no-local-form exceptions. A failed verification fails the
 run before the release ever locks: the draft stays a draft, and its recovery is
-[ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
+[ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
 
 - **A release occupies two locations, and each is a separate assertion.** The registry carries the
   image at a digest, with the SBOM, the signature and the build-provenance attestation attached to it
@@ -501,7 +500,7 @@ run before the release ever locks: the draft stays a draft, and its recovery is
   **What no check here decides:** the documentation site is deployed from the default branch rather
   than from a tag, so it is not a release asset and nothing asserts any correspondence between what it
   describes and the digest an operator is running. That drift is chosen rather than overlooked, and
-  ADR 0020 rev 6 records the choice.
+  ADR 0020 rev 7 records the choice.
 - **Signature.** Keyless `cosign verify` against the draft's index digest and each platform child,
   with the certificate identity bound to this workflow's own runs dispatched on a tag ref
   (`--certificate-identity-regexp`) and the GitHub Actions OIDC issuer, exits zero; against a
@@ -605,7 +604,7 @@ release whose signature or attestation failed to verify.
   **It gates that one key deliberately and no others**: the key is the residue of a
   requirement deleted on #69 tree rebuild, not the beginning of a recipe linter. Every other value in
   the recipe is a sample default an operator is expected to weigh and change
-  ([ADR 0020 rev 6](decisions/0020-release-artifact-set-and-operator-tooling.md)), and gating one would
+  ([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)), and gating one would
   assert a recommendation as an obligation.
 - **The image reports its health in both directions.** `scripts/image/health_signal.py`, run by
   `just check-image` in the `image-tests` job, runs the argument vector the image's own
@@ -652,7 +651,7 @@ landed with #139 example-configuration check, against the page it renders; the
 documented-procedure check landed with #138 bring-up check, against a release rather
 than the tracked tree; the image-swap check landed with #140 image-swap check, against two
 releases — which is how this project records scoped work
-([ADR 0005 rev 5](decisions/0005-traceability-gating.md)); what each asserts
+([ADR 0005 rev 6](decisions/0005-traceability-gating.md)); what each asserts
 was decided by #71 release artifact set, which shipped no code.
 
 ## The exception register
@@ -703,14 +702,14 @@ resolve, a citation to something that does not exist, an index that has drifted 
 
 - Every relative Markdown link in every tracked file resolves inside the repository, decided by
   `lychee` run from its digest-pinned official image over the `git ls-files` Markdown set
-  ([ADR 0016 rev 13](decisions/0016-maintained-tools-for-standard-artifacts.md)). All three syntaxes
+  ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)). All three syntaxes
   carrying a relative path are read — the inline form, a link-reference definition, and a raw HTML
   anchor's `href` — each held against the retired authored check's recorded cases, in both
   directions. A destination may be angle-bracketed or carry a title; neither is part of the path.
   **The gate runs `--offline`, and that is a decision rather than an inherited default.** Online
   checking makes third-party availability a merge condition, which § *Upstream contract checks*
   refuses for its own gates for the same reason; offline buys that stability by checking absolute
-  `http`/`https` links not at all. With the host allowlist retired (ADR 0016 rev 13), an absolute
+  `http`/`https` links not at all. With the host allowlist retired (ADR 0016 rev 14), an absolute
   link is entirely unconstrained: documentation may link outward, and nothing here reviews where to.
   **The gate is a CI-only exception rather than a `verify` check**: the image digest is the pin,
   and a contributor machine is not assumed to run docker. A local run is the same invocation — piping `git ls-files
@@ -720,13 +719,13 @@ resolve, a citation to something that does not exist, an index that has drifted 
   fence is a sample rather than a reference. A fragment naming no heading in a target whose path
   resolves: fragment checking is off, so only the path half of the destination is proven. A
   destination that leaves the repository and lands on a file that exists, by `../` or through a
-  tracked symlink: the escape and symlink obligations are retired knowingly (ADR 0016 rev 13), and
+  tracked symlink: the escape and symlink obligations are retired knowingly (ADR 0016 rev 14), and
   the CI container failing such a link because only the checkout is mounted is incidental, not
   asserted. A fence that never closes runs to the end of its document under CommonMark, so nothing
   past it is scanned and the run reports clean — seeded and confirmed, and the Sphinx build passes
-  the same seed; no residue guard is kept, on ADR 0016 rev 13's own bar that one residual obligation
+  the same seed; no residue guard is kept, on ADR 0016 rev 14's own bar that one residual obligation
   does not earn a second gate beside an adopted tool. lychee itself reports success over an
-  empty input set — the ruling ADR 0016 rev 13 records for adopted tools — but the CI step
+  empty input set — the ruling ADR 0016 rev 14 records for adopted tools — but the CI step
   materialises the tracked-file list and fails on a failed or empty listing before lychee runs: a
   failed measurement is not an empty population, and a scan of nothing must not read as clean. A
   root-relative destination fails, with a message naming the missing root rather than a wrong
@@ -810,7 +809,7 @@ resolve, a citation to something that does not exist, an index that has drifted 
 - Every requirement identifier tagged in the architecture model names an item that exists, is active
   and accepted, and is spelled canonically; every declared tag is applied to something. A tag
   carrying anything other than an identifier fails rather than being passed over — the model's tags
-  carry requirement links ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so
+  carry requirement links ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so
   one carrying something else is a decision to take, not an exemption to add. A model naming no
   requirement at all fails too: it resolves every tag it carries, so an absent link and a sound one
   would read identically. A tag counts on four subject kinds — the logical model's elements and
@@ -822,7 +821,7 @@ resolve, a citation to something that does not exist, an index that has drifted 
   tagged element is the one that requirement obliges, and whether the tier suits the level; both are
   read at review.
 - **Every accepted, active `SYS` or `SRS` item is tagged somewhere in the architecture model**, on an
-  element or a relationship ([ADR 0019 rev 7](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
+  element or a relationship ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
   There is no exemption record and nothing to add an item to: where one can bind nowhere, the model
   grows to draw what it obliges. The population is decided rather than filtered — a tier outside the
   obliging and verification sets fails, and so does a `status` outside `accepted` and `proposed`,
@@ -871,7 +870,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   escape. `check-secret-unwrap` reads the tracked set the same way and carries no guard: an
   untracked second unwrap site passes a local run and fails in CI once committed.
 - **Every hook in the local hook layer passes.** `.pre-commit-config.yaml` is that layer
-  ([ADR 0016 rev 13](decisions/0016-maintained-tools-for-standard-artifacts.md)): no private key, no
+  ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)): no private key, no
   file over `check-added-large-files`' threshold, every YAML and JSON file parses, no merge-conflict
   marker committed while a merge is in progress (outside one, `check-merge-conflict` judges nothing —
   a bare `=======` is also a Markdown setext underline), no file mixing line-ending kinds. The
@@ -887,7 +886,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   advisory fast feedback at commit, on the commit message, and at push (`pre-commit install`, once
   per clone); the binding run for the file-scanning hooks is CI's, over every tracked file — the
   commitlint hook of the bullet below runs at its own stage, not in that run. **A hook whose file set is empty is skipped and reports
-  success** — pre-commit's own behaviour, which ADR 0016 rev 13's empty-population ruling permits;
+  success** — pre-commit's own behaviour, which ADR 0016 rev 14's empty-population ruling permits;
   [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
   behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
@@ -899,7 +898,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-009), not restated here — and so is each local commit message, a separate obligation
   delegated to `commitlint`
-  ([ADR 0016 rev 13](decisions/0016-maintained-tools-for-standard-artifacts.md)). The local commit
+  ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)). The local commit
   message runs through the hook layer's `commitlint` hook, at its `commit-msg` stage, against the
   base configuration, `.commitlintrc.json` —
   `@commitlint/config-conventional`, plus a `scope-case` rule restoring the
@@ -930,12 +929,12 @@ changed, which the citation resolver above decides without anyone declaring anyt
   PR exists, a convenience outside `verify`), so a new branch type cannot leave this description
   behind. Why exactly one type label and a milestone are required, and why that is
   checked at merge rather than at filing, are
-  [ADR 0013 rev 5](decisions/0013-work-tracking-invariants.md)'s, not restated here.
+  [ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)'s, not restated here.
 - A pull request's base and its issue's parent agreeing are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-007, PROC-008), not restated here. Why an anchor the check cannot resolve fails rather than
   skips, and why sub-issue membership means a shared merge target rather than topical grouping, are
-  [ADR 0013 rev 5](decisions/0013-work-tracking-invariants.md)'s, not restated here.
+  [ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)'s, not restated here.
 - The Docker build context excludes `.git` and `node_modules`, which the committed `.dockerignore`
   does, along with `.github/`, `.claude/`, `docs/`, the frontend's build and test output, and the
   root `.venv`. That is the whole of what it excludes rather than everything a build of the
@@ -949,7 +948,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
 ## Action pins and workflow privilege
 
 The workflows are themselves a supply chain and themselves privileged. Both are audited from the
-files by two maintained tools ([ADR 0016 rev 13](decisions/0016-maintained-tools-for-standard-artifacts.md)),
+files by two maintained tools ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)),
 each run in CI from a digest-pinned official image over the `.github/workflows` input set: `zizmor`
 at the `pedantic` persona for what a workflow may do — action pinning, permission grants, credential
 persistence and template injection among its audit set — and `actionlint` for whether a workflow is
@@ -975,10 +974,10 @@ channel is decided.
 - **An unreadable workflow fails rather than being skipped.** Both tools parse real YAML, so a layout
   that cannot be read is a syntax error, not a skip — GitHub itself would refuse the same file. A run
   discovering no workflow at all fails too, as `zizmor`'s own behaviour (`no inputs collected`)
-  rather than an obligation on it (ADR 0016 rev 13's empty-population ruling).
+  rather than an obligation on it (ADR 0016 rev 14's empty-population ruling).
 
 **What the gate deliberately lets through.** The `# vN` version comment beside a pin is retired as an
-obligation (ADR 0016 rev 13): a stale or absent comment passes, and the adopted
+obligation (ADR 0016 rev 14): a stale or absent comment passes, and the adopted
 `helpers:pinGitHubActionDigests` preset maintains the comments only on the bumps it performs.
 The audits needing the GitHub API (`known-vulnerable-actions` and `ref-version-mismatch` among them)
 do not run: the gate runs the offline audit set, deterministically, so a verdict moves only when a
@@ -992,7 +991,7 @@ top-level blocks are what a check can see, and they are what the rule above cons
 
 These keep a module self-contained and the shared framework ignorant of it. They were verification
 items in the tree until the extensibility need above them dissolved — its children were architecture
-([ADR 0012 rev 3](decisions/0012-module-requirements-in-tree.md)) — and nothing the running kiosk does can
+([ADR 0012 rev 4](decisions/0012-module-requirements-in-tree.md)) — and nothing the running kiosk does can
 violate any of them, so they are checks here rather than obligations there.
 
 - **Shared framework code names no module.** No shared framework source names any module outside the
@@ -1190,7 +1189,7 @@ specification rather than of the repository, so they are stated where the specif
 
 **A passing `check-reqs` run also prints the proposed-item backlog** — the count of `proposed` items
 and their identifiers, per tier, against the population each tier holds.
-[ADR 0005 rev 5](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
+[ADR 0005 rev 6](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
 report, never a blocking failure, so this line reports and exits zero whatever the tree holds — like
 `just rev-reach` below, it is not a gate, and what the tree holds never moves the run's exit status.
 Two shapes it asserts against its own output: a tier with nothing proposed prints its zero rather
@@ -1201,14 +1200,19 @@ obliging tiers.
 
 ## What is not gated here
 
-**Review obligations.** An obligation on an author that leaves no artifact is answered by a reader, in
-[`../CONTRIBUTING.md`](../CONTRIBUTING.md)'s checklist, rather than by anything here
-([ADR 0011 rev 2](decisions/0011-requirement-or-convention.md)). The pull-request template points
-there. Two of those questions have a mechanical artifact to read from, deliberately: the documentation
-index this document's gates hold to the tree, and the list of every ADR citation a change re-pinned
+**Review obligations.** An obligation on an author that leaves no artifact is answered by a reader,
+in the document owning its topic, rather than by anything here
+([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)). Two of them have a mechanical
+artifact to read from, deliberately: the documentation index this document's gates hold to the tree,
+which decides the one home of each fact; and the list of every ADR citation a change re-pinned
 without touching the sentence around it, which the `pre-push` hook prints whenever a branch revs one
-and `just rev-reach` gives on demand. Neither is a gate — the second reports and exits zero, sits
-outside `just verify`, and is named so that it does not read as one. A blocking form was weighed and
+and `just rev-reach` gives on demand. Each citation on that list is read against what the rev
+changed: `check-adrs` holds the pin and decides nothing about the claim, and a rev that does not touch
+what a citation asserts is the ordinary case, so the failure is answering from having run the sweep
+rather than from having read it. **A citation split across a line break is invisible to both
+`check-adrs` and `just rev-reach`**, permanently, since each matches within one line; a reflow, with
+or without a rev, keeps a citation on one line. Neither is a gate — the second reports and exits
+zero, sits outside `just verify`, and is named so that it does not read as one. A blocking form was weighed and
 refused: a rev that does not touch what a citation asserts is the ordinary case, so failing every
 pin-only edit is fail-closed on legal input, and the exemption list it would grow is where a bypass
 gets spelled.
@@ -1218,7 +1222,7 @@ gets spelled.
 merge; only the tree can say the system is wrong.
 
 **How work is tracked, beyond the ticket a branch names.** Three things were weighed and deliberately
-left ungated ([ADR 0013 rev 5](decisions/0013-work-tracking-invariants.md)). Ordering lives in GitHub's
+left ungated ([ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)). Ordering lives in GitHub's
 native dependency edges and never in a `⛔ Blocked by:` line in a body: the practice is adopted, but a
 literal-string ban flags the very documents that forbid the line, and is respelled for free — what
 enforces it is that there is no second place to write ordering. Whether a ticket should be rescoped
