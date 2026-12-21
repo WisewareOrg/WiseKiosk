@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"math/rand/v2"
 	"net/http"
 	"slices"
 	"strings"
@@ -53,10 +54,12 @@ func newWorld(t testing.TB) *world {
 	return build(t, func(transport http.RoundTripper, pick func(int) int) CampingRoute { return newRoute(transport, pick) })
 }
 
-// newUndrivenWorld is the world with the route built as the assembly builds it, its draw left to
-// chance.
-func newUndrivenWorld(t testing.TB) *world {
-	return build(t, func(transport http.RoundTripper, _ func(int) int) CampingRoute { return NewRoute(transport) })
+// newSeededWorld is the world with the route's draw a uniform pick from a seeded source, so a run
+// repeats.
+func newSeededWorld(t testing.TB) *world {
+	return build(t, func(transport http.RoundTripper, _ func(int) int) CampingRoute {
+		return newRoute(transport, rand.New(rand.NewPCG(1, 2)).IntN)
+	})
 }
 
 func build(t testing.TB, route func(http.RoundTripper, func(int) int) CampingRoute) *world {
@@ -555,36 +558,53 @@ func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh(t *testing.
 	})
 }
 
-func TestTST125_AnEmptyPlaceIsFilledWithTheCampgroundItsDrawSelects(t *testing.T) {
-	w := newWorld(t)
-	w.draws(2, 0, 1)
+func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *testing.T) {
+	t.Run("more campgrounds than places", func(t *testing.T) {
+		w := newSeededWorld(t)
 
-	var got []string
-	for _, request := range requestsFor(3, 1) {
-		got = append(got, w.ask(request).Outcome)
-	}
-
-	if want := []string{"c3", "c1", "c4"}; !slices.Equal(got, want) {
-		t.Errorf("the places are answered %v, want %v: each the campground its draw selects among those no place holds", got, want)
-	}
-}
-
-func TestTST125_AnUndrivenDrawChoosesEveryEligibleCampgroundGivenManyFills(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		w := newUndrivenWorld(t)
-		w.stage(campgroundN(1), campgroundN(2), campgroundN(3))
-
-		chosen := map[string]int{}
-		for i := range 200 {
-			time.Sleep(7 * time.Second)
-			chosen[w.ask(place(1, 1, image.Pt(i+10, 40))).Outcome]++
+		var got []string
+		for _, request := range requestsFor(4, 1) {
+			got = append(got, w.ask(request).Outcome)
 		}
 
-		for _, name := range []string{"c1", "c2", "c3"} {
-			if chosen[name] == 0 {
-				t.Errorf("%s was never chosen over 200 fills of a list of three: %v", name, chosen)
+		slices.Sort(got)
+		if len(slices.Compact(slices.Clone(got))) != 4 || slices.Contains(got, "none") {
+			t.Errorf("four places over a list of six were answered %v, want four different campgrounds", got)
+		}
+	})
+
+	t.Run("fewer campgrounds than places", func(t *testing.T) {
+		w := newSeededWorld(t)
+		w.serveList(campgroundN(1), campgroundN(2))
+
+		var got []string
+		for _, request := range requestsFor(3, 1) {
+			got = append(got, w.ask(request).Outcome)
+		}
+
+		slices.Sort(got)
+		if want := []string{"c1", "c2", "none"}; !slices.Equal(got, want) {
+			t.Errorf("three places over a list of two were answered %v, want each campground in one place and the rest none", got)
+		}
+	})
+
+	t.Run("a short list over many days", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			w := newSeededWorld(t)
+			w.stage(campgroundN(1), campgroundN(2), campgroundN(3))
+
+			shown := map[string]int{}
+			for range 60 {
+				shown[w.ask(place(1, 1, own)).Outcome]++
+				time.Sleep(24 * time.Hour)
 			}
-		}
+
+			for _, name := range []string{"c1", "c2", "c3"} {
+				if shown[name] == 0 {
+					t.Errorf("%s was never shown to a place asked a day apart for 60 days over a list of three: %v", name, shown)
+				}
+			}
+		})
 	})
 }
 
