@@ -246,13 +246,18 @@ export class MoodBoardRig {
 
     await advanceHostClock(this.page, REQUEST_TIMEOUT_MS);
     release.slice(1, options.places - 1).forEach((released) => released());
+    await expect.poll(() => rotation.bodies.length, `${options.last}'s place has been asked`).toBe(options.places);
+    let sinceAsked = 0;
     const seen = async (title: string) => {
       await advanceHostClock(this.page, options.intervalMs);
+      sinceAsked += options.intervalMs;
       return (await this.module.title()) === title;
     };
 
     await expect.poll(() => seen(options.second), `${options.second} is shown while ${options.last} is still to answer`).toBe(true);
     await expect(loading, 'and the loading marker is gone').toHaveCount(0);
+    expect(sinceAsked, `${options.second} was shown inside the read timeout of ${options.last}'s ask`).toBeLessThan(REQUEST_TIMEOUT_MS);
+    await advanceHostClock(this.page, REQUEST_TIMEOUT_MS - 1 - sinceAsked);
     release[options.places - 1]();
     await expect.poll(() => seen(options.last), `${options.last} is shown once it answers`).toBe(true);
     await expect(this.page.locator(UNAVAILABLE), 'and the module is never unavailable').toHaveCount(0);

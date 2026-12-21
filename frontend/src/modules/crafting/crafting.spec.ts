@@ -147,6 +147,7 @@ test('draws only what its own route answered and asks no other origin', async ({
   page,
   baseURL,
 }) => {
+  await holdHostClock(page, HOST_TIME);
   const traffic = watchTraffic(page);
   const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
   await render(page, placed(SURFACE, rotation.options));
@@ -156,6 +157,8 @@ test('draws only what its own route answered and asks no other origin', async ({
   expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
   expect(first.pixel, 'and they are the photo the card carries').toEqual(pixelAt(0));
 
+  await advanceHostClock(page, READ_INTERVAL_MS + 1_000);
+  await expect.poll(() => rotation.bodies.length, 'the next read asked its three places').toBe(6);
   assertOwnRoute(traffic, baseURL);
 });
 
