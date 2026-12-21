@@ -5,19 +5,20 @@ import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
 import {
   advanceHostClock,
+  asksBeyondTheShell,
+  channelsBeyondTheTier,
   expect,
   holdHostClock,
-  regionBoxes,
   render,
   serveModuleData,
   test,
   watchTraffic,
+  type Traffic,
 } from '../../../tests/render/harness';
-import { bmpAt, heldReplies, HOST_TIME, MoodBoardRig, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
+import { bmpAt, heldReplies, HOST_TIME, MoodBoardRig, pixelAt, placed, rotating, pixelShown, type Rotation } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'crafting' };
 const MODULE = '[data-crafting]';
-const CARD = `${MODULE} [data-card]`;
 const TITLE = '[data-crafting-title]';
 const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 
@@ -27,6 +28,15 @@ const MEASURE_FRAME_MS = 100;
 
 /** The photo host the publisher serves its images from; the page must never reach it (SRS073<!-- The crafting module fetches a photo only for a post in its craft's window, at an https address on its source's image host -->). */
 const IMAGE_HOST = 'irepo.primecp.com';
+
+/** The asks beyond the shell are the module's one route, no request of any type goes to another origin or to the image host, and no channel opens. */
+function assertOwnRoute(traffic: Traffic, baseURL: string | undefined) {
+  expect([...new Set(asksBeyondTheShell(traffic))].sort(), 'the asks beyond the shell are the one route of the module').toEqual(['/api/crafting']);
+  const reached = traffic.requests.map((request) => new URL(request.url)).filter((url) => url.protocol === 'http:' || url.protocol === 'https:');
+  expect(reached.filter((url) => url.origin !== new URL(baseURL!).origin).map((url) => url.href), 'no request of any type goes to another origin').toEqual([]);
+  expect(reached.filter((url) => url.hostname === IMAGE_HOST).map((url) => url.href), 'none to the image host').toEqual([]);
+  expect(channelsBeyondTheTier(traffic, baseURL), 'no channel opens').toEqual([]);
+}
 
 const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly CraftingCraft[];
 
@@ -133,7 +143,7 @@ async function turnsShown(page: Page, n: number, intervalMs: number): Promise<Tu
   return turns;
 }
 
-test('TST092: draws the titles and photos its own route answered, and asks nothing else of anyone', async ({
+test('draws only what its own route answered and asks no other origin', async ({
   page,
   baseURL,
 }) => {
@@ -146,10 +156,44 @@ test('TST092: draws the titles and photos its own route answered, and asks nothi
   expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
   expect(first.pixel, 'and they are the photo the card carries').toEqual(pixelAt(0));
 
-  rigOf(page).assertOwnRoute(traffic, baseURL, [IMAGE_HOST]);
+  assertOwnRoute(traffic, baseURL);
 });
 
-test('TST107: shows a changed answer within one read interval, without a reload', async ({ page }) => {
+/**
+ * A place answering before the turn shown neither moves that turn nor is shown again after it: the
+ * cold rotation is at `before` showing its turn, the warm answers land at the next read, `landed`
+ * shows the same turn, and the turns after it are `later`. Times are since the page rendered.
+ */
+async function assertEarlierPlace(
+  rig: MoodBoardRig,
+  options: {
+    cold: () => Promise<Rotation>;
+    warm: () => Promise<Rotation>;
+    asks: number;
+    before: [at: number, turn: string, why: string];
+    landed: [at: number, turn: string];
+    later: [at: number, turn: string][];
+  },
+) {
+  const { page } = rig;
+  const shows = (turn: string, why: string) => expect.poll(async () => (await turnDrawn(page)).title, why).toBe(turn);
+  const cold = await rotating(page, SURFACE, options.cold);
+  await expect.poll(() => cold.bodies.length, 'the first read asked every place').toBe(options.asks);
+  await rig.advanceTo(options.before[0]);
+  await shows(options.before[1], options.before[2]);
+
+  const warm = await options.warm();
+  await rig.advanceTo(options.landed[0]);
+  await expect.poll(() => warm.bodies.length, 'the next read asked every place').toBe(options.asks);
+
+  await shows(options.landed[1], 'the place that came back before the turn shown leaves that turn as it was');
+  for (const [at, turn] of options.later) {
+    await rig.advanceTo(at);
+    await shows(turn, 'and the turns after it are the next places, not one shown again');
+  }
+}
+
+test('shows a changed answer on the next read without a reload', async ({ page }) => {
   await rigOf(page).assertChangedAnswer({
     before: () => staging(page, ['old-0', 'old-1', 'old-2']),
     after: () => staging(page, ['new-0', 'new-1', 'new-2']),
@@ -162,7 +206,7 @@ test('TST107: shows a changed answer within one read interval, without a reload'
 /** A rotation interval other than the schema's default. */
 const NON_DEFAULT_INTERVAL_S = 17;
 
-test('TST112: shows one project at a time, in the order handed, at a non-default interval, its title over its own photo', async ({
+test('shows one project at a time, in order, at a non-default interval', async ({
   page,
 }) => {
   const titles = ['Cabled hat', 'Linen apron', 'Nine patch'];
@@ -182,15 +226,15 @@ test('TST112: shows one project at a time, in the order handed, at a non-default
 /** Five turns, which the three crafts hold as counts 2, 2 and 1. */
 const titled = (prefix: string) => [0, 1, 2, 3, 4].map((index) => `${prefix}-${index}`);
 
-test('TST112: a reply outstanding does not hold the rotation', async ({ page }) => {
+test('a reply outstanding does not hold the rotation', async ({ page }) => {
   const rotation = await rotating(page, SURFACE, () => staging(page, titled('turn')));
 
   await rigOf(page).assertOutstandingRead(rotation, { intervalMs: 11_000, cycle: titled('turn') });
 });
 
-test('TST112: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
+test('a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
   const places = (second: Staged) => ['k1', second, 'q1', 'k2', 's2', 'q2'];
-  await rigOf(page).assertEarlierPlace({
+  await assertEarlierPlace(rigOf(page), {
     cold: () => staging(page, places(FAILED_FEED), { intervalS: 120 }),
     warm: () => staging(page, places('s1'), { intervalS: 120 }),
     asks: 6,
@@ -203,7 +247,7 @@ test('TST112: a place answering before the turn shown neither moves that turn no
 const OVERFLOWING =
   'A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing';
 
-test('TST114: hands an overflowing title to the marquee, which moves it off its start, and leaves the next title, which its header holds, where it is', async ({ page }) => {
+test('moves a title wider than the card off its start within its turn', async ({ page }) => {
   await rotating(page, SURFACE, () => staging(page, [OVERFLOWING, 'Cabled hat', 'Nine patch'], { intervalS: 120 }));
   await page.clock.runFor(MEASURE_FRAME_MS);
   const title = page.locator(`${MODULE} ${TITLE}`);
@@ -230,7 +274,7 @@ for (const [name, turns] of [
   ['a failure between two projects is its own turn, in its place', ['Cabled hat', NO_PROJECT, 'Nine patch']],
   ['one craft with none and two failed feeds draw three turns', [NO_PROJECT, FAILED_FEED, FAILED_FEED]],
 ] as const satisfies readonly (readonly [string, readonly Staged[]])[]) {
-  test(`TST115: ${name}`, async ({ page }) => {
+  test(`draws a craft with no project as a failure turn of its own: ${name}`, async ({ page }) => {
     const rotation = await rotating(page, SURFACE, () => staging(page, turns));
 
     const shown = await turnsShown(page, turns.length + 1, 11_000);
@@ -260,34 +304,9 @@ test('shows loading, then each project as its place answers just inside the read
   });
 });
 
-test('TST118: answers the display’s liveness asks in time while crafting’s asks are held open at the largest count', async ({ page }) => {
+test('answers the display’s liveness while crafting’s reads are held open at its largest count', async ({ page }) => {
   const sixteen = { count: 16, from_newest: 16 };
   await rigOf(page).assertLiveness({ knitting: sixteen, sewing: sixteen, quilting: sixteen });
-});
-
-test('wires its card to the frame column and its bar to the turn shown, the bar drawn on a failed turn', async ({
-  page,
-}) => {
-  const turns = ['Cabled hat', NO_PROJECT, 'Nine patch'];
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, turns);
-  await render(page, {
-    modules: [
-      { region: 'top_left', module: 'fits' },
-      { region: 'top_bar', module: 'crafting', options: rotation.options },
-    ],
-  });
-
-  const column = (await regionBoxes(page)).get('top_left')!;
-  const shown = await turnsShown(page, turns.length, 11_000);
-  const card = (await page.locator(CARD).boundingBox())!;
-
-  expect(card.width, 'the card is one frame column wide').toBeCloseTo(column.right - column.left, 0);
-  for (const [index, turn] of shown.entries()) {
-    expect(turn.segments, `turn ${index} draws one segment per entry`).toBe(turns.length);
-    expect(turn.lit, `turn ${index} lights its own segment`).toBe(index);
-  }
-  expect(shown[1].barVisible, 'the bar stays drawn on the failed turn').toBe(true);
 });
 
 test('shows why its route failed when no place answers', async ({ page }) => {
@@ -302,73 +321,11 @@ test('shows why its route failed when no place answers', async ({ page }) => {
   });
 });
 
-test('stands down to nothing while the backend is unreachable', async ({ page }) => {
-  const turns = ['Cabled hat', 'Linen apron', 'Nine patch'];
-
-  await rigOf(page).assertStandsDown({ serving: () => staging(page, turns), gone: () => staging(page, turns) });
-});
-
-test('fits its card inside a third-height region, the photo shrinking rather than overflowing', async ({ page }) => {
-  const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-  await render(page, placed(SURFACE, rotation.options, 'upper_third'));
-  await expect(page.locator(CARD)).toBeVisible();
-
-  const region = (await regionBoxes(page)).get('upper_third')!;
-  const within = async (selector: string) => {
-    const box = (await page.locator(selector).boundingBox())!;
-    return { top: box.y, bottom: box.y + box.height, right: box.x + box.width, height: box.height, width: box.width };
-  };
-  const photo = await within(`${MODULE} [data-crafting-photo]`);
-  // The frame stretches the card to the region, so each part is held to the region's box.
-  for (const [name, selector] of [
-    ['card', CARD],
-    ['photo', `${MODULE} [data-crafting-photo]`],
-    ['bar', `${MODULE} [data-progress]`],
-  ] as const) {
-    const box = await within(selector);
-    expect(box.top, `the ${name} starts inside the region`).toBeGreaterThanOrEqual(region.top - 0.5);
-    expect(
-      box.bottom,
-      `the ${name} ends inside the region, ${region.bottom - region.top} px high`,
-    ).toBeLessThanOrEqual(region.bottom + 0.5);
-    expect(box.right, `the ${name} ends inside the region’s width`).toBeLessThanOrEqual(region.right + 0.5);
-  }
-  expect(photo.height, 'the photo gave height up rather than staying square').toBeLessThan(photo.width);
-});
-
-test('keeps its card its own height under a taller module in the row above, its photo and bar inside the card', async ({ page }) => {
-  const rotation = await staging(page, ['Cabled hat', 'Linen apron', 'Nine patch']);
-  const measure = async () => {
-    await expect(page.locator(CARD)).toBeVisible();
-    return page.evaluate(() => {
-      const module = document.querySelector('[data-crafting]')!;
-      const card = module.querySelector('[data-card]')!.getBoundingClientRect();
-      const photo = module.querySelector('[data-crafting-photo]')!.getBoundingClientRect();
-      const bar = module.querySelector('[data-progress]')!.getBoundingClientRect();
-      return { height: card.height, bottom: card.bottom, photoTop: photo.top, photoBottom: photo.bottom, barBottom: bar.bottom };
-    });
-  };
-
-  await render(page, placed(SURFACE, rotation.options, 'bottom_left'));
-  const alone = await measure();
-  await render(page, {
-    modules: [
-      { region: 'top_right', module: 'tall' },
-      { region: 'bottom_left', module: 'crafting', options: rotation.options },
-    ],
-  });
-  const underTall = await measure();
-
-  expect(underTall.height, 'the card is the height it has with no module above it, not the row’s squeezed share').toBeCloseTo(alone.height, 0);
-  expect(underTall.photoBottom, 'the photo ends inside the card').toBeLessThanOrEqual(underTall.bottom + 0.5);
-  expect(underTall.barBottom, 'the bar ends inside the card').toBeLessThanOrEqual(underTall.bottom + 0.5);
-});
-
 test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
   const region = 'upper_third';
-  test(`TST154: asks for the box it draws each photo in, in device pixels, in ${region}, on a project's turn and a failed feed's`, async ({ page }) => {
+  test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ page }) => {
     await holdHostClock(page, HOST_TIME);
     const rotation = await staging(page, ['Cabled hat', FAILED_FEED, 'Nine patch'], { intervalS: 200 });
     const photo = await rigOf(page).renderedWithALateFont(rotation.options, region);

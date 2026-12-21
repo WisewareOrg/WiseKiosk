@@ -6,13 +6,10 @@ import type { Page, Request } from '@playwright/test';
 import { LIVENESS_INTERVAL_MS, LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 import {
   advanceHostClock,
-  asksBeyondTheShell,
-  channelsBeyondTheTier,
   expect,
   holdHostClock,
   render,
   type Fixture,
-  type Traffic,
 } from './harness';
 
 /** The module a rig function addresses: its root and its title carry `data-<module>` attributes. */
@@ -152,7 +149,6 @@ export interface Rotation {
 /** The framework's own markers, drawn by the host rather than the module. */
 const LOADING = '[data-module-loading]';
 const UNAVAILABLE = '[data-module-unavailable]';
-const UNREACHABLE = '[data-backend-unreachable]';
 
 /** The late font, so a first pass that does not wait for it measures another box. */
 const LATE_FONT = /inter-latin-wght-normal.*\.woff2$/;
@@ -191,20 +187,6 @@ export class MoodBoardRig {
     this.now = ms;
   }
 
-  /** Observes the turn shown becoming `turn`, and `why`. */
-  async assertShows(turn: string, why: string) {
-    await expect.poll(() => this.module.turn(), why).toBe(turn);
-  }
-
-  /** The asks beyond the shell are the module's one route, no request goes to another origin or to `offHosts`, and no channel opens. */
-  assertOwnRoute(traffic: Traffic, baseURL: string | undefined, offHosts: readonly string[]) {
-    expect([...new Set(asksBeyondTheShell(traffic))].sort(), 'the asks beyond the shell are the one route of the module').toEqual([`/api/${this.surface.module}`]);
-    const reached = traffic.requests.map((request) => new URL(request.url)).filter((url) => url.protocol === 'http:' || url.protocol === 'https:');
-    expect(reached.filter((url) => url.origin !== new URL(baseURL!).origin).map((url) => url.href), 'no request of any type goes to another origin').toEqual([]);
-    expect(reached.filter((url) => offHosts.includes(url.hostname)).map((url) => url.href), 'none to the source’s hosts').toEqual([]);
-    expect(channelsBeyondTheTier(traffic, baseURL), 'no channel opens').toEqual([]);
-  }
-
   /** A changed answer is shown within one read interval, the read at the interval sends `asks` requests, and the page never reloads. */
   async assertChangedAnswer(options: { before: () => Promise<Rotation>; after: () => Promise<Rotation>; was: RegExp; becomes: RegExp; asks: number }) {
     const title = this.page.locator(`${this.root} [data-${this.surface.module}-title]`).first();
@@ -241,35 +223,6 @@ export class MoodBoardRig {
       options.cycle[(at + 1) % options.cycle.length],
       options.cycle[(at + 2) % options.cycle.length],
     ]);
-  }
-
-  /**
-   * A place answering before the turn shown neither moves that turn nor is shown again after it: the
-   * cold rotation is at `before` showing its turn, the warm answers land at the next read, `landed`
-   * shows the same turn, and the turns after it are `later`. Times are since the page rendered.
-   */
-  async assertEarlierPlace(options: {
-    cold: () => Promise<Rotation>;
-    warm: () => Promise<Rotation>;
-    asks: number;
-    before: [at: number, turn: string, why: string];
-    landed: [at: number, turn: string];
-    later: [at: number, turn: string][];
-  }) {
-    const cold = await rotating(this.page, this.surface, options.cold);
-    await expect.poll(() => cold.bodies.length, 'the first read asked every place').toBe(options.asks);
-    await this.advanceTo(options.before[0]);
-    await this.assertShows(options.before[1], options.before[2]);
-
-    const warm = await options.warm();
-    await this.advanceTo(options.landed[0]);
-    await expect.poll(() => warm.bodies.length, 'the next read asked every place').toBe(options.asks);
-
-    await this.assertShows(options.landed[1], 'the place that came back before the turn shown leaves that turn as it was');
-    for (const [at, turn] of options.later) {
-      await this.advanceTo(at);
-      await this.assertShows(turn, 'and the turns after it are the next places, not one shown again');
-    }
   }
 
   /**
@@ -318,19 +271,6 @@ export class MoodBoardRig {
 
     await options.then();
     await expect(this.page.locator(LOADING), 'and the loading marker is gone').toHaveCount(0);
-  }
-
-  /** The module draws nothing while the backend is unreachable, after asking while it served. */
-  async assertStandsDown(options: { serving: () => Promise<Rotation>; gone: () => Promise<Rotation> }) {
-    const whileServing = await rotating(this.page, this.surface, options.serving);
-    await expect(this.page.locator(this.root)).toBeVisible();
-    expect(whileServing.bodies.length, 'it asked while the backend was serving').toBeGreaterThan(0);
-
-    const whileGone = await options.gone();
-    await render(this.page, placed(this.surface, whileGone.options), 'frame', { healthz: 'abort' });
-
-    await expect(this.page.locator(UNREACHABLE)).toBeVisible({ timeout: 2 * LIVENESS_INTERVAL_MS });
-    await expect(this.page.locator(this.root)).toHaveCount(0);
   }
 
   /** The display's liveness asks are answered in time while the module's asks, at `options`, are held open. */

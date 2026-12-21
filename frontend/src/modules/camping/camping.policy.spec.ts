@@ -8,7 +8,7 @@ const PHOTO =
 /** A rotation interval over the two photos: each is held for half of it. */
 const INTERVAL_S = 20;
 
-test('TST142: displays each photo the answer carried under the shipped policy', async ({ page }) => {
+test('displays each photo the answer carried under the shipped policy', async ({ page }) => {
   await holdHostClock(page, new Date('2026-08-31T14:00:00Z'));
   await serveModuleData(page, () => ({
     status: 200,

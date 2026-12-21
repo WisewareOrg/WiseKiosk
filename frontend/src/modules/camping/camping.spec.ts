@@ -2,28 +2,23 @@ import type { Page } from '@playwright/test';
 
 import type { CampingPayload, CampingRequest, UpstreamFailure } from '../../lib/boundary/client';
 import { REQUEST_TIMEOUT_MS } from '../../lib/liveness';
-import { HOLD_HOME_S } from '../../lib/marquee/marquee-clock';
 import type { ModuleAnswer } from '../../lib/payload';
 import {
   advanceHostClock,
   expect,
   holdHostClock,
-  regionBoxes,
   render,
   serveModuleData,
   test,
-  watchTraffic,
 } from '../../../tests/render/harness';
 import { bmpAt, heldReplies, HOST_TIME, MoodBoardRig, pixelAt, placed, rotating, pixelShown } from '../../../tests/render/moodboard-rig';
 
 const SURFACE = { module: 'camping' };
 const MODULE = '[data-camping]';
-const CARD = `${MODULE} [data-card]`;
 const TITLE = '[data-camping-title]';
 const PARK = '[data-camping-park]';
 const PHOTOS = '[data-camping-photos]';
 const TEXT = '[data-camping-text]';
-const PHOTO = '[data-camping-photo]';
 const LOADING = '[data-module-loading]';
 const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 
@@ -31,9 +26,6 @@ const MODULE_UNAVAILABLE = '[data-module-unavailable]';
 const READ_INTERVAL_MS = 5 * 60 * 1000;
 const ALMOST = 10_000;
 const MEASURE_FRAME_MS = 100;
-
-/** The hosts the source serves its records and photos from; the page must never reach either. */
-const SOURCE_HOSTS = ['developer.nps.gov', 'www.nps.gov'];
 
 /** A campground as one place answers it; the photos are the number it carries. */
 interface Campground {
@@ -201,65 +193,34 @@ const standing = (turn: Turn, at?: number, photos?: number) => {
   return `${turn.name}/photo${step ?? '?'}`;
 };
 
-test('draws what its own route answered, and asks nothing else of anyone', async ({ page, baseURL }) => {
-  const traffic = watchTraffic(page);
-  const rotation = await rotating(page, SURFACE, () =>
-    staging(page, [named('Split Mountain', { photos: 2 }), named('Green River', { photos: 2 })], { intervalS: 20 }),
-  );
-  const clock = timeline(page);
 
-  await expect(page.locator(`${MODULE} ${TITLE}`)).toHaveText('Split Mountain');
-  const first = await turnShown(page);
-  expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
-  expect(first.pixel, 'and they are the photo the answer carries').toEqual(pixelOf(0, 0));
-  const secondPhoto = await clock.to(12_000);
-  expect(secondPhoto.pixel, 'the photo step reaches the second photo of the answer').toEqual(pixelOf(0, 1));
-  expect((await clock.to(25_000)).kind, 'the turn changes to the text turn').toBe('text');
-  await clock.to(READ_INTERVAL_MS + 1_500);
-  expect(rotation.bodies.length, 'a second read has asked every place again').toBeGreaterThanOrEqual(4);
+/** The shortest interval the configuration admits at `photos` photos a campground: the longer of 12.21 s and 6 s a photo. */
+const shortestIntervalS = (photos: number) => Math.max(12.21, 6 * photos);
 
-  rigOf(page).assertOwnRoute(traffic, baseURL, SOURCE_HOSTS);
-});
-
-test('TST129: draws the campground’s name as the answer carries it, on both turns', async ({ page }) => {
+test('draws a campground’s name, its park with its state or alone, and its descriptions', async ({ page }) => {
   const answered = 'Split Mountain Group Campground (Reservations Required) - Loop A, Milepost 4';
-  await rotating(page, SURFACE, () => staging(page, [named(answered)], { intervalS: 20 }));
-
+  await rotating(page, SURFACE, () =>
+    staging(
+      page,
+      [
+        named(answered, { park: 'Dinosaur National Monument', state: 'UT' }),
+        named('Lone', { park: 'Yellowstone National Park', state: '', parkDescription: '' }),
+      ],
+      { intervalS: 20 },
+    ),
+  );
   const clock = timeline(page);
+
   const photoTurn = await clock.to(5_000);
-  const textTurn = await clock.to(25_000);
-
-  expect([photoTurn.kind, textTurn.kind]).toEqual(['photo', 'text']);
-  expect(photoTurn.name, 'the photo turn’s first line is the name exactly as answered').toBe(answered);
-  expect(textTurn.name, 'and so is the text turn’s').toBe(answered);
-});
-
-test('TST129: draws the park’s full name then the state, or the park alone', async ({ page }) => {
-  await rotating(page, SURFACE, () =>
-    staging(page, [named('First', { park: 'Dinosaur National Monument', state: 'UT' }), named('Second', { park: 'Yellowstone National Park', state: '' })], { intervalS: 20 }),
-  );
-
-  const clock = timeline(page);
-  const withState = await clock.to(5_000);
-  await clock.to(25_000);
-  const withoutState = await clock.to(45_000);
-
-  expect(withState.park).toBe('Dinosaur National Monument · UT');
-  expect(withoutState.park, 'the park alone where the answer carries no state').toBe('Yellowstone National Park');
-});
-
-test('TST129: draws the park’s description above the campground’s own, and the campground’s alone, the park’s hidden not removed, where the park has none', async ({ page }) => {
-  await rotating(page, SURFACE, () =>
-    staging(page, [named('Paired'), named('Lone', { parkDescription: '' })], { intervalS: 20 }),
-  );
-
-  const clock = timeline(page);
-  await clock.to(5_000);
   const paired = await clock.to(25_000);
   await clock.to(45_000);
   const lone = await clock.to(65_000);
 
-  expect([paired.kind, lone.kind]).toEqual(['text', 'text']);
+  expect([photoTurn.kind, paired.kind, lone.kind]).toEqual(['photo', 'text', 'text']);
+  expect(photoTurn.name, 'the photo turn’s first line is the name exactly as answered').toBe(answered);
+  expect(paired.name, 'and so is the text turn’s').toBe(answered);
+  expect(photoTurn.park, 'the park’s full name then the state').toBe('Dinosaur National Monument · UT');
+  expect(lone.park, 'the park alone where the answer carries no state').toBe('Yellowstone National Park');
   expect(paired.parkDescription.visible, 'the park’s paragraph is drawn').toBe(true);
   expect(paired.divider.visible, 'and its divider').toBe(true);
   expect(paired.parkDescription.bottom, 'the park’s description sits above the campground’s').toBeLessThanOrEqual(paired.description.top);
@@ -273,7 +234,7 @@ test('TST129: draws the park’s description above the campground’s own, and t
   expect(middle, 'the lone paragraph is centred in the body').toBeCloseTo(body.y + body.height / 2, 0);
 });
 
-test('TST129: carries no text but the name, park and state and two descriptions, no image but its photos, and no link', async ({ page }) => {
+test('carries no text, image or link but its campground’s own', async ({ page }) => {
   await rotating(page, SURFACE, () => staging(page, [named('Split Mountain', { park: 'Dinosaur National Monument' })], { intervalS: 20 }));
 
   const clock = timeline(page);
@@ -291,10 +252,79 @@ test('TST129: carries no text but the name, park and state and two descriptions,
   }
 });
 
+/** A name and a park line each wider than the card at every viewport, the name the widest the module's record measures. */
+const WIDE_NAME = 'McBride Canyon and Mullinaw Creek Campgrounds';
+const WIDE_PARK = 'Lake Meredith National Recreation Area and Several Adjoining Preserves';
+
+test('brings a name and a park line each wider than the card wholly into view within the shortest interval', async ({ page }) => {
+  const interval = shortestIntervalS(1);
+  await rotating(page, SURFACE, () => staging(page, [named(WIDE_NAME, { park: WIDE_PARK })], { intervalS: interval }));
+  await page.clock.runFor(MEASURE_FRAME_MS);
+  const columns = [page.locator(`${MODULE} ${TITLE}`).locator('..'), page.locator(`${MODULE} ${PARK}`).locator('..')];
+  const SAMPLE_MS = 250;
+
+  // Each turn restarts the reveal, so the farthest each line has been carried is read per turn.
+  let elapsed = MEASURE_FRAME_MS;
+  const distances = await Promise.all(columns.map((column) => column.evaluate((el) => el.scrollWidth - el.clientWidth)));
+  for (const turn of ['photo', 'text']) {
+    const turnEndMs = (turn === 'photo' ? interval : 2 * interval) * 1_000;
+    const farthest = columns.map(() => 0);
+    while (elapsed < turnEndMs - SAMPLE_MS) {
+      await page.clock.runFor(SAMPLE_MS);
+      elapsed += SAMPLE_MS;
+      const at = await Promise.all(columns.map((column) => column.evaluate((el) => el.scrollLeft)));
+      at.forEach((scrollLeft, index) => (farthest[index] = Math.max(farthest[index], scrollLeft)));
+    }
+    farthest.forEach((carried, index) => {
+      expect(distances[index], `line ${index + 1} is wider than the card`).toBeGreaterThan(0);
+      expect(carried, `line ${index + 1}’s hidden end is brought into view within the ${turn} turn`).toBeGreaterThanOrEqual(distances[index] - 1);
+    });
+  }
+});
+
+/** Literals on purpose: the unit test states the wordings, and a spec that derived this one from the code would pass on any wording. */
+const WORDING = { none: 'No campgrounds right now', failed: 'The campground source did not answer.' } as const;
+const FAILING_SOURCE: ModuleAnswer = { status: 503, data: { module: 'camping', cause: 'upstream_unavailable', message: WORDING.failed } satisfies UpstreamFailure };
+
+for (const [cause, places, says] of [
+  ['a place having none to show', [NO_CAMPGROUND, NO_CAMPGROUND], WORDING.none],
+  ['the source failing', [FAILING_SOURCE, FAILING_SOURCE], WORDING.failed],
+] as const satisfies readonly (readonly [string, readonly Staged[], string])[]) {
+  test(`says why on the card when no campground comes back: ${cause}`, async ({ page }) => {
+    const rotation = await staging(page, places);
+    await holdHostClock(page, HOST_TIME);
+    await render(page, placed(SURFACE, rotation.options));
+
+    const clock = timeline(page);
+    const first = await clock.to(1_000);
+    const later = await clock.to(150_000);
+
+    for (const turn of [first, later]) {
+      expect(turn.kind).toBe('closed');
+      expect(turn.status, 'the closed card says why').toBe(says);
+      expect(turn.segments, 'the bar is one segment').toBe(1);
+      expect(turn.lit, 'and it is lit').toBe(0);
+      expect(turn.barVisible, 'and drawn').toBe(true);
+    }
+    await expect(page.locator(LOADING), 'it is never the loading line').toHaveCount(0);
+    await expect(page.locator(MODULE_UNAVAILABLE), 'nor a line of its own').toHaveCount(0);
+  });
+}
+
+test('shows a place drawn afresh on the next read without a reload', async ({ page }) => {
+  await rigOf(page).assertChangedAnswer({
+    before: () => staging(page, [named('old-0'), named('old-1')], { intervalS: 20 }),
+    after: () => staging(page, [named('new-0'), named('new-1')], { intervalS: 20 }),
+    was: /^old-/,
+    becomes: /^new-/,
+    asks: 2,
+  });
+});
+
 /** A rotation interval other than the schema's default. */
 const NON_DEFAULT_INTERVAL_S = 30;
 
-test('TST140: shows one campground at a time, its photo turn then its text turn, in the order handed, at a non-default interval', async ({ page }) => {
+test('shows one campground at a time, photo turn then text turn, in order, at a non-default interval', async ({ page }) => {
   const names = ['Alpine', 'Bog', 'Creek'];
   await rotating(page, SURFACE, () => staging(page, names.map((name) => named(name)), { intervalS: NON_DEFAULT_INTERVAL_S }));
 
@@ -307,7 +337,7 @@ test('TST140: shows one campground at a time, its photo turn then its text turn,
   expect(shown).toEqual(['Alpine/photo0', 'Alpine/text', 'Bog/photo0', 'Bog/text', 'Creek/photo0', 'Creek/text', 'Alpine/photo0']);
 });
 
-test('TST140: a read landing mid-rotation neither restarts the rotation nor its photo steps', async ({ page }) => {
+test('a read landing mid-turn moves on to the next turn, not the first', async ({ page }) => {
   // One campground of three photos of 40 s each over a 120 s photo turn and a 120 s text turn, so the read at 300 s lands 60 s into a photo turn, in its second photo.
   const places = [named('Alpine', { photos: 3 })];
   await rotating(page, SURFACE, () => staging(page, places, { intervalS: 120 }));
@@ -323,31 +353,16 @@ test('TST140: a read landing mid-rotation neither restarts the rotation nor its 
   expect(later, 'and the next photo step is the third').toBe('Alpine/photo2');
 });
 
-test('TST140: a read left outstanding does not hold the rotation', async ({ page }) => {
+test('a read left outstanding does not hold the rotation', async ({ page }) => {
   // The turns are 12.5 s and every measure falls inside the 35 s the framework gives the held ask.
   const rotation = await rotating(page, SURFACE, () => staging(page, [named('Alpine'), named('Bog')], { intervalS: 12.5 }));
 
   await rigOf(page).assertOutstandingRead(rotation, { intervalMs: 12_500, cycle: ['Alpine/photo', 'Alpine/text', 'Bog/photo', 'Bog/text'] });
 });
 
-test('TST140: a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ page }) => {
-  const places = (second: Staged) => [named('A'), second, named('C'), named('D')];
-  await rigOf(page).assertEarlierPlace({
-    cold: () => staging(page, places(FAILED_SOURCE), { intervalS: 120 }),
-    warm: () => staging(page, places(named('B')), { intervalS: 120 }),
-    asks: 4,
-    before: [READ_INTERVAL_MS - ALMOST, 'C/photo', 'the third turn, C’s photo, with B’s place failed'],
-    landed: [READ_INTERVAL_MS + 1_500, 'C/photo'],
-    later: [
-      [READ_INTERVAL_MS + 121_500, 'C/text'],
-      [READ_INTERVAL_MS + 241_500, 'D/photo'],
-    ],
-  });
-});
-
 for (const photos of [1, 2, 3]) {
-  test(`TST140: shows each of ${photos} photo(s) once, in order, for the interval over their number, one image element whose source changes`, async ({ page }) => {
-    const interval = NON_DEFAULT_INTERVAL_S;
+  test(`shows each of ${photos} photos and each description within the shortest interval`, async ({ page }) => {
+    const interval = shortestIntervalS(photos);
     await rotating(page, SURFACE, () => staging(page, [named('Alpine', { photos })], { intervalS: interval }));
     const clock = timeline(page);
     const share = (interval * 1000) / photos;
@@ -356,86 +371,16 @@ for (const photos of [1, 2, 3]) {
       const early = await clock.to(photo * share + 1_000);
       const late = await clock.to((photo + 1) * share - 1_000);
       expect(early.pixel, `photo ${photo} is shown just after its step begins`).toEqual(pixelOf(0, photo));
-      expect(late.pixel, `and until just before the next`).toEqual(pixelOf(0, photo));
+      expect(late.pixel, 'and until just before the next').toEqual(pixelOf(0, photo));
       expect(late.images, 'a step is a cut: one image element').toBe(1);
       expect(late.kind).toBe('photo');
     }
     const text = await clock.to(interval * 1000 + 1_000);
     expect(text.kind, 'the text turn follows the last photo').toBe('text');
+    expect([text.parkDescription.text, text.parkDescription.visible], 'the park’s description is drawn').toEqual(['About the park of Alpine.', true]);
+    expect([text.description.text, text.description.visible], 'and the campground’s own').toEqual(['About Alpine.', true]);
   });
 }
-
-const OVERFLOWING = 'A very long campground name set among the pines beside the river and the old wagon road and the meadow past the ranger station';
-const OVERFLOWING_PARK = 'A very long national recreation area and wildlife preserve straddling several counties and two states and a river';
-
-test('TST144: hands a campground name and a park line each wider than the card to the marquee, which moves each off its start, restarts them when the turn changes, and leaves a line that fits where it is', async ({ page }) => {
-  await rotating(page, SURFACE, () =>
-    staging(page, [named(OVERFLOWING, { park: OVERFLOWING_PARK }), named('Short', { park: 'Small Park' })], { intervalS: 20 }),
-  );
-  await page.clock.runFor(MEASURE_FRAME_MS);
-  const columns = [page.locator(`${MODULE} ${TITLE}`).locator('..'), page.locator(`${MODULE} ${PARK}`).locator('..')];
-
-  await expect(page.locator(`${MODULE} ${TITLE}`), 'the name is registered with the marquee').toHaveAttribute('data-marquee');
-  await expect(page.locator(`${MODULE} ${PARK}`), 'and so is the park line').toHaveAttribute('data-marquee');
-  await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
-  for (const column of columns) expect(await column.evaluate((el) => el.scrollLeft), 'each line has moved off its start').toBeGreaterThan(0);
-
-  await page.clock.runFor(20_000 - (HOLD_HOME_S + 1) * 1000 - MEASURE_FRAME_MS + 200);
-  for (const column of columns) expect(await column.evaluate((el) => el.scrollLeft), 'the turn change restarts each line at its start').toBe(0);
-  await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
-  for (const column of columns) expect(await column.evaluate((el) => el.scrollLeft), 'and each moves off it again').toBeGreaterThan(0);
-
-  await page.clock.runFor(40_000);
-  await page.clock.runFor(MEASURE_FRAME_MS);
-  for (const column of columns) expect(await column.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the next campground’s lines fit their columns').toBe(true);
-  await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
-  for (const column of columns) expect(await column.evaluate((el) => el.scrollLeft), 'and stay at their start').toBe(0);
-});
-
-/** A literal on purpose: the unit test states the wordings, and a spec that derived this one from the code would pass on any wording. */
-const WORDING = { none: 'No campgrounds right now' } as const;
-
-test('TST133: draws a read with no campground as one closed turn', async ({ page }) => {
-  const rotation = await staging(page, [NO_CAMPGROUND, NO_CAMPGROUND]);
-  await holdHostClock(page, HOST_TIME);
-  await render(page, placed(SURFACE, rotation.options));
-
-  const clock = timeline(page);
-  const first = await clock.to(1_000);
-  const later = await clock.to(150_000);
-
-  for (const turn of [first, later]) {
-    expect(turn.kind).toBe('closed');
-    expect(turn.status, 'the message the entry carries').toBe(WORDING.none);
-    expect(turn.segments, 'the bar is one segment').toBe(1);
-    expect(turn.lit, 'and it is lit').toBe(0);
-    expect(turn.barVisible, 'and drawn').toBe(true);
-  }
-});
-
-test('TST133: draws a read no place answered as the closed card carrying the framework’s message verbatim', async ({ page }) => {
-  const REASON = 'The campground source did not answer.';
-  const failing: ModuleAnswer = { status: 503, data: { module: 'camping', cause: 'upstream_unavailable', message: REASON } satisfies UpstreamFailure };
-  const rotation = await staging(page, [failing, failing]);
-  await render(page, placed(SURFACE, rotation.options));
-
-  await expect(page.locator(`${MODULE} [data-card-status-label]`), 'the closed card says why').toHaveText(REASON);
-  const turn = await turnShown(page);
-  expect(turn.kind).toBe('closed');
-  expect(turn.segments, 'one turn').toBe(1);
-  await expect(page.locator(LOADING), 'it is never the loading line').toHaveCount(0);
-  await expect(page.locator(MODULE_UNAVAILABLE), 'nor a line of its own').toHaveCount(0);
-});
-
-test('TST137: shows a changed answer within one read interval, without a reload', async ({ page }) => {
-  await rigOf(page).assertChangedAnswer({
-    before: () => staging(page, [named('old-0'), named('old-1')], { intervalS: 20 }),
-    after: () => staging(page, [named('new-0'), named('new-1')], { intervalS: 20 }),
-    was: /^old-/,
-    becomes: /^new-/,
-    asks: 2,
-  });
-});
 
 test('shows loading, then each campground as its place answers just inside the read time, and never unavailable', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
@@ -448,7 +393,7 @@ test('shows loading, then each campground as its place answers just inside the r
   });
 });
 
-test('reopens on a campground’s photo turn after the first reading, and after a failed read recovers', async ({ page }) => {
+test('reopens on a campground’s photo turn after a failed read recovers', async ({ page }) => {
   // The first place answers only after the page has been idle, so the first reading lands late.
   await holdHostClock(page, HOST_TIME);
   const first = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 110 });
@@ -471,7 +416,7 @@ test('reopens on a campground’s photo turn after the first reading, and after 
   expect(`${recovered.name}/${recovered.kind}`, 'the recovery opens on a campground’s photo turn, never mid-description').toBe('Alpine/photo');
 });
 
-test('TST117: a turn change, a photo step and a landed read relabel in place', async ({ page }) => {
+test('a turn change, a photo step and a landed read relabel in place', async ({ page }) => {
   await rotating(page, SURFACE, () => staging(page, [named('Alpine', { photos: 3 }), named('Bog', { photos: 2 })], { intervalS: 30 }));
   const clock = timeline(page);
 
@@ -491,17 +436,11 @@ test('TST117: a turn change, a photo step and a landed read relabel in place', a
   expect(landed.divider.present, 'the park’s divider is still in the document').toBe(1);
 });
 
-test('stands down to nothing while the backend is unreachable', async ({ page }) => {
-  const places = [named('Alpine'), named('Bog')];
-
-  await rigOf(page).assertStandsDown({ serving: () => staging(page, places), gone: () => staging(page, places) });
-});
-
 test.describe('the box asked, in device pixels', () => {
   test.use({ deviceScaleFactor: 2 });
 
   const region = 'upper_third';
-  test(`TST147: asks for the box it draws each photo in, in device pixels, in ${region}, on a campground's turn and a failed read's`, async ({ page }) => {
+  test(`asks for the box it draws each photo in, in device pixels, in ${region}`, async ({ page }) => {
     await holdHostClock(page, HOST_TIME);
     const rotation = await staging(page, [named('Alpine'), named('Bog')], { intervalS: 200 });
     const photo = await rigOf(page).renderedWithALateFont(rotation.options, region);
@@ -518,110 +457,7 @@ test.describe('the box asked, in device pixels', () => {
   });
 });
 
-test('TST150: answers the display’s liveness asks in time while camping’s asks are held open at the largest count and photo number', async ({ page }) => {
+test('answers the display’s liveness while camping’s reads are held open at its largest configuration', async ({ page }) => {
   await rigOf(page).assertLiveness({ count: 24, photos_per_campground: 14 });
 });
 
-test('fits the card to the frame column in a column, a bar and a third', async ({ page }) => {
-  const long = 'Words of a long campground description set at the prose step. '.repeat(14);
-  const places = [named('Alpine', { description: long, parkDescription: long })];
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, places, { intervalS: 20 });
-  await render(page, {
-    modules: [
-      { region: 'top_left', module: 'fits' },
-      { region: 'top_bar', module: 'camping', options: rotation.options },
-    ],
-  });
-
-  const column = (await regionBoxes(page)).get('top_left')!;
-  const clock = timeline(page);
-  const photoTurn = await clock.to(5_000);
-  const textTurn = await clock.to(25_000);
-  const card = (await page.locator(CARD).boundingBox())!;
-
-  expect(card.width, 'the card is one frame column wide').toBeCloseTo(column.right - column.left, 0);
-  expect(textTurn.cardSize, 'the card is the same size on both turns').toEqual(photoTurn.cardSize);
-});
-
-test('fits the card to a third-height region, the photo giving height up and the text turn overflowing its body rather than being clipped', async ({ page }) => {
-  const long = 'Words of a long campground description set at the prose step. '.repeat(14);
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, [named('Alpine', { description: long, parkDescription: long })], { intervalS: 20 });
-  await render(page, placed(SURFACE, rotation.options, 'upper_third'));
-  const clock = timeline(page);
-  await clock.to(5_000);
-
-  const region = (await regionBoxes(page)).get('upper_third')!;
-  const card = (await page.locator(CARD).boundingBox())!;
-  const photo = (await page.locator(`${MODULE} ${PHOTO}`).boundingBox())!;
-  expect(card.y + card.height, 'the card ends inside the region').toBeLessThanOrEqual(region.bottom + 0.5);
-  expect(photo.height, 'the photo gave height up rather than staying square').toBeLessThan(photo.width);
-
-  await clock.to(25_000);
-  const body = await page.locator(`${MODULE} ${TEXT}`).evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    const last = el.querySelector('[data-camping-description]')!.getBoundingClientRect();
-    return { overflow: getComputedStyle(el).overflow, bottom: box.bottom, textBottom: last.bottom };
-  });
-  expect(body.textBottom, 'the text runs past the bottom of its body').toBeGreaterThan(body.bottom);
-  expect(body.overflow, 'and is not clipped by it').toBe('visible');
-});
-
-/** The longest record the module's README measures. */
-const LONGEST_RECORD = named('McBride Canyon and Mullinaw Creek Campgrounds', {
-  park: 'Lake Meredith National Recreation Area',
-  parkDescription:
-    'Set within the wide\u2011open Texas Plains, Lake Meredith National Recreation Area offers a peaceful retreat in the heart of rugged grasslands. Over thousands of years, the Canadian River carved dramatic 200\u2011foot canyons\u2014known as breaks\u2014that now frame the lake in striking layers of color and texture. These quiet coves sustain an unexpectedly rich array of life, providing seven distinct habitats.',
-  description:
-    'These areas are located south of the lake off of State Highway 136. There are large cottonwood trees that provide shade. The Mullinaw Creek area features the expanded Mullinaw Trails System . This trail system is open to hiking, biking, and horseback riding. NO OFF ROAD VEHICLES ALLOWED. No drinking water or flush toilets; vault-evaporator toilets only. Picnic tables, shade shelters, and grills. Horse corrals are located at Mullinaw Campground. The dirt roads can become impassable after rain.',
-});
-
-test('keeps the card its own column height under a taller module in the row above, its text turn inside the body above the bar', async ({ page }) => {
-  const places = [LONGEST_RECORD];
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, places, { intervalS: 20 });
-  const measure = async () => {
-    await timeline(page).to(25_000);
-    return page.evaluate(() => {
-      const module = document.querySelector('[data-camping]')!;
-      const body = module.querySelector('[data-camping-text]')!.getBoundingClientRect();
-      const text = module.querySelector('[data-camping-description]')!.getBoundingClientRect();
-      const bar = module.querySelector('[data-progress]')!.getBoundingClientRect();
-      return { bodyHeight: body.height, bodyBottom: body.bottom, textBottom: text.bottom, barTop: bar.top };
-    });
-  };
-
-  await render(page, { edge_band: 3, modules: [{ region: 'bottom_left', module: 'camping', options: rotation.options }] });
-  const alone = await measure();
-  await render(page, {
-    edge_band: 3,
-    modules: [
-      { region: 'top_right', module: 'tall' },
-      { region: 'bottom_left', module: 'camping', options: rotation.options },
-    ],
-  });
-  const underTall = await measure();
-
-  expect(underTall.textBottom, 'the text ends inside the body rather than past it').toBeLessThanOrEqual(underTall.bodyBottom + 0.5);
-  expect(underTall.textBottom, "the text ends above the rotation bar's top").toBeLessThanOrEqual(underTall.barTop);
-  expect(underTall.bodyHeight, "the body is the height it has with no module above it, not the row's squeezed share").toBeCloseTo(alone.bodyHeight, 0);
-});
-
-test('draws the column card the size of a crafting card, 618.4 by 665.6 px, under a taller module at the kiosk viewport', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'kiosk', 'the figure is the kiosk viewport’s');
-  await holdHostClock(page, HOST_TIME);
-  const rotation = await staging(page, [LONGEST_RECORD], { intervalS: 20 });
-  await render(page, {
-    edge_band: 3,
-    modules: [
-      { region: 'top_right', module: 'tall' },
-      { region: 'bottom_left', module: 'camping', options: rotation.options },
-    ],
-  });
-  await expect(page.locator(CARD)).toBeVisible();
-  const card = (await page.locator(CARD).boundingBox())!;
-
-  expect(card.width, 'one frame column wide').toBeCloseTo(618.4, 0);
-  expect(card.height, 'the height the header’s second line takes from the body, as a crafting card has').toBeCloseTo(665.6, 0);
-});

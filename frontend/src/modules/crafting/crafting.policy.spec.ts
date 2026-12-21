@@ -5,7 +5,7 @@ import { expect, render, serveModuleData, test } from '../../../tests/render/har
 const PHOTO =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-test('TST113: displays a photo the card answer carried under the shipped policy', async ({ page }) => {
+test('displays a photo the card answer carried under the shipped policy', async ({ page }) => {
   await serveModuleData(page, () => ({
     status: 200,
     data: {

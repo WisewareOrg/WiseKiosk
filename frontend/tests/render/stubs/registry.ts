@@ -8,6 +8,7 @@ import GradientScrim from './GradientScrim.svelte';
 import Grouped from './Grouped.svelte';
 import LibCardHost from '../../../src/lib/card/Card.mock.svelte';
 import LibCarouselHost from '../../../src/lib/moodboard/carousel.mock.svelte';
+import LibMoodBoardHost from '../../../src/lib/moodboard/MoodBoard.mock.svelte';
 import LibMarqueeHost from '../../../src/lib/marquee/Marquee.mock.svelte';
 import LibProgressBarHost from '../../../src/lib/progress-bar/ProgressBar.mock.svelte';
 import LitPanel from './LitPanel.svelte';
@@ -36,6 +37,7 @@ export const modules: Record<string, ModuleEntry> = {
   'lib-card': { component: LibCardHost },
   'lib-carousel': { component: LibCarouselHost },
   'lib-marquee': { component: LibMarqueeHost },
+  'lib-mood-board': { component: LibMoodBoardHost },
   'lib-progress-bar': { component: LibProgressBarHost },
 
   // Seeds. A fixture placing one of these is asserting that the emission scan reports it.
