@@ -198,8 +198,7 @@ TST00x` line during validation — Doorstop noting a stubbed verification, not a
 The same idiom extends upward: a `SYS` or `SRS` item whose decomposition round has not yet arrived is
 committed **`active: false`** with its full content and attributes. The strict gate errors on any *active* parent with no child links, so an item is
 activated in the same change that writes its first child. `active: false` means pending and nothing else: an item no longer needed is deleted (§ Deletion),
-never left inactive. The items still marked retired (inactive, `Retired:` prefix) are removed by the
-follow-up that deletes the retired items; the rule applies to every deletion from then on.
+never left inactive.
 
 ### Deletion
 
