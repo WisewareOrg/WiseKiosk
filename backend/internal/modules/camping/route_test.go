@@ -1,6 +1,7 @@
 package camping
 
 import (
+	"context"
 	"fmt"
 	"image"
 	"math"
@@ -288,6 +289,27 @@ func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
 		}
 		if got, want := w.photosOf(a.Card), photosAt("c1", 2, 3); !slices.Equal(got, want) {
 			t.Errorf("the card carries %v, want the photos that answered, %v, in list order", got, want)
+		}
+	})
+}
+
+func TestAPlaceWhoseFirstPhotoTimesOutAfterThePageHasGivenUpAsksNoLaterPhoto(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWorld(t)
+		w.Serve(photoAt("/c1/p1.jpg"), hosttest.Served{Hang: true})
+		ctx, giveUp := context.WithCancel(context.Background())
+		answered := make(chan struct{})
+		go func() {
+			defer close(answered)
+			w.AskWithin(ctx, place(1, 3, own))
+		}()
+		synctest.Wait()
+
+		giveUp()
+		<-answered
+
+		if asked := w.Asked(photoAt("/c1/p2.jpg")) + w.Asked(photoAt("/c1/p3.jpg")); asked != 0 {
+			t.Errorf("the later photos were asked %d times after the first timed out with the page gone, want never", asked)
 		}
 	})
 }

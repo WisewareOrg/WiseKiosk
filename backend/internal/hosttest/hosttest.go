@@ -7,6 +7,7 @@ package hosttest
 import (
 	"bytes"
 	"cmp"
+	"context"
 	"encoding/json"
 	"image"
 	"io"
@@ -179,13 +180,20 @@ func NewRoute[Request, Card any](build func(http.RoundTripper) http.HandlerFunc,
 }
 
 // Ask posts request as the page does, and measures the answer.
-func (r *Route[Request, Card]) Ask(request Request) Answered[Card] { return r.post(request) }
+func (r *Route[Request, Card]) Ask(request Request) Answered[Card] {
+	return r.post(context.Background(), request)
+}
 
-// post posts body, encoded as JSON, and measures the answer.
-func (r *Route[Request, Card]) post(body any) Answered[Card] {
+// AskWithin is Ask for a request carried by ctx, which the page ends when it gives up waiting.
+func (r *Route[Request, Card]) AskWithin(ctx context.Context, request Request) Answered[Card] {
+	return r.post(ctx, request)
+}
+
+// post posts body, encoded as JSON, carried by ctx, and measures the answer.
+func (r *Route[Request, Card]) post(ctx context.Context, body any) Answered[Card] {
 	encoded, _ := json.Marshal(body)
 	recorder := httptest.NewRecorder()
-	r.serve(recorder, httptest.NewRequest(http.MethodPost, r.path, bytes.NewReader(encoded)))
+	r.serve(recorder, httptest.NewRequest(http.MethodPost, r.path, bytes.NewReader(encoded)).WithContext(ctx))
 
 	got := Answered[Card]{Status: recorder.Code, Outcome: "none", Recorder: recorder}
 	var card Card
@@ -219,7 +227,7 @@ func (r *Route[Request, Card]) Outcomes(requests ...Request) []string {
 func (r *Route[Request, Card]) AfterKept(kept Request, body any) (filled bool, answer Answered[Card], asked int) {
 	filled = r.Ask(kept).Card != nil
 	before := r.Asked("")
-	answer = r.post(body)
+	answer = r.post(context.Background(), body)
 	return filled, answer, r.Asked("") - before
 }
 
