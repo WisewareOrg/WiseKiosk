@@ -52,9 +52,6 @@ export class ReadMock<Body> {
   /** The document's font loading. */
   fonts = { ready: Promise.resolve() as Promise<unknown> };
   asked: Body[] = [];
-  /** The requests the route holds unanswered, and the most it held at once. */
-  outstanding = 0;
-  peakOutstanding = 0;
   created: string[] = [];
   revoked: string[] = [];
   private element = { getBoundingClientRect: () => ({ width: 300.5, height: 200.5 }) } as HTMLElement;
@@ -81,14 +78,13 @@ export class ReadMock<Body> {
     vi.stubGlobal('fetch', async (_input: RequestInfo | URL, init?: RequestInit) => {
       const asked = JSON.parse(String(init?.body)) as Body;
       this.asked.push(asked);
-      this.peakOutstanding = Math.max(this.peakOutstanding, ++this.outstanding);
       const key = this.options.keyOf(asked);
       const pass = this.passes;
       const answer = this.answers.get(key) ?? { afterMs: this.afterMs, reply: () => this.options.defaultReply(key, pass, asked) };
       await new Promise((resolve, reject) => {
         if (answer.reply) setTimeout(resolve, answer.afterMs ?? 0);
         init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
-      }).finally(() => this.outstanding--);
+      });
       return answer.reply!();
     });
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => this.created[this.created.push(`blob:test/${this.created.length}`) - 1]);
