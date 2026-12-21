@@ -13,18 +13,18 @@ rationale: |
   its place costs a viewer nothing, and how places are drawn, and from which moment the day runs, is
   the module contract's camping record.
 ref: ''
-reviewed: kd2Nm0hpenJxgF5yt9a-wdxQozxe0HjkM6V6Ppt_Q7I=
+reviewed: pHmU-6jl9YoYZ3gKfOLzFYuZPd2e_szrmAJv5SF6LbI=
 status: accepted
 text: |
   While its source answers, the camping module shall show as many different campgrounds as it has
-  places, or every one it may show where fewer, each for a day before its place is drawn afresh,
-  and in time every campground it may show.
+  places, or every one it may show where fewer, each for a day, or until the display's configuration
+  changes, before its place is drawn afresh, and in time every campground it may show.
 verification-justification: |
   Settles, at the module's route under a driven clock with its source answering, a different
   campground in every place, a list shorter than the places shown whole with the rest left with
   none, every campground of a short list chosen over many fills, a kept campground holding its place
   through the list dropping or changing it until its day is out, and, on a rendered page, a
   reselected campground shown without a reload. Leaves unproven "in time" beyond the short list a
-  check draws from, the day across a real day on a running backend, and the day across a change of a
-  place's box, which a fixed layout never makes.
+  check draws from, the day across a real day on a running backend, and the day across a backend restart,
+  which drops what is held.
 verification-method: test

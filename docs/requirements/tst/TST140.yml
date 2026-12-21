@@ -4,7 +4,7 @@ header: |
   campgrounds rotate one at a time at the configured interval, each photo and description shown within it, and a read neither restarts nor holds the rotation
 level: 162
 links:
-- SRS107: M0ADjPBkMHUMHQwaHSACyfsUGcHvikXsujp0t_WqWCk=
+- SRS107: OSBaAVNk4y1CzjzAQVgF_9XpxyiijHUlk3wXk-n3AC0=
 normative: true
 rationale: ''
 ref: ''
@@ -43,7 +43,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
   type: file
-reviewed: Y63vyYNipjtAcVGttSu5YIZpN-vrWiKnG3_Nt7A2BNs=
+reviewed: wvKHk68KBXPlt-dY0Ek4d5dE_Jeb1CH_UzwOJgKOb8w=
 status: accepted
 text: |
   Given, under a driven clock, a configured interval other than the schema default, apply turns, a
@@ -56,6 +56,7 @@ text: |
 verification-justification: |
   Settles one campground at a time in the order handed at a non-default interval, the rotation
   neither restarted nor held by a read, and each photo and description shown within its interval at
-  the shortest interval admitted. Leaves unproven the interval to the second, whether a viewer can
-  read a description in the time it is shown, and configurations the suite does not supply.
+  the shortest interval admitted. Leaves unproven the interval to the second and configurations the
+  suite does not supply, and observes no time to read a description, which at the interval chosen is
+  the deployer's to judge.
 verification-method: test

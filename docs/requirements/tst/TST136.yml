@@ -1,10 +1,10 @@
 active: true
 derived: false
 header: |
-  a camping photo that answers is fetched at most once in its parent's interval for one box, whatever asks for it
+  a camping photo that answers is fetched at most once in its parent's interval, whatever asks for it
 level: 158
 links:
-- SRS103: TyZA46DET5oNJjPXz98Z8UaobseT5Gd046Z9CFjOw4I=
+- SRS103: NkpcxuSjmdBS6ddA07ThO8hnFAy6WqKYu6dJEPeZoW8=
 normative: true
 rationale: ''
 ref: ''

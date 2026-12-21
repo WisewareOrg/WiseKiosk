@@ -4,7 +4,7 @@ header: |
   a camping read none of whose places comes back with a campground says why, by its cause
 level: 155
 links:
-- SRS102: aa5jqkIXvPVcUlZIr8JV575x2h-l21Z_AXJVvFF4b_Y=
+- SRS102: J1M7PKj0a9HUZbqF0W_qiCUGmy3ZD9URO3OW_0WLoE8=
 normative: true
 rationale: ''
 ref: ''
@@ -29,16 +29,16 @@ references:
   path: frontend/src/lib/moodboard/read.test.ts
   sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
   type: file
-reviewed: djAlZMKSgahVpunFzmFcER1kL6XnU2hRIAyr_yp1yGQ=
+reviewed: TIDWE75JAHo8FATowEGo5tl_Gayyq8wSuOU4MhXknpI=
 status: accepted
 text: |
-  Given a read in which no place comes back with a campground, for each kind of cause, a place
-  having none to show, the source failing and no answer within the time the framework gives one
-  read, apply it, and observe the reading say why by that cause. Given a read in
-  which one place comes back with a campground while every other fails or has none, apply it, and
-  observe that campground handed on and no reason given. Given a read in which no place comes back
-  with a campground, because none has one to show or because the source fails, apply it, and observe
-  the card say why.
+  Given a read in which some place comes back and none with a campground, for each cause its first
+  place meets, having none to show, the source failing and no answer within the time the framework
+  gives one read, apply it, and observe the reading say why by that cause. Given a read in which one
+  place comes back with a campground while every other fails or has none, apply it, and observe that
+  campground handed on and no reason given. Given a read in which some place comes back and none with
+  a campground, because none has one to show or because the source fails, apply it, and observe the
+  card say why.
 verification-justification: |
   Settles the reading saying why by each cause staged exactly when no place comes back with a
   campground, and the rendered card saying why when none has one to show and when the source fails.

@@ -321,7 +321,7 @@ parts of its response
 crafting for its crafts and places
 (SRS081<!-- The crafting module shows every place whose project the backend answers within the time the framework gives one read, whatever happens to its other places -->),
 and camping for its places
-(SRS102<!-- A failure costs the camping card only what failed, and the card says why if and only if no campground is answered in time -->). Why it is not a
+(SRS102<!-- A failure costs the camping card only what failed, and in a read in which any place comes back the card says why if and only if none has a campground -->). Why it is not a
 framework item, and what reopens that, is
 [ADR 0012 rev 4](../decisions/0012-module-requirements-in-tree.md)'s.
 
@@ -472,7 +472,7 @@ requirement owns a figure, the record names the requirement rather than the figu
 suppliers, and the page asks for one place at a time, a free choice that meets
 SRS118<!-- The camping module leaves the display unhindered for as long as it runs, however many places it fills -->,
 each request with the deadline to itself and no read signal
-(SRS102<!-- A failure costs the camping card only what failed, and the card says why if and only if no campground is answered in time -->),
+(SRS102<!-- A failure costs the camping card only what failed, and in a read in which any place comes back the card says why if and only if none has a campground -->),
 the stated exception to the deadline the page gives one read that crafting takes. A cold place
 request's worst case is its source's list where none is held, then the drawn campground's park and
 each of its photos asked one after another, as many as the request names, every call at
