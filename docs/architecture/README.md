@@ -87,7 +87,7 @@ beside them ([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag
 deployment node holds an `instanceOf` a container rather than a copy of it, so the two models name one
 set of containers; a `deployment view` renders them.
 
-**Where a relationship is declared** decides which levels see it ([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
+**A relationship is declared once, at its true endpoints** ([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
 
 **Two relationships sharing endpoints** merge in the computed view ([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md)); a view asks for them separately:
 

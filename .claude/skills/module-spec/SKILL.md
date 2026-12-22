@@ -106,7 +106,7 @@ boundary — over rewording and over abstraction, both tried, the abstracted rea
 second stage — is [§ Writing the module's requirements](../../../docs/contracts/module-contract.md#writing-the-modules-requirements)'s.
 **Do not check a draft against a list of the universals**; the contract refuses a roster.
 
-**So the second stage asks two questions rather than one, and it has three outcomes.** Does a
+**The second stage asks two questions rather than one, and it has three outcomes.** Does a
 framework item say it — if yes, drop the draft. Does the contract itself say it — if yes, the draft
 cites that clause in its own `rationale`, and nothing is promoted and nothing is escalated: the
 contract states structure directly and what it states binds without a tree item behind it

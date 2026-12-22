@@ -285,9 +285,7 @@ jobs:
     name: coverage
     # The unit-test coverage bar (ADR 0005 rev 6, gate 3; docs/CI.md § Unit-test coverage) and a
     # diagnostic, never-gating report over both languages, uploaded as an artifact. This job
-    # runs the same recipe `just verify` depends on — though the required-checks ruleset naming
-    # it a required status check, so a red run here would also block a merge at the platform
-    # level, stays a separate, later action. The recipe body is the one spelling of what runs,
+    # runs the same recipe `just verify` depends on. The recipe body is the one spelling of what runs,
     # here and locally. No secrets: the tests serve over loopback and reach no network origin.
     runs-on: ubuntu-latest
     steps:

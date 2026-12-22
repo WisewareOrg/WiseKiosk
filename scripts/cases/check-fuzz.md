@@ -5,7 +5,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`docs/TESTING.md`](../../docs/TESTING.md)'s Fuzz row; how to run a case is
 [`../README.md`](../README.md)'s.
 
-Every case is a `git archive` of the commit landing `scripts/check-fuzz.py`
+Every case is a `git archive` of the commit landing `scripts/check-fuzz.py`, `97999d05`
 (`scripts/check-fuzz.py`, md5 `5b8e931625be87a6ebf923ff9bdac1f3`; `justfile`, md5
 `f6c7562962a0264b398b266722fd9930`), with the seed applied, then `just check-fuzz` run inside the copy;
 each seed's landing shows in the run itself (the failure it causes, or the count) or in a `grep` of the

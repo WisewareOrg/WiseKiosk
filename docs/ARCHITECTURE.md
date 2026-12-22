@@ -32,7 +32,7 @@ Mermaid artifact and splices it between its marker comments. The workflow is the
 
 **System context (C4 L1)** — the Operator who deploys and configures WiseKiosk, the Viewer it renders
 for, the boundary between them, which is what deploys — the published image and what it serves — and
-the one upstream outside it. Which upstreams the level draws, and when, is
+the upstreams outside it. Which upstreams the level draws, and when, is
 [ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s. The requirements name no supplier:
 which service a box is, is an edit to this repository rather than something the tree obliges.
 

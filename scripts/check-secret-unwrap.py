@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Exactly one non-test reference to the secret type's unwrap method exists in the backend.
 
-ADR 0023 rev 2 guards the secret type's one unwrap site by this lint. What it asserts, over what
-population, and the empty-population failures are docs/CI.md § Module and framework structure.
+ADR 0023 rev 2 guards the secret type's one unwrap site by this lint. What it asserts and the
+empty-population failures are docs/CI.md § Module and framework structure.
 
-The population is the tracked, non-`_test.go` Go files under `backend/`. Tracked rather than on-disk, so an untracked file is invisible to a local run; CI
-checks out every committed file, so the gate binds there — docs/CI.md § Repository shape lists this
-as an exception.
+The population is the tracked, non-`_test.go` Go files under `backend/`. Tracked rather than
+on-disk, so an untracked file is invisible to a local run; CI checks out every committed file, so
+the gate binds there — docs/CI.md § Repository shape lists this as an exception.
 
-The pattern runs over the whole file rather than line by line, so the selector split across a line
+The match runs over the whole file rather than line by line, so the selector split across a line
 break Go accepts is one reference rather than none.
 
 What this has been run against, in both directions: cases/check-secret-unwrap.md

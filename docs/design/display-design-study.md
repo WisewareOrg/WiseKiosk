@@ -186,4 +186,4 @@ and 9 ft, one with the backlight physically blocked, one with every room light o
 earlier constant-veiling-contrast model that assumed a uniform ground and was wrong. The photographs
 render the display's white cold against the room's warm light; it is not perceived in the
 room, so it is a camera artifact rather than a property of the display. Panel dimensions, viewing
-distances and the confirmation that content sits inside the frame are the owner's.
+distances and the confirmation that content sits inside the frame were measured at the installation.

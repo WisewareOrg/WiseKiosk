@@ -2,11 +2,15 @@
 """The previous release and the release under test answer the same mount arguments, one after the
 other.
 
-What it asserts is docs/CI.md § Deployment and bring-up (an image swap preserves the deployment).
-Version is read from the OCI `org.opencontainers.image.version` annotation on the manifest each
-digest names. The previous side's configuration comes from `gh release download`; the side under
-test's comes from `<release-dir>` directly, which lets this check run against a release still only a
-draft, with no published tag to download from.
+docs/CI.md § Deployment and bring-up: the previous digest runs under a mounted configuration and an
+ephemeral published port; is asserted healthy, serving that configuration, and reporting its own
+version; is stopped and removed; the digest under test runs under byte-identical mount arguments and
+is asserted the same way — with no builder invoked at either step. Version is read from the OCI
+`org.opencontainers.image.version` annotation on the manifest each digest names, and the two
+versions must differ, each equalling its own release tag with the leading `v` stripped. The
+previous side's configuration comes from `gh release download`; the side under test's comes from
+`<release-dir>` directly, which lets this check run against a release still only a draft, with no
+published tag to download from.
 
 Usage: image_swap.py <previous-tag> <previous-digest> <tag> <release-dir> <digest>
 """

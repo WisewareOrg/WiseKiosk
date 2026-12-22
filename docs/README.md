@@ -2,8 +2,8 @@
 
 Every fact about WiseKiosk has exactly one canonical home: a document that guarantees it. Every other
 document may cite or summarize that fact, but never restates it as independent content. This table is
-that referenceable definition, and [`CI.md`](CI.md)'s documentation-integrity gates hold it to that
-([ADR 0014 rev 4](decisions/0014-documentation-index-claims-documents.md)).
+that referenceable definition, and [`CI.md`](CI.md)'s documentation-integrity gates hold it to that: every tracked document is claimed by a row unless it sits under a top-level
+dot-directory ([ADR 0014 rev 4](decisions/0014-documentation-index-claims-documents.md)).
 
 Three homes cannot be rows, because a row names a tracked Markdown document: the process rules every
 WisewareOrg repository follows are

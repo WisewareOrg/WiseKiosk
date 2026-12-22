@@ -24,7 +24,7 @@ that.
 
 The gate's demands on the ticket are
 [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
-(PROC-004 type label, PROC-005 milestone, PROC-007 and PROC-008 parent), enforced by
+(PROC-003 open, PROC-004 type label, PROC-005 milestone, PROC-007 and PROC-008 parent), enforced by
 `process-gates.yml`'s `check-branch` job ([`docs/CI.md` § Repository shape](../../../docs/CI.md#repository-shape));
 why they are gated at merge and not at filing is
 [ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md)'s. A ticket with no milestone is unscheduled work rather than
@@ -60,8 +60,7 @@ sed '1{/^---$/!q}; 1,/^---$/d' .github/ISSUE_TEMPLATE/task.md > /tmp/body.md   #
 gh issue create --title "…" --body-file /tmp/body.md --label task --milestone "<title>"
 ```
 
-**`--milestone` takes the title, not the number.** `--milestone 1` fails with `'1' not found`; quote
-them exactly. `gh milestone list` does not
+**`--milestone` takes the title, not the number.** `--milestone 1` fails with `'1' not found`. `gh milestone list` does not
 exist — read the titles with
 `gh api repos/WisewareOrg/WiseKiosk/milestones --jq '.[]|"\(.number) \(.title)"'`. `gh issue create`
 resolves the milestone before creating the issue, so that mistake costs nothing.

@@ -62,8 +62,8 @@ camping needs a key file named by `NPS_API_KEY_FILE` and shows its failure witho
 ```sh
 just serve          # terminal 1: the backend, reloading on change
 just dev            # terminal 2: the page, hot-reloading; /api and /healthz proxy to `just serve`
-just run            # one process: build the bundle, serve the whole app on the service port (no reload)
-just run-container  # build the working tree into the image and run it on the service port (needs Docker)
+just run            # one process: build the bundle, serve the whole app on :8080 (no reload)
+just run-container  # build the working tree into the image and run it on :8080 (needs Docker)
 ```
 
 `compose.dev.yaml` is the local container recipe; the release recipe is `deploy/compose.yaml`, whose
@@ -72,8 +72,8 @@ bring-up is [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)'s.
 ## Running the checks
 
 ```sh
-just                # the gate roster: every check, beside what it asserts or which wise-ci
-                    # action it runs
+just                # the gate roster: every check, with the wise-ci
+                    # action it runs where it runs one
 just verify         # every check the PR gate runs that has a local form (docs/CI.md § Gate wiring)
 uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
