@@ -8,9 +8,6 @@ wiring. The product's obligations live in [`requirements/`](requirements/README.
 against there ([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)). Adding or retiring a gate is
 an edit here and a change to the check, not a specification change.
 
-Where a gate is unbuilt its ticket is named
-([ADR 0005 rev 6](decisions/0005-traceability-gating.md)).
-
 ## What CI provides
 
 Not everything CI does is a gate. These produce material a person acts on.

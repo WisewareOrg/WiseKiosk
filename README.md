@@ -74,7 +74,7 @@ bring-up is [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)'s.
 ```sh
 just                # the gate roster: every check, with the wise-ci
                     # action it runs where it runs one
-just verify         # every check the PR gate runs that has a local form (docs/CI.md § Gate wiring)
+just verify         # the PR-gate checks that need no Docker, emulation or network (docs/CI.md § Gate wiring)
 uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
 

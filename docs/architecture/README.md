@@ -75,7 +75,7 @@ carries an inline `mermaid` fence per diagram — **generated, not hand-maintain
 `arch-export` ([`../../scripts/splice-arch-diagrams.py`](../../scripts/splice-arch-diagrams.py))
 rewrites the region between each `arch-export:begin/end <file>` marker pair from the named artifact
 in `generated/`. A hand edit inside a marker region is overwritten by the next export, and the
-staleness gate reports it (../CI.md § Documentation integrity); the prose around the markers is
+staleness gate reports it ([`../CI.md`](../CI.md#documentation-integrity) § Documentation integrity); the prose around the markers is
 yours to edit.
 
 ## What the model holds, and when an element earns a place

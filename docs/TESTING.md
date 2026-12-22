@@ -264,7 +264,7 @@ construction, so a high number buys confidence it has not earned. Gate on the st
 above; read coverage to find what they missed.
 
 **`just check-coverage` gates a chosen coverage bar over first-party product source**
-([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). Each language's own config holds the number, never this record:
+([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). Each language's own config holds the number, never this record. The two languages differ as follows:
 
 - **Backend** — statement coverage only: Go's own toolchain implements no
   other coverage measure — branch coverage is unimplemented
@@ -272,7 +272,7 @@ above; read coverage to find what they missed.
   per-function statement percentage rather than a distinct measure — so the backend is gated on
   statement coverage, stated rather than approximated with a number the toolchain cannot produce.
 - **Frontend** — the unit and render tiers each write Istanbul coverage; an authored script unions them
-  and holds one bar per file.
+  and holds every file to one bar.
 
 ---
 

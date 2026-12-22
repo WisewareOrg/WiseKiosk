@@ -52,8 +52,7 @@ Tags discriminate rather than inventory (same section).
 
 ## `check-arch-trace` reads both directions
 
-`check-arch-trace` reads both directions
-([`docs/CI.md`](../../../docs/CI.md#documentation-integrity) § Documentation integrity). The rule it enforces, including that the model grows rather than keeping
+The gate is in [`docs/CI.md`](../../../docs/CI.md#documentation-integrity) § Documentation integrity. The rule it enforces, including that the model grows rather than keeping
 an exemption record, is in
 [ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Every accepted item binds.
 
