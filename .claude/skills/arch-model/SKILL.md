@@ -37,16 +37,16 @@ integrity).
 
 ## Which subject
 
-The tier a level answers to, and the coarser item an element may also carry, are
-[ADR 0019 boundary-at-what-deploys-and-tag-tier § Where a tag sits](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
+The tier a level answers to, and the coarser item an element may also carry, are in
+[ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits.
 
 Two rules do the real work, and neither gate can check either:
 
 - **A tag sits where the item obliges the thing it sits on**; that both gates read green either way,
-  and the review obligation that follows, are
-  [ADR 0019 boundary-at-what-deploys-and-tag-tier § What no check sees](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
+  and the review obligation that follows, are in
+  [ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § What no check sees.
 - **Depth does not make the finer placement the right one**
-  ([ADR 0019 boundary-at-what-deploys-and-tag-tier § Where a tag sits](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
+  ([ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Where a tag sits).
 
 Tags discriminate rather than inventory (same section).
 
@@ -54,8 +54,8 @@ Tags discriminate rather than inventory (same section).
 
 `check-arch-trace` reads both directions
 ([`docs/CI.md`](../../../docs/CI.md#documentation-integrity) § Documentation integrity). The rule it enforces, including that the model grows rather than keeping
-an exemption record, is
-[ADR 0019 boundary-at-what-deploys-and-tag-tier § Every accepted item binds](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
+an exemption record, is in
+[ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Every accepted item binds.
 
 The consequence for sequencing: **the model lands in the same change as the status flip**, never
 before or after. An accepted item nothing carries fails one direction; a tag on a `proposed` item

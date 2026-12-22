@@ -13,7 +13,7 @@ description: >-
 `gh issue create --title … --body …` **bypasses the template picker entirely.** All three files in
 [`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label and no
 headings, which is the root cause this skill exists for
-([ADR 0013 work-tracking-invariants](../../../docs/decisions/0013-work-tracking-invariants.md) § Context). No milestone arrives either, which leaves the ticket unscheduled rather than malformed.
+([ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md) § Context). No milestone arrives either, which leaves the ticket unscheduled rather than malformed.
 
 **This skill is advisory.** Nothing forces its use, and a session that does not invoke it is not
 stopped by it. The half with teeth is `process-gates.yml`'s `check-branch` job, which refuses the
@@ -27,13 +27,13 @@ The gate's demands on the ticket are
 (PROC-004 type label, PROC-005 milestone, PROC-007 and PROC-008 parent), enforced by
 `process-gates.yml`'s `check-branch` job ([`docs/CI.md` § Repository shape](../../../docs/CI.md#repository-shape));
 why they are gated at merge and not at filing is
-[ADR 0013 work-tracking-invariants](../../../docs/decisions/0013-work-tracking-invariants.md)'s. A ticket with no milestone is unscheduled work rather than
+[ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md)'s. A ticket with no milestone is unscheduled work rather than
 malformed, and may be filed without one.
 
 ## Type, template and branch are one choice
 
 Picking the type picks the template and the branch prefix
-([ADR 0006 process-gates](../../../docs/decisions/0006-process-gates.md)).
+([ADR 0006 rev 6](../../../docs/decisions/0006-process-gates.md)).
 
 | Type | Template | Branch |
 |---|---|---|
@@ -67,17 +67,17 @@ exist — read the titles with
 resolves the milestone before creating the issue, so that mistake costs nothing.
 
 A template's declared label that the repository lacks is dropped without complaint
-([ADR 0013 work-tracking-invariants](../../../docs/decisions/0013-work-tracking-invariants.md) § Context). Whether `--label` behaves the same way or refuses like `--milestone` has not
+([ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md) § Context). Whether `--label` behaves the same way or refuses like `--milestone` has not
 been tested here, so read the labels back after filing rather than trusting the exit code either way:
 `gh issue view <n> --json labels`.
 
 ## Ordering, and epic membership
 
 **Ordering goes in GitHub's native dependency edges, never in the body**
-([ADR 0013 work-tracking-invariants](../../../docs/decisions/0013-work-tracking-invariants.md)'s ungated, recorded practice).
+([ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md)'s ungated, recorded practice).
 
 **A sub-issue means a shared merge target, not a topic** — which tickets are sub-issues, the parent
-being the ticket anchoring the integration branch, is [ADR 0013 work-tracking-invariants](../../../docs/decisions/0013-work-tracking-invariants.md)'s and
+being the ticket anchoring the integration branch, is [ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md)'s and
 PROC-007/PROC-008 of [`PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md).
 
 The sub-issues endpoint takes the parent's **issue number** in the path but the child's **database
