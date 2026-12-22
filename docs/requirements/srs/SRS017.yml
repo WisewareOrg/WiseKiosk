@@ -4,7 +4,7 @@ header: |
   Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths
 level: 1.41
 links:
-- SYS002: xXBF8S7fRViNn1Xxlser5dAsjIvyk0FFk52G0IbWDRk=
+- SYS002: x0MdiPUXkHKP2rNlBFGQIKfAaGglEBhLVu8d_EZnktE=
 normative: true
 rationale: |
   Decomposes SYS002's<!-- The display's rendering keeps nothing from a viewer --> kiosk-primary,

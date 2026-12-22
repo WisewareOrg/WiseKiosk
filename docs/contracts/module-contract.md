@@ -63,7 +63,7 @@ element the architecture model draws, and the route, cache and rate-bucket key t
 upstream in code. Those are facts about what runs rather than obligations on it.
 
 The roster in [`README.md`](../../README.md) already carries the convention — a capability name with
-its current supplier beside it — and a new module joins it the same way.
+its supplier beside it — and a new module joins it the same way.
 
 ## The six parts
 

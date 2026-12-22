@@ -57,7 +57,7 @@ picker; body follows `.github/ISSUE_TEMPLATE/<file>`."*
 
 ```sh
 sed '1{/^---$/!q}; 1,/^---$/d' .github/ISSUE_TEMPLATE/task.md > /tmp/body.md   # then edit
-gh issue create --title "…" --body-file /tmp/body.md --label task --milestone "v1.1.0"
+gh issue create --title "…" --body-file /tmp/body.md --label task --milestone "<title>"
 ```
 
 **`--milestone` takes the title, not the number.** `--milestone 1` fails with `'1' not found`; quote

@@ -1236,4 +1236,4 @@ workflow or the scripts it names, and no co-change obligation — the requiremen
 deleted, and a co-change registry was rejected above. So a gate removed from the workflow, with its
 section left standing here, reads as live to every reader and to
 [`../SECURITY.md`](../SECURITY.md), which publishes claims resting on it. The correspondence check
-that would close it is #77.
+that would close it is #77 Gate CI.md against the workflow it describes.

@@ -60,7 +60,7 @@ does not hold a leaderboard place — it still reads, in the rotation below.
 
 ### More waits — the rotation
 
-Beneath a plain divider (the label dropped to save vertical space; #309), the rest of
+Beneath a plain divider (the label dropped to save vertical space; #309 Wait-times module — implementation), the rest of
 the park's rides tour through **two at a
 time**, advancing on a configured interval (the same on-an-interval idiom as the weather module's
 series toggle). Every card advances on **one clock the placement owns**, so the cards turn their
@@ -145,7 +145,7 @@ The park name is the card's one prominent step so the identity leads; the wait f
 scans without dominating the name. All figures are `tabular-nums`, so a wait changing under the
 display never shifts the layout and the right-hand column stays aligned down a card. Legibility is not
 traded for width here: the marquee is what a long ride name gives up its width for
-(#309), not the type scale — the header is what fixes the card's own width instead.
+(#309 Wait-times module — implementation), not the type scale — the header is what fixes the card's own width instead.
 
 Within a card, the header, the leaderboard and the More Waits block are set apart by `sm`, the
 card's own gap; the header's text sits `xs` above its divider; leaderboard rows and rotation rows are
@@ -232,6 +232,6 @@ Confirmed against a photograph of the deployed display, not a monitor (the desig
 - the marquee's scroll speed and hold timing read comfortably at the deployed viewing distance, and
   whether a name long enough to be cut short by the rotation interval is a real loss at the deployed
   geometry;
-- whether the schema's floor reach still covers the longest ride name after a roster or grid
+- whether the reach at the schema's floor still covers the longest ride name after a roster or grid
   change — the floor was measured against one configured roster at one card width, and nothing
   re-checks it.

@@ -4,7 +4,7 @@ header: |
   The laid-out regions keep clear of the display edge
 level: 37
 links:
-- SYS002: xXBF8S7fRViNn1Xxlser5dAsjIvyk0FFk52G0IbWDRk=
+- SYS002: x0MdiPUXkHKP2rNlBFGQIKfAaGglEBhLVu8d_EZnktE=
 normative: true
 rationale: |
   A panel set in a frame, or driven by a television that overscans, does not present its own edge to
@@ -15,11 +15,11 @@ rationale: |
   How deep the band runs is not this item's but the deployment's, since the mask is:
   SRS035<!-- The masked edge band is the deployment's to declare --> carries that.
   It is stated over the regions the page lays out rather than over everything it renders, because
-  content too large for its region overflows that region and can therefore cross
+  content too large for its region overflows that region (decided 2026-08-08) and can therefore cross
   any band. How far it overflows follows from the region the operator gave it and the data upstream
   returned, neither of which the page chooses; where it puts the regions, it does.
 ref: ''
-reviewed: 1bkRaTfdXXbZg_6UH11lv8RPOeJ4Z7KCzPnJ0tJik7E=
+reviewed: gjzXZrH2H3ojm5uE4eiNBz3CMEdqhYQKOULJkzWtcBQ=
 status: accepted
 text: |
   No region the display page lays out shall enter a band along any edge of the display, the band's
