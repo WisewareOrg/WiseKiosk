@@ -164,9 +164,7 @@ without a detected race.
 ## Backend fuzz
 
 Every backend fuzz target runs under `go test -fuzz` for a fixed ten seconds, one invocation per
-target, in `check-fuzz`, whose roster is every `Fuzz*` function `go test -list` finds. The module
-contract requires targets over the response parsers of a module's shaping library and a module's own
-request validation. Every target asserts no panic and no hang
+target, in `check-fuzz`, whose roster is every `Fuzz*` function `go test -list` finds. Every target asserts no panic and no hang
 within the budget; a target over a shaping parser may additionally assert its result is
 deterministic across two calls on the same bytes. What they must guarantee is
 [`TESTING.md`](TESTING.md)'s Fuzz row; the rejected alternatives and the reopen premise are recorded on
@@ -1008,9 +1006,7 @@ violate any of them, so they are checks here rather than obligations there.
   output type, and the shaping unit tests run against a transport
   that panics on use (#12).
 - **Exactly one non-test reference unwraps the confined secret type.**
-  [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) makes the secret type unemittable and
-  then rests the structural half of that on the unwrap being singular and reviewable — *"the sole call
-  site that unwraps it to the raw value is guarded by a lint"*. This is that lint: over the tracked,
+  [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) guards the secret type's one unwrap site by a lint. This is that lint: over the tracked,
   non-`_test.go` Go files under `backend/`, references to the type's unwrap method are counted and any
   count other than one fails, naming every site. Test files are exempt by decision — the unit tier
   proving the redaction paths cannot do so without unwrapping — which is also the gate's widest hole:
@@ -1100,6 +1096,8 @@ already decided, which is what makes it a check and not a want.
   second spelling to drift (#101 CI-invokes-just, which retired the authored comparison check with
   that defect class). What enforces the wiring is execution itself: a step invoking a recipe the
   justfile does not define fails its job loudly, and a recipe edit is an edit to what CI runs.
+  A recipe's `[doc()]` string and a step's `name:` label a check and do not restate its assertion,
+  which is this document's.
   **The CI steps below are exceptions with no local form**, named here and machine-checked nowhere:
   secret scanning (gitleaks — walks history a checkout's tree does not carry), `pr-title` and
   `repo-floor` (wise-ci actions with no local form at all — no PR title or repository ruleset
@@ -1215,22 +1213,17 @@ gets spelled.
 [`requirements/`](requirements/README.md), verified by tests that trace to it. A gate here can block a
 merge; only the tree can say the system is wrong.
 
-**How work is tracked, beyond the ticket a branch names.** Three things were weighed and deliberately
-left ungated ([ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)). Ordering lives in GitHub's
-native dependency edges and never in a `⛔ Blocked by:` line in a body: the practice is adopted, but a
-literal-string ban flags the very documents that forbid the line, and is respelled for free — what
-enforces it is that there is no second place to write ordering. Whether a ticket should be rescoped
-or closed, which close-reason applies, whether a scope is correct, and whether a body's acceptance
-condition is any good are judgment, and a gate pretending to decide them would be theatre. And a body
+**How work is tracked, beyond the ticket a branch names.** Ordering and whether a ticket should be
+rescoped or closed are deliberately left ungated; the weighing and the
+rejected alternatives are [ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)'s. A body
 need not carry its template's headings — templates churn, and gating them buys a re-review of every
 ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
 malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work, and the milestone is
 checked when a pull request from the ticket's branch is opened.
-A scheduled read-only sweep over every open issue would close the malformed case; it was rejected as more machinery
-than a backlog small enough to read by eye has earned, and it is the named remedy if the drift
-recurs.
+A scheduled sweep over every open issue was rejected, with the remedy named if the drift recurs, in
+[ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md).
 
 **Test architecture.** Which tier a test belongs to and what that tier guarantees is
 [`TESTING.md`](TESTING.md). A tier organises tests; a gate is a condition on merging, and several

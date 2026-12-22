@@ -103,8 +103,8 @@ settles on, with the reasoning in brief.
 installation. It is not configuration; the software never reads it.
 
 **Type-size floor — 1.4% of the display's height**, read as computed `font-size` ÷ viewport height
-(font-size, not cap height). This is the owner-reported *marginal* edge of legibility at the nominal
-6 ft — the smallest a glyph may be, not a comfortable size — so every step of the type scale above
+(font-size, not cap height). This is the owner-reported *marginal* edge of legibility at the design
+distance — the smallest a glyph may be, not a comfortable size — so every step of the type scale above
 clears it, `caption` (1.7vh) by ≈21%. A floor set at the *comfortable* size instead would sit above
 `caption` and force the scale up; the floor guarantees legibility, and `caption` —
 glanced meta-text — is deliberately authored near it, sustained reading sitting at the larger steps.

@@ -21,7 +21,7 @@ Each tier states what it **guarantees** and when it runs.
 | **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
 | **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
 | **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path; unbuilt, tracked by #99 upstream contract checks |
-| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to every backend fuzz target (the module contract requires them over the response parsers of a module's shaping library and a module's own request validation), within a fixed ten-second search budget | this document | Every commit, in CI |
+| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to every backend fuzz target, within a fixed ten-second search budget | this document | Every commit, in CI |
 
 The canary tier's guarantee rests on planting: a sweep that never proves the value *reached* the
 backend passes on a backend that never held one, so each canary case asserts the upstream saw the
@@ -33,8 +33,7 @@ not a claim of coverage beyond it.
 
 ### Where a backend test goes
 
-Every backend test is a Go test, and the whole tier is one `go test ./...` inside `just check-go`,
-with the `internal/` packages run again under the race detector
+Every backend test is a Go test, and the whole tier is one `go test ./...` inside `just check-go`
 ([`CI.md § Backend build, vet and tests`](CI.md#backend-build-vet-and-tests)). Nothing is held back
 behind a build tag or a short-mode skip, so a backend test runs by existing — which is what makes its
 *location* the thing an author has to get right. The one platform constraint is the footprint tier's
@@ -265,34 +264,15 @@ construction, so a high number buys confidence it has not earned. Gate on the st
 above; read coverage to find what they missed.
 
 **`just check-coverage` gates a chosen coverage bar over first-party product source**
-(gate 3, [ADR 0005 rev 6](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
-it proves source is exercised, not that a `TST` item claims it. Each language's own config holds the
-number — `backend/.testcoverage.yml`, `frontend/coverage-thresholds.json` — never this record. One
-tool for the backend, an authored script over two tools for the frontend:
+([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). Each language's own config holds the number, never this record:
 
-- **Backend** — `go-test-coverage` against a `-coverpkg=./...` profile, the **statement**-coverage
-  bar `backend/.testcoverage.yml` configures, per-file and total. Go's own toolchain implements no
+- **Backend** — gated on **statement** coverage ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). Go's own toolchain implements no
   other coverage measure — branch coverage is unimplemented
   ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function" coverage is a
   per-function statement percentage rather than a distinct measure — so the backend is gated on
   statement coverage, stated rather than approximated with a number the toolchain cannot produce.
-- **Frontend** — the unit tier (`@vitest/coverage-istanbul`) and the render tier
-  (`vite-plugin-istanbul`, torn down into a `coverage-final.json` by
-  `tests/render/coverage-teardown.ts`) each instrument the same `.ts`/`.svelte` sources and write
-  their own Istanbul coverage; neither Vitest nor Playwright carries a threshold of its own.
-  `frontend/scripts/merge-coverage.ts` unions the two via `istanbul-lib-coverage` and enforces the
-  one bar value in `frontend/coverage-thresholds.json`, per file, across all four metrics —
-  line, branch, function and statement. Its **completeness guard** fails the run if a file either
-  tier is meant to instrument carries no coverage at all — the population is read from each tier's
-  own instrumentation glob, so a file either tier stops importing is caught rather than
-  silently absent from the report; a `.svelte` file, render-tested rather than Vitest-tested, is
-  covered by the render tier's own union member instead of reading a permanent, false 0%.
-
-`check-coverage` is folded into `just verify`, and runs each command in sequence, stopping at the
-first one under its bar — a run where the backend fails does not reach the frontend commands. After
-both gates, `gcov2lcov` converts the backend's Go coverprofile to lcov and `grcov` merges it with the
-frontend's own `merge-coverage.ts`-emitted lcov into one further, diagnostic-only HTML report over
-both languages together; neither gate's threshold or exit status is affected by it.
+- **Frontend** — the unit and render tiers each write Istanbul coverage; an authored script unions them
+  and holds one bar per file ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)).
 
 ---
 

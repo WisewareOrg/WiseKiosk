@@ -105,8 +105,7 @@ panel geometry: at the deployed panel and 6 ft, **1.85 % of display height reads
 1.39 % is marginal**. Expressed as a fraction of display height the floor is resolution-independent —
 it survives a 4K panel and an overscan change without a second set of figures, which the deployed
 fixed-pixel design cannot. The styling contract's **Calibrated bounds** pins the operative figure at
-that marginal end: the floor guarantees legibility, not comfort. Glanced meta-text — a unit, a
-timestamp — is authored near it deliberately; sustained reading sits at the larger steps, well above.
+that marginal end.
 
 ## The mirror is the product
 
@@ -126,7 +125,7 @@ bottom-anchored and grows upward, so content volume — not viewport width — i
 The safe-area inset the deployed layout holds its regions clear of — 5.6 % of display height, the
 dashed frame in the figure — is this installation's own bezel allowance, not a design default:
 SRS035<!-- The masked edge band is the deployment's to declare --> makes the edge band the
-deployment's to declare, and the styling contract defaults it to zero where none is supplied.
+deployment's to declare.
 
 ## What the two constraints do together
 

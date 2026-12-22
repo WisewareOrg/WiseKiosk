@@ -47,10 +47,8 @@ just site-build      # regenerate generated/, then build the site with -W
 just check-site      # the CI gate: just site-build, part of `just verify`
 ```
 
-`just check-site` runs the exact commands CI runs (see
-[`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml), job `docs-site`): the
-transform, the explorer-asset copy, then `sphinx-build -W -b html -c docs/site docs docs/site/_build/html`. `-W` turns any
-Sphinx warning — a broken cross-reference, an orphaned page — into a build failure.
+`just check-site` runs `just site-build`, the recipe CI runs; what it asserts, and does not, is
+[`../CI.md`](../CI.md) § Documentation integrity's.
 
 ## Adding a document to the nav
 
@@ -90,17 +88,13 @@ hand-edited.
 ## Deployment
 
 A separate workflow, [`../../.github/workflows/pages.yml`](../../.github/workflows/pages.yml), builds
-this site and deploys it to GitHub Pages on push to `main`. It runs the same build commands as
-`check-site` and holds `pages: write` + `id-token: write` via OIDC — no stored credentials.
-`checks.yml` stays read-only (ADR 0004 rev 3).
+this site and deploys it to GitHub Pages on push to `main`. Its privilege is [ADR 0004 rev 3](../decisions/0004-docs-site-sphinx-needs.md)'s and
+[`../CI.md`](../CI.md) § Action pins and workflow privilege's.
 
-No document in this repository references the deployed site's URL: the repo stays self-contained and
-loses nothing if Pages disappears.
+No document in this repository references the deployed site's URL.
 
 ## What this silo deliberately does not do
 
-- **No versioned docs, no PDF export, no custom theming beyond a stock theme** — each is abstraction
-  without a second consumer.
-- **No `needflow` link graph.** sphinx-needs' `needflow` directive needs either PlantUML (a JVM
-  dependency) or Graphviz, and Graphviz is not guaranteed to be present on every machine this silo is
-  built on; see the note in [`traceability.md`](traceability.md).
+- **What is deliberately unbuilt** (versioned docs, PDF export, theming beyond a stock theme) is
+  [ADR 0004 rev 3](../decisions/0004-docs-site-sphinx-needs.md)'s.
+- **No `needflow` link graph** — see the note in [`traceability.md`](traceability.md).

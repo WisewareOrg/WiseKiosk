@@ -2,11 +2,8 @@
 
 Every fact about WiseKiosk has exactly one canonical home: a document that guarantees it. Every other
 document may cite or summarize that fact, but never restates it as independent content. This table is
-that referenceable definition, and [`CI.md`](CI.md)'s documentation-integrity gates hold it to that:
-a citation resolves, and every tracked document is claimed by a row here unless it sits under a
-top-level dot-directory, which holds machinery rather than documents. There is no exclusions list
-([ADR 0014 rev 4](decisions/0014-documentation-index-claims-documents.md)); excluding anything else
-takes an edit to the check.
+that referenceable definition, and [`CI.md`](CI.md)'s documentation-integrity gates hold it to that
+([ADR 0014 rev 4](decisions/0014-documentation-index-claims-documents.md)).
 
 The scope is facts *about WiseKiosk*. How a particular piece of code works is a fact about that code,
 not about the product — it has no home in this table and belongs beside the code it explains.

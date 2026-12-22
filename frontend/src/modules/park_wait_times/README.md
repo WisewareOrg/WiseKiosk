@@ -31,8 +31,7 @@ park holds its place, and the cycling happens *inside* each card rather than bet
 A card is the display's bordered, rounded treatment for one self-contained reading — the same idiom
 the weather module uses for its stat and day cards, drawn in `--emission-stroke` at
 `--divider-stroke-width × 2` with a `--space-sm` radius. Several independently-labelled park lists
-sharing one region is the exact case the styling contract's grouping vocabulary is built for (its
-decision rule, *three parks' wait lists sharing one region*); the card outline earns its place there.
+sharing one region earns the card outline under the styling contract's grouping vocabulary.
 The separation is carried first by the grid's spacing, so a bright reflection erasing the outline
 does not collapse one park into the next.
 
@@ -120,7 +119,7 @@ pages is the tick that returns every column home and starts it moving again, so 
 name restarting are one event on one clock rather than two cadences drifting apart. A name needing
 more travel than its reach — `(rotation_interval_seconds − HOLD_HOME_S) × MARQUEE_PX_PER_S`, the
 distance travelled before the rotation tick (`frontend/src/lib/marquee/marquee-clock.ts`) — is cut
-short by that reset rather than scrolling faster to fit. At the schema's eight-second floor the reach
+short by that reset rather than scrolling faster to fit. At the schema's floor the reach
 covers the longest configured-park ride name measured at the deployed viewport, but a long enough
 name is read in part rather than in full.
 
@@ -233,6 +232,6 @@ Confirmed against a photograph of the deployed display, not a monitor (the desig
 - the marquee's scroll speed and hold timing read comfortably at the deployed viewing distance, and
   whether a name long enough to be cut short by the rotation interval is a real loss at the deployed
   geometry;
-- whether the eight-second floor's reach still covers the longest ride name after a roster or grid
+- whether the schema's floor reach still covers the longest ride name after a roster or grid
   change — the floor was measured against one configured roster at one card width, and nothing
   re-checks it.

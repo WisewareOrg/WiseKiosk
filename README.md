@@ -5,8 +5,7 @@ A config-driven smart-mirror display. A full-screen browser page renders a fixed
 favequilts.com feeds), and `camping` (National Park Service campground and park records) — from a handful of public APIs, running unattended on a display
 behind one-way glass. What that glass returns where the display carries nothing is the point rather
 than a side effect: the page spends what light it spends on what it presents,
-and next to none anywhere else, so the surface it does not fill is mirror (SYS008<!-- The surface carrying no content is a mirror -->). How much that
-is follows from the configuration — a deployment that fills the display has chosen to. The page defines the display's regions;
+and next to none anywhere else, so the surface it does not fill is mirror (SYS008<!-- The surface carrying no content is a mirror -->). The page defines the display's regions;
 the configuration names which one each module goes in
 (SYS002<!-- The display's rendering keeps nothing from a viewer -->,
 SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths -->); there
@@ -53,7 +52,8 @@ Nothing is inherited from any prior mirror framework, and there is no compatibil
 
 ## Running it locally
 
-The backend serves the page, `/api/*` and `/healthz` from one origin. These recipes run the whole
+The backend serves the page, `/api/*` and `/healthz` from one origin, on the port
+[ADR 0020 rev 7](docs/decisions/0020-release-artifact-set-and-operator-tooling.md) fixes. These recipes run the whole
 app against the working tree — no configuration authored by hand, no edit to the shipped recipe. The
 local display configuration is seeded from `deploy/config.example.json` into the gitignored
 `frontend/public/config.json` on first run, and edited there; weather is keyless (Open-Meteo), so it is live with no secrets to supply;
@@ -62,8 +62,8 @@ camping needs a key file named by `NPS_API_KEY_FILE` and shows its failure witho
 ```sh
 just serve          # terminal 1: the backend, reloading on change
 just dev            # terminal 2: the page, hot-reloading; /api and /healthz proxy to `just serve`
-just run            # one process: build the bundle, serve the whole app on :8080 (no reload)
-just run-container  # build the working tree into the image and run it on :8080 (needs Docker)
+just run            # one process: build the bundle, serve the whole app on the service port (no reload)
+just run-container  # build the working tree into the image and run it on the service port (needs Docker)
 ```
 
 `compose.dev.yaml` is the local container recipe; the release recipe is `deploy/compose.yaml`, whose
@@ -74,14 +74,11 @@ bring-up is [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)'s.
 ```sh
 just                # the gate roster: every check, beside what it asserts or which wise-ci
                     # action it runs
-just verify         # every check the PR gate runs that has a local form — the wise-ci checks with
-                    # a local form are excluded, and pr-title and repo-floor have no local form at
-                    # all (docs/CI.md § Gate wiring)
+just verify         # every check the PR gate runs that has a local form (docs/CI.md § Gate wiring)
 uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
 
-`mise.toml` and `mise.lock` pin the toolchain `just verify` runs on, and CI installs from the same
-lock. On a fresh host, install [mise](https://mise.jdx.dev/), then run `mise install` in the clone.
+`mise.toml` and `mise.lock` pin the toolchain `just verify` runs on. On a fresh host, install [mise](https://mise.jdx.dev/), then run `mise install` in the clone.
 `just verify` sees those tools through the shell hook (`mise activate`) or a `mise exec --` prefix.
 
 The Python tooling is one project at the root: a Python dependency is declared in the root
@@ -102,8 +99,8 @@ configured, this repo's hook layer on demand via `just check-hooks`, and the bin
 
 **The requirements tree is the specification.** Every obligation WiseKiosk is built against is a
 numbered item in [`docs/requirements/`](docs/requirements/README.md) — system needs (`SYS`)
-decomposed into testable "shall" statements (`SRS`), each traced to a verification item (`TST`), with
-CI failing on a broken chain. If a statement is normative, it has an ID. The documents below mostly
+down to verification items (`TST`), gated as the [tree's README](docs/requirements/README.md)
+describes. If a statement is normative, it has an ID. The documents below mostly
 explain, orient, and cite rather than oblige.
 
 - [`docs/README.md`](docs/README.md) — the documentation index: which document guarantees which kind
@@ -116,11 +113,7 @@ explain, orient, and cite rather than oblige.
 - [`docs/decisions/`](docs/decisions/README.md) — the decisions that carried a rejected alternative.
 - [`docs/contracts/module-contract.md`](docs/contracts/module-contract.md) — the six-part contract
   for adding a display module.
-- [`docs/CI.md`](docs/CI.md) — every check on the repository: what CI provides, what blocks a merge,
-  and what each gate is allowed to let through. None of it is a requirement — it constrains the
-  repository, not the running system.
-- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — what a deployment must do to reach a running kiosk and
-  to move between published digests: bring-up, the recipe's shipped defaults, and upgrade. Obligations
-  on what ships rather than on the running system, so they are here rather than in the tree.
+- [`docs/CI.md`](docs/CI.md) — every check on the repository.
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — what a deployment must do to reach a running kiosk.
 - [The WisewareOrg contributing guide](https://github.com/WisewareOrg/.github/blob/main/CONTRIBUTING.md)
   — how to take part: issues, branches, and getting a change merged.

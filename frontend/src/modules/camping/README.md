@@ -175,7 +175,7 @@ campground's turns, so the divider never moves.
   else its park's where the park lies in exactly one state, else none; a mailing address is never
   read for it. Where there is none (one campground in the records measured, in a park spanning two
   states), the line is the park alone. It is set in a park card's hours style — the section-header
-  size (1.9vh), **mixed case**, at `--type-body-weight` — the quieter peer under the title, as the
+  size, **mixed case**, at `--type-body-weight` — the quieter peer under the title, as the
   hours line is beside a park's name. Park names are written out in full, never abbreviated: "NRA" or
   "NHP" mean nothing to a general viewer.
 
@@ -307,9 +307,7 @@ header divider, the divider between the paragraphs, the card outline and the bar
 `--emission-stroke` below the emission ceiling. The photograph is the one thing on the card whose
 colours are its own.
 
-**The card's outline is a stated exception to the styling contract's grouping rule.** The rule
-reserves an outline for a region that stacks two or more independently-labelled items, and says a
-single module's content "does not earn one on density alone". Camping is one card, one reading, and
+**The card's outline is a stated exception to the styling contract's grouping rule.** Camping is one card, one reading, and
 earns its outline on a ruling instead — one card in the display's shared card language — not
 on the rule. Inside the card, the divider between the park's paragraph and the campground's is the
 lighter device the rule prefers.

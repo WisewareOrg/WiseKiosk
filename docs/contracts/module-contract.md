@@ -63,8 +63,7 @@ element the architecture model draws, and the route, cache and rate-bucket key t
 upstream in code. Those are facts about what runs rather than obligations on it.
 
 The roster in [`README.md`](../../README.md) already carries the convention — a capability name with
-its current supplier beside it, `weather` for Open-Meteo and `park_wait_times` for
-themeparks.wiki — and a new module joins it the same way.
+its current supplier beside it — and a new module joins it the same way.
 
 ## The six parts
 
@@ -88,8 +87,7 @@ themeparks.wiki — and a new module joins it the same way.
    frontend/backend boundary.
 3. **Tests** *(every module).* A render test for the component, and — for an upstream-backed module —
    unit tests for the shaping library, and fuzz targets for the shaping library's parser and for the
-   module's own request validation, each run by `check-fuzz` and each wrapping its own call in
-   a per-input wall-clock deadline that fails the test and names the target if a hang reaches it
+   module's own request validation, each run by `check-fuzz`
    ([`CI.md § Backend fuzz`](../CI.md#backend-fuzz)). What they must cover is
    [`TESTING.md`](../TESTING.md)'s, not this document's; that the tests exist and sit where the
    runner reaches them is gated
@@ -535,16 +533,13 @@ on the same terms and in list order, for each photo the request names that has n
 the mood board's record does not hold, adding each that lands in its list position; a landed photo is
 not asked for again, and the card's reselection stays a day from its draw. A place none of whose
 campground's photos is admitted is answered with the first failure met, by its cause, and chosen for
-afresh on the next read. Each photo is shaped as crafting's is:
-cut about its centre to the box's proportions, scaled down and never up, and encoded as a JPEG at
-quality 85, with a transparent area left black. The key travels as a request header, which keeps it out of every cached answer's key and out of any failure that echoes an address, the leak paths
+afresh on the next read. Each photo is shaped as crafting's is. The key travels as a request header, which keeps it out of every cached answer's key and out of any failure that echoes an address, the leak paths
 SRS008<!-- No secret value in any backend output -->
 names; SRS091<!-- The deployer's key for the camping module's source reaches no host but its records host -->
 obliges only that it reaches no host but the records host. A request names a place and a number of photos within
 the configuration's bounds
 (SRS092<!-- A deployer sets how many campgrounds the camping module shows, how many photos each and how long each is shown, no shorter than its turns need, and no other value -->),
-and a box whose width and height are each at least 1, with no upper bound: the photo is never
-enlarged, so the box does not bound what the route allocates.
+and a box on crafting's terms.
 
 *Two figures beyond the enumeration's list.* It asks its source's list with a limit of 1,000, one
 and a half times the 665 campgrounds of the list the records cap is argued from, so one answer
