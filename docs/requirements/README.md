@@ -13,7 +13,7 @@ A V-model tree — needs on the left, verification on the right:
 
 | Prefix | Document | Holds | Links up to |
 |---|---|---|---|
-| `SYS` | [`sys/`](sys) | Stakeholder / system-level needs (the validation anchor), framework and per-module alike | — (top) |
+| `SYS` | [`sys/`](sys) | Stakeholder / system-level needs the SRS trace to, framework and per-module alike | — (top) |
 | `SRS` | [`srs/`](srs) | Decomposed, testable "shall" statements | `SYS` |
 | `TST` | [`tst/`](tst) | One item per test/check; one `references` entry per verifying site, naming the file and — where a runner discovers the test — the `keyword` declaring it | `SRS` |
 

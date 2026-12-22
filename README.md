@@ -45,8 +45,6 @@ an edit and a page reload rather than a redeployment
 
 Nothing is inherited from any prior mirror framework, and there is no compatibility layer.
 
-> **Status: bootstrapping (pre-code).** The specification is written; no application code exists yet.
-
 ## Stack
 
 - **Backend:** Go — a thin, stateless REST proxy. See [ADR 0001 rev 1](docs/decisions/0001-backend-language-go.md).
@@ -113,10 +111,8 @@ explain, orient, and cite rather than oblige.
 - [`docs/requirements/`](docs/requirements/README.md) — the specification, and how the tree is gated
   ([ADR 0002 rev 5](docs/decisions/0002-requirements-management-doorstop.md),
   [ADR 0005 rev 6](docs/decisions/0005-traceability-gating.md)).
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — the living description of the system as built
-  (a skeleton until code lands).
-- [`docs/TESTING.md`](docs/TESTING.md) — the test architecture, written as a specification before any
-  tests exist.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — the living description of the system as built.
+- [`docs/TESTING.md`](docs/TESTING.md) — the test architecture, written as a specification.
 - [`docs/decisions/`](docs/decisions/README.md) — the decisions that carried a rejected alternative.
 - [`docs/contracts/module-contract.md`](docs/contracts/module-contract.md) — the six-part contract
   for adding a display module.

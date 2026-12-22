@@ -49,7 +49,7 @@ just check-site      # the CI gate: just site-build, part of `just verify`
 
 `just check-site` runs the exact commands CI runs (see
 [`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml), job `docs-site`): the
-transform, then `sphinx-build -W -b html -c docs/site docs docs/site/_build/html`. `-W` turns any
+transform, the explorer-asset copy, then `sphinx-build -W -b html -c docs/site docs docs/site/_build/html`. `-W` turns any
 Sphinx warning — a broken cross-reference, an orphaned page — into a build failure.
 
 ## Adding a document to the nav

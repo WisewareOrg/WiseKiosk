@@ -19,7 +19,7 @@ The campground and park names and both paragraphs are the National Park Service 
 text, authored by the NPS and so a public-domain US federal work; they are not live data. The
 photograph is a stand-in of the place rather than the campground: the Wikimedia Commons file "Close
 view of Split Mountain, Dinosaur National Monument, 2009.jpg" by DimiTalen, released under CC0 1.0. The
-closed card carries this spec's proposed nothing-to-show sentence (_States_, below). The PNG is reduced
+closed card carries this spec's nothing-to-show sentence (_States_, below). The PNG is reduced
 to 256 colours to stay under the repository's file-size limit.*
 
 It is **not** a requirement. Composition is deliberately outside the requirements tree (the

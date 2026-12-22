@@ -13,7 +13,7 @@ in this directory; nothing depends on it at app build or runtime.
 
 ```
 docs/architecture/
-  package.json          pins `likec4` (the repo's first npm manifest); dev-only
+  package.json          pins `likec4`; dev-only
   package-lock.json     committed lockfile — `npm ci` installs exactly this
   model/
     wisekiosk.likec4    specification for both models + the logical one (elements, relationships)
@@ -60,14 +60,14 @@ Two properties are enforced, both browser-free and both run in CI:
   *first* in `arch-export` because `codegen` alone does **not** fail on a broken model — validation
   is the real gate.
 - **The generated outputs are not stale**, per the same gate. `just check-arch` regenerates
-  everything, then `git diff --exit-code docs/architecture/ docs/ARCHITECTURE.md`. If the committed
+  everything, then `git add --intent-to-add -- docs/architecture/` and
+  `git diff --exit-code HEAD -- docs/architecture/ docs/ARCHITECTURE.md`. If the committed
   artifacts — or the diagrams spliced into `ARCHITECTURE.md` — don't match what the current model
   produces, CI fails:
   the same "CI fails on stale generated code" rule the boundary contract and config schema live
   under. The `architecture` job in
-  [`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml) runs the byte-identical
-  commands, inlined rather than reached through `just`, which that job does not install; `check-arch`
-  is part of `just verify`.
+  [`../../.github/workflows/checks.yml`](../../.github/workflows/checks.yml) runs `just check-arch`;
+  `check-arch` is part of `just verify`.
 
 ## Rendering (browser-free)
 

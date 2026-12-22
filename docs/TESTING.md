@@ -1,8 +1,7 @@
 # Test architecture
 
-A **specification**, not a description. It is written before the tests exist, so it says what tests
-must *prove* — not what some accumulated suite happens to do. A strategy written first is
-enforceable; one reverse-engineered from existing tests only ratifies whatever accumulated. It is
+A **specification**, not a description. It says what tests
+must *prove* — not what some accumulated suite happens to do. It is
 reviewed on a schedule (see [Review cadence](#review-cadence)).
 
 ---
@@ -21,7 +20,7 @@ Each tier states what it **guarantees** and when it runs.
 | **Bounded footprint** | A backend driven under sustained mixed load — cached, uncached, rejected and failing requests together — ends where it started on memory, open descriptors and goroutines, so nothing it holds grows across a continuous run | SRS022<!-- A bounded running footprint --> | Every commit, in CI |
 | **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
 | **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
-| **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path |
+| **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path; unbuilt, tracked by #99 upstream contract checks |
 | **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to every backend fuzz target (the module contract requires them over the response parsers of a module's shaping library and a module's own request validation), within a fixed ten-second search budget | this document | Every commit, in CI |
 
 The canary tier's guarantee rests on planting: a sweep that never proves the value *reached* the

@@ -152,7 +152,7 @@ survives unexamined into a rebuild.
 
 Independent of the width budget above, a vertical overflow is not hypothetical either. The deployed
 layout leaves a 200 px gap between the clock and the top of the park stack — one module of headroom;
-a seventh park, or the compliments module the roster includes and this configuration omits, grows
+a seventh park grows
 into the clock. The failure is already reproducible at 1280×800, not a future risk.
 
 ## What belongs in the specification

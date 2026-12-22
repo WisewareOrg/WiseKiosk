@@ -239,7 +239,7 @@ full-white content curve stroke — deliberately provisional pixel figures an au
 place rather than a calibrated bound this contract fixes, so their values stay in `app.css` alone.
 Alongside the tokens, `app.css` also carries a small set of shared CSS classes for an idiom two or
 more modules reach for identically in shape — not size, weight or placement, which stay the
-consuming module's own. The uppercase-tracked label and tabular-figure classes above are the first
+consuming module's own. The uppercase-tracked label and tabular-figure classes are the first
 of these, permitted for cross-module coherence: the weather module is their first consumer, with
 the clock module's own recompose (ticket #236, "recompose the clock module") the concrete second
 (owner, 2026-09-03). A module's own layout, and anything not shared by name with another module,

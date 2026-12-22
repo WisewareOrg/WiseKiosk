@@ -116,10 +116,10 @@ Docker daemon being enabled at boot, which is host provisioning and outside what
 The recipe carries no user, because the image declares one and a second declaration is a second place
 for it to drift from.
 
-**What the recipe cannot yet carry** is the secret channel.
+**The recipe carries the secret channel commented out.**
 SYS003<!-- A deployment is parameterised from outside the image --> obliges secrets to arrive from the
-deployment environment; which mechanism delivers them is #73 secret delivery mechanism and #74 keeping
-secrets out of client output, and the recipe is incomplete in that respect until they land.
+deployment environment; the mechanism is
+[ADR 0024 rev 1](decisions/0024-secret-file-delivery.md)'s.
 
 ## The health signal
 

@@ -8,8 +8,7 @@ wiring. The product's obligations live in [`requirements/`](requirements/README.
 against there ([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)). Adding or retiring a gate is
 an edit here and a change to the check, not a specification change.
 
-**Most of what follows is not built yet.** The gates are described in the tense they will run in;
-where a gate is unbuilt its ticket is named. That is how this project records scoped work
+Where a gate is unbuilt its ticket is named
 ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)).
 
 ## What CI provides
@@ -229,10 +228,7 @@ gates, `gcov2lcov` (also pinned in `backend/go.mod`'s `tool` block, run from `ba
 relative `SF:` paths resolve) converts the backend's Go coverprofile to lcov, and `grcov` merges it
 with the frontend's own `merge-coverage.ts`-emitted lcov into one further, diagnostic-only HTML
 report unioning both languages, uploaded as CI's `coverage-report` artifact; neither gate's
-threshold or exit status is affected by it. `coverage`'s CI job runs the same recipe as `verify` —
-though the required-checks ruleset naming that job a required status check, so a merge bypassing
-`verify` locally would also be blocked by a red run at the platform level, stays a separate, later,
-owner-driven action, not designed here.
+threshold or exit status is affected by it. `coverage`'s CI job runs the same recipe as `verify`.
 
 ## Image tests
 
@@ -1247,5 +1243,4 @@ workflow or the scripts it names, and no co-change obligation — the requiremen
 deleted, and a co-change registry was rejected above. So a gate removed from the workflow, with its
 section left standing here, reads as live to every reader and to
 [`../SECURITY.md`](../SECURITY.md), which publishes claims resting on it. The correspondence check
-that would close it is #77, and it is not buildable until enough of the gates described here exist to
-compare against.
+that would close it is #77.

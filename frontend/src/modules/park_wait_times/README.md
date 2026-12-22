@@ -1,7 +1,7 @@
 # Park wait-times — UI design spec
 
 How the theme-park wait-times module composes its content on the display. This is the visual half of
-the module's specification — the composition the module's component (built in phase 3) is built to and
+the module's specification — the composition the module's component is built to and
 reviewed against. It states composition — where each element sits, at what step, and how the groups
 are set apart — and cites the obligation each choice realises rather than restating it.
 
@@ -98,7 +98,7 @@ with no ride reporting a length of time is not read row by row at all — see *P
 The card is **identical at every park count** and a **fixed width**: the widest a park's own header
 (icon, name, hours) draws across the configured roster, and no wider — a ride name does not set it,
 however long. The grid only arranges the cards; the number of **columns and rows is configuration**
-(`nCol` × `nRows`) — six parks as 3 × 2, or 2 × 3, or 6 × 1 — so an operator lays the module out for
+(`columns` × `rows`) — six parks as 3 × 2, or 2 × 3, or 6 × 1 — so an operator lays the module out for
 the region it is placed in.
 
 A park name is drawn on a single line and never wraps. A ride name is too, but where the fixed card
@@ -195,10 +195,8 @@ Kingdom), `globe` (Epcot), `sorcerer-hat` (Hollywood Studios), `tree` (Animal Ki
 spired castle, a faceted sphere, a spreading tree — not reproductions of any park's trademarked logo
 or landmark; the actual branded marks are deliberately not used.
 
-Two things this spec leaves to the implementation phase, because they are behaviour and asset scope
-rather than composition: the **`park → icon` mapping** (a configured park with no matching glyph draws
-**no icon**, name only — the fallback), and whether the set is carried as these files or inlined by the
-component.
+The **`park → icon` mapping** is `ICONS` in `park_wait_times.ts`, and the set is carried as these files
+(a configured park with no matching glyph draws **no icon**, name only — the fallback).
 
 ## What each choice realises
 
@@ -216,7 +214,7 @@ module does.
 | a ride name too wide for its column scrolls to reveal itself rather than wrapping or truncating | SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> |
 | every card's rotation advances on one clock the placement owns | SRS072<!-- The park-wait-times module advances every card's tour together --> |
 | the wait slot carries a wait in minutes, or a `Down` / `Closed` / `Refurb` state | SRS056<!-- The park-wait-times module puts each park's identity, hours, and ride waits across the boundary --> / SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed --> |
-| the grid shape (`nCol` × `nRows`) is configuration | SRS060<!-- The park-wait-times module arranges its parks in a grid its configuration shapes --> |
+| the grid shape (`columns` × `rows`) is configuration | SRS060<!-- The park-wait-times module arranges its parks in a grid its configuration shapes --> |
 | the hours line is absent, with no placeholder, when a park's hours cannot be read | SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches --> |
 | full-white content, dim strokes only, hierarchy by size and weight | SRS032<!-- Readable text is carried at full emission --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | every type step at or above the type-size floor | SRS033<!-- Text holds a minimum size against the display, at every resolution --> |
@@ -231,7 +229,7 @@ Confirmed against a photograph of the deployed display, not a monitor (the desig
 - whether the footer bar's **filled** segments read best at `--emission-content` or a step below the
   ceiling, since the bar is chrome rather than a datum;
 - the type steps against the type-size floor at the deployed viewing distance, once the grid's
-  `nCol` × `nRows` for the placed region is set (a denser grid draws smaller cards);
+  `columns` × `rows` for the placed region is set (a denser grid draws smaller cards);
 - the marquee's scroll speed and hold timing read comfortably at the deployed viewing distance, and
   whether a name long enough to be cut short by the rotation interval is a real loss at the deployed
   geometry;

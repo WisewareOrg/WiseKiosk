@@ -2,8 +2,7 @@
 
 The living structural description of WiseKiosk **as built**. It grows with the code.
 
-> **Status: built as each part lands.** A narrative section carries _To be documented as it is built._
-> until the code it describes lands. The diagrams are the exception: they are generated from the
+> The diagrams are generated from the
 > [architecture model](architecture/README.md), which is normative for structure
 > ([ADR 0003 rev 5](decisions/0003-architecture-as-code-likec4.md)). What `codegen mermaid` drops —
 > element descriptions, icons — is read in that model, and an element's responsibility statement stays
@@ -16,8 +15,7 @@ The living structural description of WiseKiosk **as built**. It grows with the c
 One published container image serving a full-screen, config-driven smart-mirror display: a Go backend
 proxying public APIs and serving the built frontend, and a Svelte SPA rendering modules into regions of
 the page ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The product
-definition is the [README](../README.md); the intended architecture until this section describes the
-built one is SYS002<!-- The display's rendering keeps nothing from a viewer -->,
+definition is the [README](../README.md); the intended architecture is SYS002<!-- The display's rendering keeps nothing from a viewer -->,
 SYS004<!-- Upstream data reaches the display only through the backend --> and
 SYS005<!-- Single-definition internal contract --> with their SRS children. The frontend's static-bundle
 shape is a repository check, in [`CI.md`](CI.md), rather than a need.
@@ -155,7 +153,7 @@ each upstream-backed module's shaping library under `internal/modules/<name>/`
 boundary-contract decision: [ADR 0001 rev 1](decisions/0001-backend-language-go.md); config-blindness:
 [ADR 0007 rev 2](decisions/0007-config-validation-allocation.md). What the backend must do is the
 [requirements tree](requirements/README.md); which obligations bind this container is the
-[architecture model](architecture/README.md), as each is modelled (#119 C4 model completion). Neither is
+[architecture model](architecture/README.md). Neither is
 restated here.
 
 **One process, one port, three path spaces.** `cmd/` is the whole of the bootstrap: it builds the
@@ -448,7 +446,7 @@ module's poll cadence is that module's own need
 ([the module contract](contracts/module-contract.md)); configuration validation is frontend-owned
 ([ADR 0007 rev 2](decisions/0007-config-validation-allocation.md)). What the display page must do is the
 [requirements tree](requirements/README.md); which obligations bind this container is the
-[architecture model](architecture/README.md), as each is modelled (#119 C4 model completion). Neither is
+[architecture model](architecture/README.md). Neither is
 restated here.
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
@@ -620,7 +618,7 @@ not counted here.
 
 ## Config and secrets
 
-_To be documented as it is built._ The backend is config-blind and delivers the configuration
+The backend is config-blind and delivers the configuration
 byte-for-byte to the page ([ADR 0007 rev 2](decisions/0007-config-validation-allocation.md)); the
 configuration is a static file placed in the served tree from outside the image
 (SRS018<!-- One generic published image -->), validated in the page and nowhere else at apply time,

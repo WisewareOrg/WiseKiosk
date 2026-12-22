@@ -94,5 +94,4 @@ unreachable backend are different states*).
 ## Orientation
 
 This composition is **horizontal only** — time left, date right. It is not built for a narrow,
-vertical region; the styling contract's *form follows the display target* is served by the one
-orientation the display's regions call for.
+vertical region.
