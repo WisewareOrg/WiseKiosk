@@ -7,25 +7,16 @@ tags: every accepted, active item in an obliging tier is tagged somewhere in the
 The rules are `docs/CI.md` § Documentation integrity; the tag mechanism, the tier it carries and
 the obligation that every accepted item binds are all ADR 0019 rev 8.
 
-A tag counts on four subject kinds: the logical model's elements and relationships, and the
-deployment model's, which the export keeps separate. A tag on a **view** is not read — a view is a
-projection of the model rather than a subject in it, and ADR 0019 rev 8 binds an item to an element
-or a relationship. One applied there fails as applied to nothing, which is the right verdict reached
-by a message that does not say so.
+A tag counts on four subject kinds (the logical model's elements and relationships, and the
+deployment model's, which the export keeps separate); a tag on a view is not read. The reasons are
+docs/CI.md § Documentation integrity's.
 
 Scope is resolution and completeness. Whether the tagged element is the one that requirement
 obliges, and whether the tier suits the level, are read at review.
 
-The second direction's population is decided here rather than filtered into existence:
-
-- **Tier decides first.** `SYS` and `SRS` oblige the software and are in; `TST` says how an
-  obligation is settled rather than what the software owes, and is out. A tier in neither set fails,
-  so a fourth one cannot escape the rule by being unrecognised.
-- **A status outside `accepted` and `proposed` fails.** A comparison against `accepted` alone would
-  read a mis-spelled status as *not accepted* and drop the item silently.
-- **`proposed` is out**, because the first direction resolves a tag only to an accepted item, so a
-  proposed item cannot be tagged and a rule reaching it would be unsatisfiable.
-- **Retired — `active: false`, `status` untouched — is out**, because a retired item obliges nothing.
+The second direction's population is decided here rather than filtered into existence; the tier
+set, the status rule and the proposed and retired exclusions are docs/CI.md § Documentation
+integrity's.
 
 What this has been run against, in both directions: cases/check-arch-trace-py.md
 """

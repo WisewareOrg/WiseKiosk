@@ -8,9 +8,8 @@ command whose failure text comes from here and stays unique to its cause
   signature   cosign verify on the index and each platform child, plus a negative identity
   provenance  gh attestation verify against GitHub's attestation store and against the registry
               copy of the same bundle, plus two negatives
-  sbom        cosign verify-attestation per child, asserting exactly one SPDX attestation exists,
-              schema-validated, content-asserted against backend/go.mod and the Dockerfile,
-              regenerated and compared, and bound to the child under verification
+  sbom        cosign verify-attestation per child; the assertions are docs/CI.md § Publishing and
+              provenance's (SBOM)
   attached    cosign tree on the index and each child, and the draft's read-back asset list and
               notes
 

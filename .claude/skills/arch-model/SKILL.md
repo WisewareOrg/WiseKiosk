@@ -21,7 +21,9 @@ rules.
 **Declare** in the `specification { … }` block — every tag, or LikeC4 will not parse it, and a tag
 declared and applied to nothing fails the gate.
 
-**Apply** as the **first entries of an element or relationship body**. A tag parses nowhere else:
+**Apply** as the first entry of an element or relationship body
+([`docs/architecture/README.md`](../../../docs/architecture/README.md) § What the model holds, and when
+an element earns a place):
 
 ```likec4
     frontend = container 'Frontend' {
@@ -30,40 +32,34 @@ declared and applied to nothing fails the gate.
       technology 'Svelte 5, static single-page bundle'
 ```
 
-A tag on a **view** is not read. Views are not tag subjects; logical and deployment elements and
-relationships are.
+A tag on a view is not read ([`docs/CI.md`](../../../docs/CI.md#documentation-integrity) § Documentation
+integrity).
 
 ## Which subject
 
-**The Context level answers to `SYS`; Container, Component and Deployment answer to `SRS`** — but an
-element or relationship also carries any coarser item it **discharges observably at that level**, so a
-`SYS` tag on a container or a component is legitimate where that thing is what visibly discharges it.
+The tier a level answers to, and the coarser item an element may also carry, are
+[ADR 0019 boundary-at-what-deploys-and-tag-tier § Where a tag sits](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
 
 Two rules do the real work, and neither gate can check either:
 
-- **A tag sits where the item obliges the thing it sits on**, not where the item is merely plausible.
-  Both gates read green either way — a tag renders nowhere, and the trace gate asks only that every
-  accepted item is tagged *somewhere*. It is a review obligation of
-  [ADR 0019 rev 8](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md) for that
-  reason.
-- **Depth does not make the finer placement the right one.** An item quantifying over every output a
-  container produces belongs on the container even where components are drawn beneath it. An item one
-  component determines belongs on the component.
+- **A tag sits where the item obliges the thing it sits on**; that both gates read green either way,
+  and the review obligation that follows, are
+  [ADR 0019 boundary-at-what-deploys-and-tag-tier § What no check sees](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
+- **Depth does not make the finer placement the right one**
+  ([ADR 0019 boundary-at-what-deploys-and-tag-tier § Where a tag sits](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)).
 
-**Tags discriminate rather than inventory.** Stamping an element with everything it owes distinguishes
-nothing. A subject accumulating tags is the signal to argue the next addition.
+Tags discriminate rather than inventory (same section).
 
 ## `check-arch-trace` reads both directions
 
-Every tag must name an item that resolves, is `status: accepted` **and** `active: true` — so a
-`proposed` item cannot be tagged. And every accepted, active `SYS`/`SRS` item must be tagged
-somewhere. `TST` is outside the population.
+`check-arch-trace` reads both directions
+([`docs/CI.md`](../../../docs/CI.md#documentation-integrity) § Documentation integrity). The rule it enforces, including that the model grows rather than keeping
+an exemption record, is
+[ADR 0019 boundary-at-what-deploys-and-tag-tier § Every accepted item binds](../../../docs/decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s.
 
 The consequence for sequencing: **the model lands in the same change as the status flip**, never
 before or after. An accepted item nothing carries fails one direction; a tag on a `proposed` item
 fails the other.
-
-Where an item can bind nowhere, the model grows to draw what it obliges. There is no exemption record.
 
 ## Regenerate, and commit together
 
@@ -79,8 +75,8 @@ uncommitted reads as stale however many times it is regenerated.
 change produced a diff, something else changed too.
 
 Sweep the hand-written `ARCHITECTURE.md` prose the drawing falsifies, in the same change. That prose is
-outside every gate, so nothing will tell you. A responsibility statement belongs in the model's
-`description` and is not restated in `ARCHITECTURE.md`.
+outside every gate, so nothing will tell you. A responsibility statement is the
+model's, not `ARCHITECTURE.md`'s ([documentation index](../../../docs/README.md)).
 
 An element gains a `link` to its source when that source exists — not before.
 

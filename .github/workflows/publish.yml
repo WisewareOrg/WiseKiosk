@@ -174,9 +174,7 @@ jobs:
           name: release-draft
           path: release/
 
-  # Verifies the draft's digest against the registry, the public transparency log and GitHub's
-  # attestation API, and its read-back artifact against the asset and notes shape a release carries,
-  # read only. Runs on every release, pre-release included — there is no pre-release skip — and a
+  # Verifies the draft (docs/CI.md § Publishing and provenance), read only. Runs on every release, pre-release included — there is no pre-release skip — and a
   # failed verification fails this run rather than being reported and fixed later, leaving the
   # release a draft. Not a required status check: this job runs on a tag dispatch rather than on a
   # pull request (docs/CI.md § Publishing and provenance).
@@ -207,33 +205,33 @@ jobs:
       - name: This job's own permissions carry no write scope
         run: python3 scripts/publish/verify_permissions.py
 
-      - name: Signature verifies for the index and each platform child
+      - name: Signature verifies
         env:
           REF: ghcr.io/wisewareorg/wisekiosk
           DIGEST: ${{ needs.draft.outputs.digest }}
         run: python3 scripts/publish/verify_release.py --step signature
 
-      - name: Provenance attestation verifies and binds to this workflow and commit
+      - name: Provenance attestation verifies
         env:
           REF: ghcr.io/wisewareorg/wisekiosk
           DIGEST: ${{ needs.draft.outputs.digest }}
           COMMIT: ${{ github.sha }}
         run: python3 scripts/publish/verify_release.py --step provenance
 
-      - name: SBOM verifies, validates against schema, and matches a regeneration
+      - name: SBOM verifies
         env:
           REF: ghcr.io/wisewareorg/wisekiosk
           DIGEST: ${{ needs.draft.outputs.digest }}
         run: python3 scripts/publish/verify_release.py --step sbom
 
-      - name: Annotations and labels carry the nine keys, bound to the release commit
+      - name: Annotations and labels verify
         env:
           REF: ghcr.io/wisewareorg/wisekiosk
           DIGEST: ${{ needs.draft.outputs.digest }}
           COMMIT: ${{ github.sha }}
         run: python3 scripts/publish/verify_metadata.py
 
-      - name: The attached set is complete — signatures, attestations, release assets and notes
+      - name: The attached set is complete
         env:
           REF: ghcr.io/wisewareorg/wisekiosk
           DIGEST: ${{ needs.draft.outputs.digest }}

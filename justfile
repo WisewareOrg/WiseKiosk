@@ -3,7 +3,7 @@ default:
     @just --list
 
 [group('checks')]
-[doc('Every pre-commit-stage hook in .pre-commit-config.yaml passes over every tracked file: no private key, no oversized file, YAML and JSON parse, no merge-conflict marker mid-merge, no mixed line endings; the commitlint hook runs at its own stage, not here')]
+[doc('Every pre-commit-stage hook in .pre-commit-config.yaml passes over every tracked file')]
 check-hooks:
     uv run --locked pre-commit run --all-files
 
@@ -28,12 +28,12 @@ check-adrs:
     sha=$(grep -oE 'WisewareOrg/wise-ci/check-adrs@[0-9a-f]{40}' .github/workflows/checks.yml | head -1 | cut -d@ -f2); test -n "$sha" || { echo "check-adrs: no WisewareOrg/wise-ci/check-adrs@<sha> pin found in .github/workflows/checks.yml" >&2; exit 1; }; status=0; for script in check-adr-index check-adr-revs; do tmp=$(mktemp); curl -fsSL "https://raw.githubusercontent.com/WisewareOrg/wise-ci/$sha/check-adrs/$script.py" -o "$tmp" || { rc=$?; echo "check-adrs: failed to fetch $script.py at $sha (curl exit $rc)" >&2; rm -f "$tmp"; exit $rc; }; python3 "$tmp" || status=$?; rm -f "$tmp"; done; exit $status
 
 [group('checks')]
-[doc('Requirements tree validates: refs resolve, no suspect/unreviewed/orphan items, methods consistent, headers non-empty and prefix-free, no identifier cited in an item statement; the proposed backlog prints on a passing run (reports; not a gate)')]
+[doc('Requirements tree validates; the proposed backlog prints on a passing run (reports; not a gate)')]
 check-reqs:
     uv run --locked check-reqs --root docs/requirements
 
 [group('checks')]
-[doc('Every requirement identifier and ADR number cited outside .claude/ resolves, and every requirement citation carries its item header')]
+[doc('Every requirement identifier and ADR number cited outside .claude/ resolves')]
 check-citations:
     uv run --locked python scripts/check-citations.py
 
@@ -122,7 +122,7 @@ _boundary-node-gen:
 # bounded-footprint soak in `cmd` is run once without it, because the detector's own allocation
 # perturbs the memory that soak measures.
 [group('checks')]
-[doc('The backend Go tree builds, passes vet, its package tests pass, and the internal packages are free of data races; needs `just boundary-install`')]
+[doc('The backend Go tree builds, vets and tests; needs `just boundary-install`')]
 check-go: _boundary-go-gen
     go -C backend build ./...
     go -C backend vet ./...
@@ -130,22 +130,22 @@ check-go: _boundary-go-gen
     go -C backend test -race ./internal/...
 
 [group('checks')]
-[doc('Every backend fuzz target runs fuzzed for 10s, asserting no panic or hang on crafted input; needs `just boundary-install`')]
+[doc('Every backend fuzz target runs fuzzed; needs `just boundary-install`')]
 check-fuzz: _boundary-go-gen
     python3 scripts/check-fuzz.py
 
 [group('checks')]
-[doc("The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list, non-zero exit on any finding")]
+[doc("The backend Go tree is clean under golangci-lint")]
 check-lint-go: _boundary-go-gen
     go -C backend tool golangci-lint run ./...
 
 [group('checks')]
-[doc('No resolved Go module dependency carries a known vulnerability reachable from the build, unless the exception register covers it; needs the network (vuln.go.dev)')]
+[doc('No Go module dependency carries a known vulnerability; needs the network (vuln.go.dev)')]
 check-vulns-go:
     python3 scripts/vulns/check_vulns.py --scope go
 
 [group('checks')]
-[doc('Exactly one non-test reference in the backend unwraps the confined secret type to its raw value; test files are exempt')]
+[doc('Exactly one non-test reference in the backend unwraps the confined secret type to its raw value')]
 check-secret-unwrap:
     python3 scripts/check-secret-unwrap.py
 
@@ -195,18 +195,18 @@ check-build: _boundary-node-gen
 # Depends on `check-build` rather than assuming an emitted tree: what it reads is what that build
 # emitted, and `just` runs a dependency once per invocation, so `verify` does not build twice.
 [group('checks')]
-[doc('The frontend build emits a static single-page bundle: one HTML entry with an empty mount, no server half, no SSR target or adapter declared, and every npm package in the emitted module graph allowlisted')]
+[doc('The frontend build emits a static single-page bundle')]
 check-static-bundle: check-build
     python3 scripts/check-static-bundle.py
 
 [group('checks')]
-[doc('The frontend is clean under eslint (flat config, recommended sets) and svelte-check (--tsgo); needs `just boundary-install`')]
+[doc('The frontend is clean under eslint and svelte-check; needs `just boundary-install`')]
 check-lint-frontend: _boundary-node-gen
     cd frontend && node_modules/.bin/eslint .
     cd frontend && node_modules/.bin/svelte-check --tsconfig ./tsconfig.json --tsgo
 
 [group('checks')]
-[doc('No npm dependency carries a known vulnerability, at any severity, unless the exception register covers it; needs the network (the npm registry)')]
+[doc('No npm dependency carries a known vulnerability; needs the network (the npm registry)')]
 check-vulns-npm:
     python3 scripts/vulns/check_vulns.py --scope npm
 
@@ -221,22 +221,22 @@ check-unit: _boundary-node-gen
     frontend/node_modules/.bin/vitest run --root frontend
 
 [group('checks')]
-[doc('The frontend render tier passes at each supported viewport (Playwright); needs `just boundary-install` and `just render-install`')]
+[doc('The frontend render tier passes (Playwright); needs `just boundary-install` and `just render-install`')]
 check-render: _boundary-node-gen
     frontend/node_modules/.bin/playwright test --config frontend/playwright.config.ts
 
 [group('checks')]
-[doc('The render tier renders under the security response headers the backend serves, and raises no console warning of a rejected directive or an unrecognised feature; needs `just boundary-install` and `just render-install`')]
+[doc('The render tier renders clean under the served security response headers; needs `just boundary-install` and `just render-install`')]
 check-render-policy: _boundary-node-gen
     frontend/node_modules/.bin/playwright test --config frontend/playwright.policy.config.ts
 
 [group('checks')]
-[doc('Every committed test file is discovered by a configured runner, asked of each runner rather than restating its globs; needs `just boundary-install`')]
+[doc("Every committed test file falls under a configured runner's reach; needs `just boundary-install`")]
 check-dead-test: _boundary-go-gen _boundary-node-gen
     python3 scripts/check-dead-test.py
 
 [group('checks')]
-[doc('The unit-test coverage bar: go-test-coverage over the backend, and one merged Istanbul gate (vitest coverage-istanbul + vite-plugin-istanbul, unioned by frontend/scripts/merge-coverage.ts) over every frontend `.ts` and `.svelte` file, each against its own configured bar, per-file and total; then one diagnostic HTML report over both languages (gcov2lcov + grcov), never gating; needs `just boundary-install`, `just render-install` and `grcov` on PATH')]
+[doc('The unit-test coverage bar over the backend and the frontend, then a diagnostic report that never gates; needs `just boundary-install`, `just render-install` and `grcov` on PATH')]
 check-coverage: _boundary-go-gen _boundary-node-gen
     go -C backend test -covermode=atomic -coverpkg=./... -coverprofile=cover.out ./...
     go -C backend tool go-test-coverage --config=.testcoverage.yml
@@ -250,7 +250,7 @@ check-coverage: _boundary-go-gen _boundary-node-gen
 # Outside `verify`, and invoked by a CI job of its own: this tier builds and runs the image, and
 # docs/CI.md § Gate wiring is what decides where a check needing Docker sits.
 [group('checks')]
-[doc('The container image builds, runs non-root, serves the configuration a deployment mounts and nothing in its place, carries no deployment content, keeps two instances independent, reports its health in both directions, and holds nothing secret-shaped in any layer; needs Docker')]
+[doc('The container image tier: builds the image and runs its property harnesses over it; needs Docker')]
 check-image:
     docker buildx build --load --tag wisekiosk:citest .
     python3 scripts/image/nonroot_uid.py wisekiosk:citest
@@ -275,19 +275,19 @@ native_goarch := "arm"
 native_goarm := "6"
 
 [group('checks')]
-[doc('The application builds from source for armv6l — the bundle, and the backend cross-compiled — and comes up serving on it; needs emulation for a binary this host cannot execute')]
+[doc('The application builds from source for armv6l and comes up serving on it; needs emulation for a binary this host cannot execute')]
 smoke-native: check-build _boundary-go-gen
     mkdir -p bin
     GOOS=linux GOARCH={{native_goarch}} GOARM={{native_goarm}} CGO_ENABLED=0 go -C backend build -o ../bin/wisekiosk-armv6 ./cmd
     python3 scripts/native/smoke.py bin/wisekiosk-armv6 frontend/dist {{native_goarch}}/{{native_goarm}}
 
 [group('checks')]
-[doc('The documented bring-up procedure reaches a serving deployment from a release directory holding its own compose.yaml and config.example.json, running the given digest; needs Docker and the network (ghcr.io)')]
+[doc('The documented bring-up procedure reaches a serving deployment from a release directory, running the given digest; needs Docker and the network (ghcr.io)')]
 check-bringup release_dir digest:
     python3 scripts/bringup/bring_up.py {{release_dir}} {{digest}}
 
 [group('checks')]
-[doc('The previous published release and the release under test, the second read from a release directory, each serve their mounted configuration and report their own version, under byte-identical mount arguments, with no builder invoked; needs Docker and the network (gh, ghcr.io)')]
+[doc('The release under test and the previous published release swap under the same mounts; needs Docker and the network (gh, ghcr.io)')]
 check-image-swap previous_tag previous_digest tag release_dir digest:
     python3 scripts/bringup/image_swap.py {{previous_tag}} {{previous_digest}} {{tag}} {{release_dir}} {{digest}}
 
@@ -302,12 +302,12 @@ rev-reach *ref:
     python3 scripts/adr-rev-reach.py {{ref}}
 
 [group('checks')]
-[doc('Every service in the committed deployment recipe declares restart policy `unless-stopped`; that one key and no other value in the recipe')]
+[doc('Every service in the committed deployment recipe declares restart policy `unless-stopped`')]
 check-restart-policy:
     python3 scripts/check-restart-policy.py
 
 [group('checks')]
-[doc('The `verify` job in publish.yml holds no write scope: its permissions are exactly `{contents: read}` and no step under it references `secrets.`')]
+[doc('The `verify` job in publish.yml holds no write scope')]
 check-publish-permissions:
     python3 scripts/publish/verify_permissions.py
 
