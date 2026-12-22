@@ -42,8 +42,7 @@ def reminder(path: str):
                 f"SELF-CHECK — {path} is a DESIGN/DECISION surface (requirement / ADR / contract / "
                 "boundary / model). Before proceeding, answer honestly: does this edit match a DECIDED "
                 "design intent and THIS ticket's scope? If it invents an interface nobody decided, defines "
-                "another ticket's deliverable (a module's failure state and its spec belong to "
-                "#76 module-spec procedure and #12 first module end-to-end), or folds "
+                "another ticket's deliverable, or folds "
                 "something in to make a gate pass — STOP and bubble it up to the owner instead of proceeding. "
                 "If it is decided and in scope, proceed."
             )

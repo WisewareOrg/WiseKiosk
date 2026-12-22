@@ -10,7 +10,7 @@ description: >-
 
 # File a ticket
 
-`gh issue create --title … --body …` **bypasses the template picker entirely.** All four files in
+`gh issue create --title … --body …` **bypasses the template picker entirely.** All three files in
 [`.github/ISSUE_TEMPLATE/`](../../../.github/ISSUE_TEMPLATE/) apply to none of it: no type label and no
 headings, which is the root cause this skill exists for, and it is not hypothetical — ten of
 sixteen open tickets were unbranchable on 2026-07-24, and the identical defect recurred four days
@@ -61,11 +61,11 @@ picker; body follows `.github/ISSUE_TEMPLATE/<file>`."*
 
 ```sh
 sed '1{/^---$/!q}; 1,/^---$/d' .github/ISSUE_TEMPLATE/task.md > /tmp/body.md   # then edit
-gh issue create --title "…" --body-file /tmp/body.md --label task --milestone "1 · Requirements complete"
+gh issue create --title "…" --body-file /tmp/body.md --label task --milestone "v1.1.0"
 ```
 
-**`--milestone` takes the title, not the number.** `--milestone 1` fails with `'1' not found`; the
-titles carry a `·` (`1 · Requirements complete`), so quote them exactly. `gh milestone list` does not
+**`--milestone` takes the title, not the number.** `--milestone 1` fails with `'1' not found`; quote
+them exactly. `gh milestone list` does not
 exist — read the titles with
 `gh api repos/WisewareOrg/WiseKiosk/milestones --jq '.[]|"\(.number) \(.title)"'`. `gh issue create`
 resolves the milestone before creating the issue, so that mistake costs nothing.
