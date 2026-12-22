@@ -30,7 +30,7 @@ values into an invoked script) — only what each `--step` needs:
 The platform children are re-derived independently in each step by `read_children`, matching
 sbom_attest.py and verify_metadata.py, rather than shared through a `run:` block's own output.
 
-What this has been run against, in both directions: cases/publish-verify.md
+What this has been run against, in both directions: ../cases/publish-verify.md
 """
 
 import argparse

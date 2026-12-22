@@ -183,7 +183,7 @@ the third objection above. Gate 4, an inspection file-claim over non-code silos,
   suspect-link propagation — editing a `SYS` item fails `check-reqs` until every child is
   re-reviewed. No prose document sits above the tree. ADR links are optional provenance where a
   decision genuinely drove a requirement; a mandatory source field at the axiom tier would force
-  boilerplate over the honest "because the stakeholder decided".
+  boilerplate over the honest "because the owner decided".
 
 Trace direction depends on the work: implementation traces down to accepted items through the
 `references` its `TST` items carry; requirements-authoring self-traces up via parent links in its own

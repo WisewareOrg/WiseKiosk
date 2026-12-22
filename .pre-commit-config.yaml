@@ -27,7 +27,7 @@ repos:
         verbose: true
       # The Conventional-Commit gate at its one stage (ADR 0016 rev 14): .commitlintrc.json,
       # whose `defaultIgnores` pass fixup!/squash!/merge subjects, discarded by the squash anyway.
-      # The npm pin is written once in additional_dependencies; neither Dependabot nor
+      # The npm pin is written once in additional_dependencies; neither Renovate nor
       # `pre-commit autoupdate` reaches it, so the version is updated by hand.
       - id: commitlint
         name: commit message is a Conventional Commit (.commitlintrc.json)

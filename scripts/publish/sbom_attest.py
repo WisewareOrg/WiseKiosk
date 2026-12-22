@@ -17,7 +17,7 @@ values into an invoked script):
 
 `syft` and `cosign` are invoked by bare name, on the PATH mise provides.
 
-What this has been run against, in both directions: cases/publish-verify.md
+What this has been run against, in both directions: ../cases/publish-verify.md
 """
 
 import os

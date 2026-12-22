@@ -337,8 +337,7 @@ home and cited from the comment.
 
 Whether a comment is narrative rather than mechanism, and whether added comment volume earns its
 place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned
-(2026-08-16). The defect class it targeted is carried by independent review, which produced zero
-comment-discipline findings across the five-PR adoption wave ADR 0016 rev 14 records. Reopens if a
+(2026-08-16). The defect class it targeted is carried by independent review. Reopens if a
 narrative block or comment bloat reaches `main` past it.
 
 ## Dependency vulnerabilities
@@ -543,16 +542,16 @@ run before the release ever locks: the draft stays a draft, and its recovery is
   **What no check here decides:** `.description` and `.licenses` resolve from repository metadata
   rather than from the commit, so either can change with no commit and nothing reports it; and
   `.created` is the time the build ran, this project making no bit-identical-rebuild claim.
-  **What emits them** is `publish.yml`'s `docker/metadata-action` step (#54): eight of the nine are
+  **What emits them** is `publish.yml`'s `docker/metadata-action` step (#54 build and publish the container image): eight of the nine are
   that action's defaults, `.revision` among them and bound to the commit the job runs on, and
   `.documentation` is supplied as a literal on both surfaces. The levels the check reads are
   declared in that step as
   `DOCKER_METADATA_ANNOTATIONS_LEVELS: index,manifest`.
 - **Base images are pinned** to a `@sha256:` digest rather than a floating tag, for every base and
-  stage in the Dockerfile — three stages, three digests in the committed file (#54).
+  stage in the Dockerfile — three stages, three digests in the committed file (#54 build and publish the container image).
 - **The code generators are pinned** to an exact version, so a toolchain bump cannot present as
   schema drift and a regeneration is reproducible. Structurally the same rule as the line above, and
-  no requirement states it: nothing the running software does can violate a pin (#7).
+  no requirement states it: nothing the running software does can violate a pin (#7 boundary-contract codegen).
 
 ## Deployment and bring-up
 
@@ -932,7 +931,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   material; both are build hygiene, and a smaller context is a faster and more predictable build. No gate reads that file — this line rather than a check is what records the exclusions, and
   what the image carries is decided by the tier over the built image instead
   (§ *Image tests*). That the image holds no secret is the tree's, under
-  SRS025<!-- No secret material in the published image --> (#54).
+  SRS025<!-- No secret material in the published image --> (#54 build and publish the container image).
 
 ## Action pins and workflow privilege
 
@@ -987,7 +986,7 @@ violate any of them, so they are checks here rather than obligations there.
   static registration file, and no shared framework package imports a module package, in either the Go
   import graph or the frontend module graph. Runs on every commit rather than only on a module-adding
   change: a diff-scoped form cannot reliably classify which changes are module-adds, and passes
-  vacuously on the rest while shared code accretes module knowledge (#12).
+  vacuously on the rest while shared code accretes module knowledge (#12 clock module frontend half).
 - **Route registration has one call site.** A module is registered in exactly one file, `cmd/main.go`,
   which declares the `schemaRoutes` composite as a package-level struct type carrying the
   infrastructure routes' type and one embedded field per upstream-backed module, and appearing in no
@@ -995,13 +994,13 @@ violate any of them, so they are checks here rather than obligations there.
   something writes to at run time, so its absence is structural rather than a denylist of
   registry-shaped names. A schema route no field serves is a compile error where that value meets the
   generated server interface, so the discovery case is closed by the type checker rather than by
-  comparing two sets (#9).
+  comparing two sets (#9 backend skeleton).
 - **Shaping packages are pure by construction.** Each module's shaping package resolves a transitive
   import set that is a subset of a declared pure-package allowlist, so I/O is absent by construction
   rather than by a denylist of forbidden packages. No exported shaping function's parameters include
   the secret type ([ADR 0023 rev 2](decisions/0023-secret-output-containment.md)) or the URL-builder's
   output type, and the shaping unit tests run against a transport
-  that panics on use (#12).
+  that panics on use (#12 clock module frontend half).
 - **Exactly one non-test reference unwraps the confined secret type.**
   [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) guards the secret type's one unwrap site by a lint. This is that lint: over the tracked,
   non-`_test.go` Go files under `backend/`, references to the type's unwrap method are counted and any
@@ -1038,16 +1037,16 @@ violate any of them, so they are checks here rather than obligations there.
   and the allowlist is a package set, saying nothing about how much of a granted package ships.
 - **No backend code builds an upstream URL outside a module's shaping library.** The URL a module
   fetches is that module's to construct; shared framework code constructing one is shared code
-  holding module knowledge (#9).
+  holding module knowledge (#9 backend skeleton).
 - **Module directories and test files stand in bijection.** Every module has a render test beside its
   component, and every module registered against an external source additionally has a unit test
   beside its shaping library. A module with no registration entry is a local module and is not
   expected to have one. What those tests must cover is
   [`TESTING.md`](TESTING.md)'s; that they exist and sit where the runner reaches them is decided here
-  (#12).
+  (#12 clock module frontend half).
 - **A module component's module graph does not reach the configuration source.** A component receives
   what it needs as props; reaching the configuration itself would let it depend on keys nobody
-  declared for it (#12).
+  declared for it (#12 clock module frontend half).
 
 ## Upstream contract checks
 
@@ -1069,7 +1068,6 @@ what runs where, and what each is allowed to let through, is here.
   module's supplier `Config`; a count here would be falsified by adding a module, by someone with no
   reason to open this document. The credentials are scoped to that workflow and reach no other job,
   and no fixture, log or failure output carries a value —
-  [`../SECURITY.md`](../SECURITY.md) rests on that, and
   SRS008<!-- No secret value in any backend output --> obliges the running system to the same rule.
 
 **Why a credential is allowed here at all.** A withdrawn requirement once forbade any CI workflow
@@ -1109,8 +1107,8 @@ already decided, which is what makes it a check and not a want.
   **A different shape holds `check-vulns-go`, `check-vulns-npm`, `check-image` and `smoke-native`:**
   each has an ordinary `just` recipe, so this bullet's own claim still holds for them, but none is a
   `just verify` dependency. The vulnerability pair needs the network on every run and `verify` stays
-  offline (§ *Documentation integrity*, § *Upstream contract checks*); the image pair needs Docker and,
-  for one architecture, emulation, which a contributor machine is not assumed to carry. Each instead
+  offline (§ *Documentation integrity*, § *Upstream contract checks*); `check-image`, `smoke-image` and `smoke-native` each need Docker or
+  emulation, which a contributor machine is not assumed to carry. Each instead
   runs as a blocking step in its own CI job.
   **What watches the justfile is CI itself and nothing else** — an accepted, recorded loss of the
   retirement. A recipe edit changes what CI runs with no independent reader to disagree, and a CI
@@ -1149,7 +1147,7 @@ already decided, which is what makes it a check and not a want.
   runner would execute the file, and what the tiers must guarantee is [`TESTING.md`](TESTING.md)'s.
 - The default branch's required status checks, summed across its two rulesets, equal the gate jobs
   the two workflows define: `process-gates`'s required checks equal `checks.yml`'s gate jobs plus
-  `process-gates.yml`'s three, and `pull-request` names no status check at all. Which three, and
+  `process-gates.yml`'s three plus `codeql.yml`'s four matrix legs, and `pull-request` names no status check at all. Which three, and
   what `pull-request`'s required rules are, are
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)'s
   (PROC-011 through PROC-014), not restated here. **`main`
@@ -1217,8 +1215,7 @@ need not carry its template's headings — templates churn, and gating them buys
 ticket on each template edit.
 
 **A ticket nobody works.** The shape checks above see an issue only when a branch names it, so a
-malformed ticket left in the backlog stays malformed. A ticket with no milestone is not malformed: it is unscheduled work, and the milestone is
-checked when a pull request from the ticket's branch is opened.
+malformed ticket left in the backlog stays malformed.
 A scheduled sweep over every open issue was rejected, with the remedy named if the drift recurs, in
 [ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md).
 
@@ -1231,6 +1228,5 @@ requirement's text is hashed and editing it flags its children suspect, and gene
 compared against a regeneration. This one has no fingerprint, no check comparing it against the
 workflow or the scripts it names, and no co-change obligation — the requirements carrying that were
 deleted, and a co-change registry was rejected above. So a gate removed from the workflow, with its
-section left standing here, reads as live to every reader and to
-[`../SECURITY.md`](../SECURITY.md), which publishes claims resting on it. The correspondence check
+section left standing here, reads as live to every reader. The correspondence check
 that would close it is #77 Gate CI.md against the workflow it describes.

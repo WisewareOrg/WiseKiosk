@@ -71,8 +71,7 @@ and emits a degraded document, so a consumer that skips validation reads a broke
 one.
 
 GitHub cannot transclude an external `.mmd` file into Markdown, so [`../ARCHITECTURE.md`](../ARCHITECTURE.md)
-carries an inline `mermaid` fence per diagram — **generated, not hand-maintained**: the final step of
-`arch-export` ([`../../scripts/splice-arch-diagrams.py`](../../scripts/splice-arch-diagrams.py))
+carries an inline `mermaid` fence per diagram — **generated, not hand-maintained**: `arch-export` ([`../../scripts/splice-arch-diagrams.py`](../../scripts/splice-arch-diagrams.py))
 rewrites the region between each `arch-export:begin/end <file>` marker pair from the named artifact
 in `generated/`. A hand edit inside a marker region is overwritten by the next export, and the
 staleness gate reports it ([`../CI.md`](../CI.md#documentation-integrity) § Documentation integrity); the prose around the markers is

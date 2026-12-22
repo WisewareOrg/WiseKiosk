@@ -56,7 +56,7 @@ Beyond Doorstop's native fields, every item carries four stored attributes
 | `status` | `proposed` \| `accepted` | Human review state. `proposed` items live on `main` — the tree is the backlog — but implementing against one is building on unbaselined spec |
 | `verification-method` | `test` \| `inspection` \| `analysis` \| `demonstration` | How the requirement is verified; gates route on it |
 | `verification-justification` | one or two sentences | What the item's verification settles and what it does not. Below `test`, what specifically blocks a mechanically-decidable check; at `test`, what the check leaves unproven. **Required on every item** |
-| `rationale` | one or two sentences | Why the requirement exists — a comment on the text, not an argument. Analysis and rejected alternatives live in the decision record it points at: an ADR, the module contract, a module's UI design spec. A decision no record holds keeps one clause in the rationale. **Required on every `SYS` and `SRS` item**; a `TST` item carries none, its why being its parent's |
+| `rationale` | one or two sentences | Why the requirement exists — a comment on the text, not an argument. Analysis and rejected alternatives live in the decision record it points at: an ADR, the module contract, a module's UI design spec. A decision no record holds keeps one clause in the rationale. **Required on every `SYS` and `SRS` item** |
 
 **A requirement states the property and names no resources** — which file, endpoint, package or tool
 delivers it is not the item's. Nothing decides this mechanically, so it is a review obligation
@@ -85,8 +85,7 @@ of another item's header. The permitted set is an allowlist because a list of ch
 fails open on the one nobody thought of: a header carrying `|` would split a table while one carrying
 `-->` would close its own comment, neither visible to any other check. A character absent from the
 list is unadmitted rather than forbidden on sight, and admitting one takes a check that it renders as
-written both inside a comment and inside a table cell. Prefix-freeness is the reader's constraint
-rather than the checker's, which compares a header exactly: two items whose headers begin alike are
+written both inside a comment and inside a table cell. Two items whose headers begin alike are
 told apart only by a reader who reaches the end of both.
 
 An item at `inspection`, `analysis`, or `demonstration` is claiming a human must judge it, and the

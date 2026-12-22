@@ -62,8 +62,8 @@ camping needs a key file named by `NPS_API_KEY_FILE` and shows its failure witho
 ```sh
 just serve          # terminal 1: the backend, reloading on change
 just dev            # terminal 2: the page, hot-reloading; /api and /healthz proxy to `just serve`
-just run            # one process: build the bundle, serve the whole app on :8080 (no reload)
-just run-container  # build the working tree into the image and run it on :8080 (needs Docker)
+just run            # one process: build the bundle, serve the whole app (no reload)
+just run-container  # build the working tree into the image and run it (needs Docker)
 ```
 
 `compose.dev.yaml` is the local container recipe; the release recipe is `deploy/compose.yaml`, whose

@@ -25,7 +25,7 @@ unaltered — no text of this script's own authorship stands in for it.
 This is authored Python rather than a `run:` block with branching, per ADR 0017 rev 11: a workflow
 `run:` block carrying control flow is authored sh, and sh authors nothing here.
 
-What this has been run against, in both directions: cases/publish-draft.md
+What this has been run against, in both directions: ../cases/publish-draft.md
 """
 
 import json

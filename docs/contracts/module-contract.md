@@ -601,7 +601,7 @@ element and the route key and touches no item in the tree, which is the property
 for.
 
 How a tag is declared and applied is
-[`architecture/README.md § What the model holds, and when an element earns a place`](../architecture/README.md#what-the-model-holds-and-when-an-element-earns-a-place)'s;
+[`architecture/README.md § Traceability: architecture → requirements`](../architecture/README.md#traceability-architecture--requirements)'s;
 regenerating the model, its generated artifacts and `ARCHITECTURE.md` and committing them together
 is [`architecture/README.md § Editing the model`](../architecture/README.md#editing-the-model)'s.
 The prose in `ARCHITECTURE.md` that the drawing falsifies is swept in the same change.

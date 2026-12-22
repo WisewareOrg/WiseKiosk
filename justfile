@@ -165,12 +165,12 @@ serve: _boundary-go-gen
     go -C backend run github.com/bokwoon95/wgo@v0.7.1 run ./cmd -static-root ../frontend/dist
 
 [group('run')]
-[doc('Build the bundle and serve the whole app from the backend on :8080 — the working tree as one process, no reload')]
+[doc('Build the bundle and serve the whole app from the backend — the working tree as one process, no reload')]
 run: config-seed check-build _boundary-go-gen
     go -C backend run ./cmd -static-root ../frontend/dist
 
 [group('run')]
-[doc('Build the working tree into the container image and run it on :8080 with the local config mounted; needs Docker')]
+[doc('Build the working tree into the container image and run it with the local config mounted; needs Docker')]
 run-container: config-seed
     docker compose -f compose.dev.yaml up --build
 
@@ -302,7 +302,7 @@ rev-reach *ref:
     python3 scripts/adr-rev-reach.py {{ref}}
 
 [group('checks')]
-[doc('Every service in the committed deployment recipe declares restart policy `unless-stopped`')]
+[doc('Every service in the committed deployment recipe declares a restart policy')]
 check-restart-policy:
     python3 scripts/check-restart-policy.py
 

@@ -8,7 +8,7 @@ edit inside a marker region is overwritten here and caught by the staleness
 gate. Exits non-zero on unpaired or malformed markers, a marker naming a
 missing (or escaping) artifact, or a document with no markers at all.
 
-Run as the final step of `just arch-export`. No dependencies: Python stdlib only.
+Run by `just arch-export`. No dependencies: Python stdlib only.
 
 What this has been run against, in both directions: cases/check-arch.md
 """

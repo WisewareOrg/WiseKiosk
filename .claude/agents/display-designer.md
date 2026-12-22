@@ -34,9 +34,7 @@ composition is its colocated `README.md`. Those own the rules — reach for them
   tight floor/ceil axis bounds *force* fractional labels; whole-number labels *force* loose bounds.
   That was worth one grounded question. "Which alignment do you like" was not.)
 - **See it before you claim it — render against the live config and measure.** Never eyeball an
-  alignment or a gutter, and **never invent a fixture's placement**. The single biggest waste this
-  design went through was mocking the module in `middle_center` when the live config places it in
-  `top_right` — the whole "dead space" problem only reads correctly in the real placement. The
+  alignment or a gutter, and **never invent a fixture's placement**. The
   `render-measure` skill is the mechanics; use it every iteration.
 - **Correct your own mental model out loud.** Several fixes here were second or third attempts because
   the first diagnosis of *why* something looked wrong was incomplete (a gutter that was `padding-right`
@@ -49,9 +47,8 @@ These are owner-settled outcomes, not open questions — honour them unless the 
 
 - **Alignment follows placement.** Content justifies to the edge the module sits against: a
   right-edge region right-justifies its readings, a left-edge region left-justifies them. This is
-  driven by the frame, not hardcoded — `RegionFrame`'s `placementStyle` hands every region a
-  `text-align` and a `--content-anchor` custom property from its horizontal anchor, and a module
-  aligns its flex rows to `var(--content-anchor)` and lets text inherit `text-align`. **Two standing
+  driven by the frame, not hardcoded; the mechanism is
+  [`docs/contracts/display-styling-contract.md`](../../docs/contracts/display-styling-contract.md)'s. **Two standing
   exceptions:** a **group heading** (`NEXT HOURS`, `NEXT DAYS`) stays **left** — it names what follows
   and is read left-to-right; a **graph/series title** (`TEMPERATURE`) is **centered** over its plot,
   the way a chart is titled and clear of the top axis label.
@@ -69,7 +66,8 @@ These are owner-settled outcomes, not open questions — honour them unless the 
   the present temperature or its glyph, and do not restructure the present block's core** — a
   standing owner constraint from before this session.
 - **The hourly graph's y-axis** (owner-specified, precise — this took many iterations, keep it):
-  - **Always exactly five labels / five lines** (four equal bands), every render, whatever the range.
+  - The label count is the weather module's, in
+    [`frontend/src/modules/weather/README.md`](../../frontend/src/modules/weather/README.md).
   - Bounds are **`floor(min)` to `ceil(max)`**, with a **minimum span of one unit**:
     `top = max(ceil(max), floor(min) + 1)`. Tight bounds are deliberate — a 1° band must fill the
     plot and be readable, not be flattened inside a 5° span; the minimum span keeps a flat run from
@@ -83,9 +81,9 @@ These are owner-settled outcomes, not open questions — honour them unless the 
     plot resizes and the labels jump every time the series toggles. A too-wide label overflows left
     instead.
   - Labels are **centered on their gridlines**, the top and bottom included.
-  - The x-axis is **relative `+1 … +N`** labels, not clock time.
+  - The x-axis labels are the weather module's too (same README).
 - **Verify the stroke weight of thin content against a photograph of the real display**, not a
-  monitor — a bright reflection dissolves thin white strokes first (the curve especially).
+  monitor; the check is the weather module's, in the same README.
 
 ## Where the truth lives
 

@@ -177,9 +177,9 @@ never a blank region (the styling contract; the
 - **Park unavailable** — that park's own reading could not be produced while the rest of the grid
   answered; its card holds its place, showing a plain-language reason in place of its rides, and
   every other park reads normally.
-- **Loading** — a plain line (*Reading wait times…*) at the `body` step. A module asked for but
+- **Loading** — a plain line (*Reading wait times…*) at the `section-header` size. A module asked for but
   unanswered is neither a reading nor a failure.
-- **Unavailable** — the failure's own plain-language message at the `body` step, in the module's own
+- **Unavailable** — the failure's own plain-language message at the `section-header` size, in the module's own
   place, affecting no other module.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable backend
