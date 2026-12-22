@@ -5,6 +5,14 @@ document may cite or summarize that fact, but never restates it as independent c
 that referenceable definition, and [`CI.md`](CI.md)'s documentation-integrity gates hold it to that
 ([ADR 0014 rev 4](decisions/0014-documentation-index-claims-documents.md)).
 
+Three homes cannot be rows, because a row names a tracked Markdown document: the process rules every
+WisewareOrg repository follows are
+[`PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s, the boundary contract is
+[`boundary/openapi.yaml`](../boundary/openapi.yaml), and the configuration interface and its reference is
+[`frontend/src/config/schema.json`](../frontend/src/config/schema.json). The dot-directory exemption
+decides only what the claim check reads: a file under `.claude/` or `.github/` still restates no fact
+another home holds.
+
 The scope is facts *about WiseKiosk*. How a particular piece of code works is a fact about that code,
 not about the product — it has no home in this table and belongs beside the code it explains.
 An agent's tooling is a fact about whoever holds the tools, so **no document here names one**: not a
@@ -36,3 +44,69 @@ Rationale is the part that may not live in a source artifact, and review is wher
 | [`../scripts/`](../scripts/README.md) | The inputs the repository checks recorded there have been exercised against, in both directions — the defect each must catch, the legal input it must not reject, and the legal input it rejects anyway — and how to re-run a case, as one file per check under `cases/`. A check with no file has no record | What a check asserts, and why (`CI.md`); which tier a test belongs to (`TESTING.md`) |
 | [`../SECURITY.md`](../SECURITY.md) | The threat model and how to report a vulnerability | Product or deployment truth (`../README.md`); the security obligations themselves (the requirements tree) |
 | [`../CLAUDE.md`](../CLAUDE.md) | Working rules layered on top for an AI agent | Any fact about WiseKiosk (every document above); a testable obligation (the requirements tree) |
+
+## Document set
+
+[ISO/IEC/IEEE 15289:2019](https://www.iso.org/standard/74909.html) is cited as guidance only, as its
+clause 4.1 d) allows for a single party's self-imposed tasks; no conformance is claimed. Its
+information-item types sort the documents above, and where an item is held elsewhere a document includes
+it in that standard's sense (3.1.11): the information, or a reference to it. The tailored-out list below
+is this repository's own scoping, not a tailoring declaration under 15289 clause 5.2.
+
+- **Description**: [`../README.md`](../README.md), [`ARCHITECTURE.md`](ARCHITECTURE.md),
+  [`architecture/`](architecture/README.md), [`architecture/explorer.md`](architecture/explorer.md),
+  [`api-explorer.md`](api-explorer.md), [`contracts/module-contract.md`](contracts/module-contract.md),
+  [`contracts/display-styling-contract.md`](contracts/display-styling-contract.md), and the module READMEs
+  ([`clock`](../frontend/src/modules/clock/README.md), [`weather`](../frontend/src/modules/weather/README.md),
+  [`park_wait_times`](../frontend/src/modules/park_wait_times/README.md),
+  [`crafting`](../frontend/src/modules/crafting/README.md), [`camping`](../frontend/src/modules/camping/README.md)).
+- **Plan**: this index, [`TESTING.md`](TESTING.md), [`CI.md`](CI.md), [`DEPLOYMENT.md`](DEPLOYMENT.md),
+  [`../SECURITY.md`](../SECURITY.md).
+- **Specification**: [`requirements/`](requirements/README.md),
+  [`boundary/openapi.yaml`](../boundary/openapi.yaml),
+  [`frontend/src/config/schema.json`](../frontend/src/config/schema.json).
+- **Procedure**: [`../README.md`](../README.md), [`DEPLOYMENT.md`](DEPLOYMENT.md),
+  [`requirements/`](requirements/README.md), [`contracts/module-contract.md`](contracts/module-contract.md),
+  [`../scripts/`](../scripts/README.md), and the tests each `TST` item references.
+- **Report**: [`design/display-design-study.md`](design/display-design-study.md); on GitHub, the
+  [workflow runs](https://github.com/WisewareOrg/WiseKiosk/actions) and the
+  [releases](https://github.com/WisewareOrg/WiseKiosk/releases).
+- **Request**: on GitHub, the [issues](https://github.com/WisewareOrg/WiseKiosk/issues) and
+  [pull requests](https://github.com/WisewareOrg/WiseKiosk/pulls).
+- **Record**: [`decisions/`](decisions/README.md), the case files under [`../scripts/`](../scripts/README.md),
+  [`../.vulnerability-exceptions.json`](../.vulnerability-exceptions.json).
+- **Policy**, and with it the process description, quality management and process improvement:
+  [WisewareOrg/.github](https://github.com/WisewareOrg/.github)'s
+  [`PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md) and
+  [`CONTRIBUTING.md`](https://github.com/WisewareOrg/.github/blob/main/CONTRIBUTING.md).
+
+[`site/`](site/README.md) is a view of the documents above and [`../CLAUDE.md`](../CLAUDE.md) holds an
+agent's working rules, so neither is typed.
+
+Tailored out:
+
+- **Validation**, including acceptance: acceptance is the developer's own in-situ use, and there is no
+  separate customer.
+- **Risk management beyond security**: security risk is held in [`../SECURITY.md`](../SECURITY.md) and
+  the vulnerability exception register; other risks are handled through the failure states the
+  requirements oblige, not a register.
+- **A project or development plan**: work is planned as issues and milestones
+  ([ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)).
+- **Service management** (service catalog, service level agreement, service report, continuity and
+  availability, incident management, complaints, customer satisfaction, supplier management): no
+  service is delivered; a deployment is something an operator assembles from what the project
+  publishes ([`DEPLOYMENT.md`](DEPLOYMENT.md)).
+- **Installation report**: installing is the operator's ([`DEPLOYMENT.md`](DEPLOYMENT.md)).
+- **Capacity plan**: capacity is a requirement
+  (SYS007<!-- The declared minimum host, and staying within it -->,
+  SRS022<!-- A bounded running footprint -->).
+- **Database design**: the backend holds no stored state
+  (SRS009<!-- Every source reachable through the backend, statelessly -->,
+  SRS029<!-- One instance, one configuration, nothing shared with another -->).
+- **Acquisition and supply** (contract, proposal, request for proposal, acquisition plan): no agreement
+  binds two parties.
+- **Measurement**: no measurement process runs; the coverage bar is a check
+  ([`CI.md`](CI.md) § *Unit-test coverage*).
+- **Disposal**: retiring a deployment is the operator's, as its host is
+  ([`../README.md`](../README.md)).
+- **Training documentation and plan**: the operator's documentation is the set above.
