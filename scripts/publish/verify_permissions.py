@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """The `verify` job in `.github/workflows/publish.yml` holds no write scope.
 
-What it asserts is docs/CI.md § Publishing and provenance. Reads the workflow, locates the `verify`
-job, and fails closed: not finding the job, or not finding its `permissions` block, fails
+Reads the workflow, locates the `verify` job, and fails unless its `permissions` mapping is
+exactly `{contents: read}` and no step under it references `secrets.` — the `github.token`
+expression is the one credential the job may read, by name (docs/CI.md § Publishing and
+provenance). Fail-closed: not finding the job, or not finding its `permissions` block, fails
 rather than passing over what it could not read.
 
 No dependencies: Python stdlib only, plain text scanning (no YAML parser), matching

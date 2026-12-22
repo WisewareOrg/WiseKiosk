@@ -2,7 +2,8 @@
 """The image's health signal moves with the backend: healthy while it serves, unhealthy while it
 does not.
 
-docs/CI.md § Deployment and bring-up: both states are read from one command — the argument vector the
+docs/CI.md § Deployment and bring-up: a signal only ever observed in the healthy state cannot be
+told from a hardcoded success. Both states are read from one command — the argument vector the
 image's own `HEALTHCHECK` declares, rather than a command restated here, so what is asserted is the
 signal a container runtime reports on.
 
