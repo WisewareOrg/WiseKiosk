@@ -3,11 +3,11 @@
 The inputs this check has been run against, in both directions. What it *asserts*, and why, is
 [`docs/CI.md`](../../docs/CI.md)'s; how to run a case is [`../README.md`](../README.md)'s.
 
-Every row re-run at `adc1f65`, script md5 `f3d15a77411d08dc2fc50c04cb798b1a` — unchanged in what it
+Every row re-run at `3fa77a12`, script md5 `f3d15a77411d08dc2fc50c04cb798b1a` — unchanged in what it
 scans from the `962e69718a8927aadfabf50422913937` the rows were last run against, that diff being
-three docstring lines and one message string. The section was first exercised at `5c48ed8` against
-md5 `62e44de86ab097dfa0ee68084a1fb6f3`. The counting rows were first exercised at `7883e3b`, md5
-`012e4cd6425770ec3ce01b5d1b111216`, each run a second time against the form it replaced — `04cea31`,
+three docstring lines and one message string. The section was first exercised against
+md5 `62e44de86ab097dfa0ee68084a1fb6f3`. The counting rows were first exercised, md5
+`012e4cd6425770ec3ce01b5d1b111216`, each run a second time against the form it replaced —
 md5 `62e44de86ab097dfa0ee68084a1fb6f3` — because what those rows assert is that a number *moves*, and
 a number that never moved cannot be shown to move by a single run.
 

@@ -11,9 +11,9 @@ the check re-run, which is what separates *the file is dead* from *the file is n
 has a passing row beside it differing only in the property the row is about. The fail-closed rows run in a
 throwaway `git init` tree, per [`../README.md`](../README.md)'s recipe.
 
-Pinned to `scripts/check-dead-test.py` at commit `e12dfa1c`, md5 `a916e3cd0f0d16f713eb705a6d20ea2e`, over a
+Pinned to `scripts/check-dead-test.py`, md5 `a916e3cd0f0d16f713eb705a6d20ea2e`, over a
 tree whose clean baseline is **51 test file(s), all reached: 19 go, 11 vitest, 21 playwright.** The one row
-that runs the previous script pins it at commit `97999d05`, md5 `6238069e019d3f72cb8af5bc104ec8bc`.
+that runs the previous script pins it at commit `c7efb5c3`, md5 `6238069e019d3f72cb8af5bc104ec8bc`.
 Toolchain as run: Go 1.27.5 on `linux/amd64`, Vitest 5.1.0 and Playwright 1.65.0 on Node 26.15.0.
 
 | Direction | Case | Input |

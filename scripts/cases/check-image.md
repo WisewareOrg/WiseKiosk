@@ -14,17 +14,17 @@ layer on top can carry. One row seeds nothing at all: a ref no image answers to 
 loaded nothing hands its harness. The passing rows are `wisekiosk:citest` itself, built from the
 tracked tree at `fab3916` by `just check-image`. Docker 29.6.2, buildx 0.31.1, native amd64.
 
-The `health_signal.py` rows were run at `30cb78c health signal`, script md5
+The `health_signal.py` rows were run at `1affc4de`, script md5
 `eea2db5dd1194bc636b2be76416c3dbf`, against `wisekiosk:citest` rebuilt there by `just check-image`.
 
 The `no_deployment_content.py` rows were run at script md5 `ce85ce9f395149f9e758de41a3e9bb16`, the
 harness carrying the schema-ranging arm, against `wisekiosk:citest` rebuilt by `just check-image`.
 
 The byte-fidelity, served-tree, declared-root and layerless rows were run at
-`b7bae6a a cleanup that fails is not the verdict`, `layer_secret_scan.py` at script md5
+`1affc4de`, `layer_secret_scan.py` at script md5
 `9a7ebe9428a32cf15be763fb36632cc1`, against `wisekiosk:citest` rebuilt there by `just check-image`.
 
-The `smoke.py` rows were run at `0636f95 the six image verification items`, script md5
+The `smoke.py` rows were run at `1affc4de`, script md5
 `cbc077d2a78f3cfaf2a838548e861741`, against `wisekiosk:citest` rebuilt by
 `just smoke-image linux/amd64` — one architecture, the host's, and the leg that reports the other is
 CI's.
