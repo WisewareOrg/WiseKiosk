@@ -1146,7 +1146,7 @@ already decided, which is what makes it a check and not a want.
   **What it leaves unproven** is that a reached test asserts anything: discovery decides that a
   runner would execute the file, and what the tiers must guarantee is [`TESTING.md`](TESTING.md)'s.
 - The default branch's required status checks, summed across its two rulesets, equal the gate jobs
-  the two workflows define: `process-gates`'s required checks equal `checks.yml`'s gate jobs plus
+  the workflows define: `process-gates`'s required checks equal `checks.yml`'s gate jobs plus
   `process-gates.yml`'s three plus `codeql.yml`'s four matrix legs, and `pull-request` names no status check at all. Which three, and
   what `pull-request`'s required rules are, are
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)'s
