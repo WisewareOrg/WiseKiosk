@@ -4,7 +4,7 @@ header: |
   Text holds a minimum size against the display, at every resolution
 level: 36
 links:
-- SYS002: OrhTmXT5XuBIgdjunOm9d4yMELP8wcFRc02rW3-D9Ag=
+- SYS002: xXBF8S7fRViNn1Xxlser5dAsjIvyk0FFk52G0IbWDRk=
 normative: true
 rationale: |
   Rendering everything and reading at distance are not the same property, and the display can satisfy

@@ -4,7 +4,7 @@ header: |
   The display recovers when the backend answers again
 level: 111
 links:
-- SRS070: 3sth-H1jcQn8KXFLG6py87HV0FW17RvM13cX5L69W9s=
+- SRS070: FEQccZdeXwgRGAm71kL2nkqX8yF8YlZKbm10992rI9I=
 normative: true
 rationale: |
   Three readings rather than one, because the parent names two things the display takes down and one it

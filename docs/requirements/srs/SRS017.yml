@@ -4,14 +4,14 @@ header: |
   Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths
 level: 1.41
 links:
-- SYS002: OrhTmXT5XuBIgdjunOm9d4yMELP8wcFRc02rW3-D9Ag=
+- SYS002: xXBF8S7fRViNn1Xxlser5dAsjIvyk0FFk52G0IbWDRk=
 normative: true
 rationale: |
   Decomposes SYS002's<!-- The display's rendering keeps nothing from a viewer --> kiosk-primary,
   desktop-secondary distinction, fixing no viewports itself: the figures are
   TST035's<!-- Viewport-driven layout render test --> so tuning one does not touch the
   specification. What is owed is a reflowing layout, not a responsive-design programme. Phone widths
-  are deliberately not a requirement (owner decision 2026-07-22) - if wanted later, support arrives
+  are deliberately not a requirement (decided 2026-07-22) - if wanted later, support arrives
   as its own reviewed system need, not a clause here.
   The region set is the page's, so its disjointness is obliged here, and at every viewport rather
   than the kiosk alone: a layout that overlaps only when narrowed is the case a reflow obligation
@@ -21,7 +21,7 @@ rationale: |
   SRS031<!-- Content too large for its region overflows --> carries that, and what it permits -
   content crossing a region, or leaving the display - is not a breach of the bounds stated here.
 ref: ''
-reviewed: 8y1uTAi-zjC_udhWur1hLcj6rDb08Yn8xJN_ZN3_BF4=
+reviewed: qjBoymJQEF8LyaMC5w7RaKgdoqeuW_Bv0IbTwyUEdjU=
 status: accepted
 text: |
   The display page shall lay out its regions across a single full-screen display, no two overlapping

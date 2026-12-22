@@ -10,13 +10,13 @@ rationale: |
   SRS021's<!-- Frontend runs on a Pi Zero-class browser host --> justification rested on both
   proxies before either was specified anywhere, so they are stated here.
 
-  Emulation is the accepted evidence for the Zero-class claim (owner decision 2026-07-29). A run on
+  Emulation is the accepted evidence for the Zero-class claim (decided 2026-07-29). A run on
   physical hardware happens when a deployment is stood up and is obliged by nothing - not by this item,
   not by TESTING.md, not by a review checklist - so the whole of what this item asserts is
   CI-runnable, which is why it sits at test rather than demonstration. What emulation cannot decide is
   device timing, and the throttled budget and bundle ceiling carry that half instead of the boot.
 ref: ''
-reviewed: nUtkCR9BTmS2G70iFncy2q6N_JQEgUY73iORMJElmnc=
+reviewed: MuAwX_XKW62OaJHoCn9cSeFjiiAnWd3JIjVKIdCXiCs=
 status: proposed
 text: |
   Pending: test booting the frontend under ARM emulation at Raspberry Pi Zero-class resources and

@@ -13,7 +13,7 @@ rationale: |
   independently in both directions.
   Nothing here obliges a reserve. The mirror is what content leaves, and how much surface that is
   follows from the configuration: a deployment that fills the display has chosen to, and the result
-  is the operator's (owner, 2026-08-09).
+  is the operator's.
   Two ways of obliging one were tried, and the difference between them matters to anyone who wants
   the guarantee back. Measuring the largest contiguous unlit region does not measure the want - on a
   display covered but for its edge band, the free surface is a thin band whose bounding box is the
@@ -27,9 +27,9 @@ rationale: |
   child's ceiling, "negligibly" forbids only a mark rendered above it -
   SRS030<!-- Only content is rendered above the emission ceiling --> already permits a grouping stroke
   or fill that stays below, and forbidding it here too would decide a design question the need has no
-  business deciding. Nothing obliges one: the surface stays bare by default (owner, 2026-08-16).
+  business deciding. Nothing obliges one: the surface stays bare by default.
 ref: ''
-reviewed: yHbwtUcyAR7LdbMyfZRlaonYa4iMEHmgqruc4r5TVSM=
+reviewed: 1leb86NFEpEJxVwmVXMnd9gknLNeymzuwOJUw7pS-pg=
 status: accepted
 text: |
   Wherever the display carries no content it shall emit negligibly.
