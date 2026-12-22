@@ -95,8 +95,8 @@ Modelled cap height in arcminutes, on the deployed 37″ visible image (461 mm t
 | ride & wait · 20 px | 11.2′ | 7.5′ | 4.8′ |
 | park & hours · 15 px | 8.4′ | 5.6′ | 3.6′ |
 
-At 14 ft the clock reads at 15.6′ and nothing else exceeds 7.2′, which is exactly what the owner
-reports. At 6 ft the smallest tier is 8.4′ and is called viewable — "fairly", which reads as the edge.
+At 14 ft the clock reads at 15.6′ and nothing else exceeds 7.2′, which is exactly what is
+reported. At 6 ft the smallest tier is 8.4′ and is called viewable — "fairly", which reads as the edge.
 So the floor sits at that marginal edge — about **8½ arcminutes** at the nominal 6 ft — and the design
 distance is **6 ft nominal, 9 ft outer bound**. A photograph from 9 ft confirms that outer bound is a
 genuine edge rather than a comfortable margin — the weather block, the largest type on the screen, is
@@ -180,10 +180,10 @@ result is *handsome* — is preference rather than obligation, and is recorded a
 **Sources.** A sample rendered headless at 1024×768, 1280×800, 1440×900, 1600×900, 1920×1080 and
 3840×2160; sizes, colours, composited backgrounds and module geometry read from computed styles;
 largest empty rectangle computed over module boxes. Angular figures assume a 37″ visible 16:9 image,
-461 mm tall, and a 0.70 em cap height; the legibility floor is calibrated to the owner's reports at
+461 mm tall, and a 0.70 em cap height; the legibility floor is calibrated to the reports at
 14 ft and 6 ft rather than adopted from a standard. Five photographs of the kiosk in situ — at 3, 6
 and 9 ft, one with the backlight physically blocked, one with every room light on — supersede an
 earlier constant-veiling-contrast model that assumed a uniform ground and was wrong. The photographs
-render the display's white cold against the room's warm light; the owner does not perceive that in the
+render the display's white cold against the room's warm light; it is not perceived in the
 room, so it is a camera artifact rather than a property of the display. Panel dimensions, viewing
 distances and the confirmation that content sits inside the frame are the owner's.

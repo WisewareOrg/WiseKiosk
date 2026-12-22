@@ -80,7 +80,7 @@ Every requirement carries a `verification-method` attribute (`test` | `inspectio
 is no parent to inherit from; lower items may carry one but are not gated on it.
 
 **The forward evidence channel is Doorstop's native `references`, one entry per verifying site,
-each carrying the `keyword` of the test that discharges it** (owner, 2026-08-23). The keyword is the
+each carrying the `keyword` of the test that discharges it**. The keyword is the
 test's **declaration as the source writes it** — `func TestXxx` for Go, `test('<title>'` or
 `` test(`<title>` `` for Playwright — so Doorstop resolves the entry to a file *and a line*, the
 line being the one that declares the test. Anchoring on the declaration rather than on the bare name
@@ -121,7 +121,7 @@ pinned tool rather than against recollection:
   [`../requirements/README.md`](../requirements/README.md) states, where a `TST` item is a
   verification obligation rather than a test function.
 - **Reverse direction** — *nothing proves that no sibling test is untraced*. **Survives as a fact
-  about the tool, and is rejected as a gate** (owner, 2026-08-23). Doorstop's traceability is
+  about the tool, and is rejected as a gate**. Doorstop's traceability is
   item-anchored: it asks whether this item's reference resolves, never whether every test in a file
   is claimed by some item. What that observation was carrying was the granularity objection above,
   and the declaration-anchored keyword settles that natively. What is left is the demand that every
@@ -183,7 +183,7 @@ the third objection above. Gate 4, an inspection file-claim over non-code silos,
   suspect-link propagation — editing a `SYS` item fails `check-reqs` until every child is
   re-reviewed. No prose document sits above the tree. ADR links are optional provenance where a
   decision genuinely drove a requirement; a mandatory source field at the axiom tier would force
-  boilerplate over the honest "because the owner decided".
+  boilerplate over the honest "because it was decided".
 
 Trace direction depends on the work: implementation traces down to accepted items through the
 `references` its `TST` items carry; requirements-authoring self-traces up via parent links in its own
@@ -271,7 +271,7 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
   raising those two config files one bump per PR; this rev records the direction and states no
   number of its own, so it stays true through every later bump. **Meeting a raised bar restructures
   the code or forces the error path under test — it never deletes a defensive branch to win the
-  number** (owner, 2026-09-08): a bar met by deleting the thing it measures gates nothing.
+  number**: a bar met by deleting the thing it measures gates nothing.
 - **The ungated surfaces are named rather than counted.** The axiom tier, held by human review and
   mechanized by fingerprints. The reverse direction, accepted above. And source below the coverage
   bar, which fails `just verify` and the CI `coverage` job exactly as every other check does —
@@ -282,7 +282,7 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
   the completeness guard (`merge-coverage.ts` fails when a file either coverage tier is meant to
   instrument carries no coverage at all, so a deleted test's absence is visible rather than read as
   100% of nothing), the restructure-or-force-the-error rule above, and **no coverage-ignore
-  annotation of any kind on first-party source** (owner, 2026-09-08) — an instrumented line the
+  annotation of any kind on first-party source** — an instrumented line the
   tooling cannot reach is restructured or removed, never marked past the gate. A register of
   exceptions is a list of gates the tree has agreed to fail; this rev's answer is to hold the bar
   rather than catalogue exceptions to it.

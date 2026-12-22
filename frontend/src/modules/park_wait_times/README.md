@@ -60,7 +60,7 @@ does not hold a leaderboard place — it still reads, in the rotation below.
 
 ### More waits — the rotation
 
-Beneath a plain divider (the label dropped to save vertical space; owner ruling, #309), the rest of
+Beneath a plain divider (the label dropped to save vertical space; #309), the rest of
 the park's rides tour through **two at a
 time**, advancing on a configured interval (the same on-an-interval idiom as the weather module's
 series toggle). Every card advances on **one clock the placement owns**, so the cards turn their
@@ -68,7 +68,7 @@ pages together on the same tick rather than each running its own timer from its 
 drifting out of step with the others.
 
 A deployment may set that interval to anything the schema admits, and **production leaves it at the
-schema's default** (owner, 2026-09-23). That is the interval every timing below is read against — the
+schema's default**. That is the interval every timing below is read against — the
 marquee's reach in particular — so a deployment that overrides it is reading this composition at a
 pace it was not drawn for.
 
@@ -145,7 +145,7 @@ The park name is the card's one prominent step so the identity leads; the wait f
 scans without dominating the name. All figures are `tabular-nums`, so a wait changing under the
 display never shifts the layout and the right-hand column stays aligned down a card. Legibility is not
 traded for width here: the marquee is what a long ride name gives up its width for
-(owner ruling, #309), not the type scale — the header is what fixes the card's own width instead.
+(#309), not the type scale — the header is what fixes the card's own width instead.
 
 Within a card, the header, the leaderboard and the More Waits block are set apart by `sm`, the
 card's own gap; the header's text sits `xs` above its divider; leaderboard rows and rotation rows are

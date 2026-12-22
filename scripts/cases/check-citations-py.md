@@ -17,7 +17,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 | Must pass | a correct uppercase citation with its verbatim header |
 
 The case rows exist because a lowercase citation carrying a fabricated header on a *real* item passed
-clean — the exact failure the check exists to catch, invisible rather than reported. The owner ruled
+clean — the exact failure the check exists to catch, invisible rather than reported. It was ruled
 on 2026-08-02 that a mis-cased identifier is malformed.
 
 **Two wrapping rules, and they differ.** The `ADR` pattern admits exactly one line break between the

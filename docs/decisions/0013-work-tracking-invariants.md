@@ -86,8 +86,8 @@ unrelated one, and it refuses a merge rather than annotating an issue.
   what #64 work-tracking invariants proposed. Rejected: it needs `issues: write`, and ADR 0006 rev 6
   rejected CI mutation on the ground that gates verify rather than mutate. That stance is **held
   here, not revisited**. The underlying argument is narrower than its wording — what it forbids is CI
-  writing the evidence a gate then reads, which a flagger does not do — but the owner chose to keep
-  the broad line rather than carve it. The flagger also would not have been construction-time
+  writing the evidence a gate then reads, which a flagger does not do — but the broad line was kept
+  rather than carved. The flagger also would not have been construction-time
   enforcement in any case, only earlier detection.
 - **A read-only scheduled sweep over every open issue.** Rejected: a new workflow, a schedule, a
   `CI_ONLY_ALLOWLIST` entry and its own verification record, to reach a backlog population that has

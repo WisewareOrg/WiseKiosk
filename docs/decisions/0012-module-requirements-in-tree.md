@@ -131,7 +131,7 @@ every configured module renders whole.
 
 **A separate Doorstop document per module, or one shared `MOD` document.** Rejected: it buys churn
 isolation and costs a second document configuration, a second place the gate must reach, and a seam
-between two trees that must then be kept consistent by hand. Owner: *"adding more doorstop artifacts
+between two trees that must then be kept consistent by hand. *"adding more doorstop artifacts
 to me just feels cluttered because then you have to add more tooling."*
 
 **One generic module need, with each module as a single `SRS` beneath it.** Rejected twice over. The

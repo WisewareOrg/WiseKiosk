@@ -846,7 +846,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   wiring*) holds that no file git treats as text has a CRLF line ending; how a glob given the
   `binary` attribute is exempt from that is its own, not restated here. The attribute is declared
   on the image, font and PDF globs, which is the attribute used as intended; a *text* glob given it
-  is the reachable case, and the owner ruled on 2026-08-02 not to gate it.
+  is the reachable case, and it was ruled on 2026-08-02 not to gate it.
 - **No untracked, non-ignored file is present when a `git ls-files`-population gate runs.** Those
   gates read tracked state only, so an untracked file is invisible to every one of them — a defect
   in exactly the file most likely to carry a fresh mistake passes a local run and fails in CI once

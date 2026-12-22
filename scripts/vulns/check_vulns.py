@@ -33,7 +33,7 @@ today+90 days, UTC); an entry matching nothing this run's scanner reported is an
 matching a finding in the scanned project's own package (a Go package path under this module, or the
 npm project's own package name) is refused regardless of currency, because first-party code has no
 exception path; likewise a Go standard-library finding, which the register never covers at all
-(owner ruling, ticket #264) — the remedy is always the Go toolchain bump. The complete finding list
+(ticket #264) — the remedy is always the Go toolchain bump. The complete finding list
 is always printed, suppressed findings included.
 
 Usage: check_vulns.py --scope go|npm|image [--go-dir DIR] [--npm-dir DIR] [--image TAG]

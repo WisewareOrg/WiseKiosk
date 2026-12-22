@@ -106,7 +106,7 @@ code left out of the schema is exactly the value that crosses unproven.
 
 ### Where the Contract tier runs, and how it reaches upstream
 
-**Decided 2026-07-28 by the owner: shapes 1 and 3, composed.** Recorded here because this is the
+**Decided 2026-07-28: shapes 1 and 3, composed.** Recorded here because this is the
 tier designer's decision and this document is where tier strategy lives. What the tier must prove is
 unchanged: **an upstream API still returns what the shaping library expects.**
 
@@ -129,7 +129,7 @@ been a general solution to a narrow case. Confining the credentialed job to the 
 path, is the narrower answer to the nested module
 [ADR 0010 rev 3](decisions/0010-runtime-materialised-gate-fixtures.md) found leaky.
 
-**Decided 2026-07-28 by the owner: no requirement.** Nothing WiseKiosk does can violate "an upstream
+**Decided 2026-07-28: no requirement.** Nothing WiseKiosk does can violate "an upstream
 still returns what we expect" — that obligation is on somebody else's API. The half that *is* ours,
 what the product does when an upstream returns what the shaping library did not expect, is already
 **SRS001<!-- A failed module shows why, and only that module -->**, whose

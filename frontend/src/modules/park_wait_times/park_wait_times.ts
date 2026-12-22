@@ -112,7 +112,7 @@ export function uniformCardWidth(measures: CardHeaderMeasure[]): number {
 /** This module's icon set — the six parks it ships an icon for, keyed by each park's own pretty name
     — the one identity the boundary carries (boundary/openapi.yaml's ParkWaitTimesPark.name) — so a
     known park resolves to one of these keys regardless of the upstream identifier behind it (the
-    park-wait-times UI design spec § The park icon set). Best-effort by owner ruling: this set is the
+    park-wait-times UI design spec § The park icon set). Best-effort: this set is the
     frontend's own, with no shared source to gate it against the backend, so a park the module has no
     key for simply gets the name-only fallback. */
 const ICONS: Record<string, string> = {
