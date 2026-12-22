@@ -4,7 +4,7 @@ header: |
   Readable text is carried at full emission
 level: 35
 links:
-- SYS002: OrhTmXT5XuBIgdjunOm9d4yMELP8wcFRc02rW3-D9Ag=
+- SYS002: x0MdiPUXkHKP2rNlBFGQIKfAaGglEBhLVu8d_EZnktE=
 normative: true
 rationale: |
   The ground behind any glyph is the reflected room, so the display's contrast against it is neither
@@ -18,14 +18,14 @@ rationale: |
 
   Reopen premise. This forecloses typographic hierarchy in the one dimension a dark interface would
   normally use it: no dimmed secondary text, no greyed stale reading, no colour carrying meaning.
-  That cost is accepted (owner, 2026-08-09) on the ground above - the room behind a glyph is not the
+  That cost is accepted (decided 2026-08-09) on the ground above - the room behind a glyph is not the
   software's to know, so a reduced-emission glyph is not a quieter one but one that disappears
   sooner, in conditions nobody can predict. Revisit if a deployed display proves hard to scan because
   nothing distinguishes what matters from what surrounds it, which is the want uniform emission is
   spending to protect. Size, weight and position remain available to distinguish content and are
   untouched by this item; what is given up is brightness and colour as carriers of meaning.
 ref: ''
-reviewed: m1hGF51aez8SzrYt-_hwJ2VzGsojjLZg1s5O-SrhucY=
+reviewed: J5JEW-rXFS27F5Yd3dlXOPcFlBrZ7XprMxXZyQak86Q=
 status: accepted
 text: |
   Text the display presents to be read shall be rendered at the display's maximum emission.

@@ -4,11 +4,11 @@ header: |
   Content too large for its region overflows
 level: 34
 links:
-- SYS002: OrhTmXT5XuBIgdjunOm9d4yMELP8wcFRc02rW3-D9Ag=
+- SYS002: x0MdiPUXkHKP2rNlBFGQIKfAaGglEBhLVu8d_EZnktE=
 normative: true
 rationale: |
-  What the page decides about content too large for the region it was given is that it overflows
-  (owner, 2026-08-08). Clipping and scrolling hide content the operator asked for; scaling to fit
+  What the page decides about content too large for the region it was given is that it overflows (decided 2026-08-08).
+  Clipping and scrolling hide content the operator asked for; scaling to fit
   drives type below the floor
   SRS033<!-- Text holds a minimum size against the display, at every resolution --> sets, so the
   display would stay whole by becoming unreadable. Overflow is the only one of the four that hides
@@ -21,13 +21,13 @@ rationale: |
   stops the layout bounds in
   SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> from
   being read as constraints on content once it has been laid out.
-  A configuration dense enough to overflow badly gets no rendered failure state (owner, 2026-08-08):
+  A configuration dense enough to overflow badly gets no rendered failure state (decided 2026-08-08):
   the degraded display is the signal an operator needs, and announcing that it will look wrong says
   what is already visible. Nothing has failed, so it is not the case
   SYS001<!-- Failure is legible and proportionate --> carries, and no configuration is rejected, so
   the allocation of configuration validation is untouched.
 ref: ''
-reviewed: GiUkuvIQo-m1a19UBi5c5bWyB0CDT70XP2mSOAhKabU=
+reviewed: 9hV-Y9XWw3kDEXpoHuRBk95N7U6BoAy5Rq6K68Snbcg=
 status: accepted
 text: |
   Content exceeding the region it was given shall overflow that region's bounds rather than be

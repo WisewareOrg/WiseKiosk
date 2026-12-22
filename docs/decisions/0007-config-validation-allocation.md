@@ -28,8 +28,8 @@ tree — it does not have to mean a code path.
 A first draft of this ADR allocated a backend boot gate (validate at boot, refuse and serve a
 structured report, healthcheck unhealthy). That design rested on an unratified premise: *the
 deployment healthcheck must reflect config validity*. The premise was elicitation scaffolding, not
-an owner requirement — and it was the only thing importing config awareness into the backend. The
-owner challenged it; it fell; the allocation below is what remains when it does.
+a requirement — and it was the only thing importing config awareness into the backend. It was
+challenged; it fell; the allocation below is what remains when it does.
 
 ## Decision
 

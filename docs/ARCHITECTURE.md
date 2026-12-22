@@ -2,8 +2,7 @@
 
 The living structural description of WiseKiosk **as built**. It grows with the code.
 
-> **Status: built as each part lands.** A narrative section carries _To be documented as it is built._
-> until the code it describes lands. The diagrams are the exception: they are generated from the
+> The diagrams are generated from the
 > [architecture model](architecture/README.md), which is normative for structure
 > ([ADR 0003 rev 5](decisions/0003-architecture-as-code-likec4.md)). What `codegen mermaid` drops —
 > element descriptions, icons — is read in that model, and an element's responsibility statement stays
@@ -16,8 +15,7 @@ The living structural description of WiseKiosk **as built**. It grows with the c
 One published container image serving a full-screen, config-driven smart-mirror display: a Go backend
 proxying public APIs and serving the built frontend, and a Svelte SPA rendering modules into regions of
 the page ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The product
-definition is the [README](../README.md); the intended architecture until this section describes the
-built one is SYS002<!-- The display's rendering keeps nothing from a viewer -->,
+definition is the [README](../README.md); the intended architecture is SYS002<!-- The display's rendering keeps nothing from a viewer -->,
 SYS004<!-- Upstream data reaches the display only through the backend --> and
 SYS005<!-- Single-definition internal contract --> with their SRS children. The frontend's static-bundle
 shape is a repository check, in [`CI.md`](CI.md), rather than a need.
@@ -29,16 +27,13 @@ boundary schema at `boundary/openapi.yaml` because it belongs to neither, and th
 
 Every diagram below is **generated from the validated [LikeC4 model](architecture/README.md)**, not
 drawn by hand. Edit `docs/architecture/model/` and run `just arch-export`, which regenerates each
-Mermaid artifact and splices it between its marker comments; a hand edit inside a marker region is
-overwritten on the next export, and drift fails the staleness gate. The workflow is the
+Mermaid artifact and splices it between its marker comments. The workflow is the
 [architecture README](architecture/README.md)'s.
 
 **System context (C4 L1)** — the Operator who deploys and configures WiseKiosk, the Viewer it renders
 for, the boundary between them, which is what deploys — the published image and what it serves — and
-the one upstream outside it. An upstream data source is drawn individually and only once the module
-that reads it has a need in the tree
-([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)), so the level carries one
-box per such module and no aggregate standing in for the rest. The requirements name no supplier:
+the upstreams outside it. Which upstreams the level draws, and when, is
+[ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s. The requirements name no supplier:
 which service a box is, is an edit to this repository rather than something the tree obliges.
 
 <!-- arch-export:begin generated/index.mmd -->
@@ -139,10 +134,8 @@ in [§ Deployment](#deployment). The Backend container and each of its component
 source implementing it; where that source sits is
 [ADR 0021 rev 6](decisions/0021-repository-layout.md).
 
-**Every accepted, active `SYS` or `SRS` item binds somewhere in this model, and where one cannot, the
-model grows to draw what it obliges** — there is no exemption record, and which items are unbound is
-`check-arch-trace`'s answer rather than this document's
-([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The **kind** of absence is
+**Which items are unbound is `check-arch-trace`'s answer rather than this document's**, and the binding
+rule is [ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s. The **kind** of absence is
 what a reader needs, and there is one: an item whose subject the model does not draw at all. The worked
 example is the published image — neither container nor component, so the obligations on it sit at the
 Deployment level, which is the level drawn to carry them.
@@ -155,7 +148,7 @@ each upstream-backed module's shaping library under `internal/modules/<name>/`
 boundary-contract decision: [ADR 0001 rev 1](decisions/0001-backend-language-go.md); config-blindness:
 [ADR 0007 rev 2](decisions/0007-config-validation-allocation.md). What the backend must do is the
 [requirements tree](requirements/README.md); which obligations bind this container is the
-[architecture model](architecture/README.md), as each is modelled (#119 C4 model completion). Neither is
+[architecture model](architecture/README.md). Neither is
 restated here.
 
 **One process, one port, three path spaces.** `cmd/` is the whole of the bootstrap: it builds the
@@ -173,9 +166,8 @@ serve a route nothing requests, at the cost of rendering a missing bundle as a w
 
 **Liveness answers for this process and for nothing behind it.** `/healthz` reports that the process is
 serving, which is the one thing a single-host runtime can act on; it reaches no upstream, so a source
-that is down is that module's failure on the display rather than an unhealthy container. The
-image's `HEALTHCHECK` asks it with the image's own `wget`
-([ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)). It answers `GET`
+that is down is that module's failure on the display rather than an unhealthy container. How the
+image's `HEALTHCHECK` asks it is [`DEPLOYMENT.md`](DEPLOYMENT.md)'s § The health signal. It answers `GET`
 and `HEAD` alone, because the schema declares a `get:` and the generated registration is method-scoped
 ([ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)); another verb on that path
 falls through to the served tree and gets its 404 rather than a 405, since the `/` seam matches the
@@ -192,11 +184,8 @@ type, and the composite is what the generated server interface is satisfied by. 
 value is written unkeyed, so a field given no route is a compile error. A route the schema declares
 and no module has taken up is therefore a compile error rather than a path answered from somewhere
 else. The module's method for its path is one line handing the request to its
-`upstream.Route`; a module may serve more than one path, each with its own method and route, and a
-route's optional `Write` answers a successful `Fetch` in a form that is not JSON; everything that
-route runs on — each supplier's policies, each supplier built from its policies over the transport
-the route is given, the request type it decodes, the `Fetch` it calls — is in the module's own
-package.
+`upstream.Route`; what else a module's registration carries is
+[the module contract](contracts/module-contract.md) part 5's.
 
 **Every upstream answer runs the same bounds in the same order: cache, flight, budget, call.** A
 module's `Fetch` asks `upstream.Get` for each answer it needs, by URL, as often as it needs. `Get`
@@ -230,28 +219,22 @@ one until the server gains a shutdown call to do it.
 An outcome no case names is logged and answered under an undistinguished cause rather than quietly
 rendered as one of the others.
 
-**A secret is confined by the type holding it, not by a step that removes it.** A resolved secret is a
-value whose every formatting and serialising path yields a fixed redaction, with one guarded unwrap
-whose single call site is the outbound request
-([ADR 0023 rev 2](decisions/0023-secret-output-containment.md)) — so reaching a response body, a header
-or a log takes writing that unwrap, not forgetting an entry in a denylist. It is resolved per request
-from the file named by `<NAME>_FILE` and held nowhere, so a rotated file takes effect on the next
-request ([ADR 0024 rev 1](decisions/0024-secret-file-delivery.md)); one that cannot be resolved is that
+**A secret is confined by the type holding it, not by a step that removes it.** How a secret is contained is
+[ADR 0023 rev 2](decisions/0023-secret-output-containment.md)'s and how it is delivered and resolved is
+[ADR 0024 rev 1](decisions/0024-secret-file-delivery.md)'s; one that cannot be resolved is that
 source's upstream failure, naming the secret and neither its value nor the path tried
 (SRS006<!-- Unresolvable secret surfaces as that source's upstream failure -->,
 SRS008<!-- No secret value in any backend output -->).
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
-A module's own half of this container is its shaping library, drawn when that module's need lands
+A module's own half of this container is its shaping library
 ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)); the route handler calls
 that box's `Fetch`, and the box asks the upstream client for each answer it needs, mapped by its own
 mapping — so neither half serves a payload without the other. The framework/module seam is drawn
 rather than inferred: one shaping box appears per upstream-backed module and every other box on this
 level is shared framework.
-A module's policies on its upstream calls — both cache TTLs, rate limit and burst, outbound
-timeout, maximum response size — are its supplier `Config`s, one for each kind of request its
-source needs, written in that module's own package, and live nowhere else in code
-([the module contract](contracts/module-contract.md)); those `Config`s are data these components
+A module's policies on its upstream calls are its supplier `Config`s
+([the module contract](contracts/module-contract.md) part 5); those `Config`s are data these components
 read rather than a component of their own. A bound on the module's own work across those calls,
 such as a time budget for a walk over several of them, is the module's own constant and not a
 `Config` field. What a request carries is not among them: the module reads it through the type the
@@ -381,11 +364,9 @@ constants, not configuration: the bound they hold is SRS011's<!-- Upstream reque
   calls the host is merely slow to complete (#402 park wait-time timeouts). Every route uses it, so the
   figure is held once, and a route may refine it against its source provided its worst case, its
   sequential calls at that timeout or the budget the module sets on them, stays below the page's
-  read deadline. Crafting keeps `DefaultTimeout`; its cold card request's worst case, which can run past the read's
-  deadline, is stated in [the module contract](contracts/module-contract.md), the free-choice
-  record's outbound-timeout paragraph. Camping keeps it for both its suppliers, and its cold place
-  request's worst case, which can run past the read's deadline too, is stated in that contract's
-  camping record.
+  read deadline. Crafting's and camping's cold-request worst cases, which can run past the read's
+  deadline, are stated in [the module contract](contracts/module-contract.md), in the free-choice
+  record's outbound-timeout paragraph and in its camping record.
 
 **Every policy but the outbound timeout has no framework default.**
 Each supplier `Config` states its own, and nothing in the framework supplies one or checks
@@ -418,9 +399,10 @@ hold, times `MaxBytes`, because the cache keeps one entry per target. The crafti
 
 The camping module's, however many placements there are, is:
 
-- the eligible campgrounds of one list answer, held for twenty-four hours from that answer, each its
+- the eligible campgrounds of one list answer, held for the span
+  SRS103<!-- While its source answers, the camping module asks it for nothing a campground it draws to show does not need, and for the list or a photo at most once a day --> allows, each its
   identifier, name, park code, own description, physical state and photo addresses, about 0.35 MB
-  for the 326 eligible campgrounds counted in [the camping README](../frontend/src/modules/camping/README.md);
+  for the eligible campgrounds counted in [the camping README](../frontend/src/modules/camping/README.md);
 - the path, box and time of each photo answered within the photo hold, swept on each fill;
 - at most 24 cards, expired ones included until their place refills, each a campground's text with up
   to 14 photos, each photo a JPEG no larger than its box or the pixel cap (the figures are in
@@ -448,11 +430,11 @@ module's poll cadence is that module's own need
 ([the module contract](contracts/module-contract.md)); configuration validation is frontend-owned
 ([ADR 0007 rev 2](decisions/0007-config-validation-allocation.md)). What the display page must do is the
 [requirements tree](requirements/README.md); which obligations bind this container is the
-[architecture model](architecture/README.md), as each is modelled (#119 C4 model completion). Neither is
+[architecture model](architecture/README.md). Neither is
 restated here.
 
 **Components (C4 L3)**, diagrammed below; each box's responsibility is the model's, not restated here.
-A module's own half of this container is its Svelte component, drawn when that module's need lands
+A module's own half of this container is its Svelte component
 ([ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)). The framework/module seam
 is drawn rather than inferred: one component box appears per module whatever its shape — a local
 module has no other box anywhere in the model — and every other box on this level is shared
@@ -620,14 +602,13 @@ not counted here.
 
 ## Config and secrets
 
-_To be documented as it is built._ The backend is config-blind and delivers the configuration
+The backend is config-blind and delivers the configuration
 byte-for-byte to the page ([ADR 0007 rev 2](decisions/0007-config-validation-allocation.md)); the
 configuration is a static file placed in the served tree from outside the image
 (SRS018<!-- One generic published image -->), validated in the page and nowhere else at apply time,
 where a module-scoped error is reported at that module
 (SRS002<!-- A module-scoped configuration error is reported at that module -->). A secret reaches the
-backend only as the file named by `<NAME>_FILE`, never through a bare `<NAME>` environment variable
-([ADR 0024 rev 1](decisions/0024-secret-file-delivery.md)) — and never through the configuration, which
+backend as [ADR 0024 rev 1](decisions/0024-secret-file-delivery.md) decides — and never through the configuration, which
 offers no secret-bearing key (SRS007<!-- Configuration schema offers no secret-bearing key -->).
 
 ## Deployment

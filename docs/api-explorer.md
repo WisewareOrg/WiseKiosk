@@ -3,13 +3,10 @@
 A browsable rendering of [`boundary/openapi.yaml`](https://github.com/WisewareOrg/WiseKiosk/blob/main/boundary/openapi.yaml)
 ([ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)), the whole wire contract —
 routes, request and response shapes — built from [Swagger UI](https://github.com/swagger-api/swagger-ui)
-([ADR 0029 rev 2](decisions/0029-api-explorer-swagger-ui.md)). Swagger UI is fetched at build time as
-a devDependency and copied into this site; its source is never committed.
+([ADR 0029 rev 2](decisions/0029-api-explorer-swagger-ui.md)).
 
-On this published site, "Try it out" is reference only — there is no backend behind it. Locally, with
-`just serve` running, `just docs-serve` builds and serves this whole docs site at
-`http://localhost:5174/`, via a self-contained dev server in `docs/site/` that proxies `/api`,
-`/healthz` to the backend — this page is interactive there.
+On this published site, "Try it out" is reference only; it is interactive locally with `just serve`
+and `just docs-serve` running ([ADR 0029 rev 2](decisions/0029-api-explorer-swagger-ui.md)).
 
 ```{raw} html
 <link rel="stylesheet" href="_static/swagger-ui/swagger-ui.css">

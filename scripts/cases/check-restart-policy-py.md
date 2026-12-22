@@ -5,8 +5,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`../README.md`](../README.md)'s.
 
 Covers both assertions and both guards: the policy's presence, its value, a recipe no service parsed
-from, and a `restart` key the walk never read. Script md5 `b9a13206d7a2e3bc5a6b09966cb95ab6` at
-`30cb78c health signal`; each row is a scratch tree holding that script and a `deploy/compose.yaml`
+from, and a `restart` key the walk never read. Script md5 `b9a13206d7a2e3bc5a6b09966cb95ab6`; each row is a scratch tree holding that script and a `deploy/compose.yaml`
 of its own, the passing row being the recipe this branch commits.
 
 | Direction | Case | Input |

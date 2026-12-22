@@ -108,9 +108,6 @@ anchor, as every full-width region is anchored.
   column; only the body gives height up. A third shorter than that gives a shorter body at the same
   width. Below what the card's chrome needs (83.6 px: border, padding, header band, two gaps and the bar)
   the frame decides: content larger than its band overflows the frame rather than being clipped.
-- **A third** — the card takes the height the frame gives it, and the photograph fills what the
-  header and bar leave of it. In every other region the card keeps its own height, whatever the
-  other modules in the frame leave.
 
 The photograph is **cropped to fill**, never letterboxed or squeezed: `object-fit: cover`, anchored at
 the centre. A square, a 3:4 portrait and a 3:2 landscape product shot, all of which the feeds carry
@@ -194,9 +191,7 @@ emission rule). The title and the reason are drawn at `--emission-content`; the 
 header divider, the card outline and the bar's unlit segments, all `--emission-stroke` below the
 emission ceiling. The photograph is the one thing on the card whose colours are its own.
 
-**This is a stated exception to the styling contract's grouping rule.** The contract's decision rule
-reserves a stroke or outline for a region that stacks two or more independently-labelled items, and
-says a single module's content "does not earn one on density alone". Crafting is one reading with one
+**This is a stated exception to the styling contract's grouping rule.** Crafting is one reading with one
 card and earns its outline by a decision instead — one card in the wait-times card language —
 not on the rule.
 

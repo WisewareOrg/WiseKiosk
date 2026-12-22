@@ -95,8 +95,8 @@ Modelled cap height in arcminutes, on the deployed 37″ visible image (461 mm t
 | ride & wait · 20 px | 11.2′ | 7.5′ | 4.8′ |
 | park & hours · 15 px | 8.4′ | 5.6′ | 3.6′ |
 
-At 14 ft the clock reads at 15.6′ and nothing else exceeds 7.2′, which is exactly what the owner
-reports. At 6 ft the smallest tier is 8.4′ and is called viewable — "fairly", which reads as the edge.
+At 14 ft the clock reads at 15.6′ and nothing else exceeds 7.2′, which is exactly what is
+reported. At 6 ft the smallest tier is 8.4′ and is called viewable — "fairly", which reads as the edge.
 So the floor sits at that marginal edge — about **8½ arcminutes** at the nominal 6 ft — and the design
 distance is **6 ft nominal, 9 ft outer bound**. A photograph from 9 ft confirms that outer bound is a
 genuine edge rather than a comfortable margin — the weather block, the largest type on the screen, is
@@ -105,8 +105,7 @@ panel geometry: at the deployed panel and 6 ft, **1.85 % of display height reads
 1.39 % is marginal**. Expressed as a fraction of display height the floor is resolution-independent —
 it survives a 4K panel and an overscan change without a second set of figures, which the deployed
 fixed-pixel design cannot. The styling contract's **Calibrated bounds** pins the operative figure at
-that marginal end: the floor guarantees legibility, not comfort. Glanced meta-text — a unit, a
-timestamp — is authored near it deliberately; sustained reading sits at the larger steps, well above.
+that marginal end.
 
 ## The mirror is the product
 
@@ -126,7 +125,7 @@ bottom-anchored and grows upward, so content volume — not viewport width — i
 The safe-area inset the deployed layout holds its regions clear of — 5.6 % of display height, the
 dashed frame in the figure — is this installation's own bezel allowance, not a design default:
 SRS035<!-- The masked edge band is the deployment's to declare --> makes the edge band the
-deployment's to declare, and the styling contract defaults it to zero where none is supplied.
+deployment's to declare.
 
 ## What the two constraints do together
 
@@ -152,7 +151,7 @@ survives unexamined into a rebuild.
 
 Independent of the width budget above, a vertical overflow is not hypothetical either. The deployed
 layout leaves a 200 px gap between the clock and the top of the park stack — one module of headroom;
-a seventh park, or the compliments module the roster includes and this configuration omits, grows
+a seventh park grows
 into the clock. The failure is already reproducible at 1280×800, not a future risk.
 
 ## What belongs in the specification
@@ -181,10 +180,10 @@ result is *handsome* — is preference rather than obligation, and is recorded a
 **Sources.** A sample rendered headless at 1024×768, 1280×800, 1440×900, 1600×900, 1920×1080 and
 3840×2160; sizes, colours, composited backgrounds and module geometry read from computed styles;
 largest empty rectangle computed over module boxes. Angular figures assume a 37″ visible 16:9 image,
-461 mm tall, and a 0.70 em cap height; the legibility floor is calibrated to the owner's reports at
+461 mm tall, and a 0.70 em cap height; the legibility floor is calibrated to the reports at
 14 ft and 6 ft rather than adopted from a standard. Five photographs of the kiosk in situ — at 3, 6
 and 9 ft, one with the backlight physically blocked, one with every room light on — supersede an
 earlier constant-veiling-contrast model that assumed a uniform ground and was wrong. The photographs
-render the display's white cold against the room's warm light; the owner does not perceive that in the
+render the display's white cold against the room's warm light; it is not perceived in the
 room, so it is a camera artifact rather than a property of the display. Panel dimensions, viewing
-distances and the confirmation that content sits inside the frame are the owner's.
+distances and the confirmation that content sits inside the frame come from the installation itself.

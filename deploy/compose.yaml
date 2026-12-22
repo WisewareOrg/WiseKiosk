@@ -8,9 +8,7 @@ services:
     ports:
       - "8080:8080"
     # The secret channel, commented rather than carried: the shape — a `<NAME>_FILE` variable and
-    # the file it names — is ADR 0024 rev 1's, and the mount path is the operator's. What provisions
-    # a secret is #73 secret delivery mechanism and #74 keeping secrets out of client output, and
-    # the recipe is incomplete in that respect until they land.
+    # the file it names — is ADR 0024 rev 1's, and the mount path is the operator's.
     # environment:
     #   - EXAMPLE_API_KEY_FILE=/run/secrets/example_api_key
     volumes:

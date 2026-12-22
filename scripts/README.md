@@ -104,9 +104,10 @@ Eight standing traps, each hit at least once:
 - **Copy it in fresh each time and assert its md5.** A `git archive` fixture carries the scripts as
   they were at that commit, so a case run inside it exercises the *old* script and a fix appears to do
   nothing — three false "unfixed" results before this was noticed. The md5 assertion separates *the fix
-  does not work* from *the fix was not in the tree you ran*. Pin the hash to a **commit that carries
-  the script**, never a working tree: a hash paired with a commit whose tree holds a different script
-  says nothing about which half is wrong.
+  does not work* from *the fix was not in the tree you ran*. A ledger pins the script by its **md5**,
+  never by a commit or a working tree: a commit is only where a fixture was extracted from, and a
+  hash paired with a commit whose tree holds a different script says nothing about which half is
+  wrong.
 - **Pin the tree as well as the script where a case counts anything.** A whole-tree seed counts what
   the directory or model holds, which the script's hash cannot see. Where a section states a baseline,
   reproduce it before trusting any figure below it.

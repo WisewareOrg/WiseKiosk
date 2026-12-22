@@ -103,8 +103,8 @@ settles on, with the reasoning in brief.
 installation. It is not configuration; the software never reads it.
 
 **Type-size floor — 1.4% of the display's height**, read as computed `font-size` ÷ viewport height
-(font-size, not cap height). This is the owner-reported *marginal* edge of legibility at the nominal
-6 ft — the smallest a glyph may be, not a comfortable size — so every step of the type scale above
+(font-size, not cap height). This is the reported *marginal* edge of legibility at the design
+distance — the smallest a glyph may be, not a comfortable size — so every step of the type scale above
 clears it, `caption` (1.7vh) by ≈21%. A floor set at the *comfortable* size instead would sit above
 `caption` and force the scale up; the floor guarantees legibility, and `caption` —
 glanced meta-text — is deliberately authored near it, sustained reading sitting at the larger steps.
@@ -239,10 +239,9 @@ full-white content curve stroke — deliberately provisional pixel figures an au
 place rather than a calibrated bound this contract fixes, so their values stay in `app.css` alone.
 Alongside the tokens, `app.css` also carries a small set of shared CSS classes for an idiom two or
 more modules reach for identically in shape — not size, weight or placement, which stay the
-consuming module's own. The uppercase-tracked label and tabular-figure classes above are the first
+consuming module's own. The uppercase-tracked label and tabular-figure classes are the first
 of these, permitted for cross-module coherence: the weather module is their first consumer, with
-the clock module's own recompose (ticket #236, "recompose the clock module") the concrete second
-(owner, 2026-09-03). A module's own layout, and anything not shared by name with another module,
+the clock module's own recompose (ticket #236, "recompose the clock module") the concrete second. A module's own layout, and anything not shared by name with another module,
 stays in that module's own Svelte `<style>` block, never in a standalone stylesheet of its own. A
 standalone product `.css` file is a disposition
 [ADR 0017 rev 11](../decisions/0017-authored-language-set.md) grants; this contract's shared tokens

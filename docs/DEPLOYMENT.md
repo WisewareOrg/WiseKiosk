@@ -12,10 +12,7 @@ product's obligations live in [`requirements/`](requirements/README.md)
 decides it is described there, which is where every check on this repository is described.
 
 **What a release consists of is
-[ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md).** #54 container build
-and publish ships the image, the deployment recipe, the example configuration and the health signal
-the image declares. #269 publish verification ships the signature and the attestation the optional
-verification below reads, and produces what that step verifies against.
+[ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md).**
 
 ## What an operator receives
 
@@ -74,11 +71,8 @@ fixed one sets `WISEKIOSK_IMAGE=ghcr.io/wisewareorg/wisekiosk@sha256:<digest>` â
 the environment or from a `.env` file beside `compose.yaml` â€” rather than editing the recipe.
 
 **Releases are cut by pushing a tag and dispatching the publish workflow.** An operator does
-nothing to produce one: the repository owner runs
-`git tag vMAJOR.MINOR.PATCH <sha> && git push origin vMAJOR.MINOR.PATCH`, then
-`gh workflow run publish.yml --ref vMAJOR.MINOR.PATCH`, adding `-f prerelease=true` for a release
-that publishes its own version tag without moving `latest`. How a release is cut, what the workflow
-does to it, and how a failed run is recovered are
+nothing to produce one. How a release is cut, what the workflow does to it, and how a failed run is
+recovered are
 [ADR 0020 rev 7](decisions/0020-release-artifact-set-and-operator-tooling.md)'s.
 
 **Optional, and recommended: verify the image before trusting it.** An operator who pulls an image is
@@ -116,10 +110,10 @@ Docker daemon being enabled at boot, which is host provisioning and outside what
 The recipe carries no user, because the image declares one and a second declaration is a second place
 for it to drift from.
 
-**What the recipe cannot yet carry** is the secret channel.
+**The recipe carries the secret channel commented out.**
 SYS003<!-- A deployment is parameterised from outside the image --> obliges secrets to arrive from the
-deployment environment; which mechanism delivers them is #73 secret delivery mechanism and #74 keeping
-secrets out of client output, and the recipe is incomplete in that respect until they land.
+deployment environment; the mechanism is
+[ADR 0024 rev 1](decisions/0024-secret-file-delivery.md)'s.
 
 ## The health signal
 

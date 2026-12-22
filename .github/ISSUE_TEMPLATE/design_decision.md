@@ -27,7 +27,7 @@ alternative to weigh, this doesn't need a ticket or an ADR.
 
 **Definition of done**
 
-- [ ] Trades walked conversationally; owner decided each point (none resolved silently in a draft).
+- [ ] Trades walked conversationally; each point decided (none resolved silently in a draft).
 - [ ] ADR merged: numbered per `docs/decisions/TEMPLATE.md`, indexed in the README table, at least
       one real rejected alternative with the why.
 - [ ] Anything left open is carried to the implementation ticket **explicitly marked open**.

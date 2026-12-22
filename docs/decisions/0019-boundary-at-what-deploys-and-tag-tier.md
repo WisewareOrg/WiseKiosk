@@ -322,7 +322,7 @@ subject takes the second is the item's to say, not a rule. **The test is that ne
 the item alone**: where either one could satisfy it while the obligation still fails, the observable is
 not composed but shared, and the item binds once, on the exchange between them.
 
-**An obligation on WiseKiosk is not an obligation on the operator's hardware** (owner, 2026-08-09).
+**An obligation on WiseKiosk is not an obligation on the operator's hardware**.
 What the software must run on is a property of what this project ships, so it binds on the artifact.
 A host the operator supplies carries a tag only where an item obliges the operator, never where it
 obliges us to work within what they have.
@@ -331,7 +331,7 @@ obliges us to work within what they have.
 owes, which distinguishes nothing, not against a count. A subject accumulating tags is the signal to
 argue the next addition rather than assume it.
 
-**Which subject a given item binds to is not recorded here** (owner, 2026-08-10). The tag is that
+**Which subject a given item binds to is not recorded here**. The tag is that
 record, and the argument for it belongs to the commit applying it, which `git log -S` on the identifier
 reaches. Nothing compares prose in this record against the tags in the model, so a walkthrough of them
 is wrong the moment one moves, and an accepted record at a pinned rev is the worst place for a claim
@@ -454,7 +454,7 @@ reasoning it predicted.
 **Draw the image with its contents inside it**, a node each for the backend binary and the frontend
 bundle, so that one image reaching two destinations is visible on the page rather than carried by edge
 labels. Genuinely better at the one thing it was built to do, and it was built and rendered before
-being rejected (owner, 2026-08-09). Rejected as clutter, and because structure drawn inside a thing
+being rejected. Rejected as clutter, and because structure drawn inside a thing
 that does not run invites the node to grow into a packing list of the image — an inventory kept in step
 by nothing, which is the failure [`../ARCHITECTURE.md`](../ARCHITECTURE.md) already argues against in
 the other direction. What survives is the content: the image's `description` enumerates what it
@@ -541,7 +541,7 @@ requirements, and no accepted item is unbound because a module component is undr
 `proposed` items looks unbindable either.
 
 So the mechanism would have been built to hold two entries for the length of one slice. The deciding
-argument is the owner's: **the gap is an artefact of a specification that has not yet defined its
+argument: **the gap is an artefact of a specification that has not yet defined its
 modules, not a permanent class of unbindable requirement**, and building a mechanism around scaffolding
 is how scaffolding becomes load-bearing. Against it stands the honest cost — an escape hatch is the
 pressure valve that lets a reviewer record *this obliges something the model should not draw* instead of
@@ -625,10 +625,10 @@ every responsibility statement beside the first with nothing comparing them.
 
 ### The requirements tree
 
-**Two requirements were baselined by the Container level's work, by the owner.** Both were `proposed`,
+**Two requirements were baselined by the Container level's work.** Both were `proposed`,
 and `check-arch-trace` refuses a tag on an unbaselined item. Binding a requirement to an
 element is the act of reading it and judging what it obliges, so the review happened there: both items
-were put in front of the owner in full and accepted (owner, 2026-08-04). That decision is the record —
+were reviewed in full and accepted (2026-08-04). That decision is the record —
 [ADR 0005 rev 6](0005-traceability-gating.md) reserves acceptance to a human, and no property of an
 item can stand in for one. In particular the presence of a fingerprint, a rationale and a verification
 method cannot: every `SYS` and `SRS` item still `proposed` carries all three, so a criterion built from

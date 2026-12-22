@@ -19,7 +19,7 @@ rationale: |
 
   It does not oblige the whole name to be read. The reveal runs once per turn of what the cards show,
   so a name long enough to outlast one pass is read in part, which is the module's UI design spec's
-  record and is intended (owner, 2026-09-23). That ruling is what this item lands under:
+  record and is intended (decided 2026-09-23). That decision is what this item lands under:
   SRS031's<!-- Content too large for its region overflows --> rationale carries an earlier ruling
   against scrolling as an answer to content that does not fit, and it is a ruling about a **region** -
   what the page does when a module is given less room than its content needs. A fixed card's name
@@ -34,7 +34,7 @@ rationale: |
   which SRS059's<!-- The park-wait-times module tours the remaining rides on an interval its
   configuration sets --> rotation stayed this module's.
 ref: ''
-reviewed: w0Rfntd2WHYyaaQEZVtGcB7VdYvF7r4iy6orKswy6cM=
+reviewed: 9Ra6569ADn1hT0hoE14X1hqObaoGtwHsAO30FYhSxro=
 status: accepted
 text: |
   The park-wait-times module shall bring into view the part of a ride's name that the name's own column

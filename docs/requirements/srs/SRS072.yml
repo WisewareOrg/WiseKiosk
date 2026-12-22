@@ -14,7 +14,7 @@ rationale: |
   what makes a grid of parks one thing to read rather than a wall of independent tickers. It is a
   formal obligation rather than a note in the module's UI design spec because a module whose cards
   drift apart is one a viewer can catch out, which is a way the software can fail rather than a
-  preference about how it looks (owner, 2026-09-24).
+  preference about how it looks (decided 2026-09-24).
 
   SRS059<!-- The park-wait-times module tours the remaining rides on an interval its configuration
   sets --> does not carry this and is not weakened by it. That item obliges the tour to advance, and to
@@ -44,7 +44,7 @@ rationale: |
   is therefore not a framework universal - the same ground on which the rotation itself stayed this
   module's.
 ref: ''
-reviewed: WepNGmkQndLdvks4dJ7R6o6cFOpGqrLtNgXABSAqGJs=
+reviewed: 9eorJiQNFENeIdXgFqQO7ZvzVE0Apl1F_QEIaDprKpo=
 status: accepted
 text: |
   The park-wait-times module shall advance its cards' tours together, a card with more than one page of

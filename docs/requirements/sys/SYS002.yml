@@ -18,8 +18,7 @@ rationale: |
   What the configuration asks for includes where it asks for it, so a module rendered whole and
   legibly in a region other than the one named for it is not what was asked, and the rendering is the
   reason. The page defines the
-  display's regions and the operator names which region each module goes in and nothing more (owner,
-  2026-08-08), so the region set is the page's while how much any one region is asked to hold is not.
+  display's regions and the operator names which region each module goes in and nothing more (decided 2026-08-08), so the region set is the page's while how much any one region is asked to hold is not.
   Phone widths are deliberately not a requirement.
   Three earlier claims someone would otherwise make again. Every module "wholly visible" is not the
   page's to promise. This text once enumerated its own decomposition - four of its five children
@@ -28,7 +27,7 @@ rationale: |
   height and the emission a glyph is rendered at are both read from a rendered page, so the judgement
   obligation that appeared to have no home was not one.
 ref: ''
-reviewed: OrhTmXT5XuBIgdjunOm9d4yMELP8wcFRc02rW3-D9Ag=
+reviewed: x0MdiPUXkHKP2rNlBFGQIKfAaGglEBhLVu8d_EZnktE=
 status: accepted
 text: |
   Nothing the configuration asks the display to show shall be kept from a viewer watching it by the

@@ -4,7 +4,7 @@ header: |
   Cards of unequal page counts turn their pages on the one tick
 level: 113
 links:
-- SRS072: NaW5tl0FB7Ctx0d7J5fBT-x8TFpVVNIt1STESFdvvFQ=
+- SRS072: g9lp2a8puzGeI5YTjBH0OLamtvoWg0-4F-GFP7wXQUw=
 normative: true
 rationale: |
   Two properties are read, and the fixture's unequal page counts serve both.

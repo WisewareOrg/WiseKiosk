@@ -19,8 +19,7 @@ concurrency:
 
 jobs:
   # Every job's `name:` equals its id, and the matrix exception `checks.yml` documents applies here
-  # too: the displayed name carries the matrix's `language` value, read back into CI.md and the PR
-  # description once observed (docs/CI.md § Gate wiring).
+  # too: the displayed name carries its matrix values (docs/CI.md § Gate wiring).
   codeql:
     name: codeql
     runs-on: ubuntu-latest

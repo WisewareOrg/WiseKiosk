@@ -5,8 +5,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`../README.md`](../README.md)'s.
 
 **Tool:** stdlib Python only, plain text scanning (no YAML parser), matching
-`scripts/check-restart-policy.py`'s idiom. Script md5 `1c2d03b7334231c1971331469e2d3d1c` at
-`5fc9f90 feat(publish): verify each release with no write scope`; each row below is a scratch
+`scripts/check-restart-policy.py`'s idiom. Script md5 `1c2d03b7334231c1971331469e2d3d1c`; each row below is a scratch
 `.github/workflows/publish.yml` fixture carrying that script, run from a copy of the repository
 tree so `Path(__file__).resolve().parent.parent.parent` still resolves to a repository root.
 

@@ -1,8 +1,7 @@
 # Test architecture
 
-A **specification**, not a description. It is written before the tests exist, so it says what tests
-must *prove* — not what some accumulated suite happens to do. A strategy written first is
-enforceable; one reverse-engineered from existing tests only ratifies whatever accumulated. It is
+A **specification**, not a description. It says what tests
+must *prove* — not what some accumulated suite happens to do. It is
 reviewed on a schedule (see [Review cadence](#review-cadence)).
 
 ---
@@ -19,23 +18,22 @@ Each tier states what it **guarantees** and when it runs.
 | **Render** | Each module renders from its props; the page assembles with a known-good config; and the assembled page is read for the values a viewer depends on: which region each module landed in, emission, type scale, region geometry, the configured edge band, reflow, and overflow; and a backend that stops answering under the served page is reported once for the page rather than by each module that would report for itself, beside a layout the report displaces rather than covers | [module contract](contracts/module-contract.md), part 1 / SRS017<!-- Full-screen assembly at kiosk; reflow, no horizontal scroll, at narrower widths --> / SRS031<!-- Content too large for its region overflows --> / SRS030<!-- Only content is rendered above the emission ceiling --> / SRS032<!-- Readable text is carried at full emission --> / SRS033<!-- Text holds a minimum size against the display, at every resolution --> / SRS034<!-- The laid-out regions keep clear of the display edge --> / SRS035<!-- The masked edge band is the deployment's to declare --> / SRS026<!-- The display says when the backend is gone --> / SRS021<!-- Frontend runs on a Pi Zero-class browser host --> | Every commit, in CI |
 | **Secret canary** | A value planted as a source's secret reaches no backend output: not a success body, not an error body, not a response header, not a log line — swept across the failure path and, for each route that carries a key, in that route's own package, not only the paths that succeed | SRS008<!-- No secret value in any backend output --> / [ADR 0023 rev 2](decisions/0023-secret-output-containment.md) | Every commit, in CI |
 | **Bounded footprint** | A backend driven under sustained mixed load — cached, uncached, rejected and failing requests together — ends where it started on memory, open descriptors and goroutines, so nothing it holds grows across a continuous run | SRS022<!-- A bounded running footprint --> | Every commit, in CI |
-| **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI, from `../scripts/image/`: the property and health-signal harnesses over one image in one job, and the smoke test once per architecture, a matrix leg each |
-| **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI, from `../scripts/native/`: one job builds the bundle, cross-compiles the backend for armv6l, and runs the smoke harness over the pair under the runner's user-mode emulation |
-| **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Fixtures every commit, in CI; a live run on a schedule, off the merge path |
-| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to every backend fuzz target (the module contract requires them over the response parsers of a module's shaping library and a module's own request validation), within a fixed ten-second search budget | this document | Every commit, in CI |
+| **Image** | The published image is what a deployment may assume: it runs as a non-root user, serves the configuration bind-mounted into it byte for byte and 404s where none is mounted, carries no configuration file and no deployment-specific environment value, declares no shared writable volume and keeps two instances of itself independent, and holds no value matching the committed secret-pattern set in any layer — with a planted canary required to be reported. It comes up serving on each architecture it is built for, which is every architecture a published image carries — an architecture with no published image is the Native tier's — and the health signal it declares reports healthy while the backend serves and unhealthy while it does not | SRS020<!-- Non-root container user --> / SRS018<!-- One generic published image --> / SRS029<!-- One instance, one configuration, nothing shared with another --> / SRS025<!-- No secret material in the published image --> / SRS019<!-- The backend runs on every supported architecture --> / [`DEPLOYMENT.md`](DEPLOYMENT.md) | Every commit, in CI ([`CI.md`](CI.md#image-tests)) |
+| **Native** | The application built from source comes up serving on an architecture no published image carries: the binary is the architecture and ARM revision it was to be built for, and the cross-compiled backend answers liveness beside the bundle it was pointed at and serves the page from that bundle | SRS019<!-- The backend runs on every supported architecture --> | Every commit, in CI ([`CI.md`](CI.md#native-binary-run)) |
+| **Contract** | Upstream APIs still return what the shaping libraries expect | this document | Unbuilt (#99 upstream contract checks): fixtures every commit, in CI; a live run on a schedule, off the merge path |
+| **Fuzz** | No panic and no hang, the latter by a per-input deadline in the target, on crafted bytes fed to every backend fuzz target, within the search budget [`CI.md`](CI.md#backend-fuzz) holds | this document | Every commit, in CI |
 
 The canary tier's guarantee rests on planting: a sweep that never proves the value *reached* the
 backend passes on a backend that never held one, so each canary case asserts the upstream saw the
 planted value before it asserts nothing else did. The footprint tier's rests on the reverse — a
 threshold loose enough to absorb the growth it is watching for reports a bound it did not measure, so
 what it can and cannot resolve belongs in the item, not in a comfortable margin. The fuzz tier's is
-bounded by its own budget: ten seconds finds what ten seconds of mutation can find, and a clean run is
-not a claim of coverage beyond it.
+bounded by its own budget: a clean run is not a claim of coverage beyond what that budget of
+mutation can find.
 
 ### Where a backend test goes
 
-Every backend test is a Go test, and the whole tier is one `go test ./...` inside `just check-go`,
-with the `internal/` packages run again under the race detector
+Every backend test is a Go test, and the whole tier is one `go test ./...` inside `just check-go`
 ([`CI.md § Backend build, vet and tests`](CI.md#backend-build-vet-and-tests)). Nothing is held back
 behind a build tag or a short-mode skip, so a backend test runs by existing — which is what makes its
 *location* the thing an author has to get right. The one platform constraint is the footprint tier's
@@ -108,7 +106,7 @@ code left out of the schema is exactly the value that crosses unproven.
 
 ### Where the Contract tier runs, and how it reaches upstream
 
-**Decided 2026-07-28 by the owner: shapes 1 and 3, composed.** Recorded here because this is the
+**Decided 2026-07-28: shapes 1 and 3, composed.** Recorded here because this is the
 tier designer's decision and this document is where tier strategy lives. What the tier must prove is
 unchanged: **an upstream API still returns what the shaping library expects.**
 
@@ -131,7 +129,7 @@ been a general solution to a narrow case. Confining the credentialed job to the 
 path, is the narrower answer to the nested module
 [ADR 0010 rev 3](decisions/0010-runtime-materialised-gate-fixtures.md) found leaky.
 
-**Decided 2026-07-28 by the owner: no requirement.** Nothing WiseKiosk does can violate "an upstream
+**Decided 2026-07-28: no requirement.** Nothing WiseKiosk does can violate "an upstream
 still returns what we expect" — that obligation is on somebody else's API. The half that *is* ours,
 what the product does when an upstream returns what the shaping library did not expect, is already
 **SRS001<!-- A failed module shows why, and only that module -->**, whose
@@ -266,34 +264,15 @@ construction, so a high number buys confidence it has not earned. Gate on the st
 above; read coverage to find what they missed.
 
 **`just check-coverage` gates a chosen coverage bar over first-party product source**
-(gate 3, [ADR 0005 rev 6](decisions/0005-traceability-gating.md)): per-file and total, tree-blind —
-it proves source is exercised, not that a `TST` item claims it. Each language's own config holds the
-number — `backend/.testcoverage.yml`, `frontend/coverage-thresholds.json` — never this record. One
-tool for the backend, an authored script over two tools for the frontend:
+([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). Each language's own config holds the number, never this record. The two languages differ as follows:
 
-- **Backend** — `go-test-coverage` against a `-coverpkg=./...` profile, the **statement**-coverage
-  bar `backend/.testcoverage.yml` configures, per-file and total. Go's own toolchain implements no
+- **Backend** — statement coverage only: Go's own toolchain implements no
   other coverage measure — branch coverage is unimplemented
   ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function" coverage is a
   per-function statement percentage rather than a distinct measure — so the backend is gated on
   statement coverage, stated rather than approximated with a number the toolchain cannot produce.
-- **Frontend** — the unit tier (`@vitest/coverage-istanbul`) and the render tier
-  (`vite-plugin-istanbul`, torn down into a `coverage-final.json` by
-  `tests/render/coverage-teardown.ts`) each instrument the same `.ts`/`.svelte` sources and write
-  their own Istanbul coverage; neither Vitest nor Playwright carries a threshold of its own.
-  `frontend/scripts/merge-coverage.ts` unions the two via `istanbul-lib-coverage` and enforces the
-  one bar value in `frontend/coverage-thresholds.json`, per file, across all four metrics —
-  line, branch, function and statement. Its **completeness guard** fails the run if a file either
-  tier is meant to instrument carries no coverage at all — the population is read from each tier's
-  own instrumentation glob, so a file either tier stops importing is caught rather than
-  silently absent from the report; a `.svelte` file, render-tested rather than Vitest-tested, is
-  covered by the render tier's own union member instead of reading a permanent, false 0%.
-
-`check-coverage` is folded into `just verify`, and runs each command in sequence, stopping at the
-first one under its bar — a run where the backend fails does not reach the frontend commands. After
-both gates, `gcov2lcov` converts the backend's Go coverprofile to lcov and `grcov` merges it with the
-frontend's own `merge-coverage.ts`-emitted lcov into one further, diagnostic-only HTML report over
-both languages together; neither gate's threshold or exit status is affected by it.
+- **Frontend** — the unit and render tiers each write Istanbul coverage; an authored script unions them
+  and holds every file to one bar.
 
 ---
 

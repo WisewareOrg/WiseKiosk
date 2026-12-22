@@ -29,7 +29,7 @@ The platform children are re-derived here rather than passed in, matching sbom_a
 verify_release.py — each script computes them independently from the same index digest, per
 ADR 0017 rev 11: no shared step output built by a `run:` block loop or filter.
 
-What this has been run against, in both directions: cases/publish-verify.md
+What this has been run against, in both directions: ../cases/publish-verify.md
 """
 
 import os

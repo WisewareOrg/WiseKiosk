@@ -8,9 +8,9 @@ labels: bug
 
 <!-- Include what the display showed. On a kiosk, "blank screen" vs. "error banner" matters. -->
 
-**Config (secrets redacted)**
+**Config**
 
-<!-- The relevant slice of config.json. Never paste API keys. -->
+<!-- The relevant slice of config.json. -->
 
 **Expected**
 

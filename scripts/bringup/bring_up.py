@@ -8,13 +8,9 @@ unedited, inside `<release-dir>`, which already holds `compose.yaml` and `config
 `image: ${WISEKIOSK_IMAGE:-ghcr.io/wisewareorg/wisekiosk:latest}` resolves to this release's
 digest rather than the default tag (ADR 0020 rev 7).
 
-Serving is three assertions, all required (docs/CI.md § Deployment and bring-up): the running
-container's own image resolves to `<digest>` — what the documented procedure brought up is this
-release's image, however the recipe names it — the compose service's container reaches Docker
-health status `healthy` within a deadline derived from the image's own declared healthcheck
-(interval, retries and start period substituted with Docker's defaults where the image declares
-none), and `GET /config.json` returns `<release-dir>`'s own `config.example.json` byte for byte —
-the assertion health status alone cannot make, since `/healthz` is configuration-blind by design.
+Serving is the three assertions in docs/CI.md § Deployment and bring-up. The health deadline is
+derived from the image's own declared healthcheck (interval, retries and start period), with
+Docker's defaults substituted where the image declares none.
 
 Usage: bring_up.py [--doc PATH] <release-dir> <digest>
 """

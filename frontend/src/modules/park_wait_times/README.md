@@ -1,7 +1,7 @@
 # Park wait-times — UI design spec
 
 How the theme-park wait-times module composes its content on the display. This is the visual half of
-the module's specification — the composition the module's component (built in phase 3) is built to and
+the module's specification — the composition the module's component is built to and
 reviewed against. It states composition — where each element sits, at what step, and how the groups
 are set apart — and cites the obligation each choice realises rather than restating it.
 
@@ -31,8 +31,7 @@ park holds its place, and the cycling happens *inside* each card rather than bet
 A card is the display's bordered, rounded treatment for one self-contained reading — the same idiom
 the weather module uses for its stat and day cards, drawn in `--emission-stroke` at
 `--divider-stroke-width × 2` with a `--space-sm` radius. Several independently-labelled park lists
-sharing one region is the exact case the styling contract's grouping vocabulary is built for (its
-decision rule, *three parks' wait lists sharing one region*); the card outline earns its place there.
+sharing one region earns the card outline under the styling contract's grouping vocabulary.
 The separation is carried first by the grid's spacing, so a bright reflection erasing the outline
 does not collapse one park into the next.
 
@@ -61,7 +60,7 @@ does not hold a leaderboard place — it still reads, in the rotation below.
 
 ### More waits — the rotation
 
-Beneath a plain divider (the label dropped to save vertical space; owner ruling, #309), the rest of
+Beneath a plain divider (the label dropped to save vertical space; #309 Wait-times module — implementation), the rest of
 the park's rides tour through **two at a
 time**, advancing on a configured interval (the same on-an-interval idiom as the weather module's
 series toggle). Every card advances on **one clock the placement owns**, so the cards turn their
@@ -69,7 +68,7 @@ pages together on the same tick rather than each running its own timer from its 
 drifting out of step with the others.
 
 A deployment may set that interval to anything the schema admits, and **production leaves it at the
-schema's default** (owner, 2026-09-23). That is the interval every timing below is read against — the
+schema's default**. That is the interval every timing below is read against — the
 marquee's reach in particular — so a deployment that overrides it is reading this composition at a
 pace it was not drawn for.
 
@@ -98,7 +97,7 @@ with no ride reporting a length of time is not read row by row at all — see *P
 The card is **identical at every park count** and a **fixed width**: the widest a park's own header
 (icon, name, hours) draws across the configured roster, and no wider — a ride name does not set it,
 however long. The grid only arranges the cards; the number of **columns and rows is configuration**
-(`nCol` × `nRows`) — six parks as 3 × 2, or 2 × 3, or 6 × 1 — so an operator lays the module out for
+(`columns` × `rows`) — six parks as 3 × 2, or 2 × 3, or 6 × 1 — so an operator lays the module out for
 the region it is placed in.
 
 A park name is drawn on a single line and never wraps. A ride name is too, but where the fixed card
@@ -120,7 +119,7 @@ pages is the tick that returns every column home and starts it moving again, so 
 name restarting are one event on one clock rather than two cadences drifting apart. A name needing
 more travel than its reach — `(rotation_interval_seconds − HOLD_HOME_S) × MARQUEE_PX_PER_S`, the
 distance travelled before the rotation tick (`frontend/src/lib/marquee/marquee-clock.ts`) — is cut
-short by that reset rather than scrolling faster to fit. At the schema's eight-second floor the reach
+short by that reset rather than scrolling faster to fit. At the schema's floor the reach
 covers the longest configured-park ride name measured at the deployed viewport, but a long enough
 name is read in part rather than in full.
 
@@ -146,7 +145,7 @@ The park name is the card's one prominent step so the identity leads; the wait f
 scans without dominating the name. All figures are `tabular-nums`, so a wait changing under the
 display never shifts the layout and the right-hand column stays aligned down a card. Legibility is not
 traded for width here: the marquee is what a long ride name gives up its width for
-(owner ruling, #309), not the type scale — the header is what fixes the card's own width instead.
+(#309 Wait-times module — implementation), not the type scale — the header is what fixes the card's own width instead.
 
 Within a card, the header, the leaderboard and the More Waits block are set apart by `sm`, the
 card's own gap; the header's text sits `xs` above its divider; leaderboard rows and rotation rows are
@@ -178,9 +177,9 @@ never a blank region (the styling contract; the
 - **Park unavailable** — that park's own reading could not be produced while the rest of the grid
   answered; its card holds its place, showing a plain-language reason in place of its rides, and
   every other park reads normally.
-- **Loading** — a plain line (*Reading wait times…*) at the `body` step. A module asked for but
+- **Loading** — a plain line (*Reading wait times…*) at the `section-header` size. A module asked for but
   unanswered is neither a reading nor a failure.
-- **Unavailable** — the failure's own plain-language message at the `body` step, in the module's own
+- **Unavailable** — the failure's own plain-language message at the `section-header` size, in the module's own
   place, affecting no other module.
 - **Backend unreachable** — the module stands down and renders nothing; the page reports the one
   outage for the whole display (the module contract, *an unavailable module and an unreachable backend
@@ -195,10 +194,8 @@ Kingdom), `globe` (Epcot), `sorcerer-hat` (Hollywood Studios), `tree` (Animal Ki
 spired castle, a faceted sphere, a spreading tree — not reproductions of any park's trademarked logo
 or landmark; the actual branded marks are deliberately not used.
 
-Two things this spec leaves to the implementation phase, because they are behaviour and asset scope
-rather than composition: the **`park → icon` mapping** (a configured park with no matching glyph draws
-**no icon**, name only — the fallback), and whether the set is carried as these files or inlined by the
-component.
+The **`park → icon` mapping** is `ICONS` in `park_wait_times.ts`, and the set is carried as these files
+(a configured park with no matching glyph draws **no icon**, name only — the fallback).
 
 ## What each choice realises
 
@@ -216,7 +213,7 @@ module does.
 | a ride name too wide for its column scrolls to reveal itself rather than wrapping or truncating | SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> |
 | every card's rotation advances on one clock the placement owns | SRS072<!-- The park-wait-times module advances every card's tour together --> |
 | the wait slot carries a wait in minutes, or a `Down` / `Closed` / `Refurb` state | SRS056<!-- The park-wait-times module puts each park's identity, hours, and ride waits across the boundary --> / SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed --> |
-| the grid shape (`nCol` × `nRows`) is configuration | SRS060<!-- The park-wait-times module arranges its parks in a grid its configuration shapes --> |
+| the grid shape (`columns` × `rows`) is configuration | SRS060<!-- The park-wait-times module arranges its parks in a grid its configuration shapes --> |
 | the hours line is absent, with no placeholder, when a park's hours cannot be read | SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches --> |
 | full-white content, dim strokes only, hierarchy by size and weight | SRS032<!-- Readable text is carried at full emission --> / SRS030<!-- Only content is rendered above the emission ceiling --> |
 | every type step at or above the type-size floor | SRS033<!-- Text holds a minimum size against the display, at every resolution --> |
@@ -231,10 +228,10 @@ Confirmed against a photograph of the deployed display, not a monitor (the desig
 - whether the footer bar's **filled** segments read best at `--emission-content` or a step below the
   ceiling, since the bar is chrome rather than a datum;
 - the type steps against the type-size floor at the deployed viewing distance, once the grid's
-  `nCol` × `nRows` for the placed region is set (a denser grid draws smaller cards);
+  `columns` × `rows` for the placed region is set (a denser grid draws smaller cards);
 - the marquee's scroll speed and hold timing read comfortably at the deployed viewing distance, and
   whether a name long enough to be cut short by the rotation interval is a real loss at the deployed
   geometry;
-- whether the eight-second floor's reach still covers the longest ride name after a roster or grid
+- whether the reach at the schema's floor still covers the longest ride name after a roster or grid
   change — the floor was measured against one configured roster at one card width, and nothing
   re-checks it.

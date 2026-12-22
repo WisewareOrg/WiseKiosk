@@ -53,20 +53,11 @@ requirements](../../../docs/contracts/module-contract.md)) and is not restated h
 goes stale against the governing one with nothing comparing them. This is the place in the sequence
 where that enumeration is discharged.
 
-**Each figure leaves the list by one of exactly two routes.** Into a requirement that states it — the
-figure in the item's text, its basis in one clause of its rationale — and the code reads it from there. Or into the
-module's own written record that nothing constrains it, saying which choice it is and why the
-specification could not have decided it. A figure that leaves by neither route is invented, and it is
-invented whether or not it is a good number: what makes it invention is that nothing in the
-specification could have been read differently to produce a different one, so nothing can ever find
-it wrong.
+**Each figure leaves the list by one of two routes, and one that leaves by neither is invented** —
+both routes are [§ Writing the module's requirements](../../../docs/contracts/module-contract.md#writing-the-modules-requirements)'s.
 
-**The record is documentation, not a comment at the constant.** A comment says what the constant does
-and may cite the record; it is not the record. A comment carrying the argument as well is the shape
-the framework's own timeout constants take, and it is still not the record: what makes the reason
-findable is the citation in it, pointing at the document where the figure is written down. A reason
-living only beside the code is unfindable by anyone reading the specification, which is where the
-next author looks to see whether the figure was a decision or an accident.
+**The record is documentation, not a comment at the constant** — the comment cites the record and is
+never it ([§ Writing the module's requirements](../../../docs/contracts/module-contract.md#writing-the-modules-requirements)).
 
 Write the list into the change that carries the module's items — a commit message or the pull request
 — with the route each figure took. It costs a paragraph and it is the artifact that makes a missing
@@ -74,21 +65,17 @@ figure visible to a reviewer, who otherwise sees only the figures that were writ
 
 ## The sequence
 
-1. **One `SYS` need.** What a viewer gets, one sentence, one `shall`, enumerating nothing — a need
-   listing its own decomposition is a hat over its children. Header an indicative noun-phrase claim,
-   not the sentence beneath it repeated. Written for a reader with no stake in the code.
-   **It obliges a capability** — *shall be capable of showing …* — because a module is configured in
-   or left out; the contract says why.
+1. **One `SYS` need.** Its form, and why it obliges a capability rather than an outcome, are
+   [§ Writing the module's requirements](../../../docs/contracts/module-contract.md#writing-the-modules-requirements)'s.
 2. **The `SRS` decomposition.** What is true of this module and nothing else. Each names its module —
    beneath a module need that is the item's correct form, not an instance to triage away. An
    upstream-backed module also writes its request-validation `TST` under SRS012, beside step 3's
    stubs. A module that may cost its host something a framework item does not bound states that
    limit, linked to SYS007, and names in its justification any part only the device reads.
 3. **One `Pending:` `TST` stub per active `SRS`** — the global `doorstop-tree` skill.
-4. **Draw the module** — [arch-model](../arch-model/SKILL.md). Every module gains a component under the
-   frontend; an upstream-backed one also gains a backend component, an external system and the edge to
-   it. This lands in the **same change** as the items, because they land accepted and active and every
-   accepted active item must bind to something drawn.
+4. **Draw the module** — [arch-model](../arch-model/SKILL.md). Every element a module gains, and why it
+   lands in the same change as the items, are
+   [§ Drawing the module in the architecture model](../../../docs/contracts/module-contract.md#drawing-the-module-in-the-architecture-model)'s.
 5. **Cite these items into the phase-1 UI design spec.** That spec was authored first and could not
    yet name the requirements it realises ([module contract, § The module's UI design
    spec](../../../docs/contracts/module-contract.md)); now that the items exist, add those citations
@@ -114,28 +101,12 @@ reader meets the reason rather than a mystery.
 
 ## The boundary, and its second stage
 
-The decomposition stops where the framework universals begin — what is obliged of every module
-already, which a module restating has written twice.
+The decomposition stops where the framework universals begin, and the test that finds that
+boundary — over rewording and over abstraction, both tried, the abstracted reading going to the
+second stage — is [§ Writing the module's requirements](../../../docs/contracts/module-contract.md#writing-the-modules-requirements)'s.
+**Do not check a draft against a list of the universals**; the contract refuses a roster.
 
-**Do not check a draft against a list of them.** The boundary is categorical and a roster was
-explicitly refused, because a list is wrong the moment the framework gains an item and an author
-working down it stops thinking. The test is what a draft leaves once its module is taken out of it,
-and **it runs over rewording and over abstraction — an author is done only when both have been
-tried.** Rewording swaps the module named and keeps everything else. Abstraction goes a step further
-and drops what is particular to the module, leaving the shape underneath: *the weather module shall
-report on the location its configuration names* abstracts to *a module reports on the subject its
-configuration names*. Rewording alone misses the item most worth catching, because an item whose
-every clause names its own subject survives it untouched while the sentence beneath it is a
-universal; abstraction alone runs the other way, since abstracted far enough every item reduces to *a
-module does what it is for*, so the abstraction that counts is the one that drops the module and
-keeps the obligation. Where the two disagree, the abstracted reading is the one that goes to the
-second stage.
-
-**And if what the test leaves is a sentence the framework *would* say but does not — stop.** That is
-not the same answer and the first stage cannot tell them apart, and dropping it loses a real
-obligation silently.
-
-**So the second stage asks two questions rather than one, and it has three outcomes.** Does a
+**The second stage asks two questions rather than one, and it has three outcomes.** Does a
 framework item say it — if yes, drop the draft. Does the contract itself say it — if yes, the draft
 cites that clause in its own `rationale`, and nothing is promoted and nothing is escalated: the
 contract states structure directly and what it states binds without a tree item behind it

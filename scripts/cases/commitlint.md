@@ -45,7 +45,7 @@ Three notes the rows cannot carry alone:
 - **One must-fail row is given up: empty scope.** `feat(): x` passes, and no one-line rule closes
   it: the parser hands a scopeless header and an empty-parens header the same empty scope, so
   `scope-empty: [2, never]` — the obvious rule — also rejects the must-pass `fix: a thing` (both
-  measured). The gap stays recorded here, deferred to the owner.
+  measured). The gap stays recorded here, deferred.
 - **Legal input the adopted tool rejects**, each measured: `fix: Sentence case subject` fails
   `subject-case`, `fix: a thing.` fails `subject-full-stop`, and a 105-character header fails
   `header-max-length` (100) — the tightening ADR 0016 rev 14 accepts, titles adapting rather than

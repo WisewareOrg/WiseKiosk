@@ -1,25 +1,15 @@
 #!/usr/bin/env python3
 """Exactly one non-test reference to the secret type's unwrap method exists in the backend.
 
-ADR 0023 rev 2 confines a secret to a type that cannot be emitted, and rests the structural half of
-that on one property a reader cannot check by reading a diff: the sole call site that unwraps it to
-the raw value is guarded by a lint. This is that lint. What it asserts is docs/CI.md § Module and
-framework structure.
+ADR 0023 rev 2 guards the secret type's one unwrap site by this lint. What it asserts and the
+empty-population failures are docs/CI.md § Module and framework structure.
 
-The population is the tracked, non-`_test.go` Go files under `backend/`. Test files are exempt by
-decision, not by oversight: `secret_test.go` is what proves the redaction paths, and it cannot do that
-without unwrapping. Tracked rather than on-disk, so an untracked file is invisible to a local run; CI
-checks out every committed file, so the gate binds there — docs/CI.md § Repository shape lists this
-as an exception.
+The population is the tracked, non-`_test.go` Go files under `backend/`. Tracked rather than
+on-disk, so an untracked file is invisible to a local run; CI checks out every committed file, so
+the gate binds there — docs/CI.md § Repository shape lists this as an exception.
 
-The match reaches a method *value* (`f := s.Reveal`) as well as a call, so an unwrap aliased behind a
-variable is counted rather than escaping the count, and it runs over the whole file rather than line
-by line, so the selector split across a line break Go accepts is one reference rather than none. It is
-textual: a mention inside a comment or a string literal counts too, which fails rather than passes.
-
-**An empty population fails, and so does a tree declaring no `Reveal` at all.** Both would otherwise
-report zero references and read exactly like a clean tree — a check keyed on a name finds nothing once
-that name is gone, which is the fail-open this whole file exists to avoid.
+The match runs over the whole file rather than line by line, so the selector split across a line
+break Go accepts is one reference rather than none.
 
 What this has been run against, in both directions: cases/check-secret-unwrap.md
 """

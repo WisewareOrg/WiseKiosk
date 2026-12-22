@@ -68,7 +68,7 @@ jobs:
       - name: Every pre-commit-stage hook passes over every tracked file
         run: just check-hooks
 
-      - name: Workflow supply-chain and privilege audit (zizmor, pedantic persona, offline audit set)
+      - name: Workflow supply-chain and privilege audit (zizmor)
         uses: docker://ghcr.io/zizmorcore/zizmor@sha256:863026d54f91271b10b60b67ad8054cb37120167e162482597db102b3026a284 # 1.29.0
         with:
           args: --persona=pedantic .github/workflows
@@ -84,10 +84,7 @@ jobs:
 
   requirements:
     name: requirements
-    # Validates the Doorstop requirements tree: every TST reference resolves, no
-    # suspect/unreviewed/orphan items, no item claims a verification method its
-    # children do not support, and no item's statement cites another item by
-    # identifier. Runs `just check-reqs` and `just check-citations`, the recipes
+    # Validates the Doorstop requirements tree. Runs `just check-reqs` and `just check-citations`, the recipes
     # the local gate runs, which read the tree through the same venv; which
     # commands those are is the recipes' own bodies.
     # No secrets: pure tree validation.
@@ -108,13 +105,12 @@ jobs:
       - name: Every requirements-tree check passes, and the proposed-item backlog prints (reports; not a gate)
         run: just check-reqs
 
-      - name: Every citation resolves and carries its item header
+      - name: Every citation resolves
         run: just check-citations
 
   docs-site:
     name: docs-site
-    # Builds the docs site with -W: a broken cross-reference or orphaned page
-    # fails the gate. Deploy is a separate workflow (pages.yml) so this job
+    # Builds the docs site with -W (docs/CI.md § Documentation integrity). Deploy is a separate workflow (pages.yml) so this job
     # stays read-only.
     runs-on: ubuntu-latest
     steps:
@@ -141,8 +137,7 @@ jobs:
     # Validates the LikeC4 architecture model and regenerates every generated
     # output — the artifacts under docs/architecture/ and the diagrams spliced
     # into docs/ARCHITECTURE.md — then fails on any drift (`git diff
-    # --exit-code`): the staleness gate that mirrors the repo's "CI fails on
-    # stale generated code" rule for the architecture layer. Then the model and
+    # --exit-code`). Then the model and
     # the Doorstop tree are resolved against each other in both directions.
     # Doorstop is read through the root tooling environment and LikeC4 through
     # the architecture silo's node_modules.
@@ -174,9 +169,8 @@ jobs:
 
   frontend:
     name: frontend
-    # Builds the static single-page bundle, then holds it to what ADR 0018 rev 1 decided: one HTML
-    # entry with an empty mount, no server half, no SSR target or adapter declared, and every npm
-    # package in the emitted module graph in the committed allowlist. Then eslint, svelte-check and
+    # Builds the static single-page bundle and holds it to ADR 0018 rev 1 (docs/CI.md § Module and
+    # framework structure). Then eslint, svelte-check and
     # the whole-project TS 7 typecheck run (docs/CI.md § Lint and type checks), then `npm audit` over
     # the whole dependency tree (docs/CI.md § Dependency vulnerabilities) — the one step here needing
     # the network. Every generator and runner is pinned in the silo it belongs to, through
@@ -205,13 +199,13 @@ jobs:
       - name: The whole frontend typecheck (tsc --noEmit, TS 7) is clean
         run: just check-typecheck-frontend
 
-      - name: No npm dependency carries a known vulnerability, unless the exception register covers it
+      - name: No npm dependency carries a known vulnerability
         run: just check-vulns-npm
 
   frontend-tests:
     name: frontend-tests
     # The frontend's two test tiers (ADR 0027 rev 1): Vitest over the unit tier, and Playwright over
-    # the render tier at each of the three supported viewports. The render tier needs a browser that
+    # the render tier. The render tier needs a browser that
     # computes layout and paint, which is what `just render-install` provisions — the one step here
     # that is a setup recipe rather than a gate. No secrets: the render tier drives a local dev
     # server and reaches no network origin. The dead-test detector runs here rather than in a job of
@@ -237,7 +231,7 @@ jobs:
       - name: The frontend unit tier passes
         run: just check-unit
 
-      - name: The frontend render tier passes at each supported viewport
+      - name: The frontend render tier passes
         run: just check-render
 
       - name: The render tier renders clean under the served security response headers
@@ -272,34 +266,26 @@ jobs:
       - name: Install the Go module's dependencies into the silo (backend/), locked
         run: go -C backend mod download
 
-      - name: The backend Go tree builds, passes vet, its tests pass, and internal/ is race-free
+      - name: The backend Go tree builds, vets and tests
         run: just check-go
 
-      - name: Every backend fuzz target runs fuzzed for 10s, asserting no panic or hang
+      - name: Every backend fuzz target runs fuzzed
         run: just check-fuzz
 
-      - name: The backend Go tree is clean under golangci-lint's default linter set and depguard's standard-library-and-module allow-list
+      - name: The backend Go tree is clean under golangci-lint
         run: just check-lint-go
 
       - name: Exactly one non-test reference unwraps the confined secret type
         run: just check-secret-unwrap
 
-      - name: No resolved Go module dependency carries a known vulnerability reachable from the build, unless the exception register covers it
+      - name: No Go module dependency carries a known vulnerability
         run: just check-vulns-go
 
   coverage:
     name: coverage
-    # The unit-test coverage bar (ADR 0005 rev 6, gate 3): go-test-coverage over the backend, and
-    # one merged Istanbul gate over every frontend `.ts` and `.svelte` file — the unit tier
-    # (`@vitest/coverage-istanbul`) and the render tier (`vite-plugin-istanbul` +
-    # `coverage-teardown.ts`) each write their own coverage-final.json, and
-    # `scripts/merge-coverage.ts` unions the two and enforces the bar its own config sets — each
-    # per-file and total. `gcov2lcov` then converts the backend's Go coverprofile to lcov (via the
-    # `backend/go.mod` tool directive) and `grcov` merges it with the frontend's own lcov into one
-    # diagnostic, never-gating HTML report over both languages, uploaded as an artifact. This job
-    # runs the same recipe `just verify` depends on — though the required-checks ruleset naming
-    # it a required status check, so a red run here would also block a merge at the platform
-    # level, stays a separate, later action. The recipe body is the one spelling of what runs,
+    # The unit-test coverage bar (ADR 0005 rev 6, gate 3; docs/CI.md § Unit-test coverage) and a
+    # diagnostic, never-gating report over both languages, uploaded as an artifact. This job
+    # runs the same recipe `just verify` depends on. The recipe body is the one spelling of what runs,
     # here and locally. No secrets: the tests serve over loopback and reach no network origin.
     runs-on: ubuntu-latest
     steps:
@@ -333,9 +319,7 @@ jobs:
   image-tests:
     name: image-tests
     # The image tier (docs/TESTING.md): builds the container image and holds the artifact to what
-    # the tree obliges of it — a non-root user, a configuration that comes from the mount and
-    # nowhere else, no deployment content, two instances sharing nothing, and no secret-shaped value
-    # in any layer. It carries the health-signal check alongside them (docs/CI.md § Deployment and
+    # the tree obliges of it (docs/CI.md § Image tests). It carries the health-signal check alongside them (docs/CI.md § Deployment and
     # bring-up), which is a gate over the same artifact and needs the same Docker.
     # A job of its own rather than a step elsewhere because it is the one tier that
     # needs Docker, which is why it is not a `just verify` dependency (docs/CI.md § Gate wiring:
@@ -355,10 +339,10 @@ jobs:
           version: 2026.12.12
           add_shims_to_path: false
 
-      - name: The image runs non-root, serves only a mounted configuration, carries no deployment content or secret material, keeps two instances independent, and reports its health in both directions
+      - name: The container image tier
         run: just check-image
 
-      - name: No package in the built image carries a known vulnerability at any severity, unless the exception register covers it
+      - name: No package in the built image carries a known vulnerability
         run: python3 scripts/vulns/check_vulns.py --scope image --image wisekiosk:citest
 
   image-arch:

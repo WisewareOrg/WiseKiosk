@@ -177,7 +177,7 @@ documentation-index claim.
 checks fail when they find nothing to scan, on the principle that a check which read nothing must not
 report success — `check-workflow-hardening.mjs` on an empty `.github/workflows`, `check-eol.sh` on a tree
 with no tracked file, and the same script when `git grep` fails outright rather than matching nothing.
-**Owner ruling, for those checks: an empty scan may report success.** None is carried into the adopted
+**Ruling, for those checks: an empty scan may report success.** None is carried into the adopted
 tools or asserted of them.
 Measurement incidentally shows `zizmor` exits 3 with `no inputs collected` on an empty tree, and
 `pre-commit` skips a hook whose file set is empty and reports success; neither behaviour is now an

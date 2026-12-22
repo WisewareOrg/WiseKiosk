@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Every service in the committed deployment recipe declares restart policy `unless-stopped`.
 
-The value is the assertion rather than the key's presence: `unless-stopped` and not `always`,
-because the latter also overrides a deliberate manual stop (docs/DEPLOYMENT.md § The deployment
-recipe, ADR 0020 rev 7).
+The value is the assertion rather than the key's presence: `unless-stopped` and not `always`
+(docs/DEPLOYMENT.md § The deployment recipe, ADR 0020 rev 7).
 
-That one key and no other. Every other value in the recipe is a sample default an operator is
-expected to weigh and change, so gating one would assert a recommendation as an obligation —
-docs/CI.md § Deployment and bring-up, which is also why this is not a recipe linter.
+That one key and no other: docs/CI.md § Deployment and bring-up gives why.
 
 No dependencies: Python stdlib only, plain text scanning (no YAML parser).
 
