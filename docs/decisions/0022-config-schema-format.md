@@ -138,7 +138,7 @@ SRS002<!-- A module-scoped configuration error is reported at that module -->.
   files and the composed schema — and the composer and drift gate exist only to police the two copies
   agreeing. The co-location it buys (config beside the component) does not, at this scale, justify a
   generated, drift-gated artifact no one hand-reads; the schema is small enough to author as one
-  file, each module's keys a section within it. (owner, 2026-08-30)
+  file, each module's keys a section within it.
 - **Folding the configuration into the boundary (OpenAPI) schema.** Foreclosed upstream: the
   configuration never crosses the boundary ([ADR 0007 rev 2](0007-config-validation-allocation.md)),
   and [ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md) keeps it a separate artifact. A
