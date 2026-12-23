@@ -30,8 +30,8 @@ jobs:
   # spelling of what runs here and locally (docs/CI.md § Gate wiring) — and every job that runs
   # the repo's own toolchain gets its tools from one mise-action step reading the committed
   # `mise.toml` and `mise.lock`, so the executor CI depends on is a decided version, not a float.
-  # The wise-ci `uses:` steps, here and in process-gates.yml, are the exception: each runs wise-ci's
-  # own action, and any local recipe for one is a convenience outside `verify`, not a second spelling.
+  # The wise-ci jobs, in wise-ci.yml and process-gates.yml, are the exception: each runs `uv run --locked
+  # wise-ci <check>`, which the `check` recipe also runs, not a second spelling.
   docs-and-hygiene:
     name: docs-and-hygiene
     runs-on: ubuntu-latest
@@ -39,12 +39,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - uses: WisewareOrg/wise-ci/check-eol@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
-
-      - uses: WisewareOrg/wise-ci/check-adrs@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
-
-      - uses: WisewareOrg/wise-ci/check-docs-index@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -82,32 +76,6 @@ jobs:
       - name: The verify job in publish.yml holds no write scope
         run: just check-publish-permissions
 
-  requirements:
-    name: requirements
-    # Validates the Doorstop requirements tree. Runs `just check-reqs` and `just check-citations`, the recipes
-    # the local gate runs, which read the tree through the same venv; which
-    # commands those are is the recipes' own bodies.
-    # No secrets: pure tree validation.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.14
-          add_shims_to_path: false
-
-      - name: Install the Python tooling environment, locked
-        run: uv sync --locked
-
-      - name: Every requirements-tree check passes, and the proposed-item backlog prints (reports; not a gate)
-        run: just check-reqs
-
-      - name: Every citation resolves
-        run: just check-citations
-
   docs-site:
     name: docs-site
     # Builds the docs site with -W (docs/CI.md § Documentation integrity). Deploy is a separate workflow (pages.yml) so this job
@@ -131,41 +99,6 @@ jobs:
 
       - name: Regenerate needs pages from Doorstop and build the docs site (warnings-as-errors)
         run: just check-site
-
-  architecture:
-    name: architecture
-    # Validates the LikeC4 architecture model and regenerates every generated
-    # output — the artifacts under docs/architecture/ and the diagrams spliced
-    # into docs/ARCHITECTURE.md — then fails on any drift (`git diff
-    # --exit-code`). Then the model and
-    # the Doorstop tree are resolved against each other in both directions.
-    # Doorstop is read through the root tooling environment and LikeC4 through
-    # the architecture silo's node_modules.
-    # Browser-free:
-    # bundled WASM graphviz, no chromium. No secrets: pure model validation +
-    # codegen.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.14
-          add_shims_to_path: false
-
-      - name: Install LikeC4 into the silo (docs/architecture/), locked
-        run: npm --prefix docs/architecture ci
-
-      - name: Install the Python tooling environment, locked
-        run: uv sync --locked
-
-      - name: Architecture model validates and generated artifacts are neither stale, orphaned, nor uncommitted
-        run: just check-arch
-
-      - name: Every tagged identifier resolves to an accepted item, and every accepted, active item is tagged
-        run: just check-arch-trace
 
   frontend:
     name: frontend

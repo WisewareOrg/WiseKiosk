@@ -3,39 +3,14 @@ default:
     @just --list
 
 [group('checks')]
+[doc('Every wise-ci check passes: the one entry the pull-request gate runs')]
+check:
+    uv run --locked wise-ci
+
+[group('checks')]
 [doc('Every pre-commit-stage hook in .pre-commit-config.yaml passes over every tracked file')]
 check-hooks:
     uv run --locked pre-commit run --all-files
-
-[group('checks')]
-[doc('Runs wise-ci check-branch at the SHA pinned in .github/workflows/process-gates.yml')]
-check-branch:
-    sha=$(grep -oE 'WisewareOrg/wise-ci/check-branch@[0-9a-f]{40}' .github/workflows/process-gates.yml | head -1 | cut -d@ -f2); test -n "$sha" || { echo "check-branch: no WisewareOrg/wise-ci/check-branch@<sha> pin found in .github/workflows/process-gates.yml" >&2; exit 1; }; tmp=$(mktemp); curl -fsSL "https://raw.githubusercontent.com/WisewareOrg/wise-ci/$sha/check-branch/check-branch.py" -o "$tmp" || { rc=$?; echo "check-branch: failed to fetch check-branch.py at $sha (curl exit $rc)" >&2; rm -f "$tmp"; exit $rc; }; HEAD_REF=$(git rev-parse --abbrev-ref HEAD) PR_NUMBER=$(gh pr view --json number -q .number 2>/dev/null) GITHUB_REPOSITORY=WisewareOrg/WiseKiosk GITHUB_TOKEN=$(gh auth token) DEFAULT_BRANCH=main python3 "$tmp"; rc=$?; rm -f "$tmp"; exit $rc
-
-[group('checks')]
-[doc('Runs wise-ci check-eol at the SHA pinned in .github/workflows/checks.yml')]
-check-eol:
-    sha=$(grep -oE 'WisewareOrg/wise-ci/check-eol@[0-9a-f]{40}' .github/workflows/checks.yml | head -1 | cut -d@ -f2); test -n "$sha" || { echo "check-eol: no WisewareOrg/wise-ci/check-eol@<sha> pin found in .github/workflows/checks.yml" >&2; exit 1; }; tmp=$(mktemp); curl -fsSL "https://raw.githubusercontent.com/WisewareOrg/wise-ci/$sha/check-eol/check-eol.py" -o "$tmp" || { rc=$?; echo "check-eol: failed to fetch check-eol.py at $sha (curl exit $rc)" >&2; rm -f "$tmp"; exit $rc; }; python3 "$tmp"; rc=$?; rm -f "$tmp"; exit $rc
-
-[group('checks')]
-[doc('Runs wise-ci check-docs-index at the SHA pinned in .github/workflows/checks.yml')]
-check-docs-index:
-    sha=$(grep -oE 'WisewareOrg/wise-ci/check-docs-index@[0-9a-f]{40}' .github/workflows/checks.yml | head -1 | cut -d@ -f2); test -n "$sha" || { echo "check-docs-index: no WisewareOrg/wise-ci/check-docs-index@<sha> pin found in .github/workflows/checks.yml" >&2; exit 1; }; tmp=$(mktemp); curl -fsSL "https://raw.githubusercontent.com/WisewareOrg/wise-ci/$sha/check-docs-index/check-docs-index.py" -o "$tmp" || { rc=$?; echo "check-docs-index: failed to fetch check-docs-index.py at $sha (curl exit $rc)" >&2; rm -f "$tmp"; exit $rc; }; python3 "$tmp"; rc=$?; rm -f "$tmp"; exit $rc
-
-[group('checks')]
-[doc('Runs wise-ci check-adrs at the SHA pinned in .github/workflows/checks.yml')]
-check-adrs:
-    sha=$(grep -oE 'WisewareOrg/wise-ci/check-adrs@[0-9a-f]{40}' .github/workflows/checks.yml | head -1 | cut -d@ -f2); test -n "$sha" || { echo "check-adrs: no WisewareOrg/wise-ci/check-adrs@<sha> pin found in .github/workflows/checks.yml" >&2; exit 1; }; status=0; for script in check-adr-index check-adr-revs; do tmp=$(mktemp); curl -fsSL "https://raw.githubusercontent.com/WisewareOrg/wise-ci/$sha/check-adrs/$script.py" -o "$tmp" || { rc=$?; echo "check-adrs: failed to fetch $script.py at $sha (curl exit $rc)" >&2; rm -f "$tmp"; exit $rc; }; python3 "$tmp" || status=$?; rm -f "$tmp"; done; exit $status
-
-[group('checks')]
-[doc('Requirements tree validates; the proposed backlog prints on a passing run (reports; not a gate)')]
-check-reqs:
-    uv run --locked check-reqs --root docs/requirements
-
-[group('checks')]
-[doc('Every requirement identifier and ADR number cited outside .claude/ resolves')]
-check-citations:
-    uv run --locked python scripts/check-citations.py
 
 [group('docs')]
 [doc('First-time setup: install swagger-ui-dist (locked) for the API explorer page')]
@@ -65,24 +40,8 @@ arch-export:
     docs/architecture/node_modules/.bin/likec4 validate docs/architecture/model
     rm -rf docs/architecture/generated
     docs/architecture/node_modules/.bin/likec4 codegen mermaid docs/architecture/model -o docs/architecture/generated
-    python3 scripts/splice-arch-diagrams.py
     rm -rf docs/architecture/embed
     docs/architecture/node_modules/.bin/likec4 codegen webcomponent docs/architecture/model -o docs/architecture/embed/likec4-views.js
-
-# `add --intent-to-add` reaches regenerated artifacts that are untracked; the diff is taken against
-# HEAD because that same `git add` stages the deletion `arch-export` makes of an orphan, which an
-# index-relative diff then reads as agreement. Both are required and neither suffices alone.
-[group('checks')]
-[doc('Architecture model validates and its generated artifacts are neither stale, orphaned, nor uncommitted')]
-check-arch:
-    just arch-export
-    git add --intent-to-add -- docs/architecture/
-    git diff --exit-code HEAD -- docs/architecture/ docs/ARCHITECTURE.md
-
-[group('checks')]
-[doc('Every requirement identifier tagged in the architecture model resolves to an accepted item, and every accepted, active SYS or SRS item is tagged somewhere in the model')]
-check-arch-trace:
-    uv run --locked python scripts/check-arch-trace.py
 
 [group('docs')]
 [doc('Live-preview the architecture model in a local dev server (browser; not a gate)')]
@@ -312,5 +271,5 @@ check-publish-permissions:
     python3 scripts/publish/verify_permissions.py
 
 [group('checks')]
-[doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation nor the network; secret scanning, pr-title and repo-floor (wise-ci actions with no local form at all), the link check (lychee, from a digest-pinned image) and the workflow audit (zizmor, actionlint) are CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, the image-swap check against the previous published release and a release directory is `just check-image-swap`, and the two online dependency-vulnerability checks are `just check-vulns-go` and `just check-vulns-npm`')]
-verify: check-hooks check-reqs check-citations check-arch check-arch-trace check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-typecheck-frontend check-unit check-render check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions check-coverage
+[doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation nor the network; secret scanning, the link check (lychee, from a digest-pinned image) and the workflow audit (zizmor, actionlint) are CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, the image-swap check against the previous published release and a release directory is `just check-image-swap`, and the two online dependency-vulnerability checks are `just check-vulns-go` and `just check-vulns-npm`')]
+verify: check check-hooks check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-typecheck-frontend check-unit check-render check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions check-coverage

@@ -6,6 +6,15 @@ requires-python = ">=3.13"
 [tool.uv]
 package = false
 
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "D", "D417"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
 [dependency-groups]
 dev = [
     "pre-commit==4.7.0",
@@ -15,9 +24,9 @@ dev = [
     "sphinxcontrib-mermaid==2.1.1",
     "furo==2025.12.19",
     "PyYAML==6.0.5",
-    "check-reqs",
-    "doorstop",  # unpinned: its version is the one check-reqs pins
+    "wise-ci",
+    "doorstop",
 ]
 
 [tool.uv.sources]
-check-reqs = { git = "https://github.com/WisewareOrg/wise-ci", subdirectory = "check-reqs", rev = "c3e4dcf0268bd31e828f6b3f75042af5a49f8e49" }
+wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "4bfd7577007fb574cfb88a498186b89bee06c7b8" }
