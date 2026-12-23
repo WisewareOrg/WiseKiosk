@@ -45,16 +45,34 @@ VITEST = ROOT / "frontend" / "node_modules" / ".bin" / "vitest"
 PLAYWRIGHT = ROOT / "frontend" / "node_modules" / ".bin" / "playwright"
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems to stderr.
+
+    Args:
+        problems: The messages to report.
+
+    Returns:
+        The failing exit status, 1.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
     return 1
 
 
-def run(command, failures, **kwargs):
-    """A discovery command's stdout, or None with the reason recorded. A runner that cannot be run
-    and one that exits non-zero are the same case here: neither measured a reach.
+def run(command: list[str], failures: list[str], **kwargs) -> str | None:
+    """Run a discovery command and return its stdout.
+
+    A runner that cannot be run and one that exits non-zero are the same case here: neither
+    measured a reach.
+
+    Args:
+        command: The command line to run in the repository root.
+        failures: Collects the reason when the command yields no stdout.
+        **kwargs: Further keyword arguments for `subprocess.run`.
+
+    Returns:
+        The command's stdout, or None with the reason recorded in `failures`.
     """
     try:
         finished = subprocess.run(command, cwd=ROOT, capture_output=True, **kwargs)
@@ -68,8 +86,12 @@ def run(command, failures, **kwargs):
     return finished.stdout.decode()
 
 
-def tracked():
-    """The population: every tracked path whose name says it is a test."""
+def tracked() -> set[str]:
+    """The population: every tracked path whose name says it is a test.
+
+    Returns:
+        The repository-relative paths of the tracked test-named files.
+    """
     listing = subprocess.run(
         ["git", "ls-files", "-z", "--", *CANDIDATES],
         cwd=ROOT,
@@ -79,9 +101,11 @@ def tracked():
     return {name.decode() for name in listing.split(b"\0") if name}
 
 
-def untracked():
-    """Untracked, non-ignored paths — outside the population above, so reported rather than
-    silently unjudged.
+def untracked() -> list[str]:
+    """Untracked, non-ignored paths, outside the population above, so reported rather than silently unjudged.
+
+    Returns:
+        The repository-relative paths git lists as untracked and not ignored.
     """
     listing = subprocess.run(
         ["git", "ls-files", "--others", "--exclude-standard", "-z"],
@@ -92,9 +116,14 @@ def untracked():
     return [name.decode() for name in listing.split(b"\0") if name]
 
 
-def relative(path):
-    """A discovered path as the repository-relative POSIX spelling the population is keyed on, or
-    None where it lands outside the tree.
+def relative(path: str | Path) -> str | None:
+    """Spell a discovered path as the repository-relative POSIX form the population is keyed on.
+
+    Args:
+        path: A path a runner reported.
+
+    Returns:
+        The repository-relative POSIX path, or None where it lands outside the tree.
     """
     resolved = Path(path).resolve()
     try:
@@ -103,9 +132,17 @@ def relative(path):
         return None
 
 
-def go_reach(failures):
-    """What `go list` says the module's test files are — build tags and the host's `_GOOS` filename
-    suffixes already applied, which is why the runner is asked rather than the filenames read.
+def go_reach(failures: list[str]) -> set[str]:
+    """Collect what `go list` says the module's test files are.
+
+    Build tags and the host's `_GOOS` filename suffixes are already applied, which is why the
+    runner is asked rather than the filenames read.
+
+    Args:
+        failures: Collects the reason when `go list` yields no reach.
+
+    Returns:
+        The repository-relative paths of the Go test files, empty when unmeasured.
     """
     stdout = run(["go", "-C", "backend", "list", "-json", "./..."], failures)
     if stdout is None:
@@ -127,9 +164,17 @@ def go_reach(failures):
     return reached
 
 
-def vitest_reach(failures):
-    """The files Vitest would run, from its own listing. Written to a file rather than read from
-    stdout, which carries the plugin banner alongside the JSON.
+def vitest_reach(failures: list[str]) -> set[str]:
+    """Collect the files Vitest would run, from its own listing.
+
+    The listing is written to a file rather than read from stdout, which carries the plugin banner
+    alongside the JSON.
+
+    Args:
+        failures: Collects the reason when Vitest yields no listing.
+
+    Returns:
+        The repository-relative paths Vitest would run, empty when unmeasured.
     """
     with tempfile.TemporaryDirectory() as directory:
         listing = Path(directory) / "vitest.json"
@@ -146,10 +191,17 @@ def vitest_reach(failures):
     return {found for entry in entries if (found := relative(entry["file"]))}
 
 
-def playwright_reach(config, failures):
-    """The files one Playwright config would run, from its own collection; `config` is its path
-    relative to the repository root. `--list` collects and reports without running, so no browser
-    and no dev server is started.
+def playwright_reach(config: str, failures: list[str]) -> set[str]:
+    """Collect the files one Playwright config would run, from its own collection.
+
+    `--list` collects and reports without running, so no browser and no dev server is started.
+
+    Args:
+        config: The config's path relative to the repository root.
+        failures: Collects the reason when Playwright yields no report.
+
+    Returns:
+        The repository-relative paths the config would run, empty when unmeasured.
     """
     with tempfile.TemporaryDirectory() as directory:
         report = Path(directory) / "playwright.json"
@@ -185,7 +237,12 @@ def playwright_reach(config, failures):
     return reached
 
 
-def main():
+def main() -> int:
+    """Compare the tracked test files with the union of what the configured runners reach.
+
+    Returns:
+        The process exit status, 0 when every test file is reached.
+    """
     population = tracked()
     if not population:
         return fail(["no tracked test file was resolved — an empty population is not a clean run"])
