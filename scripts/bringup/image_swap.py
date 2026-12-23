@@ -212,7 +212,7 @@ def main() -> int:
         version_a = run_and_assert(args.previous_tag, args.previous_digest)
         version_b = run_and_assert(args.tag, args.digest, release_dir=args.release_dir)
         if version_a == version_b:
-            return fail(
+            raise common.HarnessError(
                 f"{args.previous_tag} and {args.tag} both report version {version_a!r} — the swap changed nothing"
             )
     except common.HarnessError as error:

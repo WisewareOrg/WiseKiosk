@@ -329,11 +329,9 @@ def main() -> int:
         if problems:
             return fail(problems)
         if address_held():
-            return fail(
-                [
-                    f"something is already listening on {ADDRESS}, the address {binary} compiles in — "
-                    f"every question below would have been answered by that process — this judged no binary"
-                ]
+            raise RunError(
+                f"something is already listening on {ADDRESS}, the address {binary} compiles in — "
+                f"every question below would have been answered by that process"
             )
         check_serving(binary, root, problems)
     except RunError as error:
