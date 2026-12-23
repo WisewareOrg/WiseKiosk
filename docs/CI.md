@@ -333,10 +333,11 @@ Comments state mechanism. Reason, history and evaluative judgement are authored 
 home and cited from the comment.
 
 - A requirement ID or ADR number cited in a comment names an existing item or decision, and carries
-  the item's header in the form § *Documentation integrity* sets out. This is a convention carried by
-  review rather than by a gate: wise-ci's `reqs` check reads tracked Markdown, YAML and JSON outside `.claude/`, and its `adrs`
-  check reads every tracked text file, Go and TypeScript source included, for ADR numbers; a
-  requirement ID in a Go or TypeScript comment is outside what `reqs` scans, and nothing widens it.
+  the item's header in the form § *Documentation integrity* sets out. An ADR number is held by a gate:
+  wise-ci's `adrs` check reads every tracked text file, Go and TypeScript source included. A requirement
+  ID or header is carried by review rather than by a gate where it sits in source: wise-ci's `reqs` check
+  reads tracked Markdown, YAML and JSON outside `.claude/`, so a requirement ID in a Go or TypeScript
+  comment is outside what it scans, and nothing widens it.
 
 Whether a comment is narrative rather than mechanism, and whether added comment volume earns its
 place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned
