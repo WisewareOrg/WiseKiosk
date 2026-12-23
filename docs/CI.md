@@ -49,9 +49,12 @@ Not everything CI does is a gate. These produce material a person acts on.
 [`../.github/workflows/codeql.yml`](../.github/workflows/codeql.yml)'s `codeql` job runs CodeQL's
 default code-scanning suite over the project's own source, on every pull request, every push to
 `main`, and weekly (so a dormant branch is still covered) — one leg per language: Go
-(`build-mode: autobuild`), Svelte/TypeScript, Python, and the workflow files under
-`.github/workflows` (CodeQL's `actions` language; `scripts/` is first-party source too, reached by
-the other three). No `queries:` input: the action's own default is the code-scanning suite, so
+(`build-mode: autobuild`) and Svelte/TypeScript. The Python and workflow-file legs (CodeQL's `python`
+and `actions` languages) run in the `codeql` job of
+[`../.github/workflows/wise-ci.yml`](../.github/workflows/wise-ci.yml), a copy of that job whose
+matrix `uv run --locked wise-ci --codeql-matrix` prints, under the same job name, so the same check
+contexts report; `scripts/` is first-party source too, reached by the Go, Svelte/TypeScript and
+Python legs. No `queries:` input: the action's own default is the code-scanning suite, so
 widening to a named suite later is a visible diff rather than a silent one.
 
 **Failing on any finding at any severity is two repository settings, not a file this gate can
@@ -331,7 +334,7 @@ home and cited from the comment.
 
 - A requirement ID or ADR number cited in a comment names an existing item or decision, and carries
   the item's header in the form § *Documentation integrity* sets out. This is a convention carried by
-  review rather than by a gate: `check-citations` reads tracked Markdown outside `.claude/` and every
+  review rather than by a gate: wise-ci's `reqs` check reads tracked Markdown outside `.claude/` and every
   item's `rationale` and `verification-justification`, so a comment in Go or TypeScript source is
   outside the population it scans, and nothing widens it.
 
@@ -744,8 +747,8 @@ resolve, a citation to something that does not exist, an index that has drifted 
   `links:` and leaves the sentence pointing at whatever now occupies it, still reading as correct —
   and the header is what turns that drift into a mismatch a machine can see. An ADR number carries no
   header, and the rev beside it pins the version rather than the identity: numbers are reusable, so
-  what holds is that `check-citations` fails the instant a number is freed. How the rev pins is
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own, not
+  what holds is that the `reqs` check fails the instant a number is freed. How the rev pins is
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/adrs/README.md)'s own, not
   restated here. A citation written on a branch across a freeing and a re-taking of the same number
   is the case that leaves, and nothing here decides it.
 - **A header in an HTML comment does not open a line that continues a paragraph.** CommonMark reads
@@ -753,33 +756,32 @@ resolve, a citation to something that does not exist, an index that has drifted 
   rendered page while the source still reads as one. Nothing else reports it: the comment is a
   comment, the prose is correct, and Sphinx does not warn. A comment opening a line after a blank
   one is a block already, which is what an issue template's guidance comment is, and passes.
-- [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs) holds the
-  `decisions/` directory and its index table to agreement — a `uses:` step in the `docs-and-hygiene`
-  job; `just check-adrs` runs the same scripts locally, a convenience outside `verify` — not restated
-  here.
+- [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/adrs/README.md) holds the
+  `decisions/` directory and its index table to agreement — run by the `wise-ci` job, and locally by
+  `just check` as part of `just verify` — not restated here.
 - **Every citation of an ADR pins that ADR's current rev** —
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own rule,
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/adrs/README.md)'s own rule,
   not restated here: the prose and link-title forms it recognises, the index table's rev column and
   the ADR's own head, numbering and *Revisions* section it checks against, and the line-wrap blind
   spot and empty-population guards around all of that. Three of its rules are stated in
-  [`check-adr-revs.py`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs/check-adr-revs.py)
+  [`check_adr_revs.py`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/adrs/check_adr_revs.py)
   itself: that an ADR's versioning premise reaches every document citing it, that a link is matched
   on its target rather than its title, and that a citation pinning the current rev is not thereby
   proven to still mean what the ADR says.
   **The last of those is read at review** — see § *What is not gated here*.
   **A citation split across a line break** is
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own blind
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/adrs/README.md)'s own blind
   spot, not restated here. It is a hole a prose pass can *open*, since rewrapping is what one does.
   Held by review alone.
-- [wise-ci's `check-docs-index`](https://github.com/WisewareOrg/wise-ci/tree/main/check-docs-index)
+- [wise-ci's `docs_index`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/docs_index/README.md)
   holds every tracked Markdown file to a row in the documentation index, unless it sits under a
-  top-level dot-directory — a `uses:` step in the `docs-and-hygiene` job; `just check-docs-index`
-  runs the same script locally, a convenience outside `verify` — not restated here, including the
+  top-level dot-directory — run by the `wise-ci` job, and locally by `just check` as part of
+  `just verify` — not restated here, including the
   trailing-slash subtree row, the link and cell checks, the self-exclusion, and the dot-directory
   exemption whose trade is recorded at
   [ADR 0014 rev 4](decisions/0014-documentation-index-claims-documents.md). The requirements tree's
-  items are claimed by the tree and gated by `check-reqs`, and code is claimed by nothing here.
-- The LikeC4 architecture model validates: no undefined element, no unresolved relationship.
+  items are claimed by the tree and gated by wise-ci's `reqs`, and code is claimed by nothing here.
+- [wise-ci's `arch`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/arch/README.md) holds the architecture model and its documents, through the assertions below. The LikeC4 architecture model validates: no undefined element, no unresolved relationship.
 - Spliced diagrams and generated architecture artifacts are byte-identical to a regeneration. A
   marker's artifact resolves to a regular file inside `architecture/` — through any symlink, not
   merely by its path text — and carries no fence marker of its own, which would close the generated
@@ -838,7 +840,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
 
 ## Repository shape
 
-- [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol) (§ *Gate
+- [wise-ci's `eol`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/eol/README.md) (§ *Gate
   wiring*) holds that no file git treats as text has a CRLF line ending; how a glob given the
   `binary` attribute is exempt from that is its own, not restated here. The attribute is declared
   on the image, font and PDF globs, which is the attribute used as intended; a *text* glob given it
@@ -851,7 +853,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   gitignore entry, which declares it not material. A CI checkout holds only tracked files and every
   build artifact is gitignored, so the mechanism does not fire there; what it gates is the local run,
   the one place an untracked file exists. How
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs) treats an
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/adrs/README.md) treats an
   untracked file is its own documentation's, not restated here.
   `adr-rev-reach.py` also reads the tracked set and carries no guard of its own — it reports and exits
   zero by design (§ *What is not gated here*), so there is no verdict for an untracked file to
@@ -864,18 +866,18 @@ changed, which the citation resolver above decides without anyone declaring anyt
   a bare `=======` is also a Markdown setext underline), no file mixing line-ending kinds. The
   tracked-tree CRLF scan of the CRLF bullet above is not one of these hooks: it is
   [`WisewareOrg/wise-ci`](https://github.com/WisewareOrg/wise-ci)'s
-  `check-eol`, a `uses:` step in the `docs-and-hygiene` job (§ *Gate wiring*), with `just check-eol`
-  running the same script locally as a convenience outside `verify`, not a second spelling. It is
+  `eol`, run by the `wise-ci` job (§ *Gate wiring*) and locally by `just check` as part of
+  `just verify`, not a second spelling. It is
   scoped to what `mixed-line-ending` cannot reach: that hook judges only the files pre-commit hands
   it and counts one uniform ending kind as unmixed, so a committed-but-unstaged CRLF file and a
-  uniformly-CRLF file both pass it. check-eol's population and untracked-file guard reach the whole
+  uniformly-CRLF file both pass it. `eol`'s population and untracked-file guard reach the whole
   tracked tree (`git ls-files`) rather than pre-commit's file set — not restated here.
   Locally the remaining hook layer is
   advisory fast feedback at commit, on the commit message, and at push (`pre-commit install`, once
   per clone); the binding run for the file-scanning hooks is CI's, over every tracked file — the
   commitlint hook of the bullet below runs at its own stage, not in that run. **A hook whose file set is empty is skipped and reports
   success** — pre-commit's own behaviour, which ADR 0016 rev 14's empty-population ruling permits;
-  [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol), unbound to
+  [wise-ci's `eol`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/eol/README.md), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
   behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
   — installed by `uv sync` and `uv run`, and covered by Renovate's `pep621` manager for the pin and
@@ -898,23 +900,22 @@ changed, which the citation resolver above decides without anyone declaring anyt
   pinned by exact version in the hook's own `additional_dependencies`;
   neither Renovate nor `pre-commit autoupdate` reaches such a pin, so those versions are updated
   by hand, beside the hook-repository revs `autoupdate` does move. The pull-request title runs
-  through wise-ci's `pr-title` instead — a `uses:` step in `process-gates.yml`, CI-only with no
-  local form; its commitlint configuration and dependencies are
-  [wise-ci's `pr-title`](https://github.com/WisewareOrg/wise-ci/tree/main/pr-title)'s own, not
+  through wise-ci's `pr_title` instead — `uv run --locked wise-ci pr_title` in
+  `process-gates.yml`'s `pr-title` job, CI-only with no local form; its commitlint configuration and dependencies are
+  [wise-ci's `pr_title`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/pr_title/README.md)'s own, not
   restated here. WiseKiosk neither seeds nor cases it (wise-ci's own tests are its evidence).
 - The branch's name, its issue's type label, and its pull request's ticket-linkage record are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-001, PROC-003, PROC-004, PROC-006), not restated here;
-  [wise-ci's `check-branch`](https://github.com/WisewareOrg/wise-ci/tree/main/check-branch) enforces
-  them — a `uses:` step in `process-gates.yml`'s `check-branch` job; `just check-branch` runs the
-  same script locally once a PR exists, a convenience outside `verify`.
+  [wise-ci's `branch`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/branch/README.md) enforces
+  them — `uv run --locked wise-ci branch` in `process-gates.yml`'s `check-branch` job, CI-only since
+  it reads a pull request.
 - That issue's milestone and type-label count are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-004, PROC-005), not restated here. The type set and the branch-name shape it backs are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
-  own (PROC-001, PROC-010), not restated here; `check-branch` enforces it (a `uses:` step in
-  `process-gates.yml`'s `check-branch` job; `just check-branch` runs the same script locally once a
-  PR exists, a convenience outside `verify`), so a new branch type cannot leave this description
+  own (PROC-001, PROC-010), not restated here; wise-ci's `branch` enforces it (in
+  `process-gates.yml`'s `check-branch` job), so a new branch type cannot leave this description
   behind. Why exactly one type label and a milestone are required, and why that is
   checked at merge rather than at filing, are
   [ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)'s, not restated here.
@@ -1077,6 +1078,24 @@ leaky. Holding it in a scheduled job, off the merge path, is the narrower answer
 
 Unbuilt; owned by #99 upstream contract checks.
 
+## The wise-ci entry
+
+Every check the organisation shares runs through one entry, `uv run --locked wise-ci`, pinned once
+by commit in the root `pyproject.toml` and locked in `uv.lock`. It is run by the `wise-ci` job of
+[`../.github/workflows/wise-ci.yml`](../.github/workflows/wise-ci.yml), and locally by `just check`,
+a `just verify` dependency. Its checks are `adrs`, `arch`, `branch`, `docs_index`, `eol`,
+`pr_title`, `python`, `python_floor`, `repo_floor` and `reqs`; each has a README in
+[wise-ci's source](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/), which states what it asserts and is not restated here. The `reqs` check
+holds the Doorstop tree and every requirement and ADR citation; `arch` holds the architecture model,
+its spliced diagrams and its requirement tags; `python_floor` holds the root `pyproject.toml` to the organisation's Python floor. A
+check named as an argument, `uv run --locked wise-ci <check>`, runs alone; `branch`, `pr_title` and
+`repo_floor` read a pull request or the repository's live settings, so `process-gates.yml` runs each
+that way in its own job.
+
+**The Python standard applies to every tracked `.py` file**: the `python` check runs ruff, interrogate,
+pydoclint and ty over all of them, `scripts/` and `docs/requirements/` included, rather than over a
+package. A file added anywhere in the tree is inside it from its first commit.
+
 ## Gate wiring
 
 These assert that the regime is real rather than declared. Each states a property of machinery
@@ -1094,16 +1113,18 @@ already decided, which is what makes it a check and not a want.
   A recipe's `[doc()]` string and a step's `name:` label a check and do not restate its assertion,
   which is this document's.
   **The CI steps below are exceptions with no local form**, named here and machine-checked nowhere:
-  secret scanning (gitleaks — walks history a checkout's tree does not carry), `pr-title` and
-  `repo-floor` (wise-ci actions with no local form at all — no PR title or repository ruleset
-  exists locally), the lychee link check, the zizmor and actionlint
+  secret scanning (gitleaks — walks history a checkout's tree does not carry), `pr_title` and
+  `repo_floor` (wise-ci checks run by `process-gates.yml` with no local form at all — no PR title or
+  repository ruleset exists locally), the lychee link check, the zizmor and actionlint
   workflow audits (each run from a digest-pinned image; docker is not assumed on a contributor
   machine, and no local install channel is decided), CodeQL (§ *First-party source scanning*
   — the action provisions its own CodeQL CLI bundle, and no local invocation is decided), and the
   image vulnerability scan (`check_vulns.py --scope image` — needs the daemon-built image and the
   network, so it carries no `just` recipe of its own, unlike its sibling scopes below).
-  A shared wise-ci check that does have a local form runs in CI through its `uses:` step, and the
-  recipe is a convenience outside `verify`, not a second spelling.
+  **The `wise-ci` job runs the body of `just check` rather than the recipe**:
+  `uv run --locked wise-ci`, after `setup-uv` and not `mise-action`, since the entry installs nothing
+  from `mise.toml`. `just check` is a `just verify` dependency, so the recipe and the job are one
+  command and not two spellings.
   **A different shape holds `check-vulns-go`, `check-vulns-npm`, `check-image` and `smoke-native`:**
   each has an ordinary `just` recipe, so this bullet's own claim still holds for them, but none is a
   `just verify` dependency. The vulnerability pair needs the network on every run and `verify` stays
@@ -1164,17 +1185,17 @@ already decided, which is what makes it a check and not a want.
   `codeql (javascript-typescript, none)`, `codeql (python, none)` and `codeql (actions, none)`, which
   fail only on an execution error, and GitHub's own `CodeQL` check (`GitHub Advanced Security`),
   which is what fails on a finding at the repository's configured severity threshold.
-- `repo-floor` checks that this repository's live settings and rulesets meet the floor
+- wise-ci's `repo_floor` checks that this repository's live settings and rulesets meet the floor
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)
   states once (PROC-011). Its comparison semantics are
-  [`WisewareOrg/wise-ci`'s `repo-floor`](https://github.com/WisewareOrg/wise-ci/tree/main/repo-floor)'s
+  [`WisewareOrg/wise-ci`'s `repo_floor`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/repo_floor/README.md)'s
   own documentation's, not restated here, since they move with that action's automerged pin bumps.
 
 The requirements tree's own integrity checks run here too, but what they assert is a property of the
 specification rather than of the repository, so they are stated where the specification is:
 [`requirements/README.md`](requirements/README.md).
 
-**A passing `check-reqs` run also prints the proposed-item backlog** — the count of `proposed` items
+**A passing `reqs` run also prints the proposed-item backlog** — the count of `proposed` items
 and their identifiers, per tier, against the population each tier holds.
 [ADR 0005 rev 6](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
 report, never a blocking failure, so this line reports and exits zero whatever the tree holds — like
@@ -1182,7 +1203,7 @@ report, never a blocking failure, so this line reports and exits zero whatever t
 Two shapes it asserts against its own output: a tier with nothing proposed prints its zero rather
 than dropping the line, because a message that disappears at zero cannot be told from a report that
 did not run; and an item whose `status` sits outside the stored vocabulary is listed rather than
-silently counted as baselined, though failing on one is `check-arch-trace`'s to do and only for the
+silently counted as baselined, though failing on one is `arch`'s to do and only for the
 obliging tiers.
 
 ## What is not gated here
@@ -1194,10 +1215,10 @@ artifact to read from, deliberately: the documentation index this document's gat
 which decides the one home of each fact; and the list of every ADR citation a change re-pinned
 without touching the sentence around it, which the `pre-push` hook prints whenever a branch revs one
 and `just rev-reach` gives on demand. Each citation on that list is read against what the rev
-changed: `check-adrs` holds the pin and decides nothing about the claim, and a rev that does not touch
+changed: wise-ci's `adrs` holds the pin and decides nothing about the claim, and a rev that does not touch
 what a citation asserts is the ordinary case, so the failure is answering from having run the sweep
 rather than from having read it. **A citation split across a line break is invisible to both
-`check-adrs` and `just rev-reach`**, permanently, since each matches within one line; a reflow, with
+`adrs` and `just rev-reach`**, permanently, since each matches within one line; a reflow, with
 or without a rev, keeps a citation on one line. Neither is a gate — the second reports and exits
 zero, sits outside `just verify`, and is named so that it does not read as one. A blocking form was weighed and
 refused: a rev that does not touch what a citation asserts is the ordinary case, so failing every
