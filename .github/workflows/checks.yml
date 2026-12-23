@@ -30,8 +30,8 @@ jobs:
   # spelling of what runs here and locally (docs/CI.md § Gate wiring) — and every job that runs
   # the repo's own toolchain gets its tools from one mise-action step reading the committed
   # `mise.toml` and `mise.lock`, so the executor CI depends on is a decided version, not a float.
-  # The wise-ci jobs, in wise-ci.yml and process-gates.yml, are the exception: each runs `uv run --locked
-  # wise-ci <check>`, which the `check` recipe also runs, not a second spelling.
+  # The `wise-ci` job in wise-ci.yml is the exception: it runs `uv run --locked wise-ci`,
+  # which the `check` recipe also runs, not a second spelling.
   docs-and-hygiene:
     name: docs-and-hygiene
     runs-on: ubuntu-latest

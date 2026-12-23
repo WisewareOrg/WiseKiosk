@@ -124,7 +124,7 @@ Eight standing traps, each hit at least once:
 
 Local runs prove the script; they do not prove the step is wired, reached, and able to fail the job.
 For that, push a branch that adds its own name to `checks.yml`'s `push:` trigger — no pull request is
-needed, and `process-gates.yml`'s jobs never trigger on a push at all — seed the defect, read the
+needed, and `wise-ci.yml`'s `branch`, `pr_title` and `repo_floor` rows read a pull request — seed the defect, read the
 run, then push the same branch with the seed removed and confirm it goes green.
 
 Two things only a real run shows. A step that exits non-zero fails its job and the steps after it do

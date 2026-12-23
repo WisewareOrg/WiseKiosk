@@ -16,7 +16,7 @@ headings, which is the root cause this skill exists for
 ([ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md) § Context). No milestone arrives either, which leaves the ticket unscheduled rather than malformed.
 
 **This skill is advisory.** Nothing forces its use, and a session that does not invoke it is not
-stopped by it. The half with teeth is `process-gates.yml`'s `check-branch` job, which refuses the
+stopped by it. The half with teeth is the `wise-ci` job's `branch` check, which refuses the
 merge later — so a ticket filed wrong is not lost, only expensive. What follows is how to not pay
 that.
 
@@ -25,7 +25,7 @@ that.
 The gate's demands on the ticket are
 [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
 (PROC-003 open, PROC-004 type label, PROC-005 milestone, PROC-007 and PROC-008 parent), enforced by
-`process-gates.yml`'s `check-branch` job ([`docs/CI.md` § Repository shape](../../../docs/CI.md#repository-shape));
+the `wise-ci` job's `branch` check ([`docs/CI.md` § Repository shape](../../../docs/CI.md#repository-shape));
 why they are gated at merge and not at filing is
 [ADR 0013 rev 6](../../../docs/decisions/0013-work-tracking-invariants.md)'s. A ticket with no milestone is unscheduled work rather than
 malformed, and may be filed without one.

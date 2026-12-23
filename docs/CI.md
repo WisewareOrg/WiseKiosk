@@ -27,8 +27,8 @@ Not everything CI does is a gate. These produce material a person acts on.
   which open at once. The `version:` pin of mise itself repeats in each `jdx/mise-action` step, and a
   Renovate regex manager moves every copy in one pull request. Renovate's default title convention,
   `chore(deps): …`, is already a Conventional Commit, so
-  `process-gates.yml`'s `pr-title` job runs over it like any other pull request; the exemptions that
-  job carries are
+  the `wise-ci` job's `pr_title` row runs over it like any other pull request; the exemptions that
+  check carries are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-009), not restated here. Renovate also keeps one open Dependency Dashboard issue, carrying no
   milestone or type label; the ticket gates are
@@ -900,22 +900,21 @@ changed, which the citation resolver above decides without anyone declaring anyt
   pinned by exact version in the hook's own `additional_dependencies`;
   neither Renovate nor `pre-commit autoupdate` reaches such a pin, so those versions are updated
   by hand, beside the hook-repository revs `autoupdate` does move. The pull-request title runs
-  through wise-ci's `pr_title` instead — `uv run --locked wise-ci pr_title` in
-  `process-gates.yml`'s `pr-title` job, CI-only with no local form; its commitlint configuration and dependencies are
+  through wise-ci's `pr_title` instead — the `pr_title` row of the `wise-ci` job, CI-only with no local form; its commitlint configuration and dependencies are
   [wise-ci's `pr_title`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/pr_title/README.md)'s own, not
   restated here. WiseKiosk neither seeds nor cases it (wise-ci's own tests are its evidence).
 - The branch's name, its issue's type label, and its pull request's ticket-linkage record are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-001, PROC-003, PROC-004, PROC-006), not restated here;
   [wise-ci's `branch`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/branch/README.md) enforces
-  them — `uv run --locked wise-ci branch` in `process-gates.yml`'s `check-branch` job, CI-only since
+  them — the `branch` row of the `wise-ci` job, CI-only since
   it reads a pull request.
 - That issue's milestone and type-label count are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-004, PROC-005), not restated here. The type set and the branch-name shape it backs are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   own (PROC-001, PROC-010), not restated here; wise-ci's `branch` enforces it (in
-  `process-gates.yml`'s `check-branch` job), so a new branch type cannot leave this description
+  the `wise-ci` job), so a new branch type cannot leave this description
   behind. Why exactly one type label and a milestone are required, and why that is
   checked at merge rather than at filing, are
   [ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)'s, not restated here.
@@ -1089,8 +1088,7 @@ a `just verify` dependency. Its checks are `adrs`, `arch`, `branch`, `docs_index
 holds the Doorstop tree and every requirement and ADR citation; `arch` holds the architecture model,
 its spliced diagrams and its requirement tags; `python_floor` holds the root `pyproject.toml` to the organisation's Python floor. A
 check named as an argument, `uv run --locked wise-ci <check>`, runs alone; `branch`, `pr_title` and
-`repo_floor` read a pull request or the repository's live settings, so `process-gates.yml` runs each
-that way in its own job.
+`repo_floor` read a pull request or the repository's live settings, so they run only in the `wise-ci` job, and read as not run locally.
 
 **The Python standard applies to every tracked `.py` file**: the `python` check runs ruff, interrogate,
 pydoclint and ty over all of them, `scripts/` and `docs/requirements/` included, rather than over a
@@ -1114,7 +1112,7 @@ already decided, which is what makes it a check and not a want.
   which is this document's.
   **The CI steps below are exceptions with no local form**, named here and machine-checked nowhere:
   secret scanning (gitleaks — walks history a checkout's tree does not carry), `pr_title` and
-  `repo_floor` (wise-ci checks run by `process-gates.yml` with no local form at all — no PR title or
+  `repo_floor` (wise-ci checks run by the `wise-ci` job with no local form at all — no PR title or
   repository ruleset exists locally), the lychee link check, the zizmor and actionlint
   workflow audits (each run from a digest-pinned image; docker is not assumed on a contributor
   machine, and no local install channel is decided), CodeQL (§ *First-party source scanning*
@@ -1168,7 +1166,7 @@ already decided, which is what makes it a check and not a want.
   runner would execute the file, and what the tiers must guarantee is [`TESTING.md`](TESTING.md)'s.
 - The default branch's required status checks, summed across its two rulesets, equal the gate jobs
   the workflows define: `process-gates`'s required checks equal `checks.yml`'s gate jobs plus
-  `process-gates.yml`'s three plus `codeql.yml`'s four matrix legs, and `pull-request` names no status check at all. Which three, and
+  `wise-ci.yml`'s `wise-ci` job plus the four CodeQL matrix legs (two in `codeql.yml`, two in `wise-ci.yml`'s `codeql` job), and `pull-request` names no status check at all. Which contexts the floor requires, and
   what `pull-request`'s required rules are, are
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)'s
   (PROC-011 through PROC-014), not restated here. **`main`
