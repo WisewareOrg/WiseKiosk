@@ -5,6 +5,11 @@ srcdir is docs/, confdir is docs/site/ (see docs/site/README.md).
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
+
 project = "WiseKiosk"
 
 extensions = [
@@ -82,14 +87,25 @@ html_css_files = ["needs-furo.css"]
 html_extra_path = ["_root"]
 
 
-def _nest_adrs_under_readme(app, docname, source):
-    """Append a hidden glob toctree to decisions/README at read time, nesting
-    the ADR pages under it in the nav. In-memory only — the canonical file
+def _nest_adrs_under_readme(app: Sphinx, docname: str, source: list[str]) -> None:
+    """Append a hidden glob toctree to decisions/README at read time.
+
+    Nests the ADR pages under it in the nav. In-memory only: the canonical file
     stays byte-identical; this is the toctree shim, kept in the silo.
+
+    Args:
+        app: The Sphinx application reading the document.
+        docname: The document being read, relative to srcdir without suffix.
+        source: One-element list holding the document text, mutated in place.
     """
     if docname == "decisions/README":
         source[0] += "\n\n```{toctree}\n:hidden:\n:glob:\n\n[0-9]*\nTEMPLATE\n```\n"
 
 
-def setup(app):
+def setup(app: Sphinx) -> None:
+    """Register the source-read hook that nests the ADR pages.
+
+    Args:
+        app: The Sphinx application being configured.
+    """
     app.connect("source-read", _nest_adrs_under_readme)

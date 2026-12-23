@@ -43,6 +43,12 @@ def load_items(doc_dir: Path) -> list[dict]:
 
     Skips `.doorstop.yml`, Doorstop's own document-metadata file — not a
     requirement item.
+
+    Args:
+        doc_dir: The Doorstop document directory holding the item YAML files.
+
+    Returns:
+        The items as mappings with an `id` key added, sorted by id.
     """
     items = []
     # Both suffixes: Doorstop indexes a .yaml item, and one this loader misses is judged by the
@@ -62,15 +68,28 @@ def parent_links(item: dict) -> list[str]:
 
     Each entry is a single-key mapping {parent_uid: fingerprint}; only the
     key crosses into the transform.
+
+    Args:
+        item: One Doorstop item mapping.
+
+    Returns:
+        The parent UIDs in link order, empty when the item has no links.
     """
     links = item.get("links") or []
     return [next(iter(link)) for link in links]
 
 
 def simple_references(item: dict) -> list[str]:
-    """Return TST reference paths if every `references` entry is a plain
-    {path, type: file} mapping; otherwise an empty list — this transform
-    never invents a rendering for a reference shape it doesn't recognise.
+    """Return TST reference paths if every `references` entry is a plain `{path, type: file}` mapping.
+
+    Otherwise return an empty list: this transform never invents a rendering
+    for a reference shape it doesn't recognise.
+
+    Args:
+        item: One Doorstop item mapping.
+
+    Returns:
+        The reference paths, or an empty list when any entry has another shape.
     """
     references = item.get("references")
     if not references:
@@ -88,13 +107,27 @@ def fence_for(body: str) -> str:
 
     Fixed-size fences would truncate if an item's verbatim `text` ever
     contained its own code fence.
+
+    Args:
+        body: The text the fence will enclose.
+
+    Returns:
+        A backtick fence of at least three characters.
     """
     longest = max((len(run) for run in re.findall(r"`+", body)), default=0)
     return "`" * max(3, longest + 1)
 
 
 def render_need_directive(item: dict, directive: str) -> str:
-    """Render one item as a sphinx-needs directive fence."""
+    """Render one item as a sphinx-needs directive fence.
+
+    Args:
+        item: One Doorstop item mapping.
+        directive: The sphinx-needs directive name for the item's document.
+
+    Returns:
+        The fenced directive text.
+    """
     title = (item.get("header") or "").strip()
     text = (item.get("text") or "").strip()
     status = "active" if item.get("active") else "inactive"
@@ -119,10 +152,29 @@ def render_need_directive(item: dict, directive: str) -> str:
 
 
 def render_item_page(item: dict, directive: str) -> str:
+    """Render the page that holds one item's directive.
+
+    Args:
+        item: One Doorstop item mapping.
+        directive: The sphinx-needs directive name for the item's document.
+
+    Returns:
+        The page's Markdown text.
+    """
     return f"# {item['id']}\n\n{render_need_directive(item, directive)}\n"
 
 
 def render_sheet_page(doc_title: str, directive: str, id_prefix: str) -> str:
+    """Render the sheet page that extracts every need of one type and globs its item pages.
+
+    Args:
+        doc_title: The sheet page's title.
+        directive: The sphinx-needs directive name filtered on.
+        id_prefix: The id prefix the toctree glob matches.
+
+    Returns:
+        The page's Markdown text.
+    """
     return (
         f"# {doc_title}\n\n"
         f'```{{needextract}}\n:filter: type == "{directive}"\n```\n\n'
@@ -132,6 +184,11 @@ def render_sheet_page(doc_title: str, directive: str, id_prefix: str) -> str:
 
 
 def main() -> int:
+    """Write one page per item and one sheet page per Doorstop document.
+
+    Returns:
+        The process exit status, 0 on success.
+    """
     ITEMS_DIR.mkdir(parents=True, exist_ok=True)
     for subdir, directive, id_prefix, stem, doc_title in DOCUMENTS:
         items = load_items(REQUIREMENTS_DIR / subdir)

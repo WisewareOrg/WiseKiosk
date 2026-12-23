@@ -44,6 +44,11 @@ SWAGGER_UI_FILES = [
 
 
 def main() -> None:
+    """Copy the Swagger UI files, the boundary schema and, when present, the LikeC4 bundle into `vendor/`.
+
+    Raises:
+        SystemExit: A required Swagger UI file is missing from the npm install.
+    """
     if VENDOR.exists():
         shutil.rmtree(VENDOR)
     swagger_ui_out = VENDOR / "swagger-ui"
