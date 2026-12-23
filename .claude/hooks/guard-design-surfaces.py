@@ -29,7 +29,15 @@ DESIGN = [
 ]
 
 
-def reminder(path: str):
+def reminder(path: str) -> str | None:
+    """The self-check text for a path that is a generated or design surface.
+
+    Args:
+        path: The file path the tool call targets.
+
+    Returns:
+        The reminder for the first matching surface, or None when the path is ordinary.
+    """
     for pat, how in GENERATED:
         if re.search(pat, path):
             return (
@@ -50,7 +58,8 @@ def reminder(path: str):
     return None
 
 
-def main():
+def main() -> None:
+    """Read the tool call from stdin and print the matching reminder as hook output, if any."""
     try:
         data = json.load(sys.stdin)
         path = (data.get("tool_input") or {}).get("file_path", "") or ""
