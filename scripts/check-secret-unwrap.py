@@ -29,8 +29,12 @@ REFERENCE = re.compile(r"\.\s*Reveal\b")
 DECLARATION = re.compile(r"\)\s*Reveal\s*\(")
 
 
-def population():
-    """The tracked, non-test Go files under backend/."""
+def population() -> list[str]:
+    """List the tracked, non-test Go files under backend/.
+
+    Returns:
+        The sorted repository-relative paths.
+    """
     # check=True: a git failure (exit 128 outside a repository) raises rather than reading as an
     # empty listing, so a run that could not ask the question cannot report a clean tree.
     listing = subprocess.run(
@@ -43,7 +47,12 @@ def population():
     return sorted(n for n in names if n.endswith(".go") and not n.endswith("_test.go"))
 
 
-def main():
+def main() -> int:
+    """Assert exactly one non-test reference to the secret type's unwrap method.
+
+    Returns:
+        The process exit status, 0 when exactly one reference exists.
+    """
     files = population()
     if not files:
         print(

@@ -30,16 +30,30 @@ RESTART = re.compile(r"^[^\S\n]*restart:")
 problems = []
 
 
-def scalar(text):
-    """A scalar as written, without a trailing comment or surrounding quotes."""
+def scalar(text: str | None) -> str:
+    """Return a scalar as written, without a trailing comment or surrounding quotes.
+
+    Args:
+        text: The text after the key's colon, or None when the key has no value.
+
+    Returns:
+        The bare value, empty when `text` is None.
+    """
     value = re.sub(r"[^\S\n]#.*$", "", text or "").strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         value = value[1:-1]
     return value
 
 
-def mapping_keys(lines):
-    """Every mapping key in the recipe, as (line number, indent, name, value)."""
+def mapping_keys(lines: list[str]) -> list[tuple[int, int, str, str | None]]:
+    """List every mapping key in the recipe.
+
+    Args:
+        lines: The recipe's lines.
+
+    Returns:
+        Each key as `(line number, indent, name, value)`.
+    """
     found = []
     for number, line in enumerate(lines, start=1):
         if not line.strip() or line.lstrip().startswith("#"):
@@ -50,8 +64,16 @@ def mapping_keys(lines):
     return found
 
 
-def block(keys, index):
-    """The keys nested under keys[index], up to the next key at or above its indent."""
+def block(keys: list[tuple[int, int, str, str | None]], index: int) -> list[tuple[int, int, str, str | None]]:
+    """List the keys nested under `keys[index]`, up to the next key at or above its indent.
+
+    Args:
+        keys: Mapping keys as returned by `mapping_keys`.
+        index: The position in `keys` of the parent key.
+
+    Returns:
+        The nested keys in order.
+    """
     indent = keys[index][1]
     nested = []
     for entry in keys[index + 1 :]:
