@@ -150,9 +150,7 @@ def build_configuration(problems):
         found[path] = text
         for spec in LOCAL_IMPORT.findall(text):
             target = (path.parent / spec).resolve()
-            candidates = [target] if target.suffix else [
-                target.with_suffix(".ts"), target / "index.ts"
-            ]
+            candidates = [target] if target.suffix else [target.with_suffix(".ts"), target / "index.ts"]
             resolved = next((one for one in candidates if one.is_file()), None)
             if resolved is None:
                 problems.append(

@@ -105,13 +105,13 @@ def check_filesystem(image, problems):
 
 def declared_names(problems):
     """Every property name the configuration schema declares, at any depth, keyed on its folded
-    form and carrying the spelling the schema gave it."""
+    form and carrying the spelling the schema gave it.
+    """
     try:
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         problems.append(
-            f"{SCHEMA.relative_to(ROOT)} could not be read as a schema ({error}) — this ranged over "
-            f"no declared name"
+            f"{SCHEMA.relative_to(ROOT)} could not be read as a schema ({error}) — this ranged over no declared name"
         )
         return {}
 
@@ -137,7 +137,8 @@ def declared_names(problems):
 
 def check_environment(image, declared, problems):
     """No variable naming a secret's file or a name the schema declares, and no value naming the
-    configuration file."""
+    configuration file.
+    """
     config = json.loads(docker("image", "inspect", "--format", "{{json .Config}}", image))
     if not isinstance(config, dict) or not config:
         problems.append(f"{image} inspected to no image configuration — this judged no environment")
@@ -159,8 +160,7 @@ def check_environment(image, declared, problems):
             )
         if CONFIG_NAME in entry.split("=", 1)[-1]:
             problems.append(
-                f"the image environment carries {entry!r}, which names the configuration file a "
-                f"deployment supplies"
+                f"the image environment carries {entry!r}, which names the configuration file a deployment supplies"
             )
     return environment
 

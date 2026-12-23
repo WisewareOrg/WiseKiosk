@@ -69,8 +69,11 @@ def docker(*arguments):
 def start(image):
     """A detached container from the image, its port published on an ephemeral loopback port."""
     return docker(
-        "run", "--rm", "--detach",
-        "--publish", "127.0.0.1::8080",
+        "run",
+        "--rm",
+        "--detach",
+        "--publish",
+        "127.0.0.1::8080",
         image,
     ).strip()
 
@@ -102,8 +105,7 @@ def wait_ready(base, problems):
             return True
         time.sleep(READY_INTERVAL)
     problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — nothing this image was built for "
-        f"came up serving"
+        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — nothing this image was built for came up serving"
     )
     return False
 
@@ -118,9 +120,7 @@ def healthcheck(image, problems):
     declared = json.loads(docker("image", "inspect", "--format", "{{json .Config.Healthcheck}}", image))
     test = (declared or {}).get("Test") or []
     if not test or test[0] not in HEALTHCHECK_FORMS or test[0] == "NONE":
-        problems.append(
-            f"{image} declares no healthcheck to run — this cannot assert the container answers one"
-        )
+        problems.append(f"{image} declares no healthcheck to run — this cannot assert the container answers one")
         return None
     return test[1:]
 
@@ -153,10 +153,7 @@ def main():
 
     if problems:
         return fail(problems)
-    print(
-        f"{image} ({declared}) came up, answered {HEALTH_URL}, and passed the healthcheck it "
-        f"declares"
-    )
+    print(f"{image} ({declared}) came up, answered {HEALTH_URL}, and passed the healthcheck it declares")
     return 0
 
 

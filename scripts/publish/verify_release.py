@@ -67,9 +67,19 @@ def run(cmd, **kwargs):
 
 # --- signature ----------------------------------------------------------------------------------
 
+
 def cosign_verify(target, identity_regexp):
-    result = run(["cosign", "verify", "--certificate-identity-regexp", identity_regexp,
-                  "--certificate-oidc-issuer", OIDC_ISSUER, target])
+    result = run(
+        [
+            "cosign",
+            "verify",
+            "--certificate-identity-regexp",
+            identity_regexp,
+            "--certificate-oidc-issuer",
+            OIDC_ISSUER,
+            target,
+        ]
+    )
     return result.returncode, result.stdout + result.stderr
 
 
@@ -97,9 +107,9 @@ def step_signature(ref, digest, problems):
 
 # --- provenance ---------------------------------------------------------------------------------
 
+
 def gh_attestation_verify(target, signer_workflow, bundle_from_oci=False, as_json=False):
-    cmd = ["gh", "attestation", "verify", target, "--repo", GH_REPO,
-           "--signer-workflow", signer_workflow]
+    cmd = ["gh", "attestation", "verify", target, "--repo", GH_REPO, "--signer-workflow", signer_workflow]
     if bundle_from_oci:
         cmd.append("--bundle-from-oci")
     if as_json:
@@ -132,13 +142,19 @@ def check_provenance_fields(entries, digest, commit, problems):
 
     source_repository_uri = certificate.get("sourceRepositoryURI")
     if source_repository_uri != "https://github.com/WisewareOrg/WiseKiosk":
-        fail(problems, f"provenance: sourceRepositoryURI {source_repository_uri!r} is not "
-                       f"'https://github.com/WisewareOrg/WiseKiosk'")
+        fail(
+            problems,
+            f"provenance: sourceRepositoryURI {source_repository_uri!r} is not "
+            f"'https://github.com/WisewareOrg/WiseKiosk'",
+        )
 
     source_repository_digest = certificate.get("sourceRepositoryDigest")
     if source_repository_digest != commit:
-        fail(problems, f"provenance: sourceRepositoryDigest {source_repository_digest!r} does not "
-                       f"match the release commit {commit!r}")
+        fail(
+            problems,
+            f"provenance: sourceRepositoryDigest {source_repository_digest!r} does not "
+            f"match the release commit {commit!r}",
+        )
 
 
 # The digest is interpolated into the message this substring is drawn from.
@@ -178,21 +194,30 @@ def step_provenance(ref, digest, commit, problems):
             check_provenance_fields(entries, digest, commit, problems)
 
     verify_negative_no_json_success(
-        problems, "wrong signer workflow", target,
+        problems,
+        "wrong signer workflow",
+        target,
         "WisewareOrg/WiseKiosk/.github/workflows/checks.yml",
     )
     flipped_hex = digest.split(":", 1)[1][::-1]
     verify_negative_manifest_unknown(
-        problems, "flipped digest", f"oci://{ref}@sha256:{flipped_hex}", SIGNER_WORKFLOW,
+        problems,
+        "flipped digest",
+        f"oci://{ref}@sha256:{flipped_hex}",
+        SIGNER_WORKFLOW,
     )
 
     returncode, stdout, stderr = gh_attestation_verify(target, SIGNER_WORKFLOW, bundle_from_oci=True, as_json=True)
     if returncode != 0:
-        fail(problems, f"provenance: the registry copy of the provenance bundle (--bundle-from-oci) "
-                       f"did not verify: {(stderr or stdout).strip()}")
+        fail(
+            problems,
+            f"provenance: the registry copy of the provenance bundle (--bundle-from-oci) "
+            f"did not verify: {(stderr or stdout).strip()}",
+        )
 
 
 # --- sbom ----------------------------------------------------------------------------------
+
 
 def purl_qualifier(purl, name):
     match = re.search(rf"[?&]{re.escape(name)}=([^&]+)", purl or "")
@@ -251,27 +276,37 @@ def check_sbom_content(platform, predicate, child, go_module, base_name, base_ta
         distro = next(iter(distros))
         distro_name, _, distro_version = distro.partition("-")
         if distro_name != base_name:
-            fail(problems, f"sbom {platform}: distro name {distro_name!r} does not match the "
-                           f"Dockerfile's final FROM image {base_name!r}")
+            fail(
+                problems,
+                f"sbom {platform}: distro name {distro_name!r} does not match the "
+                f"Dockerfile's final FROM image {base_name!r}",
+            )
         elif distro_version != base_tag and not distro_version.startswith(f"{base_tag}."):
-            fail(problems, f"sbom {platform}: distro version {distro_version!r} does not carry the "
-                           f"Dockerfile's final FROM tag {base_tag!r} as a dotted-component prefix")
+            fail(
+                problems,
+                f"sbom {platform}: distro version {distro_version!r} does not carry the "
+                f"Dockerfile's final FROM tag {base_tag!r} as a dotted-component prefix",
+            )
 
-    describing = next(
-        (package for package in packages if package.get("primaryPackagePurpose") == "CONTAINER"), None
-    )
+    describing = next((package for package in packages if package.get("primaryPackagePurpose") == "CONTAINER"), None)
     if describing is None:
         fail(problems, f"sbom {platform}: no describing image package (primaryPackagePurpose CONTAINER)")
         return
     if describing.get("versionInfo") != child["digest"]:
-        fail(problems, f"sbom {platform}: describing package versionInfo "
-                       f"{describing.get('versionInfo')!r} does not equal the child digest "
-                       f"{child['digest']!r}")
+        fail(
+            problems,
+            f"sbom {platform}: describing package versionInfo "
+            f"{describing.get('versionInfo')!r} does not equal the child digest "
+            f"{child['digest']!r}",
+        )
     expected_arch = child["platform"].split("/", 1)[1]
     arch = purl_qualifier(package_purl(describing), "arch")
     if arch != expected_arch:
-        fail(problems, f"sbom {platform}: describing package purl arch={arch!r} does not equal "
-                       f"the platform architecture {expected_arch!r}")
+        fail(
+            problems,
+            f"sbom {platform}: describing package purl arch={arch!r} does not equal "
+            f"the platform architecture {expected_arch!r}",
+        )
 
 
 def step_sbom(ref, digest, problems):
@@ -290,18 +325,30 @@ def step_sbom(ref, digest, problems):
     attested = {}
     for child in children:
         platform = child["platform"]
-        result = run(["cosign", "verify-attestation", "--type", "spdxjson",
-                      "--certificate-identity-regexp", IDENTITY_REGEXP,
-                      "--certificate-oidc-issuer", OIDC_ISSUER,
-                      f"{ref}@{child['digest']}"])
+        result = run(
+            [
+                "cosign",
+                "verify-attestation",
+                "--type",
+                "spdxjson",
+                "--certificate-identity-regexp",
+                IDENTITY_REGEXP,
+                "--certificate-oidc-issuer",
+                OIDC_ISSUER,
+                f"{ref}@{child['digest']}",
+            ]
+        )
         if result.returncode != 0:
             fail(problems, f"sbom {platform}: cosign verify-attestation did not verify: {result.stderr.strip()}")
             continue
         # cosign attest appends rather than replaces.
         envelope_lines = [line for line in result.stdout.strip().splitlines() if line.strip()]
         if len(envelope_lines) != 1:
-            fail(problems, f"sbom {platform}: expected exactly one spdxjson attestation, "
-                           f"cosign verify-attestation printed {len(envelope_lines)}")
+            fail(
+                problems,
+                f"sbom {platform}: expected exactly one spdxjson attestation, "
+                f"cosign verify-attestation printed {len(envelope_lines)}",
+            )
             continue
         try:
             predicate = extract_predicate(envelope_lines[0])
@@ -310,18 +357,25 @@ def step_sbom(ref, digest, problems):
             continue
 
         if predicate.get("spdxVersion") != "SPDX-2.3":
-            fail(problems, f"sbom {platform}: extraction path wrong — spdxVersion is "
-                           f"{predicate.get('spdxVersion')!r}, expected 'SPDX-2.3'")
+            fail(
+                problems,
+                f"sbom {platform}: extraction path wrong — spdxVersion is "
+                f"{predicate.get('spdxVersion')!r}, expected 'SPDX-2.3'",
+            )
             continue
 
         arch = platform.split("/", 1)[1]
         predicate_path = ROOT / f"predicate-{arch}.spdx.json"
         predicate_path.write_text(json.dumps(predicate), encoding="utf-8")
-        schema_result = run(["pipx", "run", CHECK_JSONSCHEMA_PIN,
-                             "--schemafile", str(SCHEMA_PATH), str(predicate_path)])
+        schema_result = run(
+            ["pipx", "run", CHECK_JSONSCHEMA_PIN, "--schemafile", str(SCHEMA_PATH), str(predicate_path)]
+        )
         if schema_result.returncode != 0:
-            fail(problems, f"sbom {platform}: SPDX schema validation failed: "
-                           f"{(schema_result.stdout + schema_result.stderr).strip()}")
+            fail(
+                problems,
+                f"sbom {platform}: SPDX schema validation failed: "
+                f"{(schema_result.stdout + schema_result.stderr).strip()}",
+            )
 
         check_sbom_content(platform, predicate, child, go_module, base_name, base_tag, problems)
         attested[child["digest"]] = (child, predicate)
@@ -333,8 +387,9 @@ def step_sbom(ref, digest, problems):
         platform = child["platform"]
         arch = platform.split("/", 1)[1]
         regenerated_path = ROOT / f"regenerated-{arch}.spdx.json"
-        result = subprocess.run(["syft", "scan", f"{ref}@{child['digest']}", "--platform", platform,
-                                  "-o", f"spdx-json={regenerated_path}"])
+        result = subprocess.run(
+            ["syft", "scan", f"{ref}@{child['digest']}", "--platform", platform, "-o", f"spdx-json={regenerated_path}"]
+        )
         if result.returncode != 0:
             fail(problems, f"sbom {platform}: regeneration with syft failed")
             continue
@@ -342,12 +397,16 @@ def step_sbom(ref, digest, problems):
         attested_pairs = {(p.get("name"), p.get("versionInfo")) for p in predicate.get("packages", [])}
         regenerated_pairs = {(p.get("name"), p.get("versionInfo")) for p in regenerated.get("packages", [])}
         if attested_pairs != regenerated_pairs:
-            fail(problems, f"sbom {platform}: regeneration mismatch on (name, versionInfo) pairs — "
-                           f"only in the attestation: {sorted(attested_pairs - regenerated_pairs)}, "
-                           f"only in the regeneration: {sorted(regenerated_pairs - attested_pairs)}")
+            fail(
+                problems,
+                f"sbom {platform}: regeneration mismatch on (name, versionInfo) pairs — "
+                f"only in the attestation: {sorted(attested_pairs - regenerated_pairs)}, "
+                f"only in the regeneration: {sorted(regenerated_pairs - attested_pairs)}",
+            )
 
 
 # --- attached set -------------------------------------------------------------------------------
+
 
 def step_attached(ref, digest, artifact_dir, problems):
     try:
@@ -362,16 +421,16 @@ def step_attached(ref, digest, artifact_dir, problems):
     combined = result.stdout + result.stderr
     for heading in ("sigstore.dev/cosign/sign/v1", "slsa.dev/provenance/v1"):
         if heading not in combined:
-            fail(problems, f"attached: cosign tree {ref}@{digest} did not show {heading!r}: "
-                           f"{combined.strip()}")
+            fail(problems, f"attached: cosign tree {ref}@{digest} did not show {heading!r}: {combined.strip()}")
 
     for child in children:
         result = run(["cosign", "tree", f"{ref}@{child['digest']}"])
         combined = result.stdout + result.stderr
         for heading in ("sigstore.dev/cosign/sign/v1", "spdx.dev/Document"):
             if heading not in combined:
-                fail(problems, f"attached: cosign tree {child['platform']} did not show "
-                               f"{heading!r}: {combined.strip()}")
+                fail(
+                    problems, f"attached: cosign tree {child['platform']} did not show {heading!r}: {combined.strip()}"
+                )
 
     assets_dir = Path(artifact_dir) / "assets"
     if not assets_dir.is_dir():

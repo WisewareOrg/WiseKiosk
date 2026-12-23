@@ -45,9 +45,7 @@ def extract_block(doc_path):
     heading_at = next((i for i, line in enumerate(lines) if HEADING.match(line)), None)
     if heading_at is None:
         raise common.HarnessError(f"{doc_path} carries no '## Bring-up' heading")
-    fence_at = next(
-        (i for i in range(heading_at + 1, len(lines)) if FENCE_OPEN.match(lines[i])), None
-    )
+    fence_at = next((i for i in range(heading_at + 1, len(lines)) if FENCE_OPEN.match(lines[i])), None)
     if fence_at is None:
         raise common.HarnessError(f"{doc_path} carries no 'sh' fence after '## Bring-up'")
     for end in range(fence_at + 1, len(lines)):
@@ -62,24 +60,19 @@ def run_block(block, directory, env):
         completed = subprocess.run(["sh", "-c", line], cwd=directory, env=env)
         if completed.returncode != 0:
             raise common.HarnessError(
-                f"`{line}` exited {completed.returncode} — the documented procedure did not "
-                f"complete"
+                f"`{line}` exited {completed.returncode} — the documented procedure did not complete"
             )
 
 
 def compose(*arguments, directory):
-    return subprocess.run(
-        ["docker", "compose", *arguments], cwd=directory, capture_output=True, text=True
-    )
+    return subprocess.run(["docker", "compose", *arguments], cwd=directory, capture_output=True, text=True)
 
 
 def compose_container(directory):
     completed = compose("ps", "-q", SERVICE, directory=directory)
     container = completed.stdout.strip().split("\n")[0] if completed.stdout.strip() else ""
     if completed.returncode != 0 or not container:
-        raise common.HarnessError(
-            f"`docker compose ps -q {SERVICE}` found no container ({completed.stderr.strip()})"
-        )
+        raise common.HarnessError(f"`docker compose ps -q {SERVICE}` found no container ({completed.stderr.strip()})")
     return container
 
 
@@ -87,8 +80,7 @@ def compose_address(directory):
     completed = compose("port", SERVICE, "8080", directory=directory)
     if completed.returncode != 0 or not completed.stdout.strip():
         raise common.HarnessError(
-            f"`docker compose port {SERVICE} 8080` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`docker compose port {SERVICE} 8080` exited {completed.returncode} ({completed.stderr.strip()})"
         )
     return completed.stdout.strip().split("\n")[0]
 

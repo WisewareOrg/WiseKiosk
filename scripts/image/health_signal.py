@@ -72,9 +72,7 @@ def docker(*arguments):
 
 def declared(image, problems):
     """The argument vector the image's own HEALTHCHECK runs."""
-    healthcheck = json.loads(
-        docker("image", "inspect", "--format", "{{json .Config.Healthcheck}}", image)
-    )
+    healthcheck = json.loads(docker("image", "inspect", "--format", "{{json .Config.Healthcheck}}", image))
     test = (healthcheck or {}).get("Test") or []
     if not test or test[0] != HEALTHCHECK_FORM:
         problems.append(
@@ -101,9 +99,7 @@ def wait_ready(base, problems):
         except (OSError, urllib.error.HTTPError):
             pass
         time.sleep(READY_INTERVAL)
-    problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged no serving container"
-    )
+    problems.append(f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged no serving container")
     return False
 
 
@@ -133,8 +129,8 @@ def check_not_serving(image, vector, problems):
         )
     elif status == 0:
         problems.append(
-            f"the declared healthcheck exited 0 with nothing listening — the signal reports "
-            f"healthy in both states, so a healthy verdict from it means nothing"
+            "the declared healthcheck exited 0 with nothing listening — the signal reports "
+            "healthy in both states, so a healthy verdict from it means nothing"
         )
 
 
@@ -152,10 +148,7 @@ def main():
 
     if problems:
         return fail(problems)
-    print(
-        f"{image}'s declared healthcheck exits 0 in a serving container and non-zero where nothing "
-        f"is listening"
-    )
+    print(f"{image}'s declared healthcheck exits 0 in a serving container and non-zero where nothing is listening")
     return 0
 
 

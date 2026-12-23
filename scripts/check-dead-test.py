@@ -54,7 +54,8 @@ def fail(problems):
 
 def run(command, failures, **kwargs):
     """A discovery command's stdout, or None with the reason recorded. A runner that cannot be run
-    and one that exits non-zero are the same case here: neither measured a reach."""
+    and one that exits non-zero are the same case here: neither measured a reach.
+    """
     try:
         finished = subprocess.run(command, cwd=ROOT, capture_output=True, **kwargs)
     except OSError as error:
@@ -62,9 +63,7 @@ def run(command, failures, **kwargs):
         return None
     if finished.returncode != 0:
         detail = finished.stderr.decode(errors="replace").strip().split("\n")[-1]
-        failures.append(
-            f"`{' '.join(command)}` exited {finished.returncode} ({detail}) — this measured no reach"
-        )
+        failures.append(f"`{' '.join(command)}` exited {finished.returncode} ({detail}) — this measured no reach")
         return None
     return finished.stdout.decode()
 
@@ -73,24 +72,30 @@ def tracked():
     """The population: every tracked path whose name says it is a test."""
     listing = subprocess.run(
         ["git", "ls-files", "-z", "--", *CANDIDATES],
-        cwd=ROOT, capture_output=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
     ).stdout
     return {name.decode() for name in listing.split(b"\0") if name}
 
 
 def untracked():
     """Untracked, non-ignored paths — outside the population above, so reported rather than
-    silently unjudged."""
+    silently unjudged.
+    """
     listing = subprocess.run(
         ["git", "ls-files", "--others", "--exclude-standard", "-z"],
-        cwd=ROOT, capture_output=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
     ).stdout
     return [name.decode() for name in listing.split(b"\0") if name]
 
 
 def relative(path):
     """A discovered path as the repository-relative POSIX spelling the population is keyed on, or
-    None where it lands outside the tree."""
+    None where it lands outside the tree.
+    """
     resolved = Path(path).resolve()
     try:
         return resolved.relative_to(ROOT).as_posix()
@@ -100,7 +105,8 @@ def relative(path):
 
 def go_reach(failures):
     """What `go list` says the module's test files are — build tags and the host's `_GOOS` filename
-    suffixes already applied, which is why the runner is asked rather than the filenames read."""
+    suffixes already applied, which is why the runner is asked rather than the filenames read.
+    """
     stdout = run(["go", "-C", "backend", "list", "-json", "./..."], failures)
     if stdout is None:
         return set()
@@ -123,7 +129,8 @@ def go_reach(failures):
 
 def vitest_reach(failures):
     """The files Vitest would run, from its own listing. Written to a file rather than read from
-    stdout, which carries the plugin banner alongside the JSON."""
+    stdout, which carries the plugin banner alongside the JSON.
+    """
     with tempfile.TemporaryDirectory() as directory:
         listing = Path(directory) / "vitest.json"
         stdout = run(
@@ -142,14 +149,18 @@ def vitest_reach(failures):
 def playwright_reach(config, failures):
     """The files one Playwright config would run, from its own collection; `config` is its path
     relative to the repository root. `--list` collects and reports without running, so no browser
-    and no dev server is started."""
+    and no dev server is started.
+    """
     with tempfile.TemporaryDirectory() as directory:
         report = Path(directory) / "playwright.json"
         stdout = run(
             [
-                str(PLAYWRIGHT), "test",
-                "--config", config,
-                "--list", "--reporter=json",
+                str(PLAYWRIGHT),
+                "test",
+                "--config",
+                config,
+                "--list",
+                "--reporter=json",
             ],
             failures,
             env={**os.environ, "PLAYWRIGHT_JSON_OUTPUT_NAME": str(report)},

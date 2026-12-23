@@ -50,10 +50,18 @@ def main():
     for child in children:
         arch = child["platform"].split("/", 1)[1]
         sbom_path = f"sbom-{arch}.spdx.json"
-        run(["syft", "scan", f"{ref}@{child['digest']}", "--platform", child["platform"],
-             "-o", f"spdx-json={sbom_path}"])
-        run(["cosign", "attest", "--yes", "--type", "spdxjson", "--predicate", sbom_path,
-             f"{ref}@{child['digest']}"])
+        run(
+            [
+                "syft",
+                "scan",
+                f"{ref}@{child['digest']}",
+                "--platform",
+                child["platform"],
+                "-o",
+                f"spdx-json={sbom_path}",
+            ]
+        )
+        run(["cosign", "attest", "--yes", "--type", "spdxjson", "--predicate", sbom_path, f"{ref}@{child['digest']}"])
 
     print(f"attested {len(children)} platform child(ren): " + ", ".join(c["platform"] for c in children))
     return 0

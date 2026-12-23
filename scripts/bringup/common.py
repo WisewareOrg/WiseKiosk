@@ -42,8 +42,7 @@ def healthcheck_deadline(image_ref):
     )
     if completed.returncode != 0:
         raise HarnessError(
-            f"`docker image inspect {image_ref}` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`docker image inspect {image_ref}` exited {completed.returncode} ({completed.stderr.strip()})"
         )
     healthcheck = json.loads(completed.stdout.strip()) or {}
     interval = healthcheck.get("Interval") or DEFAULT_INTERVAL_NS
@@ -63,8 +62,7 @@ def wait_healthy(container, deadline_seconds):
         )
         if completed.returncode != 0:
             raise HarnessError(
-                f"`docker inspect {container}` exited {completed.returncode} "
-                f"({completed.stderr.strip()})"
+                f"`docker inspect {container}` exited {completed.returncode} ({completed.stderr.strip()})"
             )
         status = completed.stdout.strip()
         if status == "healthy":
@@ -95,17 +93,14 @@ def assert_config_served(address, expected):
 
 
 def assert_running_image(container, image_ref):
-    """container's own image resolves to image_ref — what is running is what was requested."""
+    """Container's own image resolves to image_ref — what is running is what was requested."""
     completed = subprocess.run(
         ["docker", "inspect", "--format", "{{json .Image}}", container],
         capture_output=True,
         text=True,
     )
     if completed.returncode != 0:
-        raise HarnessError(
-            f"`docker inspect {container}` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
-        )
+        raise HarnessError(f"`docker inspect {container}` exited {completed.returncode} ({completed.stderr.strip()})")
     image_id = json.loads(completed.stdout.strip())
     completed = subprocess.run(
         ["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", image_id],
@@ -114,8 +109,7 @@ def assert_running_image(container, image_ref):
     )
     if completed.returncode != 0:
         raise HarnessError(
-            f"`docker image inspect {image_id}` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`docker image inspect {image_id}` exited {completed.returncode} ({completed.stderr.strip()})"
         )
     repo_digests = json.loads(completed.stdout.strip()) or []
     if image_ref not in repo_digests:

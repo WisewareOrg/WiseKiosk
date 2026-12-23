@@ -53,8 +53,11 @@ def main():
     try:
         releases = json.loads(lookup.stdout)
     except json.JSONDecodeError as error:
-        print(f"draft_release: `gh api --paginate repos/{{owner}}/{{repo}}/releases` output did "
-              f"not parse as JSON: {error}", file=sys.stderr)
+        print(
+            f"draft_release: `gh api --paginate repos/{{owner}}/{{repo}}/releases` output did "
+            f"not parse as JSON: {error}",
+            file=sys.stderr,
+        )
         return 1
 
     matches = [release for release in releases if release.get("tag_name") == tag]
@@ -64,16 +67,27 @@ def main():
         return 1
 
     if not matches:
-        create = run(["gh", "release", "create", tag, "--draft", "--verify-tag",
-                      "--title", tag, "--generate-notes", f"--prerelease={prerelease}"])
+        create = run(
+            [
+                "gh",
+                "release",
+                "create",
+                tag,
+                "--draft",
+                "--verify-tag",
+                "--title",
+                tag,
+                "--generate-notes",
+                f"--prerelease={prerelease}",
+            ]
+        )
         if create.returncode != 0:
             fail(create)
         print(f"draft release {tag} created, prerelease={prerelease}")
         return 0
 
     if not matches[0].get("draft"):
-        print(f"release {tag} is already published and immutable; re-cut under a new version",
-              file=sys.stderr)
+        print(f"release {tag} is already published and immutable; re-cut under a new version", file=sys.stderr)
         return 1
 
     edit = run(["gh", "release", "edit", tag, f"--prerelease={prerelease}"])

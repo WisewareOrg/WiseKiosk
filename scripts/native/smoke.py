@@ -179,8 +179,7 @@ def wait_ready(process, output, problems):
             return True
         time.sleep(READY_INTERVAL)
     problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — nothing this binary was built for "
-        f"came up serving"
+        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — nothing this binary was built for came up serving"
     )
     return False
 
@@ -245,10 +244,7 @@ def main():
 
     if problems:
         return fail(problems)
-    print(
-        f"{binary} ({width}, built for {expected}) came up serving {root}, answered {HEALTH_URL} "
-        f"and {PAGE_URL}"
-    )
+    print(f"{binary} ({width}, built for {expected}) came up serving {root}, answered {HEALTH_URL} and {PAGE_URL}")
     return 0
 
 

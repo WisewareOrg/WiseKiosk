@@ -70,7 +70,8 @@ def die(message):
 def load_register(path):
     """The raw JSON list at `path`. A register that cannot be read or does not parse as a JSON list
     is a failure, never an empty register — a check that could not ask the question must not report
-    the clean answer."""
+    the clean answer.
+    """
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as error:
@@ -87,7 +88,8 @@ def load_register(path):
 def validate_entry(entry, index):
     """(well_formed, problems) for one raw register entry. A structurally broken entry (wrong type,
     missing or extra field) is reported and never examined further — reaching the value checks below
-    would report on a field that only conditionally exists."""
+    would report on a field that only conditionally exists.
+    """
     label = f"register entry #{index}"
     if not isinstance(entry, dict):
         return False, [f"{label} is not a JSON object"]
@@ -142,7 +144,8 @@ def readable_scope(raw):
     """The entry's own `scope` field, or None if `raw` carries nothing of that shape to read (not an
     object, no `scope` key, or a `scope` that is not a string) — read defensively, and read *before*
     `validate_entry`, so an entry can be routed to the scope that owns it without first assuming it
-    is well-formed at all."""
+    is well-formed at all.
+    """
     if isinstance(raw, dict) and isinstance(raw.get("scope"), str):
         return raw["scope"]
     return None
@@ -159,7 +162,8 @@ def read_go_module(go_dir):
 def govulncheck_objects(go_dir):
     """Every top-level JSON object govulncheck's `-json` output concatenates. The stream is not
     JSON Lines — each message is pretty-printed and may span many lines — so it is decoded by
-    repeated `raw_decode` rather than split on newlines."""
+    repeated `raw_decode` rather than split on newlines.
+    """
     result = subprocess.run(
         ["go", "-C", str(go_dir), "tool", "govulncheck", "-json", "./..."],
         capture_output=True,
@@ -177,10 +181,7 @@ def govulncheck_objects(go_dir):
         try:
             obj, end = decoder.raw_decode(text, index)
         except json.JSONDecodeError as error:
-            die(
-                f"govulncheck -json output does not parse at offset {index}: {error}\n"
-                f"stderr:\n{result.stderr}"
-            )
+            die(f"govulncheck -json output does not parse at offset {index}: {error}\nstderr:\n{result.stderr}")
         objects.append(obj)
         index = end
     if not any("config" in obj for obj in objects):
@@ -211,10 +212,7 @@ def go_findings(go_dir):
     for osv_id, findings in by_osv.items():
         osv = osvs.get(osv_id, {})
         aliases = osv.get("aliases", [])
-        packages = [
-            affected.get("package", {}).get("name", "")
-            for affected in osv.get("affected", [])
-        ]
+        packages = [affected.get("package", {}).get("name", "") for affected in osv.get("affected", [])]
         first_party = any(name == module or name.startswith(module + "/") for name in packages)
         # docs/CI.md § *Dependency vulnerabilities*: govulncheck's own JSON names the standard
         # library's package exactly "stdlib".
@@ -245,7 +243,8 @@ def read_npm_package_name(npm_dir):
 def npm_findings(npm_dir):
     """One record per (package, advisory-url) `npm audit --json` reports. A `via[]` entry that is a
     string names another affected package on the dependency chain rather than an advisory, and is
-    skipped: only a `via[]` object carries an advisory of its own."""
+    skipped: only a `via[]` object carries an advisory of its own.
+    """
     result = subprocess.run(
         ["npm", "--prefix", str(npm_dir), "audit", "--json"],
         capture_output=True,
@@ -286,7 +285,8 @@ def image_findings(tag):
     `reachable` always True — nothing in a built image is this project's own source, and Trivy carries
     no reachability concept, so every finding is held to the same rule as npm's. An empty or missing
     `FixedVersion` is not read: an unfixed finding fails like any other, and only a register entry is
-    relief."""
+    relief.
+    """
     result = subprocess.run(
         [
             "docker",
@@ -330,7 +330,8 @@ def image_findings(tag):
 def no_exception_reason(finding):
     """Why no register entry may ever cover `finding`, or None if a current, matching entry
     legitimately could: first-party or Go standard-library, per docs/CI.md § *The exception
-    register*."""
+    register*.
+    """
     if finding["first_party"]:
         return "first-party — no entry may cover it"
     if finding.get("stdlib"):
@@ -367,11 +368,7 @@ def run(scope, findings, register_entries, today):
     accounted_for = set()  # entries that legitimately cover a finding, or were refused for trying to
     # cover one with no exception path (first-party or stdlib) — either way, not an orphan below.
     for finding in findings:
-        covering = [
-            entry
-            for entry in scoped_entries
-            if matches(entry, finding["primary_id"], finding["aliases"])
-        ]
+        covering = [entry for entry in scoped_entries if matches(entry, finding["primary_id"], finding["aliases"])]
         blocked = no_exception_reason(finding)
         if blocked and covering:
             for entry in covering:
@@ -399,8 +396,7 @@ def run(scope, findings, register_entries, today):
     for entry in scoped_entries:
         if id(entry) not in accounted_for:
             problems.append(
-                f"register entry ('{entry['advisory']}') is an orphan — no {scope} finding this run "
-                "reports matches it"
+                f"register entry ('{entry['advisory']}') is an orphan — no {scope} finding this run reports matches it"
             )
 
     report_findings(scope, findings, scoped_entries)
@@ -412,9 +408,7 @@ def report_findings(scope, findings, scoped_entries):
     print(f"check-vulns ({scope}): {len(findings)} finding(s) reported")
     for finding in sorted(findings, key=lambda f: f["primary_id"]):
         covering = [
-            entry["advisory"]
-            for entry in scoped_entries
-            if matches(entry, finding["primary_id"], finding["aliases"])
+            entry["advisory"] for entry in scoped_entries if matches(entry, finding["primary_id"], finding["aliases"])
         ]
         if scope == "go":
             reach = "reachable" if finding["reachable"] else "informational (not called)"

@@ -56,8 +56,7 @@ def main():
     missing = [name for name in files if not (ROOT / name).is_file()]
     if missing:
         print(
-            "tracked but absent from the working tree, so this check cannot read them — "
-            "`git rm` each, or restore it:",
+            "tracked but absent from the working tree, so this check cannot read them — `git rm` each, or restore it:",
             file=sys.stderr,
         )
         for name in missing:

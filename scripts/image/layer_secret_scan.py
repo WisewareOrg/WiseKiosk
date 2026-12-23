@@ -139,23 +139,19 @@ def scan(image, compiled, problems):
 
 def redacted(value):
     """A match reported by length. The pattern it matched is printed beside it and says the shape,
-    so nothing is served by reproducing any of the value."""
+    so nothing is served by reproducing any of the value.
+    """
     return f"{len(value)} chars, value not reproduced"
 
 
 def check_canary(image, compiled, problems):
     """The same machinery, run over an image carrying a canary in a layer it deletes."""
-    canary = CANARY_PREFIX + "".join(
-        secrets.choice(CANARY_ALPHABET) for _ in range(CANARY_LENGTH)
-    )
+    canary = CANARY_PREFIX + "".join(secrets.choice(CANARY_ALPHABET) for _ in range(CANARY_LENGTH))
     with tempfile.TemporaryDirectory() as directory:
         context = Path(directory)
         (context / "planted").write_text(canary + "\n", encoding="utf-8")
         (context / "Dockerfile").write_text(
-            f"FROM {image}\n"
-            f"USER root\n"
-            f"COPY planted {CANARY_PATH}\n"
-            f"RUN rm -f {CANARY_PATH}\n",
+            f"FROM {image}\nUSER root\nCOPY planted {CANARY_PATH}\nRUN rm -f {CANARY_PATH}\n",
             encoding="utf-8",
         )
         try:

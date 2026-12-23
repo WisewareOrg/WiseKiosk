@@ -101,10 +101,7 @@ def wait_ready(base, problems):
         if status == 200:
             return True
         time.sleep(READY_INTERVAL)
-    problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing the "
-        f"container served"
-    )
+    problems.append(f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing the container served")
     return False
 
 
@@ -167,8 +164,7 @@ def main():
     if problems:
         return fail(problems)
     print(
-        f"{image} serves the mounted configuration byte for byte at {CONFIG_URL}, and answers 404 "
-        f"there with no mount"
+        f"{image} serves the mounted configuration byte for byte at {CONFIG_URL}, and answers 404 there with no mount"
     )
     return 0
 

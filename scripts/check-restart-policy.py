@@ -46,9 +46,7 @@ def mapping_keys(lines):
             continue
         match = KEY.match(line)
         if match:
-            found.append(
-                (number, len(match.group("indent")), match.group("name"), match.group("value"))
-            )
+            found.append((number, len(match.group("indent")), match.group("name"), match.group("value")))
     return found
 
 
@@ -108,10 +106,7 @@ for index in services:
         for item in declared:
             value = scalar(item[3])
             if value != POLICY:
-                problems.append(
-                    f"{RECIPE}:{item[0]}: service '{name}' declares restart '{value}', "
-                    f"expected '{POLICY}'"
-                )
+                problems.append(f"{RECIPE}:{item[0]}: service '{name}' declares restart '{value}', expected '{POLICY}'")
 
 # Every restart key in the file was reached by the walk above. One that was not sits where this
 # read no service's policy, and the walk's verdict says nothing about it.
@@ -120,8 +115,7 @@ for number, line in enumerate(lines, start=1):
         continue
     if number not in reached:
         problems.append(
-            f"{RECIPE}:{number}: a 'restart' key sits outside every service's own keys, so nothing "
-            f"here judged it"
+            f"{RECIPE}:{number}: a 'restart' key sits outside every service's own keys, so nothing here judged it"
         )
 
 if problems:

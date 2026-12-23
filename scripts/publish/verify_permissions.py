@@ -45,9 +45,7 @@ def mapping_keys(lines):
             continue
         match = KEY.match(line)
         if match:
-            found.append(
-                (number, len(match.group("indent")), match.group("name"), match.group("value"))
-            )
+            found.append((number, len(match.group("indent")), match.group("name"), match.group("value")))
     return found
 
 
@@ -66,7 +64,8 @@ def block_end_line(lines, keys, index):
     """The last line number belonging to keys[index]'s own block (itself included) — the line
     before the next key at or above its indent, or end of file. Bounded this way rather than by
     the last nested key found: a step's body is list items, not mapping keys, so a scan anchored
-    on the last matched key would stop before reaching it."""
+    on the last matched key would stop before reaching it.
+    """
     indent = keys[index][1]
     for entry in keys[index + 1 :]:
         if entry[1] <= indent:
@@ -117,10 +116,7 @@ if job_index is not None:
         top_grants = [entry for entry in grants if entry[1] == grant_depth]
         found = {entry[2]: scalar(entry[3]) for entry in top_grants}
         if found != ALLOWED_PERMISSIONS:
-            problems.append(
-                f"{WORKFLOW}: '{JOB_NAME}' permissions are {found}, expected exactly "
-                f"{ALLOWED_PERMISSIONS}"
-            )
+            problems.append(f"{WORKFLOW}: '{JOB_NAME}' permissions are {found}, expected exactly {ALLOWED_PERMISSIONS}")
 
     end_line = block_end_line(lines, keys, job_index)
     for number in range(keys[job_index][0], end_line + 1):

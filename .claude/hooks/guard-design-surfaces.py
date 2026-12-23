@@ -7,6 +7,7 @@ design-intent / scope question always fires and can never be silently skipped. T
 answers it and only bubbles up to the owner when the answer is "this doesn't fit". Ordinary
 code and everything else is silent.
 """
+
 import json
 import re
 import sys
@@ -20,11 +21,11 @@ GENERATED = [
 
 # Design/decision surfaces — a decision lives here, not an implementation byproduct.
 DESIGN = [
-    r"docs/requirements/",              # SYS/SRS/TST items
-    r"docs/decisions/",                 # ADRs
-    r"docs/contracts/",                 # module + styling contracts
-    r"boundary/openapi\.yaml$",         # the one boundary schema
-    r"docs/architecture/model/",        # the likec4 model
+    r"docs/requirements/",  # SYS/SRS/TST items
+    r"docs/decisions/",  # ADRs
+    r"docs/contracts/",  # module + styling contracts
+    r"boundary/openapi\.yaml$",  # the one boundary schema
+    r"docs/architecture/model/",  # the likec4 model
 ]
 
 
@@ -58,12 +59,16 @@ def main():
     note = reminder(path)
     if note is None:
         return
-    print(json.dumps({
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "additionalContext": note,
-        }
-    }))
+    print(
+        json.dumps(
+            {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "additionalContext": note,
+                }
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

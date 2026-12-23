@@ -136,12 +136,8 @@ def main() -> int:
     for subdir, directive, id_prefix, stem, doc_title in DOCUMENTS:
         items = load_items(REQUIREMENTS_DIR / subdir)
         for item in items:
-            (ITEMS_DIR / f"{item['id']}.md").write_text(
-                render_item_page(item, directive), encoding="utf-8"
-            )
-        (OUTPUT_DIR / f"{stem}.md").write_text(
-            render_sheet_page(doc_title, directive, id_prefix), encoding="utf-8"
-        )
+            (ITEMS_DIR / f"{item['id']}.md").write_text(render_item_page(item, directive), encoding="utf-8")
+        (OUTPUT_DIR / f"{stem}.md").write_text(render_sheet_page(doc_title, directive, id_prefix), encoding="utf-8")
         print(f"Wrote {len(items)} item page(s) and generated/requirements/{stem}.md")
     return 0
 

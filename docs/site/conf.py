@@ -85,7 +85,8 @@ html_extra_path = ["_root"]
 def _nest_adrs_under_readme(app, docname, source):
     """Append a hidden glob toctree to decisions/README at read time, nesting
     the ADR pages under it in the nav. In-memory only — the canonical file
-    stays byte-identical; this is the toctree shim, kept in the silo."""
+    stays byte-identical; this is the toctree shim, kept in the silo.
+    """
     if docname == "decisions/README":
         source[0] += "\n\n```{toctree}\n:hidden:\n:glob:\n\n[0-9]*\nTEMPLATE\n```\n"
 

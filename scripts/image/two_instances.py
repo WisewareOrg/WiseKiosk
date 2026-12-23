@@ -67,9 +67,13 @@ def docker(*arguments):
 def start(image, mount):
     """A detached container from the image, its port published on an ephemeral loopback port."""
     return docker(
-        "run", "--rm", "--detach",
-        "--publish", "127.0.0.1::8080",
-        "--volume", f"{mount}:{CONFIG_PATH}:ro",
+        "run",
+        "--rm",
+        "--detach",
+        "--publish",
+        "127.0.0.1::8080",
+        "--volume",
+        f"{mount}:{CONFIG_PATH}:ro",
         image,
     ).strip()
 
@@ -100,10 +104,7 @@ def wait_ready(base, problems):
         if status == 200:
             return True
         time.sleep(READY_INTERVAL)
-    problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing that "
-        f"container served"
-    )
+    problems.append(f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing that container served")
     return False
 
 
@@ -122,9 +123,7 @@ def healthcheck(image, problems):
     declared = json.loads(docker("image", "inspect", "--format", "{{json .Config.Healthcheck}}", image))
     test = (declared or {}).get("Test") or []
     if not test or test[0] not in HEALTHCHECK_FORMS or test[0] == "NONE":
-        problems.append(
-            f"{image} declares no healthcheck to run — this cannot assert a survivor answers one"
-        )
+        problems.append(f"{image} declares no healthcheck to run — this cannot assert a survivor answers one")
         return None
     return test[1:]
 
@@ -151,9 +150,7 @@ def check_isolation(image, fixtures, problems):
 
         for index, (body, fixture) in enumerate(zip(served, fixtures)):
             if body != fixture.read_bytes():
-                problems.append(
-                    f"instance {index} serves {len(body)} byte(s) that are not its own fixture's"
-                )
+                problems.append(f"instance {index} serves {len(body)} byte(s) that are not its own fixture's")
             other = fixtures[1 - index].read_bytes()
             if body == other:
                 problems.append(f"instance {index} serves the other instance's configuration")
@@ -168,9 +165,7 @@ def check_isolation(image, fixtures, problems):
                 problems.append(f"the surviving instance failed its declared healthcheck: {error}")
         status, body = fetch(bases[0], CONFIG_URL)
         if status != 200:
-            problems.append(
-                f"the surviving instance answered {status} at {CONFIG_URL} after the other stopped"
-            )
+            problems.append(f"the surviving instance answered {status} at {CONFIG_URL} after the other stopped")
         elif body != fixtures[0].read_bytes():
             problems.append(
                 f"the surviving instance served {len(body)} byte(s) at {CONFIG_URL} that are not "

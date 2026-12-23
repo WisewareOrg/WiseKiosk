@@ -50,8 +50,7 @@ def download_config(tag, directory):
     )
     if completed.returncode != 0:
         raise common.HarnessError(
-            f"`gh release download {tag}` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`gh release download {tag}` exited {completed.returncode} ({completed.stderr.strip()})"
         )
 
 
@@ -80,13 +79,10 @@ def start_container(image_ref, config_path):
 
 
 def container_address(container):
-    completed = subprocess.run(
-        ["docker", "port", container, "8080"], capture_output=True, text=True
-    )
+    completed = subprocess.run(["docker", "port", container, "8080"], capture_output=True, text=True)
     if completed.returncode != 0 or not completed.stdout.strip():
         raise common.HarnessError(
-            f"`docker port {container} 8080` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`docker port {container} 8080` exited {completed.returncode} ({completed.stderr.strip()})"
         )
     return completed.stdout.strip().split("\n")[0]
 
@@ -95,14 +91,10 @@ def resolve_version(image_ref):
     """The `org.opencontainers.image.version` annotation on the manifest image_ref names."""
     annotations, detail = common.imagetools_inspect(image_ref, ".Manifest.Annotations")
     if annotations is None:
-        raise common.HarnessError(
-            f"`docker buildx imagetools inspect {image_ref}` failed ({detail})"
-        )
+        raise common.HarnessError(f"`docker buildx imagetools inspect {image_ref}` failed ({detail})")
     version = (annotations or {}).get(VERSION_ANNOTATION)
     if not version:
-        raise common.HarnessError(
-            f"{image_ref}'s manifest carries no {VERSION_ANNOTATION} annotation"
-        )
+        raise common.HarnessError(f"{image_ref}'s manifest carries no {VERSION_ANNOTATION} annotation")
     return version
 
 
@@ -133,8 +125,7 @@ def run_and_assert(tag, digest, release_dir=None):
             expected_version = tag[1:] if tag.startswith("v") else tag
             if version != expected_version:
                 raise common.HarnessError(
-                    f"{image_ref} reports version {version!r}, expected {expected_version!r} "
-                    f"from tag {tag}"
+                    f"{image_ref} reports version {version!r}, expected {expected_version!r} from tag {tag}"
                 )
             return version
         finally:
@@ -157,8 +148,7 @@ def main():
         version_b = run_and_assert(args.tag, args.digest, release_dir=args.release_dir)
         if version_a == version_b:
             raise common.HarnessError(
-                f"{args.previous_tag} and {args.tag} both report version {version_a!r} — the swap "
-                f"changed nothing"
+                f"{args.previous_tag} and {args.tag} both report version {version_a!r} — the swap changed nothing"
             )
     except common.HarnessError as error:
         return fail(str(error))

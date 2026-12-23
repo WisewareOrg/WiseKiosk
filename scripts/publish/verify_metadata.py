@@ -192,9 +192,7 @@ def main():
                 if descriptor is None:
                     fail(f"manifest-descriptor {child['digest']}: not found among the index's manifests")
                     continue
-                check_surface(
-                    f"manifest-descriptor {child['digest']}", descriptor.get("annotations"), commit
-                )
+                check_surface(f"manifest-descriptor {child['digest']}", descriptor.get("annotations"), commit)
         else:
             fail(f"{WORKFLOW}: unrecognised annotation level {level!r}")
 

@@ -50,8 +50,7 @@ def docker(arguments, problems):
     if finished.returncode != 0:
         detail = finished.stderr.decode(errors="replace").strip().split("\n")[-1]
         problems.append(
-            f"`docker {' '.join(arguments)}` exited {finished.returncode} ({detail}) — "
-            f"this judged no image"
+            f"`docker {' '.join(arguments)}` exited {finished.returncode} ({detail}) — this judged no image"
         )
         return None
     return finished.stdout.decode(errors="replace")

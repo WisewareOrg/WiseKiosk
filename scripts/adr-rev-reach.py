@@ -69,9 +69,7 @@ def fail(message):
 
 
 def git(*arguments):
-    return subprocess.run(
-        ["git", *arguments], cwd=ROOT, capture_output=True, check=True
-    ).stdout
+    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, check=True).stdout
 
 
 def default_base():
@@ -97,11 +95,7 @@ def listing(ref):
     """Every tracked path at a ref, or in the worktree where the ref is None."""
     if ref is None:
         return [name.decode() for name in git("ls-files", "-z").split(b"\0") if name]
-    return [
-        name.decode()
-        for name in git("ls-tree", "-r", "-z", "--name-only", ref).split(b"\0")
-        if name
-    ]
+    return [name.decode() for name in git("ls-tree", "-r", "-z", "--name-only", ref).split(b"\0") if name]
 
 
 def read(ref, path):
@@ -227,8 +221,7 @@ def revved(base, head, problems):
     for ref, population in ((base, before), (head, after)):
         if not population:
             problems.append(
-                f"no ADR declared a rev at {ref or 'the worktree'} — the head format, that ref, or "
-                "this parser is wrong"
+                f"no ADR declared a rev at {ref or 'the worktree'} — the head format, that ref, or this parser is wrong"
             )
     substantive, administrative = {}, {}
     for number, (rev, body, text, path) in sorted(after.items()):
@@ -284,9 +277,7 @@ def pin_only(base, head, moved, problems):
                     continue
                 for (number, before_rev), (_, after_rev) in zip(was, is_now):
                     if before_rev != after_rev and number in work:
-                        work[number].append(
-                            (path, new_start + offset + 1, new_line.strip())
-                        )
+                        work[number].append((path, new_start + offset + 1, new_line.strip()))
     return work, sorted(unreadable)
 
 
@@ -301,7 +292,7 @@ def report(substantive, administrative, work, unreadable):
         if not lines:
             print("  no citation was re-pinned without its sentence being edited")
             continue
-        print(f"  re-pinned, sentence untouched — read each against the diff above:")
+        print("  re-pinned, sentence untouched — read each against the diff above:")
         for citing, line, text in lines:
             print(f"    {citing}:{line}: {text}")
     for number, (was, is_now, path, _) in administrative.items():
