@@ -10,9 +10,9 @@ rationale: ''
 ref: ''
 references:
 - path: scripts/image/nonroot_uid.py
-  sha: 793ab2a942906966368e41f747ad64e6017c7717e844e1d8bbfcd982ac0c2a6f
+  sha: bb5960926fee1eebc7ecad0c79123fe24d9ba53166d6fd1b5cc15d8e80857c34
   type: file
-reviewed: hsnXsLMwiUwz5jCEepBBay8BP8C06BKUFESRykmWfvs=
+reviewed: N8gO2QqbzxzIgRcnnf3aMUGIt8Jzw6IiLhR99aNRJZM=
 status: accepted
 text: |
   Start a container from the published image and assert its effective uid is non-root (not 0), and

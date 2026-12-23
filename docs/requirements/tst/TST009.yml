@@ -10,9 +10,9 @@ rationale: ''
 ref: ''
 references:
 - path: scripts/image/no_deployment_content.py
-  sha: 6ceb609fd2d5673a1ae964babc2d05ff5a27b70d6c8f1d775253bf85483dc785
+  sha: 0a1700e1fa85ab376d6284dc5bb4419567329177fab0b94f212c377925175744
   type: file
-reviewed: HUFENLaWCXbU7bODr-kUY_Hzu_9jG2SqnS2d3S9H48w=
+reviewed: dmw6t5JBXHa4GH988-2peISiHEuC8862h9hguCNH1z8=
 status: accepted
 text: |
   Export the published image filesystem and assert nothing exists at the configuration mount path,

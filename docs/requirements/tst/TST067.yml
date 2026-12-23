@@ -10,9 +10,9 @@ rationale: ''
 ref: ''
 references:
 - path: scripts/native/smoke.py
-  sha: 1f74222ac8acc0e6cb10a69c2e22ee57e6e1d80b1ad94d65d195447065c6858c
+  sha: 9addb48e854d96ba1711a1b3e50ed23902c91eee5b9200ed5e25d4f38bced8e3
   type: file
-reviewed: hFBMxcAuSTunFQ7kSqDFpIpzQaXIvKZRJ9M8oY8z-cM=
+reviewed: KZ7t81Pmyi-edOTDwINXWc4StoNT-xI-Me8kSqx4IYQ=
 status: accepted
 text: |
   A CI job builds the application from source for armv6l — the frontend bundle, and the backend
