@@ -41,6 +41,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 from common import CheckError, read_children
 
@@ -57,18 +58,42 @@ SIGNER_WORKFLOW = "WisewareOrg/WiseKiosk/.github/workflows/publish.yml"
 GH_REPO = "WisewareOrg/WiseKiosk"
 
 
-def fail(problems, message):
+def fail(problems: list[str], message: str) -> None:
+    """Record a problem.
+
+    Args:
+        problems: The list problems accumulate in.
+        message: The problem text.
+    """
     problems.append(message)
 
 
-def run(cmd, **kwargs):
+def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    """Run a command, capturing its text output.
+
+    Args:
+        cmd: The command and its arguments.
+        **kwargs: Further keyword arguments for `subprocess.run`.
+
+    Returns:
+        The completed process.
+    """
     return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
 
 
 # --- signature ----------------------------------------------------------------------------------
 
 
-def cosign_verify(target, identity_regexp):
+def cosign_verify(target: str, identity_regexp: str) -> tuple[int, str]:
+    """Run `cosign verify` against one target with a certificate-identity regexp.
+
+    Args:
+        target: The image reference to verify.
+        identity_regexp: The certificate identity the signature must match.
+
+    Returns:
+        The exit status and the combined stdout and stderr.
+    """
     result = run(
         [
             "cosign",
@@ -83,7 +108,14 @@ def cosign_verify(target, identity_regexp):
     return result.returncode, result.stdout + result.stderr
 
 
-def step_signature(ref, digest, problems):
+def step_signature(ref: str, digest: str, problems: list[str]) -> None:
+    """Verify the index and each platform child's signature, plus a negative identity.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+        problems: The list problems accumulate in.
+    """
     try:
         children = read_children(ref, digest)
     except CheckError as error:
@@ -108,7 +140,20 @@ def step_signature(ref, digest, problems):
 # --- provenance ---------------------------------------------------------------------------------
 
 
-def gh_attestation_verify(target, signer_workflow, bundle_from_oci=False, as_json=False):
+def gh_attestation_verify(
+    target: str, signer_workflow: str, bundle_from_oci: bool = False, as_json: bool = False
+) -> tuple[int, str, str]:
+    """Run `gh attestation verify` against one target.
+
+    Args:
+        target: The `oci://` image reference to verify.
+        signer_workflow: The workflow the attestation must be signed by.
+        bundle_from_oci: Whether to read the bundle from the registry copy.
+        as_json: Whether to request JSON output.
+
+    Returns:
+        The exit status, stdout and stderr.
+    """
     cmd = ["gh", "attestation", "verify", target, "--repo", GH_REPO, "--signer-workflow", signer_workflow]
     if bundle_from_oci:
         cmd.append("--bundle-from-oci")
@@ -118,7 +163,15 @@ def gh_attestation_verify(target, signer_workflow, bundle_from_oci=False, as_jso
     return result.returncode, result.stdout, result.stderr
 
 
-def check_provenance_fields(entries, digest, commit, problems):
+def check_provenance_fields(entries: list[dict[str, Any]], digest: str, commit: str, problems: list[str]) -> None:
+    """Check the one provenance attestation's subject, predicate type, signer and source commit.
+
+    Args:
+        entries: The parsed `gh attestation verify --format json` output.
+        digest: The index digest, sha256:<hex>.
+        commit: The release commit the attestation must name.
+        problems: The list problems accumulate in.
+    """
     if len(entries) != 1:
         fail(problems, f"provenance: expected exactly one attestation entry, got {len(entries)}")
         return
@@ -161,7 +214,15 @@ def check_provenance_fields(entries, digest, commit, problems):
 MANIFEST_UNKNOWN_TEXT = "MANIFEST_UNKNOWN: manifest unknown"
 
 
-def verify_negative_manifest_unknown(problems, label, target, signer_workflow):
+def verify_negative_manifest_unknown(problems: list[str], label: str, target: str, signer_workflow: str) -> None:
+    """Require `gh attestation verify` to refuse the target with a manifest-unknown error.
+
+    Args:
+        problems: The list problems accumulate in.
+        label: The negative case's name in problem messages.
+        target: The `oci://` image reference expected to be refused.
+        signer_workflow: The workflow passed as the expected signer.
+    """
     returncode, stdout, stderr = gh_attestation_verify(target, signer_workflow)
     combined = stdout + stderr
     if returncode == 0:
@@ -171,7 +232,15 @@ def verify_negative_manifest_unknown(problems, label, target, signer_workflow):
 
 
 # Asserts only a non-zero exit and an empty stdout — no message literal.
-def verify_negative_no_json_success(problems, label, target, signer_workflow):
+def verify_negative_no_json_success(problems: list[str], label: str, target: str, signer_workflow: str) -> None:
+    """Require `gh attestation verify` to refuse the target without printing to stdout.
+
+    Args:
+        problems: The list problems accumulate in.
+        label: The negative case's name in problem messages.
+        target: The `oci://` image reference expected to be refused.
+        signer_workflow: The workflow passed as the expected signer.
+    """
     returncode, stdout, stderr = gh_attestation_verify(target, signer_workflow)
     if returncode == 0:
         fail(problems, f"provenance: {label}: gh attestation verify accepted, expected refusal")
@@ -179,7 +248,15 @@ def verify_negative_no_json_success(problems, label, target, signer_workflow):
         fail(problems, f"provenance: {label}: refused but printed to stdout: {stdout.strip()}")
 
 
-def step_provenance(ref, digest, commit, problems):
+def step_provenance(ref: str, digest: str, commit: str, problems: list[str]) -> None:
+    """Verify the provenance attestation, its registry copy, and two negatives.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+        commit: The release commit the attestation must name.
+        problems: The list problems accumulate in.
+    """
     target = f"oci://{ref}@{digest}"
 
     returncode, stdout, stderr = gh_attestation_verify(target, SIGNER_WORKFLOW, as_json=True)
@@ -219,19 +296,44 @@ def step_provenance(ref, digest, commit, problems):
 # --- sbom ----------------------------------------------------------------------------------
 
 
-def purl_qualifier(purl, name):
+def purl_qualifier(purl: str | None, name: str) -> str | None:
+    """Read one qualifier from a package URL.
+
+    Args:
+        purl: The package URL, or None.
+        name: The qualifier's name.
+
+    Returns:
+        The qualifier's value, or None when absent.
+    """
     match = re.search(rf"[?&]{re.escape(name)}=([^&]+)", purl or "")
     return match.group(1) if match else None
 
 
-def package_purl(package):
+def package_purl(package: dict[str, Any]) -> str | None:
+    """Find a package's purl external reference.
+
+    Args:
+        package: One SPDX package.
+
+    Returns:
+        The purl, or None when the package carries none.
+    """
     for entry in package.get("externalRefs", []):
         if entry.get("referenceType") == "purl":
             return entry.get("referenceLocator")
     return None
 
 
-def extract_predicate(envelope_line):
+def extract_predicate(envelope_line: str) -> dict[str, Any]:
+    """Decode the SPDX predicate from one DSSE envelope line.
+
+    Args:
+        envelope_line: One line of `cosign verify-attestation` output.
+
+    Returns:
+        The attestation's predicate.
+    """
     envelope = json.loads(envelope_line)
     payload = envelope["payload"]
     padded = payload + "=" * (-len(payload) % 4)
@@ -239,13 +341,23 @@ def extract_predicate(envelope_line):
     return statement["predicate"]
 
 
-def go_module_name():
+def go_module_name() -> str | None:
+    """Read the Go module path from backend/go.mod.
+
+    Returns:
+        The module path, or None when no module line is found.
+    """
     text = (ROOT / "backend" / "go.mod").read_text(encoding="utf-8")
     match = re.search(r"^module\s+(\S+)", text, re.MULTILINE)
     return match.group(1) if match else None
 
 
-def dockerfile_final_from():
+def dockerfile_final_from() -> tuple[str | None, str | None]:
+    """Read the final `FROM` image's name and tag from the Dockerfile.
+
+    Returns:
+        The image name and tag; the tag is None when untagged, and both are None without a `FROM`.
+    """
     text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     froms = re.findall(r"^FROM\s+(\S+)", text, re.MULTILINE)
     if not froms:
@@ -257,7 +369,26 @@ def dockerfile_final_from():
     return name, tag
 
 
-def check_sbom_content(platform, predicate, child, go_module, base_name, base_tag, problems):
+def check_sbom_content(
+    platform: str,
+    predicate: dict[str, Any],
+    child: dict[str, str],
+    go_module: str | None,
+    base_name: str | None,
+    base_tag: str | None,
+    problems: list[str],
+) -> None:
+    """Check an attested SBOM names the Go module, the base distro and the child's own image package.
+
+    Args:
+        platform: The child's os/arch, for problem messages.
+        predicate: The SPDX document.
+        child: The child's digest and platform.
+        go_module: The Go module path the SBOM must list.
+        base_name: The Dockerfile's final `FROM` image name.
+        base_tag: The Dockerfile's final `FROM` image tag.
+        problems: The list problems accumulate in.
+    """
     packages = predicate.get("packages", [])
 
     if not any(package.get("name") == go_module for package in packages):
@@ -309,7 +440,14 @@ def check_sbom_content(platform, predicate, child, go_module, base_name, base_ta
         )
 
 
-def step_sbom(ref, digest, problems):
+def step_sbom(ref: str, digest: str, problems: list[str]) -> None:
+    """Verify each child's SPDX attestation, its schema and content, and a syft regeneration.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+        problems: The list problems accumulate in.
+    """
     try:
         children = read_children(ref, digest)
     except CheckError as error:
@@ -408,7 +546,15 @@ def step_sbom(ref, digest, problems):
 # --- attached set -------------------------------------------------------------------------------
 
 
-def step_attached(ref, digest, artifact_dir, problems):
+def step_attached(ref: str, digest: str, artifact_dir: str, problems: list[str]) -> None:
+    """Check the signatures and attestations attached to the index and children, and the draft's assets and notes.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+        artifact_dir: The directory holding the draft's read-back `assets/` and `notes.md`.
+        problems: The list problems accumulate in.
+    """
     try:
         children = read_children(ref, digest)
     except CheckError as error:
@@ -451,7 +597,12 @@ def step_attached(ref, digest, artifact_dir, problems):
             fail(problems, f"attached: release notes do not contain {expected_line!r}")
 
 
-def main():
+def main() -> int:
+    """Run the one `--step` named on the command line against the image named by the environment.
+
+    Returns:
+        The process exit status.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("--step", required=True, choices=["signature", "provenance", "sbom", "attached"])
     args = parser.parse_args()

@@ -10,21 +10,37 @@ scripts/bringup/common.py already takes for the same command against a different
 
 import json
 import subprocess
+from typing import Any
 
 
 class CheckError(Exception):
     """A command this module ran did not produce what its caller needed."""
 
 
-def imagetools_inspect(ref, digest, format=None, raw=False):
-    """`docker buildx imagetools inspect` against ref@digest, parsed as JSON.
+def imagetools_inspect(ref: str, digest: str, format: str | None = None, raw: bool = False) -> Any:
+    """Run `docker buildx imagetools inspect` against ref@digest and parse its output as JSON.
 
     Exactly one of `format` (a Go template, e.g. '{{json .Manifest}}') or `raw` (the manifest's own
     JSON, unformatted) is given.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The digest to inspect, sha256:<hex>.
+        format: The Go template passed as `--format`; required unless `raw` is set.
+        raw: Whether to print the manifest's own JSON with `--raw` instead of a formatted view.
+
+    Returns:
+        The parsed JSON the command printed.
+
+    Raises:
+        TypeError: Neither `format` nor `raw` was given.
+        CheckError: The command exited non-zero or its output was not JSON.
     """
     args = ["docker", "buildx", "imagetools", "inspect", f"{ref}@{digest}"]
     if raw:
         args.append("--raw")
+    elif format is None:
+        raise TypeError("imagetools_inspect needs either format or raw")
     else:
         args.extend(["--format", format])
     result = subprocess.run(args, capture_output=True, text=True)
@@ -36,8 +52,16 @@ def imagetools_inspect(ref, digest, format=None, raw=False):
         raise CheckError(f"`{' '.join(args)}`: output did not parse as JSON: {error}") from error
 
 
-def read_children(ref, digest):
-    """Every platform child of the index at ref@digest, as [{"digest": ..., "platform": "os/arch"}]."""
+def read_children(ref: str, digest: str) -> list[dict[str, str]]:
+    """Read every platform child of the index at ref@digest.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+
+    Returns:
+        One {"digest": ..., "platform": "os/arch"} mapping per child manifest.
+    """
     manifest = imagetools_inspect(ref, digest, format="{{json .Manifest}}")
     return [
         {

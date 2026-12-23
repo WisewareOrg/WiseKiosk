@@ -27,14 +27,24 @@ import sys
 from common import CheckError, read_children
 
 
-def run(cmd):
+def run(cmd: list[str]) -> None:
+    """Run a command, exiting 1 when it fails.
+
+    Args:
+        cmd: The command and its arguments.
+    """
     result = subprocess.run(cmd)
     if result.returncode != 0:
         print(f"sbom_attest: command failed ({result.returncode}): {' '.join(cmd)}", file=sys.stderr)
         sys.exit(1)
 
 
-def main():
+def main() -> int:
+    """Generate and attest one SBOM per platform child of the index named by `REF` and `DIGEST`.
+
+    Returns:
+        The process exit status.
+    """
     ref = os.environ["REF"]
     digest = os.environ["DIGEST"]
 

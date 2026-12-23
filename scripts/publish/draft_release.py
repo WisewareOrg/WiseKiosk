@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Create or reuse a draft release for one tag, so `publish.yml` can attach assets and amend notes
-before anything is immutable.
+"""Create or reuse a draft release for one tag.
+
+`publish.yml` attaches assets and amends notes on the draft before anything is immutable.
 
 This script owns only the draft's existence and its `prerelease` flag (ADR 0020 rev 7).
 
@@ -34,16 +35,34 @@ import subprocess
 import sys
 
 
-def run(cmd):
+def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run a command, capturing its text output.
+
+    Args:
+        cmd: The command and its arguments.
+
+    Returns:
+        The completed process.
+    """
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
-def fail(result):
+def fail(result: subprocess.CompletedProcess[str]) -> None:
+    """Print a failed command's own error text and exit with its status.
+
+    Args:
+        result: The failed command's completed process.
+    """
     print((result.stderr or result.stdout).strip(), file=sys.stderr)
     sys.exit(result.returncode or 1)
 
 
-def main():
+def main() -> int:
+    """Create the draft for `TAG`, or reuse the existing one, per the module docstring.
+
+    Returns:
+        The process exit status.
+    """
     tag = os.environ["TAG"]
     prerelease = os.environ["PRERELEASE"]
 
