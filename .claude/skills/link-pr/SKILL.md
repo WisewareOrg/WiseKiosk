@@ -18,7 +18,7 @@ those are), so on every such PR the keyword writes nothing while the body still 
 did.
 
 That is what makes the failure expensive rather than obvious: the body looks right, and
-`process-gates.yml`'s `check-branch` job (wise-ci's check-branch) fails anyway, saying the
+`process-gates.yml`'s `check-branch` job (wise-ci's `branch` check) fails anyway, saying the
 Development field does not link the issue and that the manual link is needed on a non-default
 base. **The gate reads
 GitHub's recorded state**, so no wording in the body will satisfy it. Requirement and rationale are

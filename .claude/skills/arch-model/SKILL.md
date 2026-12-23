@@ -5,7 +5,7 @@ description: >-
   and land it with its generated artifacts. Carries where a tag is declared and applied, which level
   it answers to, the regenerate-and-commit-together rule, and why one gate reads HEAD rather than the
   working tree. Invoke when drawing something new in the model, when an accepted requirement needs a
-  subject, or when `check-arch` or `check-arch-trace` fails.
+  subject, or when the `arch` check of `wise-ci` fails.
 ---
 
 # Change the architecture model
@@ -50,7 +50,7 @@ Two rules do the real work, and neither gate can check either:
 
 Tags discriminate rather than inventory (same section).
 
-## `check-arch-trace` reads both directions
+## The `arch` check's trace stage reads both directions
 
 What it asserts in each direction is in [`docs/CI.md`](../../../docs/CI.md#documentation-integrity) § Documentation integrity. The rule it enforces, including that the model grows rather than keeping
 an exemption record, is in
@@ -63,10 +63,11 @@ fails the other.
 ## Regenerate, and commit together
 
 ```sh
-just arch-export     # regenerates docs/architecture/generated/*.mmd and splices ARCHITECTURE.md
+just check          # the `arch` row regenerates docs/architecture/generated/*.mmd and splices ARCHITECTURE.md
+just arch-export     # regenerates generated/*.mmd and the embed bundle only
 ```
 
-**`check-arch` diffs the regenerated artifacts against `HEAD`, not the working tree.** So the model,
+**The `arch` check diffs the regenerated artifacts against `HEAD`, not the working tree.** So the model,
 the generated `.mmd` files and `docs/ARCHITECTURE.md` are committed **together**; a model edit sitting
 uncommitted reads as stale however many times it is regenerated.
 
