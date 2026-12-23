@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The previous release and the release under test answer the same mount arguments, one after the
-other.
+"""Check the previous release and the release under test answer the same mount arguments in turn.
 
 docs/CI.md § Deployment and bring-up: the previous digest runs under a mounted configuration and an
 ephemeral published port; is asserted healthy, serving that configuration, and reporting its own
@@ -28,12 +27,29 @@ MOUNT_TARGET = "/srv/kiosk/config.json"
 VERSION_ANNOTATION = "org.opencontainers.image.version"
 
 
-def fail(problem):
+def fail(problem: str) -> int:
+    """Print an image-swap failure to stderr.
+
+    Args:
+        problem: The failure description.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"image-swap: {problem}", file=sys.stderr)
     return 1
 
 
-def download_config(tag, directory):
+def download_config(tag: str, directory: Path) -> None:
+    """Download a release's `config.example.json` with `gh release download`.
+
+    Args:
+        tag: The release tag.
+        directory: The directory to download into.
+
+    Raises:
+        common.HarnessError: If the download fails.
+    """
     completed = subprocess.run(
         [
             "gh",
@@ -54,7 +70,19 @@ def download_config(tag, directory):
         )
 
 
-def start_container(image_ref, config_path):
+def start_container(image_ref: str, config_path: Path) -> str:
+    """Run an image detached with the configuration mounted read-only and an ephemeral published port.
+
+    Args:
+        image_ref: The image reference to run.
+        config_path: The host file mounted at the image's configuration path.
+
+    Returns:
+        The container id.
+
+    Raises:
+        common.HarnessError: If `docker run` fails.
+    """
     completed = subprocess.run(
         [
             "docker",
@@ -78,7 +106,18 @@ def start_container(image_ref, config_path):
     return completed.stdout.strip()
 
 
-def container_address(container):
+def container_address(container: str) -> str:
+    """Return the host address published for a container's port 8080.
+
+    Args:
+        container: The container id or name.
+
+    Returns:
+        The `host:port` address.
+
+    Raises:
+        common.HarnessError: If no published port is found.
+    """
     completed = subprocess.run(["docker", "port", container, "8080"], capture_output=True, text=True)
     if completed.returncode != 0 or not completed.stdout.strip():
         raise common.HarnessError(
@@ -87,8 +126,18 @@ def container_address(container):
     return completed.stdout.strip().split("\n")[0]
 
 
-def resolve_version(image_ref):
-    """The `org.opencontainers.image.version` annotation on the manifest image_ref names."""
+def resolve_version(image_ref: str) -> str:
+    """Return the `org.opencontainers.image.version` annotation on the manifest an image names.
+
+    Args:
+        image_ref: The image reference to inspect.
+
+    Returns:
+        The version annotation.
+
+    Raises:
+        common.HarnessError: If the manifest cannot be resolved or carries no version annotation.
+    """
     annotations, detail = common.imagetools_inspect(image_ref, ".Manifest.Annotations")
     if annotations is None:
         raise common.HarnessError(f"`docker buildx imagetools inspect {image_ref}` failed ({detail})")
@@ -98,11 +147,22 @@ def resolve_version(image_ref):
     return version
 
 
-def run_and_assert(tag, digest, release_dir=None):
-    """Runs image@digest under the shared mount, asserts it, tears it down, returns its version.
+def run_and_assert(tag: str, digest: str, release_dir: str | None = None) -> str:
+    """Run image@digest under the shared mount, assert it, tear it down, and return its version.
 
     The mounted configuration is `release_dir`'s own `config.example.json` when given, otherwise
     `gh release download`'s, against `tag`.
+
+    Args:
+        tag: The release tag the version must equal, with a leading `v` stripped.
+        digest: The image digest to run.
+        release_dir: A directory holding `config.example.json`, or None to download it for `tag`.
+
+    Returns:
+        The version the image reports.
+
+    Raises:
+        common.HarnessError: If the version differs from the tag or any assertion fails.
     """
     image_ref = f"{common.IMAGE}@{digest}"
     with tempfile.TemporaryDirectory() as directory:
@@ -134,7 +194,12 @@ def run_and_assert(tag, digest, release_dir=None):
                 subprocess.run(["docker", "rm", container], capture_output=True, text=True)
 
 
-def main():
+def main() -> int:
+    """Run the previous and current releases under the same mount and assert their versions differ.
+
+    Returns:
+        The process exit status.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("previous_tag")
     parser.add_argument("previous_digest")
@@ -147,7 +212,7 @@ def main():
         version_a = run_and_assert(args.previous_tag, args.previous_digest)
         version_b = run_and_assert(args.tag, args.digest, release_dir=args.release_dir)
         if version_a == version_b:
-            raise common.HarnessError(
+            return fail(
                 f"{args.previous_tag} and {args.tag} both report version {version_a!r} — the swap changed nothing"
             )
     except common.HarnessError as error:
