@@ -57,7 +57,7 @@ Two properties are enforced, both browser-free and both run in CI:
 - **The model is valid**, per [`CI.md`](../CI.md)'s documentation-integrity gate. It runs
   *first* in `arch-export` because `codegen` alone does **not** fail on a broken model — validation
   is the real gate.
-- **The generated outputs are not stale**, per the same gate. the `arch` check of `wise-ci` (`just check`, part of `just verify`) regenerates
+- **The generated outputs are not stale**, per the same gate. The `arch` check of `wise-ci` (`just check`, part of `just verify`) regenerates
   everything, splices the diagrams into `ARCHITECTURE.md` and compares it with `HEAD`.
 
 ## Rendering (browser-free)
@@ -65,13 +65,13 @@ Two properties are enforced, both browser-free and both run in CI:
 Diagrams are produced by `likec4 codegen mermaid`, browser-free
 ([ADR 0003 rev 5](../decisions/0003-architecture-as-code-likec4.md)). No JSON model snapshot is
 committed ([ADR 0003 rev 5](../decisions/0003-architecture-as-code-likec4.md)); `likec4 export json` is
-read on demand by the trace stage of the `arch` check of [`wise-ci`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/arch). A second consumer follows
+read on demand by the trace stage of the `arch` check of [`wise-ci`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/arch). A second consumer follows
 that shape, and validates the model first: `export json` exits zero on a model that does not parse
 and emits a degraded document, so a consumer that skips validation reads a broken model as an empty
 one.
 
 GitHub cannot transclude an external `.mmd` file into Markdown, so [`../ARCHITECTURE.md`](../ARCHITECTURE.md)
-carries an inline `mermaid` fence per diagram — **generated, not hand-maintained**: the `arch` check of [`wise-ci`](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/arch)
+carries an inline `mermaid` fence per diagram — **generated, not hand-maintained**: the `arch` check of [`wise-ci`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/arch)
 rewrites the region between each `arch-export:begin/end <file>` marker pair from the named artifact
 in `generated/`. A hand edit inside a marker region is overwritten by the next export, and the
 staleness gate reports it ([`../CI.md`](../CI.md#documentation-integrity) § Documentation integrity); the prose around the markers is

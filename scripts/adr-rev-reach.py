@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The citations a rev bump re-pinned without touching the sentence they hang off.
 
-the `adrs` check of wise-ci's `check_adr_revs.py` holds every citation to its ADR's current rev, and says
+wise-ci's `adrs` check (`check_adr_revs.py`) holds every citation to its ADR's current rev, and says
 in its own docstring that whether a citation pinning the current rev still means what the ADR says is
 decided by nothing there. A sweep that rewrites `rev N` to `rev N+1` across the tree satisfies that
 gate while re-deciding nothing, and the green result then certifies a reach that did not happen.
@@ -15,7 +15,7 @@ outside its head-rev line and its *Revisions* section also changed: every line i
 that is identical across the two trees once every `rev N` token is masked, and different before
 masking. That is a line whose sole edit was the pin. The tracked set is every file, not the Markdown
 in it: it mirrors
-[wise-ci's `adrs` check](https://github.com/WisewareOrg/wise-ci/tree/4bfd7577007fb574cfb88a498186b89bee06c7b8/wise_ci/adrs)'s
+[wise-ci's `adrs` check](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs)'s
 own population, not restated here, so a sweep reaches every file that gate reads. A file not decodable
 as text at either tree is named in the output rather than passed over, with which of the two reasons
 applies, since a shrunken population reported as a whole one is the failure this tool exists to

@@ -16,7 +16,7 @@ import sys
 GENERATED = [
     (r"\.gen\.go$", "just codegen"),
     (r"frontend/src/lib/boundary/client\.ts$", "just codegen"),
-    (r"docs/architecture/generated/", "just check-arch (regenerates the diagrams)"),
+    (r"docs/architecture/generated/", "just check (its arch row regenerates the diagrams)"),
 ]
 
 # Design/decision surfaces — a decision lives here, not an implementation byproduct.

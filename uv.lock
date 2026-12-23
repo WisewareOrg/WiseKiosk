@@ -1213,7 +1213,6 @@ source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
-    { name = "doorstop" },
     { name = "furo" },
     { name = "myst-parser" },
     { name = "pre-commit" },
@@ -1228,7 +1227,6 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "doorstop" },
     { name = "furo", specifier = "==2025.12.19" },
     { name = "myst-parser", specifier = "==5.2.1" },
     { name = "pre-commit", specifier = "==4.7.0" },

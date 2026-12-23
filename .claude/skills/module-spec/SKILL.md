@@ -147,7 +147,7 @@ nobody made at worst — and it ships looking exactly like a decision somebody d
 ## Closing
 
 `just check` (`uv run --locked wise-ci`): its `reqs` and `arch` rows are what this work can fail, and
-the `arch` row runs through `docs/architecture/node_modules`, which the module-spec path already needs.
+the `arch` row installs its own LikeC4 on first use, which needs the npm registry.
 
 Then `just verify` — with one caveat, because **it halts at the first failing recipe**, so a stop
 early in the list means every gate after it did not run and the change was not measured:

@@ -216,7 +216,7 @@ def check_isolation(image: str, fixtures: list[Path], problems: list[str]) -> No
                 return
             served.append(body)
 
-        for index, (body, fixture) in enumerate(zip(served, fixtures, strict=False)):
+        for index, (body, fixture) in enumerate(zip(served, fixtures, strict=True)):
             if body != fixture.read_bytes():
                 problems.append(f"instance {index} serves {len(body)} byte(s) that are not its own fixture's")
             other = fixtures[1 - index].read_bytes()

@@ -150,7 +150,7 @@ def check_entry(problems: list[str]) -> None:
 
 
 def check_no_server_half(problems: list[str]) -> None:
-    """Check for a server-entry chunk, or a directory of one.
+    """Check that no server-entry chunk or server directory was emitted.
 
     Args:
         problems: Collects each finding.
@@ -219,22 +219,22 @@ def check_configuration(problems: list[str]) -> None:
                 problems.append(f"{where}:{number} declares {found.group(0)!r}")
 
 
-def check_module_graph(problems: list[str]) -> set[str] | None:
+def check_module_graph(problems: list[str]) -> set[str]:
     """Check that every npm package that reached the bundle is in the committed allowlist.
 
     Args:
         problems: Collects each finding.
 
     Returns:
-        The npm packages in the emitted module graph, or None when the graph is absent or empty.
+        The npm packages in the emitted module graph, empty when the graph is absent or empty.
     """
     if not MODULE_GRAPH.is_file():
         problems.append(f"{MODULE_GRAPH.relative_to(ROOT)} is absent — run `just check-build` first")
-        return
+        return set()
     ids = json.loads(MODULE_GRAPH.read_text(encoding="utf-8"))
     if not ids:
         problems.append("the emitted module graph names no module — this judged nothing")
-        return
+        return set()
 
     for module in sorted(ids):
         if TEST_MOCK.search(module):
@@ -272,7 +272,7 @@ def main() -> int:
     check_entry(problems)
     check_no_server_half(problems)
     check_configuration(problems)
-    shipped = check_module_graph(problems) or set()
+    shipped = check_module_graph(problems)
 
     if problems:
         return fail(sorted(problems))
