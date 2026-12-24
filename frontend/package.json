@@ -30,7 +30,7 @@
     "orval": "8.54.0",
     "prettier": "3.10.3",
     "svelte": "5.62.0",
-    "svelte-check": "4.8.1",
+    "svelte-check": "4.8.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4",
