@@ -7,6 +7,8 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
 
 // ImageHost is the host the publisher names its photos on.
@@ -37,7 +39,7 @@ func PlainItems(prefix string, n int) []Item {
 
 func escaped(text string) string {
 	var out bytes.Buffer
-	_ = xml.EscapeText(&out, []byte(text))
+	errtest.Check(xml.EscapeText(&out, []byte(text)))
 	return out.String()
 }
 

@@ -9,7 +9,10 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"math"
 	"slices"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
 
 // Lossless asks Encode for a PNG.
@@ -19,13 +22,10 @@ const Lossless = 0
 // standard library.
 func Encode(img image.Image, quality int) []byte {
 	var out bytes.Buffer
-	err := png.Encode(&out, img)
-	if quality != Lossless {
-		out.Reset()
-		err = jpeg.Encode(&out, img, &jpeg.Options{Quality: quality})
-	}
-	if err != nil {
-		panic(err)
+	if quality == Lossless {
+		errtest.Check(png.Encode(&out, img))
+	} else {
+		errtest.Check(jpeg.Encode(&out, img, &jpeg.Options{Quality: quality}))
 	}
 	return out.Bytes()
 }
@@ -41,11 +41,14 @@ func Ramp(w, h int, alpha uint8) image.Image {
 	img := image.NewNRGBA(image.Rect(0, 0, w, h))
 	for y := range h {
 		for x := range w {
-			img.SetNRGBA(x, y, color.NRGBA{R: uint8(255 * x / w), G: uint8(255 * y / h), A: alpha})
+			img.SetNRGBA(x, y, color.NRGBA{R: ramp(x, w), G: ramp(y, h), A: alpha})
 		}
 	}
 	return img
 }
+
+// ramp is how far along an extent of length n the position at is, from 0 to 255.
+func ramp(at, n int) uint8 { return uint8(max(min(255*at/n, math.MaxUint8), 0)) }
 
 // Decoded is a photo's bytes decoded in full and the format they decode as, or an empty image and ""
 // where they do not decode, so a photo whose pixels do not decode is caught where its header alone

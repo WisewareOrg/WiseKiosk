@@ -9,7 +9,9 @@ const SECONDS = 10;
 
 async function carousel(page: Parameters<typeof render>[0], options: { turns: number[]; turnsAfter?: number[] }) {
   await holdHostClock(page, HOST_TIME);
-  await render(page, { modules: [{ region: 'middle_center', module: 'lib-carousel', options: { seconds: SECONDS, ...options } }] });
+  await render(page, {
+    modules: [{ region: 'middle_center', module: 'lib-carousel', options: { seconds: SECONDS, ...options } }],
+  });
   await expect(page.locator(TURN), 'the rotation opens on its first turn').toHaveText(String(options.turns[0] ?? ''));
 }
 

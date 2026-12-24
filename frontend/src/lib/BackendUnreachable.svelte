@@ -1,3 +1,5 @@
+<!-- @component The band that reports the backend as unreachable, with what is wrong and what an operator does about it. -->
+
 <script lang="ts">
   /**
    * What is wrong, and what an operator does about it — two distinct strings per SRS026, with
@@ -23,8 +25,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
-    padding: calc(var(--edge-band) + var(--space-md)) calc(var(--edge-band) + var(--space-lg))
-      var(--space-md);
+    padding: calc(var(--edge-band) + var(--space-md)) calc(var(--edge-band) + var(--space-lg)) var(--space-md);
     border-bottom: 1px solid var(--emission-stroke);
   }
 

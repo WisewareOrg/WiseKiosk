@@ -1,17 +1,9 @@
 import { LIVENESS_INTERVAL_MS } from '../../src/lib/liveness';
-import {
-  advanceHostClock,
-  expect,
-  holdHostClock,
-  render,
-  test,
-  unmountApp,
-  type Fixture,
-} from './harness';
+import { advanceHostClock, expect, holdHostClock, render, test, unmountApp, type Fixture } from './harness';
 
 /**
  * The page's real teardown path: `main.ts`'s re-exported `unmount`, called on the instance its own
- * `mountApp()` produced — the same call an operator's own script would make, not a stand-in for one.
+ * `mountApp()` produced — the same call an operator's own script would make, not a substitute for one.
  * Uncited: this covers behaviour the display's own lifecycle holds itself to, not an obligation the
  * tree states.
  */
@@ -22,17 +14,17 @@ const FIXTURE: Fixture = {
 /** Wraps the page's current `fetch` to count calls asking `/healthz`, without changing its answer. */
 async function countHealthzAsks(page: Parameters<typeof render>[0]): Promise<() => Promise<number>> {
   await page.evaluate(() => {
-    const answering = window.fetch;
-    (window as unknown as { __healthzAsks: number }).__healthzAsks = 0;
+    const answering = window.fetch.bind(window);
+    (window as unknown as { healthzAsks: number }).healthzAsks = 0;
     window.fetch = (input, init) => {
       const url = new URL(input instanceof Request ? input.url : String(input), location.href);
       if (url.pathname === '/healthz') {
-        (window as unknown as { __healthzAsks: number }).__healthzAsks += 1;
+        (window as unknown as { healthzAsks: number }).healthzAsks += 1;
       }
       return answering(input, init);
     };
   });
-  return () => page.evaluate(() => (window as unknown as { __healthzAsks: number }).__healthzAsks);
+  return () => page.evaluate(() => (window as unknown as { healthzAsks: number }).healthzAsks);
 }
 
 test('stops polling the backend, and stops a module’s own interval, once unmounted', async ({ page }) => {

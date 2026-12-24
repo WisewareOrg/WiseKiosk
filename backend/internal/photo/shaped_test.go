@@ -6,9 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"golang.org/x/image/draw"
-
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
+	"golang.org/x/image/draw"
 )
 
 // The check of a shaped answer: the one place the shaping's extent, byte and

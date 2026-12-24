@@ -10,6 +10,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 )
@@ -72,6 +73,17 @@ func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *te
 	}
 }
 
+func TestProcessRefusesAPhotoTooWideForAJPEGToHold(t *testing.T) {
+	const jpegWidthLimit = 65535
+	body := phototest.Encode(phototest.Ramp(jpegWidthLimit+1, 1, 255), phototest.Lossless)
+
+	served, err := Process(body, jpegWidthLimit+1, 1)
+
+	if err == nil {
+		t.Fatalf("Process served %d bytes, want a refusal of a photo wider than a JPEG holds", len(served))
+	}
+}
+
 // FuzzProcessPhoto drives Process with bytes and a box (`check-fuzz`, docs/CI.md § Backend
 // fuzz) and asserts it returns without panicking or hanging, for every box a module admits.
 func FuzzProcessPhoto(f *testing.F) {
@@ -83,7 +95,7 @@ func FuzzProcessPhoto(f *testing.F) {
 			return
 		}
 		fuzztest.RunWithin(t, "FuzzProcessPhoto", func() error {
-			_, _ = Process(body, width, height)
+			errtest.Ignore(Process(body, width, height))
 			return nil
 		})
 	})

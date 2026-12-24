@@ -6,6 +6,8 @@ package campingtest
 import (
 	"encoding/json"
 	"fmt"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
 
 // ImageHost is the host the source names its photos on.
@@ -76,15 +78,13 @@ func List(records ...Record) []byte {
 	for _, r := range records {
 		data = append(data, r.json())
 	}
-	body, _ := json.Marshal(map[string]any{"total": fmt.Sprint(len(data)), "limit": "1000", "start": "0", "data": data})
-	return body
+	return errtest.Must(json.Marshal(map[string]any{"total": fmt.Sprint(len(data)), "limit": "1000", "start": "0", "data": data}))
 }
 
 // Park is the source's answer to the parks request for one park.
 func Park(code, fullName, description, states string) []byte {
-	body, _ := json.Marshal(map[string]any{"total": "1", "limit": "1", "start": "0", "data": []map[string]any{
+	return errtest.Must(json.Marshal(map[string]any{"total": "1", "limit": "1", "start": "0", "data": []map[string]any{
 		{"id": "park-" + code, "parkCode": code, "fullName": fullName, "description": description, "states": states,
 			"entranceFees": []map[string]any{{"cost": "SENTINEL-FEE"}}, "designation": "SENTINEL-DESIGNATION"},
-	}})
-	return body
+	}}))
 }

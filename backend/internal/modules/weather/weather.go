@@ -328,42 +328,51 @@ func shapeHourly(
 
 	hours := make([]boundary.WeatherHour, 0, hoursShown)
 	for step := 1; step < steps && len(hours) < hoursShown; step++ {
-		at, err := stamp("an hourly", hourLayout, block.Time[step], local)
+		hour, err := hourAt(block, step, local)
 		if err != nil {
 			return nil, err
 		}
-		temperature, err := value("an hourly temperature", block.Temperature[step])
-		if err != nil {
-			return nil, err
-		}
-		code, err := value("an hourly weather code", block.WeatherCode[step])
-		if err != nil {
-			return nil, err
-		}
-		chance, err := value(
-			"an hourly precipitation probability",
-			block.PrecipitationProbability[step],
-		)
-		if err != nil {
-			return nil, err
-		}
-		// Read per hour rather than from the present reading: the hours to come
-		// cross the location's own sunrise or sunset
-		// (SRS050<!-- The weather module draws day and night apart -->).
-		daylight, err := value("whether an hour is in daylight", block.IsDay[step])
-		if err != nil {
-			return nil, err
-		}
-
-		hours = append(hours, boundary.WeatherHour{
-			Time:              at,
-			Temp:              temperature,
-			WeatherCode:       code,
-			PrecipProbability: chance,
-			IsDay:             daylight == 1,
-		})
+		hours = append(hours, hour)
 	}
 	return hours, nil
+}
+
+// hourAt reads the hour at step of the source's hourly range.
+func hourAt(block *seriesBlock, step int, local *time.Location) (boundary.WeatherHour, error) {
+	at, err := stamp("an hourly", hourLayout, block.Time[step], local)
+	if err != nil {
+		return boundary.WeatherHour{}, err
+	}
+	temperature, err := value("an hourly temperature", block.Temperature[step])
+	if err != nil {
+		return boundary.WeatherHour{}, err
+	}
+	code, err := value("an hourly weather code", block.WeatherCode[step])
+	if err != nil {
+		return boundary.WeatherHour{}, err
+	}
+	chance, err := value(
+		"an hourly precipitation probability",
+		block.PrecipitationProbability[step],
+	)
+	if err != nil {
+		return boundary.WeatherHour{}, err
+	}
+	// Read per hour rather than from the present reading: the hours to come
+	// cross the location's own sunrise or sunset
+	// (SRS050<!-- The weather module draws day and night apart -->).
+	daylight, err := value("whether an hour is in daylight", block.IsDay[step])
+	if err != nil {
+		return boundary.WeatherHour{}, err
+	}
+
+	return boundary.WeatherHour{
+		Time:              at,
+		Temp:              temperature,
+		WeatherCode:       code,
+		PrecipProbability: chance,
+		IsDay:             daylight == 1,
+	}, nil
 }
 
 // shapeDaily reads the days next to come, dropping today that the source's range
@@ -409,35 +418,44 @@ func shapeDaily(
 
 	days := make([]boundary.WeatherDay, 0, daysShown)
 	for step := 1; step < steps && len(days) < daysShown; step++ {
-		at, err := stamp("a daily", dayLayout, block.Time[step], local)
+		day, err := dayAt(block, step, local)
 		if err != nil {
 			return nil, err
 		}
-		code, err := value("a daily weather code", block.WeatherCode[step])
-		if err != nil {
-			return nil, err
-		}
-		warmest, err := value("a daily maximum temperature", block.TemperatureMax[step])
-		if err != nil {
-			return nil, err
-		}
-		coldest, err := value("a daily minimum temperature", block.TemperatureMin[step])
-		if err != nil {
-			return nil, err
-		}
-		chance, err := value(
-			"a daily precipitation probability",
-			block.PrecipitationProbabilityMax[step],
-		)
-		if err != nil {
-			return nil, err
-		}
-
-		days = append(days, boundary.WeatherDay{
-			Time: at, WeatherCode: code, Max: warmest, Min: coldest, PrecipProbability: chance,
-		})
+		days = append(days, day)
 	}
 	return days, nil
+}
+
+// dayAt reads the day at step of the source's daily range.
+func dayAt(block *seriesBlock, step int, local *time.Location) (boundary.WeatherDay, error) {
+	at, err := stamp("a daily", dayLayout, block.Time[step], local)
+	if err != nil {
+		return boundary.WeatherDay{}, err
+	}
+	code, err := value("a daily weather code", block.WeatherCode[step])
+	if err != nil {
+		return boundary.WeatherDay{}, err
+	}
+	warmest, err := value("a daily maximum temperature", block.TemperatureMax[step])
+	if err != nil {
+		return boundary.WeatherDay{}, err
+	}
+	coldest, err := value("a daily minimum temperature", block.TemperatureMin[step])
+	if err != nil {
+		return boundary.WeatherDay{}, err
+	}
+	chance, err := value(
+		"a daily precipitation probability",
+		block.PrecipitationProbabilityMax[step],
+	)
+	if err != nil {
+		return boundary.WeatherDay{}, err
+	}
+
+	return boundary.WeatherDay{
+		Time: at, WeatherCode: code, Max: warmest, Min: coldest, PrecipProbability: chance,
+	}, nil
 }
 
 // value reads a measurement the payload requires, naming what was missing where

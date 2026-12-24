@@ -1,3 +1,5 @@
+<!-- @component The frame the configured regions are laid out in: each region's placements, each hosted as a module, an unnamed module reported in its place. -->
+
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity';
 
@@ -13,10 +15,7 @@
    * backend are different states). The frame reads it for its own top inset below, and for nothing
    * else — which modules an outage covers is each module's question, not a placement decision.
    */
-  const {
-    configuration,
-    reachable,
-  }: { configuration: WiseKioskDisplayConfiguration; reachable: boolean } = $props();
+  const { configuration, reachable }: { configuration: WiseKioskDisplayConfiguration; reachable: boolean } = $props();
 
   /**
    * The regions the configuration names, each with the placements made there in the order it names
@@ -41,7 +40,7 @@
   ].join(';');
 </script>
 
-<div class="frame" class:below-report={!reachable} style={frameStyle} data-frame>
+<div class={['frame', { 'below-report': !reachable }]} style={frameStyle} data-frame>
   {#each occupied as [region, placements] (region)}
     <section
       class="region"
@@ -50,9 +49,11 @@
       style={placementStyle(region)}
     >
       {#each placements as placement, index (index)}
-        {@const entry = modules[placement.module]}
-        {@const config = placement.options ?? {}}
-        {@const unknownMessage = `No module named “${placement.module}” — nothing renders here until one is added.`}
+        {const entry = $derived(modules[placement.module])}
+        {const config = $derived(placement.options ?? {})}
+        {const unknownMessage = $derived(
+          `No module named “${placement.module}” — nothing renders here until one is added.`,
+        )}
         {#if entry}
           <ModuleHost {entry} {reachable} {config} />
         {:else}

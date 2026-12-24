@@ -54,7 +54,7 @@ func secretUnresolvable(t *testing.T) error {
 
 	// The path the secret was looked for at, which the wire message must not
 	// carry.
-	t.Setenv(secretName+"_FILE", filepath.Join(t.TempDir(), "no-such-secret"))
+	t.Setenv(keyName+"_FILE", filepath.Join(t.TempDir(), "no-such-secret"))
 	mock := newMockSource()
 	_, err := Get(context.Background(), newSupplier(keyedConfig(), mock, newMockClock().now), source+"q", raw)
 	if err == nil {
@@ -96,7 +96,7 @@ func outcomeRows() []outcomeRow {
 		{"unresolvable secret names the secret and not the path",
 			secretUnresolvable,
 			http.StatusBadGateway,
-			`{"cause":"secret-unresolvable","message":"the secret ` + secretName + ` this source needs is not available","module":"readings"}`},
+			`{"cause":"secret-unresolvable","message":"the secret ` + keyName + ` this source needs is not available","module":"readings"}`},
 		{"malformed",
 			plain(&Error{Outcome: Malformed}),
 			http.StatusBadGateway,

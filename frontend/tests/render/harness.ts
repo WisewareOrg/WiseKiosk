@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { expect, test as base, type Page } from '@playwright/test';
 import istanbulLibCoverage, { type CoverageMap } from 'istanbul-lib-coverage';
@@ -8,18 +7,13 @@ import istanbulLibCoverage, { type CoverageMap } from 'istanbul-lib-coverage';
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 import type { ModuleAnswer } from '../../src/lib/payload';
 
+import { RENDER_RAW_DIR } from './coverage-paths';
+
 // A default import rather than the named one: this is a CommonJS package, and Playwright's own
 // loader does not always detect `istanbul-lib-coverage`'s named exports as ESM ones.
 const { createCoverageMap } = istanbulLibCoverage;
 
 export { expect };
-
-/**
- * Where each coverage-project worker writes its accumulated coverage, one file per worker
- * (`coverageMap`'s teardown below); `coverage-teardown.ts` merges every file here once all workers
- * have exited.
- */
-export const RENDER_RAW_DIR = fileURLToPath(new URL('../../coverage/render/raw', import.meta.url));
 
 /** Whether the running test is the render tier's coverage project (`playwright.coverage.config.ts`). */
 function underCoverageProject(): boolean {
@@ -46,6 +40,7 @@ const navigatedPages = new WeakSet<Page>();
 
 /** Reads the page's current `window.__coverage__`, if any, and folds it into `coverageMap`. */
 async function collectFromPage(page: Page, coverageMap: CoverageMap): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/naming-convention -- Istanbul names the page's counters `__coverage__`.
   const raw = await page.evaluate(() => (window as unknown as { __coverage__?: object }).__coverage__);
   if (raw) {
     coverageMap.merge(raw as Parameters<CoverageMap['merge']>[0]);
@@ -61,7 +56,9 @@ const STATE_MARKERS = [
 ];
 
 /** The watch `render` leaves on the page's `window`. */
-type ChurnWatchWindow = { churnWatch?: { take(): string[]; stop(): void } };
+interface ChurnWatchWindow {
+  churnWatch?: { take(): string[]; stop(): void };
+}
 
 /**
  * Observes `#app` for elements added or removed. One delivery of records is one batch, and a batch
@@ -71,7 +68,7 @@ function watchApp(markers: string[]): void {
   const excusing = markers.map((marker) => `[${marker}]`).join(',');
   const log: string[] = [];
   const tally = (records: MutationRecord[]): void => {
-    const elements: [string, Element][] = [];
+    const elements: Array<[string, Element]> = [];
     for (const record of records) {
       for (const node of record.addedNodes) if (node instanceof Element) elements.push(['+', node]);
       for (const node of record.removedNodes) if (node instanceof Element) elements.push(['-', node]);
@@ -108,7 +105,7 @@ export async function unmountApp(page: Page): Promise<void> {
   await page.evaluate(() => (window as ChurnWatchWindow).churnWatch?.stop());
   // A string rather than a function: `import('/src/main.ts')` is an absolute browser-served path,
   // not one `tsc` can resolve as a module specifier of this file's own.
-  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.default))");
+  await page.evaluate("import('/src/main.ts').then((main) => main.unmount(main.app))");
 }
 
 /**
@@ -122,11 +119,11 @@ export async function unmountApp(page: Page): Promise<void> {
  * record for a test to judge itself; `unmountApp` stops the watch before tearing the app down.
  */
 export const test = base.extend<
-  { collectPageCoverage: void; churn: void },
+  { collectPageCoverage: undefined; churn: undefined },
   { coverageMap: CoverageMap | undefined }
 >({
   coverageMap: [
-    // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form even when a fixture depends on none of the others
+    // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form of a fixture's arguments.
     async ({}, use, workerInfo) => {
       if (!underCoverageProject()) {
         await use(undefined);
@@ -136,7 +133,7 @@ export const test = base.extend<
       await use(map);
       await mkdir(RENDER_RAW_DIR, { recursive: true });
       await writeFile(
-        path.join(RENDER_RAW_DIR, `worker-${workerInfo.workerIndex}.json`),
+        path.join(RENDER_RAW_DIR, `worker-${String(workerInfo.workerIndex)}.json`),
         JSON.stringify(map.data),
       );
     },
@@ -146,11 +143,11 @@ export const test = base.extend<
   collectPageCoverage: [
     async ({ page, coverageMap }, use) => {
       if (!coverageMap) {
-        await use();
+        await use(undefined);
         return;
       }
       collectingPages.set(page, coverageMap);
-      await use();
+      await use(undefined);
       await collectFromPage(page, coverageMap);
       collectingPages.delete(page);
       navigatedPages.delete(page);
@@ -160,7 +157,7 @@ export const test = base.extend<
 
   churn: [
     async ({ page }, use) => {
-      await use();
+      await use(undefined);
       const churned = await takeChurnRecord(page);
       if (churned.length > 0) {
         throw new Error(
@@ -176,7 +173,7 @@ export const test = base.extend<
 
 /** A configuration the page is driven with, in the shape `config.json` carries. */
 export interface Fixture {
-  modules: { region: string; module: string; options?: Record<string, unknown> }[];
+  modules: Array<{ region: string; module: string; options?: Record<string, unknown> }>;
   edge_band?: number;
 }
 
@@ -234,7 +231,7 @@ export async function serveLiveness(page: Page, liveness: Liveness): Promise<voi
 /**
  * Console text a page serving a response header wrong would print: a rejected
  * Content-Security-Policy directive, or a Permissions-Policy feature the browser does not
- * recognise (#266 security response headers).
+ * recognise (the security response headers).
  */
 const POLICY_VIOLATION = /Content Security Policy|Permissions-Policy|Unrecognized feature/;
 
@@ -256,10 +253,7 @@ export async function render(
   page: Page,
   fixture: unknown,
   expected: Rendered = 'frame',
-  {
-    healthz = 'ok',
-    configResponse,
-  }: { healthz?: Liveness; configResponse?: { status: number; body: string } } = {},
+  { healthz = 'ok', configResponse }: { healthz?: Liveness; configResponse?: { status: number; body: string } } = {},
 ): Promise<void> {
   const underPolicy = underPolicyProject();
   const violations: string[] = [];
@@ -297,8 +291,7 @@ export async function render(
   );
   if (healthz !== 'network') await serveLiveness(page, healthz);
   await page.goto('/');
-  const settled =
-    expected === 'frame' ? page.locator('[data-frame]') : page.locator('[data-configuration-error]');
+  const settled = expected === 'frame' ? page.locator('[data-frame]') : page.locator('[data-configuration-error]');
   await expect(settled).toBeVisible();
   // The bundled face is loaded blocking, so text is not laid out at its final size until it arrives.
   await page.evaluate(() => document.fonts.ready);
@@ -396,7 +389,7 @@ export async function serveModuleData(
 /** What the page asked for, and what it opened, while a test watched. */
 export interface Traffic {
   /** Every request the page issued, by URL and by the kind of thing that issued it. */
-  readonly requests: { url: string; resourceType: string }[];
+  readonly requests: Array<{ url: string; resourceType: string }>;
   /** Every WebSocket the page opened, by URL. */
   readonly channels: string[];
 }
@@ -411,11 +404,9 @@ export interface Traffic {
  * is the one the verification items using this already state for themselves.
  */
 export function watchTraffic(page: Page): Traffic {
-  const requests: { url: string; resourceType: string }[] = [];
+  const requests: Array<{ url: string; resourceType: string }> = [];
   const channels: string[] = [];
-  page.on('request', (request) =>
-    requests.push({ url: request.url(), resourceType: request.resourceType() }),
-  );
+  page.on('request', (request) => requests.push({ url: request.url(), resourceType: request.resourceType() }));
   page.on('websocket', (socket) => channels.push(socket.url()));
   return { requests, channels };
 }
@@ -425,7 +416,7 @@ export function watchTraffic(page: Page): Traffic {
  * itself. `eventsource` is among them because a server-sent-events stream is a request of this kind
  * rather than a WebSocket, and it is exactly the shape a module would take a pushed value over.
  */
-export const ASKING_RESOURCE_TYPES = new Set(['fetch', 'xhr', 'eventsource']);
+const ASKING_RESOURCE_TYPES = new Set(['fetch', 'xhr', 'eventsource']);
 
 /**
  * The paths the page shell asks for on its own account: its configuration, once at mount, and the
@@ -433,7 +424,7 @@ export const ASKING_RESOURCE_TYPES = new Set(['fetch', 'xhr', 'eventsource']);
  * is answered inside the page (`serveLiveness`), so it reaches no listener `watchTraffic` holds; it is
  * named here regardless, so what is left over is attributable to a module whether or not it does.
  */
-export const SHELL_PATHS = new Set(['/config.json', '/healthz']);
+const SHELL_PATHS = new Set(['/config.json', '/healthz']);
 
 /** Every ask that was not the shell's own, by path — what is left is attributable to a module. */
 export function asksBeyondTheShell(traffic: Traffic): string[] {
@@ -457,11 +448,7 @@ export function channelsBeyondTheTier(traffic: Traffic, served?: string): string
   const host = served === undefined ? undefined : new URL(served).host;
   return traffic.channels.filter((channel) => {
     const opened = new URL(channel);
-    return !(
-      opened.host === host &&
-      opened.pathname === '/' &&
-      opened.searchParams.has('token')
-    );
+    return !(opened.host === host && opened.pathname === '/' && opened.searchParams.has('token'));
   });
 }
 

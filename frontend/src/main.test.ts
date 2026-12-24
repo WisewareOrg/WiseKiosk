@@ -6,7 +6,7 @@ vi.mock('./app.css', () => ({}));
 const mount = vi.fn(() => ({}));
 vi.mock('svelte', () => ({ mount }));
 
-// Stands in for the `#app` element index.html serves; main.ts calls `mountApp()` at module scope on
+// Mocks the `#app` element index.html serves; main.ts calls `mountApp()` at module scope on
 // the import below.
 const initialTarget = {} as unknown as HTMLElement;
 const getElementById = vi.fn<(id: string) => HTMLElement | null>(() => initialTarget);

@@ -35,10 +35,7 @@ export function noOpenRides(rides: ParkWaitTimesRide[]): boolean {
     rather than reordering it around the leaderboard's ranking
     (SRS059<!-- The park-wait-times module tours the remaining rides on an interval its configuration
     sets -->). */
-export function remainingRides(
-  rides: ParkWaitTimesRide[],
-  held: ParkWaitTimesRide[],
-): ParkWaitTimesRide[] {
+export function remainingRides(rides: ParkWaitTimesRide[], held: ParkWaitTimesRide[]): ParkWaitTimesRide[] {
   const heldSet = new Set(held);
   return rides.filter((ride) => !heldSet.has(ride));
 }
@@ -50,17 +47,13 @@ export function pageCount(remainingLength: number, tourSize: number): number {
 }
 
 /** The remainder rides one tour page shows: `tourSize` of them from `page`'s offset. */
-export function pageSlice(
-  remaining: ParkWaitTimesRide[],
-  page: number,
-  tourSize: number,
-): ParkWaitTimesRide[] {
+export function pageSlice(remaining: ParkWaitTimesRide[], page: number, tourSize: number): ParkWaitTimesRide[] {
   return remaining.slice(page * tourSize, page * tourSize + tourSize);
 }
 
 /** A page's rides in `tourSize` fixed slots, `null` for each a short last page is missing, so the
     footer beneath does not move up. */
-export function tourSlots(shown: ParkWaitTimesRide[], tourSize: number): (ParkWaitTimesRide | null)[] {
+export function tourSlots(shown: ParkWaitTimesRide[], tourSize: number): Array<ParkWaitTimesRide | null> {
   return Array.from({ length: tourSize }, (_unused, index) => shown[index] ?? null);
 }
 
@@ -76,7 +69,7 @@ export function waitSlot(ride: ParkWaitTimesRide | null): { kind: 'minutes' | 's
     rather than re-read against the host's zone; an unparseable value is shown whole. */
 export function clockTime(iso: string): string {
   const match = /T(\d{2}):(\d{2})/.exec(iso);
-  return match ? `${match[1]}:${match[2]}` : iso;
+  return match ? match.slice(1, 3).join(':') : iso;
 }
 
 /** The hours line's text a header draws: each park's open–close on its own local clock. */
@@ -106,7 +99,7 @@ function cardWidth({ identityWidth, hoursWidth, gap, chrome }: CardHeaderMeasure
     then no card to size. */
 export function uniformCardWidth(measures: CardHeaderMeasure[]): number {
   if (measures.length === 0) return 0;
-  return Math.ceil(Math.max(...measures.map(cardWidth)));
+  return Math.ceil(Math.max(...measures.map((measure) => cardWidth(measure))));
 }
 
 /** This module's icon set — the six parks it ships an icon for, keyed by each park's own pretty name
@@ -115,17 +108,17 @@ export function uniformCardWidth(measures: CardHeaderMeasure[]): number {
     park-wait-times UI design spec § The park icon set). Best-effort: this set is the
     frontend's own, with no shared source to gate it against the backend, so a park the module has no
     key for simply gets the name-only fallback. */
-const ICONS: Record<string, string> = {
-  'Magic Kingdom': castle,
-  Epcot: globe,
-  "Hollywood Studios": sorcererHat,
-  "Animal Kingdom": tree,
-  "Universal Studios": clapperboard,
-  "Islands of Adventure": coaster,
-};
+const ICONS = new Map<string, string>([
+  ['Magic Kingdom', castle],
+  ['Epcot', globe],
+  ['Hollywood Studios', sorcererHat],
+  ['Animal Kingdom', tree],
+  ['Universal Studios', clapperboard],
+  ['Islands of Adventure', coaster],
+]);
 
 /** The park's glyph, or undefined for a park the module has none for — the spec's name-only
     fallback (the park-wait-times UI design spec § The park icon set). */
 export function iconFor(name: string): string | undefined {
-  return ICONS[name];
+  return ICONS.get(name);
 }

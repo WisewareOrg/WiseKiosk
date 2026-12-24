@@ -5,7 +5,7 @@ import baseConfig from './playwright.config.ts';
 // Read by `vite.config.render.ts`'s Istanbul plugin (`requireEnv: true`) when it spawns the dev
 // server below — set before that spawn so only this project's build is instrumented, never
 // `check-render`/`check-render-policy`'s.
-process.env.VITE_COVERAGE = 'true';
+process.env['VITE_COVERAGE'] = 'true';
 
 /**
  * Reruns the render tier's whole test set from `playwright.config.ts` unchanged, distinguished only

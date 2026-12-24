@@ -100,7 +100,7 @@ def load_register(path: Path) -> list[Any]:
     return data
 
 
-def validate_entry(entry: Any, index: int) -> tuple[bool, list[str]]:
+def validate_entry(entry: object, index: int) -> tuple[bool, list[str]]:
     """Validate one raw register entry.
 
     A structurally broken entry (wrong type, missing or extra field) is reported and never examined
@@ -181,7 +181,7 @@ def matches(entry: dict[str, Any], primary_id: str, aliases: list[str]) -> bool:
     return entry["advisory"] == primary_id or entry["advisory"] in aliases
 
 
-def readable_scope(raw: Any) -> str | None:
+def readable_scope(raw: object) -> str | None:
     """Read an entry's own `scope` field defensively.
 
     Read *before* `validate_entry`, so an entry can be routed to the scope that owns it without first

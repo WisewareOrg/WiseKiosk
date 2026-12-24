@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
 
 // The standing liveness canary: an identical request inside the TTL costs
@@ -392,7 +393,7 @@ func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
 		for range callers {
 			callersDone.Go(func() {
 				<-start
-				_, _ = fetched(s, target)
+				errtest.Ignore(fetched(s, target))
 			})
 		}
 		close(start)
@@ -465,7 +466,7 @@ func TestOneHangingSourceDoesNotStallAnother(t *testing.T) {
 	stalled := make(chan struct{})
 	go func() {
 		defer close(stalled)
-		_, _ = fetched(hanging, "https://hanging.test/q")
+		errtest.Ignore(fetched(hanging, "https://hanging.test/q"))
 	}()
 	<-entered
 
@@ -570,7 +571,7 @@ func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			path := c.setUp(t)
-			t.Setenv(secretName+"_FILE", path)
+			t.Setenv(keyName+"_FILE", path)
 
 			mock := newMockSource()
 			clock := newMockClock()
@@ -581,7 +582,7 @@ func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 				t.Fatalf("Outcome = %v, want %v", failure.Outcome, SecretUnresolvable)
 			}
 			message := failure.Error()
-			if !strings.Contains(message, secretName) {
+			if !strings.Contains(message, keyName) {
 				t.Errorf("message = %q, want the secret named", message)
 			}
 			if path != "" && strings.Contains(message, path) {
@@ -604,7 +605,7 @@ func TestAnUnresolvableSecretFailsOnlyItsOwnSource(t *testing.T) {
 }
 
 func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
-	canarytest.Plant(t, secretName)
+	canarytest.Plant(t, keyName)
 
 	mock := newMockSource()
 	s := newSupplier(keyedConfig(), mock, newMockClock().now)
@@ -613,8 +614,8 @@ func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
 
 	// Without this the sweep below passes on a backend that never placed the
 	// secret at all.
-	if placed := mock.headerOf(secretHeader); placed != canary {
-		t.Errorf("upstream saw %s = %q, want the planted value", secretHeader, placed)
+	if placed := mock.headerOf(keyHeader); placed != canary {
+		t.Errorf("upstream saw %s = %q, want the planted value", keyHeader, placed)
 	}
 	if strings.Contains(string(body), canary) {
 		t.Errorf("the body Get returned carries the secret value: %q", body)
@@ -622,7 +623,7 @@ func TestAResolvedSecretReachesUpstreamAndNoResponse(t *testing.T) {
 }
 
 func TestASecretDoesNotFollowARedirect(t *testing.T) {
-	canarytest.Plant(t, secretName)
+	canarytest.Plant(t, keyName)
 
 	var mu sync.Mutex
 	var hosts []string
@@ -632,7 +633,7 @@ func TestASecretDoesNotFollowARedirect(t *testing.T) {
 		defer mu.Unlock()
 		hosts = append(hosts, r.URL.Host)
 		if r.URL.Host == "elsewhere.test" {
-			elsewhereSaw = r.Header.Get(secretHeader)
+			elsewhereSaw = r.Header.Get(keyHeader)
 			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("{}")), Header: http.Header{}}, nil
 		}
 		return &http.Response{
@@ -653,7 +654,7 @@ func TestASecretDoesNotFollowARedirect(t *testing.T) {
 		t.Errorf("hosts called = %v, want only the one the module named", hosts)
 	}
 	if elsewhereSaw != "" {
-		t.Errorf("the redirect target saw %s = %q, want the secret to have stayed behind", secretHeader, elsewhereSaw)
+		t.Errorf("the redirect target saw %s = %q, want the secret to have stayed behind", keyHeader, elsewhereSaw)
 	}
 }
 
@@ -662,27 +663,58 @@ func TestASecretDoesNotFollowARedirect(t *testing.T) {
 // rather than at the request it would fail.
 func TestAnEntryTheFrameworkCannotServePanicsAtConstruction(t *testing.T) {
 	cases := map[string]func(Config) Config{
-		"a secret it does not place": func(cfg Config) Config { cfg.Secret = secretName; return cfg },
+		"a secret it does not place": func(cfg Config) Config { cfg.Secret = keyName; return cfg },
 		"a placement for a secret it does not name": func(cfg Config) Config {
 			cfg.Inject = func(*http.Request, string) {}
 			return cfg
 		},
 	}
 
-	for name, break_ := range cases {
+	for name, spoil := range cases {
 		t.Run(name, func(t *testing.T) {
 			defer func() {
 				if recovered := recover(); recovered == nil {
 					t.Error("construction returned, want a panic")
 				}
 			}()
-			NewSupplier(break_(testConfig()), newMockSource())
+			NewSupplier(spoil(testConfig()), newMockSource())
 		})
 	}
 
 	// Both halves declared is the supplier a keyed source builds, so the panics
 	// above are the half-declared pair and not every secret.
 	NewSupplier(keyedConfig(), newMockSource())
+}
+
+func TestATargetThatIsNotAnAddressIsUnreachableAndCostsNoCall(t *testing.T) {
+	mock := newMockSource()
+	s := NewSupplier(testConfig(), mock)
+
+	failure := failedWith(t, s, "://not an address")
+
+	if failure.Outcome != Unreachable {
+		t.Errorf("outcome = %v, want %v", failure.Outcome, Unreachable)
+	}
+	if calls := mock.count(); calls != 0 {
+		t.Errorf("a target that is no address reached the source %d times, want none", calls)
+	}
+}
+
+func TestABodyThatWillNotCloseIsLoggedAndTheAnswerStands(t *testing.T) {
+	logged := canarytest.CaptureLog(t)
+	transport := roundTrip(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Body: unclosable{strings.NewReader(`{"reading":42}`)}, Header: http.Header{}}, nil
+	})
+	s := NewSupplier(testConfig(), transport)
+
+	got := succeeded(t, s, source)
+
+	if string(got) != `{"reading":42}` {
+		t.Errorf("body = %q, want the source's", got)
+	}
+	if !strings.Contains(logged.String(), "closing a response body") {
+		t.Errorf("log = %q, want the failure to close the body", logged)
+	}
 }
 
 // heldSource is a test server that holds each request until `expected` have
@@ -712,7 +744,7 @@ func newHeldSource(t *testing.T, expected int) *heldSource {
 		case <-allArrived:
 		case <-time.After(time.Second):
 		}
-		_, _ = fmt.Fprint(w, `{"reading":42}`)
+		errtest.Ignore(fmt.Fprint(w, `{"reading":42}`))
 	}))
 	held.Config.ConnState = func(_ net.Conn, state http.ConnState) {
 		if state == http.StateNew {

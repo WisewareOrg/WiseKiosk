@@ -17,6 +17,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 )
 
@@ -191,7 +192,7 @@ func (r *Route[Request, Card]) AskWithin(ctx context.Context, request Request) A
 
 // post posts body, encoded as JSON, carried by ctx, and measures the answer.
 func (r *Route[Request, Card]) post(ctx context.Context, body any) Answered[Card] {
-	encoded, _ := json.Marshal(body)
+	encoded := errtest.Must(json.Marshal(body))
 	recorder := httptest.NewRecorder()
 	r.serve(recorder, httptest.NewRequest(http.MethodPost, r.path, bytes.NewReader(encoded)).WithContext(ctx))
 
@@ -206,7 +207,7 @@ func (r *Route[Request, Card]) post(ctx context.Context, body any) Answered[Card
 		got.Outcome = "unreadable"
 	case recorder.Code != http.StatusNoContent:
 		var failure struct{ Cause string }
-		_ = json.Unmarshal(recorder.Body.Bytes(), &failure)
+		errtest.Ignore(json.Unmarshal(recorder.Body.Bytes(), &failure))
 		got.Outcome = failure.Cause
 	}
 	return got

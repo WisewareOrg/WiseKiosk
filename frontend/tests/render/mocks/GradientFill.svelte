@@ -1,4 +1,6 @@
-<!-- Seed: a region fill spelled as a gradient rather than a solid, above the ceiling. -->
+<!-- @component Seed: a region fill spelled as a gradient rather than a solid, above the ceiling. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="gradient-fill">
   <p class="line">Above the ceiling</p>
 </div>

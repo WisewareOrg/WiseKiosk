@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 // a rejection. This substitutes a mock to drive validate.ts's fallbacks for the three shapes it
 // never produces: no `.errors`, an empty one, and an error with no `.message`.
 vi.mock('virtual:config-validator', () => ({
-  default: Object.assign((): boolean => false, { errors: undefined as ErrorObject[] | null | undefined }),
+  validate: Object.assign((): boolean => false, { errors: undefined as ErrorObject[] | null | undefined }),
 }));
 
-const { default: validate } = await import('virtual:config-validator');
+const { validate } = await import('virtual:config-validator');
 const { validateConfiguration } = await import('./validate');
 
 describe('validateConfiguration, against a validator that reports less than ajv does', () => {
@@ -29,9 +29,7 @@ describe('validateConfiguration, against a validator that reports less than ajv 
   });
 
   it('falls back to a generic message when an error carries none of its own', () => {
-    validate.errors = [
-      { instancePath: '/x', keyword: 'type', params: {}, schemaPath: '#/x' } as ErrorObject,
-    ];
+    validate.errors = [{ instancePath: '/x', keyword: 'type', params: {}, schemaPath: '#/x' }];
 
     const result = validateConfiguration({});
 

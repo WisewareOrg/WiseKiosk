@@ -1,4 +1,6 @@
-<!-- A module whose content fits any region it is given. -->
+<!-- @component A module whose content fits any region it is given. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="fits">
   <p class="line">Fits</p>
 </div>

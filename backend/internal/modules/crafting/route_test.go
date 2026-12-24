@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/hosttest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
@@ -24,7 +25,7 @@ type world struct {
 }
 
 func newWorld() *world {
-	w := &world{hosttest.NewRoute[boundary.CraftingRequest](func(hosts http.RoundTripper) http.HandlerFunc { return NewRoute(hosts).PostApiCrafting },
+	w := &world{hosttest.NewRoute[boundary.CraftingRequest](func(hosts http.RoundTripper) http.HandlerFunc { return NewRoute(hosts).PostAPICrafting },
 		"/api/crafting", func(card boundary.CraftingPayload) string { return card.Title })}
 	for _, c := range crafts {
 		w.stageFeed(c.feedURL, craftingtest.PlainItems(string(c.key[:1]), 6)...)
@@ -118,7 +119,7 @@ func FuzzValidatePlace(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, craft string, position, fromNewest, width, height int) {
 		fuzztest.RunWithin(t, "FuzzValidatePlace", func() error {
-			_, _ = validatePlace(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Position: position, FromNewest: fromNewest, Width: width, Height: height})
+			errtest.Ignore(validatePlace(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Position: position, FromNewest: fromNewest, Width: width, Height: height}))
 			return nil
 		})
 	})

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -22,8 +23,8 @@ import (
 const (
 	// canary is the value planted through the delivery path and swept for.
 	canary = canarytest.Value
-	// canarySecret is the logical name the keyed source's config declares.
-	canarySecret = "WISEKIOSK_TEST_SERVER_KEY"
+	// canaryKeyName is the logical name the keyed source's config declares.
+	canaryKeyName = "WISEKIOSK_TEST_SERVER_KEY"
 	// canaryHeader is where the keyed source's config places the value.
 	canaryHeader = "X-Test-Source-Key"
 	// canaryParam is the second placement the keyed source's config uses.
@@ -57,7 +58,7 @@ func newKeyedSource(t *testing.T) *keyedSource {
 		source.mu.Unlock()
 
 		w.WriteHeader(status)
-		_, _ = fmt.Fprint(w, answer)
+		errtest.Ignore(fmt.Fprint(w, answer))
 	}))
 	t.Cleanup(source.server.Close)
 	return source
@@ -80,7 +81,7 @@ type keyedRequest struct {
 	Station string `json:"station"`
 }
 
-// keyedConfig is the policy of a source needing canarySecret and placing it in
+// keyedConfig is the policy of a source needing canaryKeyName and placing it in
 // both an outbound header and an outbound query parameter.
 func keyedConfig() upstream.Config {
 	return upstream.Config{
@@ -90,7 +91,7 @@ func keyedConfig() upstream.Config {
 		Burst:             10,
 		Timeout:           5 * time.Second,
 		MaxBytes:          1 << 16,
-		Secret:            canarySecret,
+		Secret:            canaryKeyName,
 		Inject: func(request *http.Request, secretValue string) {
 			request.Header.Set(canaryHeader, secretValue)
 			query := request.URL.Query()
@@ -147,7 +148,7 @@ func servedTree(t *testing.T) string {
 	dir := t.TempDir()
 	files := map[string]string{"index.html": indexBody, "config.json": configBody}
 	for name, contents := range files {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(contents), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(contents), 0o600); err != nil {
 			t.Fatalf("writing %s: %v", name, err)
 		}
 	}
@@ -160,7 +161,7 @@ func servedTree(t *testing.T) string {
 // failure — for it, in every response body, every response header value and
 // the captured log output (ADR 0023 rev 2).
 func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
-	canarytest.Plant(t, canarySecret)
+	canarytest.Plant(t, canaryKeyName)
 	logged := canarytest.CaptureLog(t)
 
 	source := newKeyedSource(t)

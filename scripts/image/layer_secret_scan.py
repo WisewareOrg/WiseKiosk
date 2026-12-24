@@ -46,7 +46,7 @@ CANARY_IMAGE = "wisekiosk-canary:layer-secret-scan"
 CANARY_PREFIX = "AKIA"
 CANARY_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 CANARY_LENGTH = 16
-CANARY_PATH = "/tmp/planted"
+CANARY_PATH = "/opt/planted"
 
 
 def fail(problems: list[str]) -> int:

@@ -24,6 +24,8 @@ docs/site/
   generated/              build-time output — regenerated on every build, gitignored
     requirements/items/   one page per requirement item — the definition every id link resolves to
     requirements/{sys,srs,tst}.md  one sheet per document, pulling its items together via needextract
+  vite.config.ts          the dev server's configuration (`just docs-serve`)
+  vite-plugin-docs-site.ts  the dev server's plugin serving the built site; its tests are `vite-plugin-docs-site.test.ts`, run by vitest from this directory
   _build/                 built HTML, gitignored
 ```
 
@@ -42,7 +44,7 @@ Requires the pinned Python packages ([`../../pyproject.toml`](../../pyproject.to
 `uv run --locked` provisions on first use, and the npm packages, installed once from the repo root:
 
 ```sh
-just site-install    # swagger-ui-dist, locked
+just site-install    # swagger-ui-dist, vite and vitest, locked
 just site-build      # regenerate generated/, then build the site with -W
 just check-site      # the CI gate: just site-build, part of `just verify`
 ```

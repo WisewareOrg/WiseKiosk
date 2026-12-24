@@ -4,11 +4,15 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -25,27 +29,27 @@ func newBoard(places int) *board { return &board{Board: New[card](places)} }
 
 // record runs a fill of place at w × h that records /a.jpg with err and holds no card.
 func (b *board) record(place, w, h int, err error) {
-	_, _ = b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
+	errtest.Ignore(b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
 		f.Record("/a.jpg", err)
 		return nil, nil
-	})
+	}))
 }
 
 // done is whether a fill of place at w × h finds /a.jpg answered.
 func (b *board) done(place, w, h int) (done bool) {
-	_, _ = b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
+	errtest.Ignore(b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
 		done = f.Done("/a.jpg")
 		return nil, nil
-	})
+	}))
 	return done
 }
 
 // served is the card place is answered with at w × h, a fill holding a card numbered by the fills run.
 func (b *board) served(place, w, h int) card {
-	got, _ := b.Serve(context.Background(), place, w, h, func(context.Context, Fill) (*card, error) {
+	got := errtest.Must(b.Serve(context.Background(), place, w, h, func(context.Context, Fill) (*card, error) {
 		b.fills++
 		return &card{Title: strconv.Itoa(b.fills)}, nil
-	})
+	}))
 	return *got
 }
 
@@ -134,7 +138,7 @@ func TestAnAmendedCardKeepsTheHeldMomentAndANilOrFailedAmendLeavesThePlace(t *te
 		b := newBoard(1)
 		held := b.served(0, 10, 10)
 		amend := func(amended *card, err error) {
-			_, _ = b.Amend(context.Background(), 0, 10, 10, func(context.Context, Fill, *card) (*card, error) { return amended, err })
+			errtest.Ignore(b.Amend(context.Background(), 0, 10, 10, func(context.Context, Fill, *card) (*card, error) { return amended, err }))
 		}
 
 		time.Sleep(12 * time.Hour)
@@ -164,19 +168,19 @@ func TestASecondServeWaitsWhileAFillRuns(t *testing.T) {
 		b := newBoard(2)
 		release, firstIn, secondIn := make(chan struct{}), false, false
 		go func() {
-			_, _ = b.Serve(context.Background(), 0, 10, 10, func(context.Context, Fill) (*card, error) {
+			errtest.Ignore(b.Serve(context.Background(), 0, 10, 10, func(context.Context, Fill) (*card, error) {
 				firstIn = true
 				<-release
 				return nil, nil
-			})
+			}))
 		}()
 		synctest.Wait()
 
 		go func() {
-			_, _ = b.Serve(context.Background(), 1, 10, 10, func(context.Context, Fill) (*card, error) {
+			errtest.Ignore(b.Serve(context.Background(), 1, 10, 10, func(context.Context, Fill) (*card, error) {
 				secondIn = true
 				return nil, nil
-			})
+			}))
 		}()
 		synctest.Wait()
 		secondInWhileFirstFills := secondIn
@@ -200,12 +204,12 @@ func TestAFillFinishesAndIsHeldAfterItsRequestIsCancelled(t *testing.T) {
 		b := newBoard(1)
 		ctx, cancel := context.WithCancel(context.Background())
 		var seen error
-		_, _ = b.Serve(ctx, 0, 10, 10, func(ctx context.Context, _ Fill) (*card, error) {
+		errtest.Ignore(b.Serve(ctx, 0, 10, 10, func(ctx context.Context, _ Fill) (*card, error) {
 			cancel()
 			time.Sleep(time.Second)
 			seen = ctx.Err()
 			return &card{Title: "held"}, nil
-		})
+		}))
 
 		held := b.served(0, 10, 10)
 
@@ -219,4 +223,37 @@ func TestAFillFinishesAndIsHeldAfterItsRequestIsCancelled(t *testing.T) {
 			t.Errorf("fill ran %d more times, want none: the next Serve is answered from the held card", b.fills)
 		}
 	})
+}
+
+func TestWriteAnswersNoContentForNoCardAndTheCardAsJSONOtherwise(t *testing.T) {
+	none := httptest.NewRecorder()
+	Write[card](none, nil)
+	held := httptest.NewRecorder()
+	Write(held, &card{Title: "held"})
+
+	if none.Code != http.StatusNoContent {
+		t.Errorf("no card: status = %d, want %d", none.Code, http.StatusNoContent)
+	}
+	if held.Code != http.StatusOK || held.Header().Get("Content-Type") != "application/json" || !strings.Contains(held.Body.String(), `"Title":"held"`) {
+		t.Errorf("a card: status = %d, type = %q, body = %q, want its JSON", held.Code, held.Header().Get("Content-Type"), held.Body)
+	}
+}
+
+// refusingWriter is a response writer whose body write fails.
+type refusingWriter struct{ header http.Header }
+
+func (w refusingWriter) Header() http.Header { return w.header }
+func (refusingWriter) WriteHeader(int)       {}
+func (refusingWriter) Write([]byte) (int, error) {
+	return 0, errors.New("refusingWriter: the client is gone")
+}
+
+func TestACardTheClientWillNotTakeIsLoggedAndWritesNothingElse(t *testing.T) {
+	logged := canarytest.CaptureLog(t)
+
+	Write(refusingWriter{header: http.Header{}}, &card{Title: "held"})
+
+	if !strings.Contains(logged.String(), "writing the card") {
+		t.Errorf("log = %q, want the failed write", logged)
+	}
 }

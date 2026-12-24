@@ -1,0 +1,13 @@
+{{/* Registers each operation on a mux and nothing else; see server-middleware.tmpl. */}}
+// ServeMux is the [http.ServeMux] the routes are registered on.
+type ServeMux interface {
+	HandleFunc(pattern string, handler func(http.ResponseWriter, *http.Request))
+	http.Handler
+}
+
+// HandlerFromMux registers the route of every operation of the OpenAPI spec on m, served by si, and
+// returns m.
+func HandlerFromMux(si ServerInterface, m ServeMux) http.Handler {
+{{range .}}	m.HandleFunc({{.Method | httpMethodConstant}}+" "+{{.Path | swaggerUriToStdHttpUri | toGoString}}, si.{{.HandlerName}})
+{{end}}	return m
+}

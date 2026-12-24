@@ -1,4 +1,6 @@
+<!-- @component The crafting module: the projects of each craft, one photo and title to a turn. -->
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import type { CraftingOptions } from '../../config/types';
   import Card from '../../lib/card/Card.svelte';
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
@@ -20,9 +22,7 @@
   const rotationSeconds = $derived(cfg.rotation_interval_seconds);
 
   /** The most turns the three crafts can add up to; the bar draws this many slots. */
-  const capacity = $derived(
-    (cfg.knitting.count as number) + (cfg.sewing.count as number) + (cfg.quilting.count as number),
-  );
+  const capacity = $derived(cfg.knitting.count! + cfg.sewing.count! + cfg.quilting.count!);
 
   const clock = createMarqueeClock();
 
@@ -47,12 +47,18 @@
     <Card status={entry?.available === false ? entry.message : undefined}>
       {#snippet header()}
         <span class="title-column">
-          <span class="title section-label" data-crafting-title use:clock.marquee={title}
-            >{title}</span
-          >
+          <span class="title section-label" data-crafting-title {@attach fromAction(clock.marquee, () => title)}>
+            {title}
+          </span>
         </span>
       {/snippet}
-      <img class="photo" data-crafting-photo use:photoBox={config} src={entry?.available ? entry.photo : undefined} alt="" />
+      <img
+        class="photo"
+        data-crafting-photo
+        {@attach fromAction(photoBox, () => config)}
+        src={entry?.available ? entry.photo : undefined}
+        alt=""
+      />
       {#snippet footer()}
         <ProgressBar count={Math.max(entries.length, 1)} current={carousel.index} {capacity} />
       {/snippet}

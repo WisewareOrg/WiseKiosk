@@ -1,3 +1,5 @@
+<!-- @component The report the page shows in place of the display when its configuration cannot be applied. -->
+
 <script lang="ts">
   import { CONFIGURATION_URL, type ConfigurationOutcome } from '../config/load';
 

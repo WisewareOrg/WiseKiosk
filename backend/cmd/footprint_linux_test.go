@@ -11,6 +11,7 @@ import (
 	"image"
 	"image/jpeg"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -25,6 +26,7 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
@@ -82,15 +84,24 @@ var requests = []struct {
 	{method: http.MethodPost, target: "/api/camping", body: campingPlace, want: http.StatusOK, vary: true},
 }
 
+// numbered is the number suffix spells, or 0 for a suffix that spells none, as the preflight's does.
+func numbered(suffix string) int {
+	n, err := strconv.Atoi(suffix)
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
 // craftingPlace names the place of crafting's largest count that suffix numbers, every one at a box.
 func craftingPlace(suffix string) string {
-	n, _ := strconv.Atoi(suffix)
+	n := numbered(suffix)
 	return fmt.Sprintf(`{"craft":%q,"position":%d,"fromNewest":16,"width":300,"height":200}`, []string{"knitting", "sewing", "quilting"}[n/16%3], n%16+1)
 }
 
 // campingPlace names the place of camping's largest count that suffix numbers, asking its largest photo number.
 func campingPlace(suffix string) string {
-	n, _ := strconv.Atoi(suffix)
+	n := numbered(suffix)
 	return fmt.Sprintf(`{"position":%d,"photos":14,"width":300,"height":200}`, n%24+1)
 }
 
@@ -137,9 +148,7 @@ func craftingHosts(next http.RoundTripper) roundTripFunc {
 
 // smallJPEG is a 64 × 48 grey JPEG, the photo both mood boards' hosts answer with.
 func smallJPEG() []byte {
-	var photo bytes.Buffer
-	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
-	return photo.Bytes()
+	return phototest.Encode(image.NewGray(image.Rect(0, 0, 64, 48)), jpeg.DefaultQuality)
 }
 
 // station is the body naming one station, followed by the suffix a varying
@@ -168,8 +177,8 @@ func issue(server http.Handler, index int, suffix string) *httptest.ResponseReco
 // beside it. An idle sample taken before anything has issued a request is what
 // the descriptor margin is measured against.
 func TestRunningFootprintStaysBounded(t *testing.T) {
-	canarytest.Plant(t, canarySecret)
-	t.Setenv("NPS_API_KEY_FILE", os.Getenv(canarySecret+"_FILE"))
+	canarytest.Plant(t, canaryKeyName)
+	t.Setenv("NPS_API_KEY_FILE", os.Getenv(canaryKeyName+"_FILE"))
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()
 	t.Cleanup(transport.CloseIdleConnections)
@@ -307,7 +316,7 @@ func heapInuseKB(t *testing.T) int {
 
 	var stats runtime.MemStats
 	runtime.ReadMemStats(&stats)
-	return int(stats.HeapInuse / 1024)
+	return int(min(stats.HeapInuse/1024, math.MaxInt))
 }
 
 // openDescriptors counts the entries of /proc/self/fd. The handle the read

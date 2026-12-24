@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import istanbulLibCoverage from 'istanbul-lib-coverage';
 import istanbulLibSourceMaps from 'istanbul-lib-source-maps';
 
-import { RENDER_RAW_DIR } from './harness';
+import { RENDER_RAW_DIR } from './coverage-paths';
 
 // Default imports rather than named ones: these are CommonJS packages, and Playwright's own loader
 // does not always detect their named exports as ESM ones.
@@ -24,6 +24,7 @@ export const RENDER_COVERAGE_FINAL = fileURLToPath(
  * `frontend/scripts/merge-coverage.ts` unions the result with the unit tier's own coverage into one
  * frontend-wide gate and lcov, so this tier reports neither a bar nor a report of its own.
  */
+// eslint-disable-next-line no-restricted-exports -- Playwright loads a global hook by its default export.
 export default async function globalTeardown(): Promise<void> {
   const map = createCoverageMap({});
   let workerFiles: string[];

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
 
 // TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute plants a known value through the
@@ -72,7 +73,7 @@ type travel struct{ records, recordsWithKey, keyInAddress, image, imageKeyInHead
 func (w *world) keyTravel() travel {
 	var got travel
 	for _, request := range w.Seen() {
-		address, _ := url.Parse(request.URL)
+		address := errtest.Must(url.Parse(request.URL))
 		if strings.Contains(request.URL, canarytest.Value) {
 			got.keyInAddress++
 		}

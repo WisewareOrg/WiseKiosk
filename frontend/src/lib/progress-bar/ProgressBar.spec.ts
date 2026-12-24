@@ -36,7 +36,7 @@ for (const [count, current, capacity, drawn] of [
   [3, 1, 8, 8],
   [6, 5, 4, 6],
 ] as const) {
-  test(`draws ${count} segment${count === 1 ? '' : 's'} with only segment ${current} filled, under a capacity of ${capacity ?? 'none'}`, async ({
+  test(`draws ${String(count)} segment${count === 1 ? '' : 's'} with only segment ${String(current)} filled, under a capacity of ${String(capacity ?? 'none')}`, async ({
     page,
   }) => {
     await render(page, barOf(count, current, capacity));

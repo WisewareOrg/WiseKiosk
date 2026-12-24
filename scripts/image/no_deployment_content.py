@@ -44,7 +44,7 @@ CONFIG_PATH = "srv/kiosk/config.json"
 STATIC_ROOT = "srv/kiosk/"
 
 # The name shape ADR 0024 rev 1 gives a secret's delivery, and the file a deployment supplies.
-SECRET_SUFFIX = "_FILE"
+FILE_REFERENCE_SUFFIX = "_FILE"
 CONFIG_NAME = "config.json"
 
 
@@ -195,7 +195,7 @@ def check_environment(image: str, declared: dict[str, str], problems: list[str])
     environment = config.get("Env") or []
     for entry in environment:
         name = entry.split("=", 1)[0]
-        if name.endswith(SECRET_SUFFIX):
+        if name.endswith(FILE_REFERENCE_SUFFIX):
             problems.append(
                 f"the image environment carries {name}, which names a secret's file — a deployment "
                 f"sets that, and an image carrying one is specific to the deployment that set it"
@@ -233,7 +233,7 @@ def main() -> int:
         return fail(problems)
     print(
         f"{members} exported path(s) and {len(environment)} environment entr(ies) in {image}: "
-        f"nothing at /{CONFIG_PATH}, no {SECRET_SUFFIX} variable, no configuration file named, and "
+        f"nothing at /{CONFIG_PATH}, no {FILE_REFERENCE_SUFFIX} variable, no configuration file named, and "
         f"none of the {len(declared)} name(s) the configuration schema declares"
     )
     return 0

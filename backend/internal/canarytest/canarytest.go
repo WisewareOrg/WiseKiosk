@@ -15,7 +15,8 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"testing"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
 
 // Value is planted through the <NAME>_FILE delivery path and swept for in every
@@ -24,13 +25,20 @@ import (
 // planted value and never an accident of the payload.
 const Value = "canary-3f8a-not-in-any-output"
 
+// TB is the part of [testing.TB] the helpers use; a *testing.T and a *testing.B satisfy it. It is declared
+// here because a file not named *_test.go does not import the testing package.
+type TB interface {
+	Helper()
+	TempDir() string
+	Setenv(key, value string)
+	Cleanup(func())
+}
+
 // Plant writes Value to a file only the owner reads and points <name>_FILE at it for the test.
-func Plant(t testing.TB, name string) {
+func Plant(t TB, name string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "secret")
-	if err := os.WriteFile(path, []byte(Value+"\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	errtest.Check(os.WriteFile(path, []byte(Value+"\n"), 0o600))
 	t.Setenv(name+"_FILE", path)
 }
 
@@ -47,6 +55,7 @@ func (l *Log) Write(p []byte) (int, error) {
 	return l.text.Write(p)
 }
 
+// String is what the standard logger has written so far.
 func (l *Log) String() string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -55,7 +64,7 @@ func (l *Log) String() string {
 
 // CaptureLog sends the standard logger's output to the returned Log until the test ends, then restores
 // the writer it replaced.
-func CaptureLog(t testing.TB) *Log {
+func CaptureLog(t TB) *Log {
 	t.Helper()
 	captured, previous := &Log{}, log.Writer()
 	log.SetOutput(captured)

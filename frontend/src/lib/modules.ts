@@ -51,10 +51,12 @@ export const modules: Record<string, ModuleEntry> = {
   clock: { component: Clock },
   weather: {
     component: Weather,
-    // The narrowing is what validation already guarantees rather than an assumption: the schema
-    // requires a weather placement to carry its location, and the configuration has been through
-    // that schema before any of this runs. The two names are taken off it and handed over one at a
-    // time, so the request body carries the point and nothing else the placement holds.
+    /**
+     * The narrowing is what validation already guarantees rather than an assumption: the schema
+     * requires a weather placement to carry its location, and the configuration has been through
+     * that schema before any of this runs. The two names are taken off it and handed over one at a
+     * time, so the request body carries the point and nothing else the placement holds.
+     */
     read: (config, options) => {
       const { lat, lon } = (config as WeatherOptions).location;
       return postApiWeather({ lat, lon }, options);
@@ -67,13 +69,19 @@ export const modules: Record<string, ModuleEntry> = {
   },
   park_wait_times: {
     component: ParkWaitTimes,
-    // The narrowing is what validation already guarantees: the schema requires a placement to
-    // name its parks, so the whole list is handed over in one request body rather than one call
-    // per park (the module reads several parks per answer, unlike weather's one point).
+    /**
+     * The narrowing is what validation already guarantees: the schema requires a placement to
+     * name its parks, so the whole list is handed over in one request body rather than one call
+     * per park (the module reads several parks per answer, unlike weather's one point).
+     */
     read: (config, options) => {
       const { parks, use_default_blacklist, blacklist } = config as ParkWaitTimesOptions;
       return postApiParkWaitTimes(
-        { parks, useDefaultBlacklist: use_default_blacklist, blacklist },
+        {
+          parks,
+          ...(use_default_blacklist === undefined ? {} : { useDefaultBlacklist: use_default_blacklist }),
+          ...(blacklist === undefined ? {} : { blacklist }),
+        },
         options,
       );
     },

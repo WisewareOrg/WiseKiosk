@@ -5,6 +5,7 @@ import { ParkWaitTimesState, type ParkWaitTimesRide } from '../../lib/boundary/c
 import {
   clockTime,
   heldRides,
+  hoursText,
   iconFor,
   noOpenRides,
   pageCount,
@@ -136,6 +137,13 @@ describe('waitSlot', () => {
     expect(waitSlot(ride('a', 45))).toEqual({ kind: 'minutes', text: '45' });
   });
 
+  it('reads an operating ride with no wait as minutes with no text', () => {
+    expect(waitSlot({ name: 'a', state: ParkWaitTimesState.Operating, waitMinutes: null })).toEqual({
+      kind: 'minutes',
+      text: '',
+    });
+  });
+
   it('reads a ride that is not operating as a state, with the state as its text', () => {
     expect(waitSlot(ride('a', ParkWaitTimesState.Down))).toEqual({ kind: 'state', text: 'Down' });
   });
@@ -153,6 +161,12 @@ describe('clockTime', () => {
 
   it('shows a value that carries no HH:MM whole, rather than refusing to draw it', () => {
     expect(clockTime('not-a-timestamp')).toBe('not-a-timestamp');
+  });
+});
+
+describe('hoursText', () => {
+  it('draws a park’s open and close times on its own local clock, as one range', () => {
+    expect(hoursText({ open: '2026-09-15T09:00:00-04:00', close: '2026-09-15T18:30:00-04:00' })).toBe('09:00–18:30');
   });
 });
 

@@ -51,7 +51,7 @@ func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
 		"Sewing Tips and Tricks", "Basics and Tutorials", "Reference Information", "Sewing Charity List", "Sewing Company Profiles", "Sewing Designers",
 		"Beginner Basics", "Techniques & Videos", "Quilt Companies", "Organizing", "Quilt for Charity", "Monthly Quilting Favorites", "Sew a Quilt",
 	} {
-		if got, _ := parseFeed(craftingtest.Feed(craftingtest.Item{Title: "a post", Categories: []string{category}})); len(got) != 0 {
+		if got := parsedPost(t, craftingtest.Item{Title: "a post", Categories: []string{category}}); len(got) != 0 {
 			t.Errorf("a post filed under %q is a candidate, want it left out", category)
 		}
 	}
@@ -90,12 +90,23 @@ func TestATitleWordMarksAPostOnlyAsAWholeWord(t *testing.T) {
 		{"ebook2 Mitten Pack", nil, true},
 	}
 	for _, row := range rows {
-		got, _ := parseFeed(craftingtest.Feed(craftingtest.Item{Title: row.title, Categories: row.categories}))
+		got := parsedPost(t, craftingtest.Item{Title: row.title, Categories: row.categories})
 
 		if kept := len(got) == 1; kept != row.kept {
 			t.Errorf("the title %q: kept = %t, want %t", row.title, kept, row.kept)
 		}
 	}
+}
+
+// parsedPost is the candidates parseFeed reads from a feed of the one post.
+func parsedPost(t *testing.T, post craftingtest.Item) []project {
+	t.Helper()
+
+	got, err := parseFeed(craftingtest.Feed(post))
+	if err != nil {
+		t.Fatalf("parseFeed err = %v, want none", err)
+	}
+	return got
 }
 
 // FuzzParseFeed drives parseFeed with bytes (`check-fuzz`, docs/CI.md § Backend fuzz), seeded from

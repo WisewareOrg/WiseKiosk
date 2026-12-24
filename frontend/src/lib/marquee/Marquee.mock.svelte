@@ -1,10 +1,13 @@
 <!--
+  @component
   Mocks the shared marquee action for `src/lib/marquee/marquee.spec.ts`. One column per entry of the
   placement's `names` option, each a fixed width, so a name overflows or fits by its length alone.
   The swap button reverses the names in place, so a column's text changes without its node being
   replaced.
 -->
 <script module lang="ts">
+  import { fromAction } from 'svelte/attachments';
+
   import { createMarqueeClock } from './marquee-clock';
 
   const clock = createMarqueeClock();
@@ -13,7 +16,7 @@
 <script lang="ts">
   import type { CommonProps } from '../modules';
 
-  let { config }: CommonProps = $props();
+  const { config }: CommonProps = $props();
   let swapped = $state(false);
   const configured = $derived((config as { names?: string[] }).names ?? []);
   const names = $derived(swapped ? [...configured].reverse() : configured);
@@ -23,7 +26,7 @@
 <div class="host" data-lib-marquee-host>
   {#each names as name, index (index)}
     <span class="column" data-column>
-      <span class="text" use:clock.marquee={name}>{name}</span>
+      <span class="text" {@attach fromAction(clock.marquee, () => name)}>{name}</span>
     </span>
   {/each}
 </div>

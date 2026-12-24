@@ -6,8 +6,18 @@ const SHELL = '[data-module="host-shell"]';
 const TURN = `${SHELL} [data-host-turn]`;
 
 for (const row of [
-  { state: 'loading', options: { loading: 'Reading things…' }, drawn: `${SHELL} [data-module-loading]`, text: 'Reading things…' },
-  { state: 'unavailable', options: { unavailable: 'The things did not answer.' }, drawn: `${SHELL} [data-module-unavailable]`, text: 'The things did not answer.' },
+  {
+    state: 'loading',
+    options: { loading: 'Reading things…' },
+    drawn: `${SHELL} [data-module-loading]`,
+    text: 'Reading things…',
+  },
+  {
+    state: 'unavailable',
+    options: { unavailable: 'The things did not answer.' },
+    drawn: `${SHELL} [data-module-unavailable]`,
+    text: 'The things did not answer.',
+  },
 ] as const) {
   test(`draws ${row.state}`, async ({ page }) => {
     await render(page, { modules: [{ region: 'middle_center', module: 'lib-mood-board', options: row.options }] });

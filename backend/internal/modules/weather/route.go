@@ -9,10 +9,10 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// WeatherRoute is this module's whole footprint in the shared tree: the
+// Route is this module's whole footprint in the shared tree: the
 // generated server interface is what obliges the method below to exist. Build
 // one with NewRoute.
-type WeatherRoute struct {
+type Route struct {
 	route upstream.Route[boundary.WeatherRequest, boundary.WeatherPayload]
 }
 
@@ -21,9 +21,9 @@ type WeatherRoute struct {
 // The request is pre-set to NaN: a coordinate still NaN after a decode is one
 // the body did not carry, JSON having no NaN literal to write, which is
 // distinct from a coordinate of nought.
-func NewRoute(transport http.RoundTripper) WeatherRoute {
+func NewRoute(transport http.RoundTripper) Route {
 	openMeteo := upstream.NewSupplier(Config(), transport)
-	return WeatherRoute{route: upstream.Route[boundary.WeatherRequest, boundary.WeatherPayload]{
+	return Route{route: upstream.Route[boundary.WeatherRequest, boundary.WeatherPayload]{
 		Module: Module,
 		New:    func() boundary.WeatherRequest { return boundary.WeatherRequest{Lat: math.NaN(), Lon: math.NaN()} },
 		Fetch: func(ctx context.Context, request boundary.WeatherRequest) (boundary.WeatherPayload, error) {
@@ -32,12 +32,12 @@ func NewRoute(transport http.RoundTripper) WeatherRoute {
 	}}
 }
 
-// PostApiWeather serves the schema's POST /api/weather. What a request carries
+// PostAPIWeather serves the schema's POST /api/weather. What a request carries
 // is the generated request body, so the two names in it are the schema's and are
 // spelled nowhere in this package; what this module judges is the point they
 // stand for
 // (SRS043<!-- The weather module declares the known-good constraint the location it is asked about must satisfy -->).
-func (wr WeatherRoute) PostApiWeather(w http.ResponseWriter, r *http.Request) {
+func (wr Route) PostAPIWeather(w http.ResponseWriter, r *http.Request) {
 	wr.route.ServeHTTP(w, r)
 }
 

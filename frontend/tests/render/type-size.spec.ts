@@ -27,9 +27,7 @@ test('renders no text below the floor, read against the viewport', async ({ page
 
   for (const element of text) {
     const fraction = element.fontSizePx / viewportHeight;
-    expect(fraction, `${element.element} at ${element.fontSizePx}px`).toBeGreaterThanOrEqual(
-      TYPE_SIZE_FLOOR,
-    );
+    expect(fraction, `${element.element} at ${String(element.fontSizePx)}px`).toBeGreaterThanOrEqual(TYPE_SIZE_FLOOR);
   }
 });
 
@@ -47,9 +45,7 @@ test('holds the floor over the backend-unreachable report too', async ({ page })
 
   for (const element of text) {
     const fraction = element.fontSizePx / viewportHeight;
-    expect(fraction, `${element.element} at ${element.fontSizePx}px`).toBeGreaterThanOrEqual(
-      TYPE_SIZE_FLOOR,
-    );
+    expect(fraction, `${element.element} at ${String(element.fontSizePx)}px`).toBeGreaterThanOrEqual(TYPE_SIZE_FLOOR);
   }
 });
 

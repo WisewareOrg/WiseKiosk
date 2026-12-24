@@ -10,6 +10,7 @@ import (
 	// The decoders registered here are the source types admitted, recorded in
 	// docs/contracts/module-contract.md § Writing the module's requirements.
 	_ "image/png"
+	"math"
 	"math/bits"
 	"net/url"
 	"strings"
@@ -55,16 +56,16 @@ func Process(body []byte, boxWidth, boxHeight int) ([]byte, error) {
 	// The photo is wider than the box when W*boxHeight > H*boxWidth. The products are exact in 128
 	// bits, because the box has no upper bound. Each quotient is at most the photo's own side.
 	bounds := img.Bounds()
-	photoWidth, photoHeight := uint64(bounds.Dx()), uint64(bounds.Dy())
-	hiWide, loWide := bits.Mul64(photoWidth, uint64(boxHeight))
-	hiTall, loTall := bits.Mul64(photoHeight, uint64(boxWidth))
+	photoWidth, photoHeight := unsigned(bounds.Dx()), unsigned(bounds.Dy())
+	hiWide, loWide := bits.Mul64(photoWidth, unsigned(boxHeight))
+	hiTall, loTall := bits.Mul64(photoHeight, unsigned(boxWidth))
 	cutWidth, cutHeight := bounds.Dx(), bounds.Dy()
 	if hiWide > hiTall || hiWide == hiTall && loWide > loTall {
-		quotient, _ := bits.Div64(hiTall, loTall, uint64(boxHeight))
-		cutWidth = int(max(quotient, 1))
+		quotient, _ := bits.Div64(hiTall, loTall, unsigned(boxHeight))
+		cutWidth = signed(max(quotient, 1))
 	} else {
-		quotient, _ := bits.Div64(hiWide, loWide, uint64(boxWidth))
-		cutHeight = int(max(quotient, 1))
+		quotient, _ := bits.Div64(hiWide, loWide, unsigned(boxWidth))
+		cutHeight = signed(max(quotient, 1))
 	}
 	left := bounds.Min.X + (bounds.Dx()-cutWidth)/2
 	top := bounds.Min.Y + (bounds.Dy()-cutHeight)/2
@@ -85,6 +86,12 @@ func Process(body []byte, boxWidth, boxHeight int) ([]byte, error) {
 	}
 	return encoded.Bytes(), nil
 }
+
+// unsigned is n as a uint64; a side the caller guarantees is at least 1 is never clamped.
+func unsigned(n int) uint64 { return uint64(max(n, 0)) }
+
+// signed is n as an int; a quotient bounded by a photo's own side is never clamped.
+func signed(n uint64) int { return int(min(n, math.MaxInt)) }
 
 // HostPath is the path, with any query, of an https address on host with no userinfo and no
 // explicit port; it reports false for any other address.

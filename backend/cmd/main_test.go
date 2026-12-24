@@ -34,7 +34,7 @@ const indexBody = "<!doctype html><div id=\"app\"></div>"
 func assembled(t *testing.T, transport http.RoundTripper, api http.Handler) http.Handler {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte(indexBody), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte(indexBody), 0o600); err != nil {
 		t.Fatalf("writing the index: %v", err)
 	}
 	return newServer(transport, staticserve.New(http.Dir(dir)), api)
@@ -276,5 +276,31 @@ func TestRunServesUntilTheListenerFails(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), wantErr.Error()) {
 		t.Errorf("run: stderr = %q, want it to contain %q", stderr.String(), wantErr.Error())
+	}
+}
+
+func TestMainExitsWithWhatRunReturnsOverTheProcessArgumentsAndStderr(t *testing.T) {
+	originalExit, originalArgs, originalStderr := exit, os.Args, os.Stderr
+	t.Cleanup(func() { exit, os.Args, os.Stderr = originalExit, originalArgs, originalStderr })
+	stderr, err := os.CreateTemp(t.TempDir(), "stderr")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := stderr.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	exitCode := -1
+	exit = func(code int) { exitCode = code }
+	os.Args, os.Stderr = []string{"wisekiosk", "-no-such-flag"}, stderr
+
+	main()
+
+	if exitCode != 2 {
+		t.Errorf("main exited with %d, want 2 for a flag run does not know", exitCode)
+	}
+	if written, err := os.ReadFile(stderr.Name()); err != nil || !strings.Contains(string(written), "no-such-flag") {
+		t.Errorf("stderr = %q, %v, want the flag named", written, err)
 	}
 }

@@ -1,4 +1,4 @@
-import validate from 'virtual:config-validator';
+import { validate } from 'virtual:config-validator';
 
 import type { WiseKioskDisplayConfiguration } from './types';
 
@@ -9,6 +9,7 @@ export interface ConfigurationFault {
   readonly what: string;
 }
 
+/** What validating a configuration came to: the configuration, filled with its defaults, or every fault found. */
 export type ValidationResult =
   | { readonly valid: true; readonly configuration: WiseKioskDisplayConfiguration }
   | { readonly valid: false; readonly faults: readonly ConfigurationFault[] };
@@ -26,12 +27,10 @@ export function validateConfiguration(value: unknown): ValidationResult {
     return { valid: true, configuration: value as WiseKioskDisplayConfiguration };
   }
 
-  const faults = (validate.errors ?? []).map(
-    (error): ConfigurationFault => ({
-      where: error.instancePath,
-      what: describe(error),
-    }),
-  );
+  const faults = (validate.errors ?? []).map((error): ConfigurationFault => ({
+    where: error.instancePath,
+    what: describe(error),
+  }));
 
   // A validator that rejects a value and reports nothing would otherwise render an empty report,
   // which reads as a page that decided nothing rather than one that rejected the configuration.
@@ -45,13 +44,13 @@ export function validateConfiguration(value: unknown): ValidationResult {
 function describe(error: { keyword: string; message?: string; params: Record<string, unknown> }) {
   const message = error.message ?? 'is not valid';
   if (error.keyword === 'additionalProperties') {
-    return `${message}: ${String(error.params.additionalProperty)}`;
+    return `${message}: ${String(error.params['additionalProperty'])}`;
   }
-  if (error.keyword === 'enum' && Array.isArray(error.params.allowedValues)) {
-    return `${message}: ${error.params.allowedValues.join(', ')}`;
+  if (error.keyword === 'enum' && Array.isArray(error.params['allowedValues'])) {
+    return `${message}: ${error.params['allowedValues'].join(', ')}`;
   }
   if (error.keyword === 'required') {
-    return `${message}: ${String(error.params.missingProperty)}`;
+    return `${message}: ${String(error.params['missingProperty'])}`;
   }
   return message;
 }

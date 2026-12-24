@@ -17,6 +17,7 @@ import (
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/hosttest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
@@ -58,7 +59,7 @@ type world struct {
 func newWorld(t testing.TB) *world { return build(t, nil) }
 
 // newSeededWorld is the world whose draws are a uniform pick from a seeded source, so a run repeats.
-func newSeededWorld(t testing.TB) *world { return build(t, rand.New(rand.NewPCG(1, 2)).IntN) }
+func newSeededWorld(t testing.TB) *world { return build(t, rand.New(rand.NewPCG(1, 2)).IntN) } // #nosec G404 -- a seeded source so a run repeats; it protects nothing.
 
 func build(t testing.TB, pick func(int) int) *world {
 	canarytest.Plant(t, keyName)
@@ -66,7 +67,7 @@ func build(t testing.TB, pick func(int) int) *world {
 	if pick == nil {
 		pick = w.pick
 	}
-	w.Route = hosttest.NewRoute[boundary.CampingRequest](func(hosts http.RoundTripper) http.HandlerFunc { return newRoute(hosts, pick).PostApiCamping },
+	w.Route = hosttest.NewRoute[boundary.CampingRequest](func(hosts http.RoundTripper) http.HandlerFunc { return newRoute(hosts, pick).PostAPICamping },
 		"/api/camping", func(card boundary.CampingPayload) string { return card.Name })
 	w.stage(campingtest.CampgroundN(1), campingtest.CampgroundN(2), campingtest.CampgroundN(3), campingtest.CampgroundN(4), campingtest.CampgroundN(5), campingtest.CampgroundN(6))
 	return w
@@ -182,7 +183,7 @@ func FuzzValidatePlace(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, position, photos, width, height int) {
 		fuzztest.RunWithin(t, "FuzzValidatePlace", func() error {
-			_ = validatePlace(boundary.CampingRequest{Position: position, Photos: photos, Width: width, Height: height})
+			errtest.Ignore(validatePlace(boundary.CampingRequest{Position: position, Photos: photos, Width: width, Height: height}))
 			return nil
 		})
 	})

@@ -59,15 +59,11 @@ test.describe('the assembled page', () => {
     expect([...laidOut.keys()].sort()).toEqual([...EXPECTED.keys()].sort());
   });
 
-  test('renders each module in the region named for it, and nothing a region was not given', async ({
-    page,
-  }) => {
+  test('renders each module in the region named for it, and nothing a region was not given', async ({ page }) => {
     const occupancy = await page.evaluate(() =>
       [...document.querySelectorAll('[data-region]')].map((region) => ({
         region: region.getAttribute('data-region') ?? '',
-        mocks: [...region.querySelectorAll('[data-mock]')].map(
-          (mock) => mock.getAttribute('data-mock') ?? '',
-        ),
+        mocks: [...region.querySelectorAll('[data-mock]')].map((mock) => mock.getAttribute('data-mock') ?? ''),
       })),
     );
 
@@ -84,7 +80,7 @@ test.describe('the assembled page', () => {
         return [...region.querySelectorAll('[data-mock]')].map((mock) => {
           const inner = mock.getBoundingClientRect();
           return {
-            where: `${mock.getAttribute('data-mock')} in ${region.getAttribute('data-region')}`,
+            where: `${String(mock.getAttribute('data-mock'))} in ${String(region.getAttribute('data-region'))}`,
             inside:
               inner.left >= outer.left - 0.5 &&
               inner.right <= outer.right + 0.5 &&
@@ -146,10 +142,8 @@ test.describe('the assembled page', () => {
     const boxes = [...(await regionBoxes(page))];
     expect(boxes.length).toBeGreaterThan(1);
 
-    for (let first = 0; first < boxes.length; first += 1) {
-      for (let second = first + 1; second < boxes.length; second += 1) {
-        const [oneName, one] = boxes[first];
-        const [otherName, other] = boxes[second];
+    for (const [first, [oneName, one]] of boxes.entries()) {
+      for (const [otherName, other] of boxes.slice(first + 1)) {
         expect(overlaps(one, other), `${oneName} over ${otherName}`).toBe(false);
       }
     }

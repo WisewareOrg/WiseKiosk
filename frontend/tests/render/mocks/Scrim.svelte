@@ -1,4 +1,6 @@
-<!-- Seed: a shadow lifting a glyph off its background, above the ceiling. -->
+<!-- @component Seed: a shadow lifting a glyph off its background, above the ceiling. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="scrim">
   <p class="line">Above the ceiling</p>
 </div>

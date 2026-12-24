@@ -1,5 +1,6 @@
 import { untrack } from 'svelte';
 
+/** The rotation a mood board shows: the turn on screen and where it sits in the cycle. */
 export interface Carousel<T> {
   /** The first turn whose key is at least the position held, else the first: a landing read neither restarts nor holds. */
   readonly current: T | undefined;
@@ -27,14 +28,16 @@ export function createCarousel<T>(options: {
 
   $effect(() => {
     untrack(options.onTurn);
-    const advance = setInterval(() => {
+    const advance = globalThis.setInterval(() => {
       if (current !== undefined) {
         const next = turns.find((turn) => options.key(turn) > options.key(current)) ?? turns[0];
-        at = options.key(next);
+        if (next !== undefined) at = options.key(next);
       }
       untrack(options.onTurn);
     }, options.seconds() * 1000);
-    return () => clearInterval(advance);
+    return () => {
+      globalThis.clearInterval(advance);
+    };
   });
 
   return {

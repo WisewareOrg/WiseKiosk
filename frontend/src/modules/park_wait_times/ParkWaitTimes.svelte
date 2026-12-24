@@ -1,3 +1,4 @@
+<!-- @component The park-wait-times module: a grid of park cards advancing together on one tick. -->
 <script lang="ts" module>
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
 
@@ -7,6 +8,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
 
   import type { ParkWaitTimesOptions } from '../../config/types';
   import type { ParkWaitTimesPayload } from '../../lib/boundary/client';
@@ -24,17 +26,19 @@
   const pwtPayload = $derived(payload as Payload<ParkWaitTimesPayload>);
 
   /** Schema default filled by ajv's `useDefaults` (vite-plugin-config-validator.ts). */
-  const rotationSeconds = $derived(pwtConfig.rotation_interval_seconds as number);
+  const rotationSeconds = $derived(pwtConfig.rotation_interval_seconds!);
 
   /** SRS072<!-- The park-wait-times module advances every card's tour together --> */
   let tick = $state(0);
   $effect(() => {
     clock.start();
-    const toggle = setInterval(() => {
+    const toggle = globalThis.setInterval(() => {
       tick++;
       clock.start();
     }, rotationSeconds * 1000);
-    return () => clearInterval(toggle);
+    return () => {
+      globalThis.clearInterval(toggle);
+    };
   });
 
   /** Read once: fixed at config load. */
@@ -52,20 +56,20 @@
   /** The widest header, measured off the rendered boxes (`uniformCardWidth`, park_wait_times.ts;
       ./README.md § The grid — constant card, configured shape). */
   $effect(() => {
-    void pwtPayload;
+    if (pwtPayload.state !== 'ok') return;
     const grid = gridEl;
     if (grid === undefined || grid === null) return;
     // `.hours` is drawn only where the park has hours.
     const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
-      const identity = cell.querySelector('.identity') as HTMLElement;
-      const card = cell.querySelector('[data-card]') as HTMLElement;
-      const header = cell.querySelector('[data-card-header]') as HTMLElement;
+      const identity = cell.querySelector('.identity')!;
+      const card = cell.querySelector('[data-card]')!;
+      const header = cell.querySelector('[data-card-header]')!;
       const hours = cell.querySelector('[data-pwt-hours]');
-      const cardStyle = getComputedStyle(card);
+      const cardStyle = globalThis.getComputedStyle(card);
       return {
         identityWidth: identity.getBoundingClientRect().width,
         hoursWidth: hours === null ? null : hours.getBoundingClientRect().width,
-        gap: parseFloat(getComputedStyle(header).columnGap),
+        gap: parseFloat(globalThis.getComputedStyle(header).columnGap),
         chrome:
           parseFloat(cardStyle.paddingLeft) +
           parseFloat(cardStyle.paddingRight) +
@@ -73,7 +77,7 @@
           parseFloat(cardStyle.borderRightWidth),
       };
     });
-    grid.style.setProperty('--pwt-card-width', `${uniformCardWidth(measures)}px`);
+    grid.style.setProperty('--pwt-card-width', `${String(uniformCardWidth(measures))}px`);
   });
 </script>
 
@@ -88,7 +92,7 @@
         class="grid"
         data-pwt-grid
         bind:this={gridEl}
-        use:gridShape={{ columns: gridColumns, rows: gridRows }}
+        {@attach fromAction(gridShape, () => ({ columns: gridColumns, rows: gridRows }))}
       >
         {#each pwtPayload.data.parks as park, index (index)}
           <ParkCard {park} icon={iconFor(park.name)} {tick} {clock} />

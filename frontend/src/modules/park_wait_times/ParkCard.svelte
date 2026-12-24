@@ -1,4 +1,7 @@
+<!-- @component One park's card: its name, hours and the rides with the longest current waits. -->
 <script lang="ts">
+  import { createRawSnippet } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import type { ParkWaitTimesPark, ParkWaitTimesRide } from '../../lib/boundary/client';
   import {
     heldRides,
@@ -23,8 +26,7 @@
     icon,
     tick,
     clock,
-  }: { park: ParkWaitTimesPark; icon: string | undefined; tick: number; clock: MarqueeClock } =
-    $props();
+  }: { park: ParkWaitTimesPark; icon: string | undefined; tick: number; clock: MarqueeClock } = $props();
 
   /** Composition, not configuration (./README.md § The card, top to bottom). */
   const HELD_COUNT = 3;
@@ -46,6 +48,9 @@
   const page = $derived(tick % pageCount);
   const shown = $derived(pageSlice(remaining, page, TOUR_SIZE));
   const tourSlots = $derived(tourSlotsOf(shown, TOUR_SIZE));
+
+  /** The park's bundled .svg, inlined, as the closed card's icon. */
+  const closedIcon = createRawSnippet(() => ({ render: () => `<span data-pwt-icon>${icon ?? ''}</span>` }));
 </script>
 
 {#snippet rideRow(ride: ParkWaitTimesRide | null)}
@@ -53,17 +58,19 @@
     <span
       class="ride-name-text"
       /* SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> */
-      use:clock.marquee={ride?.name ?? ''}
-    >{ride?.name ?? '\u00a0'}</span>
+      {@attach fromAction(clock.marquee, () => ride?.name ?? '')}
+    >
+      {ride?.name ?? '\u00a0'}
+    </span>
   </span>
-  {@const wait = waitSlot(ride)}
+  {const wait = $derived(waitSlot(ride))}
   <span
-    class="wait"
-    class:tabular-figures={wait.kind === 'minutes'}
-    class:state={wait.kind === 'state'}
+    class={['wait', { 'tabular-figures': wait.kind === 'minutes', state: wait.kind === 'state' }]}
     data-pwt-wait
-    data-pwt-wait-kind={wait.kind}>{wait.text}</span
+    data-pwt-wait-kind={wait.kind}
   >
+    {wait.text}
+  </span>
 {/snippet}
 
 {#snippet fullCardSkeleton()}
@@ -81,11 +88,6 @@
     </ol>
     <ProgressBar count={1} current={0} />
   </div>
-{/snippet}
-
-{#snippet closedIcon()}
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-  <span data-pwt-icon>{@html icon}</span>
 {/snippet}
 
 <li data-pwt-card data-pwt-park={park.name}>

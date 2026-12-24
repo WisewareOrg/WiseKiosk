@@ -68,17 +68,16 @@ def fail(problems: list[str], message: str) -> None:
     problems.append(message)
 
 
-def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     """Run a command, capturing its text output.
 
     Args:
         cmd: The command and its arguments.
-        **kwargs: Further keyword arguments for `subprocess.run`.
 
     Returns:
         The completed process.
     """
-    return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
+    return subprocess.run(cmd, capture_output=True, text=True)
 
 
 # --- signature ----------------------------------------------------------------------------------
@@ -617,7 +616,7 @@ def main() -> int:
         step_provenance(ref, digest, os.environ["COMMIT"], problems)
     elif args.step == "sbom":
         step_sbom(ref, digest, problems)
-    elif args.step == "attached":
+    else:
         step_attached(ref, digest, os.environ["ARTIFACT_DIR"], problems)
 
     if problems:

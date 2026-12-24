@@ -41,14 +41,14 @@ test('draws the frame and the header band at the values the shared card is ruled
       paddingLeft: parseFloat(style.paddingLeft),
       paddingRight: parseFloat(style.paddingRight),
       borders: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].map(
-        parseFloat,
+        (length) => parseFloat(length),
       ),
       radii: [
         style.borderTopLeftRadius,
         style.borderTopRightRadius,
         style.borderBottomRightRadius,
         style.borderBottomLeftRadius,
-      ].map(parseFloat),
+      ].map((length) => parseFloat(length)),
     };
   });
 
@@ -59,14 +59,16 @@ test('draws the frame and the header band at the values the shared card is ruled
       paddingBottom: parseFloat(style.paddingBottom),
       dividerWidth: parseFloat(style.borderBottomWidth),
       dividerStyle: style.borderBottomStyle,
-      margins: [style.marginTop, style.marginRight, style.marginBottom, style.marginLeft].map(parseFloat),
+      margins: [style.marginTop, style.marginRight, style.marginBottom, style.marginLeft].map((length) =>
+        parseFloat(length),
+      ),
     };
   });
 
   const gaps = await card.evaluate((el) => {
     const stacked = [el.querySelector('[data-card-header]')!, ...el.querySelectorAll('.frame > .body > *')];
     const boxes = stacked.map((child) => child.getBoundingClientRect());
-    return boxes.slice(1).map((box, index) => box.top - boxes[index].bottom);
+    return boxes.slice(1).map((box, index) => box.top - (boxes[index]?.bottom ?? Number.NaN));
   });
 
   expect(frame.boxSizing, 'content-box, the ruled value').toBe('content-box');
@@ -105,8 +107,9 @@ test('draws no header band without a header, the body starting at the frame inse
   await expect(page.locator(LINE).first(), 'and the lines are visible').toBeVisible();
 
   const inset = await page.locator(CARD).evaluate((el) => {
-    const first = el.children[0].getBoundingClientRect();
-    return first.top - el.getBoundingClientRect().top;
+    const first = el.children[0];
+    if (!first) throw new Error('the card has no children');
+    return first.getBoundingClientRect().top - el.getBoundingClientRect().top;
   });
   expect(inset, 'the first line sits at the border and the top padding, with nothing above it').toBeCloseTo(
     2 * stroke + sm,
@@ -133,7 +136,7 @@ test('draws its icon and status as one group centred on the card', async ({ page
         iconAboveLabel: icon.bottom <= label.top + 1,
       };
     },
-    [LABEL, ICON],
+    [LABEL, ICON] as [string, string],
   );
   expect(Math.abs(offsets.iconX), 'the icon is on the horizontal middle').toBeLessThanOrEqual(1);
   expect(Math.abs(offsets.labelX), 'so is the label').toBeLessThanOrEqual(1);
@@ -145,9 +148,9 @@ test('hides its body while keeping the room it takes', async ({ page }) => {
   await render(page, statusCard());
 
   await expect(page.locator(BODY_LINE)).toHaveCount(3);
-  const visibilities = await page.locator(BODY_LINE).evaluateAll((lines) =>
-    lines.map((line) => getComputedStyle(line).visibility),
-  );
+  const visibilities = await page
+    .locator(BODY_LINE)
+    .evaluateAll((lines) => lines.map((line) => getComputedStyle(line).visibility));
   expect(visibilities, 'every body line is hidden').toEqual(['hidden', 'hidden', 'hidden']);
   await expect(page.locator(`${HOST_STATUS} ${STATUS}`).locator(LABEL), 'the label is not').toBeVisible();
 });
@@ -177,7 +180,7 @@ test('draws the same elements with a status as without, its footer still shown',
       const shape = (el: Element): unknown => ({
         tag: el.tagName,
         data: el.getAttributeNames().filter((name) => name.startsWith('data-')),
-        children: [...el.children].map(shape),
+        children: [...el.children].map((child) => shape(child)),
       });
       return shape(card);
     });

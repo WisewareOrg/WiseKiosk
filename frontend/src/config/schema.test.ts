@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
  */
 describe('the configuration schema', () => {
   it('carries no keyword ajv strict mode does not recognise', () => {
-    const schema: AnySchema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8'));
+    const schema = JSON.parse(readFileSync(new URL('./schema.json', import.meta.url), 'utf8')) as AnySchema;
 
     expect(() => new Ajv2020({ strict: true }).compile(schema)).not.toThrow();
   });

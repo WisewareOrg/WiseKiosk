@@ -1,6 +1,6 @@
 import type { CampingOptions } from '../../config/types';
 import { postApiCamping, type CampingPayload, type postApiCampingResponseError } from '../../lib/boundary/client';
-import { createPlaceReader, objectUrls, type Cause, type Entries, type Reading } from '../../lib/moodboard/read';
+import { createPlaceReader, objectUrls, type Cause, type Entries } from '../../lib/moodboard/read';
 
 /**
  * One turn of the rotation: a campground with its photos as object URLs, or the failure of the read
@@ -22,9 +22,6 @@ export type CampingEntry =
 /** The reading the component draws: the entries in rotation order, computed on each access. */
 export type CampingEntries = Entries<CampingEntry>;
 
-/** Camping's `Reading`. */
-export type CampingReading = Reading<CampingEntry, postApiCampingResponseError>;
-
 /** The failure wording by why the first place has no campground. */
 const WORDING = {
   failed: 'Campgrounds unavailable',
@@ -32,20 +29,17 @@ const WORDING = {
   unread: 'Campgrounds not loaded',
 } as const satisfies Record<Cause, string>;
 
-type Ask = { position: number; photos: number };
+interface Ask {
+  position: number;
+  photos: number;
+}
 type AvailableCard = Omit<Extract<CampingEntry, { available: true }>, 'place'>;
 
-/**
- * The camping reading, over `createPlaceReader`, with each photo an object URL the component draws.
- * A read none of whose places returns a campground, and every place answered, is one failure entry
- * worded by the cause the first place met.
- */
-export const { read: readCamping, photoBox } = createPlaceReader<
-  Ask,
-  AvailableCard,
-  CampingEntry,
-  postApiCampingResponseError
->({
+type CampingReader = ReturnType<
+  typeof createPlaceReader<Ask, AvailableCard, CampingEntry, postApiCampingResponseError>
+>;
+
+const reader = createPlaceReader<Ask, AvailableCard, CampingEntry, postApiCampingResponseError>({
   asks: (config) => {
     const { count, photos_per_campground: photos } = config as Required<CampingOptions>;
     return Array.from({ length: count }, (_, at) => ({ position: at + 1, photos }));
@@ -59,7 +53,11 @@ export const { read: readCamping, photoBox } = createPlaceReader<
     }
     return answer.status === 204 ? { kind: 'none' } : { kind: 'failed', failure: answer };
   },
-  release: (card) => card.photos.forEach((photo) => URL.revokeObjectURL(photo)),
+  release: (card) => {
+    card.photos.forEach((photo) => {
+      URL.revokeObjectURL(photo);
+    });
+  },
   entries: (places, asks) => {
     const cards = asks.flatMap((_, place): CampingEntry[] => {
       const answer = places.get(place);
@@ -72,3 +70,13 @@ export const { read: readCamping, photoBox } = createPlaceReader<
       : [];
   },
 });
+
+/**
+ * The camping reading, over `createPlaceReader`, with each photo an object URL the component draws.
+ * A read none of whose places returns a campground, and every place answered, is one failure entry
+ * worded by the cause the first place met.
+ */
+export const readCamping: CampingReader['read'] = reader.read;
+
+/** The element action that gives the reader the box its photo is drawn in. */
+export const photoBox: CampingReader['photoBox'] = reader.photoBox;

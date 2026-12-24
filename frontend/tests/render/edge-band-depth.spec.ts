@@ -32,7 +32,7 @@ async function clearance(page: import('@playwright/test').Page) {
 }
 
 for (const depth of DEPTHS) {
-  test(`holds the regions ${depth}% of the display's height off every edge`, async ({ page }) => {
+  test(`holds the regions ${String(depth)}% of the display's height off every edge`, async ({ page }) => {
     const fixture: Fixture = { edge_band: depth, modules: PLACEMENTS };
     await render(page, fixture);
 

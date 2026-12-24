@@ -60,7 +60,7 @@ def fail(problems: list[str]) -> int:
     return 1
 
 
-def run(command: list[str], failures: list[str], **kwargs) -> str | None:
+def run(command: list[str], failures: list[str], env: dict[str, str] | None = None) -> str | None:
     """Run a discovery command and return its stdout.
 
     A runner that cannot be run and one that exits non-zero are the same case here: neither
@@ -69,13 +69,13 @@ def run(command: list[str], failures: list[str], **kwargs) -> str | None:
     Args:
         command: The command line to run in the repository root.
         failures: Collects the reason when the command yields no stdout.
-        **kwargs: Further keyword arguments for `subprocess.run`.
+        env: The environment for the command, or None to inherit this process's.
 
     Returns:
         The command's stdout, or None with the reason recorded in `failures`.
     """
     try:
-        finished = subprocess.run(command, cwd=ROOT, capture_output=True, **kwargs)
+        finished = subprocess.run(command, cwd=ROOT, capture_output=True, env=env)
     except OSError as error:
         failures.append(f"{command[0]} could not be run ({error}) — this measured no reach")
         return None
@@ -215,7 +215,7 @@ def playwright_reach(config: str, failures: list[str]) -> set[str]:
                 "--reporter=json",
             ],
             failures,
-            env={**os.environ, "PLAYWRIGHT_JSON_OUTPUT_NAME": str(report)},
+            {**os.environ, "PLAYWRIGHT_JSON_OUTPUT_NAME": str(report)},
         )
         if stdout is None:
             return set()

@@ -1,5 +1,7 @@
+<!-- @component The camping module: each campground's photo turn then its text turn, or the message of a closed card. -->
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
 
   import type { CampingOptions } from '../../config/types';
   import Card from '../../lib/card/Card.svelte';
@@ -53,7 +55,11 @@
   const closed = $derived(current?.kind === 'closed' ? current.message : undefined);
   const name = $derived(campground?.name ?? '\u00a0');
   const parkLine = $derived(
-    campground === undefined ? '\u00a0' : campground.state === '' ? campground.park : `${campground.park} · ${campground.state}`,
+    campground === undefined
+      ? '\u00a0'
+      : campground.state === ''
+        ? campground.park
+        : `${campground.park} · ${campground.state}`,
   );
 
   /** Which of the current campground's photos the photo turn shows; one image element whatever their number. */
@@ -62,14 +68,17 @@
   const shown = $derived(photos.length > 0 ? photos[photo % photos.length] : undefined);
 
   /** Keyed on the turn alone, never on the entries, so a landing read neither restarts the steps nor holds them. */
-  const turnId = $derived(current === undefined ? '' : `${current.kind}${current.key}`);
+  const turnId = $derived(current === undefined ? '' : `${current.kind}${String(current.key)}`);
   $effect(() => {
-    void turnId;
     photo = 0;
-    const count = untrack(() => (current?.kind === 'photo' ? current.entry.photos.length : 0));
+    const count = turnId.startsWith('photo')
+      ? untrack(() => (current?.kind === 'photo' ? current.entry.photos.length : 0))
+      : 0;
     if (count <= 1) return;
-    const step = setInterval(() => (photo += 1), (untrack(() => rotationSeconds) * 1000) / count);
-    return () => clearInterval(step);
+    const step = globalThis.setInterval(() => (photo += 1), (untrack(() => rotationSeconds) * 1000) / count);
+    return () => {
+      globalThis.clearInterval(step);
+    };
   });
 
   /** The rotation opens on a campground's photo turn: after the first reading, and after loading or a failed read. */
@@ -92,23 +101,25 @@
       {#snippet header()}
         <span class="lines">
           <span class="column">
-            <span class="name section-label" data-camping-title use:clock.marquee={name}>{name}</span>
+            <span class="name section-label" data-camping-title {@attach fromAction(clock.marquee, () => name)}>
+              {name}
+            </span>
           </span>
           <span class="column second-line">
-            <span class="park" data-camping-park use:clock.marquee={parkLine}>{parkLine}</span>
+            <span class="park" data-camping-park {@attach fromAction(clock.marquee, () => parkLine)}>{parkLine}</span>
           </span>
         </span>
       {/snippet}
       <div class="bodies">
-        <div class="photos" class:hidden={current?.kind !== 'photo'} data-camping-photos>
-          <img class="photo" data-camping-photo use:photoBox={config} src={shown} alt="" />
+        <div class={['photos', { hidden: current?.kind !== 'photo' }]} data-camping-photos>
+          <img class="photo" data-camping-photo {@attach fromAction(photoBox, () => config)} src={shown} alt="" />
         </div>
-        <div class="text" class:hidden={current?.kind !== 'text'} data-camping-text>
+        <div class={['text', { hidden: current?.kind !== 'text' }]} data-camping-text>
           <div class="prose">
-            <p class:none={campground?.parkDescription === ''} data-camping-park-description>
+            <p class={{ none: campground?.parkDescription === '' }} data-camping-park-description>
               {campground?.parkDescription ?? ''}
             </p>
-            <span class="rule" class:none={campground?.parkDescription === ''} data-camping-divider></span>
+            <span class={['rule', { none: campground?.parkDescription === '' }]} data-camping-divider></span>
             <p data-camping-description>{campground?.description ?? ''}</p>
           </div>
         </div>
