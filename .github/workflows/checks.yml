@@ -156,6 +156,9 @@ jobs:
       - name: Install the frontend toolchain into the silo (frontend/), locked
         run: npm --prefix frontend ci
 
+      - name: Install the docs site's toolchain into its silo (docs/site/), locked, so the dead-test detector can ask its runner
+        run: just site-install
+
       - name: Install the browser the render tier drives
         run: just render-install
 
@@ -336,20 +339,3 @@ jobs:
 
       - name: The backend cross-compiles for armv6l and the application comes up serving natively on it
         run: just smoke-native
-
-  secret-scan:
-    name: secret-scan
-    # gitleaks-action refuses merge_group; a one-PR group's commits were scanned on the PR and are
-    # scanned again by the push to main (docs/CI.md § Secret scanning).
-    if: github.event_name != 'merge_group'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0 # the scan walks a commit range, which a shallow clone does not carry
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

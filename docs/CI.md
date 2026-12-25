@@ -429,25 +429,18 @@ the vulnerability ids it names are recorded verbatim so a reviewer can rebuild i
 
 ## Secret scanning
 
-A pull request, and every push to the default branch, is scanned for committed credentials, and a
-finding fails the merge. The scan walks **the commits the event carries** rather than the tree at its
-tip — the pull request's own commits, or the commits a push delivered — so a secret added and then
-removed within one branch still fails: the value is compromised from the moment it is pushed, and the
-commit that removes it changes nothing.
+Every commit reachable from the checked-out `HEAD` is scanned for committed credentials by the `secret_scan`
+check of the `wise-ci` job (`gitleaks git` with wise-ci's own rule configuration; the repository's
+`.gitleaksignore` and `gitleaks:allow` markers are gitleaks's own), and a finding fails the job. The scan walks
+the whole history, merges and second parents included, so a secret added and then removed within one branch
+still fails: the value is compromised from the moment it is pushed, and the commit that removes it changes
+nothing. The job runs on `pull_request`, `push` to `main`, `merge_group` and a weekly schedule, and its checkout
+holds the full history. No licence secret is involved.
 
-The merge queue's `merge_group` run skips the scan: the pinned `gitleaks-action` refuses that event,
-and a group holds exactly one pull request, whose commits its own pull-request run scanned and the
-push to `main` that lands it scans again.
-
-**What that shape does not reach**, and what may therefore not be read into a green result: history
-behind the branch point, which this gate does not re-read; a commit reachable only through a merge's
-second parent, because the walk follows first parents and skips merges; and the tail of a range longer
-than the event's own commit list, which is only as long as the API page or the webhook payload that
-carries it — a batch push or a force-push after a rebase reaches that bound without being
-remarkable. The scan is pattern-based besides, so it catches the credential shapes it holds rules for
-and nothing reports what it missed. It raises the cost of committing a credential; it is not an
-assertion that the repository holds none, and the delivery rules the tree carries stand independently
-of it.
+The scan is pattern-based: it catches the credential shapes it holds rules for and nothing reports what it
+missed. It raises the cost of committing a credential; it is not an assertion that the repository holds none,
+and the delivery rules the tree carries stand independently of it. A test that needs a value shaped like a
+credential builds it at run time from parts, so the source holds no such literal.
 
 **What no check here decides.** GitHub's own secret scanning and its push protection are repository
 settings rather than files. Reading one directly means reading `security_and_analysis` on the
@@ -1145,7 +1138,7 @@ already decided, which is what makes it a check and not a want.
   A recipe's `[doc()]` string and a step's `name:` label a check and do not restate its assertion,
   which is this document's.
   **The CI steps below are exceptions with no local form**, named here and machine-checked nowhere:
-  secret scanning (gitleaks — walks history a checkout's tree does not carry), `branch`, `pr_title` and
+  `branch`, `pr_title` and
   `repo_floor` (wise-ci checks run by the `wise-ci` job with no local form at all — no PR title or
   repository ruleset exists locally), the lychee link check, the zizmor and actionlint
   workflow audits (each run from a digest-pinned image; docker is not assumed on a contributor
