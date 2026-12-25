@@ -2,7 +2,10 @@
 
 [tests]
 # Test code though no word of its path says so: left out of the Python coverage report (docs/TESTING.md,
-# "Test plumbing"). Each is proven by its recorded run under scripts/cases/ or its own run in CI.
+# "Test plumbing"). A gate is proven by a recorded run: its file under scripts/cases/, or the seeded run in
+# the pull request that stated it (the Doorstop validator); a harness by its own CI job. verify_metadata.py
+# and verify_release.py run only on a pushed release, in publish.yml's verify job: no seeded run covers them,
+# and scripts/cases/publish-verify.md records their runs by hand against a published digest.
 test-code = [
   # Gates: each judges the repository, never runs in the product.
   "scripts/check-dead-test.py",
