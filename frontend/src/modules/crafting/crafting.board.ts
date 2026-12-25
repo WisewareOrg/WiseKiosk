@@ -11,7 +11,7 @@ const CRAFTS = ['knitting', 'sewing', 'quilting'] as const satisfies readonly Cr
 export type Place = string | ModuleAnswer;
 
 /** Crafting's own fields of the turn shown. */
-interface Fields {
+export interface Fields {
   srcs: string[];
   titleBottom: number;
   photoTop: number | null;

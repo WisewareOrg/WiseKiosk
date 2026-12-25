@@ -44,10 +44,10 @@ export const base64 = (bytes: string): string => Buffer.from(bytes).toString('ba
 const timedOut = (): DOMException => new DOMException('the request’s deadline', 'TimeoutError');
 
 /** A module's read as the host calls it. */
-type Read = (config: ModuleOptions, options?: RequestInit) => Promise<unknown>;
+export type Read = (config: ModuleOptions, options?: RequestInit) => Promise<unknown>;
 
 /** The module's `photoBox` action, as the component applies it to its photo element. */
-type PhotoBox = (element: HTMLElement, config: ModuleOptions) => unknown;
+export type PhotoBox = (element: HTMLElement, config: ModuleOptions) => unknown;
 
 /**
  * What a module gives its mock: its read, its photo-box action, how a request names its place, and the

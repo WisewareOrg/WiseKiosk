@@ -28,7 +28,7 @@ export interface MarqueeClock {
 }
 
 /** What `marquee` hands back: the re-measure for a changed text, and the release of the column. */
-interface MarqueeScroll {
+export interface MarqueeScroll {
   update: (text: string) => void;
   destroy: () => void;
 }

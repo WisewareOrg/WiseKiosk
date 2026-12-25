@@ -35,7 +35,8 @@ interface Ask {
 }
 type AvailableCard = Omit<Extract<CampingEntry, { available: true }>, 'place'>;
 
-type CampingReader = ReturnType<
+/** The reader `createPlaceReader` builds for camping. */
+export type CampingReader = ReturnType<
   typeof createPlaceReader<Ask, AvailableCard, CampingEntry, postApiCampingResponseError>
 >;
 

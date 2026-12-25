@@ -52,7 +52,8 @@ interface Ask {
 }
 type AvailableCard = Omit<Extract<CraftingEntry, { available: true }>, 'place'>;
 
-type CraftingReader = ReturnType<
+/** The reader `createPlaceReader` builds for crafting. */
+export type CraftingReader = ReturnType<
   typeof createPlaceReader<Ask, AvailableCard, CraftingEntry, postApiCraftingResponseError>
 >;
 

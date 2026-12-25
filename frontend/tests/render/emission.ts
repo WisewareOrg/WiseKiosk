@@ -11,7 +11,7 @@ export const EMISSION_CEILING = 0.06;
 export const TYPE_SIZE_FLOOR = 0.014;
 
 /** One emitting surface of one element, with what it emits. */
-interface Surface {
+export interface Surface {
   readonly element: string;
   readonly property: string;
   readonly colour: string;
@@ -19,7 +19,7 @@ interface Surface {
 }
 
 /** A computed value the reader could not resolve to a colour — a failure, never a skip. */
-interface Unreadable {
+export interface Unreadable {
   readonly element: string;
   readonly property: string;
   readonly value: string;
@@ -27,7 +27,7 @@ interface Unreadable {
 }
 
 /** One element the page presents text in. */
-interface TextElement {
+export interface TextElement {
   readonly element: string;
   readonly text: string;
   readonly colour: string;

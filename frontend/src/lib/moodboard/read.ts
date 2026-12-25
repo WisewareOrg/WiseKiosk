@@ -4,7 +4,7 @@ import type { ModuleOptions } from '../../config/types';
 import { REQUEST_TIMEOUT_MS } from '../liveness';
 
 /** The box a photo is drawn in, in device pixels. */
-interface Box {
+export interface Box {
   readonly width: number;
   readonly height: number;
 }

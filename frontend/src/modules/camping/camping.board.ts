@@ -5,7 +5,7 @@ import type { ModuleAnswer } from '../../lib/payload';
 import { boardTest, photoAt, type BoardModule, type Turn } from '../../../tests/render/moodboard-page';
 
 /** A campground as one place answers it; the photos are the number it carries. */
-type Campground = Omit<CampingPayload, 'mediaType' | 'photos'> & { photos?: number };
+export type Campground = Omit<CampingPayload, 'mediaType' | 'photos'> & { photos?: number };
 
 /** What a place answers: a campground, or a module answer standing for a failure or an empty reading. */
 export type Place = Campground | ModuleAnswer;
@@ -55,7 +55,7 @@ export const camping: BoardModule<Place, Fields> = {
 };
 
 /** A paragraph of the text turn: what it says, whether it is drawn, and where it sits. */
-interface Paragraph {
+export interface Paragraph {
   text: string;
   visible: boolean;
   top: number;
@@ -63,7 +63,7 @@ interface Paragraph {
 }
 
 /** Camping's own fields of the turn shown. */
-interface Fields {
+export interface Fields {
   kind: 'closed' | 'photo' | 'text';
   park: string;
   parkDescription: Paragraph;
