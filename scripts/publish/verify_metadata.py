@@ -36,6 +36,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from common import CheckError, imagetools_inspect, read_children
 
@@ -61,11 +62,21 @@ problems = []
 surfaces_checked = 0
 
 
-def fail(message):
+def fail(message: str) -> None:
+    """Record a problem.
+
+    Args:
+        message: The problem text.
+    """
     problems.append(message)
 
 
-def declared_levels():
+def declared_levels() -> list[str]:
+    """Read the annotation levels the publish workflow declares.
+
+    Returns:
+        The declared level names, or an empty list (with a problem recorded) when none can be read.
+    """
     path = ROOT / WORKFLOW
     if not path.is_file():
         fail(f"{WORKFLOW} is absent, so this read no declaration")
@@ -80,7 +91,14 @@ def declared_levels():
     return levels
 
 
-def check_surface(name, annotations, commit):
+def check_surface(name: str, annotations: dict[str, str] | None, commit: str) -> None:
+    """Check one annotation surface for the nine keys and the release commit, counting it when it passes.
+
+    Args:
+        name: The surface's label in problem messages.
+        annotations: The surface's annotations, or None when it has none.
+        commit: The release commit `.revision` must equal.
+    """
     global surfaces_checked
     if not annotations:
         fail(f"{name}: carries no annotations")
@@ -96,7 +114,18 @@ def check_surface(name, annotations, commit):
     surfaces_checked += 1
 
 
-def check_labels(ref, digest, children, commit):
+def check_labels(ref: str, digest: str, children: list[dict[str, str]], commit: str) -> int:
+    """Check every platform child's image-config labels for the nine keys and the release commit.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+        children: The index's platform children, as `read_children` returns them.
+        commit: The release commit `.revision` must equal.
+
+    Returns:
+        The number of child configs that passed.
+    """
     try:
         image = imagetools_inspect(ref, digest, format="{{json .Image}}")
     except CheckError as error:
@@ -143,7 +172,92 @@ def check_labels(ref, digest, children, commit):
     return child_checked
 
 
-def main():
+def index_raw(ref: str, digest: str, cache: dict[str, dict[str, Any] | None]) -> dict[str, Any] | None:
+    """Fetch the index's raw manifest once, recording a problem if it cannot be read.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+        cache: The manifests already fetched, keyed by digest.
+
+    Returns:
+        The parsed manifest, or None when it could not be read.
+    """
+    if digest not in cache:
+        try:
+            cache[digest] = imagetools_inspect(ref, digest, raw=True)
+        except CheckError as error:
+            fail(str(error))
+            cache[digest] = None
+    return cache[digest]
+
+
+def check_manifest_level(ref: str, children: list[dict[str, str]], commit: str) -> None:
+    """Check each platform child's own manifest annotations.
+
+    Args:
+        ref: The image reference, without a digest.
+        children: The index's platform children, as `read_children` returns them.
+        commit: The release commit `.revision` must equal.
+    """
+    for child in children:
+        try:
+            raw = imagetools_inspect(ref, child["digest"], raw=True)
+        except CheckError as error:
+            fail(str(error))
+            continue
+        check_surface(f"manifest {child['digest']}", raw.get("annotations"), commit)
+
+
+def check_descriptor_level(raw: dict[str, Any], children: list[dict[str, str]], commit: str) -> None:
+    """Check each platform child's descriptor annotations as recorded inside the index.
+
+    Args:
+        raw: The index's raw manifest.
+        children: The index's platform children, as `read_children` returns them.
+        commit: The release commit `.revision` must equal.
+    """
+    descriptors = {entry.get("digest"): entry for entry in raw.get("manifests", [])}
+    for child in children:
+        descriptor = descriptors.get(child["digest"])
+        if descriptor is None:
+            fail(f"manifest-descriptor {child['digest']}: not found among the index's manifests")
+            continue
+        check_surface(f"manifest-descriptor {child['digest']}", descriptor.get("annotations"), commit)
+
+
+def check_levels(ref: str, digest: str, children: list[dict[str, str]], levels: list[str], commit: str) -> None:
+    """Check every declared annotation level against its surface.
+
+    Args:
+        ref: The image reference, without a digest.
+        digest: The index digest, sha256:<hex>.
+        children: The index's platform children, as `read_children` returns them.
+        levels: The declared level names.
+        commit: The release commit `.revision` must equal.
+    """
+    cache: dict[str, dict[str, Any] | None] = {}
+    for level in levels:
+        if level == "index":
+            raw = index_raw(ref, digest, cache)
+            if raw is not None:
+                check_surface(f"index {digest}", raw.get("annotations"), commit)
+        elif level == "manifest":
+            check_manifest_level(ref, children, commit)
+        elif level == "manifest-descriptor":
+            raw = index_raw(ref, digest, cache)
+            if raw is not None:
+                check_descriptor_level(raw, children, commit)
+        else:
+            fail(f"{WORKFLOW}: unrecognised annotation level {level!r}")
+
+
+def main() -> int:
+    """Check every declared annotation level and every child's labels for the index named by the environment.
+
+    Returns:
+        The process exit status.
+    """
     ref = os.environ["REF"]
     digest = os.environ["DIGEST"]
     commit = os.environ["COMMIT"]
@@ -157,46 +271,7 @@ def main():
         fail(f"the pushed index {ref}@{digest} names no platform child")
 
     levels = declared_levels()
-
-    index_raw_cache = {}
-
-    def index_raw():
-        if digest not in index_raw_cache:
-            try:
-                index_raw_cache[digest] = imagetools_inspect(ref, digest, raw=True)
-            except CheckError as error:
-                fail(str(error))
-                index_raw_cache[digest] = None
-        return index_raw_cache[digest]
-
-    for level in levels:
-        if level == "index":
-            raw = index_raw()
-            if raw is not None:
-                check_surface(f"index {digest}", raw.get("annotations"), commit)
-        elif level == "manifest":
-            for child in children:
-                try:
-                    raw = imagetools_inspect(ref, child["digest"], raw=True)
-                except CheckError as error:
-                    fail(str(error))
-                    continue
-                check_surface(f"manifest {child['digest']}", raw.get("annotations"), commit)
-        elif level == "manifest-descriptor":
-            raw = index_raw()
-            if raw is None:
-                continue
-            descriptors = {entry.get("digest"): entry for entry in raw.get("manifests", [])}
-            for child in children:
-                descriptor = descriptors.get(child["digest"])
-                if descriptor is None:
-                    fail(f"manifest-descriptor {child['digest']}: not found among the index's manifests")
-                    continue
-                check_surface(
-                    f"manifest-descriptor {child['digest']}", descriptor.get("annotations"), commit
-                )
-        else:
-            fail(f"{WORKFLOW}: unrecognised annotation level {level!r}")
+    check_levels(ref, digest, children, levels, commit)
 
     if levels and surfaces_checked == 0:
         fail("no annotation surface was successfully checked")

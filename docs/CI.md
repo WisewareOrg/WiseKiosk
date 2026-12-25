@@ -27,8 +27,8 @@ Not everything CI does is a gate. These produce material a person acts on.
   which open at once. The `version:` pin of mise itself repeats in each `jdx/mise-action` step, and a
   Renovate regex manager moves every copy in one pull request. Renovate's default title convention,
   `chore(deps): …`, is already a Conventional Commit, so
-  `process-gates.yml`'s `pr-title` job runs over it like any other pull request; the exemptions that
-  job carries are
+  the `wise-ci` job's `pr_title` row runs over it like any other pull request; the exemptions that
+  check carries are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-009), not restated here. Renovate also keeps one open Dependency Dashboard issue, carrying no
   milestone or type label; the ticket gates are
@@ -46,13 +46,14 @@ Not everything CI does is a gate. These produce material a person acts on.
 
 ## First-party source scanning
 
-[`../.github/workflows/codeql.yml`](../.github/workflows/codeql.yml)'s `codeql` job runs CodeQL's
-default code-scanning suite over the project's own source, on every pull request, every push to
-`main`, and weekly (so a dormant branch is still covered) — one leg per language: Go
-(`build-mode: autobuild`), Svelte/TypeScript, Python, and the workflow files under
-`.github/workflows` (CodeQL's `actions` language; `scripts/` is first-party source too, reached by
-the other three). No `queries:` input: the action's own default is the code-scanning suite, so
-widening to a named suite later is a visible diff rather than a silent one.
+The `codeql` job of [`../.github/workflows/wise-ci.yml`](../.github/workflows/wise-ci.yml) runs
+CodeQL's default code-scanning suite over the project's own source, on every pull request, every push
+to `main`, every merge-queue entry, and weekly (so a dormant branch is still covered) — one leg per
+language the tree holds, as `uv run --locked wise-ci --codeql-matrix` prints them: Go
+(`build-mode: autobuild`), Svelte/TypeScript, Python and the workflow files (`actions`). `scripts/`
+is first-party source too, reached by the Go, Svelte/TypeScript and Python legs. The workflow is
+wise-ci's, copied unchanged; no `queries:` input, so the action's own default, the code-scanning
+suite, is what runs.
 
 **Failing on any finding at any severity is two repository settings, not a file this gate can
 assert.** The per-language legs above fail only on an execution error; the check that fails on a
@@ -79,31 +80,35 @@ This mechanises the security review a solo project has no second reader to perfo
 Every source package's linters run as blocking checks. **No linter is advisory-only** — a lint gate
 that reports without failing degrades to noise within a release.
 
-- Go: `golangci-lint`'s default linter set (errcheck, govet, ineffassign, staticcheck, unused), the
-  production invocation, non-zero exit asserted; plus `depguard`, confining every non-test backend
-  file — generated code included — to the standard library, `golang.org/x` and this module's own
-  packages. Its allow-list holds what passed
+- Go: the `wise-ci` job's `go` check runs golangci-lint with the shared configuration (wise-ci's
+  `wise_ci/go/README.md`). What it lacks is `depguard`'s allow-list, and `check-lint-go` holds that
+  alone: [`../backend/.golangci.yml`](../backend/.golangci.yml) enables `depguard` and nothing else,
+  confining every non-test backend file — generated code included, golangci-lint's generated-file
+  skip being off — to the standard library, `golang.org/x` and this module's own packages. Its
+  allow-list holds what passed
   [ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)'s bounded-resource rule, so
-  a package outside it fails until it is judged against that rule. The configuration disables
-  golangci-lint's generated-file skip outright and re-excludes a generated file from the five
-  linters named above by path, so depguard alone still inspects one. Recorded in
+  a package outside it fails until it is judged against that rule. Recorded in
   [`../scripts/cases/check-lint-go.md`](../scripts/cases/check-lint-go.md).
-- Frontend: `eslint` (flat config, recommended sets; every spec file takes `test` from the render
-  harness rather than `@playwright/test`, which
-  TST117<!-- A routine update neither adds nor removes an element --> rests on), non-zero exit
-  asserted; `svelte-check`
-  (`--tsgo`), non-zero exit asserted; and the whole-project TypeScript typecheck (`tsc --noEmit`,
-  TS 7), non-zero exit asserted. Recorded in
-  [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md) and
-  [`../scripts/cases/check-typecheck-frontend.md`](../scripts/cases/check-typecheck-frontend.md).
+- Frontend: the `wise-ci` job's `typescript` check runs ESLint with the shared configuration, Prettier,
+  `tsc` and `svelte-check` over every tracked TypeScript and Svelte file (wise-ci's
+  `wise_ci/typescript/README.md`). What the shared configuration lacks is the render tier's two import
+  conventions — every spec file takes `test` from the render harness rather than `@playwright/test`,
+  which TST117<!-- A routine update neither adds nor removes an element --> rests on, and a mood-board
+  module's spec moves the clock only through its board — and `check-lint-frontend` holds those alone:
+  `frontend/eslint.config.ts` carries nothing else, and runs as `eslint --no-inline-config .`, since
+  every `eslint-disable` in the tree names a rule only the shared configuration runs (and the shared
+  check reports a disable that suppresses nothing). Recorded in
+  [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md).
 
-**TypeScript runs two versions side by side.** `typescript-eslint` refuses TS 7 and `svelte-check`'s
-own `--tsgo` mode requires TS 6 installed beside it — Microsoft's documented TS 7 side-by-side
-transition. So the `typescript` devDependency is the newest TS 6 release, exact-pinned, consumed by
-`eslint` and `svelte-check`; TS 7 stays reachable under the exact alias
-`@typescript/native@npm:typescript@7.0.2`, which `check-typecheck-frontend` invokes by explicit path.
-The alias claims `node_modules/.bin/tsc`, so a bare `tsc` now resolves to TS 7 rather than to a
-decided version — every recipe that means a specific one invokes it by path.
+`frontend/tsconfig.json` carries the compiler options of the shared TypeScript check's `strict.json`
+(`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`,
+`noFallthroughCasesInSwitch`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`,
+`noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `allowUnusedLabels: false`):
+the shared `tsc` extends the repository's file with `strict.json`, but its ESLint's type-aware rules
+read the repository's file alone, so without the copy they read other types than `tsc`. Its `include`
+also names `vite.config.*.ts`. `docs/site/` carries vitest, a `tsconfig.json` with the same options
+and `vite-plugin-docs-site.ts` with `vite-plugin-docs-site.test.ts`. The frontend unit tier runs under
+the Node the shared check provides as well as under the Node `mise.toml` pins.
 
 ## Backend build, vet and tests
 
@@ -175,7 +180,7 @@ but that detection did not resolve inside this tier's ten-second search in testi
 graceful end-of-run reliably arrived first, silently dropping the hung input rather than reporting it
 (`scripts/cases/check-fuzz.md` records the runs this was measured against). So each target wraps its
 own call in a one-second per-input wall-clock deadline (`fuzztest.RunWithin`, in the shared
-`backend/internal/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
+`backend/internal/test/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
 names the target that hung, rather than leaning on a mechanism that arrives too late to help at this
 budget.
 
@@ -196,34 +201,33 @@ Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 
 ## Unit-test coverage
 
-`check-coverage` is gate 3 ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)): a coverage bar
-over first-party product source, tree-blind — it proves source is exercised, not that a `TST` item
-claims it. `go-test-coverage` for the backend, configured
-([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)); an authored script
-over two Istanbul providers for the frontend:
+Coverage is the `wise-ci` job's: its `go`, `python` and `typescript` checks each hold product code to
+100% (wise-ci's `wise_ci/<language>/README.md`). Go: per file, per package and in total, over every
+package whose path does not name it test code — the plumbing under `backend/internal/test/` does,
+and the generated boundary file is measured like any other. Python: line and branch, over every
+tracked `.py` file that is neither named test code nor stated under `[tests] test-code` in
+[`../wise-ci.toml`](../wise-ci.toml), which states the gates and the system-tier harnesses
+([`TESTING.md`](TESTING.md#test-plumbing)). TypeScript: line and branch, over each Vitest project
+(`frontend/`, `docs/site/`), the unit tier only: its Vitest run measures `src/**/*.ts` and no
+`.svelte` file.
 
-- **Backend** — `go -C backend test -covermode=atomic -coverpkg=./... -coverprofile=cover.out ./...`
-  then `go -C backend tool go-test-coverage --config=.testcoverage.yml` (the tool pinned in
-  `backend/go.mod`'s `tool` block), against the statement-coverage bar `backend/.testcoverage.yml`
-  configures, per-file and total, excluding generated Go (`\.gen\.go$`).
-- **Frontend** — `frontend/node_modules/.bin/vitest run --root frontend --coverage`
-  (`@vitest/coverage-istanbul`) then `playwright test --config frontend/playwright.coverage.config.ts`
-  (`vite-plugin-istanbul`, torn down by `tests/render/coverage-teardown.ts`) each write their own
-  `coverage-final.json` over the same `.ts`/`.svelte` sources; neither carries a threshold of its
-  own. `frontend/scripts/merge-coverage.ts` then unions the two via `istanbul-lib-coverage` and
-  enforces the one bar value in `frontend/coverage-thresholds.json`, per file, across all four
-  metrics — line, branch, function and statement — an authored gate, not a configured tool's own
-  setting. Its completeness guard fails the run when a file either tier means to instrument carries
-  no coverage at all, so a file neither tier still imports is caught rather than silently absent.
+The repository keeps one coverage gate of its own, for what the shared checks do not measure: the
+front end's Svelte components. `check-coverage` (the `coverage` job, a `just verify` dependency)
+runs `frontend/node_modules/.bin/vitest run --root frontend --coverage` then `playwright test --config
+frontend/playwright.coverage.config.ts` (`vite-plugin-istanbul`, torn down by
+`tests/render/coverage-teardown.ts`); each writes its own `coverage-final.json` over the same
+`.ts`/`.svelte` sources, neither with a threshold. `frontend/scripts/merge-coverage.ts` then unions the
+two via `istanbul-lib-coverage` and enforces the one bar value in `frontend/coverage-thresholds.json`
+(90) per file across line, branch, function and statement, so a component the render tier reaches
+is held to it. Its completeness guard fails the run when a file either tier means to instrument
+carries no coverage at all. The files neither tier instruments are `frontend/coverage-exclude.ts`'s:
+generated code, the type-only `src/lib/payload.ts`, test and spec files, the camping and crafting
+boards (`src/modules/*/*.board.ts`) and the `*.mock.svelte` components a spec mounts; the
+compile-time pins of each module's props live under `frontend/tests/pins/`, which `tsc` reads.
+The components' coverage gate is this repository's own check, not the shared one. The merged report
+is uploaded as the `coverage-report` artifact; the recipe needs neither the network nor Docker.
 
-Neither recipe needs the network or Docker. `check-coverage` is folded into `just verify`, and the
-recipe runs the backend command then the frontend commands in sequence, stopping at the first one
-under its bar — a run where the backend fails does not reach the frontend commands. After both
-gates, `gcov2lcov` (also pinned in `backend/go.mod`'s `tool` block, run from `backend/` so its
-relative `SF:` paths resolve) converts the backend's Go coverprofile to lcov, and `grcov` merges it
-with the frontend's own `merge-coverage.ts`-emitted lcov into one further, diagnostic-only HTML
-report unioning both languages, uploaded as CI's `coverage-report` artifact; neither gate's
-threshold or exit status is affected by it. `coverage`'s CI job runs the same recipe as `verify`.
+A figure is a report on what the tests reach, never a reason to write one.
 
 ## Image tests
 
@@ -300,6 +304,17 @@ generated file is absent, and never committed. A fresh checkout never carries ei
 generated file, so every build regenerates both before anything downstream reads them: there is no
 committed copy for a schema edit, a hand-edit, or a generator version bump to drift from.
 
+- **Installing the tools generates them.** `mise.toml` sets `experimental = true`, which its
+  `postinstall` hook needs, and the hook runs
+  `just boundary-install _boundary-go-gen _boundary-node-gen`. The shared checks read a clean checkout,
+  so `mise install` writes the untracked Go boundary file, the TypeScript client and the configuration
+  types where they are missing.
+- **`backend/oapi-codegen.yaml` and `backend/oapi-templates/` generate the types and the route table
+  and nothing more.** `skip-enum-validate` omits the enum validators, and the two templates
+  (`server-handler.tmpl`, `server-middleware.tmpl`) replace the per-route wrappers, the middleware
+  chain and the parameter-error types with the route registration alone, because no route binds a
+  parameter.
+
 - **Routes are inside what is generated.** Because each side's route table is generated rather than
   written, a path that moves in the schema moves identically on both sides — the case a types-only
   setup could not reach, since neither side's generated output would mention a path at all.
@@ -316,8 +331,8 @@ committed copy for a schema edit, a hand-edit, or a generator version bump to dr
   target (the routes through the generated router, the error bodies through the generated models),
   which turns a missing one into an undefined symbol. Because neither artifact is ever committed, a
   fresh checkout's first build of either side compiles against output regenerated in that same
-  run — not a narrower check reaching only the boundary package and its per-module `props.ts`
-  consumers, but the whole build (Go) and the whole frontend typecheck (TypeScript).
+  run — not a narrower check reaching only the boundary package and the pins under
+  `frontend/tests/pins/`, but the whole build (Go) and the whole frontend typecheck (TypeScript).
 - **A malformed schema or an unresolvable generator fails the build outright**, before a line of Go
   or TypeScript compiles — there is no separate drift gate to catch it after the fact.
 
@@ -330,10 +345,11 @@ Comments state mechanism. Reason, history and evaluative judgement are authored 
 home and cited from the comment.
 
 - A requirement ID or ADR number cited in a comment names an existing item or decision, and carries
-  the item's header in the form § *Documentation integrity* sets out. This is a convention carried by
-  review rather than by a gate: `check-citations` reads tracked Markdown outside `.claude/` and every
-  item's `rationale` and `verification-justification`, so a comment in Go or TypeScript source is
-  outside the population it scans, and nothing widens it.
+  the item's header in the form § *Documentation integrity* sets out. An ADR number is held by a gate:
+  wise-ci's `adrs` check reads every tracked text file, Go and TypeScript source included. A requirement
+  ID or header is carried by review rather than by a gate where it sits in source: wise-ci's `reqs` check
+  reads tracked Markdown, YAML and JSON outside `.claude/`, so a requirement ID in a Go or TypeScript
+  comment is outside what it scans, and nothing widens it.
 
 Whether a comment is narrative rather than mechanism, and whether added comment volume earns its
 place, is a review habit rather than a gate: #59 comment-discipline gate closed not-planned
@@ -399,25 +415,18 @@ the vulnerability ids it names are recorded verbatim so a reviewer can rebuild i
 
 ## Secret scanning
 
-A pull request, and every push to the default branch, is scanned for committed credentials, and a
-finding fails the merge. The scan walks **the commits the event carries** rather than the tree at its
-tip — the pull request's own commits, or the commits a push delivered — so a secret added and then
-removed within one branch still fails: the value is compromised from the moment it is pushed, and the
-commit that removes it changes nothing.
+Every commit reachable from the checked-out `HEAD` is scanned for committed credentials by the `secret_scan`
+check of the `wise-ci` job (`gitleaks git` with wise-ci's own rule configuration; the repository's
+`.gitleaksignore` and `gitleaks:allow` markers are gitleaks's own), and a finding fails the job. The scan walks
+the whole history, merges and second parents included, so a secret added and then removed within one branch
+still fails: the value is compromised from the moment it is pushed, and the commit that removes it changes
+nothing. The job runs on `pull_request`, `push` to `main`, `merge_group` and a weekly schedule, and its checkout
+holds the full history. No licence secret is involved.
 
-The merge queue's `merge_group` run skips the scan: the pinned `gitleaks-action` refuses that event,
-and a group holds exactly one pull request, whose commits its own pull-request run scanned and the
-push to `main` that lands it scans again.
-
-**What that shape does not reach**, and what may therefore not be read into a green result: history
-behind the branch point, which this gate does not re-read; a commit reachable only through a merge's
-second parent, because the walk follows first parents and skips merges; and the tail of a range longer
-than the event's own commit list, which is only as long as the API page or the webhook payload that
-carries it — a batch push or a force-push after a rebase reaches that bound without being
-remarkable. The scan is pattern-based besides, so it catches the credential shapes it holds rules for
-and nothing reports what it missed. It raises the cost of committing a credential; it is not an
-assertion that the repository holds none, and the delivery rules the tree carries stand independently
-of it.
+The scan is pattern-based: it catches the credential shapes it holds rules for and nothing reports what it
+missed. It raises the cost of committing a credential; it is not an assertion that the repository holds none,
+and the delivery rules the tree carries stand independently of it. A test that needs a value shaped like a
+credential builds it at run time from parts, so the source holds no such literal.
 
 **What no check here decides.** GitHub's own secret scanning and its push protection are repository
 settings rather than files. Reading one directly means reading `security_and_analysis` on the
@@ -615,7 +624,7 @@ release whose signature or attestation failed to verify.
   rather than authoring another. Recorded in
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
-  from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
+  from `vite.render.config.ts` but previews it rather than serving it from the dev server, under the
   backend's served headers (#266 security response headers): it runs the example-configuration and emission specs and the image-policy spec, an image drawn
   from a `blob:` URL as the mood boards draw their photos (cited by crafting's TST113<!-- A project's photo decodes and displays under the display's shipped policy --> and camping's
   TST142<!-- A photo carried in the camping answer decodes and displays under the display's shipped policy -->), and fails on a console warning of a rejected policy directive or an unrecognised
@@ -744,8 +753,8 @@ resolve, a citation to something that does not exist, an index that has drifted 
   `links:` and leaves the sentence pointing at whatever now occupies it, still reading as correct —
   and the header is what turns that drift into a mismatch a machine can see. An ADR number carries no
   header, and the rev beside it pins the version rather than the identity: numbers are reusable, so
-  what holds is that `check-citations` fails the instant a number is freed. How the rev pins is
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own, not
+  what holds is that the `adrs` check fails the instant a number is freed. How the rev pins is
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs/README.md)'s own, not
   restated here. A citation written on a branch across a freeing and a re-taking of the same number
   is the case that leaves, and nothing here decides it.
 - **A header in an HTML comment does not open a line that continues a paragraph.** CommonMark reads
@@ -753,33 +762,32 @@ resolve, a citation to something that does not exist, an index that has drifted 
   rendered page while the source still reads as one. Nothing else reports it: the comment is a
   comment, the prose is correct, and Sphinx does not warn. A comment opening a line after a blank
   one is a block already, which is what an issue template's guidance comment is, and passes.
-- [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs) holds the
-  `decisions/` directory and its index table to agreement — a `uses:` step in the `docs-and-hygiene`
-  job; `just check-adrs` runs the same scripts locally, a convenience outside `verify` — not restated
-  here.
+- [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs/README.md) holds the
+  `decisions/` directory and its index table to agreement — run by the `wise-ci` job, and locally by
+  `just check` as part of `just verify` — not restated here.
 - **Every citation of an ADR pins that ADR's current rev** —
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own rule,
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs/README.md)'s own rule,
   not restated here: the prose and link-title forms it recognises, the index table's rev column and
   the ADR's own head, numbering and *Revisions* section it checks against, and the line-wrap blind
   spot and empty-population guards around all of that. Three of its rules are stated in
-  [`check-adr-revs.py`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs/check-adr-revs.py)
+  [`check_adr_revs.py`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs/check_adr_revs.py)
   itself: that an ADR's versioning premise reaches every document citing it, that a link is matched
   on its target rather than its title, and that a citation pinning the current rev is not thereby
   proven to still mean what the ADR says.
   **The last of those is read at review** — see § *What is not gated here*.
   **A citation split across a line break** is
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own blind
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs/README.md)'s own blind
   spot, not restated here. It is a hole a prose pass can *open*, since rewrapping is what one does.
   Held by review alone.
-- [wise-ci's `check-docs-index`](https://github.com/WisewareOrg/wise-ci/tree/main/check-docs-index)
+- [wise-ci's `docs_index`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/docs_index/README.md)
   holds every tracked Markdown file to a row in the documentation index, unless it sits under a
-  top-level dot-directory — a `uses:` step in the `docs-and-hygiene` job; `just check-docs-index`
-  runs the same script locally, a convenience outside `verify` — not restated here, including the
+  top-level dot-directory — run by the `wise-ci` job, and locally by `just check` as part of
+  `just verify` — not restated here, including the
   trailing-slash subtree row, the link and cell checks, the self-exclusion, and the dot-directory
   exemption whose trade is recorded at
   [ADR 0014 rev 4](decisions/0014-documentation-index-claims-documents.md). The requirements tree's
-  items are claimed by the tree and gated by `check-reqs`, and code is claimed by nothing here.
-- The LikeC4 architecture model validates: no undefined element, no unresolved relationship.
+  items are claimed by the tree and gated by wise-ci's `reqs`, and code is claimed by nothing here.
+- [wise-ci's `arch`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/arch/README.md) holds the architecture model and its documents, through the assertions below. The LikeC4 architecture model validates: no undefined element, no unresolved relationship.
 - Spliced diagrams and generated architecture artifacts are byte-identical to a regeneration. A
   marker's artifact resolves to a regular file inside `architecture/` — through any symlink, not
   merely by its path text — and carries no fence marker of its own, which would close the generated
@@ -838,7 +846,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
 
 ## Repository shape
 
-- [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol) (§ *Gate
+- [wise-ci's `eol`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/eol/README.md) (§ *Gate
   wiring*) holds that no file git treats as text has a CRLF line ending; how a glob given the
   `binary` attribute is exempt from that is its own, not restated here. The attribute is declared
   on the image, font and PDF globs, which is the attribute used as intended; a *text* glob given it
@@ -851,7 +859,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   gitignore entry, which declares it not material. A CI checkout holds only tracked files and every
   build artifact is gitignored, so the mechanism does not fire there; what it gates is the local run,
   the one place an untracked file exists. How
-  [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs) treats an
+  [wise-ci's `adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs/README.md) treats an
   untracked file is its own documentation's, not restated here.
   `adr-rev-reach.py` also reads the tracked set and carries no guard of its own — it reports and exits
   zero by design (§ *What is not gated here*), so there is no verdict for an untracked file to
@@ -864,18 +872,18 @@ changed, which the citation resolver above decides without anyone declaring anyt
   a bare `=======` is also a Markdown setext underline), no file mixing line-ending kinds. The
   tracked-tree CRLF scan of the CRLF bullet above is not one of these hooks: it is
   [`WisewareOrg/wise-ci`](https://github.com/WisewareOrg/wise-ci)'s
-  `check-eol`, a `uses:` step in the `docs-and-hygiene` job (§ *Gate wiring*), with `just check-eol`
-  running the same script locally as a convenience outside `verify`, not a second spelling. It is
+  `eol`, run by the `wise-ci` job (§ *Gate wiring*) and locally by `just check` as part of
+  `just verify`, not a second spelling. It is
   scoped to what `mixed-line-ending` cannot reach: that hook judges only the files pre-commit hands
   it and counts one uniform ending kind as unmixed, so a committed-but-unstaged CRLF file and a
-  uniformly-CRLF file both pass it. check-eol's population and untracked-file guard reach the whole
+  uniformly-CRLF file both pass it. `eol`'s population and untracked-file guard reach the whole
   tracked tree (`git ls-files`) rather than pre-commit's file set — not restated here.
   Locally the remaining hook layer is
   advisory fast feedback at commit, on the commit message, and at push (`pre-commit install`, once
   per clone); the binding run for the file-scanning hooks is CI's, over every tracked file — the
   commitlint hook of the bullet below runs at its own stage, not in that run. **A hook whose file set is empty is skipped and reports
   success** — pre-commit's own behaviour, which ADR 0016 rev 14's empty-population ruling permits;
-  [wise-ci's `check-eol`](https://github.com/WisewareOrg/wise-ci/tree/main/check-eol), unbound to
+  [wise-ci's `eol`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/eol/README.md), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
   behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
   — installed by `uv sync` and `uv run`, and covered by Renovate's `pep621` manager for the pin and
@@ -898,23 +906,21 @@ changed, which the citation resolver above decides without anyone declaring anyt
   pinned by exact version in the hook's own `additional_dependencies`;
   neither Renovate nor `pre-commit autoupdate` reaches such a pin, so those versions are updated
   by hand, beside the hook-repository revs `autoupdate` does move. The pull-request title runs
-  through wise-ci's `pr-title` instead — a `uses:` step in `process-gates.yml`, CI-only with no
-  local form; its commitlint configuration and dependencies are
-  [wise-ci's `pr-title`](https://github.com/WisewareOrg/wise-ci/tree/main/pr-title)'s own, not
+  through wise-ci's `pr_title` instead — the `pr_title` row of the `wise-ci` job, CI-only with no local form; its commitlint configuration and dependencies are
+  [wise-ci's `pr_title`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/pr_title/README.md)'s own, not
   restated here. WiseKiosk neither seeds nor cases it (wise-ci's own tests are its evidence).
 - The branch's name, its issue's type label, and its pull request's ticket-linkage record are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-001, PROC-003, PROC-004, PROC-006), not restated here;
-  [wise-ci's `check-branch`](https://github.com/WisewareOrg/wise-ci/tree/main/check-branch) enforces
-  them — a `uses:` step in `process-gates.yml`'s `check-branch` job; `just check-branch` runs the
-  same script locally once a PR exists, a convenience outside `verify`.
+  [wise-ci's `branch`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/branch/README.md) enforces
+  them — the `branch` row of the `wise-ci` job, CI-only since
+  it reads a pull request.
 - That issue's milestone and type-label count are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-004, PROC-005), not restated here. The type set and the branch-name shape it backs are
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
-  own (PROC-001, PROC-010), not restated here; `check-branch` enforces it (a `uses:` step in
-  `process-gates.yml`'s `check-branch` job; `just check-branch` runs the same script locally once a
-  PR exists, a convenience outside `verify`), so a new branch type cannot leave this description
+  own (PROC-001, PROC-010), not restated here; wise-ci's `branch` enforces it (in
+  the `wise-ci` job), so a new branch type cannot leave this description
   behind. Why exactly one type label and a milestone are required, and why that is
   checked at merge rather than at filing, are
   [ADR 0013 rev 6](decisions/0013-work-tracking-invariants.md)'s, not restated here.
@@ -1077,6 +1083,30 @@ leaky. Holding it in a scheduled job, off the merge path, is the narrower answer
 
 Unbuilt; owned by #99 upstream contract checks.
 
+## The wise-ci entry
+
+Every check the organisation shares runs through one entry, `uv run --locked wise-ci`, pinned once
+by commit in the root `pyproject.toml` and locked in `uv.lock`. It is run by the `wise-ci` job of
+[`../.github/workflows/wise-ci.yml`](../.github/workflows/wise-ci.yml), and locally by `just check`,
+a `just verify` dependency. What each check asserts is in the README of its directory in
+[wise-ci's source](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/) and is not restated
+here. A check named as an argument, `uv run --locked wise-ci <check>`, runs alone; the checks that read a
+pull request or the repository's live settings run only in the `wise-ci` job, and read as not run locally.
+
+**The Python standard applies to every tracked `.py` file**: the `python` check runs over all of them, `scripts/` and `docs/requirements/` included, rather than over a
+package. A file added anywhere in the tree is inside it from its first commit. Every tracked `.py`
+file whose name carries no test word, and which [`../wise-ci.toml`](../wise-ci.toml) does not state as
+test code, is product code and is held to the shared bar by the `*_test.py` tests pytest collects
+(§ *Unit-test coverage*); the root `script_mock.py` is test code by its name. `pytest` and `coverage`
+are pinned among the root `pyproject.toml`'s dev dependencies.
+
+**The Go and TypeScript checks run over the whole tree too** (§ *Unit-test coverage* for their bars).
+For TypeScript the shared knip step runs once, at the repository root, and finds the workspaces
+`frontend`, `docs/site` and `docs/architecture` through a root `package.json` (a name and `private`
+only) and `pnpm-workspace.yaml`. They are not an npm workspace: each package keeps its own lockfile and
+`npm ci` stays per package. The `wise-ci` job's `mise-action` step runs `mise.toml`'s `postinstall`
+hook, which generates the untracked boundary files (§ *Generated boundary contract*).
+
 ## Gate wiring
 
 These assert that the regime is real rather than declared. Each states a property of machinery
@@ -1094,16 +1124,17 @@ already decided, which is what makes it a check and not a want.
   A recipe's `[doc()]` string and a step's `name:` label a check and do not restate its assertion,
   which is this document's.
   **The CI steps below are exceptions with no local form**, named here and machine-checked nowhere:
-  secret scanning (gitleaks — walks history a checkout's tree does not carry), `pr-title` and
-  `repo-floor` (wise-ci actions with no local form at all — no PR title or repository ruleset
-  exists locally), the lychee link check, the zizmor and actionlint
+  `branch`, `pr_title` and
+  `repo_floor` (wise-ci checks run by the `wise-ci` job with no local form at all — no PR title or
+  repository ruleset exists locally), the lychee link check, the zizmor and actionlint
   workflow audits (each run from a digest-pinned image; docker is not assumed on a contributor
   machine, and no local install channel is decided), CodeQL (§ *First-party source scanning*
   — the action provisions its own CodeQL CLI bundle, and no local invocation is decided), and the
   image vulnerability scan (`check_vulns.py --scope image` — needs the daemon-built image and the
   network, so it carries no `just` recipe of its own, unlike its sibling scopes below).
-  A shared wise-ci check that does have a local form runs in CI through its `uses:` step, and the
-  recipe is a convenience outside `verify`, not a second spelling.
+  **The `wise-ci` job runs the body of `just check` rather than the recipe**:
+  `uv run --locked wise-ci`. `just check` is a `just verify` dependency, so the recipe and the job are one
+  command and not two spellings.
   **A different shape holds `check-vulns-go`, `check-vulns-npm`, `check-image` and `smoke-native`:**
   each has an ordinary `just` recipe, so this bullet's own claim still holds for them, but none is a
   `just verify` dependency. The vulnerability pair needs the network on every run and `verify` stays
@@ -1129,7 +1160,7 @@ already decided, which is what makes it a check and not a want.
   and `*.spec.tsx` — repository-wide and deliberately broader than any runner's own configuration,
   so a glob gap is a difference rather than a definition. The reach is the union of what each runner
   answers when asked what it would discover: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  `vitest list --filesOnly`, and `playwright test --list` over every
+  `vitest list --filesOnly` in `frontend` and in `docs/site`, and `playwright test --list` over every
   `frontend/playwright*.config.ts`. Asking the runners is what makes the
   answer faithful — a build tag, a host filename suffix and a config-level exclude are already
   applied in what they say, where a check restating their globs would decide none of them.
@@ -1145,9 +1176,11 @@ already decided, which is what makes it a check and not a want.
   [`../scripts/cases/check-dead-test-py.md`](../scripts/cases/check-dead-test-py.md).
   **What it leaves unproven** is that a reached test asserts anything: discovery decides that a
   runner would execute the file, and what the tiers must guarantee is [`TESTING.md`](TESTING.md)'s.
-- The default branch's required status checks, summed across its two rulesets, equal the gate jobs
-  the workflows define: `process-gates`'s required checks equal `checks.yml`'s gate jobs plus
-  `process-gates.yml`'s three plus `codeql.yml`'s four matrix legs, and `pull-request` names no status check at all. Which three, and
+- The default branch's one required status check is `wise-ci.yml`'s `wise-ci` job, in
+  `process-gates`; `pull-request` names no status check at all. The jobs of `checks.yml` and the
+  CodeQL matrix legs run on every pull request and are read there, but no ruleset requires them, and
+  GitHub's own `CodeQL` check is required through `process-gates`'s code-scanning rule, not as a
+  status check. Which contexts the floor requires, and
   what `pull-request`'s required rules are, are
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)'s
   (PROC-011 through PROC-014), not restated here. **`main`
@@ -1159,22 +1192,21 @@ already decided, which is what makes it a check and not a want.
   Strict up-to-date protection is off, the queue being what it protected. These are repository
   settings rather than files, so no check here decides them — the same standing as the
   secret-scanning settings above, and this line rather than a gate is what records it.
-  **§ *First-party source scanning*'s required set names five checks**, observed on its own first
-  run rather than assumed: the four matrix legs `codeql (go, autobuild)`,
-  `codeql (javascript-typescript, none)`, `codeql (python, none)` and `codeql (actions, none)`, which
-  fail only on an execution error, and GitHub's own `CodeQL` check (`GitHub Advanced Security`),
-  which is what fails on a finding at the repository's configured severity threshold.
-- `repo-floor` checks that this repository's live settings and rulesets meet the floor
+  **§ *First-party source scanning* reports the matrix legs it lists, which fail only on an
+  execution error, and GitHub's own `CodeQL` check (`GitHub Advanced Security`), which is what fails
+  on a finding at the repository's configured
+  severity threshold and what the code-scanning rule holds.
+- wise-ci's `repo_floor` checks that this repository's live settings and rulesets meet the floor
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)
   states once (PROC-011). Its comparison semantics are
-  [`WisewareOrg/wise-ci`'s `repo-floor`](https://github.com/WisewareOrg/wise-ci/tree/main/repo-floor)'s
+  [`WisewareOrg/wise-ci`'s `repo_floor`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/repo_floor/README.md)'s
   own documentation's, not restated here, since they move with that action's automerged pin bumps.
 
 The requirements tree's own integrity checks run here too, but what they assert is a property of the
 specification rather than of the repository, so they are stated where the specification is:
 [`requirements/README.md`](requirements/README.md).
 
-**A passing `check-reqs` run also prints the proposed-item backlog** — the count of `proposed` items
+**A passing `reqs` run also prints the proposed-item backlog** — the count of `proposed` items
 and their identifiers, per tier, against the population each tier holds.
 [ADR 0005 rev 6](decisions/0005-traceability-gating.md) makes the tree the backlog and the backlog a
 report, never a blocking failure, so this line reports and exits zero whatever the tree holds — like
@@ -1182,7 +1214,7 @@ report, never a blocking failure, so this line reports and exits zero whatever t
 Two shapes it asserts against its own output: a tier with nothing proposed prints its zero rather
 than dropping the line, because a message that disappears at zero cannot be told from a report that
 did not run; and an item whose `status` sits outside the stored vocabulary is listed rather than
-silently counted as baselined, though failing on one is `check-arch-trace`'s to do and only for the
+silently counted as baselined, though failing on one is `arch`'s to do and only for the
 obliging tiers.
 
 ## What is not gated here
@@ -1194,10 +1226,10 @@ artifact to read from, deliberately: the documentation index this document's gat
 which decides the one home of each fact; and the list of every ADR citation a change re-pinned
 without touching the sentence around it, which the `pre-push` hook prints whenever a branch revs one
 and `just rev-reach` gives on demand. Each citation on that list is read against what the rev
-changed: `check-adrs` holds the pin and decides nothing about the claim, and a rev that does not touch
+changed: wise-ci's `adrs` holds the pin and decides nothing about the claim, and a rev that does not touch
 what a citation asserts is the ordinary case, so the failure is answering from having run the sweep
 rather than from having read it. **A citation split across a line break is invisible to both
-`check-adrs` and `just rev-reach`**, permanently, since each matches within one line; a reflow, with
+`adrs` and `just rev-reach`**, permanently, since each matches within one line; a reflow, with
 or without a rev, keeps a citation on one line. Neither is a gate — the second reports and exits
 zero, sits outside `just verify`, and is named so that it does not read as one. A blocking form was weighed and
 refused: a rev that does not touch what a citation asserts is the ordinary case, so failing every

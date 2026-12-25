@@ -1,0 +1,22 @@
+# Read by the shared checks (wise-ci); each key's meaning is in wise-ci's wise_ci/<language>/README.md.
+
+[tests]
+# Test code though no word of its path says so: left out of the Python coverage report. Why it has
+# no test of its own, and where its runs are recorded: docs/TESTING.md, "Test plumbing".
+test-code = [
+  # Gates: each judges the repository, never runs in the product.
+  "scripts/check-dead-test.py",
+  "scripts/check-fuzz.py",
+  "scripts/check-restart-policy.py",
+  "scripts/check-secret-unwrap.py",
+  "scripts/check-static-bundle.py",
+  "scripts/publish/verify_metadata.py",
+  "scripts/publish/verify_permissions.py",
+  "scripts/publish/verify_release.py",
+  "scripts/vulns",
+  "docs/requirements/tst/.req_sha_item_validator.py",
+  # System-tier harnesses: the image, native and bring-up tiers themselves (docs/TESTING.md).
+  "scripts/image",
+  "scripts/native",
+  "scripts/bringup",
+]

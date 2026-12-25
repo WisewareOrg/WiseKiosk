@@ -32,6 +32,7 @@ import sys
 import tarfile
 import tempfile
 from pathlib import Path
+from typing import IO
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCHEMA = ROOT / "frontend" / "src" / "config" / "schema.json"
@@ -43,11 +44,19 @@ CONFIG_PATH = "srv/kiosk/config.json"
 STATIC_ROOT = "srv/kiosk/"
 
 # The name shape ADR 0024 rev 1 gives a secret's delivery, and the file a deployment supplies.
-SECRET_SUFFIX = "_FILE"
+FILE_REFERENCE_SUFFIX = "_FILE"
 CONFIG_NAME = "config.json"
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems found to stderr.
+
+    Args:
+        problems: The problem descriptions.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
@@ -58,8 +67,19 @@ class DockerError(Exception):
     """A docker command that did not run, or did not succeed."""
 
 
-def docker(*arguments, stdout=subprocess.PIPE):
-    """A docker command's stdout, captured, or written to the file handed in its place."""
+def docker(*arguments: str, stdout: int | IO[bytes] = subprocess.PIPE) -> str:
+    """Run a docker command and return its stdout, captured or written to the file handed in its place.
+
+    Args:
+        *arguments: The arguments following `docker`.
+        stdout: `subprocess.PIPE` to capture, or an open binary file to write to.
+
+    Returns:
+        The decoded standard output, empty when it was written to a file.
+
+    Raises:
+        DockerError: If docker cannot be run or exits non-zero.
+    """
     try:
         finished = subprocess.run(["docker", *arguments], stdout=stdout, stderr=subprocess.PIPE)
     except OSError as error:
@@ -70,8 +90,16 @@ def docker(*arguments, stdout=subprocess.PIPE):
     return (finished.stdout or b"").decode(errors="replace")
 
 
-def exported(image, directory):
-    """The image's filesystem, as the member names of a container exported from it."""
+def exported(image: str, directory: str) -> list[str]:
+    """Export the image's filesystem and list its member names.
+
+    Args:
+        image: The image reference to export.
+        directory: A directory the export archive is written into.
+
+    Returns:
+        The member names of a container exported from the image.
+    """
     container = docker("create", image).strip()
     archive = Path(directory) / "image.tar"
     try:
@@ -85,8 +113,16 @@ def exported(image, directory):
         return [name.removeprefix("./") for name in tar.getnames()]
 
 
-def check_filesystem(image, problems):
-    """Nothing sits at the configuration path, in an export that reached the served tree."""
+def check_filesystem(image: str, problems: list[str]) -> int:
+    """Check nothing sits at the configuration path, in an export that reached the served tree.
+
+    Args:
+        image: The image reference to export.
+        problems: The list a failed assertion is appended to.
+
+    Returns:
+        The number of paths in the export.
+    """
     with tempfile.TemporaryDirectory() as directory:
         names = exported(image, directory)
 
@@ -103,15 +139,20 @@ def check_filesystem(image, problems):
     return len(names)
 
 
-def declared_names(problems):
-    """Every property name the configuration schema declares, at any depth, keyed on its folded
-    form and carrying the spelling the schema gave it."""
+def declared_names(problems: list[str]) -> dict[str, str]:
+    """Collect every property name the configuration schema declares, at any depth.
+
+    Args:
+        problems: The list an unreadable or empty schema is appended to.
+
+    Returns:
+        Each name keyed on its case-folded form, carrying the spelling the schema gave it.
+    """
     try:
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         problems.append(
-            f"{SCHEMA.relative_to(ROOT)} could not be read as a schema ({error}) — this ranged over "
-            f"no declared name"
+            f"{SCHEMA.relative_to(ROOT)} could not be read as a schema ({error}) — this ranged over no declared name"
         )
         return {}
 
@@ -135,9 +176,17 @@ def declared_names(problems):
     return names
 
 
-def check_environment(image, declared, problems):
-    """No variable naming a secret's file or a name the schema declares, and no value naming the
-    configuration file."""
+def check_environment(image: str, declared: dict[str, str], problems: list[str]) -> list[str]:
+    """Check the image environment has no secret-file variable, no declared name, and no configuration file value.
+
+    Args:
+        image: The image reference to inspect.
+        declared: The schema's property names from `declared_names`.
+        problems: The list a failed assertion is appended to.
+
+    Returns:
+        The image's environment entries.
+    """
     config = json.loads(docker("image", "inspect", "--format", "{{json .Config}}", image))
     if not isinstance(config, dict) or not config:
         problems.append(f"{image} inspected to no image configuration — this judged no environment")
@@ -146,7 +195,7 @@ def check_environment(image, declared, problems):
     environment = config.get("Env") or []
     for entry in environment:
         name = entry.split("=", 1)[0]
-        if name.endswith(SECRET_SUFFIX):
+        if name.endswith(FILE_REFERENCE_SUFFIX):
             problems.append(
                 f"the image environment carries {name}, which names a secret's file — a deployment "
                 f"sets that, and an image carrying one is specific to the deployment that set it"
@@ -159,13 +208,17 @@ def check_environment(image, declared, problems):
             )
         if CONFIG_NAME in entry.split("=", 1)[-1]:
             problems.append(
-                f"the image environment carries {entry!r}, which names the configuration file a "
-                f"deployment supplies"
+                f"the image environment carries {entry!r}, which names the configuration file a deployment supplies"
             )
     return environment
 
 
-def main():
+def main() -> int:
+    """Assert the image carries no deployment-supplied content in its filesystem or environment.
+
+    Returns:
+        The process exit status.
+    """
     image = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IMAGE
 
     problems = []
@@ -180,7 +233,7 @@ def main():
         return fail(problems)
     print(
         f"{members} exported path(s) and {len(environment)} environment entr(ies) in {image}: "
-        f"nothing at /{CONFIG_PATH}, no {SECRET_SUFFIX} variable, no configuration file named, and "
+        f"nothing at /{CONFIG_PATH}, no {FILE_REFERENCE_SUFFIX} variable, no configuration file named, and "
         f"none of the {len(declared)} name(s) the configuration schema declares"
     )
     return 0

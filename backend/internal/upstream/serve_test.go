@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 // TestNonConformingParametersAreRejectedWithNoUpstreamCall reads the rejection
@@ -157,7 +159,9 @@ func TestARouteWithAWriteAnswersASuccessThroughItAndAFailureAsTheFrameworks(t *t
 		},
 		Write: func(w http.ResponseWriter, payload string) {
 			w.Header().Set("Content-Type", "text/plain")
-			_, _ = w.Write([]byte("wrote " + payload))
+			if _, err := w.Write([]byte("wrote " + payload)); err != nil {
+				t.Errorf("writing the answer: %v", err)
+			}
 		},
 	}
 
@@ -289,4 +293,24 @@ func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
 	// The flight the caller left behind still reaches the source, on its own
 	// goroutine.
 	waitFor(t, "the abandoned flight to reach the source", func() bool { return mock.count() >= 1 })
+}
+
+func TestAnAnswerTheClientWillNotTakeIsLoggedAndWritesNothingElse(t *testing.T) {
+	logged := logtest.Capture(t)
+
+	writeEncoded(&logtest.RefusingWriter{}, http.StatusOK, []byte(`{}`))
+
+	if !strings.Contains(logged.String(), "writing the response") {
+		t.Errorf("log = %q, want the failed write", logged)
+	}
+}
+
+func TestAValueThatCannotBeEncodedAnswersInternalServerError(t *testing.T) {
+	recorder := httptest.NewRecorder()
+
+	writeJSON(recorder, http.StatusOK, make(chan int))
+
+	if recorder.Code != http.StatusInternalServerError {
+		t.Errorf("status = %d, want %d", recorder.Code, http.StatusInternalServerError)
+	}
 }

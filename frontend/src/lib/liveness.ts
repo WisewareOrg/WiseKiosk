@@ -27,7 +27,10 @@ export async function checkLiveness(): Promise<boolean> {
       cache: 'no-store',
       signal: AbortSignal.timeout(LIVENESS_TIMEOUT_MS),
     });
-    return response.status === 200;
+    // Widened: the schema lists only 200 for this route, so the client types the status as that literal,
+    // while the backend not being ready answers 503.
+    const status: number = response.status;
+    return status === 200;
   } catch {
     return false;
   }

@@ -1,5 +1,3 @@
-import type { Action } from 'svelte/action';
-
 /** px/s, shared by every row. */
 export const MARQUEE_PX_PER_S = 30;
 
@@ -9,6 +7,7 @@ export const HOLD_HOME_S = 2;
 /** Seconds held at the end before returning home. */
 export const HOLD_END_S = 2;
 
+/** A marquee clock: its cycle, the columns on it, and the action that puts a text's column on it. */
 export interface MarqueeClock {
   /** Restarts this clock's cycle at home. */
   start: () => void;
@@ -25,7 +24,13 @@ export interface MarqueeClock {
    * - Re-measures on `update`.
    * - Unregisters on destroy; the column is captured at mount, so a detached column is safe.
    */
-  marquee: Action<HTMLElement, string>;
+  marquee: (node: HTMLElement, text: string) => MarqueeScroll;
+}
+
+/** What `marquee` hands back: the re-measure for a changed text, and the release of the column. */
+export interface MarqueeScroll {
+  update: (text: string) => void;
+  destroy: () => void;
 }
 
 /**
@@ -76,9 +81,11 @@ export function createMarqueeClock(): MarqueeClock {
     }
   }
 
-  const marquee: Action<HTMLElement, string> = (node) => {
+  const marquee = (node: HTMLElement): MarqueeScroll => {
     // Captured now: `destroy` can run with the node already detached.
-    const column = node.parentElement as HTMLElement;
+    const parent = node.parentElement;
+    if (parent === null) throw new Error('a marquee text needs the column it scrolls');
+    const column: HTMLElement = parent;
 
     // A measure still queued at teardown reads a detached column as zero and unregisters.
     function measure(): void {

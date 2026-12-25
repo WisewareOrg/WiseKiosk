@@ -33,15 +33,31 @@ USER = re.compile(r"^\s*USER\s+(\S+)", re.IGNORECASE)
 ROOT_USER = {"root", "0"}
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems found to stderr.
+
+    Args:
+        problems: The problem descriptions.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
     return 1
 
 
-def docker(arguments, problems):
-    """A docker command's stdout, or None with the reason recorded."""
+def docker(arguments: list[str], problems: list[str]) -> str | None:
+    """Run a docker command and return its stdout, or None with the reason recorded.
+
+    Args:
+        arguments: The arguments following `docker`.
+        problems: The list a failure is appended to.
+
+    Returns:
+        The decoded standard output, or None when docker cannot be run or exits non-zero.
+    """
     try:
         finished = subprocess.run(["docker", *arguments], capture_output=True)
     except OSError as error:
@@ -50,15 +66,22 @@ def docker(arguments, problems):
     if finished.returncode != 0:
         detail = finished.stderr.decode(errors="replace").strip().split("\n")[-1]
         problems.append(
-            f"`docker {' '.join(arguments)}` exited {finished.returncode} ({detail}) — "
-            f"this judged no image"
+            f"`docker {' '.join(arguments)}` exited {finished.returncode} ({detail}) — this judged no image"
         )
         return None
     return finished.stdout.decode(errors="replace")
 
 
-def running_uid(image, problems):
-    """The effective uid a container started from the image holds."""
+def running_uid(image: str, problems: list[str]) -> int | None:
+    """Read the effective uid a container started from the image holds.
+
+    Args:
+        image: The image reference to run.
+        problems: The list a failure or a root uid is appended to.
+
+    Returns:
+        The uid, or None when it could not be read.
+    """
     stdout = docker(["run", "--rm", "--entrypoint", "id", image, "-u"], problems)
     if stdout is None:
         return None
@@ -72,8 +95,15 @@ def running_uid(image, problems):
     return uid
 
 
-def declared_user(problems):
-    """The user the committed Dockerfile's final stage declares."""
+def declared_user(problems: list[str]) -> str | None:
+    """Read the user the committed Dockerfile's final stage declares.
+
+    Args:
+        problems: The list a missing, absent or root declaration is appended to.
+
+    Returns:
+        The declared user, or None when there is none.
+    """
     if not DOCKERFILE.is_file():
         problems.append("Dockerfile is absent — this read no declaration")
         return None
@@ -97,7 +127,12 @@ def declared_user(problems):
     return declared
 
 
-def main():
+def main() -> int:
+    """Assert the image runs as a non-root user and declares one.
+
+    Returns:
+        The process exit status.
+    """
     image = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IMAGE
 
     problems = []

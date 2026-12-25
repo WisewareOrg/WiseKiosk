@@ -44,38 +44,38 @@ references:
 - keyword: test('tours into a last page short a ride, drawing its empty slot blank,
     and back out to the first page'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7381913914cf8f46dbf103424e5cc9b8ba0f49be9b22edea3abe0caa5357495c
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
 - keyword: test('a tour tick relabels each row’s wait in place as the ride changes
     between a wait and a state'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7381913914cf8f46dbf103424e5cc9b8ba0f49be9b22edea3abe0caa5357495c
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
 - keyword: test('re-measures the marquee after a poll refresh reorders rows in place,
     not just at mount'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7381913914cf8f46dbf103424e5cc9b8ba0f49be9b22edea3abe0caa5357495c
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
 - keyword: test('moves every hour up one place when a refresh after the forecast hour
     turns starts the window an hour on'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
+  sha: c05541002d6fb962b677916ae95ae012ca5d23e40bba0cfda121961146445925
   type: file
 - keyword: test('moves every day up one place when a refresh after the local day turns
     starts the range a day on'
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
+  sha: c05541002d6fb962b677916ae95ae012ca5d23e40bba0cfda121961146445925
   type: file
 - keyword: 'test(''TST117: rolls the time, the meridiem and the date over on its own
     ticks across midnight'''
   path: frontend/src/modules/clock/clock.spec.ts
-  sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
+  sha: 4ece77b812957ba6385554da338ffd9cebcdaadfb6ed8eb0e67b98aa93af05a1
   type: file
 - keyword: test('a turn change, a photo step and a landed read
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
-reviewed: Kl0GDpv2OCs52J0Tm8x-hlBIRFTHtOLAAGOszBm3-ho=
+reviewed: YEXmGyUeF5BwEM8KCH5FLQNzOQ0cTHN5_E8JeRo02aE=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment

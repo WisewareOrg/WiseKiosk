@@ -64,7 +64,7 @@ function dayTime(index: number): string {
 
 /** `at`'s calendar date in the runner's own time zone, as `YYYY-MM-DD`. */
 function localDate(at: Date): string {
-  return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+  return `${String(at.getFullYear())}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
 }
 
 /**
@@ -72,7 +72,7 @@ function localDate(at: Date): string {
  * case reads the value it wrote rather than the value it wrote as the module would have rounded it.
  * The three parts carry three different sky codes, so what each part drew is told apart by its own
  * content and not only by its place. The hourly range runs to twelve so a case can read the whole of
- * what the module draws rather than a shorter stand-in for it.
+ * what the module draws rather than a shorter mock of it.
  */
 function forecast(temp: number, { hoursFrom = 0, daysFrom = 0 } = {}): WeatherPayload {
   return {
@@ -120,11 +120,7 @@ function placed(location: { lat: number; lon: number }, region = 'middle_center'
 }
 
 /** The same, with the switch interval set explicitly rather than left to the module's own default. */
-function placedWithSwitch(
-  location: { lat: number; lon: number },
-  seconds: number,
-  region = 'middle_center',
-): Fixture {
+function placedWithSwitch(location: { lat: number; lon: number }, seconds: number, region = 'middle_center'): Fixture {
   return { modules: [{ region, module: 'weather', options: { location, series_switch_seconds: seconds } }] };
 }
 
@@ -164,10 +160,7 @@ async function boxOf(page: Page, selector: string): Promise<Box> {
   return { left: x, top: y, right: x + width, bottom: y + height };
 }
 
-test('draws the weather its own route answered with, and reads no other source', async ({
-  page,
-  baseURL,
-}) => {
+test('draws the weather its own route answered with, and reads no other source', async ({ page, baseURL }) => {
   // Registered before the page loads: a listener added afterwards would miss the load's own asks,
   // and an absence measured over nothing is not an absence.
   const traffic = watchTraffic(page);
@@ -191,9 +184,7 @@ test('draws the weather its own route answered with, and reads no other source',
   expect(channelsBeyondTheTier(traffic, baseURL)).toEqual([]);
 });
 
-test('reports on the point its configuration names, in the region it names', async ({
-  page,
-}) => {
+test('reports on the point its configuration names, in the region it names', async ({ page }) => {
   // One mock, two placements: the answer is a function of the ask, so the two points are told apart
   // by what each request carried rather than by the order the module happened to ask in.
   const served = await serveModuleData(page, (_asked, body) => ({
@@ -229,9 +220,7 @@ test('reports on the point its configuration names, in the region it names', asy
   await expect(there).not.toContainText(String(WARM));
 });
 
-test('draws what it is doing now, the hours to come and the days to come, each separably', async ({
-  page,
-}) => {
+test('draws what it is doing now, the hours to come and the days to come, each separably', async ({ page }) => {
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
 
@@ -250,7 +239,7 @@ test('draws what it is doing now, the hours to come and the days to come, each s
   // carries.
   await expect(present).toContainText('Feels like');
   await expect(hourly).toContainText('+1');
-  await expect(daily).toContainText(`${WARM + 24}°/${WARM - 24}°`);
+  await expect(daily).toContainText(`${String(WARM + 24)}°/${String(WARM - 24)}°`);
   await expect(page.locator('[data-weather-hour]')).toHaveCount(12);
   await expect(page.locator('[data-weather-day]')).toHaveCount(5);
 
@@ -261,20 +250,16 @@ test('draws what it is doing now, the hours to come and the days to come, each s
     hourly: await boxOf(page, HOURLY),
     daily: await boxOf(page, DAILY),
   };
-  expect(overlaps(boxes.present, boxes.hourly), 'the present and the hours are drawn apart').toBe(
-    false,
-  );
+  expect(overlaps(boxes.present, boxes.hourly), 'the present and the hours are drawn apart').toBe(false);
   expect(overlaps(boxes.hourly, boxes.daily), 'the hours and the days are drawn apart').toBe(false);
-  expect(overlaps(boxes.present, boxes.daily), 'the present and the days are drawn apart').toBe(
-    false,
-  );
+  expect(overlaps(boxes.present, boxes.daily), 'the present and the days are drawn apart').toBe(false);
 
   // The curve is dot-vertexed, one dot per hour shown.
   await expect(page.locator('[data-weather-vertex]')).toHaveCount(12);
 
   // The hours are labelled relative to now rather than by clock time, one label per vertex, in order.
   await expect(page.locator('[data-weather-xaxis-tick]')).toHaveText(
-    Array.from({ length: 12 }, (_, index) => `+${index + 1}`),
+    Array.from({ length: 12 }, (_, index) => `+${String(index + 1)}`),
   );
 
   // The curve reads against a y-axis scale rather than floating a label at each vertex — a fixed
@@ -283,9 +268,7 @@ test('draws what it is doing now, the hours to come and the days to come, each s
   await expect(page.locator('[data-weather-yaxis-tick]')).toHaveCount(5);
 });
 
-test('shows the temperature expected for each hour and each day of the outlook', async ({
-  page,
-}) => {
+test('shows the temperature expected for each hour and each day of the outlook', async ({ page }) => {
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
 
@@ -295,7 +278,7 @@ test('shows the temperature expected for each hour and each day of the outlook',
   await expect(days).toHaveCount(5);
   for (let index = 0; index < 5; index++) {
     await expect(days.nth(index).locator('.daily-reading').first()).toHaveText(
-      `${WARM + 20 + index}°/${WARM - 20 - index}°`,
+      `${String(WARM + 20 + index)}°/${String(WARM - 20 - index)}°`,
     );
   }
 
@@ -305,15 +288,11 @@ test('shows the temperature expected for each hour and each day of the outlook',
   // span other than the one the fixture actually carries.
   await expect(page.locator(SERIES)).toHaveText('Temperature');
   const ticks = await page.locator('[data-weather-yaxis-tick]').allTextContents();
-  expect(ticks[0], 'the bottom tick reads the lowest hourly temperature').toBe(`${WARM}°`);
-  expect(ticks[ticks.length - 1], 'the top tick reads the highest hourly temperature').toBe(
-    `${WARM + 11}°`,
-  );
+  expect(ticks[0], 'the bottom tick reads the lowest hourly temperature').toBe(`${String(WARM)}°`);
+  expect(ticks[ticks.length - 1], 'the top tick reads the highest hourly temperature').toBe(`${String(WARM + 11)}°`);
 });
 
-test('shows the chance of precipitation expected for each hour and each day of the outlook', async ({
-  page,
-}) => {
+test('shows the chance of precipitation expected for each hour and each day of the outlook', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, 2));
@@ -322,7 +301,7 @@ test('shows the chance of precipitation expected for each hour and each day of t
   // rather than toggled — asserted for all five.
   const days = page.locator('[data-weather-day]');
   for (let index = 0; index < 5; index++) {
-    await expect(days.nth(index).locator('.daily-reading').nth(1)).toHaveText(`${5 * index}%`);
+    await expect(days.nth(index).locator('.daily-reading').nth(1)).toHaveText(`${String(5 * index)}%`);
   }
 
   // Hours: switch the curve to its precipitation half and read the same bracket proof TST070 reads
@@ -331,9 +310,7 @@ test('shows the chance of precipitation expected for each hour and each day of t
   await expect(page.locator(SERIES)).toHaveText('Precipitation');
   const ticks = await page.locator('[data-weather-yaxis-tick]').allTextContents();
   expect(ticks[0], 'the bottom tick reads the lowest hourly precipitation chance').toBe('0%');
-  expect(ticks[ticks.length - 1], 'the top tick reads the highest hourly precipitation chance').toBe(
-    '55%',
-  );
+  expect(ticks[ticks.length - 1], 'the top tick reads the highest hourly precipitation chance').toBe('55%');
 });
 
 test('draws one forecast measure at a time for the hours next to come, switching on its configured interval', async ({
@@ -366,9 +343,7 @@ test('draws one forecast measure at a time for the hours next to come, switching
   await expect(series).toHaveText('Temperature');
 });
 
-test('the series-switch interval is the configuration’s and not one fixed in the module', async ({
-  page,
-}) => {
+test('the series-switch interval is the configuration’s and not one fixed in the module', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, 20));
@@ -386,9 +361,7 @@ test('the series-switch interval is the configuration’s and not one fixed in t
   await expect(series).toHaveText('Precipitation');
 });
 
-test('follows its source to a new reading inside the freshness bound, without reloading', async ({
-  page,
-}) => {
+test('follows its source to a new reading inside the freshness bound, without reloading', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
@@ -437,7 +410,9 @@ test('follows its source to a new reading inside the freshness bound, without re
 /** A switch interval longer than the read interval, so no series switch falls inside a refresh. */
 const NO_SWITCH_SECONDS = 3600;
 
-test('moves every hour up one place when a refresh after the forecast hour turns starts the window an hour on', async ({ page }) => {
+test('moves every hour up one place when a refresh after the forecast hour turns starts the window an hour on', async ({
+  page,
+}) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placedWithSwitch(HERE, NO_SWITCH_SECONDS));
@@ -445,8 +420,8 @@ test('moves every hour up one place when a refresh after the forecast hour turns
   const yAxisTicks = page.locator('[data-weather-yaxis-tick]');
   await expect(page.locator(SERIES)).toHaveText('Temperature');
   await expect(page.locator('[data-weather-hour]')).toHaveCount(12);
-  await expect(yAxisTicks.first()).toHaveText(`${WARM}°`);
-  await expect(yAxisTicks.last()).toHaveText(`${WARM + 11}°`);
+  await expect(yAxisTicks.first()).toHaveText(`${String(WARM)}°`);
+  await expect(yAxisTicks.last()).toHaveText(`${String(WARM + 11)}°`);
 
   // The forecast hour turns: the next answer's window starts one hour on.
   const afterTheHourTurns = await serveModuleData(page, () => ({
@@ -456,14 +431,20 @@ test('moves every hour up one place when a refresh after the forecast hour turns
   await advanceHostClock(page, READ_INTERVAL_MS - ALMOST);
   await advanceHostClock(page, ALMOST);
 
-  await expect(yAxisTicks.first(), 'the first hour drawn is the one that was second').toHaveText(`${WARM + 1}°`);
-  await expect(yAxisTicks.last(), 'the last hour drawn is the one the window gained').toHaveText(`${WARM + 12}°`);
+  await expect(yAxisTicks.first(), 'the first hour drawn is the one that was second').toHaveText(
+    `${String(WARM + 1)}°`,
+  );
+  await expect(yAxisTicks.last(), 'the last hour drawn is the one the window gained').toHaveText(
+    `${String(WARM + 12)}°`,
+  );
   await expect(page.locator(SERIES), 'no series switch fell inside the refresh').toHaveText('Temperature');
   await expect(page.locator('[data-weather-hour]'), 'the window still holds twelve hours').toHaveCount(12);
   expect(afterTheHourTurns.urls, 'the module asked again').toHaveLength(1);
 });
 
-test('moves every day up one place when a refresh after the local day turns starts the range a day on', async ({ page }) => {
+test('moves every day up one place when a refresh after the local day turns starts the range a day on', async ({
+  page,
+}) => {
   await holdHostClock(page, HOST_TIME);
   await serveModuleData(page, () => ({ status: 200, data: forecast(WARM) }));
   await render(page, placed(HERE));
@@ -473,7 +454,9 @@ test('moves every day up one place when a refresh after the local day turns star
   await expect(days).toHaveCount(5);
   const before = await names();
   expect(new Set(before).size, 'five consecutive days read as five different names').toBe(5);
-  await expect(days.first().locator('.daily-reading').first()).toHaveText(`${WARM + 20}°/${WARM - 20}°`);
+  await expect(days.first().locator('.daily-reading').first()).toHaveText(
+    `${String(WARM + 20)}°/${String(WARM - 20)}°`,
+  );
 
   // The local day turns: the next answer's window starts one day on.
   const afterTheDayTurns = await serveModuleData(page, () => ({
@@ -484,19 +467,20 @@ test('moves every day up one place when a refresh after the local day turns star
   await advanceHostClock(page, ALMOST);
 
   await expect(days.first().locator('.daily-when'), 'the first day drawn is the one that was second').toHaveText(
-    before[1],
+    before[1]!,
   );
   expect(afterTheDayTurns.urls, 'the module asked again').toHaveLength(1);
   const after = await names();
   expect(after.slice(0, 4), 'each day moved up one place').toEqual(before.slice(1));
   expect(before, 'the last day is one the strip did not hold').not.toContain(after[4]);
-  await expect(days.first().locator('.daily-reading').first(), 'the first day drawn reads as the one that was second').toHaveText(`${WARM + 21}°/${WARM - 21}°`);
+  await expect(
+    days.first().locator('.daily-reading').first(),
+    'the first day drawn reads as the one that was second',
+  ).toHaveText(`${String(WARM + 21)}°/${String(WARM - 21)}°`);
   await expect(days, 'the strip still holds five days').toHaveCount(5);
 });
 
-test('stands down to nothing while the backend is unreachable, and stops asking it', async ({
-  page,
-}) => {
+test('stands down to nothing while the backend is unreachable, and stops asking it', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
 
   // The control first: the same fixture, against a backend that is serving, draws the module and
@@ -550,7 +534,7 @@ test('does not draw its reading from before an outage as current after one', asy
   // The route is taken and never fulfilled from here on, so the read that follows recovery is in
   // flight for the whole of what is asserted below. Registered while the outage is up, because
   // Playwright matches most-recently-registered first and this must win over the answering mock.
-  await page.route('**/api/*', () => {});
+  await page.route('**/api/*', () => undefined);
 
   await serveLiveness(page, 'ok');
 
@@ -568,7 +552,7 @@ test('shows that it is reading while its route has not answered yet', async ({ p
   // The one case `serveModuleData` cannot drive: every answer it gives is an answer, and this state
   // is what is on screen before there is one. The route is taken and never fulfilled, which is the
   // ask-in-flight the module first paints against.
-  await page.route('**/api/*', () => {});
+  await page.route('**/api/*', () => undefined);
   await render(page, placed(HERE));
 
   // Drawn, and drawn where the module is.
@@ -582,13 +566,11 @@ test('shows that it is reading while its route has not answered yet', async ({ p
   await expect(page.locator(UNAVAILABLE)).toHaveCount(0);
 });
 
-test('renders why its own source failed, in its own place, while the backend is reachable', async ({
-  page,
-}) => {
-  const REASON = 'The weather source did not answer.';
+test('renders why its own source failed, in its own place, while the backend is reachable', async ({ page }) => {
+  const reason = 'The weather source did not answer.';
   await serveModuleData(page, () => ({
     status: 502,
-    data: { module: 'weather', cause: 'upstream_unavailable', message: REASON },
+    data: { module: 'weather', cause: 'upstream_unavailable', message: reason },
   }));
   await render(page, placed(HERE));
 
@@ -597,7 +579,7 @@ test('renders why its own source failed, in its own place, while the backend is 
   // composed, which is what reading the served body back proves.
   const box = page.locator(`[data-region="middle_center"] ${UNAVAILABLE}`);
   await expect(box).toBeVisible();
-  await expect(box).toContainText(REASON);
+  await expect(box).toContainText(reason);
 
   // Beside the presence above: the failure replaced the reading rather than sitting under it, and
   // the page raised no outage report, this being one module's failure and not the backend's.
@@ -609,7 +591,7 @@ test('renders why its own source failed, in its own place, while the backend is 
 function withDaylight(
   temp: number,
   current: { code: number; isDay: boolean },
-  hours: { code: number; isDay: boolean }[],
+  hours: Array<{ code: number; isDay: boolean }>,
 ): WeatherPayload {
   const base = forecast(temp);
   return {
@@ -624,7 +606,7 @@ function withDaylight(
 }
 
 /** Twelve hours of one code and one side of the day, for a case reading the present reading alone. */
-function everyHour(code: number, isDay: boolean): { code: number; isDay: boolean }[] {
+function everyHour(code: number, isDay: boolean): Array<{ code: number; isDay: boolean }> {
   return Array.from({ length: 12 }, () => ({ code, isDay }));
 }
 
@@ -721,9 +703,7 @@ test('draws the not-available mark for a code it has no mark for', async ({ page
   }
 });
 
-test('says something in the module’s place when the answer carries no reason it can read', async ({
-  page,
-}) => {
+test('says something in the module’s place when the answer carries no reason it can read', async ({ page }) => {
   // A status the boundary schema does not describe, which something standing between the page and
   // the route can still produce, carrying a body with no message in it. The shell has no reason to
   // render and must not draw an empty box
@@ -764,21 +744,24 @@ test('draws its stats and its days as shared cards with no header, and nothing e
 /** The spacing a card of this kind was given: padding as laid out, and the gaps between its children
     as the browser measured them. */
 async function spacingOf(page: Page, selector: string) {
-  return page.locator(selector).first().evaluate((card) => {
-    const style = getComputedStyle(card);
-    const box = card.getBoundingClientRect();
-    const children = [...card.querySelectorAll(':scope > .frame > .body > *')].map((child) =>
-      child.getBoundingClientRect(),
-    );
-    const border = parseFloat(style.borderTopWidth);
-    return {
-      top: children[0].top - box.top - border,
-      left: parseFloat(style.paddingLeft),
-      right: parseFloat(style.paddingRight),
-      bottom: box.bottom - border - children[children.length - 1].bottom,
-      gaps: children.slice(1).map((child, index) => child.top - children[index].bottom),
-    };
-  });
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((card) => {
+      const style = getComputedStyle(card);
+      const box = card.getBoundingClientRect();
+      const children = [...card.querySelectorAll(':scope > .frame > .body > *')].map((child) =>
+        child.getBoundingClientRect(),
+      );
+      const border = parseFloat(style.borderTopWidth);
+      return {
+        top: children[0]!.top - box.top - border,
+        left: parseFloat(style.paddingLeft),
+        right: parseFloat(style.paddingRight),
+        bottom: box.bottom - border - children[children.length - 1]!.bottom,
+        gaps: children.slice(1).map((child, index) => child.top - children[index]!.bottom),
+      };
+    });
 }
 
 test('spaces a stat card at gap xs and padding sm over md, and a day card at gap sm and padding md over sm', async ({
@@ -844,15 +827,18 @@ test('draws the five day cards at one height', async ({ page }) => {
 
   // One day is held taller by a minimum height than the rest, so equal heights come from the strip
   // stretching the cards and not from five cards that happen to hold the same content.
-  await page.locator(DAY_CARD).first().evaluate((card) => {
-    (card as HTMLElement).style.minHeight = `${card.getBoundingClientRect().height + 60}px`;
-  });
+  await page
+    .locator(DAY_CARD)
+    .first()
+    .evaluate((card) => {
+      (card as HTMLElement).style.minHeight = `${String(card.getBoundingClientRect().height + 60)}px`;
+    });
 
   const heights = await page
     .locator(DAY_CARD)
     .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().height));
   expect(heights, 'five day cards are measured').toHaveLength(5);
   for (const height of heights) {
-    expect(height, 'each day card is the height of the tallest').toBeCloseTo(heights[0], 0);
+    expect(height, 'each day card is the height of the tallest').toBeCloseTo(heights[0]!, 0);
   }
 });

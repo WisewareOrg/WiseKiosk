@@ -9,14 +9,14 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"time"
 
-	"golang.org/x/sync/singleflight"
-	"golang.org/x/time/rate"
-
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/cache"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/secret"
+	"golang.org/x/sync/singleflight"
+	"golang.org/x/time/rate"
 )
 
 // DefaultTimeout is the outbound deadline a module's Config starts from. The
@@ -185,7 +185,11 @@ func (s *Supplier) call(target string) answer {
 	if err != nil {
 		return answer{failure: &Error{Outcome: transportOutcome(ctx, err)}}
 	}
-	defer func() { _ = response.Body.Close() }()
+	defer func() {
+		if err := response.Body.Close(); err != nil {
+			log.Printf("upstream: closing a response body: %v", err)
+		}
+	}()
 
 	if response.StatusCode < 200 || response.StatusCode > 299 {
 		return answer{failure: &Error{Outcome: UpstreamStatus, Status: response.StatusCode}}

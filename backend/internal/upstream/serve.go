@@ -157,5 +157,7 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 func writeEncoded(w http.ResponseWriter, status int, encoded []byte) {
 	w.Header().Set("Content-Type", contentTypeJSON)
 	w.WriteHeader(status)
-	_, _ = w.Write(encoded)
+	if _, err := w.Write(encoded); err != nil {
+		log.Printf("upstream: writing the response: %v", err)
+	}
 }

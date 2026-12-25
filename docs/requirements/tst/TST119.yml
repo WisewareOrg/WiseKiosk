@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos
   path: backend/internal/modules/camping/route_test.go
-  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
 - keyword: func TestHostPathRefusesUserinfoAndAPortAndKeepsThePathsQuery
   path: backend/internal/photo/photo_test.go
-  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
+  sha: 9ca29fa6fe8927bc8f8d9f9c02f74a755f04a2a836b761fe144ed42e580efa06
   type: file
-reviewed: g9-KAOMxMuMftCFiIPflxCPZxlZdzo449CPq9Ib2yh4=
+reviewed: -h9epG8ftlUoG4PESE2kEpLJdvvwXw6oSxJQPN1hAhc=
 status: accepted
 text: |
   Given a drawn campground naming, among photos on its source's image host over https, photos at

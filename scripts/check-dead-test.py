@@ -13,8 +13,8 @@ never discovered a file has nothing to say about it.
   configuration — a `.spec.ts` under `frontend/src/`, where Vitest matches only `.test.ts`, is a
   candidate precisely so that the glob gap is visible rather than definitional.
 - **Reach**, from each runner's own discovery: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  which respect build tags and the host's filename suffixes; `vitest list --filesOnly`; and
-  `playwright test --list`
+  which respect build tags and the host's filename suffixes; `vitest list --filesOnly` in
+  each directory that carries its own Vitest (`frontend` and `docs/site`); and `playwright test --list`
   over every `frontend/playwright*.config.ts`. There is no per-file allowlist to append to
   ([ADR 0010 rev 3](../docs/decisions/0010-runtime-materialised-gate-fixtures.md) rules out a
   hand-maintained per-file list), so a file that stops being reached is closed by wiring it to a
@@ -41,56 +41,91 @@ ROOT = Path(__file__).resolve().parent.parent
 # to pick up.
 CANDIDATES = ("*_test.go", "*.test.ts", "*.spec.ts", "*.test.tsx", "*.spec.tsx")
 
-VITEST = ROOT / "frontend" / "node_modules" / ".bin" / "vitest"
+# Each directory that carries its own Vitest, with its own installed binary.
+VITEST_ROOTS = ("frontend", "docs/site")
 PLAYWRIGHT = ROOT / "frontend" / "node_modules" / ".bin" / "playwright"
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems to stderr.
+
+    Args:
+        problems: The messages to report.
+
+    Returns:
+        The failing exit status, 1.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
     return 1
 
 
-def run(command, failures, **kwargs):
-    """A discovery command's stdout, or None with the reason recorded. A runner that cannot be run
-    and one that exits non-zero are the same case here: neither measured a reach."""
+def run(command: list[str], failures: list[str], env: dict[str, str] | None = None) -> str | None:
+    """Run a discovery command and return its stdout.
+
+    A runner that cannot be run and one that exits non-zero are the same case here: neither
+    measured a reach.
+
+    Args:
+        command: The command line to run in the repository root.
+        failures: Collects the reason when the command yields no stdout.
+        env: The environment for the command, or None to inherit this process's.
+
+    Returns:
+        The command's stdout, or None with the reason recorded in `failures`.
+    """
     try:
-        finished = subprocess.run(command, cwd=ROOT, capture_output=True, **kwargs)
+        finished = subprocess.run(command, cwd=ROOT, capture_output=True, env=env)
     except OSError as error:
         failures.append(f"{command[0]} could not be run ({error}) — this measured no reach")
         return None
     if finished.returncode != 0:
         detail = finished.stderr.decode(errors="replace").strip().split("\n")[-1]
-        failures.append(
-            f"`{' '.join(command)}` exited {finished.returncode} ({detail}) — this measured no reach"
-        )
+        failures.append(f"`{' '.join(command)}` exited {finished.returncode} ({detail}) — this measured no reach")
         return None
     return finished.stdout.decode()
 
 
-def tracked():
-    """The population: every tracked path whose name says it is a test."""
+def tracked() -> set[str]:
+    """The population: every tracked path whose name says it is a test.
+
+    Returns:
+        The repository-relative paths of the tracked test-named files.
+    """
     listing = subprocess.run(
         ["git", "ls-files", "-z", "--", *CANDIDATES],
-        cwd=ROOT, capture_output=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
     ).stdout
     return {name.decode() for name in listing.split(b"\0") if name}
 
 
-def untracked():
-    """Untracked, non-ignored paths — outside the population above, so reported rather than
-    silently unjudged."""
+def untracked() -> list[str]:
+    """Untracked, non-ignored paths, outside the population above, so reported rather than silently unjudged.
+
+    Returns:
+        The repository-relative paths git lists as untracked and not ignored.
+    """
     listing = subprocess.run(
         ["git", "ls-files", "--others", "--exclude-standard", "-z"],
-        cwd=ROOT, capture_output=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
     ).stdout
     return [name.decode() for name in listing.split(b"\0") if name]
 
 
-def relative(path):
-    """A discovered path as the repository-relative POSIX spelling the population is keyed on, or
-    None where it lands outside the tree."""
+def relative(path: str | Path) -> str | None:
+    """Spell a discovered path as the repository-relative POSIX form the population is keyed on.
+
+    Args:
+        path: A path a runner reported.
+
+    Returns:
+        The repository-relative POSIX path, or None where it lands outside the tree.
+    """
     resolved = Path(path).resolve()
     try:
         return resolved.relative_to(ROOT).as_posix()
@@ -98,9 +133,18 @@ def relative(path):
         return None
 
 
-def go_reach(failures):
-    """What `go list` says the module's test files are — build tags and the host's `_GOOS` filename
-    suffixes already applied, which is why the runner is asked rather than the filenames read."""
+def go_reach(failures: list[str]) -> set[str]:
+    """Collect what `go list` says the module's test files are.
+
+    Build tags and the host's `_GOOS` filename suffixes are already applied, which is why the
+    runner is asked rather than the filenames read.
+
+    Args:
+        failures: Collects the reason when `go list` yields no reach.
+
+    Returns:
+        The repository-relative paths of the Go test files, empty when unmeasured.
+    """
     stdout = run(["go", "-C", "backend", "list", "-json", "./..."], failures)
     if stdout is None:
         return set()
@@ -121,38 +165,60 @@ def go_reach(failures):
     return reached
 
 
-def vitest_reach(failures):
-    """The files Vitest would run, from its own listing. Written to a file rather than read from
-    stdout, which carries the plugin banner alongside the JSON."""
+def vitest_reach(root: str, failures: list[str]) -> set[str]:
+    """Collect the files one directory's Vitest would run, from its own listing.
+
+    The listing is written to a file rather than read from stdout, which carries the plugin banner
+    alongside the JSON.
+
+    Args:
+        root: The directory, relative to the repository root, whose installed Vitest is asked.
+        failures: Collects the reason when Vitest yields no listing.
+
+    Returns:
+        The repository-relative paths Vitest would run, empty when unmeasured.
+    """
+    vitest = ROOT / root / "node_modules" / ".bin" / "vitest"
     with tempfile.TemporaryDirectory() as directory:
         listing = Path(directory) / "vitest.json"
         stdout = run(
-            [str(VITEST), "list", "--root", "frontend", "--filesOnly", "--json", str(listing)],
+            [str(vitest), "list", "--root", root, "--filesOnly", "--json", str(listing)],
             failures,
         )
         if stdout is None:
             return set()
         if not listing.is_file():
-            failures.append(f"{VITEST.name} list wrote no listing — this measured no reach")
+            failures.append(f"{vitest.name} list over {root} wrote no listing — this measured no reach")
             return set()
         entries = json.loads(listing.read_text(encoding="utf-8"))
     return {found for entry in entries if (found := relative(entry["file"]))}
 
 
-def playwright_reach(config, failures):
-    """The files one Playwright config would run, from its own collection; `config` is its path
-    relative to the repository root. `--list` collects and reports without running, so no browser
-    and no dev server is started."""
+def playwright_reach(config: str, failures: list[str]) -> set[str]:
+    """Collect the files one Playwright config would run, from its own collection.
+
+    `--list` collects and reports without running, so no browser and no dev server is started.
+
+    Args:
+        config: The config's path relative to the repository root.
+        failures: Collects the reason when Playwright yields no report.
+
+    Returns:
+        The repository-relative paths the config would run, empty when unmeasured.
+    """
     with tempfile.TemporaryDirectory() as directory:
         report = Path(directory) / "playwright.json"
         stdout = run(
             [
-                str(PLAYWRIGHT), "test",
-                "--config", config,
-                "--list", "--reporter=json",
+                str(PLAYWRIGHT),
+                "test",
+                "--config",
+                config,
+                "--list",
+                "--reporter=json",
             ],
             failures,
-            env={**os.environ, "PLAYWRIGHT_JSON_OUTPUT_NAME": str(report)},
+            {**os.environ, "PLAYWRIGHT_JSON_OUTPUT_NAME": str(report)},
         )
         if stdout is None:
             return set()
@@ -174,7 +240,12 @@ def playwright_reach(config, failures):
     return reached
 
 
-def main():
+def main() -> int:
+    """Compare the tracked test files with the union of what the configured runners reach.
+
+    Returns:
+        The process exit status, 0 when every test file is reached.
+    """
     population = tracked()
     if not population:
         return fail(["no tracked test file was resolved — an empty population is not a clean run"])
@@ -194,7 +265,7 @@ def main():
         playwright |= playwright_reach(config.relative_to(ROOT).as_posix(), failures)
     reach = {
         "go": go_reach(failures),
-        "vitest": vitest_reach(failures),
+        "vitest": set().union(*(vitest_reach(root, failures) for root in VITEST_ROOTS)),
         "playwright": playwright,
     }
     if failures:

@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
  * the check re-asserts against the new value — so the operative copy lives here deliberately.
  */
 export const EMISSION_CEILING = 0.06;
+/** The fraction of the display's height every text element clears. */
 export const TYPE_SIZE_FLOOR = 0.014;
 
 /** One emitting surface of one element, with what it emits. */
@@ -34,6 +35,7 @@ export interface TextElement {
   readonly fontSizePx: number;
 }
 
+/** What one pass over the page read: the surfaces above the ceiling, the unreadable values and the text. */
 export interface EmissionReading {
   readonly above: Surface[];
   readonly unreadable: Unreadable[];
@@ -62,10 +64,10 @@ export interface EmissionReading {
  * `img`, `svg`, `video` or `canvas`, and anything inside one, is content the page presents rather
  * than a surface it draws.
  */
-export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Promise<EmissionReading> {
-  return page.evaluate((limit) => {
-    const CONTENT_IMAGERY = 'img, svg, video, canvas';
-    const SENTINEL = '#010203';
+export async function readEmission(page: Page, ceiling: number = EMISSION_CEILING): Promise<EmissionReading> {
+  return page.evaluate((limit: number) => {
+    const contentImagery = 'img, svg, video, canvas';
+    const sentinel = '#010203';
 
     const canvas = document.createElement('canvas');
     canvas.width = 1;
@@ -91,8 +93,7 @@ export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Prom
      */
     function tokens(value: string): string[] {
       const found: string[] = [];
-      const opener =
-        /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix|color|light-dark)\(/gi;
+      const opener = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix|color|light-dark)\(/gi;
       let match: RegExpExecArray | null;
       while ((match = opener.exec(value))) {
         let depth = 0;
@@ -117,9 +118,9 @@ export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Prom
 
     /** The composited sRGB pixel a colour token paints over black, or null if it is not a colour. */
     function pixel(token: string): [number, number, number] | null {
-      paint.fillStyle = SENTINEL;
+      paint.fillStyle = sentinel;
       paint.fillStyle = token;
-      if (paint.fillStyle === SENTINEL && token.trim().toLowerCase() !== SENTINEL) {
+      if (paint.fillStyle === sentinel && token.trim().toLowerCase() !== sentinel) {
         return null;
       }
       paint.clearRect(0, 0, 1, 1);
@@ -128,7 +129,7 @@ export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Prom
       paint.fillStyle = token;
       paint.fillRect(0, 0, 1, 1);
       const data = paint.getImageData(0, 0, 1, 1).data;
-      return [data[0], data[1], data[2]];
+      return [data[0] ?? 0, data[1] ?? 0, data[2] ?? 0];
     }
 
     function luminance([red, green, blue]: [number, number, number]): number {
@@ -143,45 +144,36 @@ export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Prom
     const unreadable: Unreadable[] = [];
     const text: TextElement[] = [];
 
-    const elements = [document.documentElement, ...document.querySelectorAll('*')];
-    for (const element of elements) {
-      // Only what the page actually renders. `head`'s children carry text — the document title, and
-      // every injected stylesheet's source — and none of it is text a viewer reads.
-      if (element !== document.documentElement && !element.checkVisibility()) {
-        continue;
-      }
-      const style = getComputedStyle(element);
-
+    function readText(element: Element, style: CSSStyleDeclaration): void {
       const own = [...element.childNodes]
         .filter((node) => node.nodeType === Node.TEXT_NODE)
         .map((node) => node.textContent ?? '')
         .join('')
         .trim();
-      if (own.length > 0) {
-        const resolved = pixel(style.color);
-        if (resolved === null) {
-          unreadable.push({
-            element: describe(element),
-            property: 'color',
-            value: style.color,
-            why: 'not resolvable to a colour',
-          });
-        } else {
-          text.push({
-            element: describe(element),
-            text: own,
-            colour: style.color,
-            luminance: luminance(resolved),
-            fontSizePx: Number.parseFloat(style.fontSize),
-          });
-        }
+      if (own.length === 0) {
+        return;
       }
-
-      if (element.closest(CONTENT_IMAGERY)) {
-        continue;
+      const resolved = pixel(style.color);
+      if (resolved === null) {
+        unreadable.push({
+          element: describe(element),
+          property: 'color',
+          value: style.color,
+          why: 'not resolvable to a colour',
+        });
+        return;
       }
+      text.push({
+        element: describe(element),
+        text: own,
+        colour: style.color,
+        luminance: luminance(resolved),
+        fontSizePx: Number.parseFloat(style.fontSize),
+      });
+    }
 
-      const surfaces: [string, string][] = [
+    function drawnValues(style: CSSStyleDeclaration): Array<[string, string]> {
+      const surfaces: Array<[string, string]> = [
         ['background-color', style.backgroundColor],
         ['background-image', style.backgroundImage],
         ['box-shadow', style.boxShadow],
@@ -189,8 +181,7 @@ export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Prom
 
       for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
         const width = Number.parseFloat(style[`border${side}Width`]);
-        const drawn =
-          style[`border${side}Style`] !== 'none' && style[`border${side}Style`] !== 'hidden';
+        const drawn = style[`border${side}Style`] !== 'none' && style[`border${side}Style`] !== 'hidden';
         if (width > 0 && drawn) {
           surfaces.push([`border-${side.toLowerCase()}-color`, style[`border${side}Color`]]);
         }
@@ -200,37 +191,55 @@ export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Prom
       if (outlineWidth > 0 && style.outlineStyle !== 'none') {
         surfaces.push(['outline-color', style.outlineColor]);
       }
+      return surfaces;
+    }
 
-      for (const [property, value] of surfaces) {
-        if (!value || value === 'none') {
-          continue;
-        }
-        const found = tokens(value);
-        if (found.length === 0) {
+    function readSurface(element: Element, property: string, value: string): void {
+      if (!value || value === 'none') {
+        return;
+      }
+      const found = tokens(value);
+      if (found.length === 0) {
+        unreadable.push({
+          element: describe(element),
+          property,
+          value,
+          why: 'a drawn value this reader found no colour in',
+        });
+        return;
+      }
+      for (const token of found) {
+        const resolved = pixel(token);
+        if (resolved === null) {
           unreadable.push({
             element: describe(element),
             property,
-            value,
-            why: 'a drawn value this reader found no colour in',
+            value: token,
+            why: 'not resolvable to a colour',
           });
           continue;
         }
-        for (const token of found) {
-          const resolved = pixel(token);
-          if (resolved === null) {
-            unreadable.push({
-              element: describe(element),
-              property,
-              value: token,
-              why: 'not resolvable to a colour',
-            });
-            continue;
-          }
-          const emitted = luminance(resolved);
-          if (emitted > limit) {
-            above.push({ element: describe(element), property, colour: token, luminance: emitted });
-          }
+        const emitted = luminance(resolved);
+        if (emitted > limit) {
+          above.push({ element: describe(element), property, colour: token, luminance: emitted });
         }
+      }
+    }
+
+    const elements = [document.documentElement, ...document.querySelectorAll('*')];
+    for (const element of elements) {
+      // Only what the page actually renders. `head`'s children carry text — the document title, and
+      // every injected stylesheet's source — and none of it is text a viewer reads.
+      if (element !== document.documentElement && !element.checkVisibility()) {
+        continue;
+      }
+      const style = getComputedStyle(element);
+      readText(element, style);
+      if (element.closest(contentImagery)) {
+        continue;
+      }
+      for (const [property, value] of drawnValues(style)) {
+        readSurface(element, property, value);
       }
     }
 

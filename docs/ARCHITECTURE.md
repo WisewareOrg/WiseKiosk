@@ -134,7 +134,7 @@ in [§ Deployment](#deployment). The Backend container and each of its component
 source implementing it; where that source sits is
 [ADR 0021 rev 6](decisions/0021-repository-layout.md).
 
-**Which items are unbound is `check-arch-trace`'s answer rather than this document's**, and the binding
+**Which items are unbound is the `arch` check's trace stage's answer rather than this document's**, and the binding
 rule is [ADR 0019 rev 8](decisions/0019-boundary-at-what-deploys-and-tag-tier.md)'s. The **kind** of absence is
 what a reader needs, and there is one: an item whose subject the model does not draw at all. The worked
 example is the published image — neither container nor component, so the obligations on it sit at the
@@ -581,7 +581,9 @@ compilation between them assert, and what they leave unproven, is [`CI.md`](CI.m
 The generate step reads that one file twice. `oapi-codegen`, pinned by the Go module's `tool`
 directive, emits `backend/internal/boundary/`; `orval`, pinned to an exact version in the frontend
 package, emits `frontend/src/lib/boundary/`. Each emits its side of the wire contract — the Go side's
-types and route table, the TypeScript side's types and client — so neither package registers or
+types and route table alone (`backend/oapi-codegen.yaml` and `backend/oapi-templates/` leave out the
+enum validators, the per-route wrappers and the parameter-error types), the TypeScript side's types and
+client — so neither package registers or
 calls a path it wrote itself, and a path that moves in the schema moves identically on both sides.
 The image harnesses under `scripts/` and the Dockerfile's `HEALTHCHECK` name `/healthz` themselves,
 deliberately: they probe a built container from outside both packages, so what they assert against

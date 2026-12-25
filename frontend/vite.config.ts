@@ -7,7 +7,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { configValidator } from './vite-plugin-config-validator.ts';
 import { moduleGraph } from './vite-plugin-module-graph.ts';
 
-/** One of the backend's tracked, served header values, trimmed the way it serves them (#266 security response headers). */
+/** One of the backend's tracked, served header values, trimmed the way it serves them (the security response headers). */
 function servedHeader(file: string): string {
   return readFileSync(fileURLToPath(new URL(`../backend/internal/headers/${file}`, import.meta.url)), 'utf8').trim();
 }

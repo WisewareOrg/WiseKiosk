@@ -107,7 +107,7 @@ async function main(): Promise<void> {
     for (const metric of METRICS) {
       const pct = summary[metric].pct;
       if (pct < BAR) {
-        failures.push(`${filePath}: ${metric} coverage (${pct}%) is below the ${BAR}% bar`);
+        failures.push(`${filePath}: ${metric} coverage (${String(pct)}%) is below the ${String(BAR)}% bar`);
       }
     }
   }

@@ -1,0 +1,7 @@
+{{/*
+Replaces the generated per-operation wrapper, its middleware chain and its parameter-binding error types:
+no route binds a parameter, so none of that is reachable, and a wrapper nothing calls is code no test
+reaches. An operation that gains a parameter fails to compile against the generated interface.
+*/ -}}
+// No operation binds a parameter, so a route is registered on its handler directly.
+

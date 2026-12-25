@@ -2,8 +2,7 @@ name: checks
 
 # Repo-wide invariant gates that need no application code. They encode what must
 # always be true of the repo and hold through any rewrite. The only token is the
-# GitHub-provided read-only GITHUB_TOKEN; the one custom credential is the
-# gitleaks-action license, which grants no access to the repository or its secrets.
+# GitHub-provided read-only GITHUB_TOKEN; no job reads a secret.
 on:
   push:
     branches: [main]
@@ -30,8 +29,6 @@ jobs:
   # spelling of what runs here and locally (docs/CI.md § Gate wiring) — and every job that runs
   # the repo's own toolchain gets its tools from one mise-action step reading the committed
   # `mise.toml` and `mise.lock`, so the executor CI depends on is a decided version, not a float.
-  # The wise-ci `uses:` steps, here and in process-gates.yml, are the exception: each runs wise-ci's
-  # own action, and any local recipe for one is a convenience outside `verify`, not a second spelling.
   docs-and-hygiene:
     name: docs-and-hygiene
     runs-on: ubuntu-latest
@@ -39,12 +36,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - uses: WisewareOrg/wise-ci/check-eol@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
-
-      - uses: WisewareOrg/wise-ci/check-adrs@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
-
-      - uses: WisewareOrg/wise-ci/check-docs-index@c3e4dcf0268bd31e828f6b3f75042af5a49f8e49
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -82,32 +73,6 @@ jobs:
       - name: The verify job in publish.yml holds no write scope
         run: just check-publish-permissions
 
-  requirements:
-    name: requirements
-    # Validates the Doorstop requirements tree. Runs `just check-reqs` and `just check-citations`, the recipes
-    # the local gate runs, which read the tree through the same venv; which
-    # commands those are is the recipes' own bodies.
-    # No secrets: pure tree validation.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.14
-          add_shims_to_path: false
-
-      - name: Install the Python tooling environment, locked
-        run: uv sync --locked
-
-      - name: Every requirements-tree check passes, and the proposed-item backlog prints (reports; not a gate)
-        run: just check-reqs
-
-      - name: Every citation resolves
-        run: just check-citations
-
   docs-site:
     name: docs-site
     # Builds the docs site with -W (docs/CI.md § Documentation integrity). Deploy is a separate workflow (pages.yml) so this job
@@ -132,46 +97,11 @@ jobs:
       - name: Regenerate needs pages from Doorstop and build the docs site (warnings-as-errors)
         run: just check-site
 
-  architecture:
-    name: architecture
-    # Validates the LikeC4 architecture model and regenerates every generated
-    # output — the artifacts under docs/architecture/ and the diagrams spliced
-    # into docs/ARCHITECTURE.md — then fails on any drift (`git diff
-    # --exit-code`). Then the model and
-    # the Doorstop tree are resolved against each other in both directions.
-    # Doorstop is read through the root tooling environment and LikeC4 through
-    # the architecture silo's node_modules.
-    # Browser-free:
-    # bundled WASM graphviz, no chromium. No secrets: pure model validation +
-    # codegen.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.14
-          add_shims_to_path: false
-
-      - name: Install LikeC4 into the silo (docs/architecture/), locked
-        run: npm --prefix docs/architecture ci
-
-      - name: Install the Python tooling environment, locked
-        run: uv sync --locked
-
-      - name: Architecture model validates and generated artifacts are neither stale, orphaned, nor uncommitted
-        run: just check-arch
-
-      - name: Every tagged identifier resolves to an accepted item, and every accepted, active item is tagged
-        run: just check-arch-trace
-
   frontend:
     name: frontend
     # Builds the static single-page bundle and holds it to ADR 0018 rev 1 (docs/CI.md § Module and
-    # framework structure). Then eslint, svelte-check and
-    # the whole-project TS 7 typecheck run (docs/CI.md § Lint and type checks), then `npm audit` over
+    # framework structure). Then the repository's own ESLint rules run (docs/CI.md § Lint and type
+    # checks; the shared rules, svelte-check and tsc are the wise-ci job's), then `npm audit` over
     # the whole dependency tree (docs/CI.md § Dependency vulnerabilities) — the one step here needing
     # the network. Every generator and runner is pinned in the silo it belongs to, through
     # frontend/package-lock.json. No secrets: build, static assertion and an unauthenticated registry
@@ -193,11 +123,8 @@ jobs:
       - name: The frontend build emits a static single-page bundle
         run: just check-static-bundle
 
-      - name: The frontend is clean under eslint and svelte-check
+      - name: The frontend holds the repository's own ESLint rules
         run: just check-lint-frontend
-
-      - name: The whole frontend typecheck (tsc --noEmit, TS 7) is clean
-        run: just check-typecheck-frontend
 
       - name: No npm dependency carries a known vulnerability
         run: just check-vulns-npm
@@ -224,6 +151,9 @@ jobs:
 
       - name: Install the frontend toolchain into the silo (frontend/), locked
         run: npm --prefix frontend ci
+
+      - name: Install the docs site's toolchain into its silo (docs/site/), locked, so the dead-test detector can ask its runner
+        run: just site-install
 
       - name: Install the browser the render tier drives
         run: just render-install
@@ -272,7 +202,7 @@ jobs:
       - name: Every backend fuzz target runs fuzzed
         run: just check-fuzz
 
-      - name: The backend Go tree is clean under golangci-lint
+      - name: The backend's non-test Go imports only what its allow-list admits
         run: just check-lint-go
 
       - name: Exactly one non-test reference unwraps the confined secret type
@@ -283,10 +213,10 @@ jobs:
 
   coverage:
     name: coverage
-    # The unit-test coverage bar (ADR 0005 rev 6, gate 3; docs/CI.md § Unit-test coverage) and a
-    # diagnostic, never-gating report over both languages, uploaded as an artifact. This job
-    # runs the same recipe `just verify` depends on. The recipe body is the one spelling of what runs,
-    # here and locally. No secrets: the tests serve over loopback and reach no network origin.
+    # The front end's coverage bar over its unit and render tiers merged (docs/CI.md § Unit-test
+    # coverage): what the shared Vitest run, which measures `src/**/*.ts` only, leaves unmeasured, the
+    # Svelte components. A diagnostic report is uploaded as an artifact. This job runs the same recipe
+    # `just verify` depends on. No secrets: the tests serve over loopback and reach no network origin.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -298,23 +228,20 @@ jobs:
           version: 2026.12.14
           add_shims_to_path: false
 
-      - name: Install the Go module's dependencies into the silo (backend/), locked
-        run: go -C backend mod download
-
       - name: Install the frontend toolchain into the silo (frontend/), locked
         run: npm --prefix frontend ci
 
       - name: Install the browser the render tier drives
         run: just render-install
 
-      - name: The unit-test coverage bar over the backend and the frontend, and the unified report
+      - name: The frontend coverage bar over the unit and render tiers merged
         run: just check-coverage
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: coverage-report
-          path: coverage/unified-report/
+          path: frontend/coverage/frontend-report/
 
   image-tests:
     name: image-tests
@@ -405,20 +332,3 @@ jobs:
 
       - name: The backend cross-compiles for armv6l and the application comes up serving natively on it
         run: just smoke-native
-
-  secret-scan:
-    name: secret-scan
-    # gitleaks-action refuses merge_group; a one-PR group's commits were scanned on the PR and are
-    # scanned again by the push to main (docs/CI.md § Secret scanning).
-    if: github.event_name != 'merge_group'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0 # the scan walks a commit range, which a shallow clone does not carry
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

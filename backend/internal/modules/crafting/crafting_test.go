@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/craftingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
 )
 
 func titlesOf(projects []project) []string {
@@ -35,7 +35,7 @@ func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
 		{Title: "off the image host", Categories: []string{"Free Patterns"}, Photo: "https://example.com/a.jpg"},
 		{Title: "last", Categories: []string{"Free Patterns"}},
 	}
-	candidates, err := parseFeed(craftingtest.Feed(items...))
+	candidates, err := parseFeed(craftingtest.Feed(t, items...))
 	if err != nil {
 		t.Fatalf("parseFeed err = %v, want none", err)
 	}
@@ -51,7 +51,7 @@ func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
 		"Sewing Tips and Tricks", "Basics and Tutorials", "Reference Information", "Sewing Charity List", "Sewing Company Profiles", "Sewing Designers",
 		"Beginner Basics", "Techniques & Videos", "Quilt Companies", "Organizing", "Quilt for Charity", "Monthly Quilting Favorites", "Sew a Quilt",
 	} {
-		if got, _ := parseFeed(craftingtest.Feed(craftingtest.Item{Title: "a post", Categories: []string{category}})); len(got) != 0 {
+		if got := parsedPost(t, craftingtest.Item{Title: "a post", Categories: []string{category}}); len(got) != 0 {
 			t.Errorf("a post filed under %q is a candidate, want it left out", category)
 		}
 	}
@@ -90,7 +90,7 @@ func TestATitleWordMarksAPostOnlyAsAWholeWord(t *testing.T) {
 		{"ebook2 Mitten Pack", nil, true},
 	}
 	for _, row := range rows {
-		got, _ := parseFeed(craftingtest.Feed(craftingtest.Item{Title: row.title, Categories: row.categories}))
+		got := parsedPost(t, craftingtest.Item{Title: row.title, Categories: row.categories})
 
 		if kept := len(got) == 1; kept != row.kept {
 			t.Errorf("the title %q: kept = %t, want %t", row.title, kept, row.kept)
@@ -98,11 +98,22 @@ func TestATitleWordMarksAPostOnlyAsAWholeWord(t *testing.T) {
 	}
 }
 
+// parsedPost is the candidates parseFeed reads from a feed of the one post.
+func parsedPost(t *testing.T, post craftingtest.Item) []project {
+	t.Helper()
+
+	got, err := parseFeed(craftingtest.Feed(t, post))
+	if err != nil {
+		t.Fatalf("parseFeed err = %v, want none", err)
+	}
+	return got
+}
+
 // FuzzParseFeed drives parseFeed with bytes (`check-fuzz`, docs/CI.md § Backend fuzz), seeded from
 // a hand-written feed, and asserts two calls on the same bytes agree and every candidate's photo is
 // a path on the image host.
 func FuzzParseFeed(f *testing.F) {
-	f.Add(craftingtest.Feed(
+	f.Add(craftingtest.Feed(f,
 		craftingtest.Item{Title: "k1", Categories: []string{"Free Patterns"}},
 		craftingtest.Item{Title: "k2", Categories: []string{"Knitting Tutorials"}},
 		craftingtest.Item{Title: "k3", Photo: craftingtest.NoPhoto},

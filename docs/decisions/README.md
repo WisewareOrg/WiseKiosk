@@ -10,7 +10,7 @@ free number, and add it to the table.
 **An ADR is versioned, not frozen.** Merged text is revisable, and a correction is a new rev rather
 than a block appended to the old text. Where the rev lives on the ADR, and how its *Revisions*
 section records one line per rev, are
-[wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own, not
+[wise-ci's `adrs` check](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs)'s own, not
 restated here. Prior text is in git. Nothing bounds when a rev is permitted — that is a judgement
 call.
 
@@ -20,11 +20,11 @@ leaves it.
 
 **A citation pins a rev** — `ADR NNNN rev M`, never bare, and a link to an ADR is titled the same
 way. Revving an ADR therefore reaches every document citing it, each of which is then updated or
-re-decided rather than left to age silently; `check-adrs` is what makes that unavoidable. A
+re-decided rather than left to age silently; the `adrs` check is what makes that unavoidable. A
 *Revisions* line pins the rev it names deliberately. Which lines
-[wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs) exempts from
+[wise-ci's `adrs` check](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs) exempts from
 holding the current rev is its own, not restated here. **An illustrative example uses `NNNN`, never
-a live number** — [wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s
+a live number** — [wise-ci's `adrs` check](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs)'s
 own rejection, not restated here.
 
 **Supersession is expressed through revving.** The replacing ADR lands alongside, and the replaced
@@ -32,7 +32,7 @@ one takes a rev whose *Revisions* line records `superseded by ADR NNNN rev M` �
 `Status:` flipped, or in the named part. A decision simply gone is `deprecated`.
 
 **Numbers are contiguous** —
-[wise-ci's `check-adrs`](https://github.com/WisewareOrg/wise-ci/tree/main/check-adrs)'s own rule,
+[wise-ci's `adrs` check](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/adrs)'s own rule,
 not restated here — **and reusable.** Where documents merge, the freed numbers return to the pool.
 A number identifies a document rather than a moment: a squash commit on `main` naming one cannot be
 amended, so a number in git history need not mean what it means here.
@@ -44,7 +44,7 @@ amended, so a number in git history need not mean what it means here.
 | [0003](0003-architecture-as-code-likec4.md) | 5 | 2026-07-22 | Architecture modeled as code with LikeC4; browser-free Mermaid codegen, staleness-gated, plus an interactive rendering embedded in the docs site |
 | [0004](0004-docs-site-sphinx-needs.md) | 3 | 2026-07-22 | Documentation site built with Sphinx + MyST + sphinx-needs; traceability rendered by sphinx-needs, deployed to GitHub Pages |
 | [0005](0005-traceability-gating.md) | 6 | 2026-09-07 | All work traces to the requirements tree via in-repo gates; forward evidence and drift are Doorstop's own `references` + `keyword` and its sha hook, no gate over tests no item claims, derived verification status, tree as backlog; gate 3 is a tree-blind unit-test coverage bar, folded into `verify`, ratcheting to 100% |
-| [0006](0006-process-gates.md) | 6 | 2026-07-22 | Process gates: branches named type_number-snake_name, typed by ticket template and linked to an open issue; Conventional-Commit PR titles |
+| [0006](0006-process-gates.md) | 7 | 2026-07-22 | Process gates: branches named type_number-snake_name, typed by ticket template and linked to an open issue; Conventional-Commit PR titles |
 | [0007](0007-config-validation-allocation.md) | 2 | 2026-08-07 | Config validation is frontend-owned: the schema's rules are enforced by exactly one implementation, which runs in the page; the backend is config-blind |
 | [0008](0008-boundary-contract-openapi-codegen.md) | 9 | 2026-12-04 | Boundary contract: one OpenAPI schema (3.0.3 now, 3.1 later), the whole wire contract — routes, server and types in Go, with the client in TypeScript — generated from it on both sides at build, when missing, never committed, and compiled |
 | [0009](0009-verification-justification-attribute.md) | 3 | 2026-07-24 | Every item stores a `verification-justification` naming what its verification settles and what it does not; fingerprint-fenced |

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, render, serveModuleData, test } from './harness';
 
 /**
- * #139 example-configuration check. The configuration shipped at `deploy/config.example.json` is
+ * The example-configuration check. The configuration shipped at `deploy/config.example.json` is
  * the one an operator's first bring-up copies (docs/CI.md § Deployment and bring-up), so it is read
  * from the repository here rather than restated as a fixture — a case asserting against a copy
  * could drift from what is actually shipped and pass regardless.
@@ -14,9 +14,9 @@ import { expect, render, serveModuleData, test } from './harness';
  * configuration the schema accepts renders with no validation report, and mounts the modules it
  * names in the regions it names them for.
  */
-const EXAMPLE = JSON.parse(
-  readFileSync(new URL('../../../deploy/config.example.json', import.meta.url), 'utf8'),
-) as { modules: { region: string; module: string }[] };
+const EXAMPLE = JSON.parse(readFileSync(new URL('../../../deploy/config.example.json', import.meta.url), 'utf8')) as {
+  modules: Array<{ region: string; module: string }>;
+};
 
 test('renders the shipped example configuration with no validation report', async ({ page }) => {
   await serveModuleData(page, () => ({
@@ -29,8 +29,6 @@ test('renders the shipped example configuration with no validation report', asyn
   await expect(page.locator('[data-frame]')).toBeVisible();
 
   for (const { region, module } of EXAMPLE.modules) {
-    await expect(page.locator(`[data-region="${region}"][data-modules~="${module}"]`)).toHaveCount(
-      1,
-    );
+    await expect(page.locator(`[data-region="${region}"][data-modules~="${module}"]`)).toHaveCount(1);
   }
 });

@@ -10,9 +10,9 @@ rationale: ''
 ref: ''
 references:
 - path: scripts/image/two_instances.py
-  sha: 76aba0858d6e12b7fc019f13e745e5ff16b8b78c0ea8456ccf0da682b037cf38
+  sha: 0704394d207d7a2022361e13b7d8f1750cee3b062d7c503c73390afbce27f4d6
   type: file
-reviewed: RTLsgKoOF7Kt8vncK90LV_7buxYlPpIdiRwGNHcOf-g=
+reviewed: -wauaa6kUNIIU--1W1e-7QLIYTYGXSbEoccNj5Done0=
 status: proposed
 text: |
   Start two containers from one image with two different bind-mounted configurations on two ports,

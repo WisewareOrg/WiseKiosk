@@ -1,18 +1,35 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page, TestType } from '@playwright/test';
 
 import type { ModuleAnswer } from '../../src/lib/payload';
-import { advanceHostClock, expect, holdHostClock, render, serveModuleData, test } from './harness';
+import {
+  advanceHostClock,
+  expect,
+  holdHostClock,
+  render,
+  serveModuleData,
+  test,
+  type RenderTestArgs,
+  type RenderWorkerArgs,
+} from './harness';
 
 /** The host time the rotation specs hold the clock at. */
-export const HOST_TIME = new Date('2026-08-31T14:00:00Z');
+export const HOST_TIME: Date = new Date('2026-08-31T14:00:00Z');
 
-/** A BMP one pixel high and `n + 1` wide, in base64 as a payload carries it: its width tells photo `n` apart, and the browser decodes it by its bytes whatever media type the card names. */
+/**
+ * A BMP one pixel high and `n + 1` wide, in base64 as a payload carries it: its width tells photo `n`
+ * apart, and the browser decodes it by its bytes whatever media type the card names.
+ */
 export function photoAt(n: number): string {
   const row = Math.ceil((3 * (n + 1)) / 4) * 4;
   const file = Buffer.alloc(54 + row);
   file.write('BM');
-  [[2, 54 + row], [10, 54], [14, 40], [18, n + 1], [22, 1]].forEach(([at, value]) => file.writeUInt32LE(value, at));
-  [[26, 1], [28, 24]].forEach(([at, value]) => file.writeUInt16LE(value, at));
+  file.writeUInt32LE(54 + row, 2);
+  file.writeUInt32LE(54, 10);
+  file.writeUInt32LE(40, 14);
+  file.writeUInt32LE(n + 1, 18);
+  file.writeUInt32LE(1, 22);
+  file.writeUInt16LE(1, 26);
+  file.writeUInt16LE(24, 28);
   return file.toString('base64');
 }
 
@@ -20,9 +37,15 @@ export function photoAt(n: number): string {
 export const NONE: ModuleAnswer = { status: 204, data: undefined };
 
 /** A place answered with `module`'s source failure at `status`, its cause and message as given. */
-export const failed = (module: string, status = 502, message = 'down', cause = 'upstream-status'): ModuleAnswer => ({ status, data: { module, cause, message } });
+export const failed = (module: string, status = 502, message = 'down', cause = 'upstream-status'): ModuleAnswer => ({
+  status,
+  data: { module, cause, message },
+});
 
-/** What a module tells its page: how a staged place answers, which place a request names, and the fields its card shows beyond the shared ones. */
+/**
+ * What a module tells its page: how a staged place answers, which place a request names, and the
+ * fields its card shows beyond the shared ones.
+ */
 export interface BoardModule<Place, Fields> {
   module: string;
   /** The page's read cadence for this module, as a literal. */
@@ -36,7 +59,10 @@ export interface BoardModule<Place, Fields> {
   fields(page: Page): Promise<Fields>;
 }
 
-/** The turn a card shows: its title, its closed status, its image elements and the photo it draws, by `photoAt`'s `n`, and the module's own fields. */
+/**
+ * The turn a card shows: its title, its closed status, its image elements and the photo it draws, by
+ * `photoAt`'s `n`, and the module's own fields.
+ */
 export type Turn<Fields> = Fields & { title: string; status: string; images: number; photo: number | null };
 
 /** One staging of the module's route: the bodies it has been asked, and a hold on one place's next reply. */
@@ -65,22 +91,25 @@ export class MoodBoardPage<Place, Fields> {
   static readonly PAST = 1_500;
   private elapsed = 0;
 
-  constructor(
-    readonly page: Page,
-    readonly module: BoardModule<Place, Fields>,
-  ) {}
+  readonly page: Page;
+  readonly module: BoardModule<Place, Fields>;
 
-  get root() {
+  constructor(page: Page, module: BoardModule<Place, Fields>) {
+    this.page = page;
+    this.module = module;
+  }
+
+  get root(): Locator {
     return this.page.locator(`[data-module="${this.module.module}"]`);
   }
 
   /** The module's element marked `data-<module>-<name>`. */
-  part(name: string) {
+  part(name: string): Locator {
     return this.root.locator(`[data-${this.module.module}-${name}]`);
   }
 
   /** The time since the page rendered, on the held clock. */
-  get now() {
+  get now(): number {
     return this.elapsed;
   }
 
@@ -92,7 +121,7 @@ export class MoodBoardPage<Place, Fields> {
       const waiting = held.get(at);
       held.delete(at);
       await waiting;
-      return this.module.answer(places[at], at, body);
+      return this.module.answer(places[at] as Place, at, body);
     });
     return {
       bodies: served.bodies,
@@ -105,9 +134,11 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /** Renders the module placed for `places` under the held clock, whatever it has been staged to answer. */
-  async render(places: readonly Place[], { intervalS, region = 'middle_center' }: Placement = {}) {
+  async render(places: readonly Place[], { intervalS, region = 'middle_center' }: Placement = {}): Promise<void> {
     await holdHostClock(this.page, HOST_TIME);
-    await render(this.page, { modules: [{ region, module: this.module.module, options: this.module.options(places, intervalS) }] });
+    await render(this.page, {
+      modules: [{ region, module: this.module.module, options: this.module.options(places, intervalS) }],
+    });
     this.elapsed = 0;
   }
 
@@ -120,7 +151,7 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /** Advances the held clock to `ms` since the page rendered. */
-  async advanceTo(ms: number) {
+  async advanceTo(ms: number): Promise<void> {
     await advanceHostClock(this.page, ms - this.elapsed);
     this.elapsed = ms;
   }
@@ -132,7 +163,7 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /** The turns shown at each of `times` since the page rendered, in order. */
-  async turnsAt(times: readonly number[]): Promise<Turn<Fields>[]> {
+  async turnsAt(times: readonly number[]): Promise<Array<Turn<Fields>>> {
     const turns = [];
     for (const ms of times) turns.push(await this.at(ms));
     return turns;
@@ -143,7 +174,10 @@ export class MoodBoardPage<Place, Fields> {
    * the loading line was drawn while none had come back, the turn shown once the first has, and the
    * loading and unavailable lines still in the document then.
    */
-  async firstToComeBack(places: readonly Place[], placement: Placement = {}) {
+  async firstToComeBack(
+    places: readonly Place[],
+    placement: Placement = {},
+  ): Promise<{ loadingWhileNoneCameBack: boolean; turn: Turn<Fields>; loading: number; unavailable: number }> {
     const staged = await this.stage(places);
     const releaseFirst = staged.hold(0);
     staged.hold(1);
@@ -151,11 +185,19 @@ export class MoodBoardPage<Place, Fields> {
     const loadingWhileNoneCameBack = await this.root.locator('[data-module-loading]').isVisible();
     releaseFirst();
     const turn = await this.turn();
-    return { loadingWhileNoneCameBack, turn, loading: await this.root.locator('[data-module-loading]').count(), unavailable: await this.page.locator('[data-module-unavailable]').count() };
+    return {
+      loadingWhileNoneCameBack,
+      turn,
+      loading: await this.root.locator('[data-module-loading]').count(),
+      unavailable: await this.page.locator('[data-module-unavailable]').count(),
+    };
   }
 
-  /** The next read, answered from `places`: every body it asked once it had asked each place, and the turn shown `PAST` after its landing. */
-  async nextRead(places: readonly Place[]) {
+  /**
+   * The next read, answered from `places`: every body it asked once it had asked each place, and the
+   * turn shown `PAST` after its landing.
+   */
+  async nextRead(places: readonly Place[]): Promise<{ bodies: unknown[]; turn: Turn<Fields> }> {
     const landing = (Math.floor(this.elapsed / this.module.readIntervalMs) + 1) * this.module.readIntervalMs;
     const staged = await this.stage(places);
     await this.advanceTo(landing + MoodBoardPage.PAST);
@@ -199,7 +241,7 @@ export class MoodBoardPage<Place, Fields> {
           (error: unknown) => error,
         );
         if (photo.getAttribute('src') !== source) continue;
-        if (failure) throw failure;
+        if (failure) throw new Error('the photo failed to decode', { cause: failure });
         return photo.naturalWidth - 1;
       }
       throw new Error('the photo’s source changed on each of 3 decodes');
@@ -208,7 +250,9 @@ export class MoodBoardPage<Place, Fields> {
 }
 
 /** The render tier's `test`, with `board`: the module's mood-board page. */
-export function boardTest<Place, Fields>(module: BoardModule<Place, Fields>) {
+export function boardTest<Place, Fields>(
+  module: BoardModule<Place, Fields>,
+): TestType<RenderTestArgs & { board: MoodBoardPage<Place, Fields> }, RenderWorkerArgs> {
   return test.extend<{ board: MoodBoardPage<Place, Fields> }>({
     board: async ({ page }, use) => use(new MoodBoardPage(page, module)),
   });

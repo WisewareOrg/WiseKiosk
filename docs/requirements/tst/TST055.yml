@@ -33,9 +33,9 @@ references:
 - keyword: 'test(''TST055: goes on showing an advancing time while the backend is
     unreachable'', async ({'
   path: frontend/src/modules/clock/clock.spec.ts
-  sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
+  sha: 4ece77b812957ba6385554da338ffd9cebcdaadfb6ed8eb0e67b98aa93af05a1
   type: file
-reviewed: rckHTWwGQRcVg9ve-WdtsBTe_sGF6mzdu2UM488LoFo=
+reviewed: wfT0yanJYAJV2rqZpbAKxJt8CRObumt9z-PbQKJugJ0=
 status: proposed
 text: |
   Render test driving one loaded page from a serving backend into an outage, with a module that fails

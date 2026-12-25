@@ -5,7 +5,9 @@
 package staticserve
 
 import (
+	"io"
 	"io/fs"
+	"log"
 	"net/http"
 	"path"
 )
@@ -34,10 +36,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	file, info, found := h.open(name)
 	if found && info.IsDir() {
-		_ = file.Close()
+		closeFile(file)
 		file, info, found = h.open(path.Join(name, indexName))
 		if found && info.IsDir() {
-			_ = file.Close()
+			closeFile(file)
 			found = false
 		}
 	}
@@ -45,9 +47,16 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	defer func() { _ = file.Close() }()
+	defer closeFile(file)
 
 	http.ServeContent(w, r, info.Name(), info.ModTime(), file)
+}
+
+// closeFile closes a file the handler opened; a file that will not close has already served what it held.
+func closeFile(file io.Closer) {
+	if err := file.Close(); err != nil {
+		log.Printf("staticserve: closing a file: %v", err)
+	}
 }
 
 // open opens name under the root, reporting whether it resolved to something
@@ -59,7 +68,7 @@ func (h *Handler) open(name string) (http.File, fs.FileInfo, bool) {
 	}
 	info, err := file.Stat()
 	if err != nil {
-		_ = file.Close()
+		closeFile(file)
 		return nil, nil, false
 	}
 	return file, info, true

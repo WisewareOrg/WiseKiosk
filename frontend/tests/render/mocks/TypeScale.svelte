@@ -1,4 +1,6 @@
-<!-- One line at every step of the type scale, the caption step being the smallest the page draws. -->
+<!-- @component One line at every step of the type scale, the caption step being the smallest the page draws. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="type-scale">
   <p class="display">0123</p>
   <p class="headline">0123</p>

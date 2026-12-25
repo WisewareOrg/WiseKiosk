@@ -1,3 +1,7 @@
+<!--
+  @component The clock module: the time with optional seconds and the date, each ticking apart from the reactive
+  graph.
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
 
@@ -14,7 +18,7 @@
 
   // The validator writes schema defaults, so no key arrives absent.
   const twentyFourHour = $derived(clockConfig.twenty_four_hour);
-  const showSeconds = $derived(clockConfig.show_seconds);
+  const showSeconds = $derived(clockConfig.show_seconds ?? false);
   const showDate = $derived(clockConfig.show_date);
 
   const READ_INTERVAL_MS = 1000;
@@ -25,12 +29,12 @@
   let minuteDate = $state(new Date());
   let dayDate = $state(new Date());
   function pad2(n: number): string {
-    return n < 10 ? '0' + n : String(n);
+    return String(n).padStart(2, '0');
   }
   $effect(() => {
     const write = (): void => {
       const d = new Date();
-      // eslint-disable-next-line svelte/no-dom-manipulating
+      // eslint-disable-next-line svelte/no-dom-manipulating -- the seconds are written off the reactive graph
       if (secondsEl) secondsEl.textContent = pad2(d.getSeconds());
       if (d.getHours() !== minuteDate.getHours() || d.getMinutes() !== minuteDate.getMinutes()) {
         minuteDate = d;
@@ -45,8 +49,10 @@
     };
     // Untracked, so write's own reads and writes do not re-run this effect and rebuild the interval.
     untrack(write);
-    const reading = setInterval(write, READ_INTERVAL_MS);
-    return () => clearInterval(reading);
+    const reading = globalThis.setInterval(write, READ_INTERVAL_MS);
+    return () => {
+      globalThis.clearInterval(reading);
+    };
   });
 
   // Sliced from hour's index, not 0: some locales lead the string with the day period.

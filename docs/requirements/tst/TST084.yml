@@ -11,14 +11,14 @@ references:
 - keyword: func TestAParkWithNoOperatingScheduleEntryStillAnswersWithItsRides(t *testing.T)
     {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b88f724d80efbc87783d1b22f3e924f8186ada257baa9d2759a37c4265cef0b3
+  sha: 8105e721a9354b10fa3d311fe1637f26f8a27565a4ee3295449541fd649e0a1e
   type: file
 - keyword: func TestFetchParkAnswersWithNilHoursWhenTheScheduleAnswersButCannotBeShaped(t
     *testing.T) {
   path: backend/internal/modules/park_wait_times/park_wait_times_test.go
-  sha: b88f724d80efbc87783d1b22f3e924f8186ada257baa9d2759a37c4265cef0b3
+  sha: 8105e721a9354b10fa3d311fe1637f26f8a27565a4ee3295449541fd649e0a1e
   type: file
-reviewed: TQvVpY7NQQY613v29KayOFh45OyWvPmKUJcCWYyYZJE=
+reviewed: _1w5PAiGBsoDGX3LLXHhicYSv-qBwKpfG5kM4g98Olo=
 status: accepted
 text: |
   Unit test of fetchPark's own assembly of a park's payload against a schedule call staged to fail two

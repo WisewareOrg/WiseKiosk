@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
 )
 
 // captured is the recorded response every shaping case runs against: one real
@@ -58,12 +58,12 @@ func point(lat, lon float64) boundary.WeatherRequest {
 
 // serve runs one request against this module's own schema handler, which is what
 // judges a body and what answers a rejection.
-func serve(t *testing.T, route WeatherRoute, body string) *httptest.ResponseRecorder {
+func serve(t *testing.T, route Route, body string) *httptest.ResponseRecorder {
 	t.Helper()
 
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodPost, "/api/weather", strings.NewReader(body))
-	route.PostApiWeather(recorder, request)
+	route.PostAPIWeather(recorder, request)
 	return recorder
 }
 
@@ -78,7 +78,7 @@ func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) {
 // the calls that reach it. The module's target is the source's own URL, so this
 // is what a request that got past the handler's judgement lands on rather than
 // the network.
-func stagedRoute() (WeatherRoute, *atomic.Int64) {
+func stagedRoute() (Route, *atomic.Int64) {
 	var calls atomic.Int64
 	route := NewRoute(roundTrip(func(*http.Request) (*http.Response, error) {
 		calls.Add(1)
@@ -87,12 +87,15 @@ func stagedRoute() (WeatherRoute, *atomic.Int64) {
 	return route, &calls
 }
 
-// admitted is TST058's known-good points, read directly against the
-// constraint below, and FuzzValidate's seed corpus.
-var admitted = []struct {
+// admittedCase is one point the constraint admits.
+type admittedCase struct {
 	name     string
 	lat, lon float64
-}{
+}
+
+// admitted is TST058's known-good points, read directly against the
+// constraint below, and FuzzValidate's seed corpus.
+var admitted = []admittedCase{
 	{"the captured location", capturedLat, capturedLon},
 	{"the null island", 0, 0},
 	{"the poles and the antimeridian", -90, -180},
@@ -139,25 +142,7 @@ var rejected = []struct {
 // half arriving as a rejection rather than for anything this module judges.
 func TestTST058_ThePatternAdmitsAPointAndRejectsEveryOtherValue(t *testing.T) {
 	for _, c := range admitted {
-		t.Run("admits "+c.name, func(t *testing.T) {
-			request := point(c.lat, c.lon)
-			if err := validate(request); err != nil {
-				t.Fatalf("validate: unexpected rejection: %v", err)
-			}
-
-			// The constraint admitting a value is worth nothing if the request it
-			// then builds does not carry it.
-			built, err := url.Parse(buildURL(request))
-			if err != nil {
-				t.Fatalf("buildURL returned a value that is not a URL: %v", err)
-			}
-			if got := built.Query().Get("latitude"); got != degrees(c.lat) {
-				t.Errorf("the request's latitude = %q, want %q", got, degrees(c.lat))
-			}
-			if got := built.Query().Get("longitude"); got != degrees(c.lon) {
-				t.Errorf("the request's longitude = %q, want %q", got, degrees(c.lon))
-			}
-		})
+		t.Run("admits "+c.name, func(t *testing.T) { assertAdmitted(t, c) })
 	}
 
 	// The rows above take the constraint directly, so none of them reaches the
@@ -197,34 +182,62 @@ func TestTST058_ThePatternAdmitsAPointAndRejectsEveryOtherValue(t *testing.T) {
 	})
 
 	for _, c := range rejected {
-		t.Run("rejects "+c.name, func(t *testing.T) {
-			route, asked := stagedRoute()
-			recorder := serve(t, route, c.body)
+		t.Run("rejects "+c.name, func(t *testing.T) { assertRejected(t, c.body) })
+	}
+}
 
-			// The counter reads what the status cannot. A recorder keeps the first
-			// code written, so a call made before the rejection is written shows
-			// up in the status too; what would not is a shape that asks upstream
-			// without answering from it — a cache warm, a call left running
-			// beside the rejection. It also keeps this suite off the network.
-			if calls := asked.Load(); calls != 0 {
-				t.Errorf("a rejected request cost %d upstream calls, want none", calls)
-			}
-			if recorder.Code != http.StatusBadRequest {
-				t.Fatalf("status = %d, want the rejection %d (%s)", recorder.Code, http.StatusBadRequest, recorder.Body)
-			}
+// assertAdmitted reads that the constraint admits the point and that the request built from it carries it.
+func assertAdmitted(t *testing.T, c admittedCase) {
+	t.Helper()
 
-			var rejection boundary.ClientRejection
-			if err := json.Unmarshal(recorder.Body.Bytes(), &rejection); err != nil {
-				t.Fatalf("reading the rejection %q: %v", recorder.Body, err)
-			}
-			if rejection.Message == "" {
-				t.Error("the rejection carries no text to render")
-			}
-			// The rejection's text is rendered, so what was sent must not be in it.
-			if strings.Contains(rejection.Message, c.body) && c.body != "" {
-				t.Errorf("the rejection %q echoes what was sent", rejection.Message)
-			}
-		})
+	request := point(c.lat, c.lon)
+	if err := validate(request); err != nil {
+		t.Fatalf("validate: unexpected rejection: %v", err)
+	}
+
+	// The constraint admitting a value is worth nothing if the request it
+	// then builds does not carry it.
+	built, err := url.Parse(buildURL(request))
+	if err != nil {
+		t.Fatalf("buildURL returned a value that is not a URL: %v", err)
+	}
+	if got := built.Query().Get("latitude"); got != degrees(c.lat) {
+		t.Errorf("the request's latitude = %q, want %q", got, degrees(c.lat))
+	}
+	if got := built.Query().Get("longitude"); got != degrees(c.lon) {
+		t.Errorf("the request's longitude = %q, want %q", got, degrees(c.lon))
+	}
+}
+
+// assertRejected reads that the module answers body with its rejection and asks upstream for nothing.
+func assertRejected(t *testing.T, body string) {
+	t.Helper()
+
+	route, asked := stagedRoute()
+	recorder := serve(t, route, body)
+
+	// The counter reads what the status cannot. A recorder keeps the first
+	// code written, so a call made before the rejection is written shows
+	// up in the status too; what would not is a shape that asks upstream
+	// without answering from it — a cache warm, a call left running
+	// beside the rejection. It also keeps this suite off the network.
+	if calls := asked.Load(); calls != 0 {
+		t.Errorf("a rejected request cost %d upstream calls, want none", calls)
+	}
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want the rejection %d (%s)", recorder.Code, http.StatusBadRequest, recorder.Body)
+	}
+
+	var rejection boundary.ClientRejection
+	if err := json.Unmarshal(recorder.Body.Bytes(), &rejection); err != nil {
+		t.Fatalf("reading the rejection %q: %v", recorder.Body, err)
+	}
+	if rejection.Message == "" {
+		t.Error("the rejection carries no text to render")
+	}
+	// The rejection's text is rendered, so what was sent must not be in it.
+	if strings.Contains(rejection.Message, body) && body != "" {
+		t.Errorf("the rejection %q echoes what was sent", rejection.Message)
 	}
 }
 
@@ -303,6 +316,17 @@ func TestTST059_ShapingTheCapturedResponseCarriesEverythingAViewerIsOwed(t *test
 		t.Fatalf("reading the captured response: %v", err)
 	}
 
+	assertPresentReading(t, payload, raw)
+	assertRangesOpenAfterTheSource(t, payload, raw)
+	assertHours(t, payload, raw)
+	assertDays(t, payload, raw)
+	assertDistinctCodes(t)
+}
+
+// assertPresentReading reads the present weather in each of its five respects.
+func assertPresentReading(t *testing.T, payload boundary.WeatherPayload, raw forecast) {
+	t.Helper()
+
 	// Each of the respects the item names, read as a value the source reported
 	// rather than a zero shaped from a value it did not.
 	if payload.Current.WeatherCode != *raw.Current.WeatherCode {
@@ -327,6 +351,11 @@ func TestTST059_ShapingTheCapturedResponseCarriesEverythingAViewerIsOwed(t *test
 	if !payload.Current.IsDay {
 		t.Error("the capture was taken in daylight, and the payload says otherwise")
 	}
+}
+
+// assertRangesOpenAfterTheSource reads that neither range opens with what the source's did.
+func assertRangesOpenAfterTheSource(t *testing.T, payload boundary.WeatherPayload, raw forecast) {
+	t.Helper()
 
 	// The hour in progress and today are what the source's ranges open with, so
 	// the first of each the payload carries is the one after it.
@@ -336,6 +365,11 @@ func TestTST059_ShapingTheCapturedResponseCarriesEverythingAViewerIsOwed(t *test
 	if strings.HasPrefix(payload.Daily[0].Time, raw.Daily.Time[0]) {
 		t.Errorf("the first day shown is %q, which is today", payload.Daily[0].Time)
 	}
+}
+
+// assertHours reads the hourly range.
+func assertHours(t *testing.T, payload boundary.WeatherPayload, raw forecast) {
+	t.Helper()
 
 	// The fifth respect, carried on each hour as well as on the present reading.
 	// The capture spans the location's sunset, so the hours are not all of one
@@ -370,6 +404,11 @@ func TestTST059_ShapingTheCapturedResponseCarriesEverythingAViewerIsOwed(t *test
 				index, hour.WeatherCode, *raw.Hourly.WeatherCode[index+1])
 		}
 	}
+}
+
+// assertDays reads the daily range.
+func assertDays(t *testing.T, payload boundary.WeatherPayload, raw forecast) {
+	t.Helper()
 
 	for index, day := range payload.Daily {
 		at := readTime(t, day.Time)
@@ -390,6 +429,12 @@ func TestTST059_ShapingTheCapturedResponseCarriesEverythingAViewerIsOwed(t *test
 				index, day.WeatherCode, *raw.Daily.WeatherCode[index+1])
 		}
 	}
+}
+
+// assertDistinctCodes reads the weather codes over a copy of the capture carrying a distinct code at every
+// position.
+func assertDistinctCodes(t *testing.T) {
+	t.Helper()
 
 	// The capture reports one code — a clear sky — for the present reading and for
 	// every hour, so an equality against it tells a code carried from the step it
@@ -575,13 +620,13 @@ func TestTST059_AResponseMissingAValueThePayloadNeedsIsNotShaped(t *testing.T) {
 		},
 	}
 
-	for name, break_ := range cases {
+	for name, spoil := range cases {
 		t.Run(name, func(t *testing.T) {
 			var read map[string]any
 			if err := json.Unmarshal(response(t), &read); err != nil {
 				t.Fatalf("reading the captured response: %v", err)
 			}
-			break_(read)
+			spoil(read)
 
 			broken, err := json.Marshal(read)
 			if err != nil {
@@ -763,7 +808,7 @@ func FuzzValidate(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, lat, lon float64) {
 		fuzztest.RunWithin(t, "FuzzValidate", func() error {
-			_ = validate(point(lat, lon))
+			_ = validate(point(lat, lon)) //nolint:errcheck // the target is judged by hang or panic, not by the refusal it returns
 			return nil
 		})
 	})
@@ -781,7 +826,7 @@ func TestShapeRefusesABodyThatIsNotJSON(t *testing.T) {
 // The module's own policy is what limits its route: the request after the burst
 // is refused, and exactly the burst's worth of calls reached the source. The
 // figure is read from Config, since nothing but the module's own choice sets it.
-// TST027<!-- Per-route rate-limit test -->
+// It verifies TST027<!-- Per-route rate-limit test -->.
 func TestTheRouteIsLimitedByTheModulesBurst(t *testing.T) {
 	route, calls := stagedRoute()
 	burst := Config().Burst

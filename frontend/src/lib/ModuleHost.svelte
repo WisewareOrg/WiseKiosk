@@ -1,3 +1,8 @@
+<!--
+  @component One placement of one module: the module drawn with its payload, or in its place the line that reports it
+  as stopped.
+-->
+
 <script lang="ts">
   import type { ModuleOptions } from '../config/types';
   import { REQUEST_TIMEOUT_MS } from './liveness';
@@ -5,18 +10,12 @@
   import type { Payload, PayloadFailure } from './payload';
 
   /** One placement of one module (docs/contracts/module-contract.md § Dependency direction). */
-  const {
-    entry,
-    config,
-    reachable,
-  }: { entry: ModuleEntry; config: ModuleOptions; reachable: boolean } = $props();
+  const { entry, config, reachable }: { entry: ModuleEntry; config: ModuleOptions; reachable: boolean } = $props();
 
   const UNANSWERED = 'The reading did not come back in time.';
 
   /** SRS069<!-- A module that stops drawing says so in its own place --> */
   const FAULTED = 'This part of the display stopped working.';
-
-  const Module = $derived(entry.component);
 
   let payload = $state<Payload<unknown>>({ state: 'loading' });
 
@@ -34,7 +33,7 @@
 
     // docs/contracts/module-contract.md § An unavailable module and an unreachable backend are
     // different states
-    const failure = answer.data as Partial<PayloadFailure>;
+    const failure = answer.data as Partial<PayloadFailure> | null;
     const message = typeof failure?.message === 'string' ? failure.message : UNANSWERED;
     return { state: 'unavailable', failure: { message } };
   }
@@ -64,10 +63,10 @@
 
     void once();
     // docs/contracts/module-contract.md § Cadence and TTL are chosen together
-    const polling = setInterval(() => void once(), entry.readIntervalMs);
+    const polling = globalThis.setInterval(() => void once(), entry.readIntervalMs);
     return () => {
       current = false;
-      clearInterval(polling);
+      globalThis.clearInterval(polling);
     };
   });
 
@@ -90,9 +89,9 @@
 
 <svelte:boundary onerror={holdFault}>
   {#if entry.read === undefined}
-    <Module {reachable} {config} />
+    <entry.component {reachable} {config} />
   {:else}
-    <Module {reachable} {config} {payload} />
+    <entry.component {reachable} {config} {payload} />
   {/if}
 
   {#snippet failed()}

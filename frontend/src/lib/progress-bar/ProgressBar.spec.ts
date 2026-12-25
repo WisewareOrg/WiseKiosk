@@ -36,14 +36,16 @@ for (const [count, current, capacity, drawn] of [
   [3, 1, 8, 8],
   [6, 5, 4, 6],
 ] as const) {
-  test(`draws ${count} segment${count === 1 ? '' : 's'} with only segment ${current} filled, under a capacity of ${capacity ?? 'none'}`, async ({
-    page,
-  }) => {
-    await render(page, barOf(count, current, capacity));
+  test(
+    `draws ${String(count)} segment${count === 1 ? '' : 's'} with only segment ${String(current)} filled, ` +
+      `under a capacity of ${String(capacity ?? 'none')}`,
+    async ({ page }) => {
+      await render(page, barOf(count, current, capacity));
 
-    await expect(page.locator(BAR), 'one bar').toHaveCount(1);
-    await expect(page.locator(BAR).locator(SEGMENT), 'the segments the bar reserves').toHaveCount(drawn);
-    expect(await visibleSegments(page), 'one visible segment per count').toBe(count);
-    expect(await filledIndexes(page), 'only the current segment is filled').toEqual([current]);
-  });
+      await expect(page.locator(BAR), 'one bar').toHaveCount(1);
+      await expect(page.locator(BAR).locator(SEGMENT), 'the segments the bar reserves').toHaveCount(drawn);
+      expect(await visibleSegments(page), 'one visible segment per count').toBe(count);
+      expect(await filledIndexes(page), 'only the current segment is filled').toEqual([current]);
+    },
+  );
 }

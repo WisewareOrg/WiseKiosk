@@ -25,23 +25,23 @@ ref: ''
 references:
 - keyword: test('clears the state on its own once the backend answers again'
   path: frontend/tests/render/backend-unreachable.spec.ts
-  sha: 8c9718b8bc4229a111970016e259420a8e906ad5a78f79721a9cc2f6a0bd370e
+  sha: 7f9b3df12c0ad93b558904813705745ef3ae9753a80eaf9ff42fea0a22361bef
   type: file
 - keyword: test('draws a stood-down module again once the backend answers'
   path: frontend/tests/render/backend-unreachable.spec.ts
-  sha: 8c9718b8bc4229a111970016e259420a8e906ad5a78f79721a9cc2f6a0bd370e
+  sha: 7f9b3df12c0ad93b558904813705745ef3ae9753a80eaf9ff42fea0a22361bef
   type: file
 - keyword: test('goes on reporting the outage it is in, and stops reporting it on
     recovery'
   path: frontend/tests/render/fault-containment.spec.ts
-  sha: a6e2c9283a72ecb049ba44cb4172880297d6b0e1f07991b4dd3cf37c60414fe4
+  sha: 8b4e00d7ddff35f2f03bf369926e13d96c1273eb5e33ec31e3bc06c8d050608b
   type: file
 - keyword: test('draws the module again once the fault clears, and takes the marker
     away with it'
   path: frontend/tests/render/fault-containment.spec.ts
-  sha: a6e2c9283a72ecb049ba44cb4172880297d6b0e1f07991b4dd3cf37c60414fe4
+  sha: 8b4e00d7ddff35f2f03bf369926e13d96c1273eb5e33ec31e3bc06c8d050608b
   type: file
-reviewed: a-yyCeXF1ciyJ8oP-7iNciZ4xGFFkcrfBLVYP25kGPk=
+reviewed: 8be7UTKSmqEFLCRKr4dxoE_m4owhPgN_TNAgRdskAoc=
 status: accepted
 text: |
   Render tests driving a display through an outage and out of it again on one loaded page - one with a

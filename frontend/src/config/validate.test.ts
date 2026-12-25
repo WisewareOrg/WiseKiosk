@@ -30,12 +30,7 @@ describe('the configuration validator', () => {
       return;
     }
     expect(result.faults).toHaveLength(4);
-    expect(result.faults.map((fault) => fault.where)).toEqual([
-      '',
-      '/modules/0',
-      '/modules/0',
-      '/modules/0/region',
-    ]);
+    expect(result.faults.map((fault) => fault.where)).toEqual(['', '/modules/0', '/modules/0', '/modules/0/region']);
   });
 
   it('names the unknown key an operator has to find', () => {
@@ -45,7 +40,7 @@ describe('the configuration validator', () => {
     if (result.valid) {
       return;
     }
-    expect(result.faults[0].what).toContain('nonsense');
+    expect(result.faults[0]?.what).toContain('nonsense');
   });
 
   it('lists the regions on offer when one is not in the roster', () => {
@@ -55,8 +50,8 @@ describe('the configuration validator', () => {
     if (result.valid) {
       return;
     }
-    expect(result.faults[0].what).toContain('top_bar');
-    expect(result.faults[0].what).toContain('bottom_bar');
+    expect(result.faults[0]?.what).toContain('top_bar');
+    expect(result.faults[0]?.what).toContain('bottom_bar');
   });
 
   // The clock's section is a per-module one: its keys are asked only of a placement that names the
@@ -123,9 +118,7 @@ describe('the configuration validator', () => {
   // there being no point on the earth's surface that would do in the absence of a named one.
   it('accepts the keys the weather module offers', () => {
     const result = validateConfiguration({
-      modules: [
-        { region: 'middle_center', module: 'weather', options: { location: { lat: 42.36, lon: -71.06 } } },
-      ],
+      modules: [{ region: 'middle_center', module: 'weather', options: { location: { lat: 42.36, lon: -71.06 } } }],
     });
 
     expect(result.valid).toBe(true);
@@ -133,9 +126,7 @@ describe('the configuration validator', () => {
 
   it('names the key an operator misspelled in a weather placement', () => {
     const result = validateConfiguration({
-      modules: [
-        { region: 'middle_center', module: 'weather', options: { location: { lat: 42.36, long: -71.06 } } },
-      ],
+      modules: [{ region: 'middle_center', module: 'weather', options: { location: { lat: 42.36, long: -71.06 } } }],
     });
 
     expect(result.valid).toBe(false);
@@ -147,9 +138,7 @@ describe('the configuration validator', () => {
 
   it('rejects a weather location carrying the wrong kind of value', () => {
     const result = validateConfiguration({
-      modules: [
-        { region: 'middle_center', module: 'weather', options: { location: { lat: 'north', lon: -71.06 } } },
-      ],
+      modules: [{ region: 'middle_center', module: 'weather', options: { location: { lat: 'north', lon: -71.06 } } }],
     });
 
     expect(result.valid).toBe(false);
@@ -275,9 +264,7 @@ describe('the configuration validator', () => {
   // and how the grid is shaped carry no default, the same way weather's location does not above.
   it('names the missing key when a park-wait-times placement omits its own parks list', () => {
     const result = validateConfiguration({
-      modules: [
-        { region: 'middle_center', module: 'park_wait_times', options: { columns: 1, rows: 1 } },
-      ],
+      modules: [{ region: 'middle_center', module: 'park_wait_times', options: { columns: 1, rows: 1 } }],
     });
 
     expect(result.valid).toBe(false);
@@ -292,9 +279,7 @@ describe('the configuration validator', () => {
 
   it('rejects a park-wait-times parks list left empty', () => {
     const result = validateConfiguration({
-      modules: [
-        { region: 'middle_center', module: 'park_wait_times', options: { parks: [], columns: 1, rows: 1 } },
-      ],
+      modules: [{ region: 'middle_center', module: 'park_wait_times', options: { parks: [], columns: 1, rows: 1 } }],
     });
 
     expect(result.valid).toBe(false);
@@ -337,9 +322,7 @@ describe('the configuration validator', () => {
     { module: 'crafting', options: {}, floor: 11 },
   ])('rejects a $module rotation interval one second below its $floor-second floor', ({ module, options, floor }) => {
     const result = validateConfiguration({
-      modules: [
-        { region: 'middle_center', module, options: { ...options, rotation_interval_seconds: floor - 1 } },
-      ],
+      modules: [{ region: 'middle_center', module, options: { ...options, rotation_interval_seconds: floor - 1 } }],
     });
 
     expect(result.valid).toBe(false);
@@ -348,7 +331,7 @@ describe('the configuration validator', () => {
     }
     expect(result.faults).toContainEqual({
       where: '/modules/0/options/rotation_interval_seconds',
-      what: `must be >= ${floor}`,
+      what: `must be >= ${String(floor)}`,
     });
   });
 
@@ -367,8 +350,12 @@ describe('the configuration validator', () => {
 // derived from the backend's: each side holds the same literals.
 /** The options a placement of `module` given `options` is left with, or the faults that refused it. */
 const optionsOf = (module: string, options?: unknown) => {
-  const result = validateConfiguration({ modules: [{ region: 'middle_center', module, ...(options === undefined ? {} : { options }) }] });
-  return result.valid ? { valid: true as const, options: result.configuration.modules[0].options } : { valid: false as const, faults: result.faults };
+  const result = validateConfiguration({
+    modules: [{ region: 'middle_center', module, ...(options === undefined ? {} : { options }) }],
+  });
+  return result.valid
+    ? { valid: true as const, options: result.configuration.modules[0]?.options }
+    : { valid: false as const, faults: result.faults };
 };
 
 describe('the crafting section of the configuration validator', () => {
@@ -385,7 +372,9 @@ describe('the crafting section of the configuration validator', () => {
     const result = optionsOf('crafting', { knitting: given });
 
     expect(result.valid, 'the feed is admitted').toBe(true);
-    expect(result.valid ? result.options : {}, 'and left with its omitted half filled').toMatchObject({ knitting: filled });
+    expect(result.valid ? result.options : {}, 'and left with its omitted half filled').toMatchObject({
+      knitting: filled,
+    });
   });
 
   it.each([
@@ -401,14 +390,20 @@ describe('the crafting section of the configuration validator', () => {
     const result = optionsOf('crafting', { sewing: given });
 
     expect(result.valid, 'the feed is refused').toBe(false);
-    expect(result.valid ? [] : result.faults, 'with a fault naming the bound it breaks').toContainEqual({ where: at, what });
+    expect(result.valid ? [] : result.faults, 'with a fault naming the bound it breaks').toContainEqual({
+      where: at,
+      what,
+    });
   });
 
   it('refuses a key a feed does not offer', () => {
     const result = optionsOf('crafting', { sewing: { count: 3, from_newest: 10, per_week: 2 } });
 
     expect(result.valid, 'the feed is refused').toBe(false);
-    expect(result.valid ? [] : result.faults, 'with a fault naming the key').toContainEqual({ where: '/modules/0/options/sewing', what: 'must NOT have additional properties: per_week' });
+    expect(result.valid ? [] : result.faults, 'with a fault naming the key').toContainEqual({
+      where: '/modules/0/options/sewing',
+      what: 'must NOT have additional properties: per_week',
+    });
   });
 });
 
@@ -438,7 +433,9 @@ describe('the camping section of the configuration validator', () => {
     const result = camping(given);
 
     expect(result.valid, 'the value just past its bound is refused').toBe(false);
-    expect(result.valid ? [] : result.faults, 'with a fault at that option').toContainEqual(expect.objectContaining({ where: `/modules/0/options/${where}` }));
+    expect(result.valid ? [] : result.faults, 'with a fault at that option').toContainEqual(
+      expect.objectContaining({ where: `/modules/0/options/${where}` }),
+    );
   });
 
   // The floor is the longer of 12.21 s and 6 s a photo; the next smaller interval is a hundredth under it.
@@ -452,11 +449,11 @@ describe('the camping section of the configuration validator', () => {
     const admitted = camping({ photos_per_campground: photos, rotation_interval_seconds: floor });
     const refused = camping({ photos_per_campground: photos, rotation_interval_seconds: below });
 
-    expect(admitted.valid, `an interval of ${floor} s is admitted`).toBe(true);
-    expect(refused.valid, `an interval of ${below} s is refused`).toBe(false);
+    expect(admitted.valid, `an interval of ${String(floor)} s is admitted`).toBe(true);
+    expect(refused.valid, `an interval of ${String(below)} s is refused`).toBe(false);
     expect(refused.valid ? [] : refused.faults, 'with a fault naming the floor').toContainEqual({
       where: '/modules/0/options/rotation_interval_seconds',
-      what: `must be >= ${floor}`,
+      what: `must be >= ${String(floor)}`,
     });
   });
 
@@ -467,7 +464,7 @@ describe('the camping section of the configuration validator', () => {
     { photos: 8, interval: 48 },
     { photos: 14, interval: 84 },
   ])('fills an omitted interval at $photos photos as $interval s', ({ photos, interval }) => {
-    expect(camping({ photos_per_campground: photos }), `the interval is filled as ${interval} s`).toEqual({
+    expect(camping({ photos_per_campground: photos }), `the interval is filled as ${String(interval)} s`).toEqual({
       valid: true,
       options: { count: 8, photos_per_campground: photos, rotation_interval_seconds: interval },
     });
@@ -477,7 +474,10 @@ describe('the camping section of the configuration validator', () => {
     const result = camping({ count: 8, photos_per_campground: 6, rotation_interval_seconds: 45, per_week: 2 });
 
     expect(result.valid, 'the key is refused').toBe(false);
-    expect(result.valid ? [] : result.faults, 'with a fault naming it').toContainEqual({ where: '/modules/0/options', what: 'must NOT have additional properties: per_week' });
+    expect(result.valid ? [] : result.faults, 'with a fault naming it').toContainEqual({
+      where: '/modules/0/options',
+      what: 'must NOT have additional properties: per_week',
+    });
   });
 });
 
@@ -499,6 +499,9 @@ describe('the module sections of the configuration validator', () => {
   ])("keeps each module's omitted options to its own defaults: $module", ({ module, defaults }) => {
     const result = optionsOf(module);
 
-    expect(result, 'the placement is admitted with its own defaults and no other key').toEqual({ valid: true, options: defaults });
+    expect(result, 'the placement is admitted with its own defaults and no other key').toEqual({
+      valid: true,
+      options: defaults,
+    });
   });
 });

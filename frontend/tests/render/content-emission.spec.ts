@@ -24,10 +24,7 @@ test('renders every text element at full emission', async ({ page }) => {
   // Asserted on the emission rather than on the spelling: `rgb(255, 255, 255)` and `oklch(1 0 0)`
   // are the same white, and the obligation is about the value the page renders at.
   for (const element of text) {
-    expect(element.luminance, `${element.element}: ${element.text} (${element.colour})`).toBeCloseTo(
-      1,
-      6,
-    );
+    expect(element.luminance, `${element.element}: ${element.text} (${element.colour})`).toBeCloseTo(1, 6);
   }
 });
 

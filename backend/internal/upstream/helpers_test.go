@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
 )
 
 // mockClock is the clock a supplier reads, advanced by a test rather than waited
@@ -143,20 +143,20 @@ func testConfig() Config {
 }
 
 const (
-	// secretName is the logical name the keyed test supplier declares.
-	secretName = "WISEKIOSK_TEST_SOURCE_KEY"
-	// secretHeader is where the keyed test supplier places the value.
-	secretHeader = "X-Test-Source-Key"
+	// keyName is the logical name the keyed test supplier declares.
+	keyName = "WISEKIOSK_TEST_SOURCE_KEY"
+	// keyHeader is where the keyed test supplier places the value.
+	keyHeader = "X-Test-Source-Key"
 	// canary is the value planted through the delivery path and swept for.
 	canary = canarytest.Value
 )
 
-// keyedConfig is testConfig for a source needing secretName, placed as a header.
+// keyedConfig is testConfig for a source needing keyName, placed as a header.
 func keyedConfig() Config {
 	cfg := testConfig()
-	cfg.Secret = secretName
+	cfg.Secret = keyName
 	cfg.Inject = func(request *http.Request, secretValue string) {
-		request.Header.Set(secretHeader, secretValue)
+		request.Header.Set(keyHeader, secretValue)
 	}
 	return cfg
 }
@@ -222,6 +222,11 @@ func (errReadCloser) Read([]byte) (int, error) {
 }
 
 func (errReadCloser) Close() error { return nil }
+
+// unclosable is a response body that reads and fails to close.
+type unclosable struct{ io.Reader }
+
+func (unclosable) Close() error { return errors.New("unclosable: the body will not close") }
 
 // waitFor blocks until want holds, failing the test rather than hanging where it
 // does not.

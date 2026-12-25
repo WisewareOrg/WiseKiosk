@@ -62,10 +62,31 @@ returns, one is what the assembled process emits, and one is where a key is plac
 where its absence from the other hosts is shown. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the sweeps cannot drift into sweeping for different
 things while reading as one mechanism. The same holds for any test plumbing more than one package's
-tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test`, as
-`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline. Test plumbing has no
-standing test of its own: that it works is shown once, when it is built or reviewed (a seeded run
-recorded with the change), and the tests that use it carry it from then on.
+tests share: it is a non-test package of its own under `backend/internal/test/`, named `<thing>test`, as
+`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline; the `test` path segment
+is what names it test code to the shared Go check, which leaves it out of the coverage measure. A
+plumbing package's non-test files import no `testing` package: a helper takes the part of `testing.TB`
+it uses as an interface it declares (`canarytest.TB`) and fails through it.
+
+### Test plumbing
+
+Test plumbing has no standing test of its own: that it works is shown once, when it is built or
+reviewed (a seeded run recorded with the change), and the tests that use it carry it from then on.
+The same holds for the repository's gates and for the system-tier harnesses (`scripts/image/`,
+`scripts/native/`, `scripts/bringup/`): a gate's runs are recorded under
+[`../scripts/cases/`](../scripts/cases/), a harness is proven by its own run against the real image or
+binary, and [`../wise-ci.toml`](../wise-ci.toml)'s `[tests] test-code` states each one whose path
+names no test word, so the shared Python check leaves it out of the coverage measure.
+
+### The tooling suites
+
+Beside the tiers above, two suites test what the repository's tooling produces rather than the
+kiosk. Each runs in the `wise-ci` job and locally under `just check`:
+
+| Suite | Where | Tier | Runs |
+|---|---|---|---|
+| Python unit | `*_test.py` beside the release scripts (`scripts/publish/`), the docs-site build (`docs/site/`), `scripts/adr-rev-reach.py` and the Claude hook (`.claude/hooks/`) | Unit: each script's own logic against mocked processes and real temporary files | Every commit, in CI (the `python` check's pytest step) |
+| docs-site unit | `docs/site/*.test.ts` | Unit: the docs-site dev server plugin over a real temporary directory | Every commit, in CI (the `typescript` check's Vitest step) |
 
 ### Where a frontend test goes
 
@@ -88,8 +109,8 @@ Which runner executes each tier is
   its settings pass through), not their internals.
 - **Shared test plumbing** — `frontend/tests/unit/` (unit helpers such as `read-mock.ts`) and
   `frontend/tests/render/` (render helpers such as `moodboard-page.ts`), beside the tiers that import
-  them; not matched by the unit glob, not tests themselves, and with no standing test of their own (as
-  above). What one module tells
+  them; not matched by the unit glob, not tests themselves, and with no
+  standing test file of their own. What one module tells
   shared render plumbing (how its places answer, what its card
   shows) is that module's `<module>.board.ts`, beside its specs: a spec cannot be imported, and
   `tests/render/` names no module.
@@ -224,7 +245,7 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
 - **A verification item's fit against its parent is re-read when the item is activated.** Every
   `TST` item is `active: false` until the code it checks exists, and Doorstop skips inactive items
   entirely, so the suspect-link mechanism that normally flags a check whose parent moved beneath it
-  is inert across the whole tier. check-reqs's `check_suspect_links` stage restores that one signal
+  is inert across the whole tier. wise-ci's `reqs` check's `check_suspect_links` stage restores that one signal
   ([`requirements/README.md § Running the gate`](requirements/README.md#running-the-gate)): a parent
   rewritten under a pending check fails a gate in the commit that rewrites it. What it cannot decide
   is the question activation exists to ask, and only reading answers it — does this check still
@@ -263,16 +284,14 @@ matters — that two things agree, that a control functions where deployed — i
 construction, so a high number buys confidence it has not earned. Gate on the standing obligations
 above; read coverage to find what they missed.
 
-**`just check-coverage` gates a chosen coverage bar over first-party product source**
-([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). Each language's own config holds the number, never this record. The two languages differ as follows:
-
-- **Backend** — statement coverage only: Go's own toolchain implements no
-  other coverage measure — branch coverage is unimplemented
-  ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function" coverage is a
-  per-function statement percentage rather than a distinct measure — so the backend is gated on
-  statement coverage, stated rather than approximated with a number the toolchain cannot produce.
-- **Frontend** — the unit and render tiers each write Istanbul coverage; an authored script unions them
-  and holds every file to one bar.
+**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)): 100% of
+product code, the unit tiers only, which measure the front end's `.ts` and no Svelte component. The
+repository's own gate holds what they do not: the components, over the unit and render tiers merged,
+at the bar in `frontend/coverage-thresholds.json`. The backend's
+measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
+is unimplemented ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function"
+coverage is a per-function statement percentage rather than a distinct measure. No test is written
+to reach a line; a line the tests do not reach is a question about the tests or the line.
 
 ---
 

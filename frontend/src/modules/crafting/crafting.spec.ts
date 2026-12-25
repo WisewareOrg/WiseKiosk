@@ -15,15 +15,26 @@ test('draws only what its own route answered and asks no other origin', async ({
 
   const first = await board.turn();
   const next = await board.nextRead(['Cabled hat', 'Linen apron', 'Nine patch']);
-  const reached = traffic.requests.map((request) => new URL(request.url)).filter((url) => url.protocol.startsWith('http'));
+  const reached = traffic.requests
+    .map((request) => new URL(request.url))
+    .filter((url) => url.protocol.startsWith('http'));
 
   expect(first.title, 'the first place’s card is shown').toBe('Cabled hat');
   expect(first.srcs[0], 'the photo is drawn from the bytes its own route answered').toMatch(/^blob:/);
   expect(first.photo, 'and they are the photo the card carries').toBe(0);
   expect(staged.bodies.length + next.bodies.length, 'two reads asked three places each').toBe(6);
-  expect([...new Set(asksBeyondTheShell(traffic))], 'the asks beyond the shell are the one route of the module').toEqual(['/api/crafting']);
-  expect(reached.filter((url) => url.origin !== new URL(baseURL!).origin).map((url) => url.href), 'no request of any type goes to another origin').toEqual([]);
-  expect(reached.filter((url) => url.hostname === IMAGE_HOST).map((url) => url.href), 'none to the image host').toEqual([]);
+  expect(
+    [...new Set(asksBeyondTheShell(traffic))],
+    'the asks beyond the shell are the one route of the module',
+  ).toEqual(['/api/crafting']);
+  expect(
+    reached.filter((url) => url.origin !== new URL(baseURL!).origin).map((url) => url.href),
+    'no request of any type goes to another origin',
+  ).toEqual([]);
+  expect(
+    reached.filter((url) => url.hostname === IMAGE_HOST).map((url) => url.href),
+    'none to the image host',
+  ).toEqual([]);
   expect(channelsBeyondTheTier(traffic, baseURL), 'no channel opens').toEqual([]);
 });
 
@@ -44,14 +55,18 @@ test('shows one project at a time, in order, at a non-default interval', async (
   const turns = await board.turnsAt([8_500, 25_500, 42_500]);
 
   titles.forEach((title, index) => {
-    expect(turns[index].title, `turn ${index} is the card handed at ${index}`).toBe(title);
-    expect(turns[index].srcs, `turn ${index} draws one image`).toHaveLength(1);
-    expect(turns[index].photo, `turn ${index} draws its own photo`).toBe(index);
-    expect(turns[index].titleBottom, `turn ${index}'s title sits over its photo`).toBeLessThanOrEqual(turns[index].photoTop!);
+    expect(turns[index]!.title, `turn ${String(index)} is the card handed at ${String(index)}`).toBe(title);
+    expect(turns[index]!.srcs, `turn ${String(index)} draws one image`).toHaveLength(1);
+    expect(turns[index]!.photo, `turn ${String(index)} draws its own photo`).toBe(index);
+    expect(turns[index]!.titleBottom, `turn ${String(index)}'s title sits over its photo`).toBeLessThanOrEqual(
+      turns[index]!.photoTop!,
+    );
   });
 });
 
-test('a place answering before the turn shown neither moves that turn nor is shown again after it', async ({ board }) => {
+test('a place answering before the turn shown neither moves that turn nor is shown again after it', async ({
+  board,
+}) => {
   const places = (second: Place) => ['k1', second, 'q1', 'k2', 's2', 'q2'];
   const cold = await board.open(places(FAILED), { intervalS: 120 });
   await expect.poll(() => cold.bodies.length, 'the first read asked every place').toBe(6);
@@ -66,17 +81,30 @@ test('a place answering before the turn shown neither moves that turn nor is sho
 });
 
 test('moves a title wider than the card off its start within its turn', async ({ board }) => {
-  await board.open(['A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing', 'Cabled hat', 'Nine patch'], { intervalS: 120 });
+  await board.open(
+    [
+      'A very long heirloom double wedding ring quilt with hand appliqued borders in faded heritage florals and pieced sashing',
+      'Cabled hat',
+      'Nine patch',
+    ],
+    { intervalS: 120 },
+  );
   await board.advanceTo(100);
   await expect(board.part('title'), 'the title is registered with the marquee').toHaveAttribute('data-marquee');
 
   await board.advanceTo(100 + (HOLD_HOME_S + 1) * 1000);
-  const scrolled = await board.part('title').locator('..').evaluate((el) => el.scrollLeft);
+  const scrolled = await board
+    .part('title')
+    .locator('..')
+    .evaluate((el) => el.scrollLeft);
 
   expect(scrolled, 'the title column has moved off its start').toBeGreaterThan(0);
 });
 
-/** Each turn as a card's title or a failure's wording; the wordings are literals on purpose: deriving them from the module's own constants would pass on any wording. */
+/**
+ * Each turn as a card's title or a failure's wording; the wordings are literals on purpose: deriving them from the
+ * module's own constants would pass on any wording.
+ */
 for (const [name, places, expected] of [
   [
     'a failure between two projects is its own turn, in its place',
@@ -88,14 +116,17 @@ for (const [name, places, expected] of [
     [NONE, FAILED, FAILED],
     ['No knitting project to show', 'Sewing feed unavailable', 'Quilting feed unavailable'],
   ],
-] as const satisfies readonly (readonly [string, readonly Place[], readonly string[]])[]) {
+] as const satisfies ReadonlyArray<readonly [string, readonly Place[], readonly string[]]>) {
   test(`draws a craft with no project as a failure turn of its own: ${name}`, async ({ board }) => {
     const staged = await board.open(places);
 
     const shown = await board.turnsAt([0.5, 1.5, 2.5, 3.5].map((turn) => turn * 11_000));
 
     expect(staged.bodies, 'the page asked each place').toHaveLength(places.length);
-    expect(shown.map((turn) => turn.status || turn.title), 'each place is its own turn, a card by its title or a failure saying why, and no more').toEqual([...expected, expected[0]]);
+    expect(
+      shown.map((turn) => turn.status || turn.title),
+      'each place is its own turn, a card by its title or a failure saying why, and no more',
+    ).toEqual([...expected, expected[0]]);
   });
 }
 
@@ -115,23 +146,35 @@ test('shows why its route failed when no place answers', async ({ board }) => {
 
   await board.render(places);
 
-  await expect(board.root.locator('[data-module-unavailable]'), 'the route’s failure is the line drawn').toContainText(reason);
+  await expect(board.root.locator('[data-module-unavailable]'), 'the route’s failure is the line drawn').toContainText(
+    reason,
+  );
   await expect(board.root.locator('[data-module-loading]'), 'and no loading line is drawn with it').toHaveCount(0);
 });
 
 test.describe('at a device pixel ratio of 2', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  test('asks for the box its photo element is drawn in, in device pixels, a read begun on a failed feed’s turn too', async ({ board }) => {
+  test('asks for the box its photo is drawn in, in device pixels, a read begun on a failed turn too', async ({
+    board,
+  }) => {
     const places = ['Cabled hat', FAILED, 'Nine patch'];
     const first = await board.open(places, { intervalS: 200 });
     const photo = (await board.part('photo').boundingBox())!;
 
     const onTheFailedTurn = await board.at(250_000);
     const next = await board.nextRead(places);
-    const asked = new Set(([...first.bodies, ...next.bodies] as { width: number; height: number }[]).map(({ width, height }) => `${width}×${height}`));
+    const asked = new Set(
+      ([...first.bodies, ...next.bodies] as Array<{ width: number; height: number }>).map(
+        ({ width, height }) => `${String(width)}×${String(height)}`,
+      ),
+    );
 
     expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
-    expect([...asked], 'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, in device pixels').toEqual([`${Math.floor(photo.width * 2)}×${Math.floor(photo.height * 2)}`]);
+    expect(
+      [...asked],
+      'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, ' +
+        'in device pixels',
+    ).toEqual([`${String(Math.floor(photo.width * 2))}×${String(Math.floor(photo.height * 2))}`]);
   });
 });

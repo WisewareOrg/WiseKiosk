@@ -605,7 +605,7 @@ How a tag is declared and applied is
 regenerating the model, its generated artifacts and `ARCHITECTURE.md` and committing them together
 is [`architecture/README.md § Editing the model`](../architecture/README.md#editing-the-model)'s.
 The prose in `ARCHITECTURE.md` that the drawing falsifies is swept in the same change.
-`just check-arch-trace` is what closes the change, and it reads both directions — an accepted,
+The `arch` row of `just check` is what closes the change, and it reads both directions — an accepted,
 active item nothing carries fails it, and a tag naming an item still `proposed` fails it the other
 way ([`CI.md § Documentation integrity`](../CI.md#documentation-integrity)) — which is why the model
 lands with the status flip rather than before or after it.

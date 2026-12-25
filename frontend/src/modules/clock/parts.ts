@@ -5,9 +5,6 @@
  * all. Kept for a locale or engine whose Intl implementation omits either
  * (`parts.test.ts` drives it directly, since no real `formatToParts()` output can).
  */
-export function partValue(
-  parts: readonly Intl.DateTimeFormatPart[],
-  type: Intl.DateTimeFormatPartTypes,
-): string {
+export function partValue(parts: readonly Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): string {
   return parts.find((part) => part.type === type)?.value ?? '';
 }

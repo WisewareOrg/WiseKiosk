@@ -25,6 +25,7 @@ A run that resolves no pattern, or opens no layer, fails: neither judged anythin
 Usage: layer_secret_scan.py [image-ref]
 """
 
+import contextlib
 import io
 import re
 import secrets
@@ -33,6 +34,7 @@ import sys
 import tarfile
 import tempfile
 from pathlib import Path
+from typing import IO, cast
 
 HERE = Path(__file__).resolve().parent
 PATTERNS = HERE / "secret-patterns.txt"
@@ -44,10 +46,18 @@ CANARY_IMAGE = "wisekiosk-canary:layer-secret-scan"
 CANARY_PREFIX = "AKIA"
 CANARY_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 CANARY_LENGTH = 16
-CANARY_PATH = "/tmp/planted"
+CANARY_PATH = "/opt/planted"
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems found to stderr.
+
+    Args:
+        problems: The problem descriptions.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
@@ -58,8 +68,19 @@ class DockerError(Exception):
     """A docker command that did not run, or did not succeed."""
 
 
-def docker(*arguments, stdout=subprocess.PIPE):
-    """A docker command's stdout, captured, or written to the file handed in its place."""
+def docker(*arguments: str, stdout: int | IO[bytes] = subprocess.PIPE) -> str:
+    """Run a docker command and return its stdout, captured or written to the file handed in its place.
+
+    Args:
+        *arguments: The arguments following `docker`.
+        stdout: `subprocess.PIPE` to capture, or an open binary file to write to.
+
+    Returns:
+        The decoded standard output, empty when it was written to a file.
+
+    Raises:
+        DockerError: If docker cannot be run or exits non-zero.
+    """
     try:
         finished = subprocess.run(["docker", *arguments], stdout=stdout, stderr=subprocess.PIPE)
     except OSError as error:
@@ -70,8 +91,15 @@ def docker(*arguments, stdout=subprocess.PIPE):
     return (finished.stdout or b"").decode(errors="replace")
 
 
-def patterns(problems):
-    """The committed enumeration, compiled. A pattern that does not compile is not skipped."""
+def patterns(problems: list[str]) -> list[tuple[int, str, re.Pattern[str]]]:
+    """Compile the committed enumeration. A pattern that does not compile is not skipped.
+
+    Args:
+        problems: The list a missing file, an uncompilable pattern or an empty enumeration is appended to.
+
+    Returns:
+        Each pattern's line number, source and compiled form.
+    """
     if not PATTERNS.is_file():
         problems.append(f"{PATTERNS.name} is absent — this matched against no enumeration")
         return []
@@ -90,22 +118,41 @@ def patterns(problems):
     return compiled
 
 
-def contents(archive):
-    """Every blob in a saved image, as (where, bytes) pairs, with the layer count beside them.
+def read_member(archive: tarfile.TarFile, member: tarfile.TarInfo) -> bytes:
+    """Read a regular file's bytes out of a tar archive.
+
+    Args:
+        archive: The open archive.
+        member: A regular-file member of the archive, which `extractfile` always opens.
+
+    Returns:
+        The member's contents.
+    """
+    return cast(IO[bytes], archive.extractfile(member)).read()
+
+
+def contents(archive: Path) -> tuple[int, list[tuple[str, bytes]]]:
+    """Read every blob in a saved image, with the layer count beside them.
 
     A blob that opens as a tar is a layer and is read member by member; one that does not is read as
     itself, which is what reaches the image configuration and the manifests.
+
+    Args:
+        archive: The saved image archive.
+
+    Returns:
+        The number of layers opened, and each blob as a (where, bytes) pair.
     """
     layers, blobs = 0, []
     with tarfile.open(archive) as outer:
         for member in outer.getmembers():
             if not member.isfile():
                 continue
-            data = outer.extractfile(member).read()
+            data = read_member(outer, member)
             try:
                 with tarfile.open(fileobj=io.BytesIO(data)) as inner:
                     entries = [
-                        (f"{member.name}!{entry.name}", inner.extractfile(entry).read())
+                        (f"{member.name}!{entry.name}", read_member(inner, entry))
                         for entry in inner.getmembers()
                         if entry.isfile()
                     ]
@@ -117,8 +164,19 @@ def contents(archive):
     return layers, blobs
 
 
-def scan(image, compiled, problems):
-    """Every match of the enumeration over every layer of the image, and how much was read."""
+def scan(
+    image: str, compiled: list[tuple[int, str, re.Pattern[str]]], problems: list[str]
+) -> tuple[int, int, list[tuple[str, int, str, str]]]:
+    """Match the enumeration over every layer of the image.
+
+    Args:
+        image: The image reference to save and scan.
+        compiled: The compiled patterns from `patterns`.
+        problems: The list a run that opened no layer is appended to.
+
+    Returns:
+        The layer count, the blob count, and each match as (where, pattern line, pattern source, value).
+    """
     with tempfile.TemporaryDirectory() as directory:
         archive = Path(directory) / "image.tar"
         with archive.open("wb") as sink:
@@ -137,25 +195,35 @@ def scan(image, compiled, problems):
     return layers, len(blobs), findings
 
 
-def redacted(value):
-    """A match reported by length. The pattern it matched is printed beside it and says the shape,
-    so nothing is served by reproducing any of the value."""
+def redacted(value: str) -> str:
+    """Report a match by length. The pattern it matched is printed beside it and says the shape.
+
+    Args:
+        value: The matched text.
+
+    Returns:
+        A description of the match that does not reproduce it.
+    """
     return f"{len(value)} chars, value not reproduced"
 
 
-def check_canary(image, compiled, problems):
-    """The same machinery, run over an image carrying a canary in a layer it deletes."""
-    canary = CANARY_PREFIX + "".join(
-        secrets.choice(CANARY_ALPHABET) for _ in range(CANARY_LENGTH)
-    )
+def check_canary(image: str, compiled: list[tuple[int, str, re.Pattern[str]]], problems: list[str]) -> str:
+    """Run the same machinery over an image carrying a canary in a layer it deletes.
+
+    Args:
+        image: The image the throwaway image is built from.
+        compiled: The compiled patterns from `patterns`.
+        problems: The list a canary that was not reported is appended to.
+
+    Returns:
+        The generated canary.
+    """
+    canary = CANARY_PREFIX + "".join(secrets.choice(CANARY_ALPHABET) for _ in range(CANARY_LENGTH))
     with tempfile.TemporaryDirectory() as directory:
         context = Path(directory)
         (context / "planted").write_text(canary + "\n", encoding="utf-8")
         (context / "Dockerfile").write_text(
-            f"FROM {image}\n"
-            f"USER root\n"
-            f"COPY planted {CANARY_PATH}\n"
-            f"RUN rm -f {CANARY_PATH}\n",
+            f"FROM {image}\nUSER root\nCOPY planted {CANARY_PATH}\nRUN rm -f {CANARY_PATH}\n",
             encoding="utf-8",
         )
         try:
@@ -164,10 +232,8 @@ def check_canary(image, compiled, problems):
         finally:
             # Removing the throwaway image is best effort: a removal that fails is not this scan's
             # verdict, and raising here replaces the build or scan error with it.
-            try:
+            with contextlib.suppress(DockerError):
                 docker("image", "rm", "--force", CANARY_IMAGE)
-            except DockerError:
-                pass
 
     if not any(value == canary for _, _, _, value in findings):
         problems.append(
@@ -177,7 +243,12 @@ def check_canary(image, compiled, problems):
     return canary
 
 
-def main():
+def main() -> int:
+    """Scan every layer of the image for secret-shaped content and prove the scan sees a planted canary.
+
+    Returns:
+        The process exit status.
+    """
     image = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IMAGE
 
     problems = []

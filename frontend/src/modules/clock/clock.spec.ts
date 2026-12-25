@@ -39,10 +39,7 @@ const DATE = '[data-clock-date]';
 // Seconds and meridiem are siblings of `[data-clock-time]`, inside this wrapper.
 const CLOCK = '[data-clock]';
 
-test('TST051: takes the time off the host clock, asking nothing for it', async ({
-  page,
-  baseURL,
-}) => {
+test('TST051: takes the time off the host clock, asking nothing for it', async ({ page, baseURL }) => {
   const traffic = watchTraffic(page);
   await holdHostClock(page, HOST_TIME);
   await render(page, placed({}));
@@ -94,9 +91,7 @@ test('TST053: presents the hour in the form its configuration selects', async ({
   expect(asTwelve).not.toBe(asTwentyFour);
 });
 
-test('TST054: shows the date when its configuration asks and omits it when it does not', async ({
-  page,
-}) => {
+test('TST054: shows the date when its configuration asks and omits it when it does not', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
 
   await render(page, placed({ show_date: true }));
@@ -120,9 +115,7 @@ test('TST054: shows the date when its configuration asks and omits it when it do
   await expect(page.locator(`[data-region="${REGION}"] ${DATE}`)).toHaveCount(0);
 });
 
-test('TST117: rolls the time, the meridiem and the date over on its own ticks across midnight', async ({
-  page,
-}) => {
+test('TST117: rolls the time, the meridiem and the date over on its own ticks across midnight', async ({ page }) => {
   await holdHostClock(page, BEFORE_MIDNIGHT);
   await render(page, placed({ show_date: true, show_seconds: true }));
 
@@ -135,9 +128,7 @@ test('TST117: rolls the time, the meridiem and the date over on its own ticks ac
 
   await advanceHostClock(page, 4000);
 
-  await expect(page.locator(CLOCK), 'the hour, minute and seconds rolled over together').toContainText(
-    /12:00\D*02/,
-  );
+  await expect(page.locator(CLOCK), 'the hour, minute and seconds rolled over together').toContainText(/12:00\D*02/);
   await expect(page.locator(CLOCK), 'the meridiem flipped').toContainText('AM');
   const after = (await page.locator(DATE).innerText()).trim();
   for (const part of ['August', '31', '2026']) {
@@ -146,9 +137,7 @@ test('TST117: rolls the time, the meridiem and the date over on its own ticks ac
   expect(after, 'the old day is gone').not.toContain('30');
 });
 
-test('TST063: shows seconds when its configuration asks and omits them when it does not', async ({
-  page,
-}) => {
+test('TST063: shows seconds when its configuration asks and omits them when it does not', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
 
   await render(page, placed({ show_seconds: true }));
@@ -163,9 +152,7 @@ test('TST063: shows seconds when its configuration asks and omits them when it d
   expect(without).toContain('04');
 });
 
-test('renders no annotations sibling at all when neither seconds nor a meridiem is shown', async ({
-  page,
-}) => {
+test('renders no annotations sibling at all when neither seconds nor a meridiem is shown', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
 
   await render(page, placed({ show_seconds: false, twenty_four_hour: true }));
@@ -173,9 +160,7 @@ test('renders no annotations sibling at all when neither seconds nor a meridiem 
   await expect(page.locator(`[data-region="${REGION}"] .annotations`)).toHaveCount(0);
 });
 
-test('TST055: goes on showing an advancing time while the backend is unreachable', async ({
-  page,
-}) => {
+test('TST055: goes on showing an advancing time while the backend is unreachable', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
 
   const time = page.locator(`[data-region="${REGION}"] ${CLOCK}`);
@@ -212,9 +197,7 @@ async function lineCounts(page: Page, selector: string): Promise<number[]> {
   );
 }
 
-test('the date holds to two lines even in the narrowest region, not a third from a wrapped one', async ({
-  page,
-}) => {
+test('the date holds to two lines even in the narrowest region, not a third from a wrapped one', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   // The narrowest region the frame lays out (../../lib/regions.ts).
   await render(page, {
@@ -222,7 +205,5 @@ test('the date holds to two lines even in the narrowest region, not a third from
   });
 
   const lines = await lineCounts(page, `${DATE} p`);
-  expect(lines, 'the weekday and the day/month/year line each render as one line, not wrapped').toEqual([
-    1, 1,
-  ]);
+  expect(lines, 'the weekday and the day/month/year line each render as one line, not wrapped').toEqual([1, 1]);
 });

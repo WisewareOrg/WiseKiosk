@@ -27,6 +27,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from typing import IO
 
 # The address the binary compiles in; not a flag (ADR 0020 rev 7).
 HOST = "127.0.0.1"
@@ -53,7 +54,15 @@ REVISION_ARCH = "arm"
 ELF_MAGIC = b"\x7fELF"
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems found to stderr.
+
+    Args:
+        problems: The problem descriptions.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
@@ -64,8 +73,18 @@ class RunError(Exception):
     """A binary that could not be read, or could not be run."""
 
 
-def machine(binary):
-    """The width and architecture the binary's own ELF header declares."""
+def machine(binary: str) -> tuple[str, str]:
+    """Read the width and architecture the binary's own ELF header declares.
+
+    Args:
+        binary: The path to the binary.
+
+    Returns:
+        The ELF class and the architecture in the Go build environment's spelling.
+
+    Raises:
+        RunError: If the file cannot be read or is not an ELF binary.
+    """
     try:
         with open(binary, "rb") as handle:
             header = handle.read(20)
@@ -79,8 +98,19 @@ def machine(binary):
     return width, ELF_MACHINES.get(declared, hex(declared))
 
 
-def build_setting(binary, name):
-    """A setting the Go toolchain recorded in the binary."""
+def build_setting(binary: str, name: str) -> str:
+    """Read a setting the Go toolchain recorded in the binary.
+
+    Args:
+        binary: The path to the binary.
+        name: The build setting's name.
+
+    Returns:
+        The setting's value.
+
+    Raises:
+        RunError: If `go` cannot be run, exits non-zero, or the binary records no such setting.
+    """
     try:
         finished = subprocess.run(["go", "version", "-m", binary], capture_output=True)
     except OSError as error:
@@ -95,11 +125,17 @@ def build_setting(binary, name):
     raise RunError(f"{binary} records no {name} among its build settings")
 
 
-def check_architecture(binary, observed, expected, problems):
-    """The binary is a build for the architecture, and revision, the caller asked for.
+def check_architecture(binary: str, observed: str, expected: str, problems: list[str]) -> None:
+    """Check the binary is a build for the architecture, and revision, the caller asked for.
 
     `expected` is the build environment's spelling, `arm/6` or `amd64`: an architecture, carrying a
     revision where that architecture records one and not otherwise.
+
+    Args:
+        binary: The path to the binary.
+        observed: The architecture the ELF header declares.
+        expected: The architecture, with its revision where one applies, the caller asked for.
+        problems: The list a mismatch is appended to.
     """
     goarch, separator, goarm = expected.partition("/")
     if goarch == REVISION_ARCH and not goarm:
@@ -130,29 +166,59 @@ def check_architecture(binary, observed, expected, problems):
         )
 
 
-def address_held():
-    """Whether something is already listening where the binary is about to bind."""
+def address_held() -> bool:
+    """Report whether something is already listening where the binary is about to bind.
+
+    Returns:
+        True when a connection to the address succeeds.
+    """
     with socket.socket() as probe:
         probe.settimeout(1)
         return probe.connect_ex((HOST, PORT)) == 0
 
 
-def start(binary, root, output):
-    """The binary, running detached, serving root as the bundle, its output collected in a file."""
+def start(binary: str, root: str, output: IO[bytes]) -> subprocess.Popen[bytes]:
+    """Start the binary serving a directory as the bundle, its output collected in a file.
+
+    Args:
+        binary: The path to the binary.
+        root: The static root the binary serves.
+        output: The file the process's stdout and stderr are written to.
+
+    Returns:
+        The running process.
+
+    Raises:
+        RunError: If the binary cannot be run.
+    """
     try:
         return subprocess.Popen([binary, "-static-root", root], stdout=output, stderr=output)
     except OSError as error:
         raise RunError(f"{binary} could not be run ({error})") from error
 
 
-def said(output):
-    """Whatever the process wrote before it stopped, as one line."""
+def said(output: IO[bytes]) -> str:
+    """Read whatever the process wrote before it stopped, as one line.
+
+    Args:
+        output: The file the process's output was collected in.
+
+    Returns:
+        The output with whitespace collapsed, or a note that it said nothing.
+    """
     output.seek(0)
     return " ".join(output.read().decode(errors="replace").split()) or "and said nothing"
 
 
-def fetch(path):
-    """The status of a GET, with a 404 reported as a status rather than raised."""
+def fetch(path: str) -> int:
+    """GET a path on the binary's address and return the status, with an HTTP error reported as a status.
+
+    Args:
+        path: The URL path.
+
+    Returns:
+        The status code.
+    """
     try:
         with urllib.request.urlopen(f"http://{ADDRESS}{path}", timeout=5) as response:
             return response.status
@@ -160,8 +226,17 @@ def fetch(path):
         return error.code
 
 
-def wait_ready(process, output, problems):
-    """Poll liveness until the process answers, or report that it never did."""
+def wait_ready(process: subprocess.Popen[bytes], output: IO[bytes], problems: list[str]) -> bool:
+    """Poll liveness until the process answers, or report that it never did.
+
+    Args:
+        process: The running binary.
+        output: The file the process's output is collected in.
+        problems: The list an early exit or a failure to answer is appended to.
+
+    Returns:
+        True once the process answers 200, False when it exits or the timeout passes.
+    """
     deadline = time.monotonic() + READY_TIMEOUT
     while time.monotonic() < deadline:
         if process.poll() is not None:
@@ -179,14 +254,18 @@ def wait_ready(process, output, problems):
             return True
         time.sleep(READY_INTERVAL)
     problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — nothing this binary was built for "
-        f"came up serving"
+        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — nothing this binary was built for came up serving"
     )
     return False
 
 
-def check_page(root, problems):
-    """The served tree answers for the page."""
+def check_page(root: str, problems: list[str]) -> None:
+    """Check the served tree answers for the page.
+
+    Args:
+        root: The static root being served.
+        problems: The list a failed assertion is appended to.
+    """
     try:
         status = fetch(PAGE_URL)
     except OSError as error:
@@ -199,8 +278,12 @@ def check_page(root, problems):
         )
 
 
-def stop(process):
-    """Ask the process to leave, and take it down harder if it does not."""
+def stop(process: subprocess.Popen[bytes]) -> None:
+    """Ask the process to leave, and take it down harder if it does not.
+
+    Args:
+        process: The running binary.
+    """
     process.terminate()
     try:
         process.wait(timeout=STOP_TIMEOUT)
@@ -209,8 +292,14 @@ def stop(process):
         process.wait()
 
 
-def check_serving(binary, root, problems):
-    """The binary answers on its port and serves the bundle."""
+def check_serving(binary: str, root: str, problems: list[str]) -> None:
+    """Check the binary answers on its port and serves the bundle.
+
+    Args:
+        binary: The path to the binary.
+        root: The static root the binary serves.
+        problems: The list a failed assertion is appended to.
+    """
     with tempfile.TemporaryFile() as output:
         process = start(binary, root, output)
         try:
@@ -221,7 +310,12 @@ def check_serving(binary, root, problems):
             stop(process)
 
 
-def main():
+def main() -> int:
+    """Assert the binary is built for the requested architecture, comes up, and serves the bundle.
+
+    Returns:
+        The process exit status.
+    """
     if len(sys.argv) != 4:
         print(__doc__.strip().split("\n")[-1], file=sys.stderr)
         return 2
@@ -245,10 +339,7 @@ def main():
 
     if problems:
         return fail(problems)
-    print(
-        f"{binary} ({width}, built for {expected}) came up serving {root}, answered {HEALTH_URL} "
-        f"and {PAGE_URL}"
-    )
+    print(f"{binary} ({width}, built for {expected}) came up serving {root}, answered {HEALTH_URL} and {PAGE_URL}")
     return 0
 
 

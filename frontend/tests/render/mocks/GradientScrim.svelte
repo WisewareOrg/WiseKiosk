@@ -1,4 +1,6 @@
-<!-- Seed: a scrim spelled as a gradient rather than a solid, above the ceiling. -->
+<!-- @component Seed: a scrim spelled as a gradient rather than a solid, above the ceiling. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="gradient-scrim">
   <p class="line">Above the ceiling</p>
 </div>

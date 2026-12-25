@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  sha: 671d96d795d0c4c9a81a272c6201ffc852d42df48baf4b2521661c292faab0fd
   type: file
 - keyword: it('a craft’s failure only once every place of the craft has answered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  sha: 671d96d795d0c4c9a81a272c6201ffc852d42df48baf4b2521661c292faab0fd
   type: file
-reviewed: PVxToYJz1IsfGMdPF1MMzxJKCDQky9CP9s_qyw-xISE=
+reviewed: YCf9VXL714O-a0UgMb80HNqbgYryi9PbzYiORi0BgLE=
 status: accepted
 text: |
   Given places answered with a failure, as having no project, or not at all, beside a place answered

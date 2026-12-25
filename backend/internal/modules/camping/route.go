@@ -15,35 +15,35 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// CampingRoute is this module's whole footprint in the shared tree: the
+// Route is this module's whole footprint in the shared tree: the
 // generated server interface is what obliges the methods below to exist. Build
 // one with NewRoute.
-type CampingRoute struct {
+type Route struct {
 	card upstream.Route[boundary.CampingRequest, *boundary.CampingPayload]
 }
 
 // NewRoute returns the module's route, answered over transport through two
 // suppliers built from Config: one for the list and the parks, and one for the
 // photos that holds no failure.
-func NewRoute(transport http.RoundTripper) CampingRoute { return newRoute(transport, rand.IntN) }
+func NewRoute(transport http.RoundTripper) Route { return newRoute(transport, rand.IntN) }
 
 // newRoute is NewRoute with the draw of a campground from the options left given.
-func newRoute(transport http.RoundTripper, pick func(n int) int) CampingRoute {
+func newRoute(transport http.RoundTripper, pick func(n int) int) Route {
 	p := &places{
 		records: upstream.NewSupplier(Config(), transport),
 		photos:  upstream.NewSupplier(photoConfig(), transport),
 		board:   moodboard.New[held](maxCount),
 		pick:    pick,
 	}
-	return CampingRoute{card: upstream.Route[boundary.CampingRequest, *boundary.CampingPayload]{
+	return Route{card: upstream.Route[boundary.CampingRequest, *boundary.CampingPayload]{
 		Module: Module,
 		Fetch:  p.serve,
 		Write:  moodboard.Write[boundary.CampingPayload],
 	}}
 }
 
-// PostApiCamping serves the schema's POST /api/camping.
-func (cr CampingRoute) PostApiCamping(w http.ResponseWriter, r *http.Request) {
+// PostAPICamping serves the schema's POST /api/camping.
+func (cr Route) PostAPICamping(w http.ResponseWriter, r *http.Request) {
 	cr.card.ServeHTTP(w, r)
 }
 
@@ -160,7 +160,7 @@ func (p *places) draw(ctx context.Context, f moodboard.Fill, request boundary.Ca
 		card: boundary.CampingPayload{
 			Name: trimName(chosen.name), Park: about.name, State: stateOf(chosen, about),
 			ParkDescription: about.description, Description: chosen.description,
-			MediaType: boundary.CampingMediaTypeImagejpeg,
+			MediaType: boundary.CampingMediaTypeImageJpeg,
 		},
 		paths:  chosen.photos,
 		shaped: make([][]byte, len(chosen.photos)),

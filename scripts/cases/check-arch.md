@@ -1,9 +1,11 @@
 # `check-arch` — `splice-arch-diagrams.py`
 
-The inputs this check has been run against, in both directions. What it *asserts*, and why, is
-[`docs/CI.md`](../../docs/CI.md)'s; how to run a case is [`../README.md`](../README.md)'s.
+A record of a retired check: the `check-arch` recipe and `splice-arch-diagrams.py` no longer exist, and
+nothing here is run. The file stays because the case-file convention and the three-line-gate grid below
+are cited by other records. The inputs the check was run against, in both directions; how to run a case
+is [`../README.md`](../README.md)'s.
 
-The recipe runs `likec4 validate`, `likec4 codegen`, this script, and `git diff --exit-code`. The
+The recipe ran `likec4 validate`, `likec4 codegen`, this script, and `git diff --exit-code`. The
 script fails on marker problems; staleness is caught by the diff.
 
 | Direction | Input |
@@ -84,8 +86,6 @@ above, one level out: that recipe compared worktree to index and was blind to HE
 HEAD to worktree and is blind to the index — no form has compared all three.
 
 **Unprobed, and so unevidenced:** worktrees, submodules, `core.fileMode`, `autocrlf`, sparse checkout,
-and git older than 2.53. **`likec4 codegen` has no case here** — a gap, not a reasoned exemption, since
-`check-site` seeds Sphinx's own validator below. `likec4 validate` is covered only partly by the
-invalid-model row under `check-arch-trace.py`: it was run against the validator directly rather than
-through the recipe, so what is evidenced is that the binary exits non-zero on an unparseable model,
-not that `check-arch` reaches it.
+and git older than 2.53. **`likec4 codegen` had no case here** — a gap, not a reasoned exemption.
+`likec4 validate` was run against the validator directly rather than through the recipe, so what was
+evidenced is that the binary exits non-zero on an unparseable model, not that `check-arch` reached it.

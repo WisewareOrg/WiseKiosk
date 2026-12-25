@@ -11,6 +11,7 @@ import (
 	"image"
 	"image/jpeg"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -22,10 +23,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/campingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/craftingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/phototest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -82,29 +84,38 @@ var requests = []struct {
 	{method: http.MethodPost, target: "/api/camping", body: campingPlace, want: http.StatusOK, vary: true},
 }
 
+// numbered is the number suffix spells, or 0 for a suffix that spells none, as the preflight's does.
+func numbered(suffix string) int {
+	n, err := strconv.Atoi(suffix)
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
 // craftingPlace names the place of crafting's largest count that suffix numbers, every one at a box.
 func craftingPlace(suffix string) string {
-	n, _ := strconv.Atoi(suffix)
+	n := numbered(suffix)
 	return fmt.Sprintf(`{"craft":%q,"position":%d,"fromNewest":16,"width":300,"height":200}`, []string{"knitting", "sewing", "quilting"}[n/16%3], n%16+1)
 }
 
 // campingPlace names the place of camping's largest count that suffix numbers, asking its largest photo number.
 func campingPlace(suffix string) string {
-	n, _ := strconv.Atoi(suffix)
+	n := numbered(suffix)
 	return fmt.Sprintf(`{"position":%d,"photos":14,"width":300,"height":200}`, n%24+1)
 }
 
 // campingHosts answers camping's list with thirty eligible campgrounds of fourteen photos each, its parks with a
 // one-state record and its photos with a small JPEG, and passes every other request on.
-func campingHosts(next http.RoundTripper) roundTripFunc {
+func campingHosts(t *testing.T, next http.RoundTripper) roundTripFunc {
 	var campgrounds []campingtest.Record
 	for c := range 30 {
 		campgrounds = append(campgrounds, campingtest.CampgroundN(c+1))
 	}
 	answers := map[string][]byte{
-		"developer.nps.gov/api/v1/campgrounds": campingtest.List(campgrounds...),
-		"developer.nps.gov/api/v1/parks":       campingtest.Park("p", "A Park", "A park.", "UT"),
-		campingtest.ImageHost:                  smallJPEG(),
+		"developer.nps.gov/api/v1/campgrounds": campingtest.List(t, campgrounds...),
+		"developer.nps.gov/api/v1/parks":       campingtest.Park(t, "p", "A Park", "A park.", "UT"),
+		campingtest.ImageHost:                  smallJPEG(t),
 	}
 	return func(r *http.Request) (*http.Response, error) {
 		body, staged := answers[r.URL.Host+r.URL.Path]
@@ -119,13 +130,13 @@ func campingHosts(next http.RoundTripper) roundTripFunc {
 }
 
 // craftingHosts answers each of crafting's feeds with sixteen posts of its own and its photos with a small JPEG.
-func craftingHosts(next http.RoundTripper) roundTripFunc {
-	photo := smallJPEG()
+func craftingHosts(t *testing.T, next http.RoundTripper) roundTripFunc {
+	photo := smallJPEG(t)
 	return func(r *http.Request) (*http.Response, error) {
 		var body []byte
 		switch {
 		case strings.HasSuffix(r.URL.Path, "/rss-feed"):
-			body = craftingtest.Feed(craftingtest.PlainItems(r.URL.Host+"-", 16)...)
+			body = craftingtest.Feed(t, craftingtest.PlainItems(r.URL.Host+"-", 16)...)
 		case r.URL.Host == craftingtest.ImageHost:
 			body = photo
 		default:
@@ -136,10 +147,8 @@ func craftingHosts(next http.RoundTripper) roundTripFunc {
 }
 
 // smallJPEG is a 64 × 48 grey JPEG, the photo both mood boards' hosts answer with.
-func smallJPEG() []byte {
-	var photo bytes.Buffer
-	_ = jpeg.Encode(&photo, image.NewGray(image.Rect(0, 0, 64, 48)), nil)
-	return photo.Bytes()
+func smallJPEG(t *testing.T) []byte {
+	return phototest.Encode(t, image.NewGray(image.Rect(0, 0, 64, 48)), jpeg.DefaultQuality)
 }
 
 // station is the body naming one station, followed by the suffix a varying
@@ -168,12 +177,12 @@ func issue(server http.Handler, index int, suffix string) *httptest.ResponseReco
 // beside it. An idle sample taken before anything has issued a request is what
 // the descriptor margin is measured against.
 func TestRunningFootprintStaysBounded(t *testing.T) {
-	canarytest.Plant(t, canarySecret)
-	t.Setenv("NPS_API_KEY_FILE", os.Getenv(canarySecret+"_FILE"))
+	canarytest.Plant(t, canaryKeyName)
+	t.Setenv("NPS_API_KEY_FILE", os.Getenv(canaryKeyName+"_FILE"))
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()
 	t.Cleanup(transport.CloseIdleConnections)
-	server := newServer(campingHosts(craftingHosts(transport)), staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
+	server := newServer(campingHosts(t, craftingHosts(t, transport)), staticserve.New(http.Dir(servedTree(t))), keyedSeam(transport, source))
 
 	// Before preflight, not after: preflight's two upstream calls leave pooled
 	// sockets behind, and a baseline holding them counts them into itself
@@ -307,7 +316,7 @@ func heapInuseKB(t *testing.T) int {
 
 	var stats runtime.MemStats
 	runtime.ReadMemStats(&stats)
-	return int(stats.HeapInuse / 1024)
+	return int(min(stats.HeapInuse/1024, math.MaxInt))
 }
 
 // openDescriptors counts the entries of /proc/self/fd. The handle the read

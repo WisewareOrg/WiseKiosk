@@ -28,6 +28,8 @@ const (
 	recordsHost = "developer.nps.gov"
 	// imageHost is the one host a photo is taken from.
 	imageHost = "www.nps.gov"
+	// keyVariable is the logical name the key is delivered under.
+	keyVariable = "NPS_API_KEY"
 	// keyHeader carries the key on a request to the records host.
 	keyHeader = "X-Api-Key"
 	// photoWidth is the width a photo is asked of the image host at, in pixels.
@@ -212,7 +214,7 @@ func Config() upstream.Config {
 		Burst:             1 + maxCount,
 		Timeout:           upstream.DefaultTimeout,
 		MaxBytes:          8 << 20,
-		Secret:            "NPS_API_KEY",
+		Secret:            keyVariable,
 		Inject:            func(request *http.Request, value string) { request.Header.Set(keyHeader, value) },
 	}
 }

@@ -11,23 +11,23 @@ ref: ''
 references:
 - keyword: func TestEachPhotoIsShapedAtTheBoxItsRequestAsks
   path: backend/internal/modules/crafting/route_test.go
-  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  sha: 2cdd8e6d701b0b6e2425af6c3bea33bb8e5d6cb5b57e5406063104d839fd5881
   type: file
-- keyword: test('asks for the box its photo element is drawn in, in device pixels,
-    a read begun on a failed feed’s turn too'
+- keyword: test('asks for the box its photo is drawn in, in device pixels, a read
+    begun on a failed turn too'
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: ae6d43591e0653e91349ff6c08b6d1bb28a53bc972b830f0a3a16779702563db
   type: file
 - keyword: '])(''asks for the box its photo element is drawn in, in device pixels
     rounded down'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  sha: 556b95ee6ae22865a08d79ccbef760309e5a9e4a7cb28bfb9b6eea6ad2b594ed
   type: file
 - keyword: func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows
   path: backend/internal/photo/photo_test.go
-  sha: 55d4330c23b402675e282c44ad18fe66efdfcb82a46d776d424af3fee163cb21
+  sha: 9ca29fa6fe8927bc8f8d9f9c02f74a755f04a2a836b761fe144ed42e580efa06
   type: file
-reviewed: YAg98SvOaT3wZGEqvxgHif254VragKTn-7QU6PuFd4o=
+reviewed: yPc5rzFO12OAtyMTOdw8EVd0npqds4dGlaot4NYlWJI=
 status: accepted
 text: |
   Given a place whose source's photo is larger than either of two boxes, asked for at one box and

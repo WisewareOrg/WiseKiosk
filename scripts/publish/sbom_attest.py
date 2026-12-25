@@ -27,14 +27,24 @@ import sys
 from common import CheckError, read_children
 
 
-def run(cmd):
+def run(cmd: list[str]) -> None:
+    """Run a command, exiting 1 when it fails.
+
+    Args:
+        cmd: The command and its arguments.
+    """
     result = subprocess.run(cmd)
     if result.returncode != 0:
         print(f"sbom_attest: command failed ({result.returncode}): {' '.join(cmd)}", file=sys.stderr)
         sys.exit(1)
 
 
-def main():
+def main() -> int:
+    """Generate and attest one SBOM per platform child of the index named by `REF` and `DIGEST`.
+
+    Returns:
+        The process exit status.
+    """
     ref = os.environ["REF"]
     digest = os.environ["DIGEST"]
 
@@ -50,10 +60,18 @@ def main():
     for child in children:
         arch = child["platform"].split("/", 1)[1]
         sbom_path = f"sbom-{arch}.spdx.json"
-        run(["syft", "scan", f"{ref}@{child['digest']}", "--platform", child["platform"],
-             "-o", f"spdx-json={sbom_path}"])
-        run(["cosign", "attest", "--yes", "--type", "spdxjson", "--predicate", sbom_path,
-             f"{ref}@{child['digest']}"])
+        run(
+            [
+                "syft",
+                "scan",
+                f"{ref}@{child['digest']}",
+                "--platform",
+                child["platform"],
+                "-o",
+                f"spdx-json={sbom_path}",
+            ]
+        )
+        run(["cosign", "attest", "--yes", "--type", "spdxjson", "--predicate", sbom_path, f"{ref}@{child['digest']}"])
 
     print(f"attested {len(children)} platform child(ren): " + ", ".join(c["platform"] for c in children))
     return 0

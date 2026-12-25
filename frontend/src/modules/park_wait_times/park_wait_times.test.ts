@@ -5,6 +5,7 @@ import { ParkWaitTimesState, type ParkWaitTimesRide } from '../../lib/boundary/c
 import {
   clockTime,
   heldRides,
+  hoursText,
   iconFor,
   noOpenRides,
   pageCount,
@@ -15,6 +16,12 @@ import {
   uniformCardWidth,
   waitSlot,
 } from './park_wait_times';
+import castle from './icons/castle.svelte';
+import clapperboard from './icons/clapperboard.svelte';
+import coaster from './icons/coaster.svelte';
+import globe from './icons/globe.svelte';
+import sorcererHat from './icons/sorcerer-hat.svelte';
+import tree from './icons/tree.svelte';
 
 /** A ride fixture: a number sets an Operating wait in minutes; a state word sets that state with
     waitMinutes null. */
@@ -136,6 +143,13 @@ describe('waitSlot', () => {
     expect(waitSlot(ride('a', 45))).toEqual({ kind: 'minutes', text: '45' });
   });
 
+  it('reads an operating ride with no wait as minutes with no text', () => {
+    expect(waitSlot({ name: 'a', state: ParkWaitTimesState.Operating, waitMinutes: null })).toEqual({
+      kind: 'minutes',
+      text: '',
+    });
+  });
+
   it('reads a ride that is not operating as a state, with the state as its text', () => {
     expect(waitSlot(ride('a', ParkWaitTimesState.Down))).toEqual({ kind: 'state', text: 'Down' });
   });
@@ -156,12 +170,24 @@ describe('clockTime', () => {
   });
 });
 
+describe('hoursText', () => {
+  it('draws a park’s open and close times on its own local clock, as one range', () => {
+    expect(hoursText({ open: '2026-09-15T09:00:00-04:00', close: '2026-09-15T18:30:00-04:00' })).toBe('09:00–18:30');
+  });
+});
+
 describe('iconFor', () => {
-  it('resolves a real glyph for a park the module has one for, keyed on its pretty name', () => {
-    // The icon set is keyed on the pretty name (boundary/openapi.yaml's ParkWaitTimesPark.name),
-    // the one identity the wire carries.
-    const icon = iconFor('Magic Kingdom');
-    expect(icon).toContain('<svg');
+  // The icon set is keyed on the pretty name (boundary/openapi.yaml's ParkWaitTimesPark.name),
+  // the one identity the wire carries.
+  it.each([
+    ['Magic Kingdom', castle],
+    ['Epcot', globe],
+    ['Hollywood Studios', sorcererHat],
+    ['Animal Kingdom', tree],
+    ['Universal Studios', clapperboard],
+    ['Islands of Adventure', coaster],
+  ])('resolves the glyph registered for %s, keyed on its pretty name', (name, glyph) => {
+    expect(iconFor(name)).toBe(glyph);
   });
 
   it('resolves nothing for a name the module has no glyph for — the name-only fallback', () => {
