@@ -44,17 +44,17 @@ references:
 - keyword: test('tours into a last page short a ride, drawing its empty slot blank,
     and back out to the first page'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7e49bd32d2bf8275baf0ec8b89b1fea3f3bd5452b3c2f52b6ef01ec6c0c2a0a2
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
 - keyword: test('a tour tick relabels each row’s wait in place as the ride changes
     between a wait and a state'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7e49bd32d2bf8275baf0ec8b89b1fea3f3bd5452b3c2f52b6ef01ec6c0c2a0a2
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
 - keyword: test('re-measures the marquee after a poll refresh reorders rows in place,
     not just at mount'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7e49bd32d2bf8275baf0ec8b89b1fea3f3bd5452b3c2f52b6ef01ec6c0c2a0a2
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
 - keyword: test('moves every hour up one place when a refresh after the forecast hour
     turns starts the window an hour on'
@@ -75,7 +75,7 @@ references:
   path: frontend/src/modules/camping/camping.spec.ts
   sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
-reviewed: LGzAvU0ornH1MREEX2isEuzlNZIbKKER8aDYiV1alQs=
+reviewed: YEXmGyUeF5BwEM8KCH5FLQNzOQ0cTHN5_E8JeRo02aE=
 status: accepted
 text: |
   A watch the render harness arms on every render test, over the application's root from the moment

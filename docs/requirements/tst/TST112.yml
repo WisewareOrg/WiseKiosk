@@ -11,11 +11,11 @@ ref: ''
 references:
 - keyword: test('shows one project at a time
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
+  sha: ae6d43591e0653e91349ff6c08b6d1bb28a53bc972b830f0a3a16779702563db
   type: file
 - keyword: test('a place answering before the turn shown
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
+  sha: ae6d43591e0653e91349ff6c08b6d1bb28a53bc972b830f0a3a16779702563db
   type: file
 - keyword: test('keeps handing a module its last reading while its next read is outstanding'
   path: frontend/tests/render/module-host.spec.ts
@@ -34,7 +34,7 @@ references:
   path: frontend/src/lib/moodboard/carousel.spec.ts
   sha: d0b74d1d76fc8022b7a86c55c446e07429c8154512b358c101e0b61c3646a43d
   type: file
-reviewed: 43xJs4tSK6hoJbb76QMYh66LgM1pttQTUEacZkGOg78=
+reviewed: JozWYVYHBrJZxuEWe2mhZglQR5Dw2PxfI9-w6iFnfEo=
 status: accepted
 text: |
   Given, under a driven clock, a configured interval other than the schema default, apply turns, a

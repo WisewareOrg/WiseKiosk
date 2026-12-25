@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: test('draws only what its own route answered
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
+  sha: ae6d43591e0653e91349ff6c08b6d1bb28a53bc972b830f0a3a16779702563db
   type: file
-reviewed: K4UyWrQ_c26Z34mh4hSNcK73g0a19k8UFiPvIPPy2ec=
+reviewed: Pk8Le1f-v08neHnmcJr6LRWHRKcxt9aPUgTY7u5wrjE=
 status: accepted
 text: |
   Given the policy the display ships with and a place answered with a project, apply one read, and

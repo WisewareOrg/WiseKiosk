@@ -15,7 +15,7 @@ references:
   type: file
 - keyword: test('shows loading, then a project as soon as its place answers
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
+  sha: ae6d43591e0653e91349ff6c08b6d1bb28a53bc972b830f0a3a16779702563db
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
@@ -25,7 +25,7 @@ references:
   path: frontend/src/lib/moodboard/MoodBoard.spec.ts
   sha: 0346d0cc62fc44c5e27fe2add677461d97e34161dabcd8d5e013c299a75f4bbd
   type: file
-reviewed: Pux2KBSBXGMk44esIx9-XoTZp5TWFjVz0JbLv631HeA=
+reviewed: 7akGQwlqIPFUbhAhLGAc25gy3eYqaFv3NWkca4yXtuw=
 status: accepted
 text: |
   Given one craft's feed refused, not parsing, or read empty while the others answer, apply a

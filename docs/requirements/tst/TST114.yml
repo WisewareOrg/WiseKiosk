@@ -11,7 +11,7 @@ ref: ''
 references:
 - keyword: test('moves a title wider than the card
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
+  sha: ae6d43591e0653e91349ff6c08b6d1bb28a53bc972b830f0a3a16779702563db
   type: file
 - keyword: test('marks and scrolls a column whose text overflows it
   path: frontend/src/lib/marquee/marquee.spec.ts
@@ -21,7 +21,7 @@ references:
   path: frontend/src/lib/marquee/marquee-clock.test.ts
   sha: 4e486314fdaf6ddd97fb0a8123b87c52987c73773c44133fa59a302ed15db2db
   type: file
-reviewed: DuiJmBFpS99fUiGS1CQwfryKRWWZckDKhLgL1CaKwnQ=
+reviewed: SVkhl3KrIko0nwKjTpON6-nzYbMMlWQkf4SWcywokew=
 status: accepted
 text: |
   Given, under a driven clock, a project whose title is wider than the card, apply a turn, and

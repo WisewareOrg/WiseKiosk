@@ -31,9 +31,9 @@ references:
   type: file
 - keyword: test('shows why its route failed when no place answers
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
+  sha: ae6d43591e0653e91349ff6c08b6d1bb28a53bc972b830f0a3a16779702563db
   type: file
-reviewed: KL5QW4bo29puGJX32kie2tjULX8s2b4YZl68cVcl4Vs=
+reviewed: ktBAuBJXDWyFEXXV3Bb2P31JHLBL-1c1t08-1hWbIKI=
 status: accepted
 text: |
   Given, against a staged source, a craft's feed read empty, every post of its window kept in
