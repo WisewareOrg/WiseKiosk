@@ -11,29 +11,29 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos
   path: backend/internal/modules/crafting/route_test.go
-  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  sha: 2cdd8e6d701b0b6e2425af6c3bea33bb8e5d6cb5b57e5406063104d839fd5881
   type: file
 - keyword: func TestAPlaceWhoseWindowIsAllKeptElsewhereIsAnsweredNone
   path: backend/internal/modules/crafting/route_test.go
-  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  sha: 2cdd8e6d701b0b6e2425af6c3bea33bb8e5d6cb5b57e5406063104d839fd5881
   type: file
 - keyword: it('when one place answers none, one fails and one is not answered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  sha: 671d96d795d0c4c9a81a272c6201ffc852d42df48baf4b2521661c292faab0fd
   type: file
 - keyword: it('a craft’s failure only once every place of the craft has answered'
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  sha: 671d96d795d0c4c9a81a272c6201ffc852d42df48baf4b2521661c292faab0fd
   type: file
 - keyword: it('a later pass on which every place fails
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  sha: 556b95ee6ae22865a08d79ccbef760309e5a9e4a7cb28bfb9b6eea6ad2b594ed
   type: file
 - keyword: test('shows why its route failed when no place answers
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
   type: file
-reviewed: 1a4COgkJNXmKqKNEPLzyOziudgaWgm3NXfRA27xisDQ=
+reviewed: KL5QW4bo29puGJX32kie2tjULX8s2b4YZl68cVcl4Vs=
 status: accepted
 text: |
   Given, against a staged source, a craft's feed read empty, every post of its window kept in

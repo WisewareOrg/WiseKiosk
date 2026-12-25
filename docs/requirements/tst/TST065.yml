@@ -21,14 +21,14 @@ references:
 - keyword: test('draws the present reading on the side of the day the payload gives
     it', async ({ page }) => {
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
+  sha: c05541002d6fb962b677916ae95ae012ca5d23e40bba0cfda121961146445925
   type: file
 - keyword: test('draws each hour on its own side of the day, not the present reading’s',
     async ({ page }) => {
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
+  sha: c05541002d6fb962b677916ae95ae012ca5d23e40bba0cfda121961146445925
   type: file
-reviewed: 8ZjA2ZCznVGJ91y2ozvFG71EC_ugXgEy71_aHhItRuY=
+reviewed: D3GvArJuGhWrTgeiAdN2Ix7XTVQWxQkkxUCOQwYuBMc=
 status: proposed
 text: |
   Render test handing the component two payloads differing only in whether the present weather is a

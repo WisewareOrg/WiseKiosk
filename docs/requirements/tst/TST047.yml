@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: test('renders every text element at full emission'
   path: frontend/tests/render/content-emission.spec.ts
-  sha: 9e4a19acd5ead890b40e1c33ca01c4de5fce659d31640f4e62a779d6010053dc
+  sha: 60d066cf16ace0eb0f27dc72be1e20e8ac057c134690fe66a2169a6a7eccd51c
   type: file
 - keyword: test('renders the backend-unreachable report at full emission too'
   path: frontend/tests/render/content-emission.spec.ts
-  sha: 9e4a19acd5ead890b40e1c33ca01c4de5fce659d31640f4e62a779d6010053dc
+  sha: 60d066cf16ace0eb0f27dc72be1e20e8ac057c134690fe66a2169a6a7eccd51c
   type: file
 - keyword: test('renders the configuration report at full emission too'
   path: frontend/tests/render/content-emission.spec.ts
-  sha: 9e4a19acd5ead890b40e1c33ca01c4de5fce659d31640f4e62a779d6010053dc
+  sha: 60d066cf16ace0eb0f27dc72be1e20e8ac057c134690fe66a2169a6a7eccd51c
   type: file
-reviewed: 0l8EJEoSiLrQ7HSUa4ivjLB40kWcS-vnF15i3dM_dOM=
+reviewed: lot0yKjFwfXkFAEIjNSwvxvCvsR0iuzoaiVRbo8ljrQ=
 status: accepted
 text: |
   Read the rendered value of every text element the page presents for reading, asserting each sits

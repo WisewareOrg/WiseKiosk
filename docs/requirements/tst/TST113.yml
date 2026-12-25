@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: 'test(''displays an image drawn from a blob: URL under the shipped policy'''
   path: frontend/tests/render/image-policy.spec.ts
-  sha: 3fbf190a4c4ffc30bff0edc67b66a30107ed6f858cd2bafe875c1e52d3b197ee
+  sha: 8857156b47c1b83df72f16f597a326de307f6b8c991f7bdd455dad4fe732f141
   type: file
 - keyword: it('takes each craft
   path: frontend/src/modules/crafting/crafting.test.ts
-  sha: 0a1f4ea1d47bd8c21a5d7d601686e0bae031d0944f25224323e829c4bd6f4fa9
+  sha: 671d96d795d0c4c9a81a272c6201ffc852d42df48baf4b2521661c292faab0fd
   type: file
 - keyword: test('draws only what its own route answered
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
   type: file
-reviewed: 24jjAEqtqbvJR1kc7V5i6LSg5M1AEJqOna8OGThnaDg=
+reviewed: K4UyWrQ_c26Z34mh4hSNcK73g0a19k8UFiPvIPPy2ec=
 status: accepted
 text: |
   Given the policy the display ships with and a place answered with a project, apply one read, and

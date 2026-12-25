@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestFailureIsServedFromCacheForTheNegativeTTL
   path: backend/internal/upstream/get_test.go
-  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  sha: 9b984b2c0e97e46451ff2fc4e4ed26c00e7221adbad0c5bf8740d3e070bf8267
   type: file
-reviewed: pW7JBb-wi6Jrm_vBSwmWs4d8Ur7anuljPDV_VXA9IPQ=
+reviewed: TC13MdnOjLLJWiKAe0HrSxKuVmRdtvz10hx9GWx-AeQ=
 status: proposed
 text: |
   Test asserting an upstream failure is cached for a negative TTL shorter than the source's success

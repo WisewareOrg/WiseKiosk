@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute
   path: backend/internal/modules/camping/canary_test.go
-  sha: 81c68f6775bb73c2bbb057f741c3504a723f134eddd25e2eed94caaa32e70c20
+  sha: 2d50998405ab24c2b65723a0215c5ffd58e80d6b1e878657b08d46254d02e2d3
   type: file
 - keyword: func TestAResolvedSecretReachesUpstreamAndNoResponse
   path: backend/internal/upstream/get_test.go
-  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  sha: 9b984b2c0e97e46451ff2fc4e4ed26c00e7221adbad0c5bf8740d3e070bf8267
   type: file
 - keyword: func TestASecretDoesNotFollowARedirect
   path: backend/internal/upstream/get_test.go
-  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  sha: 9b984b2c0e97e46451ff2fc4e4ed26c00e7221adbad0c5bf8740d3e070bf8267
   type: file
-reviewed: gMNTGjnTedTNJ6HzYXhCk8ZBbYughbO_nJG8RRyEsEs=
+reviewed: PWvL7EtbdFK_WWIjvtfEq_qO1OhFMGU7NqNLB-i7WSE=
 status: accepted
 text: |
   Given a staged records host and a staged image host and the key delivered, apply a request for an

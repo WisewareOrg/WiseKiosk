@@ -11,21 +11,21 @@ ref: ''
 references:
 - keyword: test('renders no text below the floor, read against the viewport'
   path: frontend/tests/render/type-size.spec.ts
-  sha: 27eb638d964b5ec89495d85cc93186f0646c1370c2598e2a7425bfaae4edaae0
+  sha: 27c16b18cf9cbff0660f228eb42c65483492703c6a953834acd961d61611488d
   type: file
 - keyword: test('holds the floor over the backend-unreachable report too'
   path: frontend/tests/render/type-size.spec.ts
-  sha: 27eb638d964b5ec89495d85cc93186f0646c1370c2598e2a7425bfaae4edaae0
+  sha: 27c16b18cf9cbff0660f228eb42c65483492703c6a953834acd961d61611488d
   type: file
 - keyword: test('renders the smallest step near the floor rather than far above it'
   path: frontend/tests/render/type-size.spec.ts
-  sha: 27eb638d964b5ec89495d85cc93186f0646c1370c2598e2a7425bfaae4edaae0
+  sha: 27c16b18cf9cbff0660f228eb42c65483492703c6a953834acd961d61611488d
   type: file
 - keyword: test('holds the floor as a fraction rather than as a pixel count'
   path: frontend/tests/render/type-size.spec.ts
-  sha: 27eb638d964b5ec89495d85cc93186f0646c1370c2598e2a7425bfaae4edaae0
+  sha: 27c16b18cf9cbff0660f228eb42c65483492703c6a953834acd961d61611488d
   type: file
-reviewed: 9IfXTi4ioWy0mzUp5ovVVVAyGm_O6c1rd3U5H2VnQoE=
+reviewed: 68AgosEAK70XcJTFGbkZNzfBdHJJVZBrfDEnyzWUwDQ=
 status: accepted
 text: |
   Render at more than one resolution and read each text element's size as a fraction of viewport

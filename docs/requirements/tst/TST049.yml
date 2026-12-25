@@ -11,14 +11,14 @@ ref: ''
 references:
 - keyword: test(`keeps every region clear of the band, with ${name}`
   path: frontend/tests/render/edge-clearance.spec.ts
-  sha: 42cfb28b8634ee655664837a71174fe62bc007f884c743a0599dca75acd08e95
+  sha: 72abc162ef3fd6fbb52a50995c8cfc57f3ff55459416a3b4e05a66d7f0eaa4da
   type: file
 - keyword: test('leaves every laid-out region clear of the band while the outage report
     is up'
   path: frontend/tests/render/backend-unreachable.spec.ts
-  sha: 8c9718b8bc4229a111970016e259420a8e906ad5a78f79721a9cc2f6a0bd370e
+  sha: 7f9b3df12c0ad93b558904813705745ef3ae9753a80eaf9ff42fea0a22361bef
   type: file
-reviewed: 99_ryOaV2tI6snlu4KDsXVSUfllPRC0uOC-Iojz1rgU=
+reviewed: uOVDyhysiwRfBgeK4yYlnbjVMPB_vGju_4DA3khwzfc=
 status: accepted
 text: |
   Read each laid-out region's geometry against the viewport, asserting no region enters the band

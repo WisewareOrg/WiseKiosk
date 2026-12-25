@@ -11,41 +11,41 @@ ref: ''
 references:
 - keyword: func TestOneReadOfEveryPlaceAnswersEachFromTheStagedListAndAsksOnlyItsPhotos
   path: backend/internal/modules/camping/route_test.go
-  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoHangsIsAnsweredWithTheLaterPhotosWhileThePageWaits
   path: backend/internal/modules/camping/route_test.go
-  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
 - keyword: func TestACampgroundKeepsItsPlaceForADayAndThePlaceIsThenDrawnAfresh
   path: backend/internal/modules/camping/route_test.go
-  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
 - keyword: test('shows loading, then a campground as soon as its place answers
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: it('hands the reading on as each place answers
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  sha: 556b95ee6ae22865a08d79ccbef760309e5a9e4a7cb28bfb9b6eea6ad2b594ed
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
   path: backend/internal/moodboard/board_test.go
-  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  sha: 296e5343b4aef19a9005e84f05a3866f52fa3330c391d24ff62b0c901b3f67d3
   type: file
 - keyword: test(`draws ${row.state}`
   path: frontend/src/lib/moodboard/MoodBoard.spec.ts
-  sha: d338df7cab6f91453e668239ffda9b3b5c8122bab2b93caf257f51c6857847da
+  sha: 0346d0cc62fc44c5e27fe2add677461d97e34161dabcd8d5e013c299a75f4bbd
   type: file
 - keyword: func TestAPlaceWhoseFirstPhotoTimesOutAfterThePageHasGivenUpAsksNoLaterPhoto
   path: backend/internal/modules/camping/route_test.go
-  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
 - keyword: func TestHangingFetchEndsAtTheDeadline
   path: backend/internal/upstream/get_test.go
-  sha: d655e07dbf14d29b421ec3ccfd8a3ef4378f1904c765323a48c278d63609981c
+  sha: 9b984b2c0e97e46451ff2fc4e4ed26c00e7221adbad0c5bf8740d3e070bf8267
   type: file
-reviewed: 30bhPvc2k2iC7ylIzx84STHrmAq3FN7wCLbR073aeXU=
+reviewed: ys8cNJyhn74_9rKFs-V6h8d6BytPu90cUfa28S7L83I=
 status: accepted
 text: |
   Given places whose campgrounds' parks are refused or will not parse, or whose photos do not

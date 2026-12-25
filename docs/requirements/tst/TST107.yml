@@ -11,26 +11,26 @@ ref: ''
 references:
 - keyword: func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange
   path: backend/internal/modules/crafting/route_test.go
-  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  sha: 2cdd8e6d701b0b6e2425af6c3bea33bb8e5d6cb5b57e5406063104d839fd5881
   type: file
 - keyword: test('shows a changed answer on the next read
   path: frontend/src/modules/crafting/crafting.spec.ts
-  sha: 90dc3f4b73f9c18f9e076ccf8f83b263b3f644cb416c87b733f443519625a77b
+  sha: 716f946b6d6f0855ef698b5d04771bbf1313f3e7a510859dfe7225a65aa19675
   type: file
 - keyword: test('hands a module its next reading on its interval without reloading
     the page'
   path: frontend/tests/render/module-host.spec.ts
-  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
+  sha: 3fd87a42cec222b948de107f801a895689f736f23e6f558c66ead564f6a186fd
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
   path: backend/internal/moodboard/board_test.go
-  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  sha: 296e5343b4aef19a9005e84f05a3866f52fa3330c391d24ff62b0c901b3f67d3
   type: file
 - keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
   path: backend/internal/moodboard/board_test.go
-  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  sha: 296e5343b4aef19a9005e84f05a3866f52fa3330c391d24ff62b0c901b3f67d3
   type: file
-reviewed: 3uCkJ4o5V5VnUe3DDWBp_bcCZ8yzEvgvv4FuSrJVe5A=
+reviewed: aumBDfFOl796aU51c8SKOFXOmM--jpKRtdqvJz8u1gE=
 status: accepted
 text: |
   Given, under a driven clock, a project kept in its place, apply a request for that place just

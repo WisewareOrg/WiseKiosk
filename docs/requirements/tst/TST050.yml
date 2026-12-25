@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: test(`holds the regions ${depth}% of the display's height off every edge`
   path: frontend/tests/render/edge-band-depth.spec.ts
-  sha: 37bc0a91db49523b8d51d506926722e8d8eb9de8d9180a17553968f93af91d07
+  sha: 59384234906453f4abafb33b9376e7dff7b826a41e3826eb14979dc18ade4655
   type: file
 - keyword: test('the band tracks the depth rather than being one figure for both'
   path: frontend/tests/render/edge-band-depth.spec.ts
-  sha: 37bc0a91db49523b8d51d506926722e8d8eb9de8d9180a17553968f93af91d07
+  sha: 59384234906453f4abafb33b9376e7dff7b826a41e3826eb14979dc18ade4655
   type: file
 - keyword: test('assumes no band where the configuration declares none'
   path: frontend/tests/render/edge-band-depth.spec.ts
-  sha: 37bc0a91db49523b8d51d506926722e8d8eb9de8d9180a17553968f93af91d07
+  sha: 59384234906453f4abafb33b9376e7dff7b826a41e3826eb14979dc18ade4655
   type: file
-reviewed: OmwNmgdD7TArEHr1nUgPQjst_s2xLq3FLOzUaksI3LU=
+reviewed: mX3gaGl8-qACVKGiFWMMkuUyqUlTmwgZoO-NZ6MTivM=
 status: accepted
 text: |
   Render a fixture configuration declaring the edge band at more than one depth and read each
