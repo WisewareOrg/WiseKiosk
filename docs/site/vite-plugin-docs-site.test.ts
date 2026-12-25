@@ -1,32 +1,27 @@
-import { join } from 'node:path';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 
 import type { ViteDevServer } from 'vite';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const files = vi.hoisted(() => new Map<string, string>());
-const reads = vi.hoisted(() => [] as string[]);
-
-vi.mock('node:fs/promises', () => ({
-  readFile: (path: string) => {
-    reads.push(path);
-    const body = files.get(path);
-    return body === undefined ? Promise.reject(new Error('ENOENT')) : Promise.resolve(body);
-  },
-}));
-
-const { DOCS_BUILD_ROOT: ROOT, docsSite } = await import('./vite-plugin-docs-site.ts');
+import { docsSite } from './vite-plugin-docs-site.ts';
 
 type Handler = (req: { url?: string }, res: Response, next: () => void) => void;
 
 interface Response {
   headers: Record<string, string>;
-  body: string | undefined;
+  body: Buffer | undefined;
   setHeader(name: string, value: string): void;
-  end(body: string): void;
+  end(body: Buffer): void;
 }
 
+/** A temporary directory holding the served `html/` directory, so a file beside it lies outside the served root. */
+let scratch: string;
+let root: string;
+
 async function handlerOf(): Promise<Handler> {
-  const configure = docsSite().configureServer;
+  const configure = docsSite(root).configureServer;
   const hook = typeof configure === 'function' ? configure : configure?.handler;
   const use = vi.fn<(handler: Handler) => void>();
   const context: unknown = {};
@@ -70,52 +65,47 @@ async function request(url: string | undefined): Promise<{ res: Response; fellTh
   return { res, fellThrough };
 }
 
-beforeEach(() => {
-  files.clear();
-  reads.length = 0;
+/** Builds `file` under the served root, or beside it when `outside`. */
+async function build(file: string, body: string, outside = false): Promise<void> {
+  const path = join(outside ? scratch : root, file);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, body);
+}
+
+beforeEach(async () => {
+  scratch = await mkdtemp(join(tmpdir(), 'docs-site-'));
+  root = join(scratch, 'html');
+});
+
+afterEach(async () => {
+  await rm(scratch, { recursive: true, force: true });
 });
 
 describe('the docs-site dev server', () => {
-  it('serves a built file with the content type of its extension', async () => {
-    files.set(join(ROOT, 'site/page.html'), '<p>page</p>');
+  it.each([
+    [
+      'a built file, with the content type of its extension',
+      'site/page.html',
+      '/site/page.html?query=1',
+      'text/html; charset=utf-8',
+    ],
+    ['a directory path as its index.html', 'site/index.html', '/site/', 'text/html; charset=utf-8'],
+    [
+      'the root as the root index.html when the request names no url',
+      'index.html',
+      undefined,
+      'text/html; charset=utf-8',
+    ],
+    ['the root when the url is only a query', 'index.html', '?only=query', 'text/html; charset=utf-8'],
+    ['a file of no known extension as binary', 'data.unknown', '/data.unknown', 'application/octet-stream'],
+  ])('serves %s', async (_case, file, url, contentType) => {
+    await build(file, 'built');
 
-    const { res, fellThrough } = await request('/site/page.html?query=1');
+    const { res, fellThrough } = await request(url);
 
     expect(fellThrough).toBe(false);
-    expect(res.body).toBe('<p>page</p>');
-    expect(res.headers['Content-Type']).toBe('text/html; charset=utf-8');
-  });
-
-  it('serves a directory path as its index.html', async () => {
-    files.set(join(ROOT, 'site/index.html'), 'index');
-
-    const { res } = await request('/site/');
-
-    expect(res.body).toBe('index');
-  });
-
-  it('serves the root as the root index.html when the request names no url', async () => {
-    files.set(join(ROOT, 'index.html'), 'root');
-
-    const { res } = await request(undefined);
-
-    expect(res.body).toBe('root');
-  });
-
-  it('serves the root when the url is only a query', async () => {
-    files.set(join(ROOT, 'index.html'), 'root');
-
-    const { res } = await request('?only=query');
-
-    expect(res.body).toBe('root');
-  });
-
-  it('serves a file of no known extension as binary', async () => {
-    files.set(join(ROOT, 'data.unknown'), 'bytes');
-
-    const { res } = await request('/data.unknown');
-
-    expect(res.headers['Content-Type']).toBe('application/octet-stream');
+    expect(res.body?.toString()).toBe('built');
+    expect(res.headers['Content-Type']).toBe(contentType);
   });
 
   it('falls through when the file is not built', async () => {
@@ -125,10 +115,12 @@ describe('the docs-site dev server', () => {
     expect(res.body).toBeUndefined();
   });
 
-  it('falls through, reading nothing, for a path that climbs out of the build', async () => {
-    const { fellThrough } = await request('a/../../outside.html');
+  it('falls through for a path that climbs out of the build, though the file it names exists', async () => {
+    await build('outside.html', 'not the build’s', true);
+
+    const { res, fellThrough } = await request('a/../../outside.html');
 
     expect(fellThrough).toBe(true);
-    expect(reads).toEqual([]);
+    expect(res.body).toBeUndefined();
   });
 });

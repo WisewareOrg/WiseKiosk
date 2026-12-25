@@ -210,8 +210,7 @@ describe('createMarqueeClock', () => {
     ]);
   });
 
-  const cycle = ' — held home, one pass at constant pace, held at the end, then home';
-  it('runs one column through the whole cycle' + cycle, () => {
+  it('runs one column through the whole cycle — held home, one steady pass, held at the end, then home', () => {
     const clock = createMarqueeClock();
     const column = aColumn();
     const distance = 90;
@@ -249,28 +248,19 @@ describe('marquee', () => {
     expect(() => marquee(aText(null).node, 'name')).toThrow('a marquee text needs the column it scrolls');
   });
 
-  it('measures on the next frame, registering and marking a column its text overflows', () => {
+  it.each([
+    ['registers and marks a column its text overflows', 300, true],
+    ['leaves a column its text fits unmarked and unregistered', 100, false],
+  ])('measures on the next frame, and %s', (_case, scrollWidth, overflows) => {
     const { marquee } = createMarqueeClock();
-    const column = new ColumnMock(300, 100);
-    const { node, attributes } = aText(column);
+    const { node, attributes } = aText(new ColumnMock(scrollWidth, 100));
 
     marquee(node, 'name');
     expect(attributes.has('data-marquee'), 'nothing is marked before the frame').toBe(false);
     frames.runOneFrame();
 
-    expect(attributes.has('data-marquee'), 'the overflowing text is marked').toBe(true);
-    expect(frames.queued.size, 'and the column’s loop is in flight').toBe(1);
-  });
-
-  it('leaves a column its text fits unmarked and unregistered', () => {
-    const { marquee } = createMarqueeClock();
-    const { node, attributes } = aText(new ColumnMock(100, 100));
-
-    marquee(node, 'name');
-    frames.runOneFrame();
-
-    expect(attributes.has('data-marquee'), 'the fitting text is not marked').toBe(false);
-    expect(frames.queued.size, 'and no loop runs for it').toBe(0);
+    expect(attributes.has('data-marquee'), 'the text is marked only if it overflows').toBe(overflows);
+    expect(frames.queued.size, 'and a loop is in flight only for a marked column').toBe(overflows ? 1 : 0);
   });
 
   it('re-measures when the text changes, unmarking a column the new text fits', () => {

@@ -5,7 +5,17 @@ import Clock from '../modules/clock/Clock.svelte';
 import Crafting from '../modules/crafting/Crafting.svelte';
 import ParkWaitTimes from '../modules/park_wait_times/ParkWaitTimes.svelte';
 import Weather from '../modules/weather/Weather.svelte';
+import { postApiParkWaitTimes } from './boundary/client';
 import { modules, type ModuleEntry } from './modules';
+
+// Only the park-wait-times request is mocked: its test judges the object handed to the client, which the wire body
+// cannot show, since JSON drops a key that is `undefined`.
+vi.mock('./boundary/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./boundary/client')>()),
+  postApiParkWaitTimes: vi.fn(() => Promise.resolve({ status: 200, data: {} })),
+}));
+
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
 /** The JSON body `read` posts, with the fetch mocked to answer `{}`. */
 async function postedBody(read: () => Promise<unknown>): Promise<unknown> {
@@ -32,6 +42,11 @@ function readingOf(name: string): NonNullable<ModuleEntry['read']> {
   return read;
 }
 
+/** The request object the park-wait-times reading last handed the client. */
+function handedToClient(): unknown {
+  return vi.mocked(postApiParkWaitTimes).mock.lastCall?.[0];
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -42,30 +57,20 @@ describe('the module registry', () => {
     expect(registered('clock').read).toBeUndefined();
   });
 
-  it('registers weather, read on the cadence its requirements set', () => {
-    expect(registered('weather').component).toBe(Weather);
-    expect(registered('weather').readIntervalMs).toBe(5 * 60 * 1000);
+  it.each([
+    ['weather', Weather],
+    ['camping', Camping],
+    ['crafting', Crafting],
+    ['park_wait_times', ParkWaitTimes],
+  ])('registers %s with its own component, read every five minutes', (name, component) => {
+    expect(registered(name).component).toBe(component);
+    expect(registered(name).readIntervalMs).toBe(FIVE_MINUTES_MS);
   });
 
   it('reads weather by the point its placement names, and nothing else of it', async () => {
     const body = await postedBody(() => readingOf('weather')({ location: { lat: 42.36, lon: -71.06 } }));
 
     expect(body).toEqual({ lat: 42.36, lon: -71.06 });
-  });
-
-  it('registers camping, read every five minutes', () => {
-    expect(registered('camping').component, 'camping draws with its own component').toBe(Camping);
-    expect(registered('camping').readIntervalMs, 'camping is read every five minutes').toBe(5 * 60 * 1000);
-  });
-
-  it('registers crafting, read every five minutes', () => {
-    expect(registered('crafting').component, 'crafting draws with its own component').toBe(Crafting);
-    expect(registered('crafting').readIntervalMs, 'crafting is read every five minutes').toBe(5 * 60 * 1000);
-  });
-
-  it('registers park-wait-times, read on the cadence its requirements set', () => {
-    expect(registered('park_wait_times').component).toBe(ParkWaitTimes);
-    expect(registered('park_wait_times').readIntervalMs).toBe(5 * 60 * 1000);
   });
 
   // `read`'s own two fields under this module's control — `useDefaultBlacklist`, renamed from
@@ -75,35 +80,25 @@ describe('the module registry', () => {
   // leave the backend's own default (`useDefaultBlacklist` nil-as-true, route.go's own
   // `blacklistToggle`) reading as correct while an operator's `use_default_blacklist: false` and
   // their own blacklist entries were dropped without an error anywhere.
-  it(
-    'reads park-wait-times by the parks, blacklist toggle and blacklist ' +
-      'its placement names, correctly renamed and not swapped',
-    async () => {
-      const body = await postedBody(() =>
-        readingOf('park_wait_times')({
-          parks: ['Magic Kingdom', 'Epcot'],
-          columns: 2,
-          rows: 1,
-          use_default_blacklist: false,
-          blacklist: ['Cinderella Castle'],
-        }),
-      );
+  it('reads park-wait-times by its parks, toggle and blacklist, renamed and not swapped', async () => {
+    await readingOf('park_wait_times')({
+      parks: ['Magic Kingdom', 'Epcot'],
+      columns: 2,
+      rows: 1,
+      use_default_blacklist: false,
+      blacklist: ['Cinderella Castle'],
+    });
 
-      expect(body).toEqual({
-        parks: ['Magic Kingdom', 'Epcot'],
-        useDefaultBlacklist: false,
-        blacklist: ['Cinderella Castle'],
-      });
-    },
-  );
+    expect(handedToClient()).toStrictEqual({
+      parks: ['Magic Kingdom', 'Epcot'],
+      useDefaultBlacklist: false,
+      blacklist: ['Cinderella Castle'],
+    });
+  });
 
-  it(
-    'reads park-wait-times by the parks alone when its placement names no ' +
-      'toggle or blacklist, leaving the backend its defaults',
-    async () => {
-      const body = await postedBody(() => readingOf('park_wait_times')({ parks: ['Epcot'], columns: 1, rows: 1 }));
+  it('hands the client the parks alone when its placement names no toggle or blacklist', async () => {
+    await readingOf('park_wait_times')({ parks: ['Epcot'], columns: 1, rows: 1 });
 
-      expect(body).toEqual({ parks: ['Epcot'] });
-    },
-  );
+    expect(handedToClient()).toStrictEqual({ parks: ['Epcot'] });
+  });
 });

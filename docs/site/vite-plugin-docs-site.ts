@@ -1,11 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { extname, join, normalize, sep } from 'node:path';
 
 import type { Plugin } from 'vite';
-
-/** The built docs site's directory, which the dev server serves from. */
-export const DOCS_BUILD_ROOT: string = fileURLToPath(new URL('./_build/html/', import.meta.url));
 
 const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -29,8 +25,11 @@ const CONTENT_TYPES: Record<string, string> = {
  * `site/`, so `/` behaves the same way opening the file directly would.
  *
  * Falls through to Vite's own 404 when the docs build hasn't been run yet (ADR 0029 rev 2).
+ *
+ * @param root - The built site's directory, which a request can never climb out of.
  */
-export function docsSite(): Plugin {
+export function docsSite(root: string): Plugin {
+  const base = join(root, sep);
   return {
     name: 'wisekiosk:docs-site-server',
     configureServer(server) {
@@ -38,8 +37,8 @@ export function docsSite(): Plugin {
         const path = (req.url ?? '/').split('?')[0]!;
         const requestPath = path === '' ? '/' : path;
         const relative = normalize(requestPath.endsWith('/') ? `${requestPath}index.html` : requestPath);
-        const filePath = join(DOCS_BUILD_ROOT, relative);
-        if (!filePath.startsWith(DOCS_BUILD_ROOT)) {
+        const filePath = join(base, relative);
+        if (!filePath.startsWith(base)) {
           next();
           return;
         }

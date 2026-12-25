@@ -72,7 +72,7 @@ function localDate(at: Date): string {
  * case reads the value it wrote rather than the value it wrote as the module would have rounded it.
  * The three parts carry three different sky codes, so what each part drew is told apart by its own
  * content and not only by its place. The hourly range runs to twelve so a case can read the whole of
- * what the module draws rather than a shorter stand-in for it.
+ * what the module draws rather than a shorter mock of it.
  */
 function forecast(temp: number, { hoursFrom = 0, daysFrom = 0 } = {}): WeatherPayload {
   return {

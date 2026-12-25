@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vite';
 
 import { docsSite } from './vite-plugin-docs-site.ts';
@@ -8,7 +10,7 @@ import { docsSite } from './vite-plugin-docs-site.ts';
  * target `frontend/vite.config.ts` also hardcodes (ADR 0029 rev 2).
  */
 export default defineConfig({
-  plugins: [docsSite()],
+  plugins: [docsSite(fileURLToPath(new URL('./_build/html/', import.meta.url)))],
   server: {
     port: 5174,
     strictPort: true,
