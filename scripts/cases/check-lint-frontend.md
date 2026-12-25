@@ -6,7 +6,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 
 The check runs `frontend/eslint.config.ts` alone, the repository's two render-tier import rules, as
 `eslint --no-inline-config .` inside `frontend/`; the shared rules, svelte-check and tsc are the
-`wise-ci` job's. Each case was run against the working tree of pull request 790's rework.
+`wise-ci` job's. Each case was run against the working tree at `3cd1ccf`.
 
 | Direction | Case | Input |
 |---|---|---|

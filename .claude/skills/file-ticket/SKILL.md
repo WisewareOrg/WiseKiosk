@@ -33,7 +33,7 @@ malformed, and may be filed without one.
 ## Type, template and branch are one choice
 
 Picking the type picks the template and the branch prefix
-([ADR 0006 rev 6](../../../docs/decisions/0006-process-gates.md)).
+([ADR 0006 rev 7](../../../docs/decisions/0006-process-gates.md)).
 
 | Type | Template | Branch |
 |---|---|---|

@@ -23,7 +23,7 @@ Development field does not link the issue and that the manual link is needed on 
 base. **The gate reads
 GitHub's recorded state**, so no wording in the body will satisfy it. Requirement and rationale are
 [`PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s PROC-006 and
-[ADR 0006 rev 6](../../../docs/decisions/0006-process-gates.md)'s; this skill is the mechanism.
+[ADR 0006 rev 7](../../../docs/decisions/0006-process-gates.md)'s; this skill is the mechanism.
 
 **This skill is advisory.** Nothing forces its use. The half with teeth is the `wise-ci` job's
 `branch` check, which refuses the merge later — so an unlinked PR is not lost, only expensive.

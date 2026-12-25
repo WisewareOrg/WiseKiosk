@@ -4,7 +4,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`docs/CI.md`](../../docs/CI.md) § *Lint and type checks*'s; how to run a case is
 [`../README.md`](../README.md)'s.
 
-**As run now** (pull request 790's rework): `backend/.golangci.yml` enables `depguard` alone, the rest
+**Configuration at `f737954`**: `backend/.golangci.yml` enables `depguard` alone, the rest
 of golangci-lint being the `wise-ci` job's `go` check; golangci-lint 2.16.0, `go tool golangci-lint
 run`, in the working tree, seed removed after each case.
 
@@ -12,9 +12,9 @@ run`, in the working tree, seed removed after each case.
 |---|---|---|
 | Must fail | A module dependency outside the allow-list, imported by a non-test file | `internal/health/seed_depguard.go` holding `import _ "github.com/spf13/pflag"` (in `go.mod` already, so the seed compiles) — `depguard` reports 1 issue naming the import |
 | Must pass | An allowed import in the same file | the seed's import changed to `golang.org/x/sync/errgroup` — 0 issues |
-| Must pass | The tree as it stands | 0 issues |
+| Must pass | The tree at `f737954` | 0 issues |
 
-The cases below were run against the earlier configuration, which also ran golangci-lint's default
+The cases below were run against the configuration at `f737954^`, which also ran golangci-lint's default
 linter set.
 
 Each case is a `git archive 47a1742` copy of the tracked tree — the commit this change forked from
@@ -31,7 +31,7 @@ without it the seed fails at `typecheck` on a missing `go.sum` entry rather than
 |---|---|---|
 | Must fail | An unchecked error return | `health.go`'s `GetHealthz` writes a response body with `w.Write([]byte("ok"))`, its `(int, error)` return discarded — `errcheck` exits 1 naming the line |
 | Must pass | The same write, error explicitly discarded | `w.Write(...)` rewritten `_, _ = w.Write(...)` — the legal spelling every fix in this PR uses, `errcheck` reports nothing |
-| Must pass | The tree as it stands | — |
+| Must pass | The tree at `f737954` | — |
 | Must fail | A non-standard-library import in a hand-written file | `github.com/google/uuid` imported and used in `health.go` — `depguard` exits 1 naming the line, confining the `main` rule's allow-list to `$gostd` and this module's own packages |
 | Must fail | The same import added by hand to the generated file | `github.com/google/uuid` imported and used in `boundary.gen.go` after generation — `depguard` exits 1 naming the line; the five linters excluded from `*.gen.go` by path (errcheck, govet, ineffassign, staticcheck, unused) report nothing on the same file, so depguard is the only linter that still inspects it |
 | Must pass | The same import in a test file | `github.com/google/uuid` imported and used in a new `_test.go` file — the `main` rule excludes `$test`, `depguard` reports nothing |

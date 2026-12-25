@@ -224,8 +224,8 @@ carries no coverage at all. The files neither tier instruments are `frontend/cov
 generated code, the type-only `src/lib/payload.ts`, test and spec files, the camping and crafting
 boards (`src/modules/*/*.board.ts`) and the `*.mock.svelte` components a spec mounts; the
 compile-time pins of each module's props live under `frontend/tests/pins/`, which `tsc` reads.
-Whether the components move under the shared check is not decided. The merged report is uploaded as
-the `coverage-report` artifact; the recipe needs neither the network nor Docker.
+The components' coverage gate is this repository's own check, not the shared one. The merged report
+is uploaded as the `coverage-report` artifact; the recipe needs neither the network nor Docker.
 
 A figure is a report on what the tests reach, never a reason to write one.
 
@@ -1192,10 +1192,9 @@ already decided, which is what makes it a check and not a want.
   Strict up-to-date protection is off, the queue being what it protected. These are repository
   settings rather than files, so no check here decides them — the same standing as the
   secret-scanning settings above, and this line rather than a gate is what records it.
-  **§ *First-party source scanning* reports five checks**: the four matrix legs
-  `codeql (go, autobuild)`, `codeql (javascript-typescript, none)`, `codeql (python, none)` and
-  `codeql (actions, none)`, which fail only on an execution error, and GitHub's own `CodeQL` check
-  (`GitHub Advanced Security`), which is what fails on a finding at the repository's configured
+  **§ *First-party source scanning* reports the matrix legs it lists, which fail only on an
+  execution error, and GitHub's own `CodeQL` check (`GitHub Advanced Security`), which is what fails
+  on a finding at the repository's configured
   severity threshold and what the code-scanning rule holds.
 - wise-ci's `repo_floor` checks that this repository's live settings and rulesets meet the floor
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)
