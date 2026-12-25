@@ -65,13 +65,12 @@
   const photos = $derived(campground?.photos ?? []);
   const shown = $derived(photos.length > 0 ? photos[photo % photos.length] : undefined);
 
-  /** Keyed on the turn alone, never on the entries, so a landing read neither restarts the steps nor holds them. */
-  const turnId = $derived(current === undefined ? '' : `${current.kind}${String(current.key)}`);
+  /** The photo turn on screen, by its key and not its entries, so a landing read neither restarts nor holds it. */
+  const photoTurnKey = $derived(current?.kind === 'photo' ? current.key : undefined);
   $effect(() => {
     photo = 0;
-    const count = turnId.startsWith('photo')
-      ? untrack(() => (current?.kind === 'photo' ? current.entry.photos.length : 0))
-      : 0;
+    if (photoTurnKey === undefined) return;
+    const count = untrack(() => (current?.kind === 'photo' ? current.entry.photos.length : 0));
     if (count <= 1) return;
     const step = globalThis.setInterval(() => (photo += 1), (untrack(() => rotationSeconds) * 1000) / count);
     return () => {
