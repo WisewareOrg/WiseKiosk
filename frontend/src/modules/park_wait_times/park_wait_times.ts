@@ -1,11 +1,13 @@
+import type { Component } from 'svelte';
+
 import { ParkWaitTimesState, type ParkWaitTimesRide } from '../../lib/boundary/client';
 
-import castle from './icons/castle.svg?raw';
-import clapperboard from './icons/clapperboard.svg?raw';
-import coaster from './icons/coaster.svg?raw';
-import globe from './icons/globe.svg?raw';
-import sorcererHat from './icons/sorcerer-hat.svg?raw';
-import tree from './icons/tree.svg?raw';
+import castle from './icons/castle.svelte';
+import clapperboard from './icons/clapperboard.svelte';
+import coaster from './icons/coaster.svelte';
+import globe from './icons/globe.svelte';
+import sorcererHat from './icons/sorcerer-hat.svelte';
+import tree from './icons/tree.svelte';
 
 /** The park's numeric-wait rides worst first, longest wait leading
     (SRS058<!-- The park-wait-times module keeps each park's longest current waits in view -->). The
@@ -108,7 +110,7 @@ export function uniformCardWidth(measures: CardHeaderMeasure[]): number {
     park-wait-times UI design spec § The park icon set). Best-effort: this set is the
     frontend's own, with no shared source to gate it against the backend, so a park the module has no
     key for simply gets the name-only fallback. */
-const ICONS = new Map<string, string>([
+const ICONS = new Map<string, Component>([
   ['Magic Kingdom', castle],
   ['Epcot', globe],
   ['Hollywood Studios', sorcererHat],
@@ -119,6 +121,6 @@ const ICONS = new Map<string, string>([
 
 /** The park's glyph, or undefined for a park the module has none for — the spec's name-only
     fallback (the park-wait-times UI design spec § The park icon set). */
-export function iconFor(name: string): string | undefined {
+export function iconFor(name: string): Component | undefined {
   return ICONS.get(name);
 }

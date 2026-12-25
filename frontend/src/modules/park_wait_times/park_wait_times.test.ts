@@ -174,8 +174,7 @@ describe('iconFor', () => {
   it('resolves a real glyph for a park the module has one for, keyed on its pretty name', () => {
     // The icon set is keyed on the pretty name (boundary/openapi.yaml's ParkWaitTimesPark.name),
     // the one identity the wire carries.
-    const icon = iconFor('Magic Kingdom');
-    expect(icon).toContain('<svg');
+    expect(iconFor('Magic Kingdom')).toBeDefined();
   });
 
   it('resolves nothing for a name the module has no glyph for — the name-only fallback', () => {
