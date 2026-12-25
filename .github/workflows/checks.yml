@@ -2,8 +2,7 @@ name: checks
 
 # Repo-wide invariant gates that need no application code. They encode what must
 # always be true of the repo and hold through any rewrite. The only token is the
-# GitHub-provided read-only GITHUB_TOKEN; the one custom credential is the
-# gitleaks-action license, which grants no access to the repository or its secrets.
+# GitHub-provided read-only GITHUB_TOKEN; no job reads a secret.
 on:
   push:
     branches: [main]

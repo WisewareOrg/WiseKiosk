@@ -46,16 +46,14 @@ Not everything CI does is a gate. These produce material a person acts on.
 
 ## First-party source scanning
 
-[`../.github/workflows/codeql.yml`](../.github/workflows/codeql.yml)'s `codeql` job runs CodeQL's
-default code-scanning suite over the project's own source, on every pull request, every push to
-`main`, and weekly (so a dormant branch is still covered) — one leg per language: Go
-(`build-mode: autobuild`) and Svelte/TypeScript. The Python and workflow-file legs (CodeQL's `python`
-and `actions` languages) run in the `codeql` job of
-[`../.github/workflows/wise-ci.yml`](../.github/workflows/wise-ci.yml), a copy of that job whose
-matrix `uv run --locked wise-ci --codeql-matrix` prints, under the same job name, so the same check
-contexts report; `scripts/` is first-party source too, reached by the Go, Svelte/TypeScript and
-Python legs. No `queries:` input: the action's own default is the code-scanning suite, so
-widening to a named suite later is a visible diff rather than a silent one.
+The `codeql` job of [`../.github/workflows/wise-ci.yml`](../.github/workflows/wise-ci.yml) runs
+CodeQL's default code-scanning suite over the project's own source, on every pull request, every push
+to `main`, every merge-queue entry, and weekly (so a dormant branch is still covered) — one leg per
+language the tree holds, as `uv run --locked wise-ci --codeql-matrix` prints them: Go
+(`build-mode: autobuild`), Svelte/TypeScript, Python and the workflow files (`actions`). `scripts/`
+is first-party source too, reached by the Go, Svelte/TypeScript and Python legs. The workflow is
+wise-ci's, copied unchanged; no `queries:` input, so the action's own default, the code-scanning
+suite, is what runs.
 
 **Failing on any finding at any severity is two repository settings, not a file this gate can
 assert.** The per-language legs above fail only on an execution error; the check that fails on a
@@ -1190,9 +1188,11 @@ already decided, which is what makes it a check and not a want.
   [`../scripts/cases/check-dead-test-py.md`](../scripts/cases/check-dead-test-py.md).
   **What it leaves unproven** is that a reached test asserts anything: discovery decides that a
   runner would execute the file, and what the tiers must guarantee is [`TESTING.md`](TESTING.md)'s.
-- The default branch's required status checks, summed across its two rulesets, equal the gate jobs
-  the workflows define: `process-gates`'s required checks equal `checks.yml`'s gate jobs plus
-  `wise-ci.yml`'s `wise-ci` job plus the four CodeQL matrix legs (two in `codeql.yml`, two in `wise-ci.yml`'s `codeql` job), and `pull-request` names no status check at all. Which contexts the floor requires, and
+- The default branch's one required status check is `wise-ci.yml`'s `wise-ci` job, in
+  `process-gates`; `pull-request` names no status check at all. The jobs of `checks.yml` and the
+  CodeQL matrix legs run on every pull request and are read there, but no ruleset requires them, and
+  GitHub's own `CodeQL` check is required through `process-gates`'s code-scanning rule, not as a
+  status check. Which contexts the floor requires, and
   what `pull-request`'s required rules are, are
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)'s
   (PROC-011 through PROC-014), not restated here. **`main`
@@ -1204,11 +1204,11 @@ already decided, which is what makes it a check and not a want.
   Strict up-to-date protection is off, the queue being what it protected. These are repository
   settings rather than files, so no check here decides them — the same standing as the
   secret-scanning settings above, and this line rather than a gate is what records it.
-  **§ *First-party source scanning*'s required set names five checks**, observed on its own first
-  run rather than assumed: the four matrix legs `codeql (go, autobuild)`,
-  `codeql (javascript-typescript, none)`, `codeql (python, none)` and `codeql (actions, none)`, which
-  fail only on an execution error, and GitHub's own `CodeQL` check (`GitHub Advanced Security`),
-  which is what fails on a finding at the repository's configured severity threshold.
+  **§ *First-party source scanning* reports five checks**: the four matrix legs
+  `codeql (go, autobuild)`, `codeql (javascript-typescript, none)`, `codeql (python, none)` and
+  `codeql (actions, none)`, which fail only on an execution error, and GitHub's own `CodeQL` check
+  (`GitHub Advanced Security`), which is what fails on a finding at the repository's configured
+  severity threshold and what the code-scanning rule holds.
 - wise-ci's `repo_floor` checks that this repository's live settings and rulesets meet the floor
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)
   states once (PROC-011). Its comparison semantics are
