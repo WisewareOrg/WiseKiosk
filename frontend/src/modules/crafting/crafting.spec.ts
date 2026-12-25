@@ -155,27 +155,26 @@ test('shows why its route failed when no place answers', async ({ board }) => {
 test.describe('at a device pixel ratio of 2', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  test(
-    'asks for the box its photo element is drawn in, in device ' + 'pixels, a read begun on a failed feed’s turn too',
-    async ({ board }) => {
-      const places = ['Cabled hat', FAILED, 'Nine patch'];
-      const first = await board.open(places, { intervalS: 200 });
-      const photo = (await board.part('photo').boundingBox())!;
+  test('asks for the box its photo is drawn in, in device pixels, a read begun on a failed turn too', async ({
+    board,
+  }) => {
+    const places = ['Cabled hat', FAILED, 'Nine patch'];
+    const first = await board.open(places, { intervalS: 200 });
+    const photo = (await board.part('photo').boundingBox())!;
 
-      const onTheFailedTurn = await board.at(250_000);
-      const next = await board.nextRead(places);
-      const asked = new Set(
-        ([...first.bodies, ...next.bodies] as Array<{ width: number; height: number }>).map(
-          ({ width, height }) => `${String(width)}×${String(height)}`,
-        ),
-      );
+    const onTheFailedTurn = await board.at(250_000);
+    const next = await board.nextRead(places);
+    const asked = new Set(
+      ([...first.bodies, ...next.bodies] as Array<{ width: number; height: number }>).map(
+        ({ width, height }) => `${String(width)}×${String(height)}`,
+      ),
+    );
 
-      expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
-      expect(
-        [...asked],
-        'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, ' +
-          'in device pixels',
-      ).toEqual([`${String(Math.floor(photo.width * 2))}×${String(Math.floor(photo.height * 2))}`]);
-    },
-  );
+    expect(onTheFailedTurn.status, 'sewing’s failed feed is the turn shown when the next read begins').not.toBe('');
+    expect(
+      [...asked],
+      'every read, a read begun on a failed feed’s turn too, asked for the box the photo element is drawn in, ' +
+        'in device pixels',
+    ).toEqual([`${String(Math.floor(photo.width * 2))}×${String(Math.floor(photo.height * 2))}`]);
+  });
 });

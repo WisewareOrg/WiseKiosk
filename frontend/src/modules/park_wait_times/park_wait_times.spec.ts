@@ -124,45 +124,44 @@ async function rideNamesIn(
   return card.locator(selector).locator('.ride-name').allTextContents();
 }
 
-test(
-  'reports on the parks its configuration names, in the region it ' + 'names, and moves with a second configuration',
-  async ({ page }) => {
-    // The answer is a function of the ask, so the rosters are told apart by request, not by order.
-    await serveModuleData(page, (_asked, body) => {
-      const { parks } = body as { parks: string[] };
-      return { status: 200, data: parksPayload(parks.map((configured) => onePark(configured))) };
-    });
+test('reports on the parks its configuration names, in its region, and moves with a second configuration', async ({
+  page,
+}) => {
+  // The answer is a function of the ask, so the rosters are told apart by request, not by order.
+  await serveModuleData(page, (_asked, body) => {
+    const { parks } = body as { parks: string[] };
+    return { status: 200, data: parksPayload(parks.map((configured) => onePark(configured))) };
+  });
 
-    await render(page, {
-      modules: [
-        {
-          region: 'middle_center',
-          module: 'park_wait_times',
-          options: { parks: [MAGIC_KINGDOM], columns: 1, rows: 1 },
-        },
-        { region: 'lower_third', module: 'park_wait_times', options: { parks: [EPCOT], columns: 1, rows: 1 } },
-      ],
-    });
+  await render(page, {
+    modules: [
+      {
+        region: 'middle_center',
+        module: 'park_wait_times',
+        options: { parks: [MAGIC_KINGDOM], columns: 1, rows: 1 },
+      },
+      { region: 'lower_third', module: 'park_wait_times', options: { parks: [EPCOT], columns: 1, rows: 1 } },
+    ],
+  });
 
-    const here = page.locator(`[data-region="middle_center"] ${CARD}`);
-    const there = page.locator(`[data-region="lower_third"] ${CARD}`);
-    await expect(here.locator('.name')).toHaveText(MAGIC_KINGDOM);
-    await expect(there.locator('.name')).toHaveText(EPCOT);
+  const here = page.locator(`[data-region="middle_center"] ${CARD}`);
+  const there = page.locator(`[data-region="lower_third"] ${CARD}`);
+  await expect(here.locator('.name')).toHaveText(MAGIC_KINGDOM);
+  await expect(there.locator('.name')).toHaveText(EPCOT);
 
-    await render(page, {
-      modules: [
-        {
-          region: 'middle_center',
-          module: 'park_wait_times',
-          options: { parks: [HOLLYWOOD_STUDIOS], columns: 1, rows: 1 },
-        },
-        { region: 'lower_third', module: 'park_wait_times', options: { parks: [ANIMAL_KINGDOM], columns: 1, rows: 1 } },
-      ],
-    });
-    await expect(here.locator('.name')).toHaveText(HOLLYWOOD_STUDIOS);
-    await expect(there.locator('.name')).toHaveText(ANIMAL_KINGDOM);
-  },
-);
+  await render(page, {
+    modules: [
+      {
+        region: 'middle_center',
+        module: 'park_wait_times',
+        options: { parks: [HOLLYWOOD_STUDIOS], columns: 1, rows: 1 },
+      },
+      { region: 'lower_third', module: 'park_wait_times', options: { parks: [ANIMAL_KINGDOM], columns: 1, rows: 1 } },
+    ],
+  });
+  await expect(here.locator('.name')).toHaveText(HOLLYWOOD_STUDIOS);
+  await expect(there.locator('.name')).toHaveText(ANIMAL_KINGDOM);
+});
 
 test('draws every configured park at once, none absent awaiting a rotation between parks', async ({ page }) => {
   const roster = [MAGIC_KINGDOM, EPCOT, HOLLYWOOD_STUDIOS, ANIMAL_KINGDOM];
@@ -375,44 +374,42 @@ async function filledSegment(card: ReturnType<import('@playwright/test').Page['l
     .evaluateAll((segments) => segments.findIndex((segment) => segment.classList.contains('filled')));
 }
 
-test(
-  'advances two cards of different page counts on the same tick — neither moves ' +
-    'early, and the shorter wraps home as the longer takes its last page',
-  async ({ page }) => {
-    const rotationSeconds = 8;
-    await holdHostClock(page, HOST_TIME);
-    await serveModuleData(page, () => ({
-      status: 200,
-      data: parksPayload([
-        onePark(EPCOT, { rides: rosterOf(EPCOT, 7) }),
-        onePark(MAGIC_KINGDOM, { rides: rosterOf(MAGIC_KINGDOM, 9) }),
-      ]),
-    }));
-    await render(page, placed([EPCOT, MAGIC_KINGDOM], { rotationIntervalSeconds: rotationSeconds }));
+test('advances two cards of different page counts on the same tick, the shorter wrapping as the longer ends', async ({
+  page,
+}) => {
+  const rotationSeconds = 8;
+  await holdHostClock(page, HOST_TIME);
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload([
+      onePark(EPCOT, { rides: rosterOf(EPCOT, 7) }),
+      onePark(MAGIC_KINGDOM, { rides: rosterOf(MAGIC_KINGDOM, 9) }),
+    ]),
+  }));
+  await render(page, placed([EPCOT, MAGIC_KINGDOM], { rotationIntervalSeconds: rotationSeconds }));
 
-    const shorter = cardNamed(page, EPCOT);
-    const longer = cardNamed(page, MAGIC_KINGDOM);
-    await expect(shorter.locator(PROGRESS_SEGMENT), 'four remaining rides, two pages').toHaveCount(2);
-    await expect(longer.locator(PROGRESS_SEGMENT), 'six remaining rides, three pages').toHaveCount(3);
-    expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([0, 0]);
+  const shorter = cardNamed(page, EPCOT);
+  const longer = cardNamed(page, MAGIC_KINGDOM);
+  await expect(shorter.locator(PROGRESS_SEGMENT), 'four remaining rides, two pages').toHaveCount(2);
+  await expect(longer.locator(PROGRESS_SEGMENT), 'six remaining rides, three pages').toHaveCount(3);
+  expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([0, 0]);
 
-    await advanceHostClock(page, rotationSeconds * 1000 - 500);
-    expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([0, 0]);
-    await advanceHostClock(page, 500);
-    expect(
-      [await filledSegment(shorter), await filledSegment(longer)],
-      'both cards advanced across the one tick',
-    ).toEqual([1, 1]);
+  await advanceHostClock(page, rotationSeconds * 1000 - 500);
+  expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([0, 0]);
+  await advanceHostClock(page, 500);
+  expect(
+    [await filledSegment(shorter), await filledSegment(longer)],
+    'both cards advanced across the one tick',
+  ).toEqual([1, 1]);
 
-    await advanceHostClock(page, rotationSeconds * 1000 - 500);
-    expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([1, 1]);
-    await advanceHostClock(page, 500);
-    expect(
-      [await filledSegment(shorter), await filledSegment(longer)],
-      'the shorter card wrapped home on the same tick the longer one took to its last page',
-    ).toEqual([0, 2]);
-  },
-);
+  await advanceHostClock(page, rotationSeconds * 1000 - 500);
+  expect([await filledSegment(shorter), await filledSegment(longer)]).toEqual([1, 1]);
+  await advanceHostClock(page, 500);
+  expect(
+    [await filledSegment(shorter), await filledSegment(longer)],
+    'the shorter card wrapped home on the same tick the longer one took to its last page',
+  ).toEqual([0, 2]);
+});
 
 test('lays its cards out in the column and row counts its configuration names, and a second shape re-lays them', async ({
   page,
@@ -549,35 +546,33 @@ test('holds a park’s place in the grid and shows why, when that park’s own r
   await expect(failing.locator(HEADER)).toContainText(MAGIC_KINGDOM);
 });
 
-test(
-  'renders each unavailable park’s own message verbatim, transient or ' +
-    'permanent — the card never branches on the wording',
-  async ({ page }) => {
-    const transient = 'the source did not answer in time';
-    const unsupported = 'the source has no such park';
-    await serveModuleData(page, (_asked, body) => {
-      const { parks } = body as { parks: string[] };
-      return {
-        status: 200,
-        data: parksPayload(
-          parks.map((configured) =>
-            onePark(configured, { available: false, message: configured === EPCOT ? unsupported : transient }),
-          ),
+test('renders each unavailable park’s own message verbatim, transient or permanent, whatever its wording', async ({
+  page,
+}) => {
+  const transient = 'the source did not answer in time';
+  const unsupported = 'the source has no such park';
+  await serveModuleData(page, (_asked, body) => {
+    const { parks } = body as { parks: string[] };
+    return {
+      status: 200,
+      data: parksPayload(
+        parks.map((configured) =>
+          onePark(configured, { available: false, message: configured === EPCOT ? unsupported : transient }),
         ),
-      };
-    });
-    await render(page, placed([MAGIC_KINGDOM, EPCOT], { columns: 2, rows: 1 }));
+      ),
+    };
+  });
+  await render(page, placed([MAGIC_KINGDOM, EPCOT], { columns: 2, rows: 1 }));
 
-    await expect(
-      cardNamed(page, MAGIC_KINGDOM).locator(PARK_UNAVAILABLE),
-      'the transient failure shows its own message',
-    ).toHaveText(transient);
-    await expect(
-      cardNamed(page, EPCOT).locator(PARK_UNAVAILABLE),
-      'the permanent unsupported failure shows its own distinct message, through the same path',
-    ).toHaveText(unsupported);
-  },
-);
+  await expect(
+    cardNamed(page, MAGIC_KINGDOM).locator(PARK_UNAVAILABLE),
+    'the transient failure shows its own message',
+  ).toHaveText(transient);
+  await expect(
+    cardNamed(page, EPCOT).locator(PARK_UNAVAILABLE),
+    'the permanent unsupported failure shows its own distinct message, through the same path',
+  ).toHaveText(unsupported);
+});
 
 test(
   'holds a park-unavailable card to a full card’s own height, the ' +
@@ -1209,90 +1204,85 @@ test(
   },
 );
 
-test(
-  'scrolls a ride name too wide for its own column off its start, to the ' +
-    'end of what the column does not show, and home again',
-  async ({ page }) => {
-    // Instants derive from the distance this render measures; the name only has to overflow.
-    const overflowingName = 'Cosmic Rewind';
-    await holdHostClock(page, HOST_TIME);
-    await serveModuleData(page, () => ({
-      status: 200,
-      data: parksPayload([onePark(EPCOT, { rides: [ride(overflowingName, 40)] })]),
-    }));
-    // Longer than the cycle, so the next tick cannot land inside it.
-    await render(page, placed([EPCOT], { rotationIntervalSeconds: 60 }));
+test('scrolls a ride name too wide for its column off its start, to its hidden end, and home again', async ({
+  page,
+}) => {
+  // Instants derive from the distance this render measures; the name only has to overflow.
+  const overflowingName = 'Cosmic Rewind';
+  await holdHostClock(page, HOST_TIME);
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload([onePark(EPCOT, { rides: [ride(overflowingName, 40)] })]),
+  }));
+  // Longer than the cycle, so the next tick cannot land inside it.
+  await render(page, placed([EPCOT], { rotationIntervalSeconds: 60 }));
 
-    const column = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`).first();
-    await expect(column, 'the full name is in the DOM, not truncated').toHaveText(overflowingName);
-    await page.clock.runFor(MEASURE_FRAME_MS);
+  const column = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`).first();
+  await expect(column, 'the full name is in the DOM, not truncated').toHaveText(overflowingName);
+  await page.clock.runFor(MEASURE_FRAME_MS);
 
-    const distance = await column.evaluate((el) => el.scrollWidth - el.clientWidth);
-    expect(distance, 'the fixture’s name really does overflow its own column').toBeGreaterThan(0);
-    /** Drives the clock to `seconds` into the cycle and reads `scrollLeft`. */
-    let drivenMs = MEASURE_FRAME_MS;
-    const scrolledAt = async (seconds: number): Promise<number> => {
-      const target = Math.round(seconds * 1000);
-      await page.clock.runFor(target - drivenMs);
-      drivenMs = target;
-      return column.evaluate((el) => el.scrollLeft);
-    };
+  const distance = await column.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(distance, 'the fixture’s name really does overflow its own column').toBeGreaterThan(0);
+  /** Drives the clock to `seconds` into the cycle and reads `scrollLeft`. */
+  let drivenMs = MEASURE_FRAME_MS;
+  const scrolledAt = async (seconds: number): Promise<number> => {
+    const target = Math.round(seconds * 1000);
+    await page.clock.runFor(target - drivenMs);
+    drivenMs = target;
+    return column.evaluate((el) => el.scrollLeft);
+  };
 
-    expect(
-      await scrolledAt(HOLD_HOME_S + 1),
-      'park’s own ride name scrolls once the opening hold has passed',
-    ).toBeGreaterThan(0);
-    expect(
-      await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S / 2),
-      'it reaches the end of what its column does not show, so the whole name has been in view',
-    ).toBe(distance);
-    expect(
-      await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S + 6),
-      'and is home again well past the cycle — nothing but the next tick restarts the pass',
-    ).toBe(0);
-  },
-);
+  expect(
+    await scrolledAt(HOLD_HOME_S + 1),
+    'park’s own ride name scrolls once the opening hold has passed',
+  ).toBeGreaterThan(0);
+  expect(
+    await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S / 2),
+    'it reaches the end of what its column does not show, so the whole name has been in view',
+  ).toBe(distance);
+  expect(
+    await scrolledAt(HOLD_HOME_S + distance / MARQUEE_PX_PER_S + HOLD_END_S + 6),
+    'and is home again well past the cycle — nothing but the next tick restarts the pass',
+  ).toBe(0);
+});
 
-test(
-  'leaves a ride name that already fits its own column unregistered, ' +
-    'while an overflowing name on the same card scrolls',
-  async ({ page }) => {
-    // A long park name widens the column enough for `fittingName` to fit. The overflowing row is the
-    // control: its `[data-marquee]` proves the measurement frame has run.
-    const fittingName = 'Test Track';
-    await serveModuleData(page, () => ({
-      status: 200,
-      data: parksPayload([
-        onePark(EPCOT, {
-          name: ISLANDS_OF_ADVENTURE,
-          hours: { open: '2026-01-01T09:00:00Z', close: '2026-01-01T21:00:00Z' },
-          rides: [ride(OVERFLOWING_RIDE_NAME, 80), ride(fittingName, 40)],
-        }),
-      ]),
-    }));
-    await render(page, placed([EPCOT]));
+test('leaves a ride name that fits its column unregistered while an overflowing one on the card scrolls', async ({
+  page,
+}) => {
+  // A long park name widens the column enough for `fittingName` to fit. The overflowing row is the
+  // control: its `[data-marquee]` proves the measurement frame has run.
+  const fittingName = 'Test Track';
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload([
+      onePark(EPCOT, {
+        name: ISLANDS_OF_ADVENTURE,
+        hours: { open: '2026-01-01T09:00:00Z', close: '2026-01-01T21:00:00Z' },
+        rides: [ride(OVERFLOWING_RIDE_NAME, 80), ride(fittingName, 40)],
+      }),
+    ]),
+  }));
+  await render(page, placed([EPCOT]));
 
-    const columns = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`);
-    await expect(columns).toHaveCount(2);
-    const overflowingRow = columns.nth(0);
-    const fittingRow = columns.nth(1);
-    await expect(overflowingRow, 'the longer wait ranks first').toHaveText(OVERFLOWING_RIDE_NAME);
-    await expect(fittingRow).toHaveText(fittingName);
+  const columns = page.locator(`${CARD} ${RIDE_NAME_COLUMN}`);
+  await expect(columns).toHaveCount(2);
+  const overflowingRow = columns.nth(0);
+  const fittingRow = columns.nth(1);
+  await expect(overflowingRow, 'the longer wait ranks first').toHaveText(OVERFLOWING_RIDE_NAME);
+  await expect(fittingRow).toHaveText(fittingName);
 
-    await expect(
-      overflowingRow.locator('.ride-name-text'),
-      'the overflowing name is registered with the marquee clock',
-    ).toHaveAttribute('data-marquee');
-    await expect(
-      fittingRow.locator('.ride-name-text'),
-      'a name that already fits its column is not',
-    ).not.toHaveAttribute('data-marquee');
+  await expect(
+    overflowingRow.locator('.ride-name-text'),
+    'the overflowing name is registered with the marquee clock',
+  ).toHaveAttribute('data-marquee');
+  await expect(fittingRow.locator('.ride-name-text'), 'a name that already fits its column is not').not.toHaveAttribute(
+    'data-marquee',
+  );
 
-    const overflowOf = (locator: typeof columns) => locator.evaluate((el) => el.scrollWidth - el.clientWidth);
-    expect(await overflowOf(overflowingRow), 'the long name really does overflow its own column').toBeGreaterThan(0);
-    expect(await overflowOf(fittingRow), 'the short one really does fit').toBeLessThanOrEqual(0);
-  },
-);
+  const overflowOf = (locator: typeof columns) => locator.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(await overflowOf(overflowingRow), 'the long name really does overflow its own column').toBeGreaterThan(0);
+  expect(await overflowOf(fittingRow), 'the short one really does fit').toBeLessThanOrEqual(0);
+});
 
 test('re-measures the marquee after a poll refresh reorders rows in place, not just at mount', async ({ page }) => {
   // Index-keyed rows persist across a reorder, so `update` must re-measure. `[data-marquee]` is the
