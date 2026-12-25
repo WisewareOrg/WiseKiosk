@@ -94,7 +94,7 @@ check-fuzz: _boundary-go-gen
     python3 scripts/check-fuzz.py
 
 [group('checks')]
-[doc("The backend Go tree is clean under golangci-lint")]
+[doc("The backend's non-test Go imports only what its allow-list admits (the shared checks run the rest of golangci-lint)")]
 check-lint-go: _boundary-go-gen
     go -C backend tool golangci-lint run ./...
 
@@ -159,20 +159,14 @@ check-static-bundle: check-build
     python3 scripts/check-static-bundle.py
 
 [group('checks')]
-[doc('The frontend is clean under eslint and svelte-check; needs `just boundary-install`')]
+[doc("The frontend holds the repository's own ESLint rules, which the shared checks do not run; needs `just boundary-install`")]
 check-lint-frontend: _boundary-node-gen
-    cd frontend && node_modules/.bin/eslint .
-    cd frontend && node_modules/.bin/svelte-check --tsconfig ./tsconfig.json --tsgo
+    cd frontend && node_modules/.bin/eslint --no-inline-config .
 
 [group('checks')]
 [doc('No npm dependency carries a known vulnerability; needs the network (the npm registry)')]
 check-vulns-npm:
     python3 scripts/vulns/check_vulns.py --scope npm
-
-[group('checks')]
-[doc('The whole frontend typecheck (tsc --noEmit, TS 7) is clean; needs `just boundary-install`')]
-check-typecheck-frontend: _boundary-node-gen
-    frontend/node_modules/@typescript/native/bin/tsc --noEmit -p frontend/tsconfig.json
 
 [group('checks')]
 [doc('The frontend unit tier passes (Vitest); needs `just boundary-install`')]
@@ -193,18 +187,6 @@ check-render-policy: _boundary-node-gen
 [doc("Every committed test file falls under a configured runner's reach; needs `just boundary-install`")]
 check-dead-test: _boundary-go-gen _boundary-node-gen
     python3 scripts/check-dead-test.py
-
-[group('checks')]
-[doc('The unit-test coverage bar over the backend and the frontend, then a diagnostic report that never gates; needs `just boundary-install`, `just render-install` and `grcov` on PATH')]
-check-coverage: _boundary-go-gen _boundary-node-gen
-    go -C backend test -covermode=atomic -coverpkg=./... -coverprofile=cover.out ./...
-    go -C backend tool go-test-coverage --config=.testcoverage.yml
-    frontend/node_modules/.bin/vitest run --root frontend --coverage
-    frontend/node_modules/.bin/playwright test --config frontend/playwright.coverage.config.ts
-    node frontend/scripts/merge-coverage.ts
-    mkdir -p coverage
-    go -C backend tool gcov2lcov -infile=cover.out -outfile=../coverage/go.info
-    grcov coverage/go.info frontend/coverage/frontend-report/lcov.info -s . -t html -o coverage/unified-report/
 
 # Outside `verify`, and invoked by a CI job of its own: this tier builds and runs the image, and
 # docs/CI.md § Gate wiring is what decides where a check needing Docker sits.
@@ -272,4 +254,4 @@ check-publish-permissions:
 
 [group('checks')]
 [doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation nor the network; secret scanning, the link check (lychee, from a digest-pinned image) and the workflow audit (zizmor, actionlint) are CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, the image-swap check against the previous published release and a release directory is `just check-image-swap`, and the two online dependency-vulnerability checks are `just check-vulns-go` and `just check-vulns-npm`')]
-verify: check check-hooks check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-typecheck-frontend check-unit check-render check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions check-coverage
+verify: check check-hooks check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-unit check-render check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions

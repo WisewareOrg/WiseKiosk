@@ -35,7 +35,6 @@ when a link breaks. Nothing enforces this — a wrong success line fails no buil
 | `check-vulns-npm` (`scripts/vulns/check_vulns.py --scope npm`) | [cases](cases/check-vulns-npm.md) |
 | `check-vulns-image` (`scripts/vulns/check_vulns.py --scope image`) | [cases](cases/check-vulns-image.md) |
 | `check-lint-frontend` | [cases](cases/check-lint-frontend.md) |
-| `check-typecheck-frontend` | [cases](cases/check-typecheck-frontend.md) |
 | `check-secret-unwrap.py` | [cases](cases/check-secret-unwrap.md) |
 | `check-dead-test.py` | [cases](cases/check-dead-test-py.md) |
 | `check-render` (the framework's own specs under `frontend/tests/render/` and each module's own, beside its component) | [cases](cases/check-render.md) |

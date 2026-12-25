@@ -62,16 +62,31 @@ returns, one is what the assembled process emits, and one is where a key is plac
 where its absence from the other hosts is shown. Their shared vocabulary — the planted value itself — is one exported
 constant rather than a literal in each, so the sweeps cannot drift into sweeping for different
 things while reading as one mechanism. The same holds for any test plumbing more than one package's
-tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test`, as
-`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline. A plumbing package's
-non-test files import no `testing` package: a helper takes the part of `testing.TB` it uses as an
-interface it declares (`canarytest.TB`), and what a helper does with an error it cannot recover from is
-`internal/errtest`'s (`Must`, `Check`, `Ignore`). The shared Go coverage check holds every package to
-its bar, test plumbing included (§ *Unit-test coverage* of [`CI.md`](CI.md#unit-test-coverage)), so
-`canarytest`, `fuzztest`, `hosttest` and `errtest` each carry a `_test.go` beside them. That a plumbing
-package works is shown by its own test; the tests that use it carry it from there.
-`phototest`, `campingtest` and `craftingtest` carry no `_test.go` of their own: the shared check measures every
-package over the tests of all of them (`-coverpkg=./...`), and the tests that use them reach their statements.
+tests share: it is a non-test package of its own under `backend/internal/test/`, named `<thing>test`, as
+`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline; the `test` path segment
+is what names it test code to the shared Go check, which leaves it out of the coverage measure. A
+plumbing package's non-test files import no `testing` package: a helper takes the part of `testing.TB`
+it uses as an interface it declares (`canarytest.TB`) and fails through it.
+
+### Test plumbing
+
+Test plumbing has no standing test of its own: that it works is shown once, when it is built or
+reviewed (a seeded run recorded with the change), and the tests that use it carry it from then on.
+The same holds for the repository's gates and for the system-tier harnesses (`scripts/image/`,
+`scripts/native/`, `scripts/bringup/`): a gate's runs are recorded under
+[`../scripts/cases/`](../scripts/cases/), a harness is proven by its own run against the real image or
+binary, and [`../wise-ci.toml`](../wise-ci.toml)'s `[tests] test-code` states each one whose path
+names no test word, so the shared Python check leaves it out of the coverage measure.
+
+### The tooling suites
+
+Beside the tiers above, two suites test what the repository's tooling produces rather than the
+kiosk. Each runs in the `wise-ci` job and locally under `just check`:
+
+| Suite | Where | Tier | Runs |
+|---|---|---|---|
+| Python unit | `*_test.py` beside the release scripts (`scripts/publish/`), the docs-site build (`docs/site/`), `scripts/adr-rev-reach.py` and the Claude hook (`.claude/hooks/`) | Unit: each script's own logic against mocked processes and real temporary files | Every commit, in CI (the `python` check's pytest step) |
+| docs-site unit | `docs/site/*.test.ts` | Unit: the docs-site dev server plugin over a real temporary directory | Every commit, in CI (the `typescript` check's Vitest step) |
 
 ### Where a frontend test goes
 
@@ -269,16 +284,12 @@ matters — that two things agree, that a control functions where deployed — i
 construction, so a high number buys confidence it has not earned. Gate on the standing obligations
 above; read coverage to find what they missed.
 
-**`just check-coverage` gates a chosen coverage bar over first-party product source**
-([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). Each language's own config holds the number, never this record. The two languages differ as follows:
-
-- **Backend** — statement coverage only: Go's own toolchain implements no
-  other coverage measure — branch coverage is unimplemented
-  ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function" coverage is a
-  per-function statement percentage rather than a distinct measure — so the backend is gated on
-  statement coverage, stated rather than approximated with a number the toolchain cannot produce.
-- **Frontend** — the unit and render tiers each write Istanbul coverage; an authored script unions them
-  and holds every file to one bar.
+**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)): 100% of
+product code, the unit tiers only; the repository keeps no coverage gate of its own. The backend's
+measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
+is unimplemented ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function"
+coverage is a per-function statement percentage rather than a distinct measure. No test is written
+to reach a line; a line the tests do not reach is a question about the tests or the line.
 
 ---
 

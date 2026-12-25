@@ -1,6 +1,6 @@
 /**
  * Pins the component's props to the boundary; `.svelte` props are opaque to `tsc`, so pinned here.
- * `just check-typecheck-frontend` compiles this against a freshly regenerated client.
+ * the shared `typescript` check (`just check`) compiles this against a freshly regenerated client.
  */
 
 import type { CampingOptions } from '../../config/types';

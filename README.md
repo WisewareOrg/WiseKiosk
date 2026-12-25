@@ -86,8 +86,9 @@ checkout, because the shared checks read one.
 
 The Python tooling is one project at the root: a Python dependency is declared in the root
 `pyproject.toml` and nowhere else, and a declared tool, or a script that imports a declared library,
-runs through that project (`uv run --locked`). Every tracked `.py` file is held at 100% line and
-branch coverage by its `*_test.py` tests (`pytest` and `coverage` are pinned there).
+runs through that project (`uv run --locked`). Its product code is held to the shared coverage bar by
+its `*_test.py` tests (`pytest` and `coverage` are pinned there); the gates and harnesses are test code,
+stated in `wise-ci.toml` ([`docs/TESTING.md`](docs/TESTING.md#test-plumbing)).
 
 The root `package.json` and `pnpm-workspace.yaml` exist only so the shared knip step finds the
 workspaces `frontend`, `docs/site` and `docs/architecture`; they are not an npm workspace, and `npm ci`

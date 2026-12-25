@@ -1,0 +1,21 @@
+version: "2"
+
+# Only what the shared checks' golangci-lint configuration lacks: non-test code, generated code included,
+# imports the standard library, golang.org/x and this module alone (ADR 0008 rev 9's bounded-resource rule).
+linters:
+  default: none
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        main:
+          files:
+            - $all
+            - "!$test"
+          allow:
+            - $gostd
+            - golang.org/x
+            - github.com/WisewareOrg/WiseKiosk/backend
+  exclusions:
+    generated: disable

@@ -1,5 +1,4 @@
 [tools]
-"aqua:mozilla/grcov" = "0.10.9"
 node = "26.15.0"
 go = "1.27.5"
 python = "3.15.3"

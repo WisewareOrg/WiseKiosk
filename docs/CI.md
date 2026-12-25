@@ -80,40 +80,35 @@ This mechanises the security review a solo project has no second reader to perfo
 Every source package's linters run as blocking checks. **No linter is advisory-only** — a lint gate
 that reports without failing degrades to noise within a release.
 
-- Go: `golangci-lint`'s default linter set (errcheck, govet, ineffassign, staticcheck, unused), the
-  production invocation, non-zero exit asserted; plus `depguard`, confining every non-test backend
-  file — generated code included — to the standard library, `golang.org/x` and this module's own
-  packages. Its allow-list holds what passed
+- Go: the `wise-ci` job's `go` check runs golangci-lint with the shared configuration (wise-ci's
+  `wise_ci/go/README.md`). What it lacks is `depguard`'s allow-list, and `check-lint-go` holds that
+  alone: [`../backend/.golangci.yml`](../backend/.golangci.yml) enables `depguard` and nothing else,
+  confining every non-test backend file — generated code included, golangci-lint's generated-file
+  skip being off — to the standard library, `golang.org/x` and this module's own packages. Its
+  allow-list holds what passed
   [ADR 0008 rev 9](decisions/0008-boundary-contract-openapi-codegen.md)'s bounded-resource rule, so
-  a package outside it fails until it is judged against that rule. The configuration disables
-  golangci-lint's generated-file skip outright and re-excludes a generated file from the five
-  linters named above by path, so depguard alone still inspects one. Recorded in
+  a package outside it fails until it is judged against that rule. Recorded in
   [`../scripts/cases/check-lint-go.md`](../scripts/cases/check-lint-go.md).
-- Frontend: `eslint` (flat config, recommended sets; every spec file takes `test` from the render
-  harness rather than `@playwright/test`, which
-  TST117<!-- A routine update neither adds nor removes an element --> rests on), non-zero exit
-  asserted; `svelte-check`
-  (`--tsgo`), non-zero exit asserted; and the whole-project TypeScript typecheck (`tsc --noEmit`,
-  TS 7), non-zero exit asserted. Recorded in
-  [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md) and
-  [`../scripts/cases/check-typecheck-frontend.md`](../scripts/cases/check-typecheck-frontend.md).
+- Frontend: the `wise-ci` job's `typescript` check runs ESLint with the shared configuration, Prettier,
+  `tsc` and `svelte-check` over every tracked TypeScript and Svelte file (wise-ci's
+  `wise_ci/typescript/README.md`). What the shared configuration lacks is the render tier's two import
+  conventions — every spec file takes `test` from the render harness rather than `@playwright/test`,
+  which TST117<!-- A routine update neither adds nor removes an element --> rests on, and a mood-board
+  module's spec moves the clock only through its board — and `check-lint-frontend` holds those alone:
+  `frontend/eslint.config.ts` carries nothing else, and runs as `eslint --no-inline-config .`, since
+  every `eslint-disable` in the tree names a rule only the shared configuration runs (and the shared
+  check reports a disable that suppresses nothing). Recorded in
+  [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md).
 
 `frontend/tsconfig.json` carries the compiler options of the shared TypeScript check's `strict.json`
 (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`,
 `noFallthroughCasesInSwitch`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`,
-`noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `allowUnusedLabels: false`), so
-ESLint's type-aware rules read the same types as `tsc`; its `include` also names `vite.config.*.ts`.
-`docs/site/` carries vitest, a `tsconfig.json` with the same options and `vite-plugin-docs-site.ts`
-with `vite-plugin-docs-site.test.ts`. The frontend unit tier runs under the Node the shared check
-provides as well as under the Node `mise.toml` pins.
-
-**TypeScript runs two versions side by side.** `typescript-eslint` refuses TS 7 and `svelte-check`'s
-own `--tsgo` mode requires TS 6 installed beside it — Microsoft's documented TS 7 side-by-side
-transition. So the `typescript` devDependency is the newest TS 6 release, exact-pinned, consumed by
-`eslint` and `svelte-check`; TS 7 stays reachable under the exact alias
-`@typescript/native@npm:typescript@7.0.2`, which `check-typecheck-frontend` invokes by explicit path.
-The alias claims `node_modules/.bin/tsc`, so a bare `tsc` now resolves to TS 7 rather than to a
-decided version — every recipe that means a specific one invokes it by path.
+`noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `allowUnusedLabels: false`):
+the shared `tsc` extends the repository's file with `strict.json`, but its ESLint's type-aware rules
+read the repository's file alone, so without the copy they read other types than `tsc`. Its `include`
+also names `vite.config.*.ts`. `docs/site/` carries vitest, a `tsconfig.json` with the same options
+and `vite-plugin-docs-site.ts` with `vite-plugin-docs-site.test.ts`. The frontend unit tier runs under
+the Node the shared check provides as well as under the Node `mise.toml` pins.
 
 ## Backend build, vet and tests
 
@@ -185,7 +180,7 @@ but that detection did not resolve inside this tier's ten-second search in testi
 graceful end-of-run reliably arrived first, silently dropping the hung input rather than reporting it
 (`scripts/cases/check-fuzz.md` records the runs this was measured against). So each target wraps its
 own call in a one-second per-input wall-clock deadline (`fuzztest.RunWithin`, in the shared
-`backend/internal/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
+`backend/internal/test/fuzztest` package, which holds the deadline as `HangBudget`) that fails the test and
 names the target that hung, rather than leaning on a mechanism that arrives too late to help at this
 budget.
 
@@ -206,40 +201,17 @@ Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 
 ## Unit-test coverage
 
-`check-coverage` is gate 3 ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)): a coverage bar
-over first-party product source, tree-blind — it proves source is exercised, not that a `TST` item
-claims it. `go-test-coverage` for the backend, configured
-([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)); an authored script
-over two Istanbul providers for the frontend:
+Coverage is the `wise-ci` job's: its `go`, `python` and `typescript` checks each hold product code to
+100% (wise-ci's `wise_ci/<language>/README.md`). Go: per file, per package and in total, over every
+package whose path does not name it test code — the plumbing under `backend/internal/test/` does,
+and the generated boundary file is measured like any other. Python: line and branch, over every
+tracked `.py` file that is neither named test code nor stated under `[tests] test-code` in
+[`../wise-ci.toml`](../wise-ci.toml), which states the gates and the system-tier harnesses
+([`TESTING.md`](TESTING.md#test-plumbing)). TypeScript: line and branch, over each Vitest project
+(`frontend/`, `docs/site/`), the unit tier only; the render tier is not measured.
 
-- **Backend** — `go -C backend test -covermode=atomic -coverpkg=./... -coverprofile=cover.out ./...`
-  then `go -C backend tool go-test-coverage --config=.testcoverage.yml` (the tool pinned in
-  `backend/go.mod`'s `tool` block), against the statement-coverage bar `backend/.testcoverage.yml`
-  configures, per-file and total, excluding generated Go (`\.gen\.go$`).
-- **Frontend** — `frontend/node_modules/.bin/vitest run --root frontend --coverage`
-  (`@vitest/coverage-istanbul`) then `playwright test --config frontend/playwright.coverage.config.ts`
-  (`vite-plugin-istanbul`, torn down by `tests/render/coverage-teardown.ts`) each write their own
-  `coverage-final.json` over the same `.ts`/`.svelte` sources; neither carries a threshold of its
-  own. `frontend/scripts/merge-coverage.ts` then unions the two via `istanbul-lib-coverage` and
-  enforces the one bar value in `frontend/coverage-thresholds.json`, per file, across all four
-  metrics — line, branch, function and statement — an authored gate, not a configured tool's own
-  setting. Its completeness guard fails the run when a file either tier means to instrument carries
-  no coverage at all, so a file neither tier still imports is caught rather than silently absent.
-
-These two bars are the repository's own. The `wise-ci` job's shared checks hold a further bar of
-their own, § *The wise-ci entry*'s: 100% per file, per package and in total for Go, over every package
-including generated code and test helper packages (`backend/.testcoverage.yml` still carries the
-90% bar and its exclusions, and is read by `check-coverage` alone), and 100% line and branch for each
-product Python file.
-
-Neither recipe needs the network or Docker. `check-coverage` is folded into `just verify`, and the
-recipe runs the backend command then the frontend commands in sequence, stopping at the first one
-under its bar — a run where the backend fails does not reach the frontend commands. After both
-gates, `gcov2lcov` (also pinned in `backend/go.mod`'s `tool` block, run from `backend/` so its
-relative `SF:` paths resolve) converts the backend's Go coverprofile to lcov, and `grcov` merges it
-with the frontend's own `merge-coverage.ts`-emitted lcov into one further, diagnostic-only HTML
-report unioning both languages, uploaded as CI's `coverage-report` artifact; neither gate's
-threshold or exit status is affected by it. `coverage`'s CI job runs the same recipe as `verify`.
+The repository keeps no coverage gate of its own: the bar is the shared checks', and a figure is a
+report on what the tests reach, never a reason to write one.
 
 ## Image tests
 
@@ -1107,12 +1079,12 @@ pull request or the repository's live settings run only in the `wise-ci` job, an
 
 **The Python standard applies to every tracked `.py` file**: the `python` check runs over all of them, `scripts/` and `docs/requirements/` included, rather than over a
 package. A file added anywhere in the tree is inside it from its first commit. Every tracked `.py`
-file whose name carries no test word is product code and is held at 100% line and branch coverage by
-the `*_test.py` tests pytest collects; a helper such as `mock_*.py` or `scripts/publish/publish_mock.py`
-is test code. `pytest` and `coverage` are pinned among the root `pyproject.toml`'s dev dependencies.
+file whose name carries no test word, and which [`../wise-ci.toml`](../wise-ci.toml) does not state as
+test code, is product code and is held to the shared bar by the `*_test.py` tests pytest collects
+(§ *Unit-test coverage*); the root `script_mock.py` is test code by its name. `pytest` and `coverage`
+are pinned among the root `pyproject.toml`'s dev dependencies.
 
-**The Go and TypeScript checks run over the whole tree too.** The Go check's coverage bar is 100% per
-file, per package and in total, over every package, generated code and test helper packages included.
+**The Go and TypeScript checks run over the whole tree too** (§ *Unit-test coverage* for their bars).
 For TypeScript the shared knip step runs once, at the repository root, and finds the workspaces
 `frontend`, `docs/site` and `docs/architecture` through a root `package.json` (a name and `private`
 only) and `pnpm-workspace.yaml`. They are not an npm workspace: each package keeps its own lockfile and
