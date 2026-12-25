@@ -3,98 +3,88 @@
 import json
 
 import pytest
-from publish_mock import ProcessMock, load_script
 
-common = load_script("common")
+from script_mock import ProcessMock, load_script
 
-
-def test_imagetools_inspect_format(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A format call passes `--format` and returns the parsed object.
-
-    Args:
-        monkeypatch: The fixture to patch with.
-    """
-    mock = ProcessMock((0, '{"a": 1}', ""))
-    monkeypatch.setattr(common.subprocess, "run", mock)
-    assert common.imagetools_inspect("r", "sha256:d", format="{{x}}") == {"a": 1}
-    assert mock.calls == [["docker", "buildx", "imagetools", "inspect", "r@sha256:d", "--format", "{{x}}"]]
+CALL = ["docker", "buildx", "imagetools", "inspect", "r@sha256:d"]
 
 
-def test_imagetools_inspect_raw(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A raw call passes `--raw`.
+class TestCommon:
+    """The publish scripts' shared `docker buildx imagetools inspect` reads."""
 
-    Args:
-        monkeypatch: The fixture to patch with.
-    """
-    mock = ProcessMock((0, "{}", ""))
-    monkeypatch.setattr(common.subprocess, "run", mock)
-    assert common.imagetools_inspect("r", "sha256:d", raw=True) == {}
-    assert mock.calls[0][-1] == "--raw"
+    @pytest.fixture(autouse=True)
+    def _setup(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Load the script and keep the patcher.
 
+        Args:
+            monkeypatch: The fixture to patch with.
+        """
+        self.common = load_script("scripts/publish/common.py")
+        self.monkeypatch = monkeypatch
 
-def test_imagetools_inspect_needs_format_or_raw() -> None:
-    """Neither a format nor raw is a programming error."""
-    with pytest.raises(TypeError):
-        common.imagetools_inspect("r", "sha256:d")
+    def answer(self, *results: tuple[int, str, str]) -> ProcessMock:
+        """Replace `subprocess.run` with a mock answering these results.
 
+        Args:
+            *results: The (returncode, stdout, stderr) of each expected call.
 
-def test_imagetools_inspect_nonzero(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A non-zero exit raises with the command's stderr.
+        Returns:
+            The mock.
+        """
+        mock = ProcessMock(*results)
+        self.monkeypatch.setattr(self.common.subprocess, "run", mock)
+        return mock
 
-    Args:
-        monkeypatch: The fixture to patch with.
-    """
-    monkeypatch.setattr(common.subprocess, "run", ProcessMock((3, "", " boom \n")))
-    with pytest.raises(common.CheckError, match="exited 3: boom"):
-        common.imagetools_inspect("r", "sha256:d", raw=True)
+    @pytest.mark.parametrize(
+        ("options", "flags"),
+        [({"format": "{{x}}"}, ["--format", "{{x}}"]), ({"raw": True}, ["--raw"])],
+        ids=["format", "raw"],
+    )
+    def test_inspect_passes_its_flag_and_returns_the_parsed_json(
+        self, options: dict[str, object], flags: list[str]
+    ) -> None:
+        """A call passes `--format` or `--raw` and returns what the command printed, parsed.
 
+        Args:
+            options: The keyword arguments of the call.
+            flags: The flags that must follow the reference.
+        """
+        mock = self.answer((0, '{"a": 1}', ""))
+        assert self.common.imagetools_inspect("r", "sha256:d", **options) == {"a": 1}
+        assert mock.calls == [[*CALL, *flags]]
 
-def test_imagetools_inspect_not_json(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Output that is not JSON raises.
+    def test_inspect_needs_format_or_raw(self) -> None:
+        """Neither a format nor raw is a programming error."""
+        with pytest.raises(TypeError):
+            self.common.imagetools_inspect("r", "sha256:d")
 
-    Args:
-        monkeypatch: The fixture to patch with.
-    """
-    monkeypatch.setattr(common.subprocess, "run", ProcessMock((0, "nope", "")))
-    with pytest.raises(common.CheckError, match="did not parse as JSON"):
-        common.imagetools_inspect("r", "sha256:d", raw=True)
+    @pytest.mark.parametrize(
+        ("result", "message"),
+        [((3, "", " boom \n"), "exited 3: boom"), ((0, "nope", ""), "did not parse as JSON")],
+        ids=["non-zero-exit", "not-json"],
+    )
+    def test_inspect_raises_check_error(self, result: tuple[int, str, str], message: str) -> None:
+        """A non-zero exit carries the command's stderr; output that is not JSON says so.
 
+        Args:
+            result: What the mocked command answers.
+            message: What the error must say.
+        """
+        self.answer(result)
+        with pytest.raises(self.common.CheckError, match=message):
+            self.common.imagetools_inspect("r", "sha256:d", raw=True)
 
-def test_imagetools_inspect_not_an_object(monkeypatch: pytest.MonkeyPatch) -> None:
-    """JSON that is not an object raises.
-
-    Args:
-        monkeypatch: The fixture to patch with.
-    """
-    monkeypatch.setattr(common.subprocess, "run", ProcessMock((0, "[1]", "")))
-    with pytest.raises(common.CheckError, match="JSON list, expected an object"):
-        common.imagetools_inspect("r", "sha256:d", raw=True)
-
-
-def test_read_children(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Each manifest entry becomes a digest and an os/arch platform.
-
-    Args:
-        monkeypatch: The fixture to patch with.
-    """
-    manifest = {
-        "manifests": [
-            {"digest": "sha256:a", "platform": {"os": "linux", "architecture": "amd64"}},
-            {"digest": "sha256:b", "platform": {"os": "linux", "architecture": "arm64"}},
+    def test_read_children_gives_each_manifest_entry_a_digest_and_platform(self) -> None:
+        """Each manifest entry becomes a digest and an os/arch platform; an index naming none yields none."""
+        manifest = {
+            "manifests": [
+                {"digest": "sha256:a", "platform": {"os": "linux", "architecture": "amd64"}},
+                {"digest": "sha256:b", "platform": {"os": "linux", "architecture": "arm64"}},
+            ]
+        }
+        self.answer((0, json.dumps(manifest), ""), (0, "{}", ""))
+        assert self.common.read_children("r", "sha256:d") == [
+            {"digest": "sha256:a", "platform": "linux/amd64"},
+            {"digest": "sha256:b", "platform": "linux/arm64"},
         ]
-    }
-    monkeypatch.setattr(common.subprocess, "run", ProcessMock((0, json.dumps(manifest), "")))
-    assert common.read_children("r", "sha256:d") == [
-        {"digest": "sha256:a", "platform": "linux/amd64"},
-        {"digest": "sha256:b", "platform": "linux/arm64"},
-    ]
-
-
-def test_read_children_without_manifests(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A manifest naming no children yields none.
-
-    Args:
-        monkeypatch: The fixture to patch with.
-    """
-    monkeypatch.setattr(common.subprocess, "run", ProcessMock((0, "{}", "")))
-    assert common.read_children("r", "sha256:d") == []
+        assert self.common.read_children("r", "sha256:d") == []

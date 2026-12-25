@@ -616,7 +616,7 @@ def main() -> int:
         step_provenance(ref, digest, os.environ["COMMIT"], problems)
     elif args.step == "sbom":
         step_sbom(ref, digest, problems)
-    else:
+    elif args.step == "attached":
         step_attached(ref, digest, os.environ["ARTIFACT_DIR"], problems)
 
     if problems:

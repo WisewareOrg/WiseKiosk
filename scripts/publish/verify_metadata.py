@@ -131,6 +131,9 @@ def check_labels(ref: str, digest: str, children: list[dict[str, str]], commit: 
     except CheckError as error:
         fail(f"labels: {error}")
         return 0
+    if not isinstance(image, dict):
+        fail(f"labels: {ref}@{digest}: unexpected .Image shape {type(image).__name__}")
+        return 0
 
     if "config" in image:
         # A single real platform: .Image is the bare struct rather than a platform-keyed map.

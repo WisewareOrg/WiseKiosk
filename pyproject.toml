@@ -22,3 +22,6 @@ dev = [
 
 [tool.uv.sources]
 wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "7853b33ad4607245912b516d66a2f577d2b3aa49" }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

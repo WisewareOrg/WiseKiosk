@@ -525,9 +525,7 @@ def report_findings(scope: str, findings: list[Finding], scoped_entries: list[di
         covering = [
             entry["advisory"] for entry in scoped_entries if matches(entry, finding["primary_id"], finding["aliases"])
         ]
-        reach = "reachable" if finding["reachable"] else "informational (not called)"
-        if scope != "go":
-            reach = "n/a"
+        reach = ("reachable" if finding["reachable"] else "informational (not called)") if scope == "go" else "n/a"
         severity = finding["severity"] or "n/a"
         register_status = f"registered ({', '.join(covering)})" if covering else "unregistered"
         blocked = no_exception_reason(finding)
