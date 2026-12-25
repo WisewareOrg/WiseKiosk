@@ -60,11 +60,15 @@ class TestCommon:
 
     @pytest.mark.parametrize(
         ("result", "message"),
-        [((3, "", " boom \n"), "exited 3: boom"), ((0, "nope", ""), "did not parse as JSON")],
-        ids=["non-zero-exit", "not-json"],
+        [
+            ((3, "", " boom \n"), "exited 3: boom"),
+            ((0, "nope", ""), "did not parse as JSON"),
+            ((0, "[1]", ""), "JSON list, expected an object"),
+        ],
+        ids=["non-zero-exit", "not-json", "not-an-object"],
     )
     def test_inspect_raises_check_error(self, result: tuple[int, str, str], message: str) -> None:
-        """A non-zero exit carries the command's stderr; output that is not JSON says so.
+        """A non-zero exit carries the command's stderr; output that is not JSON, or not an object, says so.
 
         Args:
             result: What the mocked command answers.

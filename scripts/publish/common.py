@@ -18,7 +18,7 @@ class CheckError(Exception):
 
 
 def imagetools_inspect(ref: str, digest: str, format: str | None = None, raw: bool = False) -> dict[str, Any]:
-    """Run `docker buildx imagetools inspect` against ref@digest and parse its output as JSON.
+    """Run `docker buildx imagetools inspect` against ref@digest and parse its output as a JSON object.
 
     Exactly one of `format` (a Go template, e.g. '{{json .Manifest}}') or `raw` (the manifest's own
     JSON, unformatted) is given.
@@ -30,11 +30,11 @@ def imagetools_inspect(ref: str, digest: str, format: str | None = None, raw: bo
         raw: Whether to print the manifest's own JSON with `--raw` instead of a formatted view.
 
     Returns:
-        The parsed JSON the command printed.
+        The parsed JSON object the command printed.
 
     Raises:
         TypeError: Neither `format` nor `raw` was given.
-        CheckError: The command exited non-zero or its output was not JSON.
+        CheckError: The command exited non-zero or its output was not a JSON object.
     """
     args = ["docker", "buildx", "imagetools", "inspect", f"{ref}@{digest}"]
     if raw:
@@ -47,9 +47,12 @@ def imagetools_inspect(ref: str, digest: str, format: str | None = None, raw: bo
     if result.returncode != 0:
         raise CheckError(f"`{' '.join(args)}` exited {result.returncode}: {result.stderr.strip()}")
     try:
-        return json.loads(result.stdout)
+        parsed = json.loads(result.stdout)
     except json.JSONDecodeError as error:
         raise CheckError(f"`{' '.join(args)}`: output did not parse as JSON: {error}") from error
+    if not isinstance(parsed, dict):
+        raise CheckError(f"`{' '.join(args)}`: output is a JSON {type(parsed).__name__}, expected an object")
+    return parsed
 
 
 def read_children(ref: str, digest: str) -> list[dict[str, str]]:
