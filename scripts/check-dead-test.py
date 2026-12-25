@@ -13,8 +13,8 @@ never discovered a file has nothing to say about it.
   configuration — a `.spec.ts` under `frontend/src/`, where Vitest matches only `.test.ts`, is a
   candidate precisely so that the glob gap is visible rather than definitional.
 - **Reach**, from each runner's own discovery: `go list -json`'s `TestGoFiles` and `XTestGoFiles`,
-  which respect build tags and the host's filename suffixes; `vitest list --filesOnly`; and
-  `playwright test --list`
+  which respect build tags and the host's filename suffixes; `vitest list --filesOnly` in
+  each directory that carries its own Vitest (`frontend` and `docs/site`); and `playwright test --list`
   over every `frontend/playwright*.config.ts`. There is no per-file allowlist to append to
   ([ADR 0010 rev 3](../docs/decisions/0010-runtime-materialised-gate-fixtures.md) rules out a
   hand-maintained per-file list), so a file that stops being reached is closed by wiring it to a
@@ -41,7 +41,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # to pick up.
 CANDIDATES = ("*_test.go", "*.test.ts", "*.spec.ts", "*.test.tsx", "*.spec.tsx")
 
-VITEST = ROOT / "frontend" / "node_modules" / ".bin" / "vitest"
+# Each directory that carries its own Vitest, with its own installed binary.
+VITEST_ROOTS = ("frontend", "docs/site")
 PLAYWRIGHT = ROOT / "frontend" / "node_modules" / ".bin" / "playwright"
 
 
@@ -164,28 +165,30 @@ def go_reach(failures: list[str]) -> set[str]:
     return reached
 
 
-def vitest_reach(failures: list[str]) -> set[str]:
-    """Collect the files Vitest would run, from its own listing.
+def vitest_reach(root: str, failures: list[str]) -> set[str]:
+    """Collect the files one directory's Vitest would run, from its own listing.
 
     The listing is written to a file rather than read from stdout, which carries the plugin banner
     alongside the JSON.
 
     Args:
+        root: The directory, relative to the repository root, whose installed Vitest is asked.
         failures: Collects the reason when Vitest yields no listing.
 
     Returns:
         The repository-relative paths Vitest would run, empty when unmeasured.
     """
+    vitest = ROOT / root / "node_modules" / ".bin" / "vitest"
     with tempfile.TemporaryDirectory() as directory:
         listing = Path(directory) / "vitest.json"
         stdout = run(
-            [str(VITEST), "list", "--root", "frontend", "--filesOnly", "--json", str(listing)],
+            [str(vitest), "list", "--root", root, "--filesOnly", "--json", str(listing)],
             failures,
         )
         if stdout is None:
             return set()
         if not listing.is_file():
-            failures.append(f"{VITEST.name} list wrote no listing — this measured no reach")
+            failures.append(f"{vitest.name} list over {root} wrote no listing — this measured no reach")
             return set()
         entries = json.loads(listing.read_text(encoding="utf-8"))
     return {found for entry in entries if (found := relative(entry["file"]))}
@@ -262,7 +265,7 @@ def main() -> int:
         playwright |= playwright_reach(config.relative_to(ROOT).as_posix(), failures)
     reach = {
         "go": go_reach(failures),
-        "vitest": vitest_reach(failures),
+        "vitest": set().union(*(vitest_reach(root, failures) for root in VITEST_ROOTS)),
         "playwright": playwright,
     }
     if failures:

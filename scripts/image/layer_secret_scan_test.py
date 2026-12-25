@@ -20,6 +20,7 @@ COMPILED = [(1, "AKIA[A-Z0-9]{16}", re.compile("AKIA[A-Z0-9]{16}"))]
 
 # Built in two parts so the file itself holds no key-shaped literal.
 KEY_SHAPED = "AKIA" + "ABCDEFGHIJKLMNOP"
+KEY_SHAPED_ZERO = "AKIA" + "0123456789ABCDEF"
 
 
 def tar_bytes(files: dict[str, bytes], directory: str | None = None) -> bytes:
@@ -304,7 +305,7 @@ def test_main_passes_and_reports() -> None:
     with (
         patch.object(layer_secret_scan, "patterns", return_value=COMPILED),
         patch.object(layer_secret_scan, "scan", return_value=(2, 5, [])),
-        patch.object(layer_secret_scan, "check_canary", return_value="AKIA0123456789ABCDEF"),
+        patch.object(layer_secret_scan, "check_canary", return_value=KEY_SHAPED_ZERO),
         patch.object(sys, "argv", ["x", "given:image"]),
     ):
         status, out, _ = mock_docker.capture(layer_secret_scan.main)

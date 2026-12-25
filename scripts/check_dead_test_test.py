@@ -215,12 +215,44 @@ def test_vitest_reach_cases(mod: ModuleType, monkeypatch: pytest.MonkeyPatch, tm
     entries = [{"file": str(tmp_path / "f" / "a.test.ts")}, {"file": "/elsewhere/b.test.ts"}]
     _runner(monkeypatch, mod, "", json.dumps(entries))
     failures: list[str] = []
-    assert mod.vitest_reach(failures) == {"f/a.test.ts"}
+    assert mod.vitest_reach("f", failures) == {"f/a.test.ts"}
     _runner(monkeypatch, mod, None, None)
-    assert mod.vitest_reach(failures) == set()
+    assert mod.vitest_reach("f", failures) == set()
     _runner(monkeypatch, mod, "", None)
-    assert mod.vitest_reach(failures) == set()
-    assert failures == ["vitest list wrote no listing — this measured no reach"]
+    assert mod.vitest_reach("f", failures) == set()
+    assert failures == ["vitest list over f wrote no listing — this measured no reach"]
+
+
+def test_vitest_reach_asks_the_roots_own_binary(
+    mod: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The directory's own installed Vitest is run with that directory as its root.
+
+    Args:
+        mod: The script module under test.
+        monkeypatch: The pytest monkeypatch.
+        tmp_path: The test's temporary directory.
+    """
+    seen: list[list[str]] = []
+
+    def fake_run(command: list[str], _failures: list[str]) -> str:
+        """Fake run.
+
+        Args:
+            command: The command line.
+            _failures: Collects reasons.
+
+        Returns:
+            The mocked result.
+        """
+        seen.append(command)
+        Path(command[-1]).write_text(json.dumps([{"file": str(tmp_path / "docs/site/x.test.ts")}]), encoding="utf-8")
+        return ""
+
+    monkeypatch.setattr(mod, "run", fake_run)
+    assert mod.vitest_reach("docs/site", []) == {"docs/site/x.test.ts"}
+    assert seen[0][0] == str(tmp_path / "docs/site/node_modules/.bin/vitest")
+    assert seen[0][seen[0].index("--root") + 1] == "docs/site"
 
 
 def test_playwright_reach_cases(mod: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -288,7 +320,7 @@ def _wire(
         return go
 
     monkeypatch.setattr(mod, "go_reach", go_reach)
-    monkeypatch.setattr(mod, "vitest_reach", lambda _sink: {"v.test.ts"})
+    monkeypatch.setattr(mod, "vitest_reach", lambda root, _sink: {f"{root}/v.test.ts"})
     monkeypatch.setattr(mod, "playwright_reach", lambda _config, _sink: {"p.spec.ts"})
 
 
@@ -361,7 +393,7 @@ def test_main_reports_dead_and_clean(
     assert "dead_test.go: committed, named as a test, and reached by no configured runner" in capsys.readouterr().err
     _wire(mod, monkeypatch, population={"a_test.go"}, untracked=[], go={"a_test.go"})
     assert mod.main() == 0
-    assert capsys.readouterr().out == "1 test file(s), all reached: 1 go, 1 vitest, 1 playwright.\n"
+    assert capsys.readouterr().out == "1 test file(s), all reached: 1 go, 2 vitest, 1 playwright.\n"
 
 
 def test_entry_point_exits_with_main_status(monkeypatch: pytest.MonkeyPatch) -> None:

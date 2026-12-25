@@ -2,7 +2,8 @@
   @component
   Mocks the shared carousel for `src/lib/moodboard/carousel.spec.ts`: turns are the keys the placement's
   `turns` option lists, rotating every `seconds`. The `land` button replaces them with `turnsAfter`, as a
-  read landing does, and `restart` sets the position to 0. It shows the turn on screen and its index.
+  read landing does, `restart` sets the position to 0, and `unmount` removes the carousel. It shows the turn on
+  screen and its index.
 -->
 <script lang="ts">
   import type { CommonProps } from '../modules';
@@ -17,20 +18,23 @@
 
   const key = (turn: { at: number }): number => turn.at;
   let position = $state(0);
+  let mounted = $state(true);
   const current = $derived(currentTurn(turns, key, position));
   const index = $derived(turnIndex(turns, key, position));
 </script>
 
-<Carousel
-  {turns}
-  {key}
-  seconds={options.seconds}
-  onTurn={() => undefined}
-  {position}
-  onAdvance={(next: number) => {
-    position = next;
-  }}
-/>
+{#if mounted}
+  <Carousel
+    {turns}
+    {key}
+    seconds={options.seconds}
+    onTurn={() => undefined}
+    {position}
+    onAdvance={(next: number) => {
+      position = next;
+    }}
+  />
+{/if}
 <p data-host-turn>{current?.at ?? ''}</p>
 <p data-host-index>{index}</p>
 <button
@@ -48,4 +52,12 @@
   }}
 >
   restart
+</button>
+<button
+  data-host-unmount
+  onclick={() => {
+    mounted = false;
+  }}
+>
+  unmount
 </button>
