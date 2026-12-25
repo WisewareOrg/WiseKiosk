@@ -1570,7 +1570,7 @@ wheels = [
 [[package]]
 name = "wise-ci"
 version = "0"
-source = { git = "https://github.com/WisewareOrg/wise-ci?rev=7853b33ad4607245912b516d66a2f577d2b3aa49#7853b33ad4607245912b516d66a2f577d2b3aa49" }
+source = { git = "https://github.com/WisewareOrg/wise-ci?rev=8cab4fe9ce68ed162eed4daf009f42ab63b1695b#8cab4fe9ce68ed162eed4daf009f42ab63b1695b" }
 dependencies = [
     { name = "doorstop" },
     { name = "interrogate" },
@@ -1614,5 +1614,5 @@ dev = [
     { name = "sphinx", specifier = "==9.2.0" },
     { name = "sphinx-needs", specifier = "==9.4.0" },
     { name = "sphinxcontrib-mermaid", specifier = "==2.1.1" },
-    { name = "wise-ci", git = "https://github.com/WisewareOrg/wise-ci?rev=7853b33ad4607245912b516d66a2f577d2b3aa49" },
+    { name = "wise-ci", git = "https://github.com/WisewareOrg/wise-ci?rev=8cab4fe9ce68ed162eed4daf009f42ab63b1695b" },
 ]
