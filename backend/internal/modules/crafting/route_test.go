@@ -11,22 +11,23 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/hosttest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/craftingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/hosttest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/phototest"
 )
 
 // world is the fixture: every host the module may call, and the module's route built over them as
 // the assembly builds it. Each craft's feed is six plain posts titled by the craft's initial.
 type world struct {
 	*hosttest.Route[boundary.CraftingRequest, boundary.CraftingPayload]
+	t *testing.T
 }
 
-func newWorld() *world {
-	w := &world{hosttest.NewRoute[boundary.CraftingRequest](func(hosts http.RoundTripper) http.HandlerFunc { return NewRoute(hosts).PostAPICrafting },
-		"/api/crafting", func(card boundary.CraftingPayload) string { return card.Title })}
+func newWorld(t *testing.T) *world {
+	w := &world{t: t}
+	w.Route = hosttest.NewRoute[boundary.CraftingRequest](t, func(hosts http.RoundTripper) http.HandlerFunc { return NewRoute(hosts).PostAPICrafting },
+		"/api/crafting", func(card boundary.CraftingPayload) string { return card.Title })
 	for _, c := range crafts {
 		w.stageFeed(c.feedURL, craftingtest.PlainItems(string(c.key[:1]), 6)...)
 	}
@@ -35,7 +36,7 @@ func newWorld() *world {
 
 // stageFeed serves items as the feed at address, and each post's photo.
 func (w *world) stageFeed(address string, items ...craftingtest.Item) {
-	w.Serve(address, hosttest.Served{Body: craftingtest.Feed(items...)})
+	w.Serve(address, hosttest.Served{Body: craftingtest.Feed(w.t, items...)})
 	for _, item := range items {
 		w.ServePhoto(craftingtest.PhotoURL(item.Title))
 	}
@@ -95,7 +96,7 @@ func TestARequestOutsideItsBoundsIsRefusedBeforeAnythingIsAskedOrAKeptPlaceAnswe
 			{"window absent", map[string]any{"craft": c.key, "position": 1, "width": 60, "height": 60}, false},
 		} {
 			t.Run(fmt.Sprintf("%s %s", c.key, row.name), func(t *testing.T) {
-				filled, a, asked := newWorld().AfterKept(place(c.key, 1, 1, box), row.request)
+				filled, a, asked := newWorld(t).AfterKept(place(c.key, 1, 1, box), row.request)
 
 				if !filled {
 					t.Fatal("filling place 1 answered no card")
@@ -119,7 +120,7 @@ func FuzzValidatePlace(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, craft string, position, fromNewest, width, height int) {
 		fuzztest.RunWithin(t, "FuzzValidatePlace", func() error {
-			errtest.Ignore(validatePlace(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Position: position, FromNewest: fromNewest, Width: width, Height: height}))
+			_, _ = validatePlace(boundary.CraftingRequest{Craft: boundary.CraftingCraft(craft), Position: position, FromNewest: fromNewest, Width: width, Height: height}) //nolint:errcheck // the target is judged by hang or panic, not by the refusal it returns
 			return nil
 		})
 	})
@@ -148,12 +149,12 @@ func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos(t *test
 			[]string{"upstream-status", "upstream-status", "upstream-status", "s1", "s2", "s3", "q1", "q2", "q3"}, others},
 		{"one craft's feed not parsing", feedAnswers(hosttest.Served{Body: []byte("not a feed")}),
 			[]string{"malformed-payload", "malformed-payload", "malformed-payload", "s1", "s2", "s3", "q1", "q2", "q3"}, others},
-		{"one craft's feed read empty", feedAnswers(hosttest.Served{Body: craftingtest.Feed()}),
+		{"one craft's feed read empty", feedAnswers(hosttest.Served{Body: craftingtest.Feed(t)}),
 			[]string{"none", "none", "none", "s1", "s2", "s3", "q1", "q2", "q3"}, others},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
-				w := newWorld()
+				w := newWorld(t)
 				if row.stage != nil {
 					row.stage(w)
 				}
@@ -182,7 +183,7 @@ func TestOneReadOfEveryPlaceAnswersEachFromItsWindowAndAsksOnlyItsPhotos(t *test
 }
 
 func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext(t *testing.T) {
-	w := newWorld()
+	w := newWorld(t)
 	w.Serve(craftingtest.PhotoURL("k1"), hosttest.Served{Body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")})
 
 	first, second := w.Ask(knitting(1, 1, own)), w.Ask(knitting(1, 1, own))
@@ -200,7 +201,7 @@ func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext(t *testing
 
 func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		w := newWorld()
+		w := newWorld(t)
 		kept := w.Ask(knitting(1, 1, own))
 		asked := w.Asked("")
 		w.Serve(knittingFeed, hosttest.Served{Status: http.StatusInternalServerError})
@@ -235,7 +236,7 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 
 	t.Run("a change of box", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
-			w := newWorld()
+			w := newWorld(t)
 			kept := w.Outcomes(requestsFor(boundary.Knitting, 2, 2)...)
 			time.Sleep(time.Hour)
 			w.stageFeed(knittingFeed, craftingtest.Item{Title: "n1"}, craftingtest.Item{Title: "n2"})
@@ -258,7 +259,7 @@ func TestAKeptProjectHoldsItsPlaceUntilItsReselectionOrABoxChange(t *testing.T) 
 
 func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		w := newWorld()
+		w := newWorld(t)
 		w.Outcomes(knitting(1, 4, own), knitting(2, 4, own))
 		feedsBefore, photosBefore := w.Asked(knittingFeed), len(w.AskedOf(imagePrefix))
 
@@ -285,8 +286,8 @@ func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice(t *testing.T
 	})
 
 	t.Run("another craft's feed naming a post whose photo answered", func(t *testing.T) {
-		w := newWorld()
-		w.Serve(crafts[1].feedURL, hosttest.Served{Body: craftingtest.Feed(craftingtest.Item{Title: "k1"})})
+		w := newWorld(t)
+		w.Serve(crafts[1].feedURL, hosttest.Served{Body: craftingtest.Feed(t, craftingtest.Item{Title: "k1"})})
 		w.Ask(knitting(1, 1, own))
 		asked := len(w.AskedOf(imagePrefix))
 
@@ -303,7 +304,7 @@ func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice(t *testing.T
 
 func TestAFailingFeedIsAskedOnceInFiveMinutes(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		w := newWorld()
+		w := newWorld(t)
 		w.Serve(knittingFeed, hosttest.Served{Status: http.StatusInternalServerError})
 
 		w.Outcomes(knitting(1, 2, own), knitting(2, 2, own))
@@ -317,8 +318,8 @@ func TestAFailingFeedIsAskedOnceInFiveMinutes(t *testing.T) {
 }
 
 func TestAPlaceWhoseWindowIsAllKeptElsewhereIsAnsweredNone(t *testing.T) {
-	w := newWorld()
-	w.Serve(knittingFeed, hosttest.Served{Body: craftingtest.Feed(craftingtest.Item{Title: "k1"})})
+	w := newWorld(t)
+	w.Serve(knittingFeed, hosttest.Served{Body: craftingtest.Feed(t, craftingtest.Item{Title: "k1"})})
 
 	first, second := w.Ask(knitting(1, 2, own)), w.Ask(knitting(2, 2, own))
 
@@ -331,7 +332,7 @@ func TestAPlaceWhoseWindowIsAllKeptElsewhereIsAnsweredNone(t *testing.T) {
 }
 
 func TestEachPhotoIsShapedAtTheBoxItsRequestAsks(t *testing.T) {
-	w := newWorld()
+	w := newWorld(t)
 
 	for _, box := range []image.Point{image.Pt(10, 20), image.Pt(24, 12)} {
 		a := w.Ask(knitting(1, 1, box))
@@ -349,8 +350,8 @@ func TestAPhotoIsAdmittedAtItsCeilingAndRefusedOneByteOver(t *testing.T) {
 	ceiling := int(photoConfig().MaxBytes)
 	for over, want := range []string{"k1", "oversize"} {
 		t.Run(fmt.Sprintf("%d over the ceiling", over), func(t *testing.T) {
-			w := newWorld()
-			w.Serve(craftingtest.PhotoURL("k1"), hosttest.Served{Body: phototest.Padded(phototest.Encode(phototest.Ramp(40, 40, 255), phototest.Lossless), ceiling+over, 0)})
+			w := newWorld(t)
+			w.Serve(craftingtest.PhotoURL("k1"), hosttest.Served{Body: phototest.Padded(phototest.Encode(t, phototest.Ramp(40, 40, 255), phototest.Lossless), ceiling+over, 0)})
 
 			if got := w.Ask(knitting(1, 1, own)).Outcome; got != want {
 				t.Errorf("a photo of %d bytes was answered %q, want %q", ceiling+over, got, want)

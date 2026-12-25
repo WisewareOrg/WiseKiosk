@@ -11,8 +11,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -22,34 +21,45 @@ type card struct{ Title string }
 // board is a Board under test, its fills reduced to the one photo /a.jpg and a card titled by the fill's call.
 type board struct {
 	*Board[card]
+	t     *testing.T
 	fills int
 }
 
-func newBoard(places int) *board { return &board{Board: New[card](places)} }
+func newBoard(t *testing.T, places int) *board { return &board{Board: New[card](places), t: t} }
+
+// serve runs a fill of place at w × h and fails the test where Serve itself fails.
+func (b *board) serve(place, w, h int, fill func(context.Context, Fill) (*card, error)) *card {
+	b.t.Helper()
+	got, err := b.Serve(context.Background(), place, w, h, fill)
+	if err != nil {
+		b.t.Fatalf("Serve(place %d, %d x %d) = %v, want no error", place, w, h, err)
+	}
+	return got
+}
 
 // record runs a fill of place at w × h that records /a.jpg with err and holds no card.
 func (b *board) record(place, w, h int, err error) {
-	errtest.Ignore(b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
+	b.serve(place, w, h, func(_ context.Context, f Fill) (*card, error) {
 		f.Record("/a.jpg", err)
 		return nil, nil
-	}))
+	})
 }
 
 // done is whether a fill of place at w × h finds /a.jpg answered.
 func (b *board) done(place, w, h int) (done bool) {
-	errtest.Ignore(b.Serve(context.Background(), place, w, h, func(_ context.Context, f Fill) (*card, error) {
+	b.serve(place, w, h, func(_ context.Context, f Fill) (*card, error) {
 		done = f.Done("/a.jpg")
 		return nil, nil
-	}))
+	})
 	return done
 }
 
 // served is the card place is answered with at w × h, a fill holding a card numbered by the fills run.
 func (b *board) served(place, w, h int) card {
-	got := errtest.Must(b.Serve(context.Background(), place, w, h, func(context.Context, Fill) (*card, error) {
+	got := b.serve(place, w, h, func(context.Context, Fill) (*card, error) {
 		b.fills++
 		return &card{Title: strconv.Itoa(b.fills)}, nil
-	}))
+	})
 	return *got
 }
 
@@ -68,7 +78,7 @@ func TestRecordNotesABodyOrARefusalAndNothingElse(t *testing.T) {
 		{"rate limited", &upstream.Error{Outcome: upstream.RateLimited}, false},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			b := newBoard(2)
+			b := newBoard(t, 2)
 			b.record(0, 10, 10, row.err)
 
 			done := b.done(1, 10, 10)
@@ -82,7 +92,7 @@ func TestRecordNotesABodyOrARefusalAndNothingElse(t *testing.T) {
 
 func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		b := newBoard(1)
+		b := newBoard(t, 1)
 		b.record(0, 10, 10, nil)
 
 		sameBox, otherBox := b.done(0, 10, 10), b.done(0, 10, 11)
@@ -108,7 +118,7 @@ func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox(t *testing.T) {
 
 func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		b := newBoard(1)
+		b := newBoard(t, 1)
 		filled := b.served(0, 10, 10)
 
 		again := b.served(0, 10, 10)
@@ -135,10 +145,12 @@ func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfte
 
 func TestAnAmendedCardKeepsTheHeldMomentAndANilOrFailedAmendLeavesThePlace(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		b := newBoard(1)
+		b := newBoard(t, 1)
 		held := b.served(0, 10, 10)
 		amend := func(amended *card, err error) {
-			errtest.Ignore(b.Amend(context.Background(), 0, 10, 10, func(context.Context, Fill, *card) (*card, error) { return amended, err }))
+			if _, got := b.Amend(context.Background(), 0, 10, 10, func(context.Context, Fill, *card) (*card, error) { return amended, err }); !errors.Is(got, err) {
+				t.Errorf("Amend returned %v, want the fill's error %v", got, err)
+			}
 		}
 
 		time.Sleep(12 * time.Hour)
@@ -165,22 +177,26 @@ func TestAnAmendedCardKeepsTheHeldMomentAndANilOrFailedAmendLeavesThePlace(t *te
 
 func TestASecondServeWaitsWhileAFillRuns(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		b := newBoard(2)
+		b := newBoard(t, 2)
 		release, firstIn, secondIn := make(chan struct{}), false, false
 		go func() {
-			errtest.Ignore(b.Serve(context.Background(), 0, 10, 10, func(context.Context, Fill) (*card, error) {
+			if _, err := b.Serve(context.Background(), 0, 10, 10, func(context.Context, Fill) (*card, error) {
 				firstIn = true
 				<-release
 				return nil, nil
-			}))
+			}); err != nil {
+				t.Errorf("the first Serve returned %v, want none", err)
+			}
 		}()
 		synctest.Wait()
 
 		go func() {
-			errtest.Ignore(b.Serve(context.Background(), 1, 10, 10, func(context.Context, Fill) (*card, error) {
+			if _, err := b.Serve(context.Background(), 1, 10, 10, func(context.Context, Fill) (*card, error) {
 				secondIn = true
 				return nil, nil
-			}))
+			}); err != nil {
+				t.Errorf("the second Serve returned %v, want none", err)
+			}
 		}()
 		synctest.Wait()
 		secondInWhileFirstFills := secondIn
@@ -201,15 +217,17 @@ func TestASecondServeWaitsWhileAFillRuns(t *testing.T) {
 
 func TestAFillFinishesAndIsHeldAfterItsRequestIsCancelled(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		b := newBoard(1)
+		b := newBoard(t, 1)
 		ctx, cancel := context.WithCancel(context.Background())
 		var seen error
-		errtest.Ignore(b.Serve(ctx, 0, 10, 10, func(ctx context.Context, _ Fill) (*card, error) {
+		if _, err := b.Serve(ctx, 0, 10, 10, func(ctx context.Context, _ Fill) (*card, error) {
 			cancel()
 			time.Sleep(time.Second)
 			seen = ctx.Err()
 			return &card{Title: "held"}, nil
-		}))
+		}); err != nil {
+			t.Errorf("Serve of a cancelled request returned %v, want none", err)
+		}
 
 		held := b.served(0, 10, 10)
 
@@ -234,24 +252,21 @@ func TestWriteAnswersNoContentForNoCardAndTheCardAsJSONOtherwise(t *testing.T) {
 	if none.Code != http.StatusNoContent {
 		t.Errorf("no card: status = %d, want %d", none.Code, http.StatusNoContent)
 	}
-	if held.Code != http.StatusOK || held.Header().Get("Content-Type") != "application/json" || !strings.Contains(held.Body.String(), `"Title":"held"`) {
-		t.Errorf("a card: status = %d, type = %q, body = %q, want its JSON", held.Code, held.Header().Get("Content-Type"), held.Body)
+	if held.Code != http.StatusOK {
+		t.Errorf("a card: status = %d, want %d", held.Code, http.StatusOK)
+	}
+	if got := held.Header().Get("Content-Type"); got != "application/json" {
+		t.Errorf("a card: type = %q, want application/json", got)
+	}
+	if !strings.Contains(held.Body.String(), `"Title":"held"`) {
+		t.Errorf("a card: body = %q, want its JSON", held.Body)
 	}
 }
 
-// refusingWriter is a response writer whose body write fails.
-type refusingWriter struct{ header http.Header }
-
-func (w refusingWriter) Header() http.Header { return w.header }
-func (refusingWriter) WriteHeader(int)       {}
-func (refusingWriter) Write([]byte) (int, error) {
-	return 0, errors.New("refusingWriter: the client is gone")
-}
-
 func TestACardTheClientWillNotTakeIsLoggedAndWritesNothingElse(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 
-	Write(refusingWriter{header: http.Header{}}, &card{Title: "held"})
+	Write(&logtest.RefusingWriter{}, &card{Title: "held"})
 
 	if !strings.Contains(logged.String(), "writing the card") {
 		t.Errorf("log = %q, want the failed write", logged)

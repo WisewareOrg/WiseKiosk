@@ -7,16 +7,11 @@
 package canarytest
 
 import (
-	"bytes"
-	"log"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
-
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
 
 // Value is planted through the <NAME>_FILE delivery path and swept for in every
@@ -31,45 +26,17 @@ type TB interface {
 	Helper()
 	TempDir() string
 	Setenv(key, value string)
-	Cleanup(func())
+	Fatalf(format string, args ...any)
 }
 
 // Plant writes Value to a file only the owner reads and points <name>_FILE at it for the test.
 func Plant(t TB, name string) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "secret")
-	errtest.Check(os.WriteFile(path, []byte(Value+"\n"), 0o600))
+	if err := os.WriteFile(path, []byte(Value+"\n"), 0o600); err != nil {
+		t.Fatalf("planting the canary: %v", err)
+	}
 	t.Setenv(name+"_FILE", path)
-}
-
-// Log is what the standard logger wrote while a CaptureLog was in force.
-type Log struct {
-	mu   sync.Mutex
-	text bytes.Buffer
-}
-
-// Write records p, so a Log is the standard logger's output.
-func (l *Log) Write(p []byte) (int, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.text.Write(p)
-}
-
-// String is what the standard logger has written so far.
-func (l *Log) String() string {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.text.String()
-}
-
-// CaptureLog sends the standard logger's output to the returned Log until the test ends, then restores
-// the writer it replaced.
-func CaptureLog(t TB) *Log {
-	t.Helper()
-	captured, previous := &Log{}, log.Writer()
-	log.SetOutput(captured)
-	t.Cleanup(func() { log.SetOutput(previous) })
-	return captured
 }
 
 // Leaks is every place Value appears in a response: "the body", and "the <name> header" for each

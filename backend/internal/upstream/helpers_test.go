@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
 )
 
 // mockClock is the clock a supplier reads, advanced by a test rather than waited

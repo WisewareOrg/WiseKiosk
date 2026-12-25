@@ -10,9 +10,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/phototest"
 )
 
 // bytesAllocatedBy is the heap bytes allocated while f runs.
@@ -25,7 +24,7 @@ func bytesAllocatedBy(f func()) uint64 {
 }
 
 func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *testing.T) {
-	jpg, png := phototest.Encode(phototest.Ramp(160, 120, 255), 75), phototest.Encode(phototest.Ramp(160, 120, 255), phototest.Lossless)
+	jpg, png := phototest.Encode(t, phototest.Ramp(160, 120, 255), 75), phototest.Encode(t, phototest.Ramp(160, 120, 255), phototest.Lossless)
 	widest := slices.Clone(jpg)
 	frame := bytes.Index(widest, []byte{0xFF, 0xC0})
 	copy(widest[frame+5:], []byte{0xFF, 0xFF, 0xFF, 0xFF})
@@ -46,8 +45,8 @@ func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *te
 		{"a body shorter than a JPEG's opening", []byte("\xFF\xD8"), 0},
 		{"an empty body", nil, 0},
 		{"a GIF", []byte("GIF89a not a picture"), 0},
-		{"a JPEG past the bound", phototest.Encode(phototest.Ramp(101, 19802, 255), 75), 2_000_002},
-		{"a PNG one pixel past", phototest.Encode(phototest.Ramp(1, maxPixels+1, 255), phototest.Lossless), maxPixels + 1},
+		{"a JPEG past the bound", phototest.Encode(t, phototest.Ramp(101, 19802, 255), 75), 2_000_002},
+		{"a PNG one pixel past", phototest.Encode(t, phototest.Ramp(1, maxPixels+1, 255), phototest.Lossless), maxPixels + 1},
 		{"a JPEG declaring 65535 × 65535, the most its header holds", widest, 65535 * 65535},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -68,14 +67,14 @@ func TestProcessDecodesAtThePixelBoundAndRefusesPastItAndPastThirtyTwoBits(t *te
 			}
 		})
 	}
-	if _, err := Process(phototest.Encode(phototest.Ramp(1, maxPixels, 255), phototest.Lossless), 1, 1); err != nil {
+	if _, err := Process(phototest.Encode(t, phototest.Ramp(1, maxPixels, 255), phototest.Lossless), 1, 1); err != nil {
 		t.Errorf("a PNG declaring exactly the decode bound: Process err = %v, want none", err)
 	}
 }
 
 func TestProcessRefusesAPhotoTooWideForAJPEGToHold(t *testing.T) {
 	const jpegWidthLimit = 65535
-	body := phototest.Encode(phototest.Ramp(jpegWidthLimit+1, 1, 255), phototest.Lossless)
+	body := phototest.Encode(t, phototest.Ramp(jpegWidthLimit+1, 1, 255), phototest.Lossless)
 
 	served, err := Process(body, jpegWidthLimit+1, 1)
 
@@ -87,15 +86,15 @@ func TestProcessRefusesAPhotoTooWideForAJPEGToHold(t *testing.T) {
 // FuzzProcessPhoto drives Process with bytes and a box (`check-fuzz`, docs/CI.md § Backend
 // fuzz) and asserts it returns without panicking or hanging, for every box a module admits.
 func FuzzProcessPhoto(f *testing.F) {
-	f.Add(phototest.Encode(phototest.Ramp(8, 8, 255), 75), 4, 4)
-	f.Add(phototest.Encode(phototest.Ramp(8, 8, 255), phototest.Lossless), 4, 4)
+	f.Add(phototest.Encode(f, phototest.Ramp(8, 8, 255), 75), 4, 4)
+	f.Add(phototest.Encode(f, phototest.Ramp(8, 8, 255), phototest.Lossless), 4, 4)
 
 	f.Fuzz(func(t *testing.T, body []byte, width, height int) {
 		if width < 1 || height < 1 {
 			return
 		}
 		fuzztest.RunWithin(t, "FuzzProcessPhoto", func() error {
-			errtest.Ignore(Process(body, width, height))
+			_, _ = Process(body, width, height) //nolint:errcheck // the target is judged by hang or panic, and Process refuses most inputs
 			return nil
 		})
 	})
@@ -116,7 +115,7 @@ func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows(t *testing
 			"one pixel shorter than the box":  image.Pt(box.X, box.Y-1),
 		} {
 			source := cover(photograph(), size)
-			for encoding, body := range map[string][]byte{"lossless": phototest.Encode(source, phototest.Lossless), "a JPEG over the ceiling": phototest.Encode(source, 100)} {
+			for encoding, body := range map[string][]byte{"lossless": phototest.Encode(t, source, phototest.Lossless), "a JPEG over the ceiling": phototest.Encode(t, source, 100)} {
 				t.Run(fmt.Sprintf("%v, %s, %s", box, class, encoding), func(t *testing.T) {
 					if encoding != "lossless" && !overByteCeiling(body, size) {
 						t.Fatal("the source at quality 100 is not over the ceiling")
@@ -137,7 +136,7 @@ func TestProcessServesTheCentredCutAtTheBoxOrAsLargeAsTheSourceAllows(t *testing
 		box := boxes[0]
 		source := phototest.Ramp(900, 300, 255)
 
-		served, err := Process(phototest.Encode(source, phototest.Lossless), box.X, box.Y)
+		served, err := Process(phototest.Encode(t, source, phototest.Lossless), box.X, box.Y)
 		photo, _ := phototest.Decoded(served)
 
 		if err != nil {

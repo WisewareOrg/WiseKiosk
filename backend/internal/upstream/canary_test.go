@@ -9,7 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 // canaryQuery is the second outbound placement the canary supplier puts the
@@ -51,7 +52,7 @@ func canaryHandler(s *Supplier) http.Handler {
 // package writes: a served payload, each failure, and the paths no route serves
 // (ADR 0023 rev 2).
 func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 
 	t.Run("a resolved secret reaches the upstream and no client surface", func(t *testing.T) {
 		canarytest.Plant(t, keyName)

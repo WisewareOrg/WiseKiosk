@@ -12,8 +12,8 @@ import (
 	"testing"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
 )
 
 // roundTripFunc is a transport written as a function.
@@ -300,7 +300,11 @@ func TestMainExitsWithWhatRunReturnsOverTheProcessArgumentsAndStderr(t *testing.
 	if exitCode != 2 {
 		t.Errorf("main exited with %d, want 2 for a flag run does not know", exitCode)
 	}
-	if written, err := os.ReadFile(stderr.Name()); err != nil || !strings.Contains(string(written), "no-such-flag") {
-		t.Errorf("stderr = %q, %v, want the flag named", written, err)
+	written, err := os.ReadFile(stderr.Name())
+	if err != nil {
+		t.Fatalf("reading stderr: %v", err)
+	}
+	if !strings.Contains(string(written), "no-such-flag") {
+		t.Errorf("stderr = %q, want the flag named", written)
 	}
 }

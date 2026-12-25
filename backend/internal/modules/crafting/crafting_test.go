@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting/craftingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/craftingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
 )
 
 func titlesOf(projects []project) []string {
@@ -35,7 +35,7 @@ func TestAPostFiledAsOtherThanAMadeProjectOrWithNoPhotoIsLeftOut(t *testing.T) {
 		{Title: "off the image host", Categories: []string{"Free Patterns"}, Photo: "https://example.com/a.jpg"},
 		{Title: "last", Categories: []string{"Free Patterns"}},
 	}
-	candidates, err := parseFeed(craftingtest.Feed(items...))
+	candidates, err := parseFeed(craftingtest.Feed(t, items...))
 	if err != nil {
 		t.Fatalf("parseFeed err = %v, want none", err)
 	}
@@ -102,7 +102,7 @@ func TestATitleWordMarksAPostOnlyAsAWholeWord(t *testing.T) {
 func parsedPost(t *testing.T, post craftingtest.Item) []project {
 	t.Helper()
 
-	got, err := parseFeed(craftingtest.Feed(post))
+	got, err := parseFeed(craftingtest.Feed(t, post))
 	if err != nil {
 		t.Fatalf("parseFeed err = %v, want none", err)
 	}
@@ -113,7 +113,7 @@ func parsedPost(t *testing.T, post craftingtest.Item) []project {
 // a hand-written feed, and asserts two calls on the same bytes agree and every candidate's photo is
 // a path on the image host.
 func FuzzParseFeed(f *testing.F) {
-	f.Add(craftingtest.Feed(
+	f.Add(craftingtest.Feed(f,
 		craftingtest.Item{Title: "k1", Categories: []string{"Free Patterns"}},
 		craftingtest.Item{Title: "k2", Categories: []string{"Knitting Tutorials"}},
 		craftingtest.Item{Title: "k3", Photo: craftingtest.NoPhoto},

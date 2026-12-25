@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 // The outcome table is the one place a failure becomes a status and a wire body.
@@ -196,7 +196,7 @@ func TestNoTwoCausesShareASpelling(t *testing.T) {
 // A module returning an error no row names is a module bug. It is logged with the
 // module named and answered as an undistinguished failure, not left unwritten.
 func TestAnOutcomeNoCaseNamesIsStillRenderable(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 
 	recorder := answered(failingWith("readings", errors.New("a module bug")))
 

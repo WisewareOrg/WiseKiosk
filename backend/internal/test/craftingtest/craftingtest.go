@@ -7,9 +7,14 @@ import (
 	"bytes"
 	"encoding/xml"
 	"fmt"
-
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
+
+// TB is the part of [testing.TB] the helpers use; a *testing.T and a *testing.F satisfy it. It is declared
+// here because a file not named *_test.go does not import the testing package.
+type TB interface {
+	Helper()
+	Fatalf(format string, args ...any)
+}
 
 // ImageHost is the host the publisher names its photos on.
 const ImageHost = "irepo.primecp.com"
@@ -37,27 +42,31 @@ func PlainItems(prefix string, n int) []Item {
 	return items
 }
 
-func escaped(text string) string {
+func escaped(t TB, text string) string {
+	t.Helper()
 	var out bytes.Buffer
-	errtest.Check(xml.EscapeText(&out, []byte(text)))
+	if err := xml.EscapeText(&out, []byte(text)); err != nil {
+		t.Fatalf("escaping %q: %v", text, err)
+	}
 	return out.String()
 }
 
 // Feed is an RSS feed of the items, newest first: channel > item with title, category and
 // enclosure@url.
-func Feed(items ...Item) []byte {
+func Feed(t TB, items ...Item) []byte {
+	t.Helper()
 	var out bytes.Buffer
 	out.WriteString(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>`)
 	for _, item := range items {
-		out.WriteString("<item><title>" + escaped(item.Title) + "</title>")
+		out.WriteString("<item><title>" + escaped(t, item.Title) + "</title>")
 		for _, category := range item.Categories {
-			out.WriteString("<category>" + escaped(category) + "</category>")
+			out.WriteString("<category>" + escaped(t, category) + "</category>")
 		}
 		if item.Photo == "" {
 			item.Photo = PhotoURL(item.Title)
 		}
 		if item.Photo != NoPhoto {
-			out.WriteString(`<enclosure url="` + escaped(item.Photo) + `"/>`)
+			out.WriteString(`<enclosure url="` + escaped(t, item.Photo) + `"/>`)
 		}
 		out.WriteString("</item>")
 	}

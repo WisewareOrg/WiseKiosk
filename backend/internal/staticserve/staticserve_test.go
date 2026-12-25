@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 const indexBody = "<!doctype html><div id=\"app\"></div>"
@@ -187,7 +187,7 @@ func (fsys closeFailingFS) Open(name string) (http.File, error) {
 }
 
 func TestAFileThatWillNotCloseIsLoggedAndWhatItHeldIsServed(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 	dir := t.TempDir()
 	treeFile(t, dir, "assets/app.js", "console.log(1)")
 

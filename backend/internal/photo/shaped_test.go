@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/phototest"
 	"golang.org/x/image/draw"
 )
 

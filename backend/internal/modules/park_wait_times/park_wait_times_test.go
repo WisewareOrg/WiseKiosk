@@ -20,8 +20,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -1162,7 +1161,7 @@ func FuzzShapeSchedule(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, body []byte) {
 		fuzztest.RunWithin(t, "FuzzShapeSchedule", func() error {
-			errtest.Ignore(shapeSchedule(body, now))
+			_, _, _ = shapeSchedule(body, now) //nolint:errcheck // the target is judged by hang or panic, not by the refusal it returns
 			return nil
 		})
 	})

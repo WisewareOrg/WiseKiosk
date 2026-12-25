@@ -16,8 +16,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
 )
 
 // captured is the recorded response every shaping case runs against: one real
@@ -809,7 +808,7 @@ func FuzzValidate(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, lat, lon float64) {
 		fuzztest.RunWithin(t, "FuzzValidate", func() error {
-			errtest.Ignore(validate(point(lat, lon)))
+			_ = validate(point(lat, lon)) //nolint:errcheck // the target is judged by hang or panic, not by the refusal it returns
 			return nil
 		})
 	})

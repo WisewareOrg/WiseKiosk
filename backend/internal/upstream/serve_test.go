@@ -2,7 +2,6 @@ package upstream
 
 import (
 	"context"
-	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -10,8 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 // TestNonConformingParametersAreRejectedWithNoUpstreamCall reads the rejection
@@ -161,7 +159,9 @@ func TestARouteWithAWriteAnswersASuccessThroughItAndAFailureAsTheFrameworks(t *t
 		},
 		Write: func(w http.ResponseWriter, payload string) {
 			w.Header().Set("Content-Type", "text/plain")
-			errtest.Ignore(w.Write([]byte("wrote " + payload)))
+			if _, err := w.Write([]byte("wrote " + payload)); err != nil {
+				t.Errorf("writing the answer: %v", err)
+			}
 		},
 	}
 
@@ -295,19 +295,10 @@ func TestACallerWhoseContextEndedIsStillAnswered(t *testing.T) {
 	waitFor(t, "the abandoned flight to reach the source", func() bool { return mock.count() >= 1 })
 }
 
-// refusingWriter is a response writer whose body write fails.
-type refusingWriter struct{ header http.Header }
-
-func (w refusingWriter) Header() http.Header { return w.header }
-func (refusingWriter) WriteHeader(int)       {}
-func (refusingWriter) Write([]byte) (int, error) {
-	return 0, errors.New("refusingWriter: the client is gone")
-}
-
 func TestAnAnswerTheClientWillNotTakeIsLoggedAndWritesNothingElse(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 
-	writeEncoded(refusingWriter{header: http.Header{}}, http.StatusOK, []byte(`{}`))
+	writeEncoded(&logtest.RefusingWriter{}, http.StatusOK, []byte(`{}`))
 
 	if !strings.Contains(logged.String(), "writing the response") {
 		t.Errorf("log = %q, want the failed write", logged)

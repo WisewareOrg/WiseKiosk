@@ -19,12 +19,6 @@ const HangBudget = time.Second
 // only from the goroutine running the test.
 func RunWithin(t TB, name string, fn func() error) {
 	t.Helper()
-	runWithin(t, HangBudget, name, fn)
-}
-
-// runWithin is RunWithin under a budget the helper's own test chooses.
-func runWithin(t TB, budget time.Duration, name string, fn func() error) {
-	t.Helper()
 
 	done := make(chan error, 1)
 	go func() {
@@ -36,7 +30,7 @@ func runWithin(t TB, budget time.Duration, name string, fn func() error) {
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-	case <-time.After(budget):
-		t.Fatalf("%s did not return within %s", name, budget)
+	case <-time.After(HangBudget):
+		t.Fatalf("%s did not return within %s", name, HangBudget)
 	}
 }

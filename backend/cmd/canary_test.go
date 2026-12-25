@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -58,7 +58,9 @@ func newKeyedSource(t *testing.T) *keyedSource {
 		source.mu.Unlock()
 
 		w.WriteHeader(status)
-		errtest.Ignore(fmt.Fprint(w, answer))
+		if _, err := fmt.Fprint(w, answer); err != nil {
+			t.Errorf("writing the answer: %v", err)
+		}
 	}))
 	t.Cleanup(source.server.Close)
 	return source
@@ -162,7 +164,7 @@ func servedTree(t *testing.T) string {
 // the captured log output (ADR 0023 rev 2).
 func TestNoSecretValueReachesAnyServedSurface(t *testing.T) {
 	canarytest.Plant(t, canaryKeyName)
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 
 	source := newKeyedSource(t)
 	transport := upstream.NewTransport()

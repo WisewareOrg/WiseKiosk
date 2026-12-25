@@ -17,8 +17,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/phototest"
 )
 
 // Own is a box larger than every photo a World stages, so a photo asked at it comes out at its own
@@ -37,11 +36,20 @@ type Served struct {
 // Request is one request the World received: its address and a clone of its headers.
 type Request struct {
 	URL    string
+	Host   string
 	Header http.Header
+}
+
+// TB is the part of [testing.TB] the helpers use; a *testing.T satisfies it. It is declared here because
+// a file not named *_test.go does not import the testing package.
+type TB interface {
+	Helper()
+	Fatalf(format string, args ...any)
 }
 
 // World is the staged hosts.
 type World struct {
+	t        TB
 	mu       sync.Mutex
 	answers  map[string]Served
 	asks     map[string]int
@@ -51,8 +59,8 @@ type World struct {
 }
 
 // New returns a World with nothing staged.
-func New() *World {
-	return &World{answers: map[string]Served{}, asks: map[string]int{}, sides: map[string]int{}}
+func New(t TB) *World {
+	return &World{t: t, answers: map[string]Served{}, asks: map[string]int{}, sides: map[string]int{}}
 }
 
 // ServePhoto answers address with a square JPEG whose side, at least 30, no other photo the World
@@ -62,7 +70,7 @@ func (w *World) ServePhoto(address string) {
 	side := cmp.Or(w.sides[address], 30+len(w.sides))
 	w.sides[address] = side
 	w.mu.Unlock()
-	w.Serve(address, Served{Body: phototest.Encode(phototest.Ramp(side, side, 255), 75)})
+	w.Serve(address, Served{Body: phototest.Encode(w.t, phototest.Ramp(side, side, 255), 75)})
 }
 
 // PhotoOf is the address of the photo ServePhoto served whose side body decodes to as a JPEG, or ""
@@ -91,7 +99,7 @@ func (w *World) RoundTrip(r *http.Request) (*http.Response, error) {
 	address := r.URL.String()
 	w.mu.Lock()
 	w.asks[address]++
-	w.requests = append(w.requests, Request{URL: address, Header: r.Header.Clone()})
+	w.requests = append(w.requests, Request{URL: address, Host: r.URL.Host, Header: r.Header.Clone()})
 	answer, staged := w.answers[address]
 	w.mu.Unlock()
 
@@ -145,15 +153,15 @@ func (w *World) Seen() []Request {
 	defer w.mu.Unlock()
 	out := make([]Request, len(w.requests))
 	for i, r := range w.requests {
-		out[i] = Request{URL: r.URL, Header: r.Header.Clone()}
+		out[i] = Request{URL: r.URL, Host: r.Host, Header: r.Header.Clone()}
 	}
 	return out
 }
 
 // Answered is what one exchange with a route measured: its status; its outcome, the card's name for
-// a 200, "none" for a 204, "unreadable" for a 200 that is not exactly a card, or the failure's
-// cause; a 200's card, read strictly so a field beyond the card's leaves it nil; and the answer as
-// the route wrote it.
+// a 200, "none" for a 204, "unreadable" for a 200 that is not exactly a card or a failure whose
+// body is not JSON, or the failure's cause; a 200's card, read strictly so a field beyond the
+// card's leaves it nil; and the answer as the route wrote it.
 type Answered[Card any] struct {
 	Status   int
 	Outcome  string
@@ -175,8 +183,8 @@ type Route[Request, Card any] struct {
 }
 
 // NewRoute is the route build makes over a new World, posted to at path; name is a card's name.
-func NewRoute[Request, Card any](build func(http.RoundTripper) http.HandlerFunc, path string, name func(Card) string) *Route[Request, Card] {
-	w := New()
+func NewRoute[Request, Card any](t TB, build func(http.RoundTripper) http.HandlerFunc, path string, name func(Card) string) *Route[Request, Card] {
+	w := New(t)
 	return &Route[Request, Card]{World: w, serve: build(w), path: path, name: name}
 }
 
@@ -192,7 +200,11 @@ func (r *Route[Request, Card]) AskWithin(ctx context.Context, request Request) A
 
 // post posts body, encoded as JSON, carried by ctx, and measures the answer.
 func (r *Route[Request, Card]) post(ctx context.Context, body any) Answered[Card] {
-	encoded := errtest.Must(json.Marshal(body))
+	r.t.Helper()
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		r.t.Fatalf("encoding the request: %v", err)
+	}
 	recorder := httptest.NewRecorder()
 	r.serve(recorder, httptest.NewRequest(http.MethodPost, r.path, bytes.NewReader(encoded)).WithContext(ctx))
 
@@ -207,8 +219,11 @@ func (r *Route[Request, Card]) post(ctx context.Context, body any) Answered[Card
 		got.Outcome = "unreadable"
 	case recorder.Code != http.StatusNoContent:
 		var failure struct{ Cause string }
-		errtest.Ignore(json.Unmarshal(recorder.Body.Bytes(), &failure))
-		got.Outcome = failure.Cause
+		if json.Unmarshal(recorder.Body.Bytes(), &failure) != nil {
+			got.Outcome = "unreadable"
+		} else {
+			got.Outcome = failure.Cause
+		}
 	}
 	return got
 }

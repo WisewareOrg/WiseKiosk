@@ -16,12 +16,11 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/hosttest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/phototest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/campingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/hosttest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/phototest"
 )
 
 const (
@@ -53,6 +52,7 @@ func photosAt(campground string, numbers ...int) []string {
 type world struct {
 	*hosttest.Route[boundary.CampingRequest, boundary.CampingPayload]
 	script []int
+	t      testing.TB
 }
 
 // newWorld is the world whose draws are scripted by draws.
@@ -63,11 +63,11 @@ func newSeededWorld(t testing.TB) *world { return build(t, rand.New(rand.NewPCG(
 
 func build(t testing.TB, pick func(int) int) *world {
 	canarytest.Plant(t, keyName)
-	w := &world{}
+	w := &world{t: t}
 	if pick == nil {
 		pick = w.pick
 	}
-	w.Route = hosttest.NewRoute[boundary.CampingRequest](func(hosts http.RoundTripper) http.HandlerFunc { return newRoute(hosts, pick).PostAPICamping },
+	w.Route = hosttest.NewRoute[boundary.CampingRequest](t, func(hosts http.RoundTripper) http.HandlerFunc { return newRoute(hosts, pick).PostAPICamping },
 		"/api/camping", func(card boundary.CampingPayload) string { return card.Name })
 	w.stage(campingtest.CampgroundN(1), campingtest.CampgroundN(2), campingtest.CampgroundN(3), campingtest.CampgroundN(4), campingtest.CampgroundN(5), campingtest.CampgroundN(6))
 	return w
@@ -88,10 +88,10 @@ func (w *world) pick(n int) int {
 // stage answers the list request with records, each record's park if none is staged, and each of
 // its photos on the image host.
 func (w *world) stage(records ...campingtest.Record) {
-	w.Serve(listURL, hosttest.Served{Body: campingtest.List(records...)})
+	w.Serve(listURL, hosttest.Served{Body: campingtest.List(w.t, records...)})
 	for _, r := range records {
 		if w.Staged(parkURL(r.ParkCode)) == nil {
-			w.Serve(parkURL(r.ParkCode), hosttest.Served{Body: campingtest.Park(r.ParkCode, "Park "+r.ParkCode, "About "+r.ParkCode+".", "UT")})
+			w.Serve(parkURL(r.ParkCode), hosttest.Served{Body: campingtest.Park(w.t, r.ParkCode, "Park "+r.ParkCode, "About "+r.ParkCode+".", "UT")})
 		}
 		for _, image := range r.Images {
 			if path, ok := strings.CutPrefix(image, campingtest.PhotoAddress("")); ok {
@@ -183,7 +183,7 @@ func FuzzValidatePlace(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, position, photos, width, height int) {
 		fuzztest.RunWithin(t, "FuzzValidatePlace", func() error {
-			errtest.Ignore(validatePlace(boundary.CampingRequest{Position: position, Photos: photos, Width: width, Height: height}))
+			_ = validatePlace(boundary.CampingRequest{Position: position, Photos: photos, Width: width, Height: height}) //nolint:errcheck // the target is judged by hang or panic, not by the refusal it returns
 			return nil
 		})
 	})
@@ -495,7 +495,7 @@ func TestEveryPlaceGetsADifferentCampgroundAndAShortListIsShownWholeOverDays(t *
 
 	t.Run("fewer campgrounds than places", func(t *testing.T) {
 		w := newSeededWorld(t)
-		w.Serve(listURL, hosttest.Served{Body: campingtest.List(campingtest.CampgroundN(1), campingtest.CampgroundN(2))})
+		w.Serve(listURL, hosttest.Served{Body: campingtest.List(t, campingtest.CampgroundN(1), campingtest.CampgroundN(2))})
 
 		got := w.Outcomes(requestsFor(3, 1)...)
 
@@ -587,8 +587,8 @@ func TestAPhotoAndTheListAreAdmittedAtTheirCeilingsAndRefusedOneByteOver(t *test
 		fill          byte
 		ceiling       int64
 	}{
-		{"a photo", photoAt("/c1/p1.jpg"), phototest.Encode(phototest.Ramp(40, 40, 255), phototest.Lossless), 0, photoConfig().MaxBytes},
-		{"a list", listURL, campingtest.List(campingtest.CampgroundN(1)), ' ', Config().MaxBytes},
+		{"a photo", photoAt("/c1/p1.jpg"), phototest.Encode(t, phototest.Ramp(40, 40, 255), phototest.Lossless), 0, photoConfig().MaxBytes},
+		{"a list", listURL, campingtest.List(t, campingtest.CampgroundN(1)), ' ', Config().MaxBytes},
 	} {
 		for over, want := range []string{"c1", "oversize"} {
 			t.Run(fmt.Sprintf("%s %d over", row.name, over), func(t *testing.T) {

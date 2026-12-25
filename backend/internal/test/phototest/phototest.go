@@ -11,21 +11,31 @@ import (
 	"image/png"
 	"math"
 	"slices"
-
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
+
+// TB is the part of [testing.TB] the helpers use; a *testing.T and a *testing.F satisfy it. It is declared
+// here because a file not named *_test.go does not import the testing package.
+type TB interface {
+	Helper()
+	Fatalf(format string, args ...any)
+}
 
 // Lossless asks Encode for a PNG.
 const Lossless = 0
 
 // Encode is img as a PNG where quality is Lossless, or else as a JPEG at quality, encoded with the
 // standard library.
-func Encode(img image.Image, quality int) []byte {
+func Encode(t TB, img image.Image, quality int) []byte {
+	t.Helper()
 	var out bytes.Buffer
+	var err error
 	if quality == Lossless {
-		errtest.Check(png.Encode(&out, img))
+		err = png.Encode(&out, img)
 	} else {
-		errtest.Check(jpeg.Encode(&out, img, &jpeg.Options{Quality: quality}))
+		err = jpeg.Encode(&out, img, &jpeg.Options{Quality: quality})
+	}
+	if err != nil {
+		t.Fatalf("encoding the photo: %v", err)
 	}
 	return out.Bytes()
 }

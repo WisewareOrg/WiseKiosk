@@ -17,8 +17,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 // The standing liveness canary: an identical request inside the TTL costs
@@ -393,7 +393,9 @@ func TestCallersRacingOneUncachedTargetMakeOneUpstreamCall(t *testing.T) {
 		for range callers {
 			callersDone.Go(func() {
 				<-start
-				errtest.Ignore(fetched(s, target))
+				if _, err := fetched(s, target); err != nil {
+					t.Errorf("Get(%q) returned %v, want a body", target, err)
+				}
 			})
 		}
 		close(start)
@@ -466,7 +468,15 @@ func TestOneHangingSourceDoesNotStallAnother(t *testing.T) {
 	stalled := make(chan struct{})
 	go func() {
 		defer close(stalled)
-		errtest.Ignore(fetched(hanging, "https://hanging.test/q"))
+		_, err := fetched(hanging, "https://hanging.test/q")
+		var failure *Error
+		if !errors.As(err, &failure) {
+			t.Errorf("Get of the hanging host returned %v, want the failure of the released exchange", err)
+			return
+		}
+		if failure.Outcome != Unreachable {
+			t.Errorf("Get of the hanging host failed as %v, want Unreachable", failure.Outcome)
+		}
 	}()
 	<-entered
 
@@ -701,7 +711,7 @@ func TestATargetThatIsNotAnAddressIsUnreachableAndCostsNoCall(t *testing.T) {
 }
 
 func TestABodyThatWillNotCloseIsLoggedAndTheAnswerStands(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 	transport := roundTrip(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: http.StatusOK, Body: unclosable{strings.NewReader(`{"reading":42}`)}, Header: http.Header{}}, nil
 	})
@@ -744,7 +754,9 @@ func newHeldSource(t *testing.T, expected int) *heldSource {
 		case <-allArrived:
 		case <-time.After(time.Second):
 		}
-		errtest.Ignore(fmt.Fprint(w, `{"reading":42}`))
+		if _, err := fmt.Fprint(w, `{"reading":42}`); err != nil {
+			t.Errorf("writing the answer: %v", err)
+		}
 	}))
 	held.Config.ConnState = func(_ net.Conn, state http.ConnState) {
 		if state == http.StateNew {

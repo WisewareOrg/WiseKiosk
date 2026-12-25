@@ -6,9 +6,14 @@ package campingtest
 import (
 	"encoding/json"
 	"fmt"
-
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
 )
+
+// TB is the part of [testing.TB] the helpers use; a *testing.T and a *testing.F satisfy it. It is declared
+// here because a file not named *_test.go does not import the testing package.
+type TB interface {
+	Helper()
+	Fatalf(format string, args ...any)
+}
 
 // ImageHost is the host the source names its photos on.
 const ImageHost = "www.nps.gov"
@@ -73,18 +78,29 @@ func (r Record) json() map[string]any {
 }
 
 // List is the source's answer to the campgrounds request for records.
-func List(records ...Record) []byte {
+func List(t TB, records ...Record) []byte {
+	t.Helper()
 	data := []map[string]any{}
 	for _, r := range records {
 		data = append(data, r.json())
 	}
-	return errtest.Must(json.Marshal(map[string]any{"total": fmt.Sprint(len(data)), "limit": "1000", "start": "0", "data": data}))
+	return marshal(t, map[string]any{"total": fmt.Sprint(len(data)), "limit": "1000", "start": "0", "data": data})
 }
 
 // Park is the source's answer to the parks request for one park.
-func Park(code, fullName, description, states string) []byte {
-	return errtest.Must(json.Marshal(map[string]any{"total": "1", "limit": "1", "start": "0", "data": []map[string]any{
+func Park(t TB, code, fullName, description, states string) []byte {
+	t.Helper()
+	return marshal(t, map[string]any{"total": "1", "limit": "1", "start": "0", "data": []map[string]any{
 		{"id": "park-" + code, "parkCode": code, "fullName": fullName, "description": description, "states": states,
 			"entranceFees": []map[string]any{{"cost": "SENTINEL-FEE"}}, "designation": "SENTINEL-DESIGNATION"},
-	}}))
+	}})
+}
+
+func marshal(t TB, body map[string]any) []byte {
+	t.Helper()
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("writing the source's answer: %v", err)
+	}
+	return encoded
 }

@@ -1,13 +1,12 @@
 package camping
 
 import (
-	"net/url"
 	"slices"
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/errtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 // TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute plants a known value through the
@@ -15,7 +14,7 @@ import (
 // captured log output for it, across the surfaces the route writes: a served card and the key
 // left unresolved (ADR 0023 rev 2).
 func TestNoSecretValueReachesAnyResponseOrLogOfTheCampingRoute(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 
 	t.Run("a served card", func(t *testing.T) {
 		w := newWorld(t)
@@ -73,11 +72,10 @@ type travel struct{ records, recordsWithKey, keyInAddress, image, imageKeyInHead
 func (w *world) keyTravel() travel {
 	var got travel
 	for _, request := range w.Seen() {
-		address := errtest.Must(url.Parse(request.URL))
 		if strings.Contains(request.URL, canarytest.Value) {
 			got.keyInAddress++
 		}
-		switch address.Host {
+		switch request.Host {
 		case "developer.nps.gov":
 			got.records++
 			if request.Header.Get("X-Api-Key") == canarytest.Value {
