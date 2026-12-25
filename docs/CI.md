@@ -100,6 +100,15 @@ that reports without failing degrades to noise within a release.
   [`../scripts/cases/check-lint-frontend.md`](../scripts/cases/check-lint-frontend.md) and
   [`../scripts/cases/check-typecheck-frontend.md`](../scripts/cases/check-typecheck-frontend.md).
 
+`frontend/tsconfig.json` carries the compiler options of the shared TypeScript check's `strict.json`
+(`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`,
+`noFallthroughCasesInSwitch`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`,
+`noUnusedLocals`, `noUnusedParameters`, `allowUnreachableCode: false`, `allowUnusedLabels: false`), so
+ESLint's type-aware rules read the same types as `tsc`; its `include` also names `vite.config.*.ts`.
+`docs/site/` carries vitest, a `tsconfig.json` with the same options and `vite-plugin-docs-site.ts`
+with `vite-plugin-docs-site.test.ts`. The frontend unit tier runs under the Node the shared check
+provides as well as under the Node `mise.toml` pins.
+
 **TypeScript runs two versions side by side.** `typescript-eslint` refuses TS 7 and `svelte-check`'s
 own `--tsgo` mode requires TS 6 installed beside it — Microsoft's documented TS 7 side-by-side
 transition. So the `typescript` devDependency is the newest TS 6 release, exact-pinned, consumed by
@@ -219,6 +228,12 @@ over two Istanbul providers for the frontend:
   setting. Its completeness guard fails the run when a file either tier means to instrument carries
   no coverage at all, so a file neither tier still imports is caught rather than silently absent.
 
+These two bars are the repository's own. The `wise-ci` job's shared checks hold a further bar of
+their own, § *The wise-ci entry*'s: 100% per file, per package and in total for Go, over every package
+including generated code and test helper packages (`backend/.testcoverage.yml` still carries the
+90% bar and its exclusions, and is read by `check-coverage` alone), and 100% line and branch for each
+product Python file.
+
 Neither recipe needs the network or Docker. `check-coverage` is folded into `just verify`, and the
 recipe runs the backend command then the frontend commands in sequence, stopping at the first one
 under its bar — a run where the backend fails does not reach the frontend commands. After both
@@ -302,6 +317,17 @@ types**, TypeScript's **client and types** — is generated from it
 generated file is absent, and never committed. A fresh checkout never carries either
 generated file, so every build regenerates both before anything downstream reads them: there is no
 committed copy for a schema edit, a hand-edit, or a generator version bump to drift from.
+
+- **Installing the tools generates them.** `mise.toml` sets `experimental = true`, which its
+  `postinstall` hook needs, and the hook runs
+  `just boundary-install _boundary-go-gen _boundary-node-gen`. The shared checks read a clean checkout,
+  so `mise install` writes the untracked Go boundary file, the TypeScript client and the configuration
+  types where they are missing.
+- **`backend/oapi-codegen.yaml` and `backend/oapi-templates/` generate the types and the route table
+  and nothing more.** `skip-enum-validate` omits the enum validators, and the two templates
+  (`server-handler.tmpl`, `server-middleware.tmpl`) replace the per-route wrappers, the middleware
+  chain and the parameter-error types with the route registration alone, because no route binds a
+  parameter.
 
 - **Routes are inside what is generated.** Because each side's route table is generated rather than
   written, a path that moves in the schema moves identically on both sides — the case a types-only
@@ -619,7 +645,7 @@ release whose signature or attestation failed to verify.
   rather than authoring another. Recorded in
   [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
-  from `vite.config.render.ts` but previews it rather than serving it from the dev server, under the
+  from `vite.render.config.ts` but previews it rather than serving it from the dev server, under the
   backend's served headers (#266 security response headers): it runs the example-configuration and emission specs and the image-policy spec, an image drawn
   from a `blob:` URL as the mood boards draw their photos (cited by crafting's TST113<!-- A project's photo decodes and displays under the display's shipped policy --> and camping's
   TST142<!-- A photo carried in the camping answer decodes and displays under the display's shipped policy -->), and fails on a console warning of a rejected policy directive or an unrecognised
@@ -1089,7 +1115,18 @@ here. A check named as an argument, `uv run --locked wise-ci <check>`, runs alon
 pull request or the repository's live settings run only in the `wise-ci` job, and read as not run locally.
 
 **The Python standard applies to every tracked `.py` file**: the `python` check runs over all of them, `scripts/` and `docs/requirements/` included, rather than over a
-package. A file added anywhere in the tree is inside it from its first commit.
+package. A file added anywhere in the tree is inside it from its first commit. Every tracked `.py`
+file whose name carries no test word is product code and is held at 100% line and branch coverage by
+the `*_test.py` tests pytest collects; a helper such as `mock_*.py` or `scripts/publish/publish_mock.py`
+is test code. `pytest` and `coverage` are pinned among the root `pyproject.toml`'s dev dependencies.
+
+**The Go and TypeScript checks run over the whole tree too.** The Go check's coverage bar is 100% per
+file, per package and in total, over every package, generated code and test helper packages included.
+For TypeScript the shared knip step runs once, at the repository root, and finds the workspaces
+`frontend`, `docs/site` and `docs/architecture` through a root `package.json` (a name and `private`
+only) and `pnpm-workspace.yaml`. They are not an npm workspace: each package keeps its own lockfile and
+`npm ci` stays per package. The `wise-ci` job's `mise-action` step runs `mise.toml`'s `postinstall`
+hook, which generates the untracked boundary files (§ *Generated boundary contract*).
 
 ## Gate wiring
 

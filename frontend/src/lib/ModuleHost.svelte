@@ -1,4 +1,7 @@
-<!-- @component One placement of one module: the module drawn with its payload, or in its place the line that reports it as stopped. -->
+<!--
+  @component One placement of one module: the module drawn with its payload, or in its place the line that reports it
+  as stopped.
+-->
 
 <script lang="ts">
   import type { ModuleOptions } from '../config/types';

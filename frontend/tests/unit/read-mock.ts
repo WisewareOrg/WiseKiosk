@@ -34,11 +34,14 @@ export const rejected = (reason: () => unknown): Answer => ({
 /** A network failure, as a request that never reached its place throws. */
 export const network = (): TypeError => new TypeError('network');
 /** The reading a read hands the host over `entries`. */
-export const reading = (...entries: unknown[]) => ({ status: 200, data: { entries } });
+export const reading = (...entries: unknown[]): { status: number; data: { entries: unknown[] } } => ({
+  status: 200,
+  data: { entries },
+});
 /** The platform's own base64 of `bytes`, as a payload carries a photo. */
-export const base64 = (bytes: string) => Buffer.from(bytes).toString('base64');
+export const base64 = (bytes: string): string => Buffer.from(bytes).toString('base64');
 
-const timedOut = () => new DOMException('the request’s deadline', 'TimeoutError');
+const timedOut = (): DOMException => new DOMException('the request’s deadline', 'TimeoutError');
 
 /** A module's read as the host calls it. */
 type Read = (config: ModuleOptions, options?: RequestInit) => Promise<unknown>;
@@ -61,15 +64,15 @@ export interface ReadMockOptions<Body> {
 /** The page's surroundings for one case: a mocked clock, its photo box, its route, its object URLs. */
 export class ReadMock<Body> {
   /** Each place's answer, by key; a place with none answers `defaultReply` at once, its photo new on each pass. */
-  answers = new Map<string, Answer>();
+  answers: Map<string, Answer> = new Map<string, Answer>();
   passes = 0;
   /** The document's font loading. */
-  fonts = { ready: Promise.resolve() as Promise<unknown> };
+  fonts: { ready: Promise<unknown> } = { ready: Promise.resolve() };
   asked: Body[] = [];
   created: string[] = [];
   revoked: string[] = [];
   /** The box the photo element is drawn in, as the page measures it. */
-  box = { width: 300.5, height: 200.5 };
+  box: { width: number; height: number } = { width: 300.5, height: 200.5 };
   private readonly element: HTMLElement;
   private mounted: unknown;
   private isMounted = false;
@@ -146,7 +149,7 @@ export class ReadMock<Body> {
    * its deadline aborts, and returns what it settled with or threw; the photo element is registered
    * first unless `mounted` is false.
    */
-  async pass(config: ModuleOptions, { mounted = true } = {}): Promise<unknown> {
+  async pass(config: ModuleOptions, { mounted = true }: { mounted?: boolean } = {}): Promise<unknown> {
     if (mounted && !this.isMounted) this.mount(config);
     this.passes++;
     const host = new AbortController();

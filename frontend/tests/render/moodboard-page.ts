@@ -1,10 +1,19 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page, TestType } from '@playwright/test';
 
 import type { ModuleAnswer } from '../../src/lib/payload';
-import { advanceHostClock, expect, holdHostClock, render, serveModuleData, test } from './harness';
+import {
+  advanceHostClock,
+  expect,
+  holdHostClock,
+  render,
+  serveModuleData,
+  test,
+  type RenderTestArgs,
+  type RenderWorkerArgs,
+} from './harness';
 
 /** The host time the rotation specs hold the clock at. */
-export const HOST_TIME = new Date('2026-08-31T14:00:00Z');
+export const HOST_TIME: Date = new Date('2026-08-31T14:00:00Z');
 
 /**
  * A BMP one pixel high and `n + 1` wide, in base64 as a payload carries it: its width tells photo `n`
@@ -90,17 +99,17 @@ export class MoodBoardPage<Place, Fields> {
     this.module = module;
   }
 
-  get root() {
+  get root(): Locator {
     return this.page.locator(`[data-module="${this.module.module}"]`);
   }
 
   /** The module's element marked `data-<module>-<name>`. */
-  part(name: string) {
+  part(name: string): Locator {
     return this.root.locator(`[data-${this.module.module}-${name}]`);
   }
 
   /** The time since the page rendered, on the held clock. */
-  get now() {
+  get now(): number {
     return this.elapsed;
   }
 
@@ -125,7 +134,7 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /** Renders the module placed for `places` under the held clock, whatever it has been staged to answer. */
-  async render(places: readonly Place[], { intervalS, region = 'middle_center' }: Placement = {}) {
+  async render(places: readonly Place[], { intervalS, region = 'middle_center' }: Placement = {}): Promise<void> {
     await holdHostClock(this.page, HOST_TIME);
     await render(this.page, {
       modules: [{ region, module: this.module.module, options: this.module.options(places, intervalS) }],
@@ -142,7 +151,7 @@ export class MoodBoardPage<Place, Fields> {
   }
 
   /** Advances the held clock to `ms` since the page rendered. */
-  async advanceTo(ms: number) {
+  async advanceTo(ms: number): Promise<void> {
     await advanceHostClock(this.page, ms - this.elapsed);
     this.elapsed = ms;
   }
@@ -165,7 +174,10 @@ export class MoodBoardPage<Place, Fields> {
    * the loading line was drawn while none had come back, the turn shown once the first has, and the
    * loading and unavailable lines still in the document then.
    */
-  async firstToComeBack(places: readonly Place[], placement: Placement = {}) {
+  async firstToComeBack(
+    places: readonly Place[],
+    placement: Placement = {},
+  ): Promise<{ loadingWhileNoneCameBack: boolean; turn: Turn<Fields>; loading: number; unavailable: number }> {
     const staged = await this.stage(places);
     const releaseFirst = staged.hold(0);
     staged.hold(1);
@@ -185,7 +197,7 @@ export class MoodBoardPage<Place, Fields> {
    * The next read, answered from `places`: every body it asked once it had asked each place, and the
    * turn shown `PAST` after its landing.
    */
-  async nextRead(places: readonly Place[]) {
+  async nextRead(places: readonly Place[]): Promise<{ bodies: unknown[]; turn: Turn<Fields> }> {
     const landing = (Math.floor(this.elapsed / this.module.readIntervalMs) + 1) * this.module.readIntervalMs;
     const staged = await this.stage(places);
     await this.advanceTo(landing + MoodBoardPage.PAST);
@@ -238,7 +250,9 @@ export class MoodBoardPage<Place, Fields> {
 }
 
 /** The render tier's `test`, with `board`: the module's mood-board page. */
-export function boardTest<Place, Fields>(module: BoardModule<Place, Fields>) {
+export function boardTest<Place, Fields>(
+  module: BoardModule<Place, Fields>,
+): TestType<RenderTestArgs & { board: MoodBoardPage<Place, Fields> }, RenderWorkerArgs> {
   return test.extend<{ board: MoodBoardPage<Place, Fields> }>({
     board: async ({ page }, use) => use(new MoodBoardPage(page, module)),
   });

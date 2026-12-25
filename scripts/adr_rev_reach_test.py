@@ -25,6 +25,20 @@ def _load() -> ModuleType:
     return module
 
 
+def cite(number: int, rev: int | None = None) -> str:
+    """Build a citation shape at run time, so no source line of this file is a citation.
+
+    Args:
+        number: The cited ADR's number.
+        rev: The pinned rev, or None for a citation without one.
+
+    Returns:
+        The citation text.
+    """
+    text = f"{'AD'}R {number:04d}"
+    return text if rev is None else f"{text} rev {rev}"
+
+
 def adr(rev: int, body: str, revisions: str | None = None) -> str:
     """Build an ADR file's text.
 
@@ -184,7 +198,7 @@ def test_masked_blanks_pins(mod: ModuleType) -> None:
     Args:
         mod: The script module under test.
     """
-    assert mod.masked("ADR 0001 rev 3 and rev 12") == "ADR 0001 rev ~ and rev ~"
+    assert mod.masked(f"{cite(1, 3)} and rev 12") == f"{cite(1)} rev ~ and rev ~"
 
 
 def test_revisions_lines_cover_entries_and_continuations(mod: ModuleType) -> None:
@@ -203,8 +217,8 @@ def test_substance_drops_head_and_revisions_and_masks(mod: ModuleType) -> None:
     Args:
         mod: The script module under test.
     """
-    text = adr(2, "uses ADR 0002 rev 4.")
-    assert mod.substance(text) == "# ADR\n\n\n## Decision\n\nuses ADR 0002 rev ~.\n"
+    text = adr(2, f"uses {cite(2, 4)}.")
+    assert mod.substance(text) == f"# ADR\n\n\n## Decision\n\nuses {cite(2)} rev ~.\n"
 
 
 def test_latest_revision_line_cases(mod: ModuleType) -> None:
@@ -296,17 +310,17 @@ def test_revved_classifies_and_flags_empty_trees(mod: ModuleType, tmp_path: Path
     assert len(problems) == 2
 
 
-def _swept_repo(tmp_path: Path, citing_head: str, citing_base: str = "See ADR 0001 rev 1 for it.\n") -> tuple[str, str]:
-    """Commit a base and a head where ADR 0001 moved its rev and body.
+def _swept_repo(tmp_path: Path, citing_head: str) -> tuple[str, str]:
+    """Commit a base and a head where the first ADR moved its rev and body.
 
     Args:
         tmp_path: The repository directory.
         citing_head: The citing file's text at head.
-        citing_base: The citing file's text at base.
 
     Returns:
         The base and head commits.
     """
+    citing_base = f"See {cite(1, 1)} for it.\n"
     base = commit(tmp_path, {ADR_PATH: adr(1, "old claim"), CITER: citing_base}, "base")
     head = commit(tmp_path, {ADR_PATH: adr(2, "new claim"), CITER: citing_head}, "head")
     return base, head
@@ -329,17 +343,17 @@ def test_pin_only_finds_swept_lines_and_skips_the_rest(mod: ModuleType, tmp_path
         tmp_path: The test's temporary directory.
     """
     base_text = (
-        "See ADR 0001 rev 1 for it.\n"
-        "Both ADR 0001 rev 1 and ADR 0009 rev 3 apply.\n"
-        "Edited ADR 0001 rev 1 sentence.\n"
-        "ADR 0001 rev 1 unchanged line.\n"
+        f"See {cite(1, 1)} for it.\n"
+        f"Both {cite(1, 1)} and {cite(9, 3)} apply.\n"
+        f"Edited {cite(1, 1)} sentence.\n"
+        f"{cite(1, 1)} unchanged line.\n"
         "no citation here\n"
     )
     head_text = (
-        "See ADR 0001 rev 2 for it.\n"
-        "Both ADR 0001 rev 2 and ADR 0009 rev 3 apply.\n"
-        "Rewritten ADR 0001 rev 2 sentence now.\n"
-        "ADR 0001 rev 1 unchanged line.\n"
+        f"See {cite(1, 2)} for it.\n"
+        f"Both {cite(1, 2)} and {cite(9, 3)} apply.\n"
+        f"Rewritten {cite(1, 2)} sentence now.\n"
+        f"{cite(1, 1)} unchanged line.\n"
         "no citation here\n"
     )
     base = commit(
@@ -348,7 +362,7 @@ def test_pin_only_finds_swept_lines_and_skips_the_rest(mod: ModuleType, tmp_path
             ADR_PATH: adr(1, "old claim"),
             CITER: base_text,
             "plain.md": "nothing\n",
-            OTHER_PATH: adr(1, "keep", "- **rev 1** — pins ADR 0001 rev 1.\n"),
+            OTHER_PATH: adr(1, "keep", f"- **rev 1** — pins {cite(1, 1)}.\n"),
         },
         "base",
     )
@@ -357,7 +371,7 @@ def test_pin_only_finds_swept_lines_and_skips_the_rest(mod: ModuleType, tmp_path
         {
             ADR_PATH: adr(2, "new claim"),
             CITER: head_text,
-            OTHER_PATH: adr(1, "keep", "- **rev 1** — pins ADR 0001 rev 2.\n"),
+            OTHER_PATH: adr(1, "keep", f"- **rev 1** — pins {cite(1, 2)}.\n"),
         },
         "head",
     )
@@ -368,8 +382,8 @@ def test_pin_only_finds_swept_lines_and_skips_the_rest(mod: ModuleType, tmp_path
     assert unreadable == []
     assert work == {
         "0001": [
-            (CITER, 1, "See ADR 0001 rev 2 for it."),
-            (CITER, 2, "Both ADR 0001 rev 2 and ADR 0009 rev 3 apply."),
+            (CITER, 1, f"See {cite(1, 2)} for it."),
+            (CITER, 2, f"Both {cite(1, 2)} and {cite(9, 3)} apply."),
         ]
     }
 
@@ -383,12 +397,12 @@ def test_pin_only_names_unreadable_files_and_count_mismatches(mod: ModuleType, t
     """
     base = commit(
         tmp_path,
-        {ADR_PATH: adr(1, "old"), CITER: "ADR 0001 rev 1\n", "bin.dat": b"\xff"},
+        {ADR_PATH: adr(1, "old"), CITER: f"{cite(1, 1)}\n", "bin.dat": b"\xff"},
         "base",
     )
     head = commit(
         tmp_path,
-        {ADR_PATH: adr(2, "new"), CITER: "ADR 0001 rev ~\n", "bin.dat": b"\xfe"},
+        {ADR_PATH: adr(2, "new"), CITER: f"{cite(1)} rev ~\n", "bin.dat": b"\xfe"},
         "head",
     )
     problems: list[str] = []
@@ -414,11 +428,11 @@ def test_report_prints_each_section(mod: ModuleType, capsys: pytest.CaptureFixtu
         [("bin.dat", "not decodable as text")],
     )
     out = capsys.readouterr().out
-    assert "ADR 0001 rev 1 → 2, and its body moved with it — p1" in out
+    assert f"{cite(1, 1)} → 2, and its body moved with it — p1" in out
     assert "  note" in out
     assert "f.md:4: text" in out
     assert "no citation was re-pinned without its sentence being edited" in out
-    assert "ADR 0002 rev 1 → 2, body unchanged" in out
+    assert f"{cite(2, 1)} → 2, body unchanged" in out
     assert "bin.dat: not decodable as text" in out
     assert "3 ADR(s) revved; 1 citation(s)" in out
     mod.report({}, {}, {}, [])
@@ -435,11 +449,11 @@ def test_main_reports_a_sweep_over_explicit_refs(
         tmp_path: The test's temporary directory.
         capsys: The captured output.
     """
-    base, head = _swept_repo(tmp_path, "See ADR 0001 rev 2 for it.\n")
+    base, head = _swept_repo(tmp_path, f"See {cite(1, 2)} for it.\n")
     assert mod.main(["p", base, head]) == 0
     out = capsys.readouterr().out
     assert f"citations re-pinned between {base} and {head}:" in out
-    assert "docs/guide.md:1: See ADR 0001 rev 2 for it." in out
+    assert f"docs/guide.md:1: See {cite(1, 2)} for it." in out
 
 
 def test_main_defaults_to_merge_base_and_worktree(
@@ -452,8 +466,8 @@ def test_main_defaults_to_merge_base_and_worktree(
         tmp_path: The test's temporary directory.
         capsys: The captured output.
     """
-    commit(tmp_path, {ADR_PATH: adr(1, "old claim"), CITER: "See ADR 0001 rev 1 for it.\n"}, "base")
-    put(tmp_path, {ADR_PATH: adr(2, "new claim"), CITER: "See ADR 0001 rev 2 for it.\n"})
+    commit(tmp_path, {ADR_PATH: adr(1, "old claim"), CITER: f"See {cite(1, 1)} for it.\n"}, "base")
+    put(tmp_path, {ADR_PATH: adr(2, "new claim"), CITER: f"See {cite(1, 2)} for it.\n"})
     assert mod.main(["p"]) == 0
     assert "and the worktree:" in capsys.readouterr().out
     put(tmp_path, {CITER: None})

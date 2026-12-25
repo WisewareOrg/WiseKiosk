@@ -48,7 +48,6 @@ function augmentRegistry(): Plugin {
  * expected-file glob) keeps a boundary-generated file, a type-only declaration or a test file itself
  * out of every population alike.
  */
-// eslint-disable-next-line no-restricted-exports -- Vite loads a configuration file by its default export.
 export default mergeConfig(
   viteConfig,
   defineConfig({

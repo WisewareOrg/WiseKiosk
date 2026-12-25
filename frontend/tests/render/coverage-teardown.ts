@@ -13,7 +13,7 @@ const { createCoverageMap } = istanbulLibCoverage;
 const { createSourceMapStore } = istanbulLibSourceMaps;
 
 /** Where this tier's own, already-remapped coverage lands for `scripts/merge-coverage.ts` to read. */
-export const RENDER_COVERAGE_FINAL = fileURLToPath(
+export const RENDER_COVERAGE_FINAL: string = fileURLToPath(
   new URL('../../coverage/render/coverage-final.json', import.meta.url),
 );
 

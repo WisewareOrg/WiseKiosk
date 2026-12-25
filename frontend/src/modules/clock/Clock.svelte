@@ -1,4 +1,7 @@
-<!-- @component The clock module: the time with optional seconds and the date, each ticking apart from the reactive graph. -->
+<!--
+  @component The clock module: the time with optional seconds and the date, each ticking apart from the reactive
+  graph.
+-->
 <script lang="ts">
   import { untrack } from 'svelte';
 

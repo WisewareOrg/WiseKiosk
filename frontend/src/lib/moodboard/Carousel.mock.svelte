@@ -2,11 +2,12 @@
   @component
   Mocks the shared carousel for `src/lib/moodboard/carousel.spec.ts`: turns are the keys the placement's
   `turns` option lists, rotating every `seconds`. The `land` button replaces them with `turnsAfter`, as a
-  read landing does, and `restart` calls the carousel's `restart()`. It shows the turn on screen and its index.
+  read landing does, and `restart` sets the position to 0. It shows the turn on screen and its index.
 -->
 <script lang="ts">
   import type { CommonProps } from '../modules';
-  import { createCarousel } from './carousel.svelte.ts';
+  import Carousel from './Carousel.svelte';
+  import { currentTurn, turnIndex } from './carousel';
 
   const { config }: CommonProps = $props();
   const options = $derived(config as { turns: number[]; turnsAfter?: number[]; seconds: number });
@@ -14,16 +15,24 @@
   let landed = $state(false);
   const turns = $derived((landed && options.turnsAfter ? options.turnsAfter : options.turns).map((at) => ({ at })));
 
-  const carousel = createCarousel({
-    turns: () => turns,
-    key: (turn) => turn.at,
-    seconds: () => options.seconds,
-    onTurn: () => undefined,
-  });
+  const key = (turn: { at: number }): number => turn.at;
+  let position = $state(0);
+  const current = $derived(currentTurn(turns, key, position));
+  const index = $derived(turnIndex(turns, key, position));
 </script>
 
-<p data-host-turn>{carousel.current?.at ?? ''}</p>
-<p data-host-index>{carousel.index}</p>
+<Carousel
+  {turns}
+  {key}
+  seconds={options.seconds}
+  onTurn={() => undefined}
+  {position}
+  onAdvance={(next: number) => {
+    position = next;
+  }}
+/>
+<p data-host-turn>{current?.at ?? ''}</p>
+<p data-host-index>{index}</p>
 <button
   data-host-land
   onclick={() => {
@@ -35,7 +44,7 @@
 <button
   data-host-restart
   onclick={() => {
-    carousel.restart();
+    position = 0;
   }}
 >
   restart

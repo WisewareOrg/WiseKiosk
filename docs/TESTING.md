@@ -63,9 +63,15 @@ where its absence from the other hosts is shown. Their shared vocabulary — the
 constant rather than a literal in each, so the sweeps cannot drift into sweeping for different
 things while reading as one mechanism. The same holds for any test plumbing more than one package's
 tests share: it is a non-test package of its own under `backend/internal/`, named `<thing>test`, as
-`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline. Test plumbing has no
-standing test of its own: that it works is shown once, when it is built or reviewed (a seeded run
-recorded with the change), and the tests that use it carry it from then on.
+`canarytest` is and as `fuzztest` is for the fuzz targets' per-input deadline. A plumbing package's
+non-test files import no `testing` package: a helper takes the part of `testing.TB` it uses as an
+interface it declares (`canarytest.TB`), and what a helper does with an error it cannot recover from is
+`internal/errtest`'s (`Must`, `Check`, `Ignore`). The shared Go coverage check holds every package to
+its bar, test plumbing included (§ *Unit-test coverage* of [`CI.md`](CI.md#unit-test-coverage)), so
+`canarytest`, `fuzztest`, `hosttest` and `errtest` each carry a `_test.go` beside them. That a plumbing
+package works is shown by its own test; the tests that use it carry it from there.
+`phototest`, `campingtest` and `craftingtest` carry no `_test.go` of their own: the shared check measures every
+package over the tests of all of them (`-coverpkg=./...`), and the tests that use them reach their statements.
 
 ### Where a frontend test goes
 
@@ -88,8 +94,8 @@ Which runner executes each tier is
   its settings pass through), not their internals.
 - **Shared test plumbing** — `frontend/tests/unit/` (unit helpers such as `read-mock.ts`) and
   `frontend/tests/render/` (render helpers such as `moodboard-page.ts`), beside the tiers that import
-  them; not matched by the unit glob, not tests themselves, and with no standing test of their own (as
-  above). What one module tells
+  them; not matched by the unit glob, not tests themselves, and with no
+  standing test file of their own. What one module tells
   shared render plumbing (how its places answer, what its card
   shows) is that module's `<module>.board.ts`, beside its specs: a spec cannot be imported, and
   `tests/render/` names no module.

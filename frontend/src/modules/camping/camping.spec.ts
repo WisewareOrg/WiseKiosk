@@ -9,7 +9,9 @@ const { ALMOST } = MoodBoardPage;
 const READ_INTERVAL_MS = camping.readIntervalMs;
 const FAILED = failed('camping');
 
-/** The shortest interval the configuration admits at `photos` photos a campground: the longer of 12.21 s and 6 s a photo. */
+/**
+ * The shortest interval the configuration admits at `photos` photos a campground: the longer of 12.21 s and 6 s a photo.
+ */
 const shortestIntervalS = (photos: number) => Math.max(12.21, 6 * photos);
 
 test('draws a campground’s name, its park with its state or alone, and its descriptions', async ({ board }) => {
@@ -84,7 +86,9 @@ test('carries no text, image or link but its campground’s own', async ({ board
   }
 });
 
-/** A name and a park line each wider than the card at every viewport, the name the widest the module's record measures. */
+/**
+ * A name and a park line each wider than the card at every viewport, the name the widest the module's record measures.
+ */
 const WIDE = named('McBride Canyon and Mullinaw Creek Campgrounds', {
   park: 'Lake Meredith National Recreation Area and Several Adjoining Preserves',
 });
@@ -125,7 +129,10 @@ test('brings a name and a park line each wider than the card wholly into view wi
   }
 });
 
-/** Literals on purpose: the unit test states the wordings, and a spec that derived this one from the code would pass on any wording. */
+/**
+ * Literals on purpose: the unit test states the wordings, and a spec that derived this one from the code would pass on
+ * any wording.
+ */
 const WORDING = { none: 'No campgrounds right now', failed: 'The campground source did not answer.' } as const;
 
 /** The progress bar's segments drawn, the one lit, and whether the bar is drawn. */
@@ -194,7 +201,8 @@ test('shows one campground at a time, photo turn then text turn, in order, at a 
 });
 
 test('a read landing mid-turn moves on to the next turn, not the first', async ({ board }) => {
-  // Three photos of 40 s each over a 120 s photo turn, so the read at 300 s lands 60 s into a photo turn, in its second photo.
+  // Three photos of 40 s each over a 120 s photo turn, so the read at 300 s lands 60 s into a photo turn, in its second
+  // photo.
   const places = [named('Alpine', { photos: 3 })];
   await board.open(places, { intervalS: 120 });
 

@@ -7,7 +7,10 @@ import {
 } from '../../lib/boundary/client';
 import { createPlaceReader, objectUrls, type Cause, type Entries } from '../../lib/moodboard/read';
 
-/** One turn of the rotation: a card with its photo as an object URL, or a craft's failure; each carries the place it is, by ask index. */
+/**
+ * One turn of the rotation: a card with its photo as an object URL, or a craft's failure; each carries the place it is,
+ * by ask index.
+ */
 export type CraftingEntry =
   | {
       readonly available: true;

@@ -1,4 +1,7 @@
-<!-- @component The frame the configured regions are laid out in: each region's placements, each hosted as a module, an unnamed module reported in its place. -->
+<!--
+  @component The frame the configured regions are laid out in: each region's placements, each hosted as a module, an
+  unnamed module reported in its place.
+-->
 
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity';

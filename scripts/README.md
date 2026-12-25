@@ -53,6 +53,14 @@ when a link breaks. Nothing enforces this — a wrong success line fails no buil
 | `adr-rev-reach.py` | [cases](cases/adr-rev-reach-py.md) |
 | CodeQL (first-party source scanning) | [cases](cases/codeql.md) |
 
+## Tests of the scripts
+
+Each Python script under `scripts/` has a `*_test.py` test beside it (`scripts/bringup/`,
+`scripts/image/`, `scripts/native/`, `scripts/publish/`, `scripts/vulns/`), collected by pytest, and the
+script is held at 100% line and branch coverage by it. A file such as `mock_bringup.py`,
+`mock_docker.py`, `mock_native.py` or `publish/publish_mock.py` is test code: a mock the tests share.
+The case files below record inputs run against the check itself, which the unit tests do not replace.
+
 ## Running a case
 
 A case is a throwaway repository, so it cannot pollute the tree under test and a seeded

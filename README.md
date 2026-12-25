@@ -80,10 +80,18 @@ uv run --locked pre-commit install  # once per clone: advisory hooks at commit, 
 
 `mise.toml` and `mise.lock` pin the toolchain `just verify` runs on. On a fresh host, install [mise](https://mise.jdx.dev/), then run `mise install` in the clone.
 `just verify` sees those tools through the shell hook (`mise activate`) or a `mise exec --` prefix.
+`mise install` also runs the `postinstall` hook of `mise.toml` (it sets `experimental = true` for it),
+which generates the untracked boundary Go file, TypeScript client and configuration types in a clean
+checkout, because the shared checks read one.
 
 The Python tooling is one project at the root: a Python dependency is declared in the root
 `pyproject.toml` and nowhere else, and a declared tool, or a script that imports a declared library,
-runs through that project (`uv run --locked`).
+runs through that project (`uv run --locked`). Every tracked `.py` file is held at 100% line and
+branch coverage by its `*_test.py` tests (`pytest` and `coverage` are pinned there).
+
+The root `package.json` and `pnpm-workspace.yaml` exist only so the shared knip step finds the
+workspaces `frontend`, `docs/site` and `docs/architecture`; they are not an npm workspace, and `npm ci`
+stays per package.
 
 What each gate is allowed to let through, and why, is [`docs/CI.md`](docs/CI.md). `pre-commit
 install` refuses while the **resolved** `core.hooksPath` is set, whichever scope sets it. A clone

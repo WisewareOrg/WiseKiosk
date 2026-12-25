@@ -1,4 +1,7 @@
-<!-- @component The page: the configuration is loaded, then the frame of regions drawn, with the unreachable-backend band above it. -->
+<!--
+  @component The page: the configuration is loaded, then the frame of regions drawn, with the unreachable-backend band
+  above it.
+-->
 
 <script lang="ts">
   import { loadConfiguration, type ConfigurationOutcome } from './config/load';

@@ -64,8 +64,8 @@ export interface EmissionReading {
  * `img`, `svg`, `video` or `canvas`, and anything inside one, is content the page presents rather
  * than a surface it draws.
  */
-export async function readEmission(page: Page, ceiling = EMISSION_CEILING): Promise<EmissionReading> {
-  return page.evaluate((limit) => {
+export async function readEmission(page: Page, ceiling: number = EMISSION_CEILING): Promise<EmissionReading> {
+  return page.evaluate((limit: number) => {
     const contentImagery = 'img, svg, video, canvas';
     const sentinel = '#010203';
 

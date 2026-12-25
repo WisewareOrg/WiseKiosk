@@ -34,7 +34,9 @@ const failing = (status = 502, message = 'down') => sharedFailing('crafting', st
 /** A 200 whose photo is not base64, so the page cannot decode it: an unanswered place. */
 const undecodable: Answer = { reply: () => Response.json({ title: 't', mediaType: 'image/jpeg', photo: '!' }) };
 
-/** The crafting route's place is named by its craft and position; a place with no staged answer is a card titled by them. */
+/**
+ * The crafting route's place is named by its craft and position; a place with no staged answer is a card titled by them.
+ */
 const it = readMockTest({
   read: modules['crafting']!.read!,
   photoBox,
@@ -43,7 +45,10 @@ const it = readMockTest({
     card(key.replace('/', '-'), `${key.replace('/', '-')}/${String(pass)}`).reply!(),
 });
 
-/** The wordings, by why the craft's first place has no project, are literals on purpose: a test that derived them from the code would pass on any wording. */
+/**
+ * The wordings, by why the craft's first place has no project, are literals on purpose: a test that derived them from
+ * the code would pass on any wording.
+ */
 const WORDING = {
   knitting: { failed: 'Knitting feed unavailable', none: 'No knitting project to show', unread: 'Knitting not loaded' },
   sewing: { failed: 'Sewing feed unavailable', none: 'No sewing project to show', unread: 'Sewing not loaded' },
@@ -162,45 +167,49 @@ describe('the crafting reading', () => {
     },
   );
 
-  describe('hands on only the places that came back with a project, and shows a craft with none as its failure by cause in its first place', () => {
-    it('when one place answers none, one fails and one is not answered', async ({ mock }) => {
-      mock.answer('knitting/1', none);
-      mock.answer('sewing/1', failing(502, 'A'));
-      mock.answer('quilting/1', rejected(network));
+  describe(
+    'hands on only the places that came back with a project, and shows a ' +
+      'craft with none as its failure by cause in its first place',
+    () => {
+      it('when one place answers none, one fails and one is not answered', async ({ mock }) => {
+        mock.answer('knitting/1', none);
+        mock.answer('sewing/1', failing(502, 'A'));
+        mock.answer('quilting/1', rejected(network));
 
-      const answer = await mock.pass(configuration(one));
+        const answer = await mock.pass(configuration(one));
 
-      expect(answer, 'each craft’s first place is its failure by cause').toEqual(
-        reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'unread')),
-      );
-    });
+        expect(answer, 'each craft’s first place is its failure by cause').toEqual(
+          reading(failure(0, 'knitting', 'none'), failure(1, 'sewing', 'failed'), failure(2, 'quilting', 'unread')),
+        );
+      });
 
-    it('a craft’s failure only once every place of the craft has answered', async ({ mock }) => {
-      mock.answer('knitting/2', none);
-      mock.answer('sewing/1', failing());
-      mock.answer('sewing/2', never);
-      const config = configuration({ knitting: 2, sewing: 2, quilting: 1 });
-      mock.mount(config);
-      const read = readCrafting(config);
-      const entries = async () => ((await read) as ReturnType<typeof reading>).data.entries;
+      it('a craft’s failure only once every place of the craft has answered', async ({ mock }) => {
+        mock.answer('knitting/2', none);
+        mock.answer('sewing/1', failing());
+        mock.answer('sewing/2', never);
+        const config = configuration({ knitting: 2, sewing: 2, quilting: 1 });
+        mock.mount(config);
+        const read = readCrafting(config);
+        const entries = async () => ((await read) as ReturnType<typeof reading>).data.entries;
 
-      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
-      const whileItsSecondIsAsked = await entries();
-      await vi.runAllTimersAsync();
-      const settled = await entries();
+        await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+        const whileItsSecondIsAsked = await entries();
+        await vi.runAllTimersAsync();
+        const settled = await entries();
 
-      const [k1, q1] = mock.created as [string, string];
-      expect(whileItsSecondIsAsked, 'no sewing turn while its second place is asked').toEqual([
-        shown(0, 'knitting', 1, k1),
-        shown(2, 'quilting', 1, q1),
-      ]);
-      expect(settled, 'sewing’s failure once its second place has answered').toEqual([
-        shown(0, 'knitting', 1, k1),
-        failure(1, 'sewing', 'failed'),
-        shown(2, 'quilting', 1, q1),
-      ]);
-    });
-  });
+        const [k1, q1] = mock.created as [string, string];
+        expect(whileItsSecondIsAsked, 'no sewing turn while its second place is asked').toEqual([
+          shown(0, 'knitting', 1, k1),
+          shown(2, 'quilting', 1, q1),
+        ]);
+        expect(settled, 'sewing’s failure once its second place has answered').toEqual([
+          shown(0, 'knitting', 1, k1),
+          failure(1, 'sewing', 'failed'),
+          shown(2, 'quilting', 1, q1),
+        ]);
+      });
+    },
+  );
 
   it('holds no more photos after many reads than after the first', async ({ mock }) => {
     const config = configuration(one);

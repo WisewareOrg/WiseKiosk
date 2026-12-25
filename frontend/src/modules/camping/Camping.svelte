@@ -6,7 +6,8 @@
   import type { CampingOptions } from '../../config/types';
   import Card from '../../lib/card/Card.svelte';
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
-  import { createCarousel } from '../../lib/moodboard/carousel.svelte.ts';
+  import Carousel from '../../lib/moodboard/Carousel.svelte';
+  import { currentTurn, turnIndex } from '../../lib/moodboard/carousel';
   import MoodBoard from '../../lib/moodboard/MoodBoard.svelte';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
@@ -43,14 +44,11 @@
   });
 
   const clock = createMarqueeClock();
-  const carousel = createCarousel({
-    turns: () => turns,
-    key: (turn) => turn.key,
-    seconds: () => rotationSeconds,
-    onTurn: clock.start,
-  });
+  const turnKey = (turn: Turn): number => turn.key;
+  let position = $state(0);
 
-  const current = $derived(carousel.current);
+  const current = $derived(currentTurn(turns, turnKey, position));
+  const index = $derived(turnIndex(turns, turnKey, position));
   const campground = $derived(current?.kind === 'closed' ? undefined : current?.entry);
   const closed = $derived(current?.kind === 'closed' ? current.message : undefined);
   const name = $derived(campground?.name ?? '\u00a0');
@@ -85,10 +83,21 @@
   const hasCampground = $derived(turns.some((turn) => turn.kind !== 'closed'));
   $effect(() => {
     if (!hasCampground) {
-      carousel.restart();
+      position = 0;
     }
   });
 </script>
+
+<Carousel
+  {turns}
+  key={turnKey}
+  seconds={rotationSeconds}
+  onTurn={clock.start}
+  {position}
+  onAdvance={(next: number) => {
+    position = next;
+  }}
+/>
 
 {#if reachable}
   <MoodBoard
@@ -125,7 +134,7 @@
         </div>
       </div>
       {#snippet footer()}
-        <ProgressBar count={Math.max(turns.length, 1)} current={carousel.index} capacity={cfg.count * 2} />
+        <ProgressBar count={Math.max(turns.length, 1)} current={index} capacity={cfg.count * 2} />
       {/snippet}
     </Card>
   </MoodBoard>

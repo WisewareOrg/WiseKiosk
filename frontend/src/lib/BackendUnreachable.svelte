@@ -1,4 +1,6 @@
-<!-- @component The band that reports the backend as unreachable, with what is wrong and what an operator does about it. -->
+<!--
+  @component The band that reports the backend as unreachable, with what is wrong and what an operator does about it.
+-->
 
 <script lang="ts">
   /**

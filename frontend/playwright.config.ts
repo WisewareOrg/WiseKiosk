@@ -41,7 +41,7 @@ export default defineConfig({
   // The dev server runs the production configuration with the module registry augmented by the
   // tier's mocks, so what is measured is the page as it is built rather than a second assembly of it.
   webServer: {
-    command: `node_modules/.bin/vite --config vite.config.render.ts --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `node_modules/.bin/vite --config vite.render.config.ts --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
     stdout: 'ignore',
     stderr: 'pipe',

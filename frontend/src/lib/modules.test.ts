@@ -75,27 +75,35 @@ describe('the module registry', () => {
   // leave the backend's own default (`useDefaultBlacklist` nil-as-true, route.go's own
   // `blacklistToggle`) reading as correct while an operator's `use_default_blacklist: false` and
   // their own blacklist entries were dropped without an error anywhere.
-  it('reads park-wait-times by the parks, blacklist toggle and blacklist its placement names, correctly renamed and not swapped', async () => {
-    const body = await postedBody(() =>
-      readingOf('park_wait_times')({
+  it(
+    'reads park-wait-times by the parks, blacklist toggle and blacklist ' +
+      'its placement names, correctly renamed and not swapped',
+    async () => {
+      const body = await postedBody(() =>
+        readingOf('park_wait_times')({
+          parks: ['Magic Kingdom', 'Epcot'],
+          columns: 2,
+          rows: 1,
+          use_default_blacklist: false,
+          blacklist: ['Cinderella Castle'],
+        }),
+      );
+
+      expect(body).toEqual({
         parks: ['Magic Kingdom', 'Epcot'],
-        columns: 2,
-        rows: 1,
-        use_default_blacklist: false,
+        useDefaultBlacklist: false,
         blacklist: ['Cinderella Castle'],
-      }),
-    );
+      });
+    },
+  );
 
-    expect(body).toEqual({
-      parks: ['Magic Kingdom', 'Epcot'],
-      useDefaultBlacklist: false,
-      blacklist: ['Cinderella Castle'],
-    });
-  });
+  it(
+    'reads park-wait-times by the parks alone when its placement names no ' +
+      'toggle or blacklist, leaving the backend its defaults',
+    async () => {
+      const body = await postedBody(() => readingOf('park_wait_times')({ parks: ['Epcot'], columns: 1, rows: 1 }));
 
-  it('reads park-wait-times by the parks alone when its placement names no toggle or blacklist, leaving the backend its defaults', async () => {
-    const body = await postedBody(() => readingOf('park_wait_times')({ parks: ['Epcot'], columns: 1, rows: 1 }));
-
-    expect(body).toEqual({ parks: ['Epcot'] });
-  });
+      expect(body).toEqual({ parks: ['Epcot'] });
+    },
+  );
 });

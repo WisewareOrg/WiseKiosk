@@ -17,7 +17,10 @@ interface Fields {
   photoTop: number | null;
 }
 
-/** Crafting's page: `places` is the rotation in display order, place *i* being craft `i % 3`'s place `⌊i/3⌋ + 1`, the order the page asks in; each answers a card titled by it with photo `photoAt(i)`. */
+/**
+ * Crafting's page: `places` is the rotation in display order, place *i* being craft `i % 3`'s place `⌊i/3⌋ + 1`, the
+ * order the page asks in; each answers a card titled by it with photo `photoAt(i)`.
+ */
 const crafting: BoardModule<Place, Fields> = {
   module: 'crafting',
   readIntervalMs: 5 * 60 * 1000,

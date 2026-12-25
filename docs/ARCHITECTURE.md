@@ -581,7 +581,9 @@ compilation between them assert, and what they leave unproven, is [`CI.md`](CI.m
 The generate step reads that one file twice. `oapi-codegen`, pinned by the Go module's `tool`
 directive, emits `backend/internal/boundary/`; `orval`, pinned to an exact version in the frontend
 package, emits `frontend/src/lib/boundary/`. Each emits its side of the wire contract — the Go side's
-types and route table, the TypeScript side's types and client — so neither package registers or
+types and route table alone (`backend/oapi-codegen.yaml` and `backend/oapi-templates/` leave out the
+enum validators, the per-route wrappers and the parameter-error types), the TypeScript side's types and
+client — so neither package registers or
 calls a path it wrote itself, and a path that moves in the schema moves identically on both sides.
 The image harnesses under `scripts/` and the Dockerfile's `HEALTHCHECK` name `/healthz` themselves,
 deliberately: they probe a built container from outside both packages, so what they assert against

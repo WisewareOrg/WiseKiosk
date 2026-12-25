@@ -13,12 +13,12 @@ const VIEWPORTS = {
 };
 
 /**
- * Previews the render tier's production build, through `vite.config.render.ts`
+ * Previews the render tier's production build, through `vite.render.config.ts`
  * (the security response headers), running `example-configuration.spec.ts`,
  * `content-emission.spec.ts`, `emitting-surfaces.spec.ts` and `image-policy.spec.ts`, an image drawn
  * from a `blob:` URL as a mood board draws its photos, against it. `preview.headers` is set
  * from the backend's tracked `csp.txt` and `permissions-policy.txt`, carried over by
- * `vite.config.render.ts`'s own `mergeConfig` of `vite.config.ts`. `harness.ts`'s `render` asserts no
+ * `vite.render.config.ts`'s own `mergeConfig` of `vite.config.ts`. `harness.ts`'s `render` asserts no
  * console warning of a rejected directive or an unrecognised feature while these run.
  */
 export default defineConfig({
@@ -46,8 +46,8 @@ export default defineConfig({
 
   webServer: {
     command: [
-      'node_modules/.bin/vite build --config vite.config.render.ts',
-      `node_modules/.bin/vite preview --config vite.config.render.ts --host 127.0.0.1 --port ${PORT} --strictPort`,
+      'node_modules/.bin/vite build --config vite.render.config.ts',
+      `node_modules/.bin/vite preview --config vite.render.config.ts --host 127.0.0.1 --port ${PORT} --strictPort`,
     ].join(' && '),
     url: `http://127.0.0.1:${PORT}`,
     stdout: 'ignore',

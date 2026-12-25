@@ -13,7 +13,10 @@ import {
 } from '../../../tests/unit/read-mock';
 import { createPlaceReader, objectUrls, type Place } from './read';
 
-/** The shared place reader against itself, over a mock module: its asks are named places, its card is the object URL of the photo the route answered. */
+/**
+ * The shared place reader against itself, over a mock module: its asks are named places, its card is the object URL of
+ * the photo the route answered.
+ */
 
 interface Ask {
   name: string;
@@ -43,7 +46,10 @@ const failing = (status = 502) => sharedFailing('mock', status);
 /** A place answered with a photo of its own `afterMs` into its request. */
 const cardAfter = (afterMs: number) => ({ afterMs, reply: () => Response.json({ photo: base64('late') }) });
 
-/** A module whose route is one POST per place to `post`, whose entries are its cards and its failures, and which keeps the places it was last handed in `seen`. */
+/**
+ * A module whose route is one POST per place to `post`, whose entries are its cards and its failures, and which keeps
+ * the places it was last handed in `seen`.
+ */
 function spec(names: readonly string[], post: typeof fetch, seen: { places?: Places }) {
   return {
     asks: () => names.map((name) => ({ name })),
@@ -70,7 +76,10 @@ function spec(names: readonly string[], post: typeof fetch, seen: { places?: Pla
   };
 }
 
-/** A reader over `names` and its route `post`, the page's mocked surroundings installed: the mock, the read, and the places the reader last handed its entries. */
+/**
+ * A reader over `names` and its route `post`, the page's mocked surroundings installed: the mock, the read, and the
+ * places the reader last handed its entries.
+ */
 interface Reader {
   mock: ReadMock<Ask>;
   read: (config: ModuleOptions) => Promise<unknown>;
@@ -78,7 +87,7 @@ interface Reader {
 }
 
 const it = test.extend<{ reader: (names?: readonly string[], post?: typeof fetch) => Reader }>({
-  // eslint-disable-next-line no-empty-pattern -- Vitest requires the destructuring form even when a fixture depends on none of the others
+  // eslint-disable-next-line no-empty-pattern -- Vitest requires the destructuring form even with no fixture used
   reader: async ({}, use) =>
     use((names = NAMES, post = (input, init) => fetch(input, init)) => {
       const seen: { places?: Places } = {};
@@ -146,34 +155,36 @@ describe('the place reader', () => {
     },
   );
 
-  it('hands the reading on as each place answers, behind a first that never does, keeping an answer just inside its deadline and cutting one at it', async ({
-    reader,
-  }) => {
-    let handed: Reading | undefined;
-    let shownWhenFifthAsked: string[] | undefined;
-    const { mock, read, places } = reader(['a', 'b', 'c', 'd', 'e'], (input, init) => {
-      if ((JSON.parse(init?.body as string) as Ask).name === 'e') {
-        shownWhenFifthAsked = handed?.data.entries.map((entry) => entry.name);
-      }
-      return fetch(input, init);
-    });
-    mock.answer('a', never);
-    mock.answer('b', failing());
-    mock.answer('c', none);
-    mock.answer('d', cardAfter(REQUEST_TIMEOUT_MS - 1));
-    mock.answer('e', cardAfter(REQUEST_TIMEOUT_MS));
-    const same = config();
-    mock.mount(same);
+  it(
+    'hands the reading on as each place answers, behind a first that never does, ' +
+      'keeping an answer just inside its deadline and cutting one at it',
+    async ({ reader }) => {
+      let handed: Reading | undefined;
+      let shownWhenFifthAsked: string[] | undefined;
+      const { mock, read, places } = reader(['a', 'b', 'c', 'd', 'e'], (input, init) => {
+        if ((JSON.parse(init?.body as string) as Ask).name === 'e') {
+          shownWhenFifthAsked = handed?.data.entries.map((entry) => entry.name);
+        }
+        return fetch(input, init);
+      });
+      mock.answer('a', never);
+      mock.answer('b', failing());
+      mock.answer('c', none);
+      mock.answer('d', cardAfter(REQUEST_TIMEOUT_MS - 1));
+      mock.answer('e', cardAfter(REQUEST_TIMEOUT_MS));
+      const same = config();
+      mock.mount(same);
 
-    const running = read(same).then((reading) => (handed = reading as Reading));
-    await vi.runAllTimersAsync();
-    await running;
+      const running = read(same).then((reading) => (handed = reading as Reading));
+      await vi.runAllTimersAsync();
+      await running;
 
-    expect(shownWhenFifthAsked, 'b’s failure and d’s card were handed on before e was asked').toEqual(['b', 'd']);
-    expect(places()?.get(0)?.kind, 'a, never answering, is cut at its deadline').toBe('unread');
-    expect(places()?.get(3)?.kind, 'd, answering 1 ms inside its deadline, is kept').toBe('card');
-    expect(places()?.get(4)?.kind, 'e, answering at its deadline, is cut').toBe('unread');
-  });
+      expect(shownWhenFifthAsked, 'b’s failure and d’s card were handed on before e was asked').toEqual(['b', 'd']);
+      expect(places()?.get(0)?.kind, 'a, never answering, is cut at its deadline').toBe('unread');
+      expect(places()?.get(3)?.kind, 'd, answering 1 ms inside its deadline, is kept').toBe('card');
+      expect(places()?.get(4)?.kind, 'e, answering at its deadline, is cut').toBe('unread');
+    },
+  );
 
   it.for([
     { shape: 'wide', box: { width: 300.5, height: 200.5 }, asked: '450×300' },
@@ -234,44 +245,45 @@ describe('the place reader', () => {
     expect(reading.data.entries[2]?.url, 'c keeps the card of the pass before').toBe(lastOfC);
   });
 
-  it('standing down aborts the running pass, releases every card it holds, and writes no answer that arrives after', async ({
-    reader,
-  }) => {
-    let holding = false;
-    const signals: AbortSignal[] = [];
-    const opens: Array<() => void> = [];
-    const { mock, read } = reader(NAMES, async (input, init) => {
-      if (!holding) {
-        return (JSON.parse(init?.body as string) as Ask).name === 'b'
-          ? new Response(null, { status: 204 })
-          : fetch(input, init);
-      }
-      signals.push(init?.signal ?? new AbortController().signal);
-      await new Promise<void>((resolve) => opens.push(resolve));
-      return Response.json({ photo: base64('late') });
-    });
-    const same = config();
-    const reading = (await mock.pass(same)) as Reading;
-    expect(reading.data.entries, 'two cards held after the first pass, place b answering none').toHaveLength(2);
-    holding = true;
-    const running = read(same).catch((error: unknown) => error);
-    await vi.advanceTimersByTimeAsync(10);
+  it(
+    'standing down aborts the running pass, releases every card it ' + 'holds, and writes no answer that arrives after',
+    async ({ reader }) => {
+      let holding = false;
+      const signals: AbortSignal[] = [];
+      const opens: Array<() => void> = [];
+      const { mock, read } = reader(NAMES, async (input, init) => {
+        if (!holding) {
+          return (JSON.parse(init?.body as string) as Ask).name === 'b'
+            ? new Response(null, { status: 204 })
+            : fetch(input, init);
+        }
+        signals.push(init?.signal ?? new AbortController().signal);
+        await new Promise<void>((resolve) => opens.push(resolve));
+        return Response.json({ photo: base64('late') });
+      });
+      const same = config();
+      const reading = (await mock.pass(same)) as Reading;
+      expect(reading.data.entries, 'two cards held after the first pass, place b answering none').toHaveLength(2);
+      holding = true;
+      const running = read(same).catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(10);
 
-    mock.standDown();
-    const runningSignals = signals.length;
-    const abortedAtStandDown = signals.filter((signal) => signal.aborted).length;
-    for (const open of opens) open();
-    await vi.runAllTimersAsync();
-    const settled = await running;
+      mock.standDown();
+      const runningSignals = signals.length;
+      const abortedAtStandDown = signals.filter((signal) => signal.aborted).length;
+      for (const open of opens) open();
+      await vi.runAllTimersAsync();
+      const settled = await running;
 
-    expect(runningSignals, 'a request was running when the placement stood down').toBeGreaterThan(0);
-    expect(abortedAtStandDown, 'and every one was aborted').toBe(runningSignals);
-    expect(settled, 'the read rejects, for the torn-down host to discard').toBeInstanceOf(Error);
-    expect([...mock.revoked].sort(), 'every photo made was released, the one that arrived late included').toEqual(
-      [...mock.created].sort(),
-    );
-    expect(reading.data.entries, 'and the placement holds nothing').toEqual([]);
-  });
+      expect(runningSignals, 'a request was running when the placement stood down').toBeGreaterThan(0);
+      expect(abortedAtStandDown, 'and every one was aborted').toBe(runningSignals);
+      expect(settled, 'the read rejects, for the torn-down host to discard').toBeInstanceOf(Error);
+      expect([...mock.revoked].sort(), 'every photo made was released, the one that arrived late included').toEqual(
+        [...mock.created].sort(),
+      );
+      expect(reading.data.entries, 'and the placement holds nothing').toEqual([]);
+    },
+  );
 
   it('hands a read begun while a pass runs that pass itself, asking no place twice', async ({ reader }) => {
     const { mock, read } = reader();

@@ -1,7 +1,16 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { expect, test as base, type Page } from '@playwright/test';
+import {
+  expect,
+  test as base,
+  type Page,
+  type PlaywrightTestArgs,
+  type PlaywrightTestOptions,
+  type PlaywrightWorkerArgs,
+  type PlaywrightWorkerOptions,
+  type TestType,
+} from '@playwright/test';
 import istanbulLibCoverage, { type CoverageMap } from 'istanbul-lib-coverage';
 
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
@@ -14,6 +23,13 @@ import { RENDER_RAW_DIR } from './coverage-paths';
 const { createCoverageMap } = istanbulLibCoverage;
 
 export { expect };
+
+/** The fixtures the render tier's `test` hands a test. */
+export type RenderTestArgs = PlaywrightTestArgs &
+  PlaywrightTestOptions & { collectPageCoverage: undefined; churn: undefined };
+/** The fixtures the render tier's `test` hands a worker. */
+export type RenderWorkerArgs = PlaywrightWorkerArgs &
+  PlaywrightWorkerOptions & { coverageMap: CoverageMap | undefined };
 
 /** Whether the running test is the render tier's coverage project (`playwright.coverage.config.ts`). */
 function underCoverageProject(): boolean {
@@ -118,7 +134,7 @@ export async function unmountApp(page: Page): Promise<void> {
  * settled, outside a batch carrying a `STATE_MARKERS` element. `takeChurnRecord` reads that
  * record for a test to judge itself; `unmountApp` stops the watch before tearing the app down.
  */
-export const test = base.extend<
+export const test: TestType<RenderTestArgs, RenderWorkerArgs> = base.extend<
   { collectPageCoverage: undefined; churn: undefined },
   { coverageMap: CoverageMap | undefined }
 >({

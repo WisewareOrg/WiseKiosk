@@ -4,7 +4,8 @@
   import type { CraftingOptions } from '../../config/types';
   import Card from '../../lib/card/Card.svelte';
   import { createMarqueeClock } from '../../lib/marquee/marquee-clock';
-  import { createCarousel } from '../../lib/moodboard/carousel.svelte.ts';
+  import Carousel from '../../lib/moodboard/Carousel.svelte';
+  import { currentTurn, turnIndex } from '../../lib/moodboard/carousel';
   import MoodBoard from '../../lib/moodboard/MoodBoard.svelte';
   import type { CommonProps } from '../../lib/modules';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
@@ -27,15 +28,23 @@
   const clock = createMarqueeClock();
 
   const entries = $derived(reading.state === 'ok' ? reading.data.entries : []);
-  const carousel = createCarousel({
-    turns: () => entries,
-    key: (e) => e.place,
-    seconds: () => rotationSeconds,
-    onTurn: clock.start,
-  });
-  const entry: CraftingEntry | undefined = $derived(carousel.current);
+  const place = (e: CraftingEntry): number => e.place;
+  let position = $state(0);
+  const entry: CraftingEntry | undefined = $derived(currentTurn(entries, place, position));
+  const index = $derived(turnIndex(entries, place, position));
   const title = $derived(entry?.available ? entry.title : '\u00a0');
 </script>
+
+<Carousel
+  turns={entries}
+  key={place}
+  seconds={rotationSeconds}
+  onTurn={clock.start}
+  {position}
+  onAdvance={(next: number) => {
+    position = next;
+  }}
+/>
 
 {#if reachable}
   <MoodBoard
@@ -60,7 +69,7 @@
         alt=""
       />
       {#snippet footer()}
-        <ProgressBar count={Math.max(entries.length, 1)} current={carousel.index} {capacity} />
+        <ProgressBar count={Math.max(entries.length, 1)} current={index} {capacity} />
       {/snippet}
     </Card>
   </MoodBoard>
