@@ -210,29 +210,25 @@ describe('createMarqueeClock', () => {
     ]);
   });
 
-  it(
-    'runs one column through the whole cycle — held home, one pass ' + 'at constant pace, held at the end, then home',
-    () => {
-      const clock = createMarqueeClock();
-      const column = aColumn();
-      const distance = 90;
-      const moveSeconds = distance / MARQUEE_PX_PER_S;
-      vi.spyOn(performance, 'now').mockReturnValue(10_000);
-      clock.register(column, distance);
-      const at = (seconds: number): number => {
-        frames.runOneFrame(10_000 + seconds * 1000);
-        return column.scrollLeft;
-      };
+  const cycle = ' — held home, one pass at constant pace, held at the end, then home';
+  it('runs one column through the whole cycle' + cycle, () => {
+    const clock = createMarqueeClock();
+    const column = aColumn();
+    const distance = 90;
+    const moveSeconds = distance / MARQUEE_PX_PER_S;
+    vi.spyOn(performance, 'now').mockReturnValue(10_000);
+    clock.register(column, distance);
+    const at = (seconds: number): number => {
+      frames.runOneFrame(10_000 + seconds * 1000);
+      return column.scrollLeft;
+    };
 
-      expect(at(HOLD_HOME_S - 0.2), 'still home through the opening hold').toBe(0);
-      expect(at(HOLD_HOME_S + 1), 'a second into the pass, a second of travel').toBe(MARQUEE_PX_PER_S);
-      expect(at(HOLD_HOME_S + 2), 'two seconds in, twice that').toBe(2 * MARQUEE_PX_PER_S);
-      expect(at(HOLD_HOME_S + moveSeconds + HOLD_END_S / 2), 'held at the end of the travel, not past it').toBe(
-        distance,
-      );
-      expect(at(HOLD_HOME_S + moveSeconds + HOLD_END_S + 0.3), 'home once the end hold is over').toBe(0);
-    },
-  );
+    expect(at(HOLD_HOME_S - 0.2), 'still home through the opening hold').toBe(0);
+    expect(at(HOLD_HOME_S + 1), 'a second into the pass, a second of travel').toBe(MARQUEE_PX_PER_S);
+    expect(at(HOLD_HOME_S + 2), 'two seconds in, twice that').toBe(2 * MARQUEE_PX_PER_S);
+    expect(at(HOLD_HOME_S + moveSeconds + HOLD_END_S / 2), 'held at the end of the travel, not past it').toBe(distance);
+    expect(at(HOLD_HOME_S + moveSeconds + HOLD_END_S + 0.3), 'home once the end hold is over').toBe(0);
+  });
 });
 
 /** A text node under `column`, mocking only the attribute calls the action makes, which `attributes` records. */

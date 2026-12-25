@@ -79,38 +79,36 @@ describe('the camping reading', () => {
     },
   );
 
-  it(
-    'hands on only the place answered with a campground, as its name, ' +
-      'park, state, descriptions and photos, with no reason',
-    async ({ mock }) => {
-      mock.answer('1', campground('first', 3, { state: '', parkDescription: '' }));
-      mock.answer('2', failing());
-      mock.answer('3', none);
-      mock.answer('4', never);
+  const answered =
+    ' the place answered with a campground, as its name, park, state, descriptions and photos, with no reason';
+  it('hands on only' + answered, async ({ mock }) => {
+    mock.answer('1', campground('first', 3, { state: '', parkDescription: '' }));
+    mock.answer('2', failing());
+    mock.answer('3', none);
+    mock.answer('4', never);
 
-      const answer = await mock.pass(configuration(4, 3));
-      const made = vi.mocked(URL).createObjectURL.mock.calls.map(([blob]) => (blob as Blob).type);
-      const [first, second, third] = mock.created;
+    const answer = await mock.pass(configuration(4, 3));
+    const made = vi.mocked(URL).createObjectURL.mock.calls.map(([blob]) => (blob as Blob).type);
+    const [first, second, third] = mock.created;
 
-      expect(answer, 'only the first place is handed on, as its campground and its photos’ object URLs').toEqual(
-        reading({
-          available: true,
-          place: 0,
-          name: 'first',
-          park: 'first park',
-          state: '',
-          parkDescription: '',
-          description: 'first words',
-          photos: [first, second, third],
-        }),
-      );
-      expect(made, 'each photo an object URL of the media type the answer names').toEqual([
-        'image/jpeg',
-        'image/jpeg',
-        'image/jpeg',
-      ]);
-    },
-  );
+    expect(answer, 'only the first place is handed on, as its campground and its photos’ object URLs').toEqual(
+      reading({
+        available: true,
+        place: 0,
+        name: 'first',
+        park: 'first park',
+        state: '',
+        parkDescription: '',
+        description: 'first words',
+        photos: [first, second, third],
+      }),
+    );
+    expect(made, 'each photo an object URL of the media type the answer names').toEqual([
+      'image/jpeg',
+      'image/jpeg',
+      'image/jpeg',
+    ]);
+  });
 
   it.for([
     { name: 'failed', first: failing(), second: none, why: 'failed' as const },

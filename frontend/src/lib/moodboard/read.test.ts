@@ -155,67 +155,63 @@ describe('the place reader', () => {
     },
   );
 
-  it(
-    'hands the reading on as each place answers, behind a first that never does, ' +
-      'keeping an answer just inside its deadline and cutting one at it',
-    async ({ reader }) => {
-      let handed: Reading | undefined;
-      let shownWhenFifthAsked: string[] | undefined;
-      const { mock, read, places } = reader(['a', 'b', 'c', 'd', 'e'], (input, init) => {
-        if ((JSON.parse(init?.body as string) as Ask).name === 'e') {
-          shownWhenFifthAsked = handed?.data.entries.map((entry) => entry.name);
-        }
-        return fetch(input, init);
-      });
-      mock.answer('a', never);
-      mock.answer('b', failing());
-      mock.answer('c', none);
-      mock.answer('d', cardAfter(REQUEST_TIMEOUT_MS - 1));
-      mock.answer('e', cardAfter(REQUEST_TIMEOUT_MS));
-      const same = config();
-      mock.mount(same);
+  const behind = ', behind a first that never does, keeping an answer just inside its deadline and cutting one at it';
+  it('hands the reading on as each place answers' + behind, async ({ reader }) => {
+    let handed: Reading | undefined;
+    let shownWhenFifthAsked: string[] | undefined;
+    const { mock, read, places } = reader(['a', 'b', 'c', 'd', 'e'], (input, init) => {
+      if ((JSON.parse(init?.body as string) as Ask).name === 'e') {
+        shownWhenFifthAsked = handed?.data.entries.map((entry) => entry.name);
+      }
+      return fetch(input, init);
+    });
+    mock.answer('a', never);
+    mock.answer('b', failing());
+    mock.answer('c', none);
+    mock.answer('d', cardAfter(REQUEST_TIMEOUT_MS - 1));
+    mock.answer('e', cardAfter(REQUEST_TIMEOUT_MS));
+    const same = config();
+    mock.mount(same);
 
-      const running = read(same).then((reading) => (handed = reading as Reading));
-      await vi.runAllTimersAsync();
-      await running;
+    const running = read(same).then((reading) => (handed = reading as Reading));
+    await vi.runAllTimersAsync();
+    await running;
 
-      expect(shownWhenFifthAsked, 'b’s failure and d’s card were handed on before e was asked').toEqual(['b', 'd']);
-      expect(places()?.get(0)?.kind, 'a, never answering, is cut at its deadline').toBe('unread');
-      expect(places()?.get(3)?.kind, 'd, answering 1 ms inside its deadline, is kept').toBe('card');
-      expect(places()?.get(4)?.kind, 'e, answering at its deadline, is cut').toBe('unread');
-    },
-  );
+    expect(shownWhenFifthAsked, 'b’s failure and d’s card were handed on before e was asked').toEqual(['b', 'd']);
+    expect(places()?.get(0)?.kind, 'a, never answering, is cut at its deadline').toBe('unread');
+    expect(places()?.get(3)?.kind, 'd, answering 1 ms inside its deadline, is kept').toBe('card');
+    expect(places()?.get(4)?.kind, 'e, answering at its deadline, is cut').toBe('unread');
+  });
 
+  const fonts = ', once the fonts are in: $shape';
   it.for([
     { shape: 'wide', box: { width: 300.5, height: 200.5 }, asked: '450×300' },
     { shape: 'tall', box: { width: 120.5, height: 400.25 }, asked: '180×600' },
-  ])(
-    'asks for the box its photo element is drawn in, in device pixels rounded down, once the fonts are in: $shape',
-    async ({ box, asked }, { reader }) => {
-      const { mock, read } = reader();
-      vi.stubGlobal('devicePixelRatio', 1.5);
-      mock.box = box;
-      let fontsIn!: (value: unknown) => void;
-      mock.fonts.ready = new Promise((resolve) => (fontsIn = resolve));
-      const same = config();
-      mock.mount(same);
-      const running = read(same);
+  ])('asks for the box its photo element is drawn in, in device pixels rounded down' + fonts, async (c, { reader }) => {
+    const { box, asked } = c;
+    const { mock, read } = reader();
+    vi.stubGlobal('devicePixelRatio', 1.5);
+    mock.box = box;
+    let fontsIn!: (value: unknown) => void;
+    mock.fonts.ready = new Promise((resolve) => (fontsIn = resolve));
+    const same = config();
+    mock.mount(same);
+    const running = read(same);
 
-      await vi.advanceTimersByTimeAsync(1_000);
-      const askedBeforeTheFonts = mock.asked.length;
-      fontsIn(undefined);
-      await vi.runAllTimersAsync();
-      await running;
+    await vi.advanceTimersByTimeAsync(1_000);
+    const askedBeforeTheFonts = mock.asked.length;
+    fontsIn(undefined);
+    await vi.runAllTimersAsync();
+    await running;
 
-      expect(askedBeforeTheFonts, 'nothing is asked while the fonts are loading').toBe(0);
-      expect(
-        (mock.asked as Array<Ask & { width: number; height: number }>).map(
-          ({ width, height }) => `${String(width)}×${String(height)}`,
-        ),
-        `each place at ${String(box.width)} × ${String(box.height)} drawn at a ratio of 1.5, rounded down`,
-      ).toEqual(Array(3).fill(asked));
-    },
-  );
+    expect(askedBeforeTheFonts, 'nothing is asked while the fonts are loading').toBe(0);
+    expect(
+      (mock.asked as Array<Ask & { width: number; height: number }>).map(
+        ({ width, height }) => `${String(width)}×${String(height)}`,
+      ),
+      `each place at ${String(box.width)} × ${String(box.height)} drawn at a ratio of 1.5, rounded down`,
+    ).toEqual(Array(3).fill(asked));
+  });
 
   it('releases a place’s card when the next pass replaces it', async ({ reader }) => {
     const { mock } = reader();

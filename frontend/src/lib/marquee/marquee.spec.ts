@@ -19,24 +19,22 @@ function hosting(names: string[]): Fixture {
   return { modules: [{ region: 'middle_center', module: 'lib-marquee', options: { names } }] };
 }
 
-test(
-  'marks and scrolls a column whose text overflows it, and leaves ' + 'a column whose text fits unmarked and still',
-  async ({ page }) => {
-    await holdHostClock(page, HOST_TIME);
-    await render(page, hosting([FITTING_NAME, OVERFLOWING_NAME]));
-    await page.clock.runFor(MEASURE_FRAME_MS);
+const fits = ', and leaves a column whose text fits unmarked and still';
+test('marks and scrolls a column whose text overflows it' + fits, async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  await render(page, hosting([FITTING_NAME, OVERFLOWING_NAME]));
+  await page.clock.runFor(MEASURE_FRAME_MS);
 
-    const fitting = page.locator(COLUMN).nth(0);
-    const overflowing = page.locator(COLUMN).nth(1);
-    await expect(overflowing.locator('.text'), 'the overflowing text is marked').toHaveAttribute('data-marquee');
-    await expect(fitting.locator('.text'), 'the fitting text is not').not.toHaveAttribute('data-marquee');
+  const fitting = page.locator(COLUMN).nth(0);
+  const overflowing = page.locator(COLUMN).nth(1);
+  await expect(overflowing.locator('.text'), 'the overflowing text is marked').toHaveAttribute('data-marquee');
+  await expect(fitting.locator('.text'), 'the fitting text is not').not.toHaveAttribute('data-marquee');
 
-    await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
+  await page.clock.runFor((HOLD_HOME_S + 1) * 1000);
 
-    expect(await overflowing.evaluate((el) => el.scrollLeft), 'the overflowing column has moved').toBeGreaterThan(0);
-    expect(await fitting.evaluate((el) => el.scrollLeft), 'the fitting column has not').toBe(0);
-  },
-);
+  expect(await overflowing.evaluate((el) => el.scrollLeft), 'the overflowing column has moved').toBeGreaterThan(0);
+  expect(await fitting.evaluate((el) => el.scrollLeft), 'the fitting column has not').toBe(0);
+});
 
 test('unregisters its column on destroy, leaving no animation frame running', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
