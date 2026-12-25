@@ -188,6 +188,13 @@ check-render-policy: _boundary-node-gen
 check-dead-test: _boundary-go-gen _boundary-node-gen
     python3 scripts/check-dead-test.py
 
+[group('checks')]
+[doc('The frontend coverage bar over its unit and render tiers merged, components included (the shared checks measure `src/**/*.ts` only); needs `just boundary-install` and `just render-install`')]
+check-coverage: _boundary-node-gen
+    frontend/node_modules/.bin/vitest run --root frontend --coverage
+    frontend/node_modules/.bin/playwright test --config frontend/playwright.coverage.config.ts
+    node frontend/scripts/merge-coverage.ts
+
 # Outside `verify`, and invoked by a CI job of its own: this tier builds and runs the image, and
 # docs/CI.md § Gate wiring is what decides where a check needing Docker sits.
 [group('checks')]
@@ -254,4 +261,4 @@ check-publish-permissions:
 
 [group('checks')]
 [doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation nor the network; secret scanning, the link check (lychee, from a digest-pinned image) and the workflow audit (zizmor, actionlint) are CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, the image-swap check against the previous published release and a release directory is `just check-image-swap`, and the two online dependency-vulnerability checks are `just check-vulns-go` and `just check-vulns-npm`')]
-verify: check check-hooks check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-unit check-render check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions
+verify: check check-hooks check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-unit check-render check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions check-coverage

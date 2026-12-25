@@ -23,5 +23,5 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false
   },
-  "include": ["src", "tests", "*.config.ts", "vite-plugin-*.ts"]
+  "include": ["src", "tests", "scripts", "*.config.ts", "vite-plugin-*.ts"]
 }

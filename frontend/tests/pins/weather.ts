@@ -6,16 +6,16 @@
  * regenerated at build time, which is what makes the pinning a check rather than a claim.
  */
 
-import type { WeatherOptions } from '../../config/types';
+import type { WeatherOptions } from '../../src/config/types';
 import type {
   postApiWeatherResponseError,
   postApiWeatherResponseSuccess,
   WeatherPayload,
-} from '../../lib/boundary/client';
-import type { Payload } from '../../lib/payload';
+} from '../../src/lib/boundary/client';
+import type { Payload } from '../../src/lib/payload';
 
 /** What the host hands this module: whether the backend is there, the placement's configuration, and its payload. */
-export interface WeatherProps {
+interface WeatherProps {
   reachable: boolean;
   config: WeatherOptions;
   payload: Payload<WeatherPayload>;

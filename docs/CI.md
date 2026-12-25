@@ -208,10 +208,26 @@ and the generated boundary file is measured like any other. Python: line and bra
 tracked `.py` file that is neither named test code nor stated under `[tests] test-code` in
 [`../wise-ci.toml`](../wise-ci.toml), which states the gates and the system-tier harnesses
 ([`TESTING.md`](TESTING.md#test-plumbing)). TypeScript: line and branch, over each Vitest project
-(`frontend/`, `docs/site/`), the unit tier only; the render tier is not measured.
+(`frontend/`, `docs/site/`), the unit tier only: its Vitest run measures `src/**/*.ts` and no
+`.svelte` file.
 
-The repository keeps no coverage gate of its own: the bar is the shared checks', and a figure is a
-report on what the tests reach, never a reason to write one.
+The repository keeps one coverage gate of its own, for what the shared checks do not measure: the
+front end's Svelte components. `check-coverage` (the `coverage` job, a `just verify` dependency)
+runs `frontend/node_modules/.bin/vitest run --root frontend --coverage` then `playwright test --config
+frontend/playwright.coverage.config.ts` (`vite-plugin-istanbul`, torn down by
+`tests/render/coverage-teardown.ts`); each writes its own `coverage-final.json` over the same
+`.ts`/`.svelte` sources, neither with a threshold. `frontend/scripts/merge-coverage.ts` then unions the
+two via `istanbul-lib-coverage` and enforces the one bar value in `frontend/coverage-thresholds.json`
+(90) per file across line, branch, function and statement, so a component the render tier reaches
+is held to it. Its completeness guard fails the run when a file either tier means to instrument
+carries no coverage at all. The files neither tier instruments are `frontend/coverage-exclude.ts`'s:
+generated code, the type-only `src/lib/payload.ts`, test and spec files, the camping and crafting
+boards (`src/modules/*/*.board.ts`) and the `*.mock.svelte` components a spec mounts; the
+compile-time pins of each module's props live under `frontend/tests/pins/`, which `tsc` reads.
+Whether the components move under the shared check is not decided. The merged report is uploaded as
+the `coverage-report` artifact; the recipe needs neither the network nor Docker.
+
+A figure is a report on what the tests reach, never a reason to write one.
 
 ## Image tests
 
@@ -315,8 +331,8 @@ committed copy for a schema edit, a hand-edit, or a generator version bump to dr
   target (the routes through the generated router, the error bodies through the generated models),
   which turns a missing one into an undefined symbol. Because neither artifact is ever committed, a
   fresh checkout's first build of either side compiles against output regenerated in that same
-  run — not a narrower check reaching only the boundary package and its per-module `props.ts`
-  consumers, but the whole build (Go) and the whole frontend typecheck (TypeScript).
+  run — not a narrower check reaching only the boundary package and the pins under
+  `frontend/tests/pins/`, but the whole build (Go) and the whole frontend typecheck (TypeScript).
 - **A malformed schema or an unresolvable generator fails the build outright**, before a line of Go
   or TypeScript compiles — there is no separate drift gate to catch it after the fact.
 

@@ -10,9 +10,9 @@
   import { currentTurn, turnIndex } from '../../lib/moodboard/carousel';
   import MoodBoard from '../../lib/moodboard/MoodBoard.svelte';
   import type { CommonProps } from '../../lib/modules';
+  import type { Payload } from '../../lib/payload';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
-  import { photoBox, type CampingEntry } from './camping';
-  import type { CampingProps } from './props';
+  import { photoBox, type CampingEntry, type CampingEntries } from './camping';
 
   /** docs/contracts/module-contract.md § The six parts (part 1); § An unavailable module and an
       unreachable backend are different states. */
@@ -25,7 +25,7 @@
     | { readonly key: 0; readonly kind: 'closed'; readonly message: string };
 
   const cfg = $derived(config as Required<CampingOptions>);
-  const reading = $derived(payload as CampingProps['payload']);
+  const reading = $derived(payload as Payload<CampingEntries>);
 
   /** The interval's default is filled by the camping rows of config/schema.json, since it depends on the photo count. */
   const rotationSeconds = $derived(cfg.rotation_interval_seconds);

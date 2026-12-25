@@ -3,16 +3,16 @@
  * the shared `typescript` check (`just check`) compiles this against a freshly regenerated client.
  */
 
-import type { ParkWaitTimesOptions } from '../../config/types';
+import type { ParkWaitTimesOptions } from '../../src/config/types';
 import type {
   postApiParkWaitTimesResponseError,
   postApiParkWaitTimesResponseSuccess,
   ParkWaitTimesPayload,
-} from '../../lib/boundary/client';
-import type { Payload } from '../../lib/payload';
+} from '../../src/lib/boundary/client';
+import type { Payload } from '../../src/lib/payload';
 
 /** What the host hands this module: whether the backend is there, the placement's configuration, and its payload. */
-export interface ParkWaitTimesProps {
+interface ParkWaitTimesProps {
   reachable: boolean;
   config: ParkWaitTimesOptions;
   payload: Payload<ParkWaitTimesPayload>;

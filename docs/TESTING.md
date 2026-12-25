@@ -285,7 +285,9 @@ construction, so a high number buys confidence it has not earned. Gate on the st
 above; read coverage to find what they missed.
 
 **The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)): 100% of
-product code, the unit tiers only; the repository keeps no coverage gate of its own. The backend's
+product code, the unit tiers only, which measure the front end's `.ts` and no Svelte component. The
+repository's own gate holds what they do not: the components, over the unit and render tiers merged,
+at the bar in `frontend/coverage-thresholds.json`. The backend's
 measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
 is unimplemented ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function"
 coverage is a per-function statement percentage rather than a distinct measure. No test is written

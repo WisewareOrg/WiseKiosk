@@ -8,16 +8,16 @@
   import { currentTurn, turnIndex } from '../../lib/moodboard/carousel';
   import MoodBoard from '../../lib/moodboard/MoodBoard.svelte';
   import type { CommonProps } from '../../lib/modules';
+  import type { Payload } from '../../lib/payload';
   import ProgressBar from '../../lib/progress-bar/ProgressBar.svelte';
-  import { photoBox, type CraftingEntry } from './crafting';
-  import type { CraftingProps } from './props';
+  import { photoBox, type CraftingEntry, type CraftingEntries } from './crafting';
 
   /** docs/contracts/module-contract.md § The six parts (part 1); § An unavailable module and an
       unreachable backend are different states. */
   const { reachable, config, payload }: CommonProps = $props();
 
   const cfg = $derived(config as Required<CraftingOptions>);
-  const reading = $derived(payload as CraftingProps['payload']);
+  const reading = $derived(payload as Payload<CraftingEntries>);
 
   /** Schema default filled by ajv's `useDefaults` (vite-plugin-config-validator.ts). */
   const rotationSeconds = $derived(cfg.rotation_interval_seconds);
