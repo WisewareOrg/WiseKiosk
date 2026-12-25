@@ -5,6 +5,7 @@
 # "Test plumbing"). Each is proven by its recorded run under scripts/cases/ or its own run in CI.
 test-code = [
   # Gates: each judges the repository, never runs in the product.
+  "scripts/check-dead-test.py",
   "scripts/check-fuzz.py",
   "scripts/check-restart-policy.py",
   "scripts/check-secret-unwrap.py",
