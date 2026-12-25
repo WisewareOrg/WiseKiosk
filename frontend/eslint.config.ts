@@ -1,8 +1,8 @@
-import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
-import svelte from 'eslint-plugin-svelte';
-import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+// Only what the shared checks' ESLint configuration lacks: the render tier's two import conventions. Run as
+// `eslint --no-inline-config .`, since every `eslint-disable` in the tree names a rule the shared checks run.
 
 const HARNESS_TEST = {
   name: '@playwright/test',
@@ -17,28 +17,8 @@ const MOOD_BOARD_CLOCK = {
 
 export default defineConfig(
   {
-    // The shared checks run stricter rules than this file; a directive written for them is not unused.
-    linterOptions: { reportUnusedDisableDirectives: 'off' },
-  },
-  {
-    ignores: ['dist/**', '.svelte-check/**', 'src/lib/boundary/client.ts', 'coverage/**'],
-  },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  ...svelte.configs.recommended,
-  {
-    languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
-    },
-  },
-  {
-    files: ['**/*.svelte', '**/*.svelte.ts'],
-    languageOptions: {
-      parserOptions: {
-        parser: tseslint.parser,
-        extraFileExtensions: ['.svelte'],
-      },
-    },
+    files: ['**/*.ts'],
+    languageOptions: { parser: tseslint.parser },
   },
   {
     files: ['**/*.spec.ts'],

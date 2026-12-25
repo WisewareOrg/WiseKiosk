@@ -1,6 +1,3 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-
 import {
   expect,
   test as base,
@@ -11,57 +8,16 @@ import {
   type PlaywrightWorkerOptions,
   type TestType,
 } from '@playwright/test';
-import istanbulLibCoverage, { type CoverageMap } from 'istanbul-lib-coverage';
 
 import { LIVENESS_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 import type { ModuleAnswer } from '../../src/lib/payload';
 
-import { RENDER_RAW_DIR } from './coverage-paths';
-
-// A default import rather than the named one: this is a CommonJS package, and Playwright's own
-// loader does not always detect `istanbul-lib-coverage`'s named exports as ESM ones.
-const { createCoverageMap } = istanbulLibCoverage;
-
 export { expect };
 
 /** The fixtures the render tier's `test` hands a test. */
-export type RenderTestArgs = PlaywrightTestArgs &
-  PlaywrightTestOptions & { collectPageCoverage: undefined; churn: undefined };
+export type RenderTestArgs = PlaywrightTestArgs & PlaywrightTestOptions & { churn: undefined };
 /** The fixtures the render tier's `test` hands a worker. */
-export type RenderWorkerArgs = PlaywrightWorkerArgs &
-  PlaywrightWorkerOptions & { coverageMap: CoverageMap | undefined };
-
-/** Whether the running test is the render tier's coverage project (`playwright.coverage.config.ts`). */
-function underCoverageProject(): boolean {
-  return base.info().config.configFile?.endsWith('playwright.coverage.config.ts') ?? false;
-}
-
-/**
- * The coverage-project `page`s currently under test, each to the worker's one accumulating
- * `CoverageMap`. A page's entry is what tells `render` to collect for this test at all —
- * `check-render`/`check-render-policy` never populate it, so `window.__coverage__` is never even
- * read there.
- */
-const collectingPages = new WeakMap<Page, CoverageMap>();
-
-/**
- * The coverage-project `page`s that have already navigated once. `render` reads and merges
- * `window.__coverage__` before every navigation but the first, rather than the fixture reading it
- * only once at the test's end: `vite-plugin-istanbul`'s counters live on the page's own `window`,
- * which a fresh `page.goto()` replaces with a fresh, zeroed one — a test comparing two
- * configurations navigates more than once, and only the merge before each further navigation keeps
- * the earlier one's coverage from being overwritten rather than added to.
- */
-const navigatedPages = new WeakSet<Page>();
-
-/** Reads the page's current `window.__coverage__`, if any, and folds it into `coverageMap`. */
-async function collectFromPage(page: Page, coverageMap: CoverageMap): Promise<void> {
-  // eslint-disable-next-line @typescript-eslint/naming-convention -- Istanbul names the page's counters `__coverage__`.
-  const raw = await page.evaluate(() => (window as unknown as { __coverage__?: object }).__coverage__);
-  if (raw) {
-    coverageMap.merge(raw as Parameters<CoverageMap['merge']>[0]);
-  }
-}
+export type RenderWorkerArgs = PlaywrightWorkerArgs & PlaywrightWorkerOptions;
 
 const STATE_MARKERS = [
   'data-backend-unreachable',
@@ -125,52 +81,11 @@ export async function unmountApp(page: Page): Promise<void> {
 }
 
 /**
- * `test`, registering the page for per-navigation coverage collection under the coverage project
- * only. One `CoverageMap` per worker, written to its own file in `RENDER_RAW_DIR` at worker
- * teardown; `coverage-teardown.ts` merges every worker's file into one report once all of them have
- * exited.
- *
- * It also fails any test in which an element was added to or removed from `#app` after `render`
+ * `test`, failing any test in which an element was added to or removed from `#app` after `render`
  * settled, outside a batch carrying a `STATE_MARKERS` element. `takeChurnRecord` reads that
  * record for a test to judge itself; `unmountApp` stops the watch before tearing the app down.
  */
-export const test: TestType<RenderTestArgs, RenderWorkerArgs> = base.extend<
-  { collectPageCoverage: undefined; churn: undefined },
-  { coverageMap: CoverageMap | undefined }
->({
-  coverageMap: [
-    // eslint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form of a fixture's arguments.
-    async ({}, use, workerInfo) => {
-      if (!underCoverageProject()) {
-        await use(undefined);
-        return;
-      }
-      const map = createCoverageMap({});
-      await use(map);
-      await mkdir(RENDER_RAW_DIR, { recursive: true });
-      await writeFile(
-        path.join(RENDER_RAW_DIR, `worker-${String(workerInfo.workerIndex)}.json`),
-        JSON.stringify(map.data),
-      );
-    },
-    { scope: 'worker' },
-  ],
-
-  collectPageCoverage: [
-    async ({ page, coverageMap }, use) => {
-      if (!coverageMap) {
-        await use(undefined);
-        return;
-      }
-      collectingPages.set(page, coverageMap);
-      await use(undefined);
-      await collectFromPage(page, coverageMap);
-      collectingPages.delete(page);
-      navigatedPages.delete(page);
-    },
-    { auto: true },
-  ],
-
+export const test: TestType<RenderTestArgs, RenderWorkerArgs> = base.extend<{ churn: undefined }>({
   churn: [
     async ({ page }, use) => {
       await use(undefined);
@@ -279,17 +194,6 @@ export async function render(
         violations.push(message.text());
       }
     });
-  }
-
-  const coverageMap = collectingPages.get(page);
-  if (coverageMap) {
-    if (navigatedPages.has(page)) {
-      // Folds in whatever the page already did under a previous `render` call in this same test —
-      // the navigation below replaces `window.__coverage__` with a fresh, zeroed one, which would
-      // otherwise lose it rather than add to it.
-      await collectFromPage(page, coverageMap);
-    }
-    navigatedPages.add(page);
   }
 
   // Matched as a glob rather than by importing `CONFIGURATION_URL`: a spec file runs in Node, and
