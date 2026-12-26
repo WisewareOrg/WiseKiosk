@@ -21,4 +21,4 @@ dev = [
 ]
 
 [tool.uv.sources]
-wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "e109e4be4ada03aa465c8468f5800b66becd4117" }
+wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "33d914d7b4c94ac08c7cdb8394777890ba7eb4a0" }
