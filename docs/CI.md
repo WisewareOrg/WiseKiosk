@@ -204,10 +204,11 @@ Recorded in [`../scripts/cases/check-fuzz.md`](../scripts/cases/check-fuzz.md).
 Coverage is the `wise-ci` job's: its `go`, `python` and `typescript` checks each hold product code to
 100% (wise-ci's `wise_ci/<language>/README.md`). Go: per file, per package and in total, over every
 package whose path does not name it test code — the plumbing under `backend/internal/test/` does,
-and the generated boundary file is measured like any other. Python: line and branch, over every
-tracked `.py` file that is neither named test code nor stated under `[tests] test-code` in
-[`../wise-ci.toml`](../wise-ci.toml), which states the gates and the system-tier harnesses
-([`TESTING.md`](TESTING.md#test-plumbing)). TypeScript: line and branch, over each Vitest project
+and the generated boundary file is measured like any other. Python: nothing, since no Python here is
+product code; [`../wise-ci.toml`](../wise-ci.toml)'s `[tests] test-code` states the directories
+that hold it ([`TESTING.md`](TESTING.md#test-plumbing)). With no Python test to collect, the shared
+check's pytest step exits 5 ("no tests ran") and coverage reports "No data to report", so the
+`python` check fails on that step alone. TypeScript: line and branch, over each Vitest project
 (`frontend/`, `docs/site/`), the unit tier only: its Vitest run measures `src/**/*.ts` and no
 `.svelte` file.
 
@@ -1094,11 +1095,10 @@ here. A check named as an argument, `uv run --locked wise-ci <check>`, runs alon
 pull request or the repository's live settings run only in the `wise-ci` job, and read as not run locally.
 
 **The Python standard applies to every tracked `.py` file**: the `python` check runs over all of them, `scripts/` and `docs/requirements/` included, rather than over a
-package. A file added anywhere in the tree is inside it from its first commit. Every tracked `.py`
-file whose name carries no test word, and which [`../wise-ci.toml`](../wise-ci.toml) does not state as
-test code, is product code and is held to the shared bar by the `*_test.py` tests pytest collects
-(§ *Unit-test coverage*); the root `script_mock.py` is test code by its name. `pytest` and `coverage`
-are pinned among the root `pyproject.toml`'s dev dependencies.
+package. A file added anywhere in the tree is inside it from its first commit, and is linted,
+formatted, docstring-checked and type-checked; none is measured for coverage (§ *Unit-test
+coverage*). `pytest` and `coverage` are pinned among the root `pyproject.toml`'s dev dependencies
+because the check's pytest step runs them from the repository's environment.
 
 **The Go and TypeScript checks run over the whole tree too** (§ *Unit-test coverage* for their bars).
 For TypeScript the shared knip step runs once, at the repository root, and finds the workspaces

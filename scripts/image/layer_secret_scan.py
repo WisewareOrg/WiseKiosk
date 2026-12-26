@@ -34,7 +34,7 @@ import sys
 import tarfile
 import tempfile
 from pathlib import Path
-from typing import IO, cast
+from typing import IO
 
 HERE = Path(__file__).resolve().parent
 PATTERNS = HERE / "secret-patterns.txt"
@@ -123,12 +123,18 @@ def read_member(archive: tarfile.TarFile, member: tarfile.TarInfo) -> bytes:
 
     Args:
         archive: The open archive.
-        member: A regular-file member of the archive, which `extractfile` always opens.
+        member: A regular-file member of the archive.
 
     Returns:
         The member's contents.
+
+    Raises:
+        ValueError: If the archive yields no file object for the member.
     """
-    return cast(IO[bytes], archive.extractfile(member)).read()
+    extracted = archive.extractfile(member)
+    if extracted is None:
+        raise ValueError(f"{member.name} has no readable contents")
+    return extracted.read()
 
 
 def contents(archive: Path) -> tuple[int, list[tuple[str, bytes]]]:

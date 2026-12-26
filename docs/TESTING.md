@@ -75,17 +75,20 @@ reviewed (a seeded run recorded with the change), and the tests that use it carr
 The same holds for the repository's gates and for the system-tier harnesses (`scripts/image/`,
 `scripts/native/`, `scripts/bringup/`): a gate's runs are recorded under
 [`../scripts/cases/`](../scripts/cases/), a harness is proven by its own run against the real image or
-binary, and [`../wise-ci.toml`](../wise-ci.toml)'s `[tests] test-code` states each one whose path
-names no test word, so the shared Python check leaves it out of the coverage measure.
+binary.
 
-### The tooling suites
+No Python in this repository is product code: the kiosk ships Go and Svelte alone, and the scripts,
+the docs-site build, the Doorstop item validator and the agent hook are repository tooling. They have
+no unit tests, and [`../wise-ci.toml`](../wise-ci.toml)'s `[tests] test-code` states the top-level
+directories that hold Python, so the shared Python check measures none of it.
 
-Beside the tiers above, two suites test what the repository's tooling produces rather than the
-kiosk. Each runs in the `wise-ci` job and locally under `just check`:
+### The tooling suite
+
+Beside the tiers above, one suite tests what the repository's tooling produces rather than the
+kiosk. It runs in the `wise-ci` job and locally under `just check`:
 
 | Suite | Where | Tier | Runs |
 |---|---|---|---|
-| Python unit | `*_test.py` beside the release scripts (`scripts/publish/`), the docs-site build (`docs/site/`), `scripts/adr-rev-reach.py` and the Claude hook (`.claude/hooks/`) | Unit: each script's own logic against mocked processes and real temporary files | Every commit, in CI (the `python` check's pytest step) |
 | docs-site unit | `docs/site/*.test.ts` | Unit: the docs-site dev server plugin over a real temporary directory | Every commit, in CI (the `typescript` check's Vitest step) |
 
 ### Where a frontend test goes

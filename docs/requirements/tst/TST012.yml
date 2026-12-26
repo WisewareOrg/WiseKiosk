@@ -15,9 +15,9 @@ rationale: |
 ref: ''
 references:
 - path: scripts/image/layer_secret_scan.py
-  sha: a3dfc99fc533e8c77b5d6b1c3b2f0476e096e35d6734617efcaafb85524ad616
+  sha: 4a3a81ad302baa252c7e24da234848d8979d7e0c3677c4700ac7d91f7c50a57e
   type: file
-reviewed: TJc9RJ2Ign_LUkES9dzlr415t2TIaT420bnfOJTRQi4=
+reviewed: 71104Sf5wkmr4K8VbuRYVVCKgcxLLMiTPMbHpHYLQ3c=
 status: accepted
 text: |
   Export the published image filesystem and every layer, asserting that no value matching the
