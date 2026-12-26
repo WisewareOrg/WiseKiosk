@@ -1,6 +1,6 @@
 <!-- @component One park's card: its name, hours and the rides with the longest current waits. -->
 <script lang="ts">
-  import type { Component, Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
   import { fromAction } from 'svelte/attachments';
   import type { ParkWaitTimesPark, ParkWaitTimesRide } from '../../lib/boundary/client';
   import {
@@ -21,10 +21,12 @@
    * One park's card (./README.md § The card), advancing on the placement's shared `tick`
    * (SRS072<!-- The park-wait-times module advances every card's tour together -->).
    */
-  const props: { park: ParkWaitTimesPark; icon: Component | undefined; tick: number; clock: MarqueeClock } = $props();
-  const park = $derived(props.park);
-  const tick = $derived(props.tick);
-  const clock = $derived(props.clock);
+  const {
+    park,
+    icon,
+    tick,
+    clock,
+  }: { park: ParkWaitTimesPark; icon: string | undefined; tick: number; clock: MarqueeClock } = $props();
 
   /** Composition, not configuration (./README.md § The card, top to bottom). */
   const HELD_COUNT = 3;
@@ -47,12 +49,6 @@
   const shown = $derived(pageSlice(remaining, page, TOUR_SIZE));
   const tourSlots = $derived(tourSlotsOf(shown, TOUR_SIZE));
 </script>
-
-{#snippet closedIcon()}
-  {#if props.icon}
-    <span data-pwt-icon><props.icon /></span>
-  {/if}
-{/snippet}
 
 {#snippet rideRow(ride: ParkWaitTimesRide | null)}
   <span class="ride-name" data-pwt-ride-name>
@@ -91,13 +87,19 @@
   </div>
 {/snippet}
 
+{#snippet closedIcon()}
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- one of six static .svg files bundled, not input -->
+  <span data-pwt-icon>{@html icon}</span>
+{/snippet}
+
 <!-- The cast: svelte-check types a snippet declared here from its own copy of `Snippet`, as in Card.mock.svelte. -->
 <li data-pwt-card data-pwt-park={park.name}>
-  <Card status={closed ? 'Closed' : undefined} icon={(props.icon ? closedIcon : undefined) as Snippet | undefined}>
+  <Card status={closed ? 'Closed' : undefined} icon={(icon ? closedIcon : undefined) as Snippet | undefined}>
     {#snippet header()}
       <div class="identity">
-        {#if props.icon}
-          <span class="icon" data-pwt-icon aria-hidden="true"><props.icon /></span>
+        {#if icon}
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- one of six static .svg files bundled, not input -->
+          <span class="icon" data-pwt-icon aria-hidden="true">{@html icon}</span>
         {/if}
         <span class="name section-label">{park.name}</span>
       </div>
