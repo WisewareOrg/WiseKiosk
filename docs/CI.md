@@ -205,10 +205,10 @@ Coverage is the `wise-ci` job's: its `go`, `python` and `typescript` checks each
 100% (wise-ci's `wise_ci/<language>/README.md`). Go: per file, per package and in total, over every
 package whose path does not name it test code — the plumbing under `backend/internal/test/` does,
 and the generated boundary file is measured like any other. Python: nothing, since no Python here is
-product code; [`../wise-ci.toml`](../wise-ci.toml)'s `[tests] test-code` states the directories
-that hold it ([`TESTING.md`](TESTING.md#test-plumbing)). With no Python test to collect, the shared
-check's pytest step exits 5 ("no tests ran") and coverage reports "No data to report", so the
-`python` check fails on that step alone. TypeScript: line and branch, over each Vitest project
+product code ([`TESTING.md`](TESTING.md#test-plumbing)); how the shared check runs the tests of a
+repository with no Python product code is wise-ci's
+[`wise_ci/python/README.md`](https://github.com/WisewareOrg/wise-ci/blob/main/wise_ci/python/README.md).
+TypeScript: line and branch, over each Vitest project
 (`frontend/`, `docs/site/`), the unit tier only: its Vitest run measures `src/**/*.ts` and no
 `.svelte` file.
 

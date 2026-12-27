@@ -78,9 +78,13 @@ The same holds for the repository's gates and for the system-tier harnesses (`sc
 binary.
 
 No Python in this repository is product code: the kiosk ships Go and Svelte alone, and the scripts,
-the docs-site build, the Doorstop item validator and the agent hook are repository tooling. They have
-no unit tests, and [`../wise-ci.toml`](../wise-ci.toml)'s `[tests] test-code` states the top-level
-directories that hold Python, so the shared Python check measures none of it.
+the docs-site build, the Doorstop item validator and the agent hook are repository tooling, with no
+unit tests. The shared Python check lints, formats, docstring-checks and type-checks every tracked
+`.py` file; only its coverage measure leaves them out. That measure reads a `.py` file as product code
+unless its path names it test code or a `[tests] test-code` entry holds it (wise-ci's
+[`wise_ci/python/README.md`](https://github.com/WisewareOrg/wise-ci/blob/main/wise_ci/python/README.md)),
+so [`../wise-ci.toml`](../wise-ci.toml)'s `test-code` lists every top-level directory holding tracked
+Python, and a change adding Python under a new top-level directory adds that directory to it.
 
 ### The tooling suite
 

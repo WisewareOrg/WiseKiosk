@@ -1,8 +1,6 @@
 # Read by the shared checks (wise-ci); each key's meaning is in wise-ci's wise_ci/<language>/README.md.
 
 [tests]
-# No Python here is product code: the kiosk ships Go and Svelte alone, and every Python file is
-# repository tooling (scripts, the docs-site build, the Doorstop item validator, an agent hook).
-# `test-code` is the only key that leaves a path out of the Python coverage report; these are the
-# top-level directories that hold Python.
+# The top-level directories that hold Python. Why none of it is product code, and what this list
+# must hold: docs/TESTING.md § Test plumbing.
 test-code = [".claude", "docs", "scripts"]

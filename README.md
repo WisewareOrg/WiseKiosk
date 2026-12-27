@@ -86,8 +86,7 @@ checkout, because the shared checks read one.
 
 The Python tooling is one project at the root: a Python dependency is declared in the root
 `pyproject.toml` and nowhere else, and a declared tool, or a script that imports a declared library,
-runs through that project (`uv run --locked`). None of it is product code: the kiosk ships Go and Svelte
-alone, so `wise-ci.toml` states every directory holding Python as outside the coverage measure
+runs through that project (`uv run --locked`). None of it is product code
 ([`docs/TESTING.md`](docs/TESTING.md#test-plumbing)).
 
 The root `package.json` and `pnpm-workspace.yaml` exist only so the shared knip step finds the
