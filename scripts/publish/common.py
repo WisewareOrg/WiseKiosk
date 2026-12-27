@@ -18,19 +18,20 @@ class CheckError(Exception):
 
 
 def imagetools_inspect(ref: str, digest: str, format: str | None = None, raw: bool = False) -> dict[str, Any]:
-    """Run `docker buildx imagetools inspect` against ref@digest and parse its output as JSON.
+    """Run `docker buildx imagetools inspect` against ref@digest and parse the JSON object it prints.
 
-    Exactly one of `format` (a Go template, e.g. '{{json .Manifest}}') or `raw` (the manifest's own
-    JSON, unformatted) is given.
+    Exactly one of `format` (a Go template printing a JSON object, e.g. '{{json .Manifest}}') or `raw` (the
+    manifest's own JSON, unformatted) is given.
 
     Args:
         ref: The image reference, without a digest.
         digest: The digest to inspect, sha256:<hex>.
-        format: The Go template passed as `--format`; required unless `raw` is set.
+        format: The Go template passed as `--format`, one that prints a JSON object; required unless `raw` is set.
         raw: Whether to print the manifest's own JSON with `--raw` instead of a formatted view.
 
     Returns:
-        The parsed JSON the command printed.
+        The JSON object the command printed. Each template a caller passes, and `raw`, prints an object, and
+        the parsed value is returned unchecked.
 
     Raises:
         TypeError: Neither `format` nor `raw` was given.
