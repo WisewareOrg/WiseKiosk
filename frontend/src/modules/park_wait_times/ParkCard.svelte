@@ -88,7 +88,7 @@
 {/snippet}
 
 {#snippet closedIcon()}
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -- one of six static .svg files bundled, not input -->
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- a bundled .svg imported as a raw string, not input -->
   <span data-pwt-icon>{@html icon}</span>
 {/snippet}
 
@@ -98,7 +98,7 @@
     {#snippet header()}
       <div class="identity">
         {#if icon}
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -- one of six static .svg files bundled, not input -->
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- a bundled .svg imported as a raw string, not input -->
           <span class="icon" data-pwt-icon aria-hidden="true">{@html icon}</span>
         {/if}
         <span class="name section-label">{park.name}</span>
