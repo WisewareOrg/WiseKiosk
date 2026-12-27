@@ -22,7 +22,10 @@ harness carrying the schema-ranging arm, against `wisekiosk:citest` rebuilt by `
 
 The byte-fidelity, served-tree, declared-root and layerless rows were run at
 `b7bae6a a cleanup that fails is not the verdict`, `layer_secret_scan.py` at script md5
-`9a7ebe9428a32cf15be763fb36632cc1`, against `wisekiosk:citest` rebuilt there by `just check-image`.
+`9a7ebe9428a32cf15be763fb36632cc1`, against `wisekiosk:citest` rebuilt there by `just check-image`. The three
+`layer_secret_scan.py` rows (the deleted layer, the blind canary, the layerless image) were re-run at script md5
+`772c248582a6ca29abdeea0a3370d067`, seeded on the published `v1.0.0` image in place of `wisekiosk:citest`, each with
+the result its row gives; that image itself scans clean with its canary reported.
 
 The `smoke.py` rows were run at `0636f95 the six image verification items`, script md5
 `cbc077d2a78f3cfaf2a838548e861741`, against `wisekiosk:citest` rebuilt by
