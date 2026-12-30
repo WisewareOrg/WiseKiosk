@@ -1,4 +1,6 @@
-<!-- The same content as Fits, repeated until its box exceeds any region's. -->
+<!-- @component The same content as Fits, repeated until its box exceeds any region's. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="overflows">
   {#each Array.from({ length: 60 }, (_, line) => line) as line (line)}
     <p class="line">Overflows {line}</p>

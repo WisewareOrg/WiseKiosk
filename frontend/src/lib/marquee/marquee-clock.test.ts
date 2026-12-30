@@ -45,9 +45,20 @@ function installMockFrames(): MockFrames {
   };
 }
 
-/** A column stands for its own `scrollLeft` and nothing else — the one property the loop writes. */
+/** A column mocks its own `scrollLeft` and nothing else — the one property the loop writes. */
+class ColumnMock {
+  scrollLeft = 0;
+  scrollWidth: number;
+  clientWidth: number;
+
+  constructor(scrollWidth = 0, clientWidth = 0) {
+    this.scrollWidth = scrollWidth;
+    this.clientWidth = clientWidth;
+  }
+}
+
 function aColumn(): HTMLElement {
-  return { scrollLeft: 0 } as HTMLElement;
+  return new ColumnMock() as unknown as HTMLElement;
 }
 
 beforeEach(() => {
@@ -199,7 +210,7 @@ describe('createMarqueeClock', () => {
     ]);
   });
 
-  it('runs one column through the whole cycle — held home, one pass at constant pace, held at the end, then home', () => {
+  it('runs one column through the whole cycle — held home, one steady pass, held at the end, then home', () => {
     const clock = createMarqueeClock();
     const column = aColumn();
     const distance = 90;
@@ -216,5 +227,69 @@ describe('createMarqueeClock', () => {
     expect(at(HOLD_HOME_S + 2), 'two seconds in, twice that').toBe(2 * MARQUEE_PX_PER_S);
     expect(at(HOLD_HOME_S + moveSeconds + HOLD_END_S / 2), 'held at the end of the travel, not past it').toBe(distance);
     expect(at(HOLD_HOME_S + moveSeconds + HOLD_END_S + 0.3), 'home once the end hold is over').toBe(0);
+  });
+});
+
+/** A text node under `column`, mocking only the attribute calls the action makes, which `attributes` records. */
+function aText(column: ColumnMock | null): { node: HTMLElement; attributes: Set<string> } {
+  const attributes = new Set<string>();
+  const node = {
+    parentElement: column,
+    setAttribute: (name: string) => attributes.add(name),
+    removeAttribute: (name: string) => attributes.delete(name),
+  };
+  return { node: node as unknown as HTMLElement, attributes };
+}
+
+describe('marquee', () => {
+  it('refuses a text that has no column to scroll', () => {
+    const { marquee } = createMarqueeClock();
+
+    expect(() => marquee(aText(null).node, 'name')).toThrow('a marquee text needs the column it scrolls');
+  });
+
+  it.each([
+    ['registers and marks a column its text overflows', 300, true],
+    ['leaves a column its text fits unmarked and unregistered', 100, false],
+  ])('measures on the next frame, and %s', (_case, scrollWidth, overflows) => {
+    const { marquee } = createMarqueeClock();
+    const { node, attributes } = aText(new ColumnMock(scrollWidth, 100));
+
+    marquee(node, 'name');
+    expect(attributes.has('data-marquee'), 'nothing is marked before the frame').toBe(false);
+    frames.runOneFrame();
+
+    expect(attributes.has('data-marquee'), 'the text is marked only if it overflows').toBe(overflows);
+    expect(frames.queued.size, 'and a loop is in flight only for a marked column').toBe(overflows ? 1 : 0);
+  });
+
+  it('re-measures when the text changes, unmarking a column the new text fits', () => {
+    const { marquee } = createMarqueeClock();
+    const column = new ColumnMock(300, 100);
+    const { node, attributes } = aText(column);
+    const scroll = marquee(node, 'long name');
+    frames.runOneFrame();
+    expect(attributes.has('data-marquee'), 'the long text is marked').toBe(true);
+
+    column.scrollWidth = 100;
+    scroll.update('short');
+    frames.runOneFrame();
+    frames.runOneFrame();
+
+    expect(attributes.has('data-marquee'), 'the short text is unmarked').toBe(false);
+    expect(frames.cancelled.length, 'and the loop of the only column is cancelled').toBe(1);
+  });
+
+  it('puts its column back home and stops its loop on destroy', () => {
+    const { marquee } = createMarqueeClock();
+    const column = new ColumnMock(300, 100);
+    const scroll = marquee(aText(column).node, 'name');
+    frames.runOneFrame();
+    column.scrollLeft = 40;
+
+    scroll.destroy();
+
+    expect(column.scrollLeft, 'the column is home').toBe(0);
+    expect(frames.queued.size, 'and no frame is left in flight').toBe(0);
   });
 });

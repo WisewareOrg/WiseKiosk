@@ -11,9 +11,9 @@ references:
 - keyword: test('draws a ride’s wait as the mark its own payload names, not the page’s
     clock or the park’s hours', async ({
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7381913914cf8f46dbf103424e5cc9b8ba0f49be9b22edea3abe0caa5357495c
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
-reviewed: dAPfxTzZQUyDiHWhYlfom3VSsrCqsaUAAY2VEnqcMAo=
+reviewed: _8jIXLiW6CNtenP-ago3ojkdUmh082U3_H3hH4puQPA=
 status: accepted
 text: |
   Render test that, handed one park whose own hours say it is open at the clock's held moment, a ride

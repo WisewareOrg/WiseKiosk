@@ -2,20 +2,20 @@
  * The weather component's props, and the pinning of what they carry to the boundary the route
  * answers over. A `.svelte` file's props are opaque to `tsc`, so the pairing is declared here rather
  * than in the component, which narrows `CommonProps` to `WeatherOptions`/`Payload<WeatherPayload>`
- * via its own cast; this file is compiled by `just check-typecheck-frontend` against a client
+ * via its own cast; this file is compiled by the shared `typescript` check (`just check`) against a client
  * regenerated at build time, which is what makes the pinning a check rather than a claim.
  */
 
-import type { WeatherOptions } from '../../config/types';
+import type { WeatherOptions } from '../../src/config/types';
 import type {
   postApiWeatherResponseError,
   postApiWeatherResponseSuccess,
   WeatherPayload,
-} from '../../lib/boundary/client';
-import type { Payload } from '../../lib/payload';
+} from '../../src/lib/boundary/client';
+import type { Payload } from '../../src/lib/payload';
 
 /** What the host hands this module: whether the backend is there, the placement's configuration, and its payload. */
-export interface WeatherProps {
+interface WeatherProps {
   reachable: boolean;
   config: WeatherOptions;
   payload: Payload<WeatherPayload>;

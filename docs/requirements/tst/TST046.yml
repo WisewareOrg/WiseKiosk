@@ -12,17 +12,17 @@ references:
 - keyword: test('content larger than its region exceeds the region rather than fitting
     inside it'
   path: frontend/tests/render/region-overflow.spec.ts
-  sha: 1d4139f183c5fb78675d9a42ae634f7c03a6e05ed0026356076eb0d60a8a742a
+  sha: 711ebc1cb922b310bbb38aa5ae0fcda88d97835ea597ab61f438f2927c38c747
   type: file
 - keyword: test('content that fits its region is not reported as overflowing'
   path: frontend/tests/render/region-overflow.spec.ts
-  sha: 1d4139f183c5fb78675d9a42ae634f7c03a6e05ed0026356076eb0d60a8a742a
+  sha: 711ebc1cb922b310bbb38aa5ae0fcda88d97835ea597ab61f438f2927c38c747
   type: file
 - keyword: test('the overflow is neither clipped nor scrolled away nor scaled down'
   path: frontend/tests/render/region-overflow.spec.ts
-  sha: 1d4139f183c5fb78675d9a42ae634f7c03a6e05ed0026356076eb0d60a8a742a
+  sha: 711ebc1cb922b310bbb38aa5ae0fcda88d97835ea597ab61f438f2927c38c747
   type: file
-reviewed: ABSnCAVSzbpH1TjgP02hWp3bEPY2qgnvlnSR4NbCRLI=
+reviewed: i2EOEiEcy8Luup0R_exXVLC447SsaSQp6B00rrsHRP4=
 status: accepted
 text: |
   Render a fixture whose content exceeds the region it is given, at the kiosk viewport (1920x1080)

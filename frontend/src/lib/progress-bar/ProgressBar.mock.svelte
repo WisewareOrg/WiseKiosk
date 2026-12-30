@@ -1,4 +1,5 @@
 <!--
+  @component
   Mocks the shared progress bar for `src/lib/progress-bar/ProgressBar.spec.ts`, its `count`, `current` and optional `capacity`
   taken from the placement's options.
 -->
@@ -6,7 +7,7 @@
   import type { CommonProps } from '../modules';
   import ProgressBar from './ProgressBar.svelte';
 
-  let { config }: CommonProps = $props();
+  const { config }: CommonProps = $props();
   const { count, current, capacity } = $derived(config as { count: number; current: number; capacity?: number });
 </script>
 

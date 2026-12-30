@@ -11,12 +11,12 @@ ref: ''
 references:
 - keyword: var _ boundary.ServerInterface = schemaRoutes{}
   path: backend/cmd/main.go
-  sha: 6694795fd18da28b8248631d69346a57578e5b6cd4157f80c14daa6ac229462d
+  sha: 0023765cba9d7e85a9bbcab2068d76581ef82cab5acaf76461f29c52a9b71913
   type: file
-- path: frontend/src/modules/weather/props.ts
-  sha: 337785997e385aa06eb6cc24ceef36e963ec778e59c0da8b28047eba5c8c1df5
+- path: frontend/tests/pins/weather.ts
+  sha: 48a86a3ff1e8960c700f6d2a5fe4886edd1e9fbfb37449ddb9e74969e57a9350
   type: file
-reviewed: Ym5VSoYjtatex_tg0oVndbQlDvledZK_RGBCTgiQe-M=
+reviewed: QVCvaxiNXYWov4ZuyiNRthMtYflWXjfcEbSKKYldbL8=
 status: proposed
 text: |
   Test asserting that for every route the backend serves through the generated server interface the

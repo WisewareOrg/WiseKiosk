@@ -5,7 +5,8 @@ and why, is [`docs/CI.md`](../../docs/CI.md) § *First-party source scanning*'s.
 recipe reproduces it, per § *Gate wiring*'s no-local-form list.
 
 **Pins, as run:** `github/codeql-action` `v4.37.9` (`init`, `autobuild`, `analyze`), pinned to its
-release commit in [`../../.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml);
+release commit in `.github/workflows/codeql.yml`, the workflow this record was run against (since
+replaced by the `codeql` job of [`../../.github/workflows/wise-ci.yml`](../../.github/workflows/wise-ci.yml));
 `actions/checkout` `v7.0.1`, the pin every workflow in this repository shares.
 
 **Must pass:** this gate's own `codeql` job, green over all four languages, on the PR this file was

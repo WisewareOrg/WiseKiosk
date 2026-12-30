@@ -32,18 +32,18 @@ var wantPermissionsPolicyFile string
 // structure).
 type mockModules struct{}
 
-func (mockModules) PostApiWeather(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+func (mockModules) PostAPIWeather(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
-// PostApiParkWaitTimes answers the way a module's failure does: an error status
+// PostAPIParkWaitTimes answers the way a module's failure does: an error status
 // carrying a JSON body.
-func (mockModules) PostApiParkWaitTimes(w http.ResponseWriter, _ *http.Request) {
+func (mockModules) PostAPIParkWaitTimes(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusBadGateway)
 }
 
-func (mockModules) PostApiCrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+func (mockModules) PostAPICrafting(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
-func (mockModules) PostApiCamping(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
+func (mockModules) PostAPICamping(w http.ResponseWriter, _ *http.Request) { answerJSON(w) }
 
 func answerJSON(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
@@ -64,10 +64,10 @@ var _ boundary.ServerInterface = schemaRoutes{}
 func assembled(t *testing.T) http.Handler {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<!doctype html><div id=\"app\"></div>"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<!doctype html><div id=\"app\"></div>"), 0o600); err != nil {
 		t.Fatalf("writing the index: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte("{}"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "config.json"), []byte("{}"), 0o600); err != nil {
 		t.Fatalf("writing config.json: %v", err)
 	}
 

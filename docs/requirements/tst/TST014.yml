@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: func TestResolveStripsTrailingWhitespaceOnly
   path: backend/internal/secret/secret_test.go
-  sha: 6ac0fea21c2321ae5789c81048fc7e94b8454eae4b95143532fca605edfb3780
+  sha: fe760b9952a034a7c1a54e61a29b6f6bd72b80f786115b06bf481138cbea8e66
   type: file
 - keyword: func TestResolveIgnoresBareEnvironmentVariable
   path: backend/internal/secret/secret_test.go
-  sha: 6ac0fea21c2321ae5789c81048fc7e94b8454eae4b95143532fca605edfb3780
+  sha: fe760b9952a034a7c1a54e61a29b6f6bd72b80f786115b06bf481138cbea8e66
   type: file
 - keyword: func TestResolveUnresolvableCauses
   path: backend/internal/secret/secret_test.go
-  sha: 6ac0fea21c2321ae5789c81048fc7e94b8454eae4b95143532fca605edfb3780
+  sha: fe760b9952a034a7c1a54e61a29b6f6bd72b80f786115b06bf481138cbea8e66
   type: file
-reviewed: TX-xdwXBpoQMWEY-BPpJPA_YF0WsRB3bOLIafWbxFbo=
+reviewed: 90u0odCqn3Hi9EFTd0Miq4ZBMBuXbRRPg2g-VaDl18M=
 status: proposed
 text: |
   Unit tests of secret resolution: the value is read from the file at <NAME>_FILE, trailing

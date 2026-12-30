@@ -13,3 +13,11 @@ output-options:
   # A component no path references is pruned by default, and the error bodies are contributed by
   # the schema ahead of the module routes that carry them.
   skip-prune: true
+  # No caller reads a member check, and an initialism is spelled as Go spells it (PostAPIWeather).
+  skip-enum-validate: true
+  name-normalizer: ToCamelCaseWithInitialisms
+  # The generated wrapper, middleware chain and parameter-binding errors serve a route that binds a
+  # parameter, and none does; these two replace them with the registration alone.
+  user-templates:
+    server-middleware.tmpl: ../../oapi-templates/server-middleware.tmpl
+    server-handler.tmpl: ../../oapi-templates/server-handler.tmpl

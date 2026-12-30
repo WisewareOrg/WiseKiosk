@@ -55,16 +55,16 @@ func Process(body []byte, boxWidth, boxHeight int) ([]byte, error) {
 	// The photo is wider than the box when W*boxHeight > H*boxWidth. The products are exact in 128
 	// bits, because the box has no upper bound. Each quotient is at most the photo's own side.
 	bounds := img.Bounds()
-	photoWidth, photoHeight := uint64(bounds.Dx()), uint64(bounds.Dy())
-	hiWide, loWide := bits.Mul64(photoWidth, uint64(boxHeight))
-	hiTall, loTall := bits.Mul64(photoHeight, uint64(boxWidth))
+	photoWidth, photoHeight := uint64(bounds.Dx()), uint64(bounds.Dy()) // #nosec G115 -- a decoded image has non-negative extents
+	hiWide, loWide := bits.Mul64(photoWidth, uint64(boxHeight))         // #nosec G115 -- the caller validates each box side at least 1
+	hiTall, loTall := bits.Mul64(photoHeight, uint64(boxWidth))         // #nosec G115 -- the caller validates each box side at least 1
 	cutWidth, cutHeight := bounds.Dx(), bounds.Dy()
 	if hiWide > hiTall || hiWide == hiTall && loWide > loTall {
-		quotient, _ := bits.Div64(hiTall, loTall, uint64(boxHeight))
-		cutWidth = int(max(quotient, 1))
+		quotient, _ := bits.Div64(hiTall, loTall, uint64(boxHeight)) // #nosec G115 -- the caller validates each box side at least 1
+		cutWidth = int(max(quotient, 1))                             // #nosec G115 -- the quotient is at most the photo's own width
 	} else {
-		quotient, _ := bits.Div64(hiWide, loWide, uint64(boxWidth))
-		cutHeight = int(max(quotient, 1))
+		quotient, _ := bits.Div64(hiWide, loWide, uint64(boxWidth)) // #nosec G115 -- the caller validates each box side at least 1
+		cutHeight = int(max(quotient, 1))                           // #nosec G115 -- the quotient is at most the photo's own height
 	}
 	left := bounds.Min.X + (bounds.Dx()-cutWidth)/2
 	top := bounds.Min.Y + (bounds.Dy()-cutHeight)/2

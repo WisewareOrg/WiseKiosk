@@ -11,29 +11,29 @@ ref: ''
 references:
 - keyword: func TestUpToADayAFeedIsAskedOnlyForPlacesWithNoneAndAPhotoNotTwice
   path: backend/internal/modules/crafting/route_test.go
-  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  sha: 2cdd8e6d701b0b6e2425af6c3bea33bb8e5d6cb5b57e5406063104d839fd5881
   type: file
 - keyword: func TestAnUndecodablePhotoFailsItsPlaceAndThePlaceIsChosenAfreshNext
   path: backend/internal/modules/crafting/route_test.go
-  sha: 0c762ef28258177f56bb3eaeeb135686ca88320d3cd803e266ced49f26cd7a13
+  sha: 2cdd8e6d701b0b6e2425af6c3bea33bb8e5d6cb5b57e5406063104d839fd5881
   type: file
 - keyword: func TestRecordNotesABodyOrARefusalAndNothingElse
   path: backend/internal/moodboard/board_test.go
-  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  sha: 296e5343b4aef19a9005e84f05a3866f52fa3330c391d24ff62b0c901b3f67d3
   type: file
 - keyword: func TestDoneIsTrueForItsBoxUntilTheHoldAndFalseForAnotherBox
   path: backend/internal/moodboard/board_test.go
-  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  sha: 296e5343b4aef19a9005e84f05a3866f52fa3330c391d24ff62b0c901b3f67d3
   type: file
 - keyword: func TestAHeldCardIsServedForItsBoxUntilTheHoldAndFilledAfreshAtAnotherBoxOrAfter
   path: backend/internal/moodboard/board_test.go
-  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  sha: 296e5343b4aef19a9005e84f05a3866f52fa3330c391d24ff62b0c901b3f67d3
   type: file
 - keyword: func TestASecondServeWaitsWhileAFillRuns
   path: backend/internal/moodboard/board_test.go
-  sha: 8c84c9da26aab9645413f2d404db89b7eb59e956e87a165978a07af38e7ab088
+  sha: 296e5343b4aef19a9005e84f05a3866f52fa3330c391d24ff62b0c901b3f67d3
   type: file
-reviewed: jj6DKBVc599oGf8MsxwAoglnZ1AOcBxT0raJaMPgMjA=
+reviewed: g7pxJHQ7R9KVSuxGJskW4Gq4fZT_a6G6yn_NYZ1ZjBU=
 status: accepted
 text: |
   Given, under a driven clock, a project's photo fetched for a place at a box, apply, at that box, a

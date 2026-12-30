@@ -11,39 +11,39 @@ ref: ''
 references:
 - keyword: test('shows one campground at a time
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: test('a read landing mid-turn
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: test(`shows each of
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: test('keeps handing a module its last reading while its next read is outstanding'
   path: frontend/tests/render/module-host.spec.ts
-  sha: 171d3dc1412a34f23eb770c5a0f2c49199c288071bb0987986a27d82e2d2aa16
+  sha: 3fd87a42cec222b948de107f801a895689f736f23e6f558c66ead564f6a186fd
   type: file
 - keyword: it('keeps each place’s last answer in the reading until the next pass answers
     it'
   path: frontend/src/lib/moodboard/read.test.ts
-  sha: e1d6706fbd837cf7731a204e44d722264165c001727d429c452e97363b308c16
+  sha: 556b95ee6ae22865a08d79ccbef760309e5a9e4a7cb28bfb9b6eea6ad2b594ed
   type: file
 - keyword: test('moves to the next turn by key
   path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  sha: d0b74d1d76fc8022b7a86c55c446e07429c8154512b358c101e0b61c3646a43d
   type: file
 - keyword: test('restart returns the rotation to its first turn
   path: frontend/src/lib/moodboard/carousel.spec.ts
-  sha: 2864fdaab1da3f092ff1f3c0e00e9798290e69b987b5ea016fd7434ac66f5f84
+  sha: d0b74d1d76fc8022b7a86c55c446e07429c8154512b358c101e0b61c3646a43d
   type: file
 - keyword: test('a read landing in a text turn moves on to the next campground, not
     the first
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
-reviewed: wvKHk68KBXPlt-dY0Ek4d5dE_Jeb1CH_UzwOJgKOb8w=
+reviewed: _Xx0gWKhG4wLV0e8MSM1-q6b7UWAHWI2QYMZajb-nf4=
 status: accepted
 text: |
   Given, under a driven clock, a configured interval other than the schema default, apply turns, a

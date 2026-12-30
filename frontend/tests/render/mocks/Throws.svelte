@@ -1,9 +1,9 @@
+<!--
+  @component Throws while unreachable: `bind:this` writes `null` as the `{#if}` block is destroyed, the guard
+  tests only `undefined`, and the throw lands mid-flush of that teardown. That shape stops the page,
+  where a plain throwing `$effect` does not, so do not simplify it or widen the type.
+-->
 <script lang="ts">
-  /**
-   * Throws while unreachable: `bind:this` writes `null` as the `{#if}` block is destroyed, the guard
-   * tests only `undefined`, and the throw lands mid-flush of that teardown. That shape stops the page,
-   * where a plain throwing `$effect` does not, so do not simplify it or widen the type.
-   */
   const { reachable }: { reachable: boolean } = $props();
 
   let el: HTMLElement | undefined = $state();

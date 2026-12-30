@@ -9,11 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/canarytest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 // canaryQuery is the second outbound placement the canary supplier puts the
-// secret in, beside secretHeader.
+// secret in, beside keyHeader.
 const canaryQuery = "apikey"
 
 // sweep fails where the planted value appears in a response's body or in any of its header values,
@@ -25,13 +26,13 @@ func sweep(t *testing.T, surface string, recorder *httptest.ResponseRecorder) {
 	}
 }
 
-// canaryConfig is the policy of a source needing secretName and placing it in
+// canaryConfig is the policy of a source needing keyName and placing it in
 // both an outbound header and an outbound query parameter.
 func canaryConfig() Config {
 	cfg := testConfig()
-	cfg.Secret = secretName
+	cfg.Secret = keyName
 	cfg.Inject = func(request *http.Request, secretValue string) {
-		request.Header.Set(secretHeader, secretValue)
+		request.Header.Set(keyHeader, secretValue)
 		query := request.URL.Query()
 		query.Set(canaryQuery, secretValue)
 		request.URL.RawQuery = query.Encode()
@@ -51,10 +52,10 @@ func canaryHandler(s *Supplier) http.Handler {
 // package writes: a served payload, each failure, and the paths no route serves
 // (ADR 0023 rev 2).
 func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
-	logged := canarytest.CaptureLog(t)
+	logged := logtest.Capture(t)
 
 	t.Run("a resolved secret reaches the upstream and no client surface", func(t *testing.T) {
-		canarytest.Plant(t, secretName)
+		canarytest.Plant(t, keyName)
 		mock := newMockSource()
 		handler := canaryHandler(newSupplier(canaryConfig(), mock, newMockClock().now))
 
@@ -65,8 +66,8 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 
 		// Without this the sweep below passes on a backend that placed no secret
 		// at all.
-		if header := mock.headerOf(secretHeader); header != canary {
-			t.Errorf("upstream saw header %s = %q, want the planted value", secretHeader, header)
+		if header := mock.headerOf(keyHeader); header != canary {
+			t.Errorf("upstream saw header %s = %q, want the planted value", keyHeader, header)
 		}
 		if query := mock.queryOf(canaryQuery); query != canary {
 			t.Errorf("upstream saw parameter %s = %q, want the planted value", canaryQuery, query)
@@ -78,7 +79,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	t.Run("an upstream echoing the secret in its error is not echoed on", func(t *testing.T) {
 		for _, status := range []int{http.StatusUnauthorized, http.StatusInternalServerError} {
 			t.Run(fmt.Sprint(status), func(t *testing.T) {
-				canarytest.Plant(t, secretName)
+				canarytest.Plant(t, keyName)
 				mock := newMockSource()
 				mock.answers(status, `{"error":"key `+canary+` is not valid"}`)
 				handler := canaryHandler(newSupplier(canaryConfig(), mock, newMockClock().now))
@@ -86,8 +87,8 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 				recorder := askStation(handler, "keyed", "one")
 
 				wantFailure(t, recorder, http.StatusBadGateway, "keyed", "upstream-status")
-				if header := mock.headerOf(secretHeader); header != canary {
-					t.Errorf("upstream saw header %s = %q, want the planted value", secretHeader, header)
+				if header := mock.headerOf(keyHeader); header != canary {
+					t.Errorf("upstream saw header %s = %q, want the planted value", keyHeader, header)
 				}
 				sweep(t, "the echoed upstream error", recorder)
 			})
@@ -95,7 +96,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	})
 
 	t.Run("a transport failure carries no URL-placed secret", func(t *testing.T) {
-		canarytest.Plant(t, secretName)
+		canarytest.Plant(t, keyName)
 		mock := newMockSource()
 		s := newSupplier(canaryConfig(), mock, newMockClock().now)
 		handler := canaryHandler(s)
@@ -130,7 +131,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	t.Run("an unresolvable secret is named and never shown", func(t *testing.T) {
 		// Empty rather than absent: the variable is then unset for Resolve however
 		// the ambient environment is set, and restored when the subtest ends.
-		t.Setenv(secretName+"_FILE", "")
+		t.Setenv(keyName+"_FILE", "")
 
 		mock := newMockSource()
 		handler := canaryHandler(newSupplier(canaryConfig(), mock, newMockClock().now))
@@ -138,7 +139,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 		recorder := askStation(handler, "keyed", "one")
 
 		fields := wantFailure(t, recorder, http.StatusBadGateway, "keyed", "secret-unresolvable")
-		if message, _ := fields["message"].(string); !strings.Contains(message, secretName) {
+		if message, _ := fields["message"].(string); !strings.Contains(message, keyName) {
 			t.Errorf("message = %q, want the secret named", message)
 		}
 		if calls := mock.count(); calls != 0 {
@@ -148,7 +149,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	})
 
 	t.Run("the API paths no route serves", func(t *testing.T) {
-		canarytest.Plant(t, secretName)
+		canarytest.Plant(t, keyName)
 		mock := newMockSource()
 		handler := canaryHandler(newSupplier(canaryConfig(), mock, newMockClock().now))
 
@@ -166,7 +167,7 @@ func TestNoSecretValueReachesAnyResponseOrLog(t *testing.T) {
 	})
 
 	t.Run("an error no row names", func(t *testing.T) {
-		canarytest.Plant(t, secretName)
+		canarytest.Plant(t, keyName)
 
 		// The module's error text carries the secret verbatim, as an echoed
 		// upstream error would; the log sweep below reads the line written for it.

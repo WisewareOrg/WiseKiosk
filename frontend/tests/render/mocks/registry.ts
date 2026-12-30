@@ -1,4 +1,6 @@
-import { modules as product, type ModuleEntry } from '../../../src/lib/modules';
+import type { Component } from 'svelte';
+
+import { modules as product, type CommonProps, type ModuleEntry } from '../../../src/lib/modules';
 import BrightImage from './BrightImage.svelte';
 import Card from './Card.svelte';
 import Churn from './Churn.svelte';
@@ -22,17 +24,23 @@ import Throws from './Throws.svelte';
 import TypeScale from './TypeScale.svelte';
 import Unavailable from './Unavailable.svelte';
 
+/** A module entry for a mock that takes no props: it draws the same whatever the host hands it. */
+function plain(component: Component<Record<string, never>>): ModuleEntry {
+  return { component: component as unknown as Component<CommonProps> };
+}
+
 /** The display's own entries are spread last, so a mock cannot take a module's name. */
 export const modules: Record<string, ModuleEntry> = {
-  fits: { component: Fits },
-  overflows: { component: Overflows },
-  'type-scale': { component: TypeScale },
-  grouped: { component: Grouped },
-  'bright-image': { component: BrightImage },
+  fits: plain(Fits),
+  overflows: plain(Overflows),
+  'type-scale': plain(TypeScale),
+  grouped: plain(Grouped),
+  'bright-image': plain(BrightImage),
   unavailable: { component: Unavailable },
   throws: { component: Throws },
   read: {
     component: Read,
+    /** Reads the backend's `/api/read` route, folding the call's own options into the request. */
     read: async (_config, options) => {
       const answer = await fetch('/api/read', { method: 'POST', body: '{}', ...options });
       return { status: answer.status, data: await answer.json() };
@@ -48,14 +56,14 @@ export const modules: Record<string, ModuleEntry> = {
   'lib-progress-bar': { component: LibProgressBarHost },
 
   // Seeds. A fixture placing one of these is asserting that the emission scan reports it.
-  'lit-panel': { component: LitPanel },
-  card: { component: Card },
-  'region-fill': { component: RegionFill },
-  outlined: { component: Outlined },
-  scrim: { component: Scrim },
-  'gradient-fill': { component: GradientFill },
-  'gradient-scrim': { component: GradientScrim },
-  'modern-colour': { component: ModernColour },
+  'lit-panel': plain(LitPanel),
+  card: plain(Card),
+  'region-fill': plain(RegionFill),
+  outlined: plain(Outlined),
+  scrim: plain(Scrim),
+  'gradient-fill': plain(GradientFill),
+  'gradient-scrim': plain(GradientScrim),
+  'modern-colour': plain(ModernColour),
 
   // Seed for the element-churn check's own self-test (`element-churn.spec.ts`).
   churn: { component: Churn },

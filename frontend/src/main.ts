@@ -16,4 +16,5 @@ export function mountApp(): ReturnType<typeof mount> {
   return mount(App, { target });
 }
 
-export default mountApp();
+/** The mounted app, which a render test hands to `unmount`. */
+export const app: ReturnType<typeof mount> = mountApp();

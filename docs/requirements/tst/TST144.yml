@@ -11,17 +11,17 @@ ref: ''
 references:
 - keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: test('marks and scrolls a column whose text overflows it
   path: frontend/src/lib/marquee/marquee.spec.ts
-  sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
+  sha: 65fc0d831da0c289f0dbe778909ce772cc3378411bd5f4e0a58432cf31d6edea
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: f4ba92ec42036caca7054d3339ab4cf140c5fa954cc4af8f4c145c5848450af5
+  sha: 4e486314fdaf6ddd97fb0a8123b87c52987c73773c44133fa59a302ed15db2db
   type: file
-reviewed: sfqQkMXOnsgQIWE-61m489kWW8ZPMw2yClUzy3PrMuE=
+reviewed: iOSMFy4THMwtDQsPGFxOGvvpeVflNa7JC4675JzU0Q0=
 status: accepted
 text: |
   Given, under a driven clock, a campground whose name is wider than the card, at the shortest

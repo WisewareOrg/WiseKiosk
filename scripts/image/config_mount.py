@@ -39,7 +39,15 @@ READY_TIMEOUT = 30.0
 READY_INTERVAL = 0.2
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems found to stderr.
+
+    Args:
+        problems: The problem descriptions.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
@@ -50,8 +58,18 @@ class DockerError(Exception):
     """A docker command that did not run, or did not succeed."""
 
 
-def docker(*arguments):
-    """A docker command's stdout."""
+def docker(*arguments: str) -> str:
+    """Run a docker command and return its stdout.
+
+    Args:
+        *arguments: The arguments following `docker`.
+
+    Returns:
+        The decoded standard output.
+
+    Raises:
+        DockerError: If docker cannot be run or exits non-zero.
+    """
     try:
         finished = subprocess.run(["docker", *arguments], capture_output=True)
     except OSError as error:
@@ -62,11 +80,18 @@ def docker(*arguments):
     return finished.stdout.decode(errors="replace")
 
 
-def start(image, mount):
-    """A detached container from the image, its port published on an ephemeral loopback port.
+def start(image: str, mount: Path | None) -> str:
+    """Start a detached container from the image, its port published on an ephemeral loopback port.
 
     An ephemeral port rather than a fixed one: two of these run side by side under TST011, and a
     fixed port would make them collide with each other and with whatever else the host is running.
+
+    Args:
+        image: The image reference to run.
+        mount: A host file to mount read-only at the configuration path, or None for no mount.
+
+    Returns:
+        The container id.
     """
     arguments = ["run", "--rm", "--detach", "--publish", "127.0.0.1::8080"]
     if mount is not None:
@@ -74,14 +99,29 @@ def start(image, mount):
     return docker(*arguments, image).strip()
 
 
-def address(container):
-    """The host address the container's port is published on."""
+def address(container: str) -> str:
+    """Return the host address the container's port is published on.
+
+    Args:
+        container: The container id or name.
+
+    Returns:
+        The `host:port` address.
+    """
     published = docker("port", container, "8080/tcp").strip().split("\n")[0]
     return published
 
 
-def fetch(base, path):
-    """The status and body of a GET, with a 404 reported as a status rather than raised."""
+def fetch(base: str, path: str) -> tuple[int, bytes]:
+    """GET a path and return the status and body, with an HTTP error reported as a status rather than raised.
+
+    Args:
+        base: The `host:port` to fetch from.
+        path: The URL path.
+
+    Returns:
+        The status code and the response body.
+    """
     try:
         with urllib.request.urlopen(f"http://{base}{path}", timeout=5) as response:
             return response.status, response.read()
@@ -89,8 +129,16 @@ def fetch(base, path):
         return error.code, error.read()
 
 
-def wait_ready(base, problems):
-    """Poll liveness until the container answers, or report that it never did."""
+def wait_ready(base: str, problems: list[str]) -> bool:
+    """Poll liveness until the container answers, or report that it never did.
+
+    Args:
+        base: The `host:port` to poll.
+        problems: The list a failure to answer is appended to.
+
+    Returns:
+        True once the container answers 200, False when the timeout passes.
+    """
     deadline = time.monotonic() + READY_TIMEOUT
     while time.monotonic() < deadline:
         try:
@@ -101,15 +149,18 @@ def wait_ready(base, problems):
         if status == 200:
             return True
         time.sleep(READY_INTERVAL)
-    problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing the "
-        f"container served"
-    )
+    problems.append(f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing the container served")
     return False
 
 
-def check_mounted(image, fixture, problems):
-    """The served configuration is the mounted file, byte for byte."""
+def check_mounted(image: str, fixture: Path, problems: list[str]) -> None:
+    """Check the served configuration is the mounted file, byte for byte.
+
+    Args:
+        image: The image reference to run.
+        fixture: The configuration file to mount.
+        problems: The list a failed assertion is appended to.
+    """
     container = start(image, fixture)
     try:
         base = address(container)
@@ -127,8 +178,13 @@ def check_mounted(image, fixture, problems):
         docker("stop", "--timeout", "2", container)
 
 
-def check_unmounted(image, problems):
-    """With no mount, the configuration path serves nothing."""
+def check_unmounted(image: str, problems: list[str]) -> None:
+    """Check that with no mount the configuration path serves nothing.
+
+    Args:
+        image: The image reference to run.
+        problems: The list a failed assertion is appended to.
+    """
     container = start(image, None)
     try:
         base = address(container)
@@ -144,7 +200,12 @@ def check_unmounted(image, problems):
         docker("stop", "--timeout", "2", container)
 
 
-def main():
+def main() -> int:
+    """Assert the image serves a mounted configuration byte for byte and answers 404 with no mount.
+
+    Returns:
+        The process exit status.
+    """
     image = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IMAGE
 
     problems = []
@@ -167,8 +228,7 @@ def main():
     if problems:
         return fail(problems)
     print(
-        f"{image} serves the mounted configuration byte for byte at {CONFIG_URL}, and answers 404 "
-        f"there with no mount"
+        f"{image} serves the mounted configuration byte for byte at {CONFIG_URL}, and answers 404 there with no mount"
     )
     return 0
 

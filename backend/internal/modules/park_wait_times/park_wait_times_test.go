@@ -1,4 +1,4 @@
-package park_wait_times
+package parkwaittimes
 
 import (
 	"bytes"
@@ -20,7 +20,7 @@ import (
 	"time"
 
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/boundary"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
@@ -57,12 +57,12 @@ func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) {
 	return f(r)
 }
 
-func serve(t *testing.T, route ParkWaitTimesRoute, body string) *httptest.ResponseRecorder {
+func serve(t *testing.T, route Route, body string) *httptest.ResponseRecorder {
 	t.Helper()
 
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodPost, "/api/park-wait-times", strings.NewReader(body))
-	route.PostApiParkWaitTimes(recorder, request)
+	route.PostAPIParkWaitTimes(recorder, request)
 	return recorder
 }
 
@@ -143,7 +143,7 @@ func TestShapeRidesRefusesABodyThatIsNotJSON(t *testing.T) {
 	}
 }
 
-// SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed -->
+// TestShapeWaitReadsEveryStatusTheSourceDeclares reads SRS061<!-- The park-wait-times module draws a wait as the time or the not-operating state it is handed -->.
 func TestShapeWaitReadsEveryStatusTheSourceDeclares(t *testing.T) {
 	minutes := 12
 	operating := &queueBlock{Standby: &standbyBlock{WaitTime: &minutes}}
@@ -205,13 +205,13 @@ func TestAResponseMissingAValueTheRideNeedsIsNotShaped(t *testing.T) {
 		},
 	}
 
-	for name, break_ := range cases {
+	for name, spoil := range cases {
 		t.Run(name, func(t *testing.T) {
 			var read map[string]any
 			if err := json.Unmarshal(liveResponseBytes(t), &read); err != nil {
 				t.Fatalf("reading the captured response: %v", err)
 			}
-			break_(read)
+			spoil(read)
 
 			broken, err := json.Marshal(read)
 			if err != nil {
@@ -318,13 +318,13 @@ func TestShapeScheduleRefusesAMalformedScheduleEntry(t *testing.T) {
 		},
 	}
 
-	for name, break_ := range cases {
+	for name, spoil := range cases {
 		t.Run(name, func(t *testing.T) {
 			var read map[string]any
 			if err := json.Unmarshal(scheduleResponseBytes(t), &read); err != nil {
 				t.Fatalf("reading the captured response: %v", err)
 			}
-			break_(read)
+			spoil(read)
 
 			broken, err := json.Marshal(read)
 			if err != nil {
@@ -455,7 +455,7 @@ func TestShapeScheduleSelectsTheDayInTheOperatingEntrysOwnOffset(t *testing.T) {
 	}
 }
 
-// SRS065<!-- The park-wait-times module takes what it shows from one external wait-times source -->
+// TestLiveAndScheduleURLsNameTheParksEntity reads SRS065<!-- The park-wait-times module takes what it shows from one external wait-times source -->.
 func TestLiveAndScheduleURLsNameTheParksEntity(t *testing.T) {
 	entityID := magicKingdomEntityID
 	transport := &capturingTransport{body: liveResponseBytes(t)}
@@ -658,8 +658,8 @@ func TestIntegrationAFailingParkIsRetriedNoOftenerThanTheNegativeInterval(t *tes
 	}
 }
 
-// SRS054<!-- The park-wait-times module reports on the parks its configuration names -->
-func TestPostApiParkWaitTimesFansOutOverEveryConfiguredPark(t *testing.T) {
+// TestPostAPIParkWaitTimesFansOutOverEveryConfiguredPark reads SRS054<!-- The park-wait-times module reports on the parks its configuration names -->.
+func TestPostAPIParkWaitTimesFansOutOverEveryConfiguredPark(t *testing.T) {
 	live := liveResponseBytes(t)
 	transport := successTransport{
 		calls:   make(map[string]*atomic.Int64),
@@ -749,7 +749,7 @@ func TestTheProductRouteReachesTheSourceRatherThanAnEmbeddedFixture(t *testing.T
 }
 
 // Read off the raw JSON, not the generated struct.
-func TestPostApiParkWaitTimesPayloadCarriesNoParkID(t *testing.T) {
+func TestPostAPIParkWaitTimesPayloadCarriesNoParkID(t *testing.T) {
 	live := liveResponseBytes(t)
 	staged := liveTransport(live)
 
@@ -817,41 +817,49 @@ func TestAParksOwnFailureDoesNotFailTheWholeRequest(t *testing.T) {
 // request's failure, not that park's: the park does not fold into an available:false
 // entry in a 200 the viewer would take for the source's own answer.
 func TestACallerWhoseContextEndedFailsTheRequestNotAPark(t *testing.T) {
-	entered := make(chan struct{}, 1)
-	release := make(chan struct{})
-	t.Cleanup(func() { close(release) })
-	staged := roundTrip(func(r *http.Request) (*http.Response, error) {
-		entered <- struct{}{}
-		select {
-		case <-release:
-		case <-r.Context().Done():
-		}
-		return nil, errors.New("held until the test ended")
-	})
+	for _, heldPath := range []string{"/live", "/schedule"} {
+		t.Run("held at "+heldPath, func(t *testing.T) {
+			entered := make(chan struct{}, 1)
+			release := make(chan struct{})
+			t.Cleanup(func() { close(release) })
+			live := liveResponseBytes(t)
+			staged := roundTrip(func(r *http.Request) (*http.Response, error) {
+				if !strings.HasSuffix(r.URL.Path, heldPath) {
+					return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(live)), Header: make(http.Header)}, nil
+				}
+				entered <- struct{}{}
+				select {
+				case <-release:
+				case <-r.Context().Done():
+				}
+				return nil, errors.New("held until the test ended")
+			})
 
-	route := NewRoute(staged)
+			route := NewRoute(staged)
 
-	ctx, cancel := context.WithCancel(context.Background())
-	request := httptest.NewRequest(http.MethodPost, "/api/park-wait-times", strings.NewReader(`{"parks":["Magic Kingdom"]}`)).WithContext(ctx)
-	recorder := httptest.NewRecorder()
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		route.PostApiParkWaitTimes(recorder, request)
-	}()
-	<-entered
-	cancel()
-	<-done
+			ctx, cancel := context.WithCancel(context.Background())
+			request := httptest.NewRequest(http.MethodPost, "/api/park-wait-times", strings.NewReader(`{"parks":["Magic Kingdom"]}`)).WithContext(ctx)
+			recorder := httptest.NewRecorder()
+			done := make(chan struct{})
+			go func() {
+				defer close(done)
+				route.PostAPIParkWaitTimes(recorder, request)
+			}()
+			<-entered
+			cancel()
+			<-done
 
-	if recorder.Code != http.StatusServiceUnavailable {
-		t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusServiceUnavailable, recorder.Body)
-	}
-	var failure struct{ Cause, Module string }
-	if err := json.Unmarshal(recorder.Body.Bytes(), &failure); err != nil {
-		t.Fatalf("reading the failure body %q: %v", recorder.Body, err)
-	}
-	if failure.Cause != "shutting-down" || failure.Module != "park_wait_times" {
-		t.Errorf("cause = %q, module = %q, want shutting-down from park_wait_times", failure.Cause, failure.Module)
+			if recorder.Code != http.StatusServiceUnavailable {
+				t.Fatalf("status = %d, want %d (%s)", recorder.Code, http.StatusServiceUnavailable, recorder.Body)
+			}
+			var failure struct{ Cause, Module string }
+			if err := json.Unmarshal(recorder.Body.Bytes(), &failure); err != nil {
+				t.Fatalf("reading the failure body %q: %v", recorder.Body, err)
+			}
+			if failure.Cause != "shutting-down" || failure.Module != "park_wait_times" {
+				t.Errorf("cause = %q, module = %q, want shutting-down from park_wait_times", failure.Cause, failure.Module)
+			}
+		})
 	}
 }
 
@@ -1153,7 +1161,7 @@ func FuzzShapeSchedule(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, body []byte) {
 		fuzztest.RunWithin(t, "FuzzShapeSchedule", func() error {
-			_, _, _ = shapeSchedule(body, now)
+			_, _, _ = shapeSchedule(body, now) //nolint:errcheck // the target is judged by hang or panic, not by the refusal it returns
 			return nil
 		})
 	})
@@ -1535,7 +1543,7 @@ func TestUnrecognizedConfigStringPassesThroughAsIs(t *testing.T) {
 	}
 }
 
-// SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->
+// TestUpstream404IsUnsupportedDistinctFromATransientFailure reads SRS067<!-- The park-wait-times module confines a failure to the part of its own response the failure touches -->.
 func TestUpstream404IsUnsupportedDistinctFromATransientFailure(t *testing.T) {
 	const notFoundBody = `{"success":false,"error":{"message":"entity not found","code":404}}`
 

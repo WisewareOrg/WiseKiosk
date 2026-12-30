@@ -14,9 +14,9 @@ rationale: |
 ref: ''
 references:
 - path: scripts/image/config_mount.py
-  sha: e8971b80f23ecdda2c8d90b88a9c553f419d5437f4c51414cff885f14b55122b
+  sha: 0a65ab0a902549fa57493d86c1376adddd5171eb9b5a17091e658b2a81a3e4a0
   type: file
-reviewed: LZEvuf2xECnEdSfMz_NdjDNygFgAivvLAVrPKtieF5U=
+reviewed: 2mLFlYdlA6GHM9_MfwGEMHti6N3JPBY3OWo-R0OZ2Ho=
 status: accepted
 text: |
   Run the published image with a fixture configuration bind-mounted at the configuration path,

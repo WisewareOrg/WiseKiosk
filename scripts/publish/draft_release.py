@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Create or reuse a draft release for one tag, so `publish.yml` can attach assets and amend notes
-before anything is immutable.
+"""Create or reuse a draft release for one tag.
+
+`publish.yml` attaches assets and amends notes on the draft before anything is immutable.
 
 This script owns only the draft's existence and its `prerelease` flag (ADR 0020 rev 7).
 
@@ -34,16 +35,34 @@ import subprocess
 import sys
 
 
-def run(cmd):
+def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run a command, capturing its text output.
+
+    Args:
+        cmd: The command and its arguments.
+
+    Returns:
+        The completed process.
+    """
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
-def fail(result):
+def fail(result: subprocess.CompletedProcess[str]) -> None:
+    """Print a failed command's own error text and exit with its status.
+
+    Args:
+        result: The failed command's completed process.
+    """
     print((result.stderr or result.stdout).strip(), file=sys.stderr)
     sys.exit(result.returncode or 1)
 
 
-def main():
+def main() -> int:
+    """Create the draft for `TAG`, or reuse the existing one, per the module docstring.
+
+    Returns:
+        The process exit status.
+    """
     tag = os.environ["TAG"]
     prerelease = os.environ["PRERELEASE"]
 
@@ -53,8 +72,11 @@ def main():
     try:
         releases = json.loads(lookup.stdout)
     except json.JSONDecodeError as error:
-        print(f"draft_release: `gh api --paginate repos/{{owner}}/{{repo}}/releases` output did "
-              f"not parse as JSON: {error}", file=sys.stderr)
+        print(
+            f"draft_release: `gh api --paginate repos/{{owner}}/{{repo}}/releases` output did "
+            f"not parse as JSON: {error}",
+            file=sys.stderr,
+        )
         return 1
 
     matches = [release for release in releases if release.get("tag_name") == tag]
@@ -64,16 +86,27 @@ def main():
         return 1
 
     if not matches:
-        create = run(["gh", "release", "create", tag, "--draft", "--verify-tag",
-                      "--title", tag, "--generate-notes", f"--prerelease={prerelease}"])
+        create = run(
+            [
+                "gh",
+                "release",
+                "create",
+                tag,
+                "--draft",
+                "--verify-tag",
+                "--title",
+                tag,
+                "--generate-notes",
+                f"--prerelease={prerelease}",
+            ]
+        )
         if create.returncode != 0:
             fail(create)
         print(f"draft release {tag} created, prerelease={prerelease}")
         return 0
 
     if not matches[0].get("draft"):
-        print(f"release {tag} is already published and immutable; re-cut under a new version",
-              file=sys.stderr)
+        print(f"release {tag} is already published and immutable; re-cut under a new version", file=sys.stderr)
         return 1
 
     edit = run(["gh", "release", "edit", tag, f"--prerelease={prerelease}"])

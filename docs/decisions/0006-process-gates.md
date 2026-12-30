@@ -5,10 +5,13 @@
 write-scoped-token alternative supplies; gate path corrected by
 [ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md)
 **Decided:** 2026-07-22 (process-gates design discussion, ticket #27)
-**Rev:** 6
+**Rev:** 7
 
 ## Revisions
 
+- **rev 7** — 2026-12-25 — states where the gates run as the `branch` and `pr_title` checks of the one
+  required `wise-ci` job, in place of a `process` job and the `just check-branch` mirror that no longer
+  exist; the four gates are unchanged, so the Decided date does not move (#789 wise-ci enrolment).
 - **rev 6** — 2026-10-01 — drops "strict" from the required-checks consequence: `main` merges through
   a merge queue, not strict up-to-date protection, and how the merge path is protected is
   [`../CI.md`](../CI.md) § *Gate wiring*'s to state, not this record's; what was chosen is
@@ -41,8 +44,8 @@ repo and run where the repo runs.
 
 ## Decision
 
-Four gates, enforced by a `process` CI job on `pull_request` (to become a required check) and
-mirrored locally by `just check-branch` and the advisory hooks `pre-commit install` wires:
+Four gates, enforced by the `branch` and `pr_title` checks of the `wise-ci` job on `pull_request`
+(a required check) and mirrored locally by the advisory hooks `pre-commit install` wires:
 
 1. **Branch shape.** Branches are named `type_number-snake_name` — `type` one of `task`, `bug`,
    `design`, `module`; `number` a GitHub issue number; `snake_name` lowercase snake_case. The full
@@ -112,10 +115,9 @@ mirrored locally by `just check-branch` and the advisory hooks `pre-commit insta
 
 ## Consequences
 
-- Every gate job the workflow defines is required on `main`, `process` included (admins bound),
-  so a PR from a nonconforming branch cannot merge. That the required set equals that job set
-  is [`../CI.md`](../CI.md) § *Gate wiring*'s to assert; a count here would be falsified by adding a
-  gate job, by someone with no reason to open this record.
+- The `wise-ci` job is required on `main` (admins bound), so a PR from a nonconforming branch cannot
+  merge. What the required set is [`../CI.md`](../CI.md) § *Gate wiring*'s to assert; a count here
+  would be falsified by someone with no reason to open this record.
 - A branch that predates this rule is blocked until renamed and its ticket labeled, the gate reading
   the branch it is given rather than when it was created.
 - The dependency updater is exempt from branch shape; its PR titles already conform to the

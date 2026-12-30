@@ -1,4 +1,4 @@
-<!-- Updates once a second, in the way its placement's `update` option names. -->
+<!-- @component Updates once a second, in the way its placement's `update` option names. -->
 <script lang="ts">
   import type { CommonProps } from '../../../src/lib/modules';
 
@@ -8,8 +8,12 @@
   let ticks = $state(0);
 
   $effect(() => {
-    const timer = setInterval(() => (ticks += 1), 1000);
-    return () => clearInterval(timer);
+    const timer = globalThis.setInterval(() => {
+      ticks += 1;
+    }, 1000);
+    return () => {
+      globalThis.clearInterval(timer);
+    };
   });
 </script>
 

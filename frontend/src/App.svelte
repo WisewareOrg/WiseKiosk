@@ -1,3 +1,8 @@
+<!--
+  @component The page: the configuration is loaded, then the frame of regions drawn, with the unreachable-backend band
+  above it.
+-->
+
 <script lang="ts">
   import { loadConfiguration, type ConfigurationOutcome } from './config/load';
   import BackendUnreachable from './lib/BackendUnreachable.svelte';
@@ -11,7 +16,7 @@
   // (fetch failure, a non-2xx response, unparsable JSON, or a schema rejection) rather than
   // rejecting, so the promise it returns never does either.
   let outcome: ConfigurationOutcome | undefined = $state();
-  loadConfiguration().then((result) => {
+  void loadConfiguration().then((result) => {
     outcome = result;
   });
 
@@ -27,8 +32,10 @@
       reachable = await checkLiveness();
     };
     void ask();
-    const asking = setInterval(() => void ask(), LIVENESS_INTERVAL_MS);
-    return () => clearInterval(asking);
+    const asking = globalThis.setInterval(() => void ask(), LIVENESS_INTERVAL_MS);
+    return () => {
+      globalThis.clearInterval(asking);
+    };
   });
 </script>
 
@@ -39,8 +46,8 @@
 {:else if outcome.kind === 'applied'}
   <!-- A plain `style={edgeBandStyle}` binding: the mixed literal+expression `style="--edge-band:{...}"`
        form gives Svelte a nullish-fallback branch the real value never takes. -->
-  {@const edgeBandStyle = `--edge-band:${edgeBandLength(outcome.configuration.edge_band)}`}
-  <div class="page" class:banded={!reachable} style={edgeBandStyle}>
+  {const edgeBandStyle = $derived(`--edge-band:${edgeBandLength(outcome.configuration.edge_band)}`)}
+  <div class={['page', { banded: !reachable }]} style={edgeBandStyle}>
     {#if !reachable}
       <BackendUnreachable />
     {/if}

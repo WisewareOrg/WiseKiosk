@@ -11,37 +11,37 @@ ref: ''
 references:
 - keyword: func TestANameLosesItsTailsAndKeepsItsInnerMarks
   path: backend/internal/modules/camping/camping_test.go
-  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
+  sha: 108dadc70a9ad93b0c04b784c5ae9864812a89733fca0cff6450ca992dbff98d
   type: file
 - keyword: func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone
   path: backend/internal/modules/camping/camping_test.go
-  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
+  sha: 108dadc70a9ad93b0c04b784c5ae9864812a89733fca0cff6450ca992dbff98d
   type: file
 - keyword: test('draws a campground
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: test('brings a name and a park line
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: test('marks and scrolls a column whose text overflows it
   path: frontend/src/lib/marquee/marquee.spec.ts
-  sha: b8f8e37380bc51402dc7b4641f74a76cf2836c5f9293abbb564561bc933db74b
+  sha: 65fc0d831da0c289f0dbe778909ce772cc3378411bd5f4e0a58432cf31d6edea
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: f4ba92ec42036caca7054d3339ab4cf140c5fa954cc4af8f4c145c5848450af5
+  sha: 4e486314fdaf6ddd97fb0a8123b87c52987c73773c44133fa59a302ed15db2db
   type: file
 - keyword: test(`shows each of
   path: frontend/src/modules/camping/camping.spec.ts
-  sha: 9f2b47fb3555be42cabb5103dadd8446cd04618d40529fbe9768ad4c379881d5
+  sha: e0f28fe4ef7bc67dc42d2f1e1615b2371a7b4d290b0840986ad06f391576e7a8
   type: file
 - keyword: func TestAPlaceIsAnsweredWithTheNameAndStateTheModulesRulesGiveAndNeverAnIneligibleCampground
   path: backend/internal/modules/camping/route_test.go
-  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
-reviewed: 8ZADOAHe4HVrgVGxk6pgRwO-Htu3UJxApgXRNiCK-Xk=
+reviewed: IQxgow74Zfu5ZIJu6mzkplpXnl1Fy6kf_1LRgJuZUW4=
 status: accepted
 text: |
   Given published names with surrounding whitespace, ending in a clause after a spaced dash, in a

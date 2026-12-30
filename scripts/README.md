@@ -27,8 +27,7 @@ when a link breaks. Nothing enforces this — a wrong success line fails no buil
 | Check | Record |
 |---|---|
 | the workflow audit (`zizmor` + `actionlint`) | [cases](cases/workflow-audit.md) |
-| `check-arch / splice-arch-diagrams.py` | [cases](cases/check-arch.md) |
-| `check-arch-trace.py` | [cases](cases/check-arch-trace-py.md) |
+| the retired `check-arch` recipe and its splice script | [cases](cases/check-arch.md) |
 | `check-go` | [cases](cases/check-go.md) |
 | `check-fuzz.py` | [cases](cases/check-fuzz.md) |
 | `check-lint-go` | [cases](cases/check-lint-go.md) |
@@ -36,7 +35,6 @@ when a link breaks. Nothing enforces this — a wrong success line fails no buil
 | `check-vulns-npm` (`scripts/vulns/check_vulns.py --scope npm`) | [cases](cases/check-vulns-npm.md) |
 | `check-vulns-image` (`scripts/vulns/check_vulns.py --scope image`) | [cases](cases/check-vulns-image.md) |
 | `check-lint-frontend` | [cases](cases/check-lint-frontend.md) |
-| `check-typecheck-frontend` | [cases](cases/check-typecheck-frontend.md) |
 | `check-secret-unwrap.py` | [cases](cases/check-secret-unwrap.md) |
 | `check-dead-test.py` | [cases](cases/check-dead-test-py.md) |
 | `check-render` (the framework's own specs under `frontend/tests/render/` and each module's own, beside its component) | [cases](cases/check-render.md) |
@@ -50,7 +48,6 @@ when a link breaks. Nothing enforces this — a wrong success line fails no buil
 | `check-publish-permissions` (`publish/verify_permissions.py`) | [cases](cases/check-publish-permissions.md) |
 | `check-restart-policy.py` | [cases](cases/check-restart-policy-py.md) |
 | `check-site` | [cases](cases/check-site.md) |
-| `check-citations.py` | [cases](cases/check-citations-py.md) |
 | the Conventional-Commit gate (`commitlint`, commit-msg stage) | [cases](cases/commitlint.md) |
 | `adr-rev-reach.py` | [cases](cases/adr-rev-reach-py.md) |
 | CodeQL (first-party source scanning) | [cases](cases/codeql.md) |
@@ -92,7 +89,7 @@ Eight standing traps, each hit at least once:
   a working check. Seeding into a tree: `git diff --quiet <path>` first, and read a clean diff as the
   case failing.
 - **Assert the property the case is about**, not that the text changed. Three seeds failed this way in
-  one afternoon on `check-arch-trace.py` — one never wrote the file, one selected lines by indentation
+  one afternoon on the architecture trace check — one never wrote the file, one selected lines by indentation
   and moved 11 of 18, one used an input another case already satisfied. Each reported the verdict its
   row expected.
 - **`git init` the scratch tree and run the script from inside it.** Several checks build their file
@@ -117,7 +114,7 @@ Eight standing traps, each hit at least once:
   `git status --short docs/requirements/` afterwards is the proof no case escaped.
 - **A step added to a check must be re-run against every case the check already passed**, not only the
   case it was added for. Where the steps share mutable state a new one can undo what an existing one
-  produces: on `check-arch` a `git add --intent-to-add` added to catch an uncommitted artifact
+  produces: on the architecture drift check a `git add --intent-to-add` added to catch an uncommitted artifact
   re-opened the orphan case `HEAD` had closed, the two acting on one index in opposite directions
   ([cases/check-arch.md](cases/check-arch.md)). Delete each step and re-run every case to prove it
   necessary, recording the grid rather than a list of passing rows.
@@ -126,7 +123,7 @@ Eight standing traps, each hit at least once:
 
 Local runs prove the script; they do not prove the step is wired, reached, and able to fail the job.
 For that, push a branch that adds its own name to `checks.yml`'s `push:` trigger — no pull request is
-needed, and `process-gates.yml`'s jobs never trigger on a push at all — seed the defect, read the
+needed, and `wise-ci.yml` runs on a push only to `main` — seed the defect, read the
 run, then push the same branch with the seed removed and confirm it goes green.
 
 Two things only a real run shows. A step that exits non-zero fails its job and the steps after it do

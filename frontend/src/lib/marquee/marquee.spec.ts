@@ -1,11 +1,4 @@
-import {
-  expect,
-  holdHostClock,
-  render,
-  test,
-  unmountApp,
-  type Fixture,
-} from '../../../tests/render/harness';
+import { expect, holdHostClock, render, test, unmountApp, type Fixture } from '../../../tests/render/harness';
 import { HOLD_HOME_S } from './marquee-clock';
 
 /** The marquee action's DOM contract, which needs layout. The cycle's timing is the clock's own and
@@ -26,9 +19,8 @@ function hosting(names: string[]): Fixture {
   return { modules: [{ region: 'middle_center', module: 'lib-marquee', options: { names } }] };
 }
 
-test('marks and scrolls a column whose text overflows it, and leaves a column whose text fits unmarked and still', async ({
-  page,
-}) => {
+const fits = ', and leaves a column whose text fits unmarked and still';
+test('marks and scrolls a column whose text overflows it' + fits, async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   await render(page, hosting([FITTING_NAME, OVERFLOWING_NAME]));
   await page.clock.runFor(MEASURE_FRAME_MS);
@@ -55,13 +47,13 @@ test('unregisters its column on destroy, leaving no animation frame running', as
   // Counted from here, so what is measured is the frames asked for after the teardown.
   await page.evaluate(() => {
     const held = window as unknown as {
-      __frames: number;
+      framesAsked: number;
       requestAnimationFrame: typeof requestAnimationFrame;
     };
-    held.__frames = 0;
+    held.framesAsked = 0;
     const asking = held.requestAnimationFrame.bind(window);
     held.requestAnimationFrame = (callback) => {
-      held.__frames += 1;
+      held.framesAsked += 1;
       return asking(callback);
     };
   });
@@ -71,7 +63,7 @@ test('unregisters its column on destroy, leaving no animation frame running', as
   await page.clock.runFor(2000);
 
   expect(
-    await page.evaluate(() => (window as unknown as { __frames: number }).__frames),
+    await page.evaluate(() => (window as unknown as { framesAsked: number }).framesAsked),
     'a destroyed column asks for no further animation frames — a loop left running asks for one per frame',
   ).toBe(0);
 });

@@ -5,7 +5,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`../README.md`](../README.md)'s.
 
 Covers both assertions and both guards: the policy's presence, its value, a recipe no service parsed
-from, and a `restart` key the walk never read. Script md5 `b9a13206d7a2e3bc5a6b09966cb95ab6`; each row is a scratch tree holding that script and a `deploy/compose.yaml`
+from, and a `restart` key the walk never read. Script md5 `64d7fe8c71a4649213a2c6b78a433611`, every row run against it; each row is a scratch tree holding that script and a `deploy/compose.yaml`
 of its own, the passing row being the recipe this branch commits.
 
 | Direction | Case | Input |
@@ -14,7 +14,7 @@ of its own, the passing row being the recipe this branch commits.
 | Must fail | No policy at all | the `restart:` line deleted — `service 'kiosk' declares no restart policy` |
 | Must fail | A second service with no policy | the committed recipe plus a `sidecar` service — `service 'sidecar' declares no restart policy`, so the assertion is over every service rather than the first |
 | Must fail | A policy nested deeper than the service's own keys | `restart: unless-stopped` under a `deploy:` key — two problems: the service declares none, and `a 'restart' key sits outside every service's own keys`. Reading it as the policy would pass a recipe that declares none |
-| Must fail | No `services` key | `services:` renamed — `declares no top-level 'services' key, or check-restart-policy.py cannot read this layout — either way no service was examined` |
+| Must fail | No `services` key | `services:` renamed — two problems: `declares no top-level 'services' key, or check-restart-policy.py cannot read this layout — either way no service was examined`, and the service's own `restart` line read as `a 'restart' key sits outside every service's own keys` |
 | Must fail | `services` with nothing under it | a recipe that is one `services:` line |
 | Must fail | A `restart` key no service owns | `restart: unless-stopped` under a top-level `x-defaults:`, beside a service that declares it correctly — the guard reports the unread key even though the walk's own verdict passed |
 | Must fail | The recipe is absent | no `deploy/compose.yaml` — `is absent, so this read no recipe` |

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Gate one dependency ecosystem's, or the built image's, known vulnerabilities against the
-exception register.
+"""Gate one ecosystem's, or the built image's, known vulnerabilities against the exception register.
 
 What this asserts is docs/CI.md § *Dependency vulnerabilities*, § *Image vulnerabilities* and
 § *The exception register*. Standard library only, like every other plain-python check in the tree.
@@ -33,7 +32,8 @@ today+90 days, UTC); an entry matching nothing this run's scanner reported is an
 matching a finding in the scanned project's own package (a Go package path under this module, or the
 npm project's own package name) is refused regardless of currency, because first-party code has no
 exception path; likewise a Go standard-library finding, which the register never covers at all
-(#264 Dependency vulnerability gates and the vulnerability-exception register) — the remedy is always the Go toolchain bump. The complete finding list
+(#264 Dependency vulnerability gates and the vulnerability-exception register) — the remedy is
+always the Go toolchain bump. The complete finding list
 is always printed, suppressed findings included.
 
 Usage: check_vulns.py --scope go|npm|image [--go-dir DIR] [--npm-dir DIR] [--image TAG]
@@ -50,6 +50,9 @@ import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any, NoReturn
+
+Finding = dict[str, Any]
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -62,15 +65,28 @@ TRIVY_IMAGE = "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
 GHSA_IN_URL = re.compile(r"(GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4})")
 
 
-def die(message):
+def die(message: str) -> NoReturn:
+    """Print a failure and exit 1.
+
+    Args:
+        message: The failure text.
+    """
     print(f"check-vulns: {message}", file=sys.stderr)
     sys.exit(1)
 
 
-def load_register(path):
-    """The raw JSON list at `path`. A register that cannot be read or does not parse as a JSON list
-    is a failure, never an empty register — a check that could not ask the question must not report
-    the clean answer."""
+def load_register(path: Path) -> list[Any]:
+    """Read the raw JSON list at `path`.
+
+    A register that cannot be read or does not parse as a JSON list is a failure, never an empty
+    register — a check that could not ask the question must not report the clean answer.
+
+    Args:
+        path: The register file.
+
+    Returns:
+        The register's raw entries.
+    """
     try:
         text = path.read_text(encoding="utf-8")
     except OSError as error:
@@ -84,10 +100,19 @@ def load_register(path):
     return data
 
 
-def validate_entry(entry, index):
-    """(well_formed, problems) for one raw register entry. A structurally broken entry (wrong type,
-    missing or extra field) is reported and never examined further — reaching the value checks below
-    would report on a field that only conditionally exists."""
+def validate_entry(entry: object, index: int) -> tuple[bool, list[str]]:
+    """Validate one raw register entry.
+
+    A structurally broken entry (wrong type, missing or extra field) is reported and never examined
+    further — reaching the value checks below would report on a field that only conditionally exists.
+
+    Args:
+        entry: The raw register entry.
+        index: The entry's position in the register, for problem messages.
+
+    Returns:
+        Whether the entry is well-formed, and the problems found.
+    """
     label = f"register entry #{index}"
     if not isinstance(entry, dict):
         return False, [f"{label} is not a JSON object"]
@@ -122,8 +147,16 @@ def validate_entry(entry, index):
     return (len(problems) == 0), problems
 
 
-def currency_problem(entry, today):
-    """None, or the reason `entry` (already well-formed) is not a current exception today."""
+def currency_problem(entry: dict[str, Any], today: date) -> str | None:
+    """Find the reason a well-formed entry is not a current exception today.
+
+    Args:
+        entry: A well-formed register entry.
+        today: The date the review window is measured from.
+
+    Returns:
+        The reason, or None when the entry is current.
+    """
     review_by = date.fromisoformat(entry["review_by"])
     label = f"register entry ('{entry['advisory']}')"
     if review_by < today:
@@ -134,21 +167,46 @@ def currency_problem(entry, today):
     return None
 
 
-def matches(entry, primary_id, aliases):
+def matches(entry: dict[str, Any], primary_id: str, aliases: list[str]) -> bool:
+    """Say whether a register entry's advisory names a finding.
+
+    Args:
+        entry: A register entry.
+        primary_id: The finding's primary id.
+        aliases: The finding's other ids.
+
+    Returns:
+        True when the advisory equals the primary id or any alias.
+    """
     return entry["advisory"] == primary_id or entry["advisory"] in aliases
 
 
-def readable_scope(raw):
-    """The entry's own `scope` field, or None if `raw` carries nothing of that shape to read (not an
-    object, no `scope` key, or a `scope` that is not a string) — read defensively, and read *before*
-    `validate_entry`, so an entry can be routed to the scope that owns it without first assuming it
-    is well-formed at all."""
+def readable_scope(raw: object) -> str | None:
+    """Read an entry's own `scope` field defensively.
+
+    Read *before* `validate_entry`, so an entry can be routed to the scope that owns it without first
+    assuming it is well-formed at all.
+
+    Args:
+        raw: The raw register entry.
+
+    Returns:
+        The scope, or None when `raw` is not an object, has no `scope` key, or its `scope` is not a string.
+    """
     if isinstance(raw, dict) and isinstance(raw.get("scope"), str):
         return raw["scope"]
     return None
 
 
-def read_go_module(go_dir):
+def read_go_module(go_dir: Path) -> str:
+    """Read the module path from the Go directory's go.mod.
+
+    Args:
+        go_dir: The directory holding go.mod.
+
+    Returns:
+        The module path.
+    """
     text = (go_dir / "go.mod").read_text(encoding="utf-8")
     match = re.search(r"(?m)^module\s+(\S+)", text)
     if not match:
@@ -156,10 +214,18 @@ def read_go_module(go_dir):
     return match.group(1)
 
 
-def govulncheck_objects(go_dir):
-    """Every top-level JSON object govulncheck's `-json` output concatenates. The stream is not
-    JSON Lines — each message is pretty-printed and may span many lines — so it is decoded by
-    repeated `raw_decode` rather than split on newlines."""
+def govulncheck_objects(go_dir: Path) -> list[dict[str, Any]]:
+    """Run govulncheck and decode every top-level JSON object its `-json` output concatenates.
+
+    The stream is not JSON Lines — each message is pretty-printed and may span many lines — so it is
+    decoded by repeated `raw_decode` rather than split on newlines.
+
+    Args:
+        go_dir: The Go module directory to scan.
+
+    Returns:
+        The decoded objects.
+    """
     result = subprocess.run(
         ["go", "-C", str(go_dir), "tool", "govulncheck", "-json", "./..."],
         capture_output=True,
@@ -177,10 +243,7 @@ def govulncheck_objects(go_dir):
         try:
             obj, end = decoder.raw_decode(text, index)
         except json.JSONDecodeError as error:
-            die(
-                f"govulncheck -json output does not parse at offset {index}: {error}\n"
-                f"stderr:\n{result.stderr}"
-            )
+            die(f"govulncheck -json output does not parse at offset {index}: {error}\nstderr:\n{result.stderr}")
         objects.append(obj)
         index = end
     if not any("config" in obj for obj in objects):
@@ -190,8 +253,15 @@ def govulncheck_objects(go_dir):
     return objects
 
 
-def go_findings(go_dir):
-    """One record per OSV id govulncheck reported: {osv, aliases, first_party, reachable}."""
+def go_findings(go_dir: Path) -> list[Finding]:
+    """Build one record per OSV id govulncheck reported.
+
+    Args:
+        go_dir: The Go module directory to scan.
+
+    Returns:
+        The finding records.
+    """
     objects = govulncheck_objects(go_dir)
     module = read_go_module(go_dir)
 
@@ -211,10 +281,7 @@ def go_findings(go_dir):
     for osv_id, findings in by_osv.items():
         osv = osvs.get(osv_id, {})
         aliases = osv.get("aliases", [])
-        packages = [
-            affected.get("package", {}).get("name", "")
-            for affected in osv.get("affected", [])
-        ]
+        packages = [affected.get("package", {}).get("name", "") for affected in osv.get("affected", [])]
         first_party = any(name == module or name.startswith(module + "/") for name in packages)
         # docs/CI.md § *Dependency vulnerabilities*: govulncheck's own JSON names the standard
         # library's package exactly "stdlib".
@@ -234,7 +301,15 @@ def go_findings(go_dir):
     return records
 
 
-def read_npm_package_name(npm_dir):
+def read_npm_package_name(npm_dir: Path) -> str:
+    """Read the project's own package name from its package.json.
+
+    Args:
+        npm_dir: The directory holding package.json.
+
+    Returns:
+        The package name.
+    """
     data = json.loads((npm_dir / "package.json").read_text(encoding="utf-8"))
     name = data.get("name")
     if not isinstance(name, str) or not name:
@@ -242,10 +317,18 @@ def read_npm_package_name(npm_dir):
     return name
 
 
-def npm_findings(npm_dir):
-    """One record per (package, advisory-url) `npm audit --json` reports. A `via[]` entry that is a
-    string names another affected package on the dependency chain rather than an advisory, and is
-    skipped: only a `via[]` object carries an advisory of its own."""
+def npm_findings(npm_dir: Path) -> list[Finding]:
+    """Build one record per (package, advisory-url) `npm audit --json` reports.
+
+    A `via[]` entry that is a string names another affected package on the dependency chain rather
+    than an advisory, and is skipped: only a `via[]` object carries an advisory of its own.
+
+    Args:
+        npm_dir: The npm project directory to audit.
+
+    Returns:
+        The finding records.
+    """
     result = subprocess.run(
         ["npm", "--prefix", str(npm_dir), "audit", "--json"],
         capture_output=True,
@@ -280,13 +363,20 @@ def npm_findings(npm_dir):
     return records
 
 
-def image_findings(tag):
-    """One record per `Results[].Vulnerabilities[]` entry Trivy reports against `tag`: {primary_id,
-    aliases, package, severity, first_party, reachable}. `first_party` is always False and
-    `reachable` always True — nothing in a built image is this project's own source, and Trivy carries
-    no reachability concept, so every finding is held to the same rule as npm's. An empty or missing
-    `FixedVersion` is not read: an unfixed finding fails like any other, and only a register entry is
-    relief."""
+def image_findings(tag: str) -> list[Finding]:
+    """Build one record per `Results[].Vulnerabilities[]` entry Trivy reports against `tag`.
+
+    `first_party` is always False and `reachable` always True — nothing in a built image is this
+    project's own source, and Trivy carries no reachability concept, so every finding is held to the
+    same rule as npm's. An empty or missing `FixedVersion` is not read: an unfixed finding fails like
+    any other, and only a register entry is relief.
+
+    Args:
+        tag: The local image tag to scan.
+
+    Returns:
+        The finding records.
+    """
     result = subprocess.run(
         [
             "docker",
@@ -327,10 +417,18 @@ def image_findings(tag):
     return records
 
 
-def no_exception_reason(finding):
-    """Why no register entry may ever cover `finding`, or None if a current, matching entry
-    legitimately could: first-party or Go standard-library, per docs/CI.md § *The exception
-    register*."""
+def no_exception_reason(finding: Finding) -> str | None:
+    """Say why no register entry may ever cover a finding.
+
+    A finding no entry may cover is first-party or Go standard-library, per docs/CI.md § *The
+    exception register*.
+
+    Args:
+        finding: One finding record.
+
+    Returns:
+        The reason, or None when a current, matching entry legitimately could cover it.
+    """
     if finding["first_party"]:
         return "first-party — no entry may cover it"
     if finding.get("stdlib"):
@@ -338,7 +436,18 @@ def no_exception_reason(finding):
     return None
 
 
-def run(scope, findings, register_entries, today):
+def run(scope: str, findings: list[Finding], register_entries: list[Any], today: date) -> list[str]:
+    """Gate the findings against the scope's register entries, and print the complete finding list.
+
+    Args:
+        scope: The scope being checked, one of `VALID_SCOPES`.
+        findings: The finding records the scope's scanner reported.
+        register_entries: The raw register entries.
+        today: The date entry currency is judged against.
+
+    Returns:
+        The problems found; empty when the gate passes.
+    """
     problems = []
 
     scoped_entries = []
@@ -367,11 +476,7 @@ def run(scope, findings, register_entries, today):
     accounted_for = set()  # entries that legitimately cover a finding, or were refused for trying to
     # cover one with no exception path (first-party or stdlib) — either way, not an orphan below.
     for finding in findings:
-        covering = [
-            entry
-            for entry in scoped_entries
-            if matches(entry, finding["primary_id"], finding["aliases"])
-        ]
+        covering = [entry for entry in scoped_entries if matches(entry, finding["primary_id"], finding["aliases"])]
         blocked = no_exception_reason(finding)
         if blocked and covering:
             for entry in covering:
@@ -399,8 +504,7 @@ def run(scope, findings, register_entries, today):
     for entry in scoped_entries:
         if id(entry) not in accounted_for:
             problems.append(
-                f"register entry ('{entry['advisory']}') is an orphan — no {scope} finding this run "
-                "reports matches it"
+                f"register entry ('{entry['advisory']}') is an orphan — no {scope} finding this run reports matches it"
             )
 
     report_findings(scope, findings, scoped_entries)
@@ -408,18 +512,20 @@ def run(scope, findings, register_entries, today):
     return problems
 
 
-def report_findings(scope, findings, scoped_entries):
+def report_findings(scope: str, findings: list[Finding], scoped_entries: list[dict[str, Any]]) -> None:
+    """Print every finding with its reachability and register status, suppressed ones included.
+
+    Args:
+        scope: The scope being checked.
+        findings: The finding records the scope's scanner reported.
+        scoped_entries: The current, well-formed register entries for the scope.
+    """
     print(f"check-vulns ({scope}): {len(findings)} finding(s) reported")
     for finding in sorted(findings, key=lambda f: f["primary_id"]):
         covering = [
-            entry["advisory"]
-            for entry in scoped_entries
-            if matches(entry, finding["primary_id"], finding["aliases"])
+            entry["advisory"] for entry in scoped_entries if matches(entry, finding["primary_id"], finding["aliases"])
         ]
-        if scope == "go":
-            reach = "reachable" if finding["reachable"] else "informational (not called)"
-        else:
-            reach = "n/a"
+        reach = ("reachable" if finding["reachable"] else "informational (not called)") if scope == "go" else "n/a"
         severity = finding["severity"] or "n/a"
         register_status = f"registered ({', '.join(covering)})" if covering else "unregistered"
         blocked = no_exception_reason(finding)
@@ -431,7 +537,12 @@ def report_findings(scope, findings, scoped_entries):
         )
 
 
-def main():
+def main() -> int:
+    """Scan the scope named on the command line and gate its findings against the register.
+
+    Returns:
+        The process exit status.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scope", required=True, choices=VALID_SCOPES)
     parser.add_argument("--go-dir", default=str(ROOT / "backend"))

@@ -1,0 +1,6 @@
+# Read by the shared checks (wise-ci); each key's meaning is in wise-ci's wise_ci/<language>/README.md.
+
+[tests]
+# The top-level directories that hold Python. Why none of it is product code, and what this list
+# must hold: docs/TESTING.md § Test plumbing.
+test-code = [".claude", "docs", "scripts"]

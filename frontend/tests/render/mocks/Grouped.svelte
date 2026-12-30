@@ -1,4 +1,6 @@
-<!-- The grouping vocabulary at its legal emission: a header's dim divider and a below-ceiling tint. -->
+<!-- @component The grouping vocabulary at its legal emission: a header's dim divider and a below-ceiling tint. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="grouped">
   <p class="header">Wait times</p>
   <div class="group">

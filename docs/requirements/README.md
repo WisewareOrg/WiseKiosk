@@ -105,7 +105,7 @@ ISO/IEC/IEEE 29148's *complete* and *singular* characteristics — and an identi
 that twice over: the reader cannot tell what is required without a lookup, and a renumber rewrites
 `links:` while leaving the sentence pointing at whatever now occupies the number. `rationale` and
 `verification-justification` explain the tree to someone reading it as a tree, so they may name items
-freely; check-reqs's `check_text_citations` stage fails on `text` only.
+freely; the `reqs` check's `check_text_citations` stage fails on `text` only.
 
 ### Choosing a verification method
 
@@ -219,7 +219,7 @@ against it goes suspect. Flipping `active` moves nothing: it is not among the va
 
 **Activation is a review act.** Doorstop skips inactive items entirely, so a `reviewed` stamp on a
 pending item carries no authority and edits to a pending item's own text are invisible to the gate.
-One half of that is mechanical: check-reqs's `check_suspect_links` stage fails when a pending item's *parent* moves
+One half of that is mechanical: the `reqs` check's `check_suspect_links` stage fails when a pending item's *parent* moves
 after the link was reviewed, which is the drift Doorstop cannot see. The rest lands at activation —
 the change that activates an item re-reads it in full and stamps its review (`doorstop review <UID>`)
 then, never before, and never by a script that skips the read.
@@ -227,24 +227,25 @@ then, never before, and never by a script that skips the read.
 ## Running the gate
 
 Requires the pinned tool ([`../../pyproject.toml`](../../pyproject.toml),
-[`WisewareOrg/wise-ci`](https://github.com/WisewareOrg/wise-ci)'s `check-reqs` at a pinned commit),
+[`WisewareOrg/wise-ci`](https://github.com/WisewareOrg/wise-ci)'s `reqs` check at a pinned commit),
 which `uv run --locked` provisions on first use. From the repo root:
 
 ```sh
-just check-reqs   # wise-ci's check-reqs, running its stages in their fixed order
-just verify       # runs check-reqs alongside the other repo gates
+just check        # every wise-ci check, `reqs` among them, running its stages in their fixed order
+uv run --locked wise-ci reqs   # the requirements gate alone
+just verify       # runs `check` alongside the other repo gates
 ```
 
-`just check-reqs` is the **same** invocation CI makes (job `requirements` in
-[`checks.yml`](../../.github/workflows/checks.yml) runs the recipe itself), so the local run and the
-gate are one spelling — a command added to the recipe is a command CI runs, with no second text to
-fall behind. check-reqs's `doorstop` stage runs `doorstop --error-all --no-reformat`, which
+`just check` is the **same** invocation CI makes (job `wise-ci` in
+[`wise-ci.yml`](../../.github/workflows/wise-ci.yml) runs `uv run --locked wise-ci`), so the local run and the
+gate are one spelling, with no second text to
+fall behind. The `reqs` check's `doorstop` stage runs `doorstop --error-all --no-reformat`, which
 promotes Doorstop's suspect / unreviewed / orphan / unresolved-reference warnings to errors, so the
 process exits non-zero and the gate actually blocks — plain `doorstop` only warns.
 
-The empty `.claude/.doorstop.skip-all` is committed because check-reqs's `check_skip_marker` stage
+The empty `.claude/.doorstop.skip-all` is committed because the `reqs` check's `check_skip_marker` stage
 requires it: it keeps Doorstop's tree walk out of the worktrees under `.claude/worktrees/` (wise-ci's
-check-reqs README, § `check_skip_marker`).
+`reqs` README, § `check_skip_marker`).
 
 **The `check_unreviewed` stage runs before any Doorstop stage because Doorstop writes.** Validating
 the tree stamps a review fingerprint into any item that has none, and into any link carrying no
@@ -270,7 +271,7 @@ Each is a property of the specification, which is why they are stated here rathe
 [`../CI.md`](../CI.md) with the repository's checks — that document says they run and block, this one
 says what they mean.
 
-check-reqs's last stage is a report rather than a check: `report_proposed` prints the
+The `reqs` check's last stage is a report rather than a check: `report_proposed` prints the
 `proposed` backlog per tier and exits zero whatever it counts. Making the backlog visible on a green
 run is a property of the process rather than of the specification, so what that output asserts is
 stated in [`../CI.md`](../CI.md) § Gate wiring.
@@ -287,7 +288,7 @@ Run all commands through `uv run --locked` (`uv run --locked doorstop …`).
 |---|---|---|
 | Add an item | `doorstop add SRS` | Creates the next `SRS0NN.yml`. Edit its `text` to a single "shall" statement; write a `header` summarising it |
 | Link it up | `doorstop link SRS0NN SYS0MM` (child first, parent second) | Every `SRS` needs a `SYS` parent and every `TST` a `SRS` parent, or the gate flags an orphan. The link is written **unstamped** — see the next row |
-| Stamp a new item | `doorstop review <UID>` **and** `doorstop clear <UID>` | Both, because they write different fields: `review` stamps the item body into `reviewed:`, `clear` writes the parent fingerprint into `links:`. `review` alone leaves the link reading `- SYS0MM: null` and check-reqs's `check_unreviewed` stage fails on that null, so an item added, linked and reviewed but never cleared reds the gate. Their order is immaterial — neither reads what the other writes, and the two sequences produce byte-identical files. The re-blessing row below is not a different order but a different obligation: re-reading a child after its parent moved |
+| Stamp a new item | `doorstop review <UID>` **and** `doorstop clear <UID>` | Both, because they write different fields: `review` stamps the item body into `reviewed:`, `clear` writes the parent fingerprint into `links:`. `review` alone leaves the link reading `- SYS0MM: null` and the `reqs` check's `check_unreviewed` stage fails on that null, so an item added, linked and reviewed but never cleared reds the gate. Their order is immaterial — neither reads what the other writes, and the two sequences produce byte-identical files. The re-blessing row below is not a different order but a different obligation: re-reading a child after its parent moved |
 | Point a `TST` at its check | add one `references` entry per verifying site: `{path: <repo-relative-file>, type: file, keyword: <the test's declaration>}`, then `doorstop review <UID>` to stamp the file hash | The path must resolve to a real tracked file and the keyword to the line declaring the test — `func TestXxx`, `test('<title>'` — never the bare name, which also matches the doc comment above it. A whole-file check artifact no runner discovers omits `keyword`, per ADR 0005 rev 6. **Doorstop cannot reference a file under a dot-directory** (e.g. anything in `.github/`) — see ADR 0002 rev 5; cite such wiring in the item's `text` instead |
 | Re-bless a child after editing its parent | `doorstop clear <UID>`, then `doorstop review <UID>` | `clear` updates the stored parent fingerprint in the child's `links:`; `review` alone re-stamps the item but leaves the link suspect. Re-blessing is re-reading a downstream item after its parent moved, done by whoever made that change, agent or human, in the same change and without stopping to ask — read each item, do not script it blindly |
 | Re-bless an item after moving it to a different parent | `doorstop review <UID>` | `clear` is not enough: the item's parent UIDs are inside its own stamp, so the item itself is unreviewed. Read it against the parent it now has. `--error-all` reports it as `unreviewed changes` until you do |
@@ -321,7 +322,7 @@ enough — it cannot see a reflow, and reflow is how an unintended change hides.
   rather than re-stamping it — `_get_parent_uid_and_item` resolves through the active-only lookup and
   yields an unknown item, whose stamp is empty. The loop above reaches the child but not the parent,
   so assign `link.stamp = parent.stamp()` from the item found through `document._iter()` and save.
-  check-reqs's `check_unreviewed` stage catches the null, so this fails loudly rather than silently; retiring a
+  the `reqs` check's `check_unreviewed` stage catches the null, so this fails loudly rather than silently; retiring a
   parent whose child is pending is when it arises.
 - **A `keyword` that fails to resolve is reported by its `path`.** Doorstop builds
   `external reference not found: <path>` from the entry's path whichever half failed, so a deleted or

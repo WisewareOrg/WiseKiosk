@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: func TestResolveRotationIsNotCached
   path: backend/internal/secret/secret_test.go
-  sha: 6ac0fea21c2321ae5789c81048fc7e94b8454eae4b95143532fca605edfb3780
+  sha: fe760b9952a034a7c1a54e61a29b6f6bd72b80f786115b06bf481138cbea8e66
   type: file
-reviewed: RZXIHFdT4kG280A8wN-fQpj2s0y_4owGWBraW05S_cw=
+reviewed: FH40UpeW8dvRemj8hb4_WpN2JeLUkzTIzroB9Odgt1A=
 status: proposed
 text: |
   Test asserting a secret value changed in the <NAME>_FILE file is reflected on the next resolution

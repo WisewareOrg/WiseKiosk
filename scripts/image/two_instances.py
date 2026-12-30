@@ -41,7 +41,15 @@ READY_INTERVAL = 0.2
 HEALTHCHECK_FORMS = {"CMD", "CMD-SHELL", "NONE"}
 
 
-def fail(problems):
+def fail(problems: list[str]) -> int:
+    """Print the problems found to stderr.
+
+    Args:
+        problems: The problem descriptions.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"{len(problems)} problem(s):", file=sys.stderr)
     for problem in problems:
         print(f"  {problem}", file=sys.stderr)
@@ -52,8 +60,18 @@ class DockerError(Exception):
     """A docker command that did not run, or did not succeed."""
 
 
-def docker(*arguments):
-    """A docker command's stdout."""
+def docker(*arguments: str) -> str:
+    """Run a docker command and return its stdout.
+
+    Args:
+        *arguments: The arguments following `docker`.
+
+    Returns:
+        The decoded standard output.
+
+    Raises:
+        DockerError: If docker cannot be run or exits non-zero.
+    """
     try:
         finished = subprocess.run(["docker", *arguments], capture_output=True)
     except OSError as error:
@@ -64,23 +82,50 @@ def docker(*arguments):
     return finished.stdout.decode(errors="replace")
 
 
-def start(image, mount):
-    """A detached container from the image, its port published on an ephemeral loopback port."""
+def start(image: str, mount: Path) -> str:
+    """Start a detached container from the image, its port published on an ephemeral loopback port.
+
+    Args:
+        image: The image reference to run.
+        mount: The host file mounted read-only at the configuration path.
+
+    Returns:
+        The container id.
+    """
     return docker(
-        "run", "--rm", "--detach",
-        "--publish", "127.0.0.1::8080",
-        "--volume", f"{mount}:{CONFIG_PATH}:ro",
+        "run",
+        "--rm",
+        "--detach",
+        "--publish",
+        "127.0.0.1::8080",
+        "--volume",
+        f"{mount}:{CONFIG_PATH}:ro",
         image,
     ).strip()
 
 
-def address(container):
-    """The host address the container's port is published on."""
+def address(container: str) -> str:
+    """Return the host address the container's port is published on.
+
+    Args:
+        container: The container id or name.
+
+    Returns:
+        The `host:port` address.
+    """
     return docker("port", container, "8080/tcp").strip().split("\n")[0]
 
 
-def fetch(base, path):
-    """The status and body of a GET, with a 404 reported as a status rather than raised."""
+def fetch(base: str, path: str) -> tuple[int, bytes]:
+    """GET a path and return the status and body, with an HTTP error reported as a status rather than raised.
+
+    Args:
+        base: The `host:port` to fetch from.
+        path: The URL path.
+
+    Returns:
+        The status code and the response body.
+    """
     try:
         with urllib.request.urlopen(f"http://{base}{path}", timeout=5) as response:
             return response.status, response.read()
@@ -88,8 +133,16 @@ def fetch(base, path):
         return error.code, error.read()
 
 
-def wait_ready(base, problems):
-    """Poll liveness until the container answers, or report that it never did."""
+def wait_ready(base: str, problems: list[str]) -> bool:
+    """Poll liveness until the container answers, or report that it never did.
+
+    Args:
+        base: The `host:port` to poll.
+        problems: The list a failure to answer is appended to.
+
+    Returns:
+        True once the container answers 200, False when the timeout passes.
+    """
     deadline = time.monotonic() + READY_TIMEOUT
     while time.monotonic() < deadline:
         try:
@@ -100,15 +153,17 @@ def wait_ready(base, problems):
         if status == 200:
             return True
         time.sleep(READY_INTERVAL)
-    problems.append(
-        f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing that "
-        f"container served"
-    )
+    problems.append(f"no 200 from {HEALTH_URL} within {READY_TIMEOUT:.0f}s — this judged nothing that container served")
     return False
 
 
-def check_volumes(image, problems):
-    """The image declares no volume: nothing two containers would be given in common."""
+def check_volumes(image: str, problems: list[str]) -> None:
+    """Check the image declares no volume, so there is nothing two containers would be given in common.
+
+    Args:
+        image: The image reference to inspect.
+        problems: The list a failed assertion is appended to.
+    """
     volumes = json.loads(docker("image", "inspect", "--format", "{{json .Config.Volumes}}", image))
     if volumes:
         problems.append(
@@ -117,20 +172,32 @@ def check_volumes(image, problems):
         )
 
 
-def healthcheck(image, problems):
-    """The argument vector the image's own HEALTHCHECK runs."""
+def healthcheck(image: str, problems: list[str]) -> list[str] | None:
+    """Return the argument vector the image's own HEALTHCHECK runs.
+
+    Args:
+        image: The image reference to inspect.
+        problems: The list a missing healthcheck is appended to.
+
+    Returns:
+        The argument vector, or None when the image declares no runnable healthcheck.
+    """
     declared = json.loads(docker("image", "inspect", "--format", "{{json .Config.Healthcheck}}", image))
     test = (declared or {}).get("Test") or []
     if not test or test[0] not in HEALTHCHECK_FORMS or test[0] == "NONE":
-        problems.append(
-            f"{image} declares no healthcheck to run — this cannot assert a survivor answers one"
-        )
+        problems.append(f"{image} declares no healthcheck to run — this cannot assert a survivor answers one")
         return None
     return test[1:]
 
 
-def check_isolation(image, fixtures, problems):
-    """Each instance serves its own configuration, and stopping one leaves the other serving."""
+def check_isolation(image: str, fixtures: list[Path], problems: list[str]) -> None:
+    """Check each instance serves its own configuration, and stopping one leaves the other serving.
+
+    Args:
+        image: The image reference to run.
+        fixtures: The two configuration files, one mounted per instance.
+        problems: The list a failed assertion is appended to.
+    """
     check = healthcheck(image, problems)
     containers = []
     try:
@@ -149,11 +216,9 @@ def check_isolation(image, fixtures, problems):
                 return
             served.append(body)
 
-        for index, (body, fixture) in enumerate(zip(served, fixtures)):
+        for index, (body, fixture) in enumerate(zip(served, fixtures, strict=True)):
             if body != fixture.read_bytes():
-                problems.append(
-                    f"instance {index} serves {len(body)} byte(s) that are not its own fixture's"
-                )
+                problems.append(f"instance {index} serves {len(body)} byte(s) that are not its own fixture's")
             other = fixtures[1 - index].read_bytes()
             if body == other:
                 problems.append(f"instance {index} serves the other instance's configuration")
@@ -168,9 +233,7 @@ def check_isolation(image, fixtures, problems):
                 problems.append(f"the surviving instance failed its declared healthcheck: {error}")
         status, body = fetch(bases[0], CONFIG_URL)
         if status != 200:
-            problems.append(
-                f"the surviving instance answered {status} at {CONFIG_URL} after the other stopped"
-            )
+            problems.append(f"the surviving instance answered {status} at {CONFIG_URL} after the other stopped")
         elif body != fixtures[0].read_bytes():
             problems.append(
                 f"the surviving instance served {len(body)} byte(s) at {CONFIG_URL} that are not "
@@ -181,7 +244,12 @@ def check_isolation(image, fixtures, problems):
             docker("stop", "--timeout", "2", container)
 
 
-def main():
+def main() -> int:
+    """Assert two instances of the image serve only their own configuration and survive each other's stop.
+
+    Returns:
+        The process exit status.
+    """
     image = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IMAGE
 
     problems = []

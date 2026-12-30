@@ -31,13 +31,13 @@ async function clearance(page: import('@playwright/test').Page) {
   };
 }
 
-for (const depth of DEPTHS) {
+for (const depth of DEPTHS.map(String)) {
   test(`holds the regions ${depth}% of the display's height off every edge`, async ({ page }) => {
-    const fixture: Fixture = { edge_band: depth, modules: PLACEMENTS };
+    const fixture: Fixture = { edge_band: Number(depth), modules: PLACEMENTS };
     await render(page, fixture);
 
     const gaps = await clearance(page);
-    const expected = (depth / 100) * gaps.height;
+    const expected = (Number(depth) / 100) * gaps.height;
 
     expect(gaps.left).toBeCloseTo(expected, 0);
     expect(gaps.top).toBeCloseTo(expected, 0);

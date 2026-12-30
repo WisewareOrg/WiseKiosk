@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: '])(''admits a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 27e9919016d6b0615efa35064b5e9364b9a6e1ddf74084ac07c5c9e4aaac44ef
+  sha: 0192535be7a455b43e1a9c396af46ad07c322ea17cd852900ae8b651a1b6e7f6
   type: file
 - keyword: '])(''refuses a feed asking'
   path: frontend/src/config/validate.test.ts
-  sha: 27e9919016d6b0615efa35064b5e9364b9a6e1ddf74084ac07c5c9e4aaac44ef
+  sha: 0192535be7a455b43e1a9c396af46ad07c322ea17cd852900ae8b651a1b6e7f6
   type: file
-reviewed: I_sE7VOQ77BBi7k8Og7A5FCygjIBeGMhhVf2QXIrKqQ=
+reviewed: xiJKgtW0jRhDCafo70WhDt28Gglcg7IZZiW58508vvs=
 status: accepted
 text: |
   Given a configuration naming one craft's count and recent window, apply the configuration's

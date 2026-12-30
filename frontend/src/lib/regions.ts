@@ -12,8 +12,6 @@ export interface RegionPlacement {
   readonly vertical: 'start' | 'center' | 'end';
 }
 
-const FRAME_COLUMN_COUNT = 3;
-
 /**
  * One frame column's width, computed once by the frame and consumed by a module, never recomputed.
  * It holds on three premises: the frame spans the viewport (`html` and `body` have no margin and
@@ -21,7 +19,7 @@ const FRAME_COLUMN_COUNT = 3;
  * scrollbar would widen the value by about a third of its width. It is `vw` rather than `%` because
  * a custom property's `%` resolves at the consumer, not at the frame.
  */
-export const FRAME_COLUMN_WIDTH = `calc((100vw - 2 * var(--edge-band)) / ${FRAME_COLUMN_COUNT})`;
+export const FRAME_COLUMN_WIDTH = 'calc((100vw - 2 * var(--edge-band)) / 3)';
 
 /**
  * The frame's tracks. The three full-width centre bands each take an equal share of what the
@@ -31,8 +29,9 @@ export const FRAME_COLUMN_WIDTH = `calc((100vw - 2 * var(--edge-band)) / ${FRAME
  * an automatic minimum and grows to its content, which would make a third as tall as whatever it
  * was given.
  */
-export const FRAME_COLUMNS = `repeat(${FRAME_COLUMN_COUNT}, minmax(0, 1fr))`;
-export const FRAME_ROW_TRACKS = [
+export const FRAME_COLUMNS = 'repeat(3, minmax(0, 1fr))';
+/** The size of each of the frame's seven row tracks, top to bottom. */
+const FRAME_ROW_TRACKS = [
   'auto',
   'auto',
   'minmax(0, 1fr)',
@@ -41,7 +40,8 @@ export const FRAME_ROW_TRACKS = [
   'auto',
   'auto',
 ] as const;
-export const FRAME_ROWS = FRAME_ROW_TRACKS.join(' ');
+/** The row tracks as a `grid-template-rows` value. */
+export const FRAME_ROWS: string = FRAME_ROW_TRACKS.join(' ');
 
 /**
  * Every region in the roster, anchored to the edge, corner or third its name states. The keys are
@@ -72,7 +72,7 @@ export const REGION_PLACEMENTS: Record<Region, RegionPlacement> = {
  * none is assumed.
  */
 export function edgeBandLength(depth: number | undefined): string {
-  return depth === undefined ? '0px' : `${depth}vh`;
+  return depth === undefined ? '0px' : `${String(depth)}vh`;
 }
 
 /**
@@ -94,7 +94,7 @@ export function placementStyle(region: Region): string {
   const anchor = CONTENT_ANCHOR[placement.horizontal];
   return [
     `grid-column:${placement.column}`,
-    `grid-row:${placement.row}`,
+    `grid-row:${String(placement.row)}`,
     // A region is a column flex container, so its main axis is the vertical one: `justify-content`
     // places content down the region and `align-items` places it across. Naming the fields for the
     // axes rather than for the properties is what keeps the two from being crossed.

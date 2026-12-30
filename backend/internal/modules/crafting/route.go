@@ -11,31 +11,31 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// CraftingRoute is this module's whole footprint in the shared tree: the
+// Route is this module's whole footprint in the shared tree: the
 // generated server interface is what obliges the methods below to exist. Build
 // one with NewRoute.
-type CraftingRoute struct {
+type Route struct {
 	card upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]
 }
 
 // NewRoute returns the module's route, answered over transport through two
 // suppliers built from Config: one for the feeds, and one for the photos that
 // holds no failure.
-func NewRoute(transport http.RoundTripper) CraftingRoute {
+func NewRoute(transport http.RoundTripper) Route {
 	p := &places{
 		feeds:  upstream.NewSupplier(Config(), transport),
 		photos: upstream.NewSupplier(photoConfig(), transport),
 		board:  moodboard.New[boundary.CraftingPayload](len(crafts) * maxCount),
 	}
-	return CraftingRoute{card: upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]{
+	return Route{card: upstream.Route[boundary.CraftingRequest, *boundary.CraftingPayload]{
 		Module: Module,
 		Fetch:  p.serve,
 		Write:  moodboard.Write[boundary.CraftingPayload],
 	}}
 }
 
-// PostApiCrafting serves the schema's POST /api/crafting.
-func (cr CraftingRoute) PostApiCrafting(w http.ResponseWriter, r *http.Request) {
+// PostAPICrafting serves the schema's POST /api/crafting.
+func (cr Route) PostAPICrafting(w http.ResponseWriter, r *http.Request) {
 	cr.card.ServeHTTP(w, r)
 }
 
@@ -65,7 +65,7 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 			if len(options) == 0 {
 				return nil, nil
 			}
-			chosen := options[rand.IntN(len(options))]
+			chosen := options[rand.IntN(len(options))] // #nosec G404 -- varies which project a display shows; no guess of it gains anything.
 
 			shaped, err := upstream.Get(ctx, p.photos, photoTarget(chosen.photo), func(body []byte) ([]byte, error) {
 				return photo.Process(body, request.Width, request.Height)
@@ -74,6 +74,6 @@ func (p *places) serve(ctx context.Context, request boundary.CraftingRequest) (*
 			if err != nil {
 				return nil, err
 			}
-			return &boundary.CraftingPayload{Title: chosen.title, MediaType: boundary.CraftingMediaTypeImagejpeg, Photo: shaped}, nil
+			return &boundary.CraftingPayload{Title: chosen.title, MediaType: boundary.CraftingMediaTypeImageJpeg, Photo: shaped}, nil
 		})
 }

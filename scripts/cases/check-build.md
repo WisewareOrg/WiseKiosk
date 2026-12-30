@@ -25,4 +25,4 @@ nobody is standing at.
 
 **What it does not catch.** Nothing here type-checks: Vite's transform strips TypeScript without
 checking it, so a type error builds cleanly. `svelte-check`, `eslint` and the whole-project typecheck
-are `check-lint-frontend`'s and `check-typecheck-frontend`'s (docs/CI.md § *Lint and type checks*).
+are the `wise-ci` job's `typescript` check's (docs/CI.md § *Lint and type checks*).

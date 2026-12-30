@@ -1,16 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { LIVENESS_INTERVAL_MS } from '../../src/lib/liveness';
-import {
-  expect,
-  overlaps,
-  regionBoxes,
-  render,
-  serveLiveness,
-  test,
-  type Box,
-  type Fixture,
-} from './harness';
+import { expect, overlaps, regionBoxes, render, serveLiveness, test, type Box, type Fixture } from './harness';
 
 /**
  * A backend that stops answering under a page already serving its modules raises one
@@ -56,9 +47,7 @@ async function stateBox(page: Page): Promise<Box> {
   return { left: box!.x, top: box!.y, right: box!.x + box!.width, bottom: box!.y + box!.height };
 }
 
-test('raises one state for the page when the backend stops answering under it', async ({
-  page,
-}) => {
+test('raises one state for the page when the backend stops answering under it', async ({ page }) => {
   await render(page, FIXTURE);
 
   // The transition the obligation names is live to dead: the page is serving its modules, with
@@ -74,9 +63,7 @@ test('raises one state for the page when the backend stops answering under it', 
   await expect(page.locator('[data-region]')).toHaveCount(REGIONS.size);
 });
 
-test('stands a module down rather than letting it report the outage as its own', async ({
-  page,
-}) => {
+test('stands a module down rather than letting it report the outage as its own', async ({ page }) => {
   await render(page, REPORTING);
   const report = page.locator('[data-backend-unreachable]');
   const mock = page.locator('[data-mock-unavailable]');
@@ -95,9 +82,7 @@ test('stands a module down rather than letting it report the outage as its own',
   await expect(mock).toHaveCount(0);
 });
 
-test('leaves the module free to report its own source while the backend answers', async ({
-  page,
-}) => {
+test('leaves the module free to report its own source while the backend answers', async ({ page }) => {
   await render(page, REPORTING);
 
   // What makes the suppression above readable: the module does draw its box, so its absence there is
@@ -142,9 +127,7 @@ test('holds what it reports clear of the band the configuration declares', async
   }
 });
 
-test('leaves every laid-out region clear of the band while the outage report is up', async ({
-  page,
-}) => {
+test('leaves every laid-out region clear of the band while the outage report is up', async ({ page }) => {
   await render(page, MASKED, 'frame', { healthz: 'abort' });
   await expect(page.locator('[data-backend-unreachable]')).toBeVisible();
 

@@ -1,17 +1,22 @@
 <!--
+  @component
   Mocks the shared card for `src/lib/card/Card.spec.ts`: three body lines, and a header band of two
   items where the placement's `header` option is true. With the `status` option it renders a status
   card beside a reference card holding the same three lines as live content, so the two heights can
-  be read against each other; the `footer` option gives both cards a footer; the `icon` option gives the status card an icon, and the `override`
-  option sets a different gap on both cards, the way a consumer would. The mock's own text alignment
-  is left, so what is centred is centred by the component.
+  be read against each other; the `footer` option gives both cards a footer; the `icon` option gives the status
+  card an icon, and the `override` option sets a different gap on both cards, the way a consumer would. The
+  mock's own text alignment is left, so what is centred is centred by the component.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+
   import Card from './Card.svelte';
   import type { CommonProps } from '../modules';
 
-  let { config }: CommonProps = $props();
-  const options = $derived(config as { header?: boolean; status?: boolean; icon?: boolean; override?: boolean; footer?: boolean });
+  const { config }: CommonProps = $props();
+  const options = $derived(
+    config as { header?: boolean; status?: boolean; icon?: boolean; override?: boolean; footer?: boolean },
+  );
 </script>
 
 {#snippet header()}
@@ -34,20 +39,22 @@
 {/snippet}
 
 {#if options.status === true}
-  <div class="pair" class:override={options.override === true}>
+  <div class={['pair', { override: options.override === true }]}>
     <div data-host-reference>
-      <Card footer={options.footer === true ? footer : undefined}>{@render lines()}</Card>
+      <Card footer={(options.footer === true ? footer : undefined) as Snippet | undefined}>{@render lines()}</Card>
     </div>
     <div data-host-status>
       <Card
         status="Shut for the night"
-        icon={options.icon === true ? icon : undefined}
-        footer={options.footer === true ? footer : undefined}
-      >{@render lines()}</Card>
+        icon={(options.icon === true ? icon : undefined) as Snippet | undefined}
+        footer={(options.footer === true ? footer : undefined) as Snippet | undefined}
+      >
+        {@render lines()}
+      </Card>
     </div>
   </div>
 {:else}
-  <Card header={options.header === true ? header : undefined}>{@render lines()}</Card>
+  <Card header={(options.header === true ? header : undefined) as Snippet | undefined}>{@render lines()}</Card>
 {/if}
 
 <style>

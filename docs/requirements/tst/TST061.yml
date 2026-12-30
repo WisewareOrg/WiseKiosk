@@ -18,13 +18,13 @@ references:
 - keyword: test('follows its source to a new reading inside the freshness bound, without
     reloading', async ({
   path: frontend/src/modules/weather/weather.spec.ts
-  sha: 46c06d182000ea40a03b975ac1e3c56f2ced174375b735ba7fd572bbea13d161
+  sha: c05541002d6fb962b677916ae95ae012ca5d23e40bba0cfda121961146445925
   type: file
 - keyword: func TestTST061_TheCacheIntervalHoldsAnAnswerNoLongerThanTheFreshnessBound
   path: backend/internal/modules/weather/weather_test.go
-  sha: da918347b9acf5456e702e8fac6350d5fd16242644c81277fab74e46d1fc5be9
+  sha: ebc9be924e62be88041874fde847edf6cf409b540a01cb3d4d91e53b40a948a4
   type: file
-reviewed: nT0I5iJg1S1mCV_HKcZfJONil-HMxewq2bjDIYg9NlM=
+reviewed: 4f19H9YRk_XiQz2dyCH8zkNOGdY31-C8o7N6yy34oBQ=
 status: proposed
 text: |
   Two checks, one per half of what the bound is met between. A unit test over the module's registered

@@ -1,4 +1,6 @@
-<!-- Seed: a surface above the ceiling, spelled in a colour space Chrome preserves in computed style. -->
+<!-- @component Seed: a surface above the ceiling, spelled in a colour space Chrome preserves in computed style. -->
+<script lang="ts"></script>
+
 <div class="mock" data-mock="modern-colour">
   <p class="line">Above the ceiling</p>
 </div>

@@ -4,7 +4,7 @@ The inputs this check has been run against, in both directions. What it *asserts
 [`docs/CI.md`](../../docs/CI.md)'s; how to run a case is [`../README.md`](../README.md)'s.
 
 The recipe builds the render tier's production configuration
-(`frontend/vite.config.render.ts`) and previews it under `preview.headers` — the backend's tracked
+(`frontend/vite.render.config.ts`) and previews it under `preview.headers` — the backend's tracked
 `csp.txt` and `permissions-policy.txt`, read by `frontend/vite.config.ts` — then runs the
 example-configuration and emission specs and the image-policy spec, an image drawn from a `blob:`
 URL as the mood boards draw their photos (cited by crafting's TST113<!-- A project's photo decodes and displays under the display's shipped policy --> and camping's

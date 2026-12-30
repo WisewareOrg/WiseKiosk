@@ -26,12 +26,12 @@ rationale: |
   accumulated against real time, which this tier does not model.
 ref: ''
 references:
-- keyword: test('advances two cards of different page counts on the same tick — neither
-    moves early, and the shorter wraps home as the longer takes its last page'
+- keyword: test('advances two cards of different page counts on the same tick, the
+    shorter wrapping as the longer ends'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: 7381913914cf8f46dbf103424e5cc9b8ba0f49be9b22edea3abe0caa5357495c
+  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
   type: file
-reviewed: AWZPMigkEmROFPYWaRg7sduD6__g9FnsDj1aEZhYEsc=
+reviewed: Y7_C9oAiiaLY8-QTOQe781yz1Fi3w5qXQ064wc41ZNk=
 status: accepted
 text: |
   A render test over a configuration placing two parks whose payloads give them different numbers of

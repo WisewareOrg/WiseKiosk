@@ -1,15 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { LIVENESS_INTERVAL_MS } from '../../src/lib/liveness';
-import {
-  advanceHostClock,
-  expect,
-  holdHostClock,
-  render,
-  serveLiveness,
-  test,
-  type Fixture,
-} from './harness';
+import { advanceHostClock, expect, holdHostClock, render, serveLiveness, test, type Fixture } from './harness';
 
 /**
  * A module that stops drawing says so in its own place, and the display comes back on its own when
@@ -81,9 +73,7 @@ test('says so where a module that threw stood, and nowhere else', async ({ page 
   expect(escaped, 'the fault was contained rather than raised at the page').toEqual([]);
 });
 
-test('leaves every other module rendering, including one sharing the faulting region', async ({
-  page,
-}) => {
+test('leaves every other module rendering, including one sharing the faulting region', async ({ page }) => {
   await raiseTheFault(page);
 
   await expect(page.locator(`[data-region="${FAULTING_REGION}"] ${SIBLING}`)).toBeVisible();
@@ -97,9 +87,7 @@ test('leaves every other module rendering, including one sharing the faulting re
   await expect(page.locator(`[data-region="${SURVIVING_REGION}"] ${FAULTED}`)).toHaveCount(0);
 });
 
-test('goes on reporting the outage it is in, and stops reporting it on recovery', async ({
-  page,
-}) => {
+test('goes on reporting the outage it is in, and stops reporting it on recovery', async ({ page }) => {
   await raiseTheFault(page);
 
   await expect(page.locator(OUTAGE)).toBeVisible();
@@ -110,9 +98,7 @@ test('goes on reporting the outage it is in, and stops reporting it on recovery'
   await expect(page.locator(OUTAGE)).toHaveCount(0);
 });
 
-test('draws the module again once the fault clears, and takes the marker away with it', async ({
-  page,
-}) => {
+test('draws the module again once the fault clears, and takes the marker away with it', async ({ page }) => {
   await raiseTheFault(page);
 
   await expect(page.locator(FAULTED)).toHaveCount(1);
@@ -126,7 +112,5 @@ test('draws the module again once the fault clears, and takes the marker away wi
   await expect(page.locator(THROWS)).toBeVisible();
   await expect(page.locator(FAULTED)).toHaveCount(0);
 
-  await expect(page.locator(`[data-region="${SURVIVING_REGION}"] ${CLOCK}`)).toContainText(
-    AT_RECOVERY,
-  );
+  await expect(page.locator(`[data-region="${SURVIVING_REGION}"] ${CLOCK}`)).toContainText(AT_RECOVERY);
 });

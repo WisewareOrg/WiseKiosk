@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log"
 	"maps"
 	"net/http"
 	"time"
@@ -123,5 +124,7 @@ func Write[Card any](w http.ResponseWriter, card *Card) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(card)
+	if err := json.NewEncoder(w).Encode(card); err != nil {
+		log.Printf("moodboard: writing the card: %v", err)
+	}
 }

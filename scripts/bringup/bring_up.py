@@ -34,20 +34,36 @@ FENCE_OPEN = re.compile(r"^```sh\s*$")
 FENCE_CLOSE = re.compile(r"^```\s*$")
 
 
-def fail(problem):
+def fail(problem: str) -> int:
+    """Print a bring-up failure to stderr.
+
+    Args:
+        problem: The failure description.
+
+    Returns:
+        The process exit status for a failed run.
+    """
     print(f"bring-up: {problem}", file=sys.stderr)
     return 1
 
 
-def extract_block(doc_path):
-    """The first `sh` fence after the `## Bring-up` heading, as its literal lines."""
+def extract_block(doc_path: Path) -> list[str]:
+    """Return the first `sh` fence after the `## Bring-up` heading, as its literal lines.
+
+    Args:
+        doc_path: The deployment document to read.
+
+    Returns:
+        The lines between the fence markers.
+
+    Raises:
+        common.HarnessError: If the heading, the fence or its closing marker is missing.
+    """
     lines = doc_path.read_text(encoding="utf-8").split("\n")
     heading_at = next((i for i, line in enumerate(lines) if HEADING.match(line)), None)
     if heading_at is None:
         raise common.HarnessError(f"{doc_path} carries no '## Bring-up' heading")
-    fence_at = next(
-        (i for i in range(heading_at + 1, len(lines)) if FENCE_OPEN.match(lines[i])), None
-    )
+    fence_at = next((i for i in range(heading_at + 1, len(lines)) if FENCE_OPEN.match(lines[i])), None)
     if fence_at is None:
         raise common.HarnessError(f"{doc_path} carries no 'sh' fence after '## Bring-up'")
     for end in range(fence_at + 1, len(lines)):
@@ -56,44 +72,83 @@ def extract_block(doc_path):
     raise common.HarnessError(f"{doc_path}'s bring-up fence never closes")
 
 
-def run_block(block, directory, env):
-    """Every line of the documented procedure, unedited, through `sh -c`."""
+def run_block(block: list[str], directory: Path, env: dict[str, str]) -> None:
+    """Run every line of the documented procedure, unedited, through `sh -c`.
+
+    Args:
+        block: The procedure's lines.
+        directory: The working directory each line runs in.
+        env: The environment each line runs with.
+
+    Raises:
+        common.HarnessError: If a line exits non-zero.
+    """
     for line in block:
         completed = subprocess.run(["sh", "-c", line], cwd=directory, env=env)
         if completed.returncode != 0:
             raise common.HarnessError(
-                f"`{line}` exited {completed.returncode} — the documented procedure did not "
-                f"complete"
+                f"`{line}` exited {completed.returncode} — the documented procedure did not complete"
             )
 
 
-def compose(*arguments, directory):
-    return subprocess.run(
-        ["docker", "compose", *arguments], cwd=directory, capture_output=True, text=True
-    )
+def compose(*arguments: str, directory: Path) -> subprocess.CompletedProcess[str]:
+    """Run `docker compose` with the given arguments.
+
+    Args:
+        *arguments: The arguments following `docker compose`.
+        directory: The working directory holding the compose file.
+
+    Returns:
+        The completed process, with captured text output.
+    """
+    return subprocess.run(["docker", "compose", *arguments], cwd=directory, capture_output=True, text=True)
 
 
-def compose_container(directory):
+def compose_container(directory: Path) -> str:
+    """Return the id of the deployment's service container.
+
+    Args:
+        directory: The working directory holding the compose file.
+
+    Returns:
+        The container id.
+
+    Raises:
+        common.HarnessError: If no container is found.
+    """
     completed = compose("ps", "-q", SERVICE, directory=directory)
     container = completed.stdout.strip().split("\n")[0] if completed.stdout.strip() else ""
     if completed.returncode != 0 or not container:
-        raise common.HarnessError(
-            f"`docker compose ps -q {SERVICE}` found no container ({completed.stderr.strip()})"
-        )
+        raise common.HarnessError(f"`docker compose ps -q {SERVICE}` found no container ({completed.stderr.strip()})")
     return container
 
 
-def compose_address(directory):
+def compose_address(directory: Path) -> str:
+    """Return the host address published for the service's port 8080.
+
+    Args:
+        directory: The working directory holding the compose file.
+
+    Returns:
+        The `host:port` address.
+
+    Raises:
+        common.HarnessError: If no published port is found.
+    """
     completed = compose("port", SERVICE, "8080", directory=directory)
     if completed.returncode != 0 or not completed.stdout.strip():
         raise common.HarnessError(
-            f"`docker compose port {SERVICE} 8080` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`docker compose port {SERVICE} 8080` exited {completed.returncode} ({completed.stderr.strip()})"
         )
     return completed.stdout.strip().split("\n")[0]
 
 
-def main():
+def main() -> int:
+    """Run the documented bring-up procedure against a release and assert it serves.
+
+    Returns:
+        The process exit status.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument("--doc", type=Path, default=DEFAULT_DOC)
     parser.add_argument("release_dir", type=Path)

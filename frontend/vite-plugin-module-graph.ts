@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 
 /** Where the emitted module graph is written for the static-bundle gate to read. */
-export const MODULE_GRAPH_PATH = fileURLToPath(new URL('./.vite/module-graph.json', import.meta.url));
+const MODULE_GRAPH_PATH = fileURLToPath(new URL('./.vite/module-graph.json', import.meta.url));
 
 /**
  * Writes every module id that reached the emitted bundle. Rollup knows the graph and nothing else

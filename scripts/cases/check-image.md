@@ -22,7 +22,10 @@ harness carrying the schema-ranging arm, against `wisekiosk:citest` rebuilt by `
 
 The byte-fidelity, served-tree, declared-root and layerless rows were run at
 `b7bae6a a cleanup that fails is not the verdict`, `layer_secret_scan.py` at script md5
-`9a7ebe9428a32cf15be763fb36632cc1`, against `wisekiosk:citest` rebuilt there by `just check-image`.
+`9a7ebe9428a32cf15be763fb36632cc1`, against `wisekiosk:citest` rebuilt there by `just check-image`. The three
+`layer_secret_scan.py` rows (the deleted layer, the blind canary, the layerless image) were re-run at script md5
+`772c248582a6ca29abdeea0a3370d067`, seeded on the published `v1.0.0` image in place of `wisekiosk:citest`, each with
+the result its row gives; that image itself scans clean with its canary reported.
 
 The `smoke.py` rows were run at `0636f95 the six image verification items`, script md5
 `cbc077d2a78f3cfaf2a838548e861741`, against `wisekiosk:citest` rebuilt by
@@ -44,7 +47,7 @@ CI's.
 | Must fail | Two instances given one configuration | a copy of `two_instances.py` whose call site passes `[fixtures[0], fixtures[0]]` — `instance 0 serves the other instance's configuration`, and the same for instance 1 |
 | Must fail | A survivor whose declared healthcheck fails | `two_instances.py` against `FROM wisekiosk:citest` + `HEALTHCHECK CMD ["/bin/false"]` — `the surviving instance failed its declared healthcheck`. The harness runs whatever `Config.Healthcheck.Test` names, so the seed moves the declaration rather than the binary |
 | Must fail | A secret present only in a layer a later step deleted | `layer_secret_scan.py` against an image that copies in `db_password = "…"` and then `rm`s it — `blobs/sha256/421bed…!etc/leaked.conf matches secret-patterns.txt:38`. `ls /etc/leaked.conf` inside that image exits 1, so the flattened filesystem an export reads does not carry it and only the layer read reports it |
-| Must fail | A scan that cannot see its own canary | a copy of `layer_secret_scan.py` beside a `secret-patterns.txt` with the AWS-prefix line removed — `the canary planted in /tmp/planted was not reported — this scan cannot see a secret in a layer, so its clean result on the real image says nothing` |
+| Must fail | A scan that cannot see its own canary | a copy of `layer_secret_scan.py` beside a `secret-patterns.txt` with the AWS-prefix line removed — `the canary planted in /opt/planted was not reported — this scan cannot see a secret in a layer, so its clean result on the real image says nothing` |
 | Must fail | An image saved with no layer to open | `layer_secret_scan.py` against `FROM scratch` + `ENV WISEKIOSK=layerless` — two problems, one being `saved with no layer this could open — this read no layer`. The other is the canary: a layerless image carries neither a passwd file nor a shell, so the throwaway build cannot run, and both halves report having judged nothing rather than a clean image |
 | Must fail | A health signal that cannot report unhealthy | `health_signal.py` against `FROM wisekiosk:citest` + `HEALTHCHECK CMD ["/bin/true"]` — `the declared healthcheck exited 0 with nothing listening — the signal reports healthy in both states, so a healthy verdict from it means nothing`. The serving direction passes on that image, which is the whole reason the second direction exists |
 | Must fail | A health signal that never reports healthy | the same, with `HEALTHCHECK CMD ["/bin/false"]` — `the declared healthcheck exited 1 () in a container answering /healthz` |

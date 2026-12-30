@@ -6,7 +6,7 @@ import standaloneCode from 'ajv/dist/standalone/index.js';
 import type { Plugin } from 'vite';
 
 /** The module specifier the page imports the compiled validation function from. */
-export const VALIDATOR_MODULE_ID = 'virtual:config-validator';
+const VALIDATOR_MODULE_ID = 'virtual:config-validator';
 
 const RESOLVED_ID = `\0${VALIDATOR_MODULE_ID}`;
 

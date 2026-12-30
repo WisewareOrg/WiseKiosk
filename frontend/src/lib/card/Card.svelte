@@ -1,3 +1,5 @@
+<!-- @component The card a module draws its reading in: a header, a body that a status conceals, and a footer. -->
+
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
@@ -11,8 +13,13 @@
     icon,
     footer,
     children,
-  }: { header?: Snippet; status?: string; icon?: Snippet; footer?: Snippet; children: Snippet } =
-    $props();
+  }: {
+    header?: Snippet | undefined;
+    status?: string | undefined;
+    icon?: Snippet | undefined;
+    footer?: Snippet | undefined;
+    children: Snippet;
+  } = $props();
 </script>
 
 <div class="card" data-card>
@@ -22,14 +29,10 @@
     </div>
   {/if}
   <div class="frame">
-    <div
-      class="body"
-      class:concealed={status !== undefined}
-      aria-hidden={status !== undefined ? 'true' : undefined}
-    >
+    <div class={['body', { concealed: status !== undefined }]} aria-hidden={status !== undefined ? 'true' : undefined}>
       {@render children()}
     </div>
-    <div class="status" class:concealed={status === undefined} data-card-status>
+    <div class={['status', { concealed: status === undefined }]} data-card-status>
       {#if icon}
         <span class="status-icon" aria-hidden="true">{@render icon()}</span>
       {/if}

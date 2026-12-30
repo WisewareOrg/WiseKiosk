@@ -57,6 +57,13 @@ never produces the spurious third entry.
 | Must fail | Two of nine keys set, seven missing, on `index`, `manifest` and `manifest-descriptor` levels (synthetic, single-platform pushed image) | lists the seven missing keys per surface, by name |
 | Must fail | A single-platform index but `check_labels`'s branch expects more than one child (synthetic) | `.Image is a single config but the index has N platform child(ren)` — the degenerate single-platform `.Image` shape (no platform-keyed map) is asserted rather than silently mismatched |
 
+The three rows against the real index were re-run at `verify_metadata.py` md5 `d72ce2cf49445d89019f4c4acb534899`
+and `common.py` md5 `d13f8a6e54f1673cebf12a77fce8f43b`, each with the result its row gives; the two synthetic rows,
+which need a pushed single-platform image, were not. The manifest-descriptor level, which only the synthetic
+two-of-nine row reaches, was run at the same md5s against the real index under a throwaway `publish.yml` declaring
+`index,manifest,manifest-descriptor`: `carries no annotations` for each child's descriptor, the level `v0.1.0`
+carries none on.
+
 **The genuinely multi-platform case is closed, not a gap.** The real `v0.1.0` index's
 `imagetools inspect --format '{{json .Image}}'` returns a genuinely platform-keyed map (a top-level
 `linux/amd64` key, each with its own `config`), confirmed by two independent routes:

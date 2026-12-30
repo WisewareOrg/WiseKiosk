@@ -73,6 +73,7 @@ type UnresolvableError struct {
 	Cause error
 }
 
+// Error is the secret's name, the cause and the path tried, never the file's contents.
 func (e *UnresolvableError) Error() string {
 	if e.Path == "" {
 		return fmt.Sprintf("secret %s is unresolvable: %v", e.Name, e.Cause)
@@ -97,7 +98,7 @@ func Resolve(name string) (Secret, error) {
 		return Secret{}, &UnresolvableError{Name: name, Cause: ErrPathUnset}
 	}
 
-	contents, err := os.ReadFile(path)
+	contents, err := os.ReadFile(path) // #nosec G304 G703 -- the path is the one the operator's <NAME>_FILE names, the delivery path.
 	if err != nil {
 		cause := ErrFileUnreadable
 		if errors.Is(err, fs.ErrNotExist) {

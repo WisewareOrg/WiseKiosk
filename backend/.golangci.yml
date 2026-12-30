@@ -1,8 +1,9 @@
 version: "2"
 
-# `standard` expands to errcheck, govet, ineffassign, staticcheck, unused.
+# Only what the shared checks' golangci-lint configuration lacks: non-test code, generated code included,
+# imports the standard library, golang.org/x and this module alone (ADR 0008 rev 9's bounded-resource rule).
 linters:
-  default: standard
+  default: none
   enable:
     - depguard
   settings:
@@ -18,11 +19,3 @@ linters:
             - github.com/WisewareOrg/WiseKiosk/backend
   exclusions:
     generated: disable
-    rules:
-      - path: '\.gen\.go$'
-        linters:
-          - errcheck
-          - govet
-          - ineffassign
-          - staticcheck
-          - unused

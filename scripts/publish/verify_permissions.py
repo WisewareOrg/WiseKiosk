@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+Key = tuple[int, int, str, str | None]
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 WORKFLOW = ".github/workflows/publish.yml"
 JOB_NAME = "verify"
@@ -29,30 +31,50 @@ KEY = re.compile(r"^(?P<indent>[^\S\n]*)(?P<name>[A-Za-z0-9_.-]+):(?P<value>[^\S
 problems = []
 
 
-def scalar(text):
-    """A scalar as written, without a trailing comment or surrounding quotes."""
+def scalar(text: str | None) -> str:
+    """Strip a scalar of its trailing comment and surrounding quotes.
+
+    Args:
+        text: The scalar as written, or None when the key has no inline value.
+
+    Returns:
+        The bare scalar text.
+    """
     value = re.sub(r"[^\S\n]#.*$", "", text or "").strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         value = value[1:-1]
     return value
 
 
-def mapping_keys(lines):
-    """Every mapping key in the file, as (line number, indent, name, value)."""
+def mapping_keys(lines: list[str]) -> list[Key]:
+    """List every mapping key in the file.
+
+    Args:
+        lines: The workflow's lines.
+
+    Returns:
+        One (line number, indent, name, value) tuple per key.
+    """
     found = []
     for number, line in enumerate(lines, start=1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         match = KEY.match(line)
         if match:
-            found.append(
-                (number, len(match.group("indent")), match.group("name"), match.group("value"))
-            )
+            found.append((number, len(match.group("indent")), match.group("name"), match.group("value")))
     return found
 
 
-def block(keys, index):
-    """The keys nested under keys[index], up to the next key at or above its indent."""
+def block(keys: list[Key], index: int) -> list[Key]:
+    """List the keys nested under keys[index], up to the next key at or above its indent.
+
+    Args:
+        keys: Every mapping key, as `mapping_keys` returns them.
+        index: The position in `keys` of the parent key.
+
+    Returns:
+        The nested keys.
+    """
     indent = keys[index][1]
     nested = []
     for entry in keys[index + 1 :]:
@@ -62,11 +84,21 @@ def block(keys, index):
     return nested
 
 
-def block_end_line(lines, keys, index):
-    """The last line number belonging to keys[index]'s own block (itself included) — the line
-    before the next key at or above its indent, or end of file. Bounded this way rather than by
-    the last nested key found: a step's body is list items, not mapping keys, so a scan anchored
-    on the last matched key would stop before reaching it."""
+def block_end_line(lines: list[str], keys: list[Key], index: int) -> int:
+    """Find the last line number belonging to keys[index]'s own block, itself included.
+
+    That is the line before the next key at or above its indent, or end of file. Bounded this way
+    rather than by the last nested key found: a step's body is list items, not mapping keys, so a
+    scan anchored on the last matched key would stop before reaching it.
+
+    Args:
+        lines: The workflow's lines.
+        keys: Every mapping key, as `mapping_keys` returns them.
+        index: The position in `keys` of the block's key.
+
+    Returns:
+        The block's last line number.
+    """
     indent = keys[index][1]
     for entry in keys[index + 1 :]:
         if entry[1] <= indent:
@@ -117,10 +149,7 @@ if job_index is not None:
         top_grants = [entry for entry in grants if entry[1] == grant_depth]
         found = {entry[2]: scalar(entry[3]) for entry in top_grants}
         if found != ALLOWED_PERMISSIONS:
-            problems.append(
-                f"{WORKFLOW}: '{JOB_NAME}' permissions are {found}, expected exactly "
-                f"{ALLOWED_PERMISSIONS}"
-            )
+            problems.append(f"{WORKFLOW}: '{JOB_NAME}' permissions are {found}, expected exactly {ALLOWED_PERMISSIONS}")
 
     end_line = block_end_line(lines, keys, job_index)
     for number in range(keys[job_index][0], end_line + 1):

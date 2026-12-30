@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/logtest"
 )
 
 const indexBody = "<!doctype html><div id=\"app\"></div>"
@@ -19,10 +21,10 @@ const indexBody = "<!doctype html><div id=\"app\"></div>"
 func treeFile(t *testing.T, dir, name, contents string) {
 	t.Helper()
 	full := filepath.Join(dir, filepath.FromSlash(name))
-	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(full), 0o750); err != nil {
 		t.Fatalf("creating %s: %v", filepath.Dir(full), err)
 	}
-	if err := os.WriteFile(full, []byte(contents), 0o644); err != nil {
+	if err := os.WriteFile(full, []byte(contents), 0o600); err != nil {
 		t.Fatalf("writing %s: %v", full, err)
 	}
 }
@@ -162,10 +164,52 @@ func TestAFileThatCannotBeStattedIsNotFound(t *testing.T) {
 	}
 }
 
+// closeFailingFile wraps an http.File whose Close always fails after closing it.
+type closeFailingFile struct {
+	http.File
+}
+
+func (f closeFailingFile) Close() error {
+	return errors.Join(f.File.Close(), errors.New("close failing file: synthetic failure"))
+}
+
+// closeFailingFS is an http.FileSystem whose every opened File fails to close.
+type closeFailingFS struct {
+	http.FileSystem
+}
+
+func (fsys closeFailingFS) Open(name string) (http.File, error) {
+	file, err := fsys.FileSystem.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	return closeFailingFile{file}, nil
+}
+
+func TestAFileThatWillNotCloseIsLoggedAndWhatItHeldIsServed(t *testing.T) {
+	logged := logtest.Capture(t)
+	dir := t.TempDir()
+	treeFile(t, dir, "assets/app.js", "console.log(1)")
+
+	recorder := httptest.NewRecorder()
+	New(closeFailingFS{http.Dir(dir)}).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/assets/app.js", nil))
+
+	if got := recorder.Body.String(); got != "console.log(1)" {
+		t.Errorf("body = %q, want the file's", got)
+	}
+	if !strings.Contains(logged.String(), "closing a file") {
+		t.Errorf("log = %q, want the failure to close the file", logged)
+	}
+}
+
 // bodyOf reads a recorded response body.
 func bodyOf(t *testing.T, response *http.Response) string {
 	t.Helper()
-	defer func() { _ = response.Body.Close() }()
+	defer func() {
+		if err := response.Body.Close(); err != nil {
+			t.Errorf("closing body: %v", err)
+		}
+	}()
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		t.Fatalf("reading body: %v", err)

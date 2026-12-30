@@ -7,9 +7,9 @@ declare module 'virtual:config-validator' {
    */
   interface CompiledValidator {
     (value: unknown): boolean;
-    errors?: ErrorObject[] | null;
+    errors?: ErrorObject[] | null | undefined;
   }
 
-  const validate: CompiledValidator;
-  export default validate;
+  /** The validation function the build compiles from the schema. */
+  export const validate: CompiledValidator;
 }

@@ -9,7 +9,9 @@ const SECONDS = 10;
 
 async function carousel(page: Parameters<typeof render>[0], options: { turns: number[]; turnsAfter?: number[] }) {
   await holdHostClock(page, HOST_TIME);
-  await render(page, { modules: [{ region: 'middle_center', module: 'lib-carousel', options: { seconds: SECONDS, ...options } }] });
+  await render(page, {
+    modules: [{ region: 'middle_center', module: 'lib-carousel', options: { seconds: SECONDS, ...options } }],
+  });
   await expect(page.locator(TURN), 'the rotation opens on its first turn').toHaveText(String(options.turns[0] ?? ''));
 }
 
@@ -41,4 +43,15 @@ test('advances nothing while it has no turns', async ({ page }) => {
 
   await expect(page.locator(TURN), 'no turn is shown').toHaveText('');
   await expect(page.locator(INDEX), 'at index 0').toHaveText('0');
+});
+
+test('stops rotating once it is unmounted', async ({ page }) => {
+  await carousel(page, { turns: [1, 2, 3, 4, 5] });
+  await advanceHostClock(page, SECONDS * 1000);
+  await expect(page.locator(TURN), 'the rotation runs while mounted').toHaveText('2');
+
+  await page.locator('[data-host-unmount]').click();
+  await advanceHostClock(page, 2 * SECONDS * 1000);
+
+  await expect(page.locator(TURN), 'no turn follows the unmount').toHaveText('2');
 });

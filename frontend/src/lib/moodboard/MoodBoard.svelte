@@ -1,3 +1,5 @@
+<!-- @component The shell of a mood-board module: a waiting or failure line over the place of the card. -->
+
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
@@ -23,7 +25,7 @@
   {:else if unavailable !== undefined}
     <p class="waiting" data-module-unavailable>{unavailable}</p>
   {/if}
-  <div class="turn" class:unseen>
+  <div class={['turn', { unseen }]}>
     {@render children()}
   </div>
 </div>

@@ -46,9 +46,7 @@ async function measure(page: Page) {
   });
 }
 
-test('content larger than its region exceeds the region rather than fitting inside it', async ({
-  page,
-}) => {
+test('content larger than its region exceeds the region rather than fitting inside it', async ({ page }) => {
   await render(page, OVERFLOWING);
   const overflowing = await measure(page);
 

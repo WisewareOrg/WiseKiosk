@@ -44,6 +44,11 @@ SWAGGER_UI_FILES = [
 
 
 def main() -> None:
+    """Copy the Swagger UI files, the boundary schema and, when present, the LikeC4 bundle into `vendor/`.
+
+    Raises:
+        SystemExit: A required Swagger UI file is missing from the npm install.
+    """
     if VENDOR.exists():
         shutil.rmtree(VENDOR)
     swagger_ui_out = VENDOR / "swagger-ui"
@@ -52,9 +57,7 @@ def main() -> None:
     for name in SWAGGER_UI_FILES:
         source = SWAGGER_UI_DIST / name
         if not source.is_file():
-            raise SystemExit(
-                f"{source} is missing — run `npm --prefix docs/site ci` first"
-            )
+            raise SystemExit(f"{source} is missing — run `npm --prefix docs/site ci` first")
         shutil.copyfile(source, swagger_ui_out / name)
 
     schema_source = ROOT / "boundary" / "openapi.yaml"
@@ -66,12 +69,10 @@ def main() -> None:
         shutil.copyfile(LIKEC4_EMBED, likec4_out / "likec4-views.js")
         likec4_note = "likec4-views.js"
     else:
-        print(f"{LIKEC4_EMBED} not found — skipping (run `just arch-export` first to embed "
-              "the architecture model)")
+        print(f"{LIKEC4_EMBED} not found — skipping (run `just arch-export` first to embed the architecture model)")
         likec4_note = "no likec4-views.js"
 
-    print(f"copied {len(SWAGGER_UI_FILES)} swagger-ui-dist file(s), openapi.yaml and "
-          f"{likec4_note} into {VENDOR}")
+    print(f"copied {len(SWAGGER_UI_FILES)} swagger-ui-dist file(s), openapi.yaml and {likec4_note} into {VENDOR}")
 
 
 if __name__ == "__main__":

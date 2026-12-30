@@ -23,7 +23,7 @@ export default mergeConfig(
         provider: 'istanbul',
         // `.ts` only, not `src/**`: `src/**` also matches non-code assets (`app.css`, licence and
         // font files, `schema.json`) that carry no statements of their own. A `.svelte` file is the
-        // render tier's own `include` to instrument (`vite.config.render.ts`); this tier never
+        // render tier's own `include` to instrument (`vite.render.config.ts`); this tier never
         // imports one, so it would report at a permanent, meaningless 0% here regardless.
         include: ['src/**/*.ts'],
         exclude: COVERAGE_EXCLUDE,

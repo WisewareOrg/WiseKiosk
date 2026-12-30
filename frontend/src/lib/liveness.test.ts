@@ -47,7 +47,10 @@ describe('the liveness check', () => {
     asking(
       (_input, init) =>
         new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener('abort', () => reject(init.signal!.reason));
+          const signal = init?.signal;
+          signal?.addEventListener('abort', () => {
+            reject(signal.reason as Error);
+          });
         }),
     );
 

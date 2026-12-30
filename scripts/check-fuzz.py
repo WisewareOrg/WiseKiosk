@@ -26,8 +26,12 @@ BUDGET = "10s"
 TARGET = re.compile(PATTERN + r"\w*$")
 
 
-def roster():
-    """The `(package, name)` of every fuzz target, in the order `go test -json -list` emits them."""
+def roster() -> list[tuple[str, str]]:
+    """List every fuzz target in the order `go test -json -list` emits them.
+
+    Returns:
+        The `(package, name)` of each fuzz target.
+    """
     listed = subprocess.run(
         ["go", "-C", "backend", "test", "-json", "-list", PATTERN, "./..."],
         cwd=ROOT,
@@ -49,7 +53,12 @@ def roster():
     return targets
 
 
-def main():
+def main() -> int:
+    """Run each fuzz target for the fixed budget, stopping at the first failure.
+
+    Returns:
+        The process exit status: 0 when every target passed, otherwise the failing run's status.
+    """
     targets = roster()
     if not targets:
         print("no fuzz target found; this ran nothing", file=sys.stderr)

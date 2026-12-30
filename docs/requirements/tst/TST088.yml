@@ -24,14 +24,14 @@ ref: ''
 references:
 - keyword: test('says so where a module that threw stood, and nowhere else'
   path: frontend/tests/render/fault-containment.spec.ts
-  sha: a6e2c9283a72ecb049ba44cb4172880297d6b0e1f07991b4dd3cf37c60414fe4
+  sha: 8b4e00d7ddff35f2f03bf369926e13d96c1273eb5e33ec31e3bc06c8d050608b
   type: file
 - keyword: test('leaves every other module rendering, including one sharing the faulting
     region'
   path: frontend/tests/render/fault-containment.spec.ts
-  sha: a6e2c9283a72ecb049ba44cb4172880297d6b0e1f07991b4dd3cf37c60414fe4
+  sha: 8b4e00d7ddff35f2f03bf369926e13d96c1273eb5e33ec31e3bc06c8d050608b
   type: file
-reviewed: cu8FYDGaTFGiGZk0FnLIiNt6gQhCoSXncq6r0Qk3Y9Q=
+reviewed: 9Q_rktzEYBzbkA4SMIu-NU1LUjKud6LGa10vvwIYQYk=
 status: accepted
 text: |
   Render test staging a module that fails while rendering on a display that was whole, with a module

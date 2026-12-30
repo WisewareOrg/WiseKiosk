@@ -4,8 +4,8 @@ package main
 
 import (
 	"flag"
-	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"time"
@@ -15,7 +15,7 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/health"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/crafting"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/park_wait_times"
+	parkwaittimes "github.com/WisewareOrg/WiseKiosk/backend/internal/modules/park_wait_times"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/weather"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/staticserve"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
@@ -32,8 +32,11 @@ const (
 	readHeaderTimeout = 10 * time.Second
 )
 
+// exit is the seam a test overrides to end the process without ending the test binary.
+var exit = os.Exit
+
 func main() {
-	os.Exit(run(os.Args[1:], os.Stderr))
+	exit(run(os.Args[1:], os.Stderr))
 }
 
 // run parses flags out of args and serves, returning the process exit code.
@@ -52,7 +55,7 @@ func run(args []string, stderr io.Writer) int {
 	}
 
 	err := serve(addr, newServer(upstream.NewTransport(), staticserve.New(http.Dir(*root)), nil))
-	_, _ = fmt.Fprintln(stderr, err)
+	log.New(stderr, "", 0).Println(err)
 	return 1
 }
 
@@ -83,7 +86,7 @@ func newServer(transport http.RoundTripper, static, seam http.Handler) http.Hand
 	routes := schemaRoutes{
 		health.Route{},
 		weather.NewRoute(transport),
-		park_wait_times.NewRoute(transport),
+		parkwaittimes.NewRoute(transport),
 		crafting.NewRoute(transport),
 		camping.NewRoute(transport),
 	}
@@ -101,12 +104,22 @@ func newServer(transport http.RoundTripper, static, seam http.Handler) http.Hand
 // explicit list of the modules the backend serves: the infrastructure route and
 // each module's route embedded here (ADR 0008 rev 9).
 type schemaRoutes struct {
-	health.Route
-	weather.WeatherRoute
-	park_wait_times.ParkWaitTimesRoute
-	crafting.CraftingRoute
-	camping.CampingRoute
+	healthRoute
+	weatherRoute
+	parkWaitTimesRoute
+	craftingRoute
+	campingRoute
 }
+
+// Each module's route is named Route, so embedding them under their own names would give the composite
+// five fields of one name; an alias gives each its own.
+type (
+	healthRoute        = health.Route
+	weatherRoute       = weather.Route
+	parkWaitTimesRoute = parkwaittimes.Route
+	craftingRoute      = crafting.Route
+	campingRoute       = camping.Route
+)
 
 // The tie the composite exists for, asserted where it is read rather than at the
 // call above: a schema route no embedded type serves is a missing method here.

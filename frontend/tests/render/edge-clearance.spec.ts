@@ -9,7 +9,7 @@ import { expect, regionBoxes, render, test, type Fixture } from './harness';
  */
 const BAND = 4;
 
-const LOADED: { name: string; fixture: Fixture }[] = [
+const LOADED: Array<{ name: string; fixture: Fixture }> = [
   {
     name: 'every framed region occupied',
     fixture: {

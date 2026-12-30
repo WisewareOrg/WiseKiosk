@@ -11,13 +11,13 @@ ref: ''
 references:
 - keyword: func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPhotoIsACandidate
   path: backend/internal/modules/camping/camping_test.go
-  sha: 3b1695cbf5de382aa763387fdb5a6b806c68b9286221bb378f35103340a9cea1
+  sha: 108dadc70a9ad93b0c04b784c5ae9864812a89733fca0cff6450ca992dbff98d
   type: file
 - keyword: func TestAPlaceIsAnsweredWithTheNameAndStateTheModulesRulesGiveAndNeverAnIneligibleCampground
   path: backend/internal/modules/camping/route_test.go
-  sha: 79c79d00c5f2c38fb31b39aa0342f6dfa39c05c2824cadc0b70bbf9642e3dfb9
+  sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
-reviewed: Cpg5mVfXBU4Uf8yZm8nT8p0Yj83LGh3OwkbBFGSH_d4=
+reviewed: orNV1-3U1QRFH4Tw0Vnsi_j5MDcaRdUwj0J9d4ktNbY=
 status: accepted
 text: |
   Given captured records, apply the module's judgement of the candidates to a campground allowing

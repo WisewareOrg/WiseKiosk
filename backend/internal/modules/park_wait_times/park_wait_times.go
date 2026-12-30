@@ -1,8 +1,8 @@
-// Package park_wait_times shapes the module's upstream answers into boundary values:
+// Package parkwaittimes shapes the module's upstream answers into boundary values:
 // the route's policy, the park constraint, the upstream requests, and the response reads.
 // Pure — exercised against captured responses (docs/contracts/module-contract.md § The six parts,
 // part 4).
-package park_wait_times
+package parkwaittimes
 
 import (
 	"encoding/json"
@@ -88,7 +88,7 @@ type liveResponse struct {
 // show, a restaurant or the park itself. Every value is a pointer so an
 // absent one is told from a zero the source meant.
 type liveRow struct {
-	Id         *string     `json:"id"`
+	ID         *string     `json:"id"`
 	Name       *string     `json:"name"`
 	EntityType *string     `json:"entityType"`
 	Status     *string     `json:"status"`
@@ -210,7 +210,7 @@ func newExclusion(request boundary.ParkWaitTimesRequest) exclusion {
 		names[normalizeName(name)] = true
 	}
 	return func(row liveRow) bool {
-		if row.Id != nil && ids[*row.Id] {
+		if row.ID != nil && ids[*row.ID] {
 			return true
 		}
 		return row.Name != nil && names[normalizeName(*row.Name)]

@@ -7,6 +7,7 @@ design-intent / scope question always fires and can never be silently skipped. T
 answers it and only bubbles up to the owner when the answer is "this doesn't fit". Ordinary
 code and everything else is silent.
 """
+
 import json
 import re
 import sys
@@ -15,20 +16,28 @@ import sys
 GENERATED = [
     (r"\.gen\.go$", "just codegen"),
     (r"frontend/src/lib/boundary/client\.ts$", "just codegen"),
-    (r"docs/architecture/generated/", "just check-arch (regenerates the diagrams)"),
+    (r"docs/architecture/generated/", "just check (its arch row regenerates the diagrams)"),
 ]
 
 # Design/decision surfaces — a decision lives here, not an implementation byproduct.
 DESIGN = [
-    r"docs/requirements/",              # SYS/SRS/TST items
-    r"docs/decisions/",                 # ADRs
-    r"docs/contracts/",                 # module + styling contracts
-    r"boundary/openapi\.yaml$",         # the one boundary schema
-    r"docs/architecture/model/",        # the likec4 model
+    r"docs/requirements/",  # SYS/SRS/TST items
+    r"docs/decisions/",  # ADRs
+    r"docs/contracts/",  # module + styling contracts
+    r"boundary/openapi\.yaml$",  # the one boundary schema
+    r"docs/architecture/model/",  # the likec4 model
 ]
 
 
-def reminder(path: str):
+def reminder(path: str) -> str | None:
+    """The self-check text for a path that is a generated or design surface.
+
+    Args:
+        path: The file path the tool call targets.
+
+    Returns:
+        The reminder for the first matching surface, or None when the path is ordinary.
+    """
     for pat, how in GENERATED:
         if re.search(pat, path):
             return (
@@ -49,7 +58,8 @@ def reminder(path: str):
     return None
 
 
-def main():
+def main() -> None:
+    """Read the tool call from stdin and print the matching reminder as hook output, if any."""
     try:
         data = json.load(sys.stdin)
         path = (data.get("tool_input") or {}).get("file_path", "") or ""
@@ -58,12 +68,16 @@ def main():
     note = reminder(path)
     if note is None:
         return
-    print(json.dumps({
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "additionalContext": note,
-        }
-    }))
+    print(
+        json.dumps(
+            {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "additionalContext": note,
+                }
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

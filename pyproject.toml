@@ -15,9 +15,10 @@ dev = [
     "sphinxcontrib-mermaid==2.1.1",
     "furo==2025.12.19",
     "PyYAML==6.0.5",
-    "check-reqs",
-    "doorstop",  # unpinned: its version is the one check-reqs pins
+    "wise-ci",
+    "pytest==9.2.0",
+    "coverage==7.18.0",
 ]
 
 [tool.uv.sources]
-check-reqs = { git = "https://github.com/WisewareOrg/wise-ci", subdirectory = "check-reqs", rev = "c3e4dcf0268bd31e828f6b3f75042af5a49f8e49" }
+wise-ci = { git = "https://github.com/WisewareOrg/wise-ci", rev = "6920b0aa4d204307aa4463e596ac2e9474867756" }

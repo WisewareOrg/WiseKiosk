@@ -1,4 +1,4 @@
-package park_wait_times
+package parkwaittimes
 
 import (
 	"context"
@@ -11,19 +11,19 @@ import (
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/upstream"
 )
 
-// ParkWaitTimesRoute is this module's whole footprint in the shared tree: the
+// Route is this module's whole footprint in the shared tree: the
 // generated server interface is what obliges the method below to exist. Build
 // one with NewRoute.
-type ParkWaitTimesRoute struct {
+type Route struct {
 	route upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]
 }
 
 // NewRoute returns the module's route, answered through a supplier built from
 // Config over transport. themeparks.wiki is keyless, so the policy names no
 // secret.
-func NewRoute(transport http.RoundTripper) ParkWaitTimesRoute {
+func NewRoute(transport http.RoundTripper) Route {
 	themeParksWiki := upstream.NewSupplier(Config(), transport)
-	return ParkWaitTimesRoute{route: upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]{
+	return Route{route: upstream.Route[boundary.ParkWaitTimesRequest, boundary.ParkWaitTimesPayload]{
 		Module: Module,
 		Fetch: func(ctx context.Context, request boundary.ParkWaitTimesRequest) (boundary.ParkWaitTimesPayload, error) {
 			return fetch(ctx, themeParksWiki, request)
@@ -31,14 +31,14 @@ func NewRoute(transport http.RoundTripper) ParkWaitTimesRoute {
 	}}
 }
 
-// PostApiParkWaitTimes serves the schema's POST /api/park-wait-times. A
+// PostAPIParkWaitTimes serves the schema's POST /api/park-wait-times. A
 // request may name several parks
 // (SRS054<!-- The park-wait-times module reports on the parks its
 // configuration names -->), each fetched concurrently through its own pair of
 // upstream.Get calls
 // (SRS067<!-- The park-wait-times module confines a failure to the part of
 // its own response the failure touches -->).
-func (pr ParkWaitTimesRoute) PostApiParkWaitTimes(w http.ResponseWriter, r *http.Request) {
+func (pr Route) PostAPIParkWaitTimes(w http.ResponseWriter, r *http.Request) {
 	pr.route.ServeHTTP(w, r)
 }
 

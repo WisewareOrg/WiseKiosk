@@ -16,6 +16,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+from typing import Any
 
 IMAGE = "ghcr.io/wisewareorg/wisekiosk"
 CONFIG_URL = "/config.json"
@@ -33,8 +34,18 @@ class HarnessError(Exception):
     """A step or assertion a harness did not satisfy."""
 
 
-def healthcheck_deadline(image_ref):
-    """The deadline a container from image_ref is given to reach Docker health status healthy."""
+def healthcheck_deadline(image_ref: str) -> float:
+    """Return the deadline a container from an image is given to reach Docker health status healthy.
+
+    Args:
+        image_ref: The image reference whose declared healthcheck is read.
+
+    Returns:
+        The deadline in seconds.
+
+    Raises:
+        HarnessError: If the image cannot be inspected.
+    """
     completed = subprocess.run(
         ["docker", "image", "inspect", "--format", "{{json .Config.Healthcheck}}", image_ref],
         capture_output=True,
@@ -42,8 +53,7 @@ def healthcheck_deadline(image_ref):
     )
     if completed.returncode != 0:
         raise HarnessError(
-            f"`docker image inspect {image_ref}` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`docker image inspect {image_ref}` exited {completed.returncode} ({completed.stderr.strip()})"
         )
     healthcheck = json.loads(completed.stdout.strip()) or {}
     interval = healthcheck.get("Interval") or DEFAULT_INTERVAL_NS
@@ -52,7 +62,16 @@ def healthcheck_deadline(image_ref):
     return (start_period + interval * (retries + 1)) / 1_000_000_000
 
 
-def wait_healthy(container, deadline_seconds):
+def wait_healthy(container: str, deadline_seconds: float) -> None:
+    """Poll a container's Docker health status until it is healthy.
+
+    Args:
+        container: The container id or name.
+        deadline_seconds: How long the container has to become healthy.
+
+    Raises:
+        HarnessError: If the container cannot be inspected, reports unhealthy, or misses the deadline.
+    """
     deadline = time.monotonic() + deadline_seconds
     status = None
     while time.monotonic() < deadline:
@@ -63,8 +82,7 @@ def wait_healthy(container, deadline_seconds):
         )
         if completed.returncode != 0:
             raise HarnessError(
-                f"`docker inspect {container}` exited {completed.returncode} "
-                f"({completed.stderr.strip()})"
+                f"`docker inspect {container}` exited {completed.returncode} ({completed.stderr.strip()})"
             )
         status = completed.stdout.strip()
         if status == "healthy":
@@ -78,8 +96,16 @@ def wait_healthy(container, deadline_seconds):
     )
 
 
-def assert_config_served(address, expected):
-    """`GET /config.json` at address returns expected, byte for byte."""
+def assert_config_served(address: str, expected: bytes) -> None:
+    """Assert `GET /config.json` at an address returns the expected bytes.
+
+    Args:
+        address: The `host:port` to fetch from.
+        expected: The bytes the response body must equal.
+
+    Raises:
+        HarnessError: If the status is not 200 or the body differs.
+    """
     try:
         with urllib.request.urlopen(f"http://{address}{CONFIG_URL}", timeout=5) as response:
             status, body = response.status, response.read()
@@ -94,18 +120,23 @@ def assert_config_served(address, expected):
         )
 
 
-def assert_running_image(container, image_ref):
-    """container's own image resolves to image_ref — what is running is what was requested."""
+def assert_running_image(container: str, image_ref: str) -> None:
+    """Assert a container's own image resolves to a reference, so what is running is what was requested.
+
+    Args:
+        container: The container id or name.
+        image_ref: The expected image reference.
+
+    Raises:
+        HarnessError: If either inspection fails or the image's repo digests omit the reference.
+    """
     completed = subprocess.run(
         ["docker", "inspect", "--format", "{{json .Image}}", container],
         capture_output=True,
         text=True,
     )
     if completed.returncode != 0:
-        raise HarnessError(
-            f"`docker inspect {container}` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
-        )
+        raise HarnessError(f"`docker inspect {container}` exited {completed.returncode} ({completed.stderr.strip()})")
     image_id = json.loads(completed.stdout.strip())
     completed = subprocess.run(
         ["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", image_id],
@@ -114,8 +145,7 @@ def assert_running_image(container, image_ref):
     )
     if completed.returncode != 0:
         raise HarnessError(
-            f"`docker image inspect {image_id}` exited {completed.returncode} "
-            f"({completed.stderr.strip()})"
+            f"`docker image inspect {image_id}` exited {completed.returncode} ({completed.stderr.strip()})"
         )
     repo_digests = json.loads(completed.stdout.strip()) or []
     if image_ref not in repo_digests:
@@ -125,8 +155,16 @@ def assert_running_image(container, image_ref):
         )
 
 
-def imagetools_inspect(image_ref, template_field):
-    """template_field off image_ref's manifest, or None with the detail on a failed resolution."""
+def imagetools_inspect(image_ref: str, template_field: str) -> tuple[Any, str | None]:
+    """Resolve one template field off an image's manifest.
+
+    Args:
+        image_ref: The image reference to inspect.
+        template_field: The `docker buildx imagetools inspect` template field, such as `.Manifest`.
+
+    Returns:
+        The decoded field and None, or None and the stderr detail when resolution fails.
+    """
     completed = subprocess.run(
         [
             "docker",

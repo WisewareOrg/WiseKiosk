@@ -16,9 +16,9 @@ references:
 - keyword: 'test(''TST053: presents the hour in the form its configuration selects'',
     async ({ page }) => {'
   path: frontend/src/modules/clock/clock.spec.ts
-  sha: 659c85c168d1288352090a569128abab77237bf41d46ec9ef879ec7d954f05e4
+  sha: 4ece77b812957ba6385554da338ffd9cebcdaadfb6ed8eb0e67b98aa93af05a1
   type: file
-reviewed: Pj5RxZ-E3hP_pxYfiAiz4hjaWrcVkd5nk4bg5OP-F5g=
+reviewed: szTyY77L1suwDOR7EKg-BGKff6rlt2Fp3m62GQUz1mw=
 status: proposed
 text: |
   Render test loading the page under each of the two hour selections at an afternoon host time,

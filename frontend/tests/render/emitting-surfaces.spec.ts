@@ -18,7 +18,7 @@ const LEGAL: Fixture = {
 };
 
 /** One seed each, named by the device it spells. */
-const SEEDS: { name: string; module: string; surface: string }[] = [
+const SEEDS: Array<{ name: string; module: string; surface: string }> = [
   { name: 'a lit panel behind a block of text', module: 'lit-panel', surface: 'background-color' },
   { name: 'a card', module: 'card', surface: 'border-top-color' },
   { name: "a fill marking a region's bounds", module: 'region-fill', surface: 'background-color' },

@@ -8,14 +8,23 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/fuzztest"
-	"github.com/WisewareOrg/WiseKiosk/backend/internal/modules/camping/campingtest"
 	"github.com/WisewareOrg/WiseKiosk/backend/internal/photo"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/campingtest"
+	"github.com/WisewareOrg/WiseKiosk/backend/internal/test/fuzztest"
 )
 
 func capture(t testing.TB, name string) []byte {
 	t.Helper()
-	body, err := os.ReadFile("testdata/" + name)
+	testdata, err := os.OpenRoot("testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := testdata.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	body, err := testdata.ReadFile(name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +77,7 @@ func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPh
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
-			got, err := parseCampgrounds(campingtest.List(row.record))
+			got, err := parseCampgrounds(campingtest.List(t, row.record))
 
 			if err != nil {
 				t.Fatal(err)
@@ -89,6 +98,26 @@ func TestOnlyACampgroundTakingTrailersOrRVsWithItsOwnDescriptionAndAnImageHostPh
 			t.Errorf("the candidates = %q, want %q", namesOf(got), want)
 		}
 	})
+}
+
+func TestACampgroundKeepsItsFirstFourteenPhotosAndNoMore(t *testing.T) {
+	record := campingtest.RecordOf("row", "dino")
+	record.Images = nil
+	for photo := 1; photo <= 20; photo++ {
+		record.Images = append(record.Images, campingtest.PhotoAddress(fmt.Sprintf("/row/p%d.jpg", photo)))
+	}
+
+	got := soleCampground(t, campingtest.List(t, record)).photos
+
+	if len(got) != 14 {
+		t.Fatalf("photos = %q (%d), want 14 of them", got, len(got))
+	}
+	if got[0] != "/row/p1.jpg" {
+		t.Errorf("first photo = %q, want /row/p1.jpg", got[0])
+	}
+	if got[13] != "/row/p14.jpg" {
+		t.Errorf("last photo = %q, want /row/p14.jpg", got[13])
+	}
 }
 
 func TestANameLosesItsTailsAndKeepsItsInnerMarks(t *testing.T) {
@@ -143,8 +172,8 @@ func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone(t *testing.T)
 		t.Run(row.name, func(t *testing.T) {
 			r := campingtest.RecordOf("row", "dino")
 			r.Addresses = row.addresses
-			campground := soleCampground(t, campingtest.List(r))
-			p, err := parsePark(campingtest.Park("dino", "A Park", "A park.", row.states))
+			campground := soleCampground(t, campingtest.List(t, r))
+			p, err := parsePark(campingtest.Park(t, "dino", "A Park", "A park.", row.states))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -178,11 +207,11 @@ func TestTheStateIsThePhysicalAddressElseTheParksSoleStateElseNone(t *testing.T)
 // seeded from the captured list and a constructed one, and asserts two calls on the same bytes agree
 // and every photo of a candidate is a path on the image host.
 func FuzzParseCampgrounds(f *testing.F) {
-	captured, _ := os.ReadFile("testdata/campgrounds.json")
+	captured := capture(f, "campgrounds.json")
 	f.Add(captured)
 	hostile := campingtest.RecordOf("hostile", "dino")
 	hostile.Images = []string{"http://www.nps.gov/a.jpg", "https://example.com/b.jpg", "https://www.nps.gov/c.jpg?maxwidth=5"}
-	f.Add(campingtest.List(campingtest.RecordOf("a", "dino"), hostile))
+	f.Add(campingtest.List(f, campingtest.RecordOf("a", "dino"), hostile))
 
 	f.Fuzz(func(t *testing.T, body []byte) {
 		fuzztest.RunWithin(t, "FuzzParseCampgrounds", func() error {
@@ -206,9 +235,9 @@ func FuzzParseCampgrounds(f *testing.F) {
 // FuzzParsePark drives parsePark with bytes (`check-fuzz`, docs/CI.md § Backend fuzz), seeded from
 // the captured park, and asserts two calls on the same bytes agree.
 func FuzzParsePark(f *testing.F) {
-	captured, _ := os.ReadFile("testdata/park.json")
+	captured := capture(f, "park.json")
 	f.Add(captured)
-	f.Add(campingtest.Park("zion", "Zion National Park", "Canyons.", "UT"))
+	f.Add(campingtest.Park(f, "zion", "Zion National Park", "Canyons.", "UT"))
 	f.Add([]byte(`{"data":[]}`))
 
 	f.Fuzz(func(t *testing.T, body []byte) {

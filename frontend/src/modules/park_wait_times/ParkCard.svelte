@@ -1,4 +1,7 @@
+<!-- @component One park's card: its name, hours and the rides with the longest current waits. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { fromAction } from 'svelte/attachments';
   import type { ParkWaitTimesPark, ParkWaitTimesRide } from '../../lib/boundary/client';
   import {
     heldRides,
@@ -23,8 +26,7 @@
     icon,
     tick,
     clock,
-  }: { park: ParkWaitTimesPark; icon: string | undefined; tick: number; clock: MarqueeClock } =
-    $props();
+  }: { park: ParkWaitTimesPark; icon: string | undefined; tick: number; clock: MarqueeClock } = $props();
 
   /** Composition, not configuration (./README.md § The card, top to bottom). */
   const HELD_COUNT = 3;
@@ -53,17 +55,19 @@
     <span
       class="ride-name-text"
       /* SRS071<!-- The park-wait-times module brings the hidden part of a ride name into view --> */
-      use:clock.marquee={ride?.name ?? ''}
-    >{ride?.name ?? '\u00a0'}</span>
+      {@attach fromAction(clock.marquee, () => ride?.name ?? '')}
+    >
+      {ride?.name ?? '\u00a0'}
+    </span>
   </span>
-  {@const wait = waitSlot(ride)}
+  {const wait = $derived(waitSlot(ride))}
   <span
-    class="wait"
-    class:tabular-figures={wait.kind === 'minutes'}
-    class:state={wait.kind === 'state'}
+    class={['wait', { 'tabular-figures': wait.kind === 'minutes', state: wait.kind === 'state' }]}
     data-pwt-wait
-    data-pwt-wait-kind={wait.kind}>{wait.text}</span
+    data-pwt-wait-kind={wait.kind}
   >
+    {wait.text}
+  </span>
 {/snippet}
 
 {#snippet fullCardSkeleton()}
@@ -84,17 +88,17 @@
 {/snippet}
 
 {#snippet closedIcon()}
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- a bundled .svg imported as a raw string, not input -->
   <span data-pwt-icon>{@html icon}</span>
 {/snippet}
 
+<!-- The cast: svelte-check types a snippet declared here from its own copy of `Snippet`, as in Card.mock.svelte. -->
 <li data-pwt-card data-pwt-park={park.name}>
-  <Card status={closed ? 'Closed' : undefined} icon={icon ? closedIcon : undefined}>
+  <Card status={closed ? 'Closed' : undefined} icon={(icon ? closedIcon : undefined) as Snippet | undefined}>
     {#snippet header()}
       <div class="identity">
         {#if icon}
-          <!-- A bundled .svg inlined via Vite's `?raw`, never network or configuration input. -->
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -- a bundled .svg imported as a raw string, not input -->
           <span class="icon" data-pwt-icon aria-hidden="true">{@html icon}</span>
         {/if}
         <span class="name section-label">{park.name}</span>

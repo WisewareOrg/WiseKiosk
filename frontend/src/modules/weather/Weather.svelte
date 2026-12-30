@@ -1,3 +1,4 @@
+<!-- @component The weather module: the present reading, the next hours' curve and the days ahead. -->
 <script lang="ts">
   import Card from '../../lib/card/Card.svelte';
   import type { WeatherOptions } from '../../config/types';
@@ -113,10 +114,12 @@
   let active = $state<SeriesKind>('temperature');
   $effect(() => {
     const seconds = weatherConfig.series_switch_seconds ?? DEFAULT_SWITCH_SECONDS;
-    const toggle = setInterval(() => {
+    const toggle = globalThis.setInterval(() => {
       active = active === 'temperature' ? 'precipitation' : 'temperature';
     }, seconds * 1000);
-    return () => clearInterval(toggle);
+    return () => {
+      globalThis.clearInterval(toggle);
+    };
   });
 
   const SERIES_LABEL: Record<SeriesKind, string> = {
@@ -130,7 +133,7 @@
 
   /** The active series' own reading for one hour — what the curve, the y-axis and the vertex dots
       are all drawn against. */
-  function seriesValues(hours: { temp: number; precipProbability: number }[], kind: SeriesKind): number[] {
+  function seriesValues(hours: Array<{ temp: number; precipProbability: number }>, kind: SeriesKind): number[] {
     return kind === 'temperature' ? hours.map((hour) => hour.temp) : hours.map((hour) => hour.precipProbability);
   }
 
@@ -155,7 +158,7 @@
 
   /** A y-axis tick: its value, its label, and its place on the axis as a fraction (0 at the top,
       1 at the bottom — inverted because SVG y grows downward). */
-  interface YAxisTick {
+  interface AxisTick {
     value: number;
     label: string;
     yFraction: number;
@@ -163,10 +166,10 @@
 
   /** The y-axis's scale: the bottom and top tick values it brackets the data with, and the ticks
       themselves. */
-  interface YAxisScale {
+  interface AxisScale {
     bottom: number;
     top: number;
-    ticks: YAxisTick[];
+    ticks: AxisTick[];
   }
 
   /** Where a value sits between the scale's bottom and top, as a fraction — 0 at the top, 1 at the
@@ -179,7 +182,7 @@
       so a whole number over four — every tick value is already a multiple of 0.25; this shows it with
       only the decimals it carries ("70", "67.5", "62.75"), the unit appended. */
   function tickLabel(value: number, unit: string): string {
-    return `${Math.round(value * 4) / 4}${unit}`;
+    return `${String(Math.round(value * 4) / 4)}${unit}`;
   }
 
   /**
@@ -192,7 +195,7 @@
    * axis never zooms below that span; the lift only ever raises the top, so data the bracket held it
    * still holds.
    */
-  function yAxisScale(values: number[], unit: string): YAxisScale {
+  function yAxisScale(values: number[], unit: string): AxisScale {
     const bottom = Math.floor(Math.min(...values));
     const top = Math.max(Math.ceil(Math.max(...values)), bottom + MIN_AXIS_SPAN);
     const step = (top - bottom) / AXIS_BANDS;
@@ -222,7 +225,7 @@
    * same strip the glyph row and the x-axis labels beneath it share; its y is the raw (unrounded)
    * value's place on the y-axis scale, the same mapping the axis's own ticks and gridlines use.
    */
-  function curveVertices(values: number[], scale: YAxisScale): CurveVertex[] {
+  function curveVertices(values: number[], scale: AxisScale): CurveVertex[] {
     return values.map((value, index) => {
       const x = ((index + 0.5) / values.length) * CURVE_VIEWBOX_WIDTH;
       const yFraction = scaleFraction(value, scale);
@@ -233,13 +236,13 @@
 
   /** The polyline `points` attribute for a curve's vertices. */
   function curvePoints(vertices: CurveVertex[]): string {
-    return vertices.map((vertex) => `${vertex.x},${vertex.y}`).join(' ');
+    return vertices.map((vertex) => `${String(vertex.x)},${String(vertex.y)}`).join(' ');
   }
 
   /** Where a vertex's dot sits over the curve — the same box the SVG fills, so `left`/`top` as a
       plain fraction of it lines up with the drawn curve. */
   function vertexStyle(vertex: CurveVertex): string {
-    return `left: ${vertex.xFraction * 100}%; top: ${vertex.yFraction * 100}%;`;
+    return `left: ${String(vertex.xFraction * 100)}%; top: ${String(vertex.yFraction * 100)}%;`;
   }
 
   /** Where an hour's own column sits — the x-axis label under it, the day/night glyph above it, and
@@ -247,14 +250,14 @@
       cannot drift out of line with each other by construction. Centred under/over the point rather
       than a column's own width, the same as `vertexStyle`'s `left`. */
   function columnStyle(vertex: CurveVertex): string {
-    return `left: ${vertex.xFraction * 100}%;`;
+    return `left: ${String(vertex.xFraction * 100)}%;`;
   }
 
   /** A tick's own gridline, in viewBox y units — every tick but the bottom one, whose gridline is
       the plot's own bottom border and would otherwise be drawn twice. The scale draws a fixed five
       ticks, so this is a fixed four lines above that border: the top bound and the three interior
       ticks, one per label. */
-  function gridlines(ticks: YAxisTick[]): number[] {
+  function gridlines(ticks: AxisTick[]): number[] {
     return ticks.slice(1).map((tick) => tick.yFraction * CURVE_VIEWBOX_HEIGHT);
   }
 
@@ -262,10 +265,9 @@
       alike — the top and bottom labels included, so each reads level with the tick it names rather
       than hanging above or below it. The outermost two then extend half a line-height past the plot's
       top and bottom edges, into the row's own gaps, which is theirs to take. */
-  function tickLabelStyle(tick: YAxisTick): string {
-    return `top: ${tick.yFraction * 100}%; transform: translateY(-50%);`;
+  function tickLabelStyle(tick: AxisTick): string {
+    return `top: ${String(tick.yFraction * 100)}%; transform: translateY(-50%);`;
   }
-
 </script>
 
 {#if reachable}
@@ -279,16 +281,16 @@
            upstream-backed module has. -->
       <p class="waiting" data-module-unavailable>{weatherPayload.failure.message}</p>
     {:else}
-      {@const reading = weatherPayload.data}
+      {const reading = $derived(weatherPayload.data)}
       <!-- Not inline: an expression in Card's children compiles to an untestable `?? ''` branch. -->
-      {@const feelsLike = `${round(reading.current.apparentTemp)}°`}
-      {@const humidity = `${round(reading.current.humidity)}%`}
-      {@const wind = `${round(reading.current.windSpeed)} mph`}
-      {@const unit = SERIES_UNIT[active]}
-      {@const values = seriesValues(reading.hourly, active)}
-      {@const scale = yAxisScale(values, unit)}
-      {@const ticks = scale.ticks}
-      {@const vertices = curveVertices(values, scale)}
+      {const feelsLike = $derived(`${String(round(reading.current.apparentTemp))}°`)}
+      {const humidity = $derived(`${String(round(reading.current.humidity))}%`)}
+      {const wind = $derived(`${String(round(reading.current.windSpeed))} mph`)}
+      {const unit = $derived(SERIES_UNIT[active])}
+      {const values = $derived(seriesValues(reading.hourly, active))}
+      {const scale = $derived(yAxisScale(values, unit))}
+      {const ticks = $derived(scale.ticks)}
+      {const vertices = $derived(curveVertices(values, scale))}
       <!-- Present, per ./README.md § Present. -->
       <section class="present" data-weather-present>
         <div class="present-reading">
@@ -328,11 +330,9 @@
           <div class="plot">
             <div class="yaxis">
               {#each ticks as tick, index (index)}
-                <span
-                  class="tick-label tabular-figures"
-                  data-weather-yaxis-tick
-                  style={tickLabelStyle(tick)}>{tick.label}</span
-                >
+                <span class="tick-label tabular-figures" data-weather-yaxis-tick style={tickLabelStyle(tick)}>
+                  {tick.label}
+                </span>
               {/each}
             </div>
             <div class="curve-area">
@@ -355,21 +355,21 @@
                 <polyline class="curve-line" points={curvePoints(vertices)} vector-effect="non-scaling-stroke" />
               </svg>
               {#each reading.hourly, index (index)}
-                <span class="vertex" data-weather-vertex style={vertexStyle(vertices[index])}></span>
+                <span class="vertex" data-weather-vertex style={vertexStyle(vertices[index]!)}></span>
               {/each}
             </div>
             <div class="xaxis-spacer" aria-hidden="true"></div>
             <div class="xaxis">
               {#each reading.hourly, index (index)}
-                <span class="xaxis-label tabular-figures" data-weather-xaxis-tick style={columnStyle(vertices[index])}
-                  >+{index + 1}</span
-                >
+                <span class="xaxis-label tabular-figures" data-weather-xaxis-tick style={columnStyle(vertices[index]!)}>
+                  +{index + 1}
+                </span>
               {/each}
             </div>
             <div class="glyph-spacer" aria-hidden="true"></div>
             <div class="glyph-row">
               {#each reading.hourly as hour, index (index)}
-                <span class="glyph-column" data-weather-hour style={columnStyle(vertices[index])}>
+                <span class="glyph-column" data-weather-hour style={columnStyle(vertices[index]!)}>
                   <span class="glyph" data-weather-glyph>{skyGlyph(hour.weatherCode, hour.isDay)}</span>
                 </span>
               {/each}

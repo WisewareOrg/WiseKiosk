@@ -35,7 +35,7 @@ export async function loadConfiguration(fetcher: typeof fetch = fetch): Promise<
     return { kind: 'absent', detail: `${CONFIGURATION_URL} is not there` };
   }
   if (!response.ok) {
-    return { kind: 'unfetchable', detail: `${response.status} ${response.statusText}`.trim() };
+    return { kind: 'unfetchable', detail: `${String(response.status)} ${response.statusText}`.trim() };
   }
 
   let parsed: unknown;

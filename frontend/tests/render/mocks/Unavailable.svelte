@@ -1,10 +1,10 @@
+<!--
+  @component A module fed by the backend, in the state its own source failing calls for: it renders the
+  unavailable box while the backend answers, and stands down to nothing while the backend
+  does not. Both arms are needed for the second to mean anything — a mock that never drew
+  the box would read as suppressed however the page behaved.
+-->
 <script lang="ts">
-  /**
-   * A module fed by the backend, in the state its own source failing calls for: it renders the
-   * unavailable box while the backend answers, and stands down to nothing while the backend
-   * does not. Both arms are needed for the second to mean anything — a mock that never drew
-   * the box would read as suppressed however the page behaved.
-   */
   const { reachable }: { reachable: boolean } = $props();
 </script>
 

@@ -31,7 +31,7 @@ describe('loadConfiguration', () => {
   it('asks the one path the backend serves the configuration at', async () => {
     let asked: string | undefined;
     await loadConfiguration((input) => {
-      asked = String(input);
+      asked = typeof input === 'string' ? input : 'a request that is not a path';
       return Promise.resolve(new Response('{}', { status: 200 }));
     });
 
@@ -59,7 +59,11 @@ describe('loadConfiguration', () => {
   });
 
   it('reports unfetchable, by its string form, when what is thrown is not an Error', async () => {
-    const result = await loadConfiguration(() => Promise.reject('offline'));
+    const notAnError = Object.setPrototypeOf(
+      { name: 'Offline', message: 'not read', toString: () => 'offline' },
+      null,
+    ) as Error;
+    const result = await loadConfiguration(() => Promise.reject(notAnError));
 
     expect(result).toEqual({ kind: 'unfetchable', detail: 'offline' });
   });

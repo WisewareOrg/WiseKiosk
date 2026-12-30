@@ -38,10 +38,11 @@ docs/architecture/
 
 1. `just arch-install` the first time (runs `npm ci` here, installing the locked `likec4`).
 2. Edit `model/*.likec4`.
-3. From the repo root, run `just arch-export` — this **validates** the model, **regenerates** every
-   gated output (the artifacts in `generated/` *and* the diagrams spliced into
-   [`../ARCHITECTURE.md`](../ARCHITECTURE.md)), and rebuilds `embed/`, the interactive webcomponent
-   bundle — gitignored, embedded in the docs site ([`explorer.md`](explorer.md)).
+3. From the repo root, run `just arch-export` — this **validates** the model, **regenerates** the
+   artifacts in `generated/`, and rebuilds `embed/`, the interactive webcomponent
+   bundle — gitignored, embedded in the docs site ([`explorer.md`](explorer.md)). Then run
+   `just check`: its `arch` row regenerates the same artifacts, splices the diagrams into
+   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) and fails on any difference from `HEAD`; commit what it wrote.
 4. Commit `model/`, `generated/`, and `../ARCHITECTURE.md` together. Never `embed/` — it is
    regenerated, never committed.
 
@@ -56,22 +57,21 @@ Two properties are enforced, both browser-free and both run in CI:
 - **The model is valid**, per [`CI.md`](../CI.md)'s documentation-integrity gate. It runs
   *first* in `arch-export` because `codegen` alone does **not** fail on a broken model — validation
   is the real gate.
-- **The generated outputs are not stale**, per the same gate. `just check-arch` regenerates
-  everything and compares it with `HEAD`; its recipe is in the [`justfile`](../../justfile), and
-  `check-arch` is part of `just verify`.
+- **The generated outputs are not stale**, per the same gate. The `arch` check of `wise-ci` (`just check`, part of `just verify`) regenerates
+  everything, splices the diagrams into `ARCHITECTURE.md` and compares it with `HEAD`.
 
 ## Rendering (browser-free)
 
 Diagrams are produced by `likec4 codegen mermaid`, browser-free
 ([ADR 0003 rev 5](../decisions/0003-architecture-as-code-likec4.md)). No JSON model snapshot is
 committed ([ADR 0003 rev 5](../decisions/0003-architecture-as-code-likec4.md)); `likec4 export json` is
-read on demand by [`../../scripts/check-arch-trace.py`](../../scripts/check-arch-trace.py). A second consumer follows
+read on demand by the trace stage of the `arch` check of [`wise-ci`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/arch). A second consumer follows
 that shape, and validates the model first: `export json` exits zero on a model that does not parse
 and emits a degraded document, so a consumer that skips validation reads a broken model as an empty
 one.
 
 GitHub cannot transclude an external `.mmd` file into Markdown, so [`../ARCHITECTURE.md`](../ARCHITECTURE.md)
-carries an inline `mermaid` fence per diagram — **generated, not hand-maintained**: `arch-export` ([`../../scripts/splice-arch-diagrams.py`](../../scripts/splice-arch-diagrams.py))
+carries an inline `mermaid` fence per diagram — **generated, not hand-maintained**: the `arch` check of [`wise-ci`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/arch)
 rewrites the region between each `arch-export:begin/end <file>` marker pair from the named artifact
 in `generated/`. A hand edit inside a marker region is overwritten by the next export, and the
 staleness gate reports it ([`../CI.md`](../CI.md#documentation-integrity) § Documentation integrity); the prose around the markers is
@@ -126,6 +126,6 @@ record — **and the premise that would reopen it are [ADR 0019 rev 8](../decisi
 
 The `TST` tier is outside the rule ([ADR 0019 rev 8](../decisions/0019-boundary-at-what-deploys-and-tag-tier.md) § Every accepted item binds).
 
-**`just check-arch-trace` resolves the two against each other in both directions** — every tag to an
+**The trace stage of `just check` resolves the two against each other in both directions** — every tag to an
 accepted item, and every accepted, active obliging item to a tag. What each direction asserts, and
 what it leaves to review, is [`../CI.md`](../CI.md) § Documentation integrity's.
