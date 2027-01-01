@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@types/istanbul-lib-coverage": "2.0.6",
     "@types/istanbul-lib-report": "3.0.3",
     "@types/istanbul-lib-source-maps": "4.0.4",
