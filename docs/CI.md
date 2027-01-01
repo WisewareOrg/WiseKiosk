@@ -12,17 +12,16 @@ an edit here and a change to the check, not a specification change.
 
 Not everything CI does is a gate. These produce material a person acts on.
 
-- **Dependency update proposals.** Renovate runs every six hours from `WisewareOrg/wise-renovate`,
+- **Dependency update proposals.** Renovate runs on the schedule `WisewareOrg/wise-renovate` sets,
   opening pull requests under the runner's GitHub App `[bot]` login on `renovate/*` branches. Every
   dependency bump is its own pull request, except two toolchain groups: the Node runtime, one
   grouped pull request across `engines` fields, `mise.toml` and the `Dockerfile` base image, and the
   Go toolchain, one across `mise.toml` and the `Dockerfile`'s `FROM golang` (`go.mod`'s `go` line is
-  a compatibility floor and stays outside it); the run opens at most two new pull requests an hour
-  and holds at most ten open at once. Patch, minor, pin
+  a compatibility floor and stays outside it). Patch, minor, pin
   and digest updates auto-merge: GitHub's native auto-merge places the pull request in the merge
-  queue (§ *Gate wiring*) once its required checks pass, and Renovate rebases a branch only when it
-  conflicts with `main`, since the queue tests each pull request against the current `main` itself;
-  major updates open a pull request and wait. A release sits for three days before its update opens a
+  queue (§ *Gate wiring*) once its required checks pass, and Renovate rebases a branch whenever it
+  is behind `main`, so a pull request whose own checks fail on something fixed in `main` picks up the
+  fix; major updates open a pull request and wait. A release sits for three days before its update opens a
   branch, except a patch or digest update of Node or Go and a patch update of `mise.toml`'s Python,
   which open at once. The `version:` pin of mise itself repeats in each `jdx/mise-action` step, and a
   Renovate regex manager moves every copy in one pull request. Renovate's default title convention,
