@@ -34,7 +34,7 @@
   },
   "overrides": {
     "minimatch": "11.0.31",
-    "glob": "15.0.19",
+    "glob": "15.0.20",
     "orval": {
       "js-yaml": "4.3.3"
     }
