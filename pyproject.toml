@@ -17,7 +17,7 @@ dev = [
     "PyYAML==6.0.5",
     "wise-ci",
     "pytest==9.2.0",
-    "coverage==7.18.0",
+    "coverage==7.18.1",
 ]
 
 [tool.uv.sources]
