@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>WisewareOrg/wise-renovate#v1.8.0"],
   "packageRules": [
+    { "description": "The js-yaml override in frontend/package.json holds orval at a patched 4.x. Renovate reads its current version from another copy in the lockfile, so it would automerge a major update as a patch. Remove this rule, with the minimatch and glob overrides (#570 override removal), once orval declares js-yaml 4.3.3 or later.", "matchManagers": ["npm"], "matchDepTypes": ["overrides"], "matchPackageNames": ["js-yaml"], "enabled": false },
     { "description": "deploy/compose.yaml names the project image at the movable latest tag by design, so Renovate would otherwise propose to pin it.", "matchDatasources": ["docker"], "matchPackageNames": ["ghcr.io/wisewareorg/wisekiosk"], "enabled": false },
     { "groupName": "go", "matchManagers": ["mise", "dockerfile"], "matchDatasources": ["github-tags", "docker"], "matchPackageNames": ["golang/go", "golang"] },
     { "matchUpdateTypes": ["patch", "digest"], "matchPackageNames": ["node"], "minimumReleaseAge": null },
