@@ -305,7 +305,7 @@ consequences follow.
   produced any one of them.
 - An element or relationship no accepted item obliges carries none: the bundle-serving edge has no
   tag, because who serves the bundle is a decision under
-  [ADR 0011 rev 3](0011-requirement-or-convention.md) rather than a property of the running software.
+  [ADR 0011 rev 4](0011-requirement-or-convention.md) rather than a property of the running software.
   Static serving carries no tag at all for the same reason, what it does being obliged of the backend
   generally or of the image.
 - An item whose obligation reaches something **permanently** outside the model is not a tag here,
@@ -679,7 +679,7 @@ cheap way is a plausible-but-wrong tag on an element that already exists. An exe
 surfaced that situation as a written entry someone reads; this rule surfaces it as a green check. Review
 is therefore the only control, and a control nothing prompts is a reader who happens to look. So it
 is a review obligation stated here, where a review of a change to the model's tags reads it
-([ADR 0011 rev 3](0011-requirement-or-convention.md)): where a change adds, moves or removes a
+([ADR 0011 rev 4](0011-requirement-or-convention.md)): where a change adds, moves or removes a
 requirement tag, the subject it sits on is the one that requirement obliges, rather than an element
 the tag is merely plausible on. A rule creating two pressures may answer only one; this one answers
 both.

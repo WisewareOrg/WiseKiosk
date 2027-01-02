@@ -326,7 +326,7 @@ framework item, and what reopens that, is
 **There is a third outcome, and it is neither drop nor escalate: the sentence is already settled by
 this document.** The tree is not the only place an obligation on every module can live — this
 contract states structure directly, and what it states is binding without a tree item behind it
-([ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md) decides which of the two an
+([ADR 0011 rev 4](../decisions/0011-requirement-or-convention.md) decides which of the two an
 obligation belongs in). *An upstream-backed module reads exactly one source* is part 5's "exactly
 one entry in the static, compile-time list", and an author who searches the `SRS` tier for it finds
 nothing and concludes the obligation is homeless. It is not; it is written down one document over.
@@ -671,7 +671,7 @@ UI design spec above.
    model and `ARCHITECTURE.md` where the drawing or the prose no longer matches
    ([§ Drawing the module in the architecture model](#drawing-the-module-in-the-architecture-model)),
    and the decision record where a decision was taken here rather than recorded there. Which of those
-   a given fact belongs in is [ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md)'s to
+   a given fact belongs in is [ADR 0011 rev 4](../decisions/0011-requirement-or-convention.md)'s to
    say, and a reason living in a code comment because no document was found for it is a reason that
    has not been recorded. **A module is not done while a document describes something else.**
 
@@ -690,7 +690,7 @@ disagreeing and picks the code.
 
 The same walk is what an obligation's **removal** owes: a clause deleted here may be the only place a
 real obligation was written down, this page being one of the two homes
-([ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md) decides which), so a deletion says
+([ADR 0011 rev 4](../decisions/0011-requirement-or-convention.md) decides which), so a deletion says
 where the obligation went rather than that it is gone.
 
 ## A shape this contract does not fit

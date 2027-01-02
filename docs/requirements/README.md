@@ -43,13 +43,13 @@ source rather than infer it from the items already in the tree. Each rule is sta
 - **A `TST` item's text** — the test case of RTCA DO-178C. The tree adopts DO-178C's split between
   test case and test procedure, not DO-178C conformance.
 - **`verification-justification`** — this tree's own
-  ([ADR 0009 rev 3](../decisions/0009-verification-justification-attribute.md)).
+  ([ADR 0009 rev 4](../decisions/0009-verification-justification-attribute.md)).
 
 ## Item attributes
 
 Beyond Doorstop's native fields, every item carries four stored attributes
 ([ADR 0005 rev 7](../decisions/0005-traceability-gating.md),
-[ADR 0009 rev 3](../decisions/0009-verification-justification-attribute.md)):
+[ADR 0009 rev 4](../decisions/0009-verification-justification-attribute.md)):
 
 | Attribute | Values | Meaning |
 |---|---|---|
@@ -60,7 +60,7 @@ Beyond Doorstop's native fields, every item carries four stored attributes
 
 **A requirement states the property and names no resources** — which file, endpoint, package or tool
 delivers it is not the item's. Nothing decides this mechanically, so it is a review obligation
-([ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md)).
+([ADR 0011 rev 4](../decisions/0011-requirement-or-convention.md)).
 
 **A `TST` item is a verification obligation, not a test function.** It states what must be proven, so
 several items may be discharged by one test and one item may need several. Counting `TST` items
@@ -310,7 +310,7 @@ enough — it cannot see a reflow, and reflow is how an unintended change hides.
   ([ADR 0005 rev 7](../decisions/0005-traceability-gating.md)). `Document.save()` and an unrecognised
   key both drop it in silence, and a specification that has lost it still reports clean. Nothing
   decides this mechanically, so it is a review obligation
-  ([ADR 0011 rev 3](../decisions/0011-requirement-or-convention.md)).
+  ([ADR 0011 rev 4](../decisions/0011-requirement-or-convention.md)).
 - **Neither `review` nor `clear` can reach an inactive item.** `Tree.find_item` is active-only, so
   `doorstop review TST019`<!-- Pending: no identity-based rejection, in the contract or on the wire -->
   and

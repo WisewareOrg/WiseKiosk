@@ -5,7 +5,7 @@ What CI does for this repository, and what it refuses to let through.
 **None of this is a requirement.** A requirement obliges the running software, and every gate below
 constrains the repository instead — its source hygiene, its dependencies, its documentation, its own
 wiring. The product's obligations live in [`requirements/`](requirements/README.md) and are failed
-against there ([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)). Adding or retiring a gate is
+against there ([ADR 0011 rev 4](decisions/0011-requirement-or-convention.md)). Adding or retiring a gate is
 an edit here and a change to the check, not a specification change.
 
 ## What CI provides
@@ -601,14 +601,14 @@ resolve, a citation to something that does not exist, an index that has drifted 
 
 - Every relative Markdown link in every tracked file resolves inside the repository, decided by
   `lychee` run from its digest-pinned official image over the `git ls-files` Markdown set
-  ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)). All three syntaxes
+  ([ADR 0016 rev 15](decisions/0016-maintained-tools-for-standard-artifacts.md)). All three syntaxes
   carrying a relative path are read — the inline form, a link-reference definition, and a raw HTML
   anchor's `href` — each held against the retired authored check's recorded cases, in both
   directions. A destination may be angle-bracketed or carry a title; neither is part of the path.
   **The gate runs `--offline`, and that is a decision rather than an inherited default.** Online
   checking makes third-party availability a merge condition, which § *Upstream contract checks*
   refuses for its own gates for the same reason; offline buys that stability by checking absolute
-  `http`/`https` links not at all. With the host allowlist retired (ADR 0016 rev 14), an absolute
+  `http`/`https` links not at all. With the host allowlist retired (ADR 0016 rev 15), an absolute
   link is entirely unconstrained: documentation may link outward, and nothing here reviews where to.
   **The gate is a CI-only exception rather than a `verify` check**: the image digest is the pin,
   and a contributor machine is not assumed to run docker. A local run is the same invocation — piping `git ls-files
@@ -618,13 +618,13 @@ resolve, a citation to something that does not exist, an index that has drifted 
   fence is a sample rather than a reference. A fragment naming no heading in a target whose path
   resolves: fragment checking is off, so only the path half of the destination is proven. A
   destination that leaves the repository and lands on a file that exists, by `../` or through a
-  tracked symlink: the escape and symlink obligations are retired knowingly (ADR 0016 rev 14), and
+  tracked symlink: the escape and symlink obligations are retired knowingly (ADR 0016 rev 15), and
   the CI container failing such a link because only the checkout is mounted is incidental, not
   asserted. A fence that never closes runs to the end of its document under CommonMark, so nothing
   past it is scanned and the run reports clean — seeded and confirmed, and the Sphinx build passes
-  the same seed; no residue guard is kept, on ADR 0016 rev 14's own bar that one residual obligation
+  the same seed; no residue guard is kept, on ADR 0016 rev 15's own bar that one residual obligation
   does not earn a second gate beside an adopted tool. lychee itself reports success over an
-  empty input set — the ruling ADR 0016 rev 14 records for adopted tools — but the CI step
+  empty input set — the ruling ADR 0016 rev 15 records for adopted tools — but the CI step
   materialises the tracked-file list and fails on a failed or empty listing before lychee runs: a
   failed measurement is not an empty population, and a scan of nothing must not read as clean. A
   root-relative destination fails, with a message naming the missing root rather than a wrong
@@ -768,7 +768,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   escape. `check-secret-unwrap` reads the tracked set the same way and carries no guard: an
   untracked second unwrap site passes a local run and fails in CI once committed.
 - **Every hook in the local hook layer passes.** `.pre-commit-config.yaml` is that layer
-  ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)): no private key, no
+  ([ADR 0016 rev 15](decisions/0016-maintained-tools-for-standard-artifacts.md)): no private key, no
   file over `check-added-large-files`' threshold, every YAML and JSON file parses, no merge-conflict
   marker committed while a merge is in progress (outside one, `check-merge-conflict` judges nothing —
   a bare `=======` is also a Markdown setext underline), no file mixing line-ending kinds. The
@@ -784,7 +784,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   advisory fast feedback at commit, on the commit message, and at push (`pre-commit install`, once
   per clone); the binding run for the file-scanning hooks is CI's, over every tracked file — the
   commitlint hook of the bullet below runs at its own stage, not in that run. **A hook whose file set is empty is skipped and reports
-  success** — pre-commit's own behaviour, which ADR 0016 rev 14's empty-population ruling permits;
+  success** — pre-commit's own behaviour, which ADR 0016 rev 15's empty-population ruling permits;
   [wise-ci's `eol`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/eol/README.md), unbound to
   pre-commit's file set, reporting success over an empty tracked tree regardless is its own
   behaviour, not restated here. pre-commit itself is pinned in the root `pyproject.toml`
@@ -796,7 +796,7 @@ changed, which the citation resolver above decides without anyone declaring anyt
   [`WisewareOrg/.github`'s `PROCESS.md`](https://github.com/WisewareOrg/.github/blob/main/PROCESS.md)'s
   (PROC-009), not restated here — and so is each local commit message, a separate obligation
   delegated to `commitlint`
-  ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)). The local commit
+  ([ADR 0016 rev 15](decisions/0016-maintained-tools-for-standard-artifacts.md)). The local commit
   message runs through the hook layer's `commitlint` hook, at its `commit-msg` stage, against the
   base configuration, `.commitlintrc.json` —
   `@commitlint/config-conventional`, plus a `scope-case` rule restoring the
@@ -864,7 +864,7 @@ Locally it runs under `just check`. What it asks of a workflow here:
   that cannot be read is a syntax error, not a skip — GitHub itself would refuse the same file.
 
 **What the gate deliberately lets through.** The `# vN` version comment beside a pin is retired as an
-obligation (ADR 0016 rev 14): a stale or absent comment passes, and the adopted
+obligation (ADR 0016 rev 15): a stale or absent comment passes, and the adopted
 `helpers:pinGitHubActionDigests` preset maintains the comments only on the bumps it performs.
 The audits needing the GitHub API (`known-vulnerable-actions` and `ref-version-mismatch` among them)
 do not run: the gate runs the offline audit set, deterministically, so a verdict moves only when a
@@ -1110,7 +1110,7 @@ obliging tiers.
 
 **Review obligations.** An obligation on an author that leaves no artifact is answered by a reader,
 in the document owning its topic, rather than by anything here
-([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)). Two of them have a mechanical
+([ADR 0011 rev 4](decisions/0011-requirement-or-convention.md)). Two of them have a mechanical
 artifact to read from, deliberately: the documentation index this document's gates hold to the tree,
 which decides the one home of each fact; and the list of every ADR citation a change re-pinned
 without touching the sentence around it, which the `pre-push` hook prints whenever a branch revs one

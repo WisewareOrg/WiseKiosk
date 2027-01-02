@@ -87,7 +87,7 @@ across two otherwise-unrelated dev-tooling silos for one number that is not expe
   SRS027<!-- The display page holds no device capability it does not use -->,
   SRS028<!-- Served responses declare their type, and forbid the browser inferring one -->), so a new
   observable header behavior there reads as a new obligation under
-  [ADR 0011 rev 3](0011-requirement-or-convention.md);
+  [ADR 0011 rev 4](0011-requirement-or-convention.md);
   and the OPTIONS preflight `/api/weather` needs cannot be added to the generated router
   (`backend/internal/boundary/boundary.gen.go`, `oapi-codegen` output generated at build) without
   either

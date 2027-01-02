@@ -1,8 +1,8 @@
 # 0005 — Trace all work to the requirements tree with in-repo gates
 
 **Status:** deprecated; stored-attribute set superseded by
-[ADR 0009 rev 3](0009-verification-justification-attribute.md); traceability scope narrowed and gate 4 retired
-by [ADR 0011 rev 3](0011-requirement-or-convention.md)
+[ADR 0009 rev 4](0009-verification-justification-attribute.md); traceability scope narrowed and gate 4 retired
+by [ADR 0011 rev 4](0011-requirement-or-convention.md)
 **Decided:** 2027-01-01 (gate 3 dropped, in #544 consume every wise-ci check; rev 3's coverage-bar
 reframe taken 2026-09-07 in the #190 coverage closure gate planning session; rev 2's
 evidence-channel pivot taken 2026-08-23 in the #25 traceability gates planning
@@ -164,7 +164,7 @@ Gate 2, a reverse-direction claim over every discovered test, is dropped for the
 the third objection above. Gate 3, a coverage bar, is dropped because the organization's language
 standards state the bar and its shared checks hold it. Gate 4, an inspection file-claim over non-code
 silos, is retired by
-[ADR 0011 rev 3](0011-requirement-or-convention.md) for having no possible subject.
+[ADR 0011 rev 4](0011-requirement-or-convention.md) for having no possible subject.
 
 - **Gate 1 runs forward, from the tree outward**, proving each item's evidence exists, at the line
   that declares it, and has not drifted. Coverage is tree-blind, source → test only, and proves nothing
@@ -248,7 +248,7 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
   drift hook is fragile in a way no gate here covers: keeping
   the `extensions:` block present is an obligation on whoever edits a `.doorstop.yml`, and it leaves
   no artifact, so it is a review obligation
-  ([ADR 0011 rev 3](0011-requirement-or-convention.md)), stated in
+  ([ADR 0011 rev 4](0011-requirement-or-convention.md)), stated in
   [`../requirements/README.md`](../requirements/README.md) § *Traps*.
 - **An unclaimed test is not a build failure.** Nothing fails when a test the runner discovers is
   named by no item, so a structural test lands without inventing a `TST` for it. What that costs is
