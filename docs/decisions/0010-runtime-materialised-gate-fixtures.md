@@ -18,7 +18,7 @@ meta-gate decided in #263 CodeQL gate)
   `scripts/gate-fixtures/*.tmpl` tree: a negative fixture is built in a throwaway copy at the time
   the gate is recorded instead, and the observation is recorded verbatim in the check's own
   `scripts/cases` file — the convention
-  [`../../scripts/cases/check-arch.md`](../../scripts/cases/check-arch.md) states for every other gate. The
+  [`scripts/cases/check-arch.md`](https://github.com/WisewareOrg/WiseKiosk/blob/0d147d295b734d4fb2b0716488518e0088a5c727/scripts/cases/check-arch.md) states for every other gate. The
   never-commit-a-vulnerable-artifact rule and the reasoning for it are unchanged; the Consequences
   bullet naming a second copy of each scanner invocation is dropped, since there is no longer a
   second job to drift from the first (#263 CodeQL gate).
@@ -54,7 +54,7 @@ the gate is recorded — a scratch directory, or, where the gate only runs in CI
 draft pull request and never merged — run through the same production job or recipe the gate itself
 runs, its finding observed once, and the observation recorded verbatim in the check's own file under
 [`scripts/cases/`](../../scripts/README.md). This is the general convention
-[`../../scripts/cases/check-arch.md`](../../scripts/cases/check-arch.md) states for every other gate:
+[`scripts/cases/check-arch.md`](https://github.com/WisewareOrg/WiseKiosk/blob/0d147d295b734d4fb2b0716488518e0088a5c727/scripts/cases/check-arch.md) states for every other gate:
 a check's fallibility is proven once against a throwaway copy and recorded, not re-tested by a
 standing meta-gate.
 
