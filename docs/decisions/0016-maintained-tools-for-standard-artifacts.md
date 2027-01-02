@@ -3,10 +3,14 @@
 **Status:** accepted
 **Decided:** 2026-08-03 (#103 authored-vs-adopted check trade, measured against the cases recorded in
 [`../../scripts/README.md`](../../scripts/README.md))
-**Rev:** 14
+**Rev:** 15
 
 ## Revisions
 
+- **rev 15** — 2027-01-02 — `govulncheck` is run by wise-ci's `go` check rather than pinned by a `tool`
+  directive in `backend/go.mod`, and `npm audit` by its `typescript` check; the census row says so.
+  Both stay adopted maintained tools, so the decision is unchanged and the `Decided` date does not
+  move (#544 consume every wise-ci check).
 - **rev 14** — 2026-12-20 — drops the citation of the deleted repository review checklist from the
   `read-all` rejection, and names the README as the hook-installation instruction's home; what was
   chosen is unchanged, so the `Decided` date does not move (#751 delete this repository's
@@ -124,7 +128,7 @@ is a net-new gate, adopted where no authored check ever existed for it to replac
 | `golangci-lint` at the default linter set, plus `depguard` confining non-test backend code, generated code included, to the standard library and this module's own packages ([ADR 0001 rev 1](0001-backend-language-go.md), [ADR 0008 rev 9](0008-boundary-contract-openapi-codegen.md)) | — | [`../CI.md`](../CI.md) § *Lint and type checks*'s "Unbuilt; owned by #67" line (Go half) |
 | `eslint` (flat config, recommended sets), with `svelte-check` (`--tsgo`) alongside | — | the same line's frontend half |
 | `CodeQL`'s default code-scanning suite, over Go, Svelte/TypeScript, Python and Actions | — | [`../CI.md`](../CI.md) § *First-party source scanning*'s "Unbuilt; owned by #67" line |
-| `govulncheck`, pinned by a `tool` directive in `backend/go.mod` | — | [`../CI.md`](../CI.md) § *Dependency vulnerabilities*'s "Unbuilt; owned by #67" line (Go half) |
+| `govulncheck`, run by wise-ci's `go` check | — | [`../CI.md`](../CI.md) § *Dependency vulnerabilities*'s "Unbuilt; owned by #67" line (Go half) |
 | `npm audit` | — | the same line's npm half |
 | `cosign`, keyless signing, SBOM attestation and verification | — | [`../CI.md`](../CI.md) § *Publishing and provenance*'s "every check below is unbuilt" line |
 | `syft`, SPDX SBOM generation, `download-syft` pinned by version | — | the same line |

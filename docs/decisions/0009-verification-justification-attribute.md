@@ -2,10 +2,13 @@
 
 **Status:** accepted
 **Decided:** 2026-07-24 (closing review pass of the requirements rewrite #18)
-**Rev:** 3
+**Rev:** 4
 
 ## Revisions
 
+- **rev 4** — 2027-01-02 — the sentence on the gates built alongside no longer describes a coverage
+  gate, which [ADR 0005 rev 7](0005-traceability-gating.md) dropped; what was chosen is unchanged, so
+  the Decided date does not move (#544 consume every wise-ci check).
 - **rev 3** — 2026-10-15 — drops the `scripts/check-method-consistency.py` path, retired with the
   other six requirements-tree scripts in favor of wise-ci's `check-reqs`; what was chosen is
   unchanged, so the Decided date does not move.
@@ -82,8 +85,7 @@ Two distinctions the attribute depends on:
 
 The gate asserting that every item carries a non-empty justification is check-reqs's
 `check_method_consistency` stage. Of the gates it was to be built alongside,
-[ADR 0005 rev 7](0005-traceability-gating.md) drops the reverse-direction one, and its gate 3,
-a coverage bar.
+[ADR 0005 rev 7](0005-traceability-gating.md) drops the reverse-direction one, and chooses no coverage bar.
 
 ## Alternatives considered
 
