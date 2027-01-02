@@ -69,7 +69,6 @@ _boundary-node-gen:
     test -f frontend/src/lib/boundary/client.ts || (cd frontend && node_modules/.bin/orval)
     test -f frontend/src/config/types.ts || just config-codegen
 
-# Runs without the race detector (docs/CI.md § Backend footprint soak).
 [group('checks')]
 [doc('The backend footprint soak passes without the race detector; needs `just boundary-install`')]
 check-footprint: _boundary-go-gen
