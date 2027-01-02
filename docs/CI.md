@@ -106,7 +106,8 @@ that reports without failing degrades to noise within a release.
 the shared `tsc` extends the repository's file with `strict.json`, but its ESLint's type-aware rules
 read the repository's file alone, so without the copy they read other types than `tsc`. Its `include`
 also names `vite.config.*.ts`. `docs/site/` carries vitest, a `tsconfig.json` with the same options
-and `vite-plugin-docs-site.ts` with `vite-plugin-docs-site.test.ts`. The frontend unit tier runs under
+and no test: the shared check runs Vitest in every directory holding a Vite configuration, and fails where
+it is not installed. The frontend unit tier runs under
 the Node the shared check provides, not the one `mise.toml` pins.
 
 ## Backend footprint soak

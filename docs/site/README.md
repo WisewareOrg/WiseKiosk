@@ -26,7 +26,7 @@ docs/site/
     requirements/{sys,srs,tst}.md  one sheet per document, pulling its items together via needextract
   tsconfig.json           the TypeScript options the dev server's files are checked under, those of the frontend's
   vite.config.ts          the dev server's configuration (`just docs-serve`)
-  vite-plugin-docs-site.ts  the dev server's plugin serving the built site; its tests are `vite-plugin-docs-site.test.ts`, run by vitest from this directory
+  vite-plugin-docs-site.ts  the dev server's plugin serving the built site
   _build/                 built HTML, gitignored
 ```
 
@@ -45,7 +45,7 @@ Requires the pinned Python packages ([`../../pyproject.toml`](../../pyproject.to
 `uv run --locked` provisions on first use, and the npm packages, installed once from the repo root:
 
 ```sh
-just site-install    # swagger-ui-dist, vite and vitest, locked
+just site-install    # swagger-ui-dist, vite and vitest (wise-ci runs it here), locked
 just site-build      # regenerate generated/, then build the site with -W
 just check-site      # the CI gate: just site-build, part of `just verify`
 ```

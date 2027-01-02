@@ -93,15 +93,6 @@ test code: the mood boards' page objects (`<module>.board.ts`) and the Vite buil
 `validate.test.ts` does the compiled configuration validator. A change adding such a file adds it to
 the list, by its whole path, since the shared check takes no glob.
 
-### The tooling suite
-
-Beside the tiers above, one suite tests what the repository's tooling produces rather than the
-kiosk. It runs in the `wise-ci` job and locally under `just check`:
-
-| Suite | Where | Tier | Runs |
-|---|---|---|---|
-| docs-site unit | `docs/site/*.test.ts` | Unit: the docs-site dev server plugin over a real temporary directory | Every commit, in CI (the `typescript` check's Vitest step) |
-
 ### Where a frontend test goes
 
 A test double is called a mock in this repository, whatever it replaces; the words stub, fake and
