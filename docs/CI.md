@@ -107,7 +107,7 @@ the shared `tsc` extends the repository's file with `strict.json`, but its ESLin
 read the repository's file alone, so without the copy they read other types than `tsc`. Its `include`
 also names `vite.config.*.ts`. `docs/site/` carries vitest, a `tsconfig.json` with the same options
 and `vite-plugin-docs-site.ts` with `vite-plugin-docs-site.test.ts`. The frontend unit tier runs under
-the Node the shared check provides as well as under the Node `mise.toml` pins.
+the Node the shared check provides, not the one `mise.toml` pins.
 
 ## Backend footprint soak
 
@@ -853,9 +853,8 @@ Locally it runs under `just check`. What it asks of a workflow here:
   with the commit that calls it, so there is no upstream to pin.
 - **No workflow grants a write permission at the top level, and no grant goes unexplained.**
   `excessive-permissions` fails a top-level write grant, and fails a workflow declaring no
-  `permissions:` block at all, because what an
-  undeclared block would inherit is a repository setting no check here can see. A job needing more
-  elevates in its own block, which is what confines `pages.yml`'s `pages: write` and `id-token:
+  `permissions:` block at all, because what an undeclared block would inherit is a repository setting
+  no check here can see. A job needing more elevates in its own block, which is what confines `pages.yml`'s `pages: write` and `id-token:
   write` to the deploy job. The repository adapts to the audit rather than configuring it down: `permissions: read-all` is refused as
   excessive; every grant other than a bare `contents: read` — read grants included — carries an
   explanatory comment beside it; every checkout sets `persist-credentials: false`; every job carries
