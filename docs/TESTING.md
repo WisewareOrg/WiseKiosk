@@ -33,8 +33,9 @@ mutation can find.
 
 ### Where a backend test goes
 
-Every backend test is a Go test, and the whole tier is one `go test ./...` inside `just check-go`
-([`CI.md § Backend build, vet and tests`](CI.md#backend-build-vet-and-tests)). Nothing is held back
+Every backend test is a Go test, and the whole tier is one `go test ./...` inside the shared
+[`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check, with the footprint soak run once more without the race detector
+([`CI.md § Backend footprint soak`](CI.md#backend-footprint-soak)). Nothing is held back
 behind a build tag or a short-mode skip, so a backend test runs by existing — which is what makes its
 *location* the thing an author has to get right. The one platform constraint is the footprint tier's
 sampling, which reads open descriptors from `/proc` and live heap from the Go runtime's own memory
@@ -85,6 +86,12 @@ unless its path names it test code or a `[tests] test-code` entry holds it (wise
 [`wise_ci/python/README.md`](https://github.com/WisewareOrg/wise-ci/blob/main/wise_ci/python/README.md)),
 so [`../wise-ci.toml`](../wise-ci.toml)'s `test-code` lists every top-level directory holding tracked
 Python, and a change adding Python under a new top-level directory adds that directory to it.
+
+The same list names the front end's TypeScript that the kiosk does not ship and no path word marks as
+test code: the mood boards' page objects (`<module>.board.ts`) and the Vite build plugins
+(`frontend/vite-plugin-*.ts`). A plugin is not measured; what it emits is tested where it is used, as
+`validate.test.ts` does the compiled configuration validator. A change adding such a file adds it to
+the list, by its whole path, since the shared check takes no glob.
 
 ### The tooling suite
 
@@ -269,7 +276,7 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   and this is not.
 - **A test's declaration is its trace, and the item owns that trace.** The `TST` item that a test
   discharges names *it* — one `references` entry per verifying site, keyed on the line that declares
-  the test ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)). **The citation is the trace and
+  the test ([ADR 0005 rev 7](decisions/0005-traceability-gating.md)). **The citation is the trace and
   nothing reads a test's name**, so reading a test's obligation means reading the item that cites it.
 
   **A cited test's declared name carries no item id.** The trace runs one way, from the item outward: the item's
@@ -291,14 +298,14 @@ matters — that two things agree, that a control functions where deployed — i
 construction, so a high number buys confidence it has not earned. Gate on the standing obligations
 above; read coverage to find what they missed.
 
-**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)): 100% of
-product code, the unit tiers only, which measure the front end's `.ts` and no Svelte component. The
-repository's own gate holds what they do not: the components, over the unit and render tiers merged,
-at the bar in `frontend/coverage-thresholds.json`. The backend's
+**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)): no line
+or branch of product code is left that a measured test does not reach, the front end's unit and render
+tiers counted together. The backend's
 measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
 is unimplemented ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function"
 coverage is a per-function statement percentage rather than a distinct measure. No test is written
-to reach a line; a line the tests do not reach is a question about the tests or the line.
+to reach a line; a line the tests do not reach is a question about the tests or the line: a case is
+missing, or the line is not needed.
 
 ---
 

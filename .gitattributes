@@ -1,5 +1,5 @@
 # Normalise all text to LF in the repo; a rewrite must never depend on a
-# contributor's autocrlf setting. Enforced in CI (checks.yml line-endings job).
+# contributor's autocrlf setting. Enforced in CI (wise-ci's eol check).
 * text=auto eol=lf
 
 # Binary assets: never touched.

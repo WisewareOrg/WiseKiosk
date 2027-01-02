@@ -30,23 +30,18 @@ check-site:
     just site-build
 
 [group('docs')]
-[doc('First-time setup: install the pinned LikeC4 toolchain into docs/architecture/')]
-arch-install:
-    npm --prefix docs/architecture ci
-
-[group('docs')]
 [doc('Validate the architecture model, regenerate its browser-free gated artifacts, and rebuild the embeddable interactive webcomponent bundle')]
 arch-export:
-    docs/architecture/node_modules/.bin/likec4 validate docs/architecture/model
+    uv run --locked likec4 validate docs/architecture/model
     rm -rf docs/architecture/generated
-    docs/architecture/node_modules/.bin/likec4 codegen mermaid docs/architecture/model -o docs/architecture/generated
+    uv run --locked likec4 codegen mermaid docs/architecture/model -o docs/architecture/generated
     rm -rf docs/architecture/embed
-    docs/architecture/node_modules/.bin/likec4 codegen webcomponent docs/architecture/model -o docs/architecture/embed/likec4-views.js
+    uv run --locked likec4 codegen webcomponent docs/architecture/model -o docs/architecture/embed/likec4-views.js
 
 [group('docs')]
 [doc('Live-preview the architecture model in a local dev server (browser; not a gate)')]
 arch-dev:
-    docs/architecture/node_modules/.bin/likec4 start docs/architecture/model
+    uv run --locked likec4 start docs/architecture/model
 
 [group('setup')]
 [doc('First-time setup: install the browser the render tier drives')]
@@ -74,19 +69,12 @@ _boundary-node-gen:
     test -f frontend/src/lib/boundary/client.ts || (cd frontend && node_modules/.bin/orval)
     test -f frontend/src/config/types.ts || just config-codegen
 
-# `go build` compiles the non-test tree alone, where `vet` and `test` compile the test files with it,
-# so a compile error common to both is reported against the smaller of the two first. A step runs only
-# where the one before it exited zero; what the four together assert is docs/CI.md § Backend build,
-# vet and tests. The `-race` pass covers the concurrency-bearing packages under `internal/`; the
-# bounded-footprint soak in `cmd` is run once without it, because the detector's own allocation
-# perturbs the memory that soak measures.
+# The shared `go` check runs this package with the race detector, whose own allocation disturbs the memory the
+# soak measures, so it runs here without it.
 [group('checks')]
-[doc('The backend Go tree builds, vets and tests; needs `just boundary-install`')]
-check-go: _boundary-go-gen
-    go -C backend build ./...
-    go -C backend vet ./...
-    go -C backend test ./...
-    go -C backend test -race ./internal/...
+[doc('The backend footprint soak passes without the race detector; needs `just boundary-install`')]
+check-footprint: _boundary-go-gen
+    go -C backend test ./cmd
 
 [group('checks')]
 [doc('Every backend fuzz target runs fuzzed; needs `just boundary-install`')]
@@ -97,11 +85,6 @@ check-fuzz: _boundary-go-gen
 [doc("The backend's non-test Go imports only what its allow-list admits (the shared checks run the rest of golangci-lint)")]
 check-lint-go: _boundary-go-gen
     go -C backend tool golangci-lint run ./...
-
-[group('checks')]
-[doc('No Go module dependency carries a known vulnerability; needs the network (vuln.go.dev)')]
-check-vulns-go:
-    python3 scripts/vulns/check_vulns.py --scope go
 
 [group('checks')]
 [doc('Exactly one non-test reference in the backend unwraps the confined secret type to its raw value')]
@@ -164,21 +147,6 @@ check-lint-frontend: _boundary-node-gen
     cd frontend && node_modules/.bin/eslint --no-inline-config .
 
 [group('checks')]
-[doc('No npm dependency carries a known vulnerability; needs the network (the npm registry)')]
-check-vulns-npm:
-    python3 scripts/vulns/check_vulns.py --scope npm
-
-[group('checks')]
-[doc('The frontend unit tier passes (Vitest); needs `just boundary-install`')]
-check-unit: _boundary-node-gen
-    frontend/node_modules/.bin/vitest run --root frontend
-
-[group('checks')]
-[doc('The frontend render tier passes (Playwright); needs `just boundary-install` and `just render-install`')]
-check-render: _boundary-node-gen
-    frontend/node_modules/.bin/playwright test --config frontend/playwright.config.ts
-
-[group('checks')]
 [doc('The render tier renders clean under the served security response headers; needs `just boundary-install` and `just render-install`')]
 check-render-policy: _boundary-node-gen
     frontend/node_modules/.bin/playwright test --config frontend/playwright.policy.config.ts
@@ -187,13 +155,6 @@ check-render-policy: _boundary-node-gen
 [doc("Every committed test file falls under a configured runner's reach; needs `just boundary-install`")]
 check-dead-test: _boundary-go-gen _boundary-node-gen
     python3 scripts/check-dead-test.py
-
-[group('checks')]
-[doc('The frontend coverage bar over its unit and render tiers merged, components included (the shared checks measure `src/**/*.ts` only); needs `just boundary-install` and `just render-install`')]
-check-coverage: _boundary-node-gen
-    frontend/node_modules/.bin/vitest run --root frontend --coverage
-    frontend/node_modules/.bin/playwright test --config frontend/playwright.coverage.config.ts
-    node frontend/scripts/merge-coverage.ts
 
 # Outside `verify`, and invoked by a CI job of its own: this tier builds and runs the image, and
 # docs/CI.md § Gate wiring is what decides where a check needing Docker sits.
@@ -260,5 +221,5 @@ check-publish-permissions:
     python3 scripts/publish/verify_permissions.py
 
 [group('checks')]
-[doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation nor the network; secret scanning, the link check (lychee, from a digest-pinned image) and the workflow audit (zizmor, actionlint) are CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, the image-swap check against the previous published release and a release directory is `just check-image-swap`, and the two online dependency-vulnerability checks are `just check-vulns-go` and `just check-vulns-npm`')]
-verify: check check-hooks check-go check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-unit check-render check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions check-coverage
+[doc('Run every check the PR gate runs that has a local form and needs neither Docker nor emulation; the link check (lychee, from a digest-pinned image) is CI-only, the image tier is `just check-image`, the native armv6l run is `just smoke-native`, the bring-up check against a release directory is `just check-bringup`, and the image-swap check against the previous published release and a release directory is `just check-image-swap`')]
+verify: check check-hooks check-footprint check-fuzz check-lint-go check-secret-unwrap check-build check-static-bundle check-lint-frontend check-render-policy check-site check-dead-test check-restart-policy check-publish-permissions
