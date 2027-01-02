@@ -90,9 +90,16 @@ export function createMarqueeClock(): MarqueeClock {
     let destroyed = false;
 
     // A measure still queued at teardown reads a detached column as zero and unregisters.
-    function measure(): void {
+    function measure(first = false): void {
       requestAnimationFrame(() => {
         const distance = column.scrollWidth - column.clientWidth;
+        // Read once the first measurement has laid the text out, which is what asks for the bundled
+        // font; measured again when it arrives, since the text was measured in the fallback face.
+        if (first) {
+          void document.fonts.ready.then(() => {
+            if (!destroyed) measure();
+          });
+        }
         if (distance <= 0) {
           unregister(column);
           node.removeAttribute('data-marquee');
@@ -103,13 +110,11 @@ export function createMarqueeClock(): MarqueeClock {
       });
     }
 
-    measure();
-    // Measured again once the bundled font is in: text drawn before it is measured in the fallback face.
-    void document.fonts.ready.then(() => {
-      if (!destroyed) measure();
-    });
+    measure(true);
     return {
-      update: measure,
+      update: () => {
+        measure();
+      },
       destroy() {
         destroyed = true;
         unregister(column);
