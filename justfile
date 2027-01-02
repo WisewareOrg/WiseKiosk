@@ -13,7 +13,7 @@ check-hooks:
     uv run --locked pre-commit run --all-files
 
 [group('docs')]
-[doc('First-time setup: install the docs silo npm packages (locked): swagger-ui-dist for the API explorer page, vite for the dev server, vitest')]
+[doc('First-time setup: install the docs silo npm packages (locked): swagger-ui-dist for the API explorer page, vite for the dev server, vitest (the shared checks need it installed)')]
 site-install:
     npm --prefix docs/site ci
 

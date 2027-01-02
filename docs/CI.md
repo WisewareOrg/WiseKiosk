@@ -1069,7 +1069,8 @@ already decided, which is what makes it a check and not a want.
 - The status checks `process-gates` requires before a merge are the ruleset's, held against the floor
   by `repo_floor` (below); `pull-request` names no status check at all. GitHub's own `CodeQL` check is required
   through `process-gates`'s code-scanning rule, not as a status check. A job deleted from a workflow
-  leaves the ruleset in the same merge: a required context nothing reports blocks every pull request.
+  has its context removed from the ruleset before the merge: a required context nothing reports
+  blocks every pull request.
   Which contexts the floor requires, and what `pull-request`'s required rules are, are
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)'s
   (PROC-011 through PROC-014), not restated here. **`main`
