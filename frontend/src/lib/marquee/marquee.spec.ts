@@ -92,7 +92,9 @@ test('re-measures a column when its text changes, marking it once it overflows a
 test('scrolls to the end of the text when the font arrives after the column is measured', async ({ page }) => {
   await holdHostClock(page, HOST_TIME);
   const releaseFont = await holdFont(page);
+  const fontAsked = page.waitForRequest('**/inter-*.woff2');
   const rendered = render(page, hosting([OVERFLOWING_NAME]));
+  await fontAsked;
   const column = page.locator(COLUMN);
   await expect(column, 'the column is drawn while the font is still out').toBeVisible();
   await page.clock.runFor(MEASURE_FRAME_MS);

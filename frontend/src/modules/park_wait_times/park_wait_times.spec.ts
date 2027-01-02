@@ -1145,7 +1145,9 @@ test('sizes every card to the widest rendered header, and no wider', async ({ pa
 test('sizes every card to the widest header when the font arrives after the wait times', async ({ page }) => {
   await serveHeadedRoster(page);
   const releaseFont = await holdFont(page);
+  const fontAsked = page.waitForRequest('**/inter-*.woff2');
   const rendered = render(page, placed(HEADED_ROSTER, { columns: 3, rows: 1 }));
+  await fontAsked;
   await expect(page.locator(CARD), 'the cards are drawn while the font is still out').toHaveCount(HEADED_ROSTER.length);
   const before = await widestCard(page);
 
