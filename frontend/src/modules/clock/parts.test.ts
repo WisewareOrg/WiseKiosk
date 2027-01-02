@@ -12,4 +12,11 @@ describe('partValue', () => {
     // 'second' field gets is the Intl implementation's choice, not this function's to assert.
     expect(partValue(parts, 'second')).toBe(format.format(when));
   });
+
+  it('falls back to an empty string when the named part is absent', () => {
+    // No real `formatToParts()` result omits a requested part; this drives the fallback directly,
+    // the same way `validate.errors.test.ts` drives validate.ts's fallbacks against a shape ajv
+    // never produces.
+    expect(partValue([{ type: 'hour', value: '03' }], 'second')).toBe('');
+  });
 });
