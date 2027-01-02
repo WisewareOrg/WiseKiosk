@@ -19,8 +19,7 @@ import type { ModuleAnswer } from '../../src/lib/payload';
 export { expect };
 
 /** The fixtures the render tier's `test` hands a test. */
-export type RenderTestArgs = PlaywrightTestArgs &
-  PlaywrightTestOptions & { pageCoverage: undefined; churn: undefined };
+export type RenderTestArgs = PlaywrightTestArgs & PlaywrightTestOptions & { pageCoverage: undefined; churn: undefined };
 /** The fixtures the render tier's `test` hands a worker. */
 export type RenderWorkerArgs = PlaywrightWorkerArgs & PlaywrightWorkerOptions;
 
