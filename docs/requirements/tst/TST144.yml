@@ -15,13 +15,13 @@ references:
   type: file
 - keyword: test('marks and scrolls a column whose text overflows it
   path: frontend/src/lib/marquee/marquee.spec.ts
-  sha: 65fc0d831da0c289f0dbe778909ce772cc3378411bd5f4e0a58432cf31d6edea
+  sha: 363eb47ec61a0e424cffefc0b071a83502dbb8a908c710d212c94be530dadf16
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: 4e486314fdaf6ddd97fb0a8123b87c52987c73773c44133fa59a302ed15db2db
+  sha: e4cbaf948e1c63e5ddfc4518699b4cd003146688379f307940948543da83b806
   type: file
-reviewed: iOSMFy4THMwtDQsPGFxOGvvpeVflNa7JC4675JzU0Q0=
+reviewed: VcPJyVR4YRTINQag5TzaOJX870AdRUKSmN_jXg3Vqoo=
 status: accepted
 text: |
   Given, under a driven clock, a campground whose name is wider than the card, at the shortest
