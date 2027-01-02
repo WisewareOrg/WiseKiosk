@@ -34,14 +34,14 @@ references:
 - keyword: test('goes on reporting the outage it is in, and stops reporting it on
     recovery'
   path: frontend/tests/render/fault-containment.spec.ts
-  sha: ced2bb6562fd66c8471e68c4a2c30980ec43cb869b81667ba5965e99e826f0f8
+  sha: 98208a00384cf9e8cc42e4519316d58ad804d773f8af982fc0cca1fc1b877331
   type: file
 - keyword: test('draws the module again once the fault clears, and takes the marker
     away with it'
   path: frontend/tests/render/fault-containment.spec.ts
-  sha: ced2bb6562fd66c8471e68c4a2c30980ec43cb869b81667ba5965e99e826f0f8
+  sha: 98208a00384cf9e8cc42e4519316d58ad804d773f8af982fc0cca1fc1b877331
   type: file
-reviewed: g_uKoxjgf_3_sjjHFzg1qFvv9oNJeFR5p7Px5KXj8XI=
+reviewed: Mqqo6Y0BlNxB_Ds2RPOYj0jbaY8gzh0e5wEwtzcgtvE=
 status: accepted
 text: |
   Render tests driving a display through an outage and out of it again on one loaded page - one with a
