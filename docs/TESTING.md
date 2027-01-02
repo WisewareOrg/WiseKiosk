@@ -91,7 +91,9 @@ The same list names the front end's TypeScript that the kiosk does not ship and 
 test code: the mood boards' page objects (`<module>.board.ts`) and the Vite build plugins
 (`frontend/vite-plugin-*.ts`). A plugin is not measured; what it emits is tested where it is used, as
 `validate.test.ts` does the compiled configuration validator. A change adding such a file adds it to
-the list, by its whole path, since the shared check takes no glob.
+the list, by its whole path, since the shared check takes no glob. The docs-site dev server plugin
+(`docs/site/vite-plugin-docs-site.ts`) is test plumbing in the same way, with no standing test: it is
+shown once, by a seeded run recorded with the change.
 
 ### Where a frontend test goes
 
