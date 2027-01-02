@@ -1,11 +1,12 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
-import { LIVENESS_INTERVAL_MS } from '../../src/lib/liveness';
+import { LIVENESS_INTERVAL_MS, REQUEST_TIMEOUT_MS } from '../../src/lib/liveness';
 import { advanceHostClock, expect, holdHostClock, render, serveLiveness, test, type Fixture } from './harness';
 
 /**
  * A module that stops drawing says so in its own place, and the display comes back on its own when
- * the backend does, read against `mocks/Throws.svelte`. Locale and zone pinned for the reason ../../src/modules/clock/clock.spec.ts
+ * the backend does, read against `mocks/Throws.svelte`; and a module whose read brought back nothing it can use
+ * says so in its own place. Locale and zone pinned for the reason ../../src/modules/clock/clock.spec.ts
  * states.
  */
 test.use({ locale: 'en-US', timezoneId: 'UTC' });
@@ -114,3 +115,37 @@ test('draws the module again once the fault clears, and takes the marker away wi
 
   await expect(page.locator(`[data-region="${SURVIVING_REGION}"] ${CLOCK}`)).toContainText(AT_RECOVERY);
 });
+
+/** A module the backend feeds, read through the generated client, beside a sibling in its region. */
+const FED: Fixture = {
+  modules: [
+    { region: FAULTING_REGION, module: 'weather', options: { location: { lat: 42.36, lon: -71.06 } } },
+    { region: FAULTING_REGION, module: 'fits' },
+  ],
+};
+
+/** The two ways a read ends with nothing the module can take a reading or a reason from. */
+const UNREADABLE: Array<{ name: string; answer: (route: Route) => Promise<void> | undefined; waitMs: number }> = [
+  {
+    name: 'a body that is not JSON',
+    answer: (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Sign in</title>' }),
+    waitMs: 0,
+  },
+  { name: 'nothing within the read’s deadline', answer: () => undefined, waitMs: REQUEST_TIMEOUT_MS },
+];
+
+for (const { name, answer, waitMs } of UNREADABLE) {
+  test(`says so in the module’s own place when its read is answered with ${name}`, async ({ page }) => {
+    await holdHostClock(page, HOST_TIME);
+    await page.route('**/api/*', answer);
+    await render(page, FED);
+
+    await advanceHostClock(page, waitMs);
+
+    const report = page.locator(`[data-region="${FAULTING_REGION}"] [data-module-unavailable]`);
+    await expect(report, 'the module reports that it has no reading').toBeVisible();
+    await expect(report, 'in words').not.toBeEmpty();
+    await expect(page.locator(SIBLING), 'the module sharing its region is still drawn').toBeVisible();
+    await expect(page.locator(OUTAGE), 'the backend is not reported as gone').toHaveCount(0);
+  });
+}
