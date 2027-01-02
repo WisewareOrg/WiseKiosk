@@ -113,10 +113,10 @@ the Node the shared check provides, not the one `mise.toml` pins.
 ## Backend footprint soak
 
 The backend's build, `go vet`'s analysers, its tests and the race detector are the `wise-ci` job's
-[`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check's, over the whole module. `check-footprint` runs the one thing that check
-cannot measure: `go test ./cmd`, the two-minute bounded-footprint soak, without the race detector. The
-shared check runs the soak under `-race` and coverage counters, and the detector's own allocation
-disturbs the memory the soak measures. Recorded in
+[`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check's, over the whole module. `check-footprint` runs `go test ./cmd`, the
+two-minute bounded-footprint soak, without the race detector. The shared check also judges the soak,
+under `-race` and coverage counters, and the detector's own allocation leaves that reading unsteady;
+this recipe is the reading without that noise. Recorded in
 [`../scripts/cases/check-footprint.md`](../scripts/cases/check-footprint.md).
 
 What the soak must prove is [`TESTING.md`](TESTING.md)'s Bounded footprint row.

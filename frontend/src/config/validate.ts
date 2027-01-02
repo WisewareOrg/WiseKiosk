@@ -27,6 +27,7 @@ export function validateConfiguration(value: unknown): ValidationResult {
     return { valid: true, configuration: value as WiseKioskDisplayConfiguration };
   }
 
+  // Ajv fills `errors` on every rejection.
   const faults = validate.errors!.map((error): ConfigurationFault => ({
     where: error.instancePath,
     what: describe(error),
@@ -37,6 +38,7 @@ export function validateConfiguration(value: unknown): ValidationResult {
 
 /** The validator's own message, widened with the parameters an operator needs to act on it. */
 function describe(error: { keyword: string; message?: string; params: Record<string, unknown> }) {
+  // Every error the compiled validator reports carries a message.
   const message = error.message!;
   if (error.keyword === 'additionalProperties') {
     return `${message}: ${String(error.params['additionalProperty'])}`;

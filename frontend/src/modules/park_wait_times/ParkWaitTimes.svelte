@@ -59,9 +59,9 @@
     if (pwtPayload.state !== 'ok') return;
     const grid = gridEl;
     if (grid === undefined || grid === null) return;
-    function measureWidth(target: HTMLElement): void {
+    const measureWidth = (): void => {
       // `.hours` is drawn only where the park has hours.
-      const measures = Array.from(target.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
+      const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
         const identity = cell.querySelector('.identity')!;
         const card = cell.querySelector('[data-card]')!;
         const header = cell.querySelector('[data-card-header]')!;
@@ -78,13 +78,11 @@
             parseFloat(cardStyle.borderRightWidth),
         };
       });
-      target.style.setProperty('--pwt-card-width', `${String(uniformCardWidth(measures))}px`);
-    }
-    measureWidth(grid);
+      grid.style.setProperty('--pwt-card-width', `${String(uniformCardWidth(measures))}px`);
+    };
+    measureWidth();
     // Read after the first measurement, whose layout is what requests the bundled font.
-    void globalThis.document.fonts.ready.then(() => {
-      measureWidth(grid);
-    });
+    void globalThis.document.fonts.ready.then(measureWidth);
   });
 </script>
 
