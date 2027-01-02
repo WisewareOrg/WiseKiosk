@@ -59,7 +59,6 @@
     if (pwtPayload.state !== 'ok') return;
     const grid = gridEl;
     if (grid === undefined || grid === null) return;
-    let released = false;
     function measureWidth(target: HTMLElement): void {
       // `.hours` is drawn only where the park has hours.
       const measures = Array.from(target.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
@@ -83,12 +82,9 @@
     }
     measureWidth(grid);
     // Measured again once the bundled font is in: text drawn before it is measured in the fallback face.
-    void document.fonts.ready.then(() => {
-      if (!released) measureWidth(grid);
+    void globalThis.document.fonts.ready.then(() => {
+      measureWidth(grid);
     });
-    return () => {
-      released = true;
-    };
   });
 </script>
 
