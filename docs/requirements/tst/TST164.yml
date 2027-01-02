@@ -11,9 +11,9 @@ ref: ''
 references:
 - keyword: it('refuses a key camping does not offer
   path: frontend/src/config/validate.test.ts
-  sha: 0192535be7a455b43e1a9c396af46ad07c322ea17cd852900ae8b651a1b6e7f6
+  sha: 6502d79356efaab7ce8bc2d2fc1396b578b905536bce690a24280e6ca5d20cc3
   type: file
-reviewed: YDe_lLIq6qxBdU3aTRDh-SGzTDdSL1-YuG7ZS1zO97A=
+reviewed: Of2leoSDMA4reCOj_bqBZJTcp9rB1zaloOC0JB1nRng=
 status: accepted
 text: |
   Given a configuration whose camping options carry, beside a count, photo number and interval it
