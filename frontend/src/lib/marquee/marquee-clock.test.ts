@@ -283,6 +283,34 @@ describe('marquee', () => {
     expect(frames.cancelled.length, 'and the loop of the only column is cancelled').toBe(1);
   });
 
+  // A browser asks for a font only once text in it is laid out, so until something is measured the fonts read as ready.
+  it('measures again when the font its own first measurement asked for arrives', async () => {
+    const font = Promise.withResolvers<void>();
+    const fonts = { ready: Promise.resolve() };
+    vi.stubGlobal('document', { fonts });
+    let fontIn = false;
+    const column = new ColumnMock(100, 100);
+    Object.defineProperty(column, 'scrollWidth', {
+      get: () => {
+        fonts.ready = font.promise;
+        return fontIn ? 300 : 100;
+      },
+    });
+    const { node, attributes } = aText(column);
+    createMarqueeClock().marquee(node, 'name');
+    await Promise.resolve();
+    while (frames.queued.size > 0) frames.runOneFrame();
+    expect(attributes.has('data-marquee'), 'the text fits in the fallback face').toBe(false);
+
+    fontIn = true;
+    font.resolve();
+    await font.promise;
+    expect(frames.queued.size, 'a second measurement is due').toBe(1);
+    frames.runOneFrame();
+
+    expect(attributes.has('data-marquee'), 'the text overflows in its own font, so it is marked').toBe(true);
+  });
+
   it('puts its column back home and stops its loop on destroy', () => {
     const { marquee } = createMarqueeClock();
     const column = new ColumnMock(300, 100);
