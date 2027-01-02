@@ -175,12 +175,14 @@ rather than a gap before the others**. A display is watched while it starts, and
 blank until its first answer lands is indistinguishable from a region that is broken.
 
 The third state is the module's own, and it is reached while the backend is reachable and its route
-answered something other than a reading. Three things reach it: the route answered at a failing
+answered something other than a reading. Four things reach it: the route answered at a failing
 status, and the structured body it answered with is what the module renders, distinct to its cause
 (SRS001<!-- A failed module shows why, and only that module -->); the read did not come back at all,
-within the deadline the page gives one; or the route answered at a status the boundary schema does
-not describe, which carries no body to take a reason off. The last two have no cause of the module's
-to render and are reported as an answer that did not arrive, rather than drawn as an empty box.
+within the deadline the page gives one; the route answered at a status the boundary schema does
+not describe, which carries no body to take a reason off; or the route answered and its body could not
+be parsed. The timeout and the undescribed status have no cause of the module's to render and are
+reported as an answer that did not arrive, rather than drawn as an empty box; the unparseable body is
+reported as a reading that came back but could not be read.
 
 What that state is **not** reached by is the backend being gone. That is the next paragraph's, and
 the distinction is the whole point of this section: a module that treated an outage as its own

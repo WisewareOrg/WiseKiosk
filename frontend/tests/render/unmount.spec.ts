@@ -1,5 +1,16 @@
+import type { Page } from '@playwright/test';
+
 import { LIVENESS_INTERVAL_MS } from '../../src/lib/liveness';
-import { advanceHostClock, expect, holdHostClock, render, test, unmountApp, type Fixture } from './harness';
+import {
+  advanceHostClock,
+  expect,
+  holdHostClock,
+  render,
+  serveModuleData,
+  test,
+  unmountApp,
+  type Fixture,
+} from './harness';
 
 /**
  * The page's real teardown path: `main.ts`'s re-exported `unmount`, called on the instance its own
@@ -12,7 +23,7 @@ const FIXTURE: Fixture = {
 };
 
 /** Wraps the page's current `fetch` to count calls asking `/healthz`, without changing its answer. */
-async function countHealthzAsks(page: Parameters<typeof render>[0]): Promise<() => Promise<number>> {
+async function countHealthzAsks(page: Page): Promise<() => Promise<number>> {
   await page.evaluate(() => {
     const answering = window.fetch.bind(window);
     (window as unknown as { healthzAsks: number }).healthzAsks = 0;
@@ -27,7 +38,7 @@ async function countHealthzAsks(page: Parameters<typeof render>[0]): Promise<() 
   return () => page.evaluate(() => (window as unknown as { healthzAsks: number }).healthzAsks);
 }
 
-test('stops polling the backend, and stops a module’s own interval, once unmounted', async ({ page }) => {
+test('stops polling the backend once unmounted', async ({ page }) => {
   await holdHostClock(page, new Date('2024-01-01T00:00:00.000Z'));
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -46,3 +57,51 @@ test('stops polling the backend, and stops a module’s own interval, once unmou
   expect(askedAfterUnmount).toBe(askedBeforeUnmount);
   expect(pageErrors).toHaveLength(0);
 });
+
+/** Reads the delay of every interval the page has set and not cleared, watched from before its first script runs. */
+async function watchIntervals(page: Page): Promise<() => Promise<number[]>> {
+  await page.addInitScript(() => {
+    const running = new Map<number, number>();
+    (window as unknown as { intervals: Map<number, number> }).intervals = running;
+    const set = window.setInterval.bind(window);
+    const clear = window.clearInterval.bind(window);
+    window.setInterval = ((handler: () => void, delay: number) => {
+      const id = set(handler, delay);
+      running.set(id, delay);
+      return id;
+    }) as typeof window.setInterval;
+    window.clearInterval = (id) => {
+      running.delete(id as number);
+      clear(id);
+    };
+  });
+  return () => page.evaluate(() => [...(window as unknown as { intervals: Map<number, number> }).intervals.values()]);
+}
+
+/** The modules that set an interval of their own whatever they are served, with the delay each is given. */
+const TICKING = [
+  { module: 'clock', options: {}, ownIntervalMs: 1_000 },
+  {
+    module: 'weather',
+    options: { location: { lat: 42.36, lon: -71.06 }, series_switch_seconds: 17 },
+    ownIntervalMs: 17_000,
+  },
+  {
+    module: 'park_wait_times',
+    options: { parks: ['Epcot'], columns: 1, rows: 1, rotation_interval_seconds: 17 },
+    ownIntervalMs: 17_000,
+  },
+];
+
+for (const { module, options, ownIntervalMs } of TICKING) {
+  test(`stops the ${module} module’s own interval once unmounted`, async ({ page }) => {
+    const intervals = await watchIntervals(page);
+    await serveModuleData(page, () => ({ status: 502, data: { message: 'The source did not answer.' } }));
+    await render(page, { modules: [{ region: 'middle_center', module, options }] });
+    expect(await intervals(), 'the module’s own interval is running').toContain(ownIntervalMs);
+
+    await unmountApp(page);
+
+    expect(await intervals(), 'the module’s own interval is no longer running').not.toContain(ownIntervalMs);
+  });
+}

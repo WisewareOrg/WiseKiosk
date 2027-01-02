@@ -74,7 +74,7 @@ bring-up is [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)'s.
 ```sh
 just                # the gate roster: every check, with the wise-ci
                     # action it runs where it runs one
-just verify         # the PR-gate checks with a local form that need no Docker, emulation or network (docs/CI.md § Gate wiring)
+just verify         # the PR-gate checks with a local form that need no Docker or emulation (docs/CI.md § Gate wiring)
 uv run --locked pre-commit install  # once per clone: advisory hooks at commit, commit message and push
 ```
 
@@ -90,7 +90,7 @@ runs through that project (`uv run --locked`). None of it is product code
 ([`docs/TESTING.md`](docs/TESTING.md#test-plumbing)).
 
 The root `package.json` and `pnpm-workspace.yaml` exist only so the shared knip step finds the
-workspaces `frontend`, `docs/site` and `docs/architecture`; they are not an npm workspace, and `npm ci`
+workspaces `frontend` and `docs/site`; they are not an npm workspace, and `npm ci`
 stays per package.
 
 What each gate is allowed to let through, and why, is [`docs/CI.md`](docs/CI.md). `pre-commit

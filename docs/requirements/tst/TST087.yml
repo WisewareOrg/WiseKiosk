@@ -16,9 +16,9 @@ references:
 - keyword: test('renders each unavailable park’s own message verbatim, transient or
     permanent, whatever its wording'
   path: frontend/src/modules/park_wait_times/park_wait_times.spec.ts
-  sha: d165dfdcd36338b0088414168cf915b9ddf6c4c48b2c6361d34e6caaee7de4a2
+  sha: a577c13a82a72cb85eaf9b79617f0ef36851981cbf184e1d2ef816a39af07017
   type: file
-reviewed: 2zhSAB5_1nSKJoqTL2dlEcotr8iD9ctt4DsdOLh4GZI=
+reviewed: dlBMZxUBeHC5oaTCJIJCG_MThgb24-sje102g4Gg0iQ=
 status: accepted
 text: |
   Two checks. A unit test that serves a request naming two configured parks, one whose upstream call

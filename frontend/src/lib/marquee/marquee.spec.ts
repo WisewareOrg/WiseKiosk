@@ -1,5 +1,5 @@
-import { expect, holdHostClock, render, test, unmountApp, type Fixture } from '../../../tests/render/harness';
-import { HOLD_HOME_S } from './marquee-clock';
+import { expect, holdFont, holdHostClock, render, test, unmountApp, type Fixture } from '../../../tests/render/harness';
+import { HOLD_HOME_S, MARQUEE_PX_PER_S } from './marquee-clock';
 
 /** The marquee action's DOM contract, which needs layout. The cycle's timing is the clock's own and
     is pinned in `marquee-clock.test.ts`. */
@@ -87,4 +87,27 @@ test('re-measures a column when its text changes, marking it once it overflows a
   await page.clock.runFor(MEASURE_FRAME_MS);
   await expect(first.locator('.text'), 'its text fits again, so it is unmarked').not.toHaveAttribute('data-marquee');
   expect(await first.evaluate((el) => el.scrollLeft), 'and it is back home').toBe(0);
+});
+
+test('scrolls to the end of the text when the font arrives after the column is measured', async ({ page }) => {
+  await holdHostClock(page, HOST_TIME);
+  const releaseFont = await holdFont(page);
+  const fontAsked = page.waitForRequest('**/inter-*.woff2');
+  const rendered = render(page, hosting([OVERFLOWING_NAME]));
+  await fontAsked;
+  const column = page.locator(COLUMN);
+  await expect(column, 'the column is drawn while the font is still out').toBeVisible();
+  await page.clock.runFor(MEASURE_FRAME_MS);
+  const hiddenWidth = () => column.evaluate((el) => el.scrollWidth - el.clientWidth);
+  const before = await hiddenWidth();
+
+  releaseFont();
+  await rendered;
+  await expect.poll(hiddenWidth, { message: 'the font changed how much of the text is hidden' }).not.toBe(before);
+  await page.clock.runFor(MEASURE_FRAME_MS);
+  const hidden = await hiddenWidth();
+  await page.clock.runFor((HOLD_HOME_S + hidden / MARQUEE_PX_PER_S + 1) * 1000);
+
+  const scrolled = await column.evaluate((el) => el.scrollLeft);
+  expect(Math.abs(scrolled - hidden), 'px of the text’s end left out of view').toBeLessThan(1);
 });

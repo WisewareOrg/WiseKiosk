@@ -26,7 +26,7 @@ docs/site/
     requirements/{sys,srs,tst}.md  one sheet per document, pulling its items together via needextract
   tsconfig.json           the TypeScript options the dev server's files are checked under, those of the frontend's
   vite.config.ts          the dev server's configuration (`just docs-serve`)
-  vite-plugin-docs-site.ts  the dev server's plugin serving the built site; its tests are `vite-plugin-docs-site.test.ts`, run by vitest from this directory
+  vite-plugin-docs-site.ts  the dev server's plugin serving the built site
   _build/                 built HTML, gitignored
 ```
 

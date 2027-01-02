@@ -59,25 +59,30 @@
     if (pwtPayload.state !== 'ok') return;
     const grid = gridEl;
     if (grid === undefined || grid === null) return;
-    // `.hours` is drawn only where the park has hours.
-    const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
-      const identity = cell.querySelector('.identity')!;
-      const card = cell.querySelector('[data-card]')!;
-      const header = cell.querySelector('[data-card-header]')!;
-      const hours = cell.querySelector('[data-pwt-hours]');
-      const cardStyle = globalThis.getComputedStyle(card);
-      return {
-        identityWidth: identity.getBoundingClientRect().width,
-        hoursWidth: hours === null ? null : hours.getBoundingClientRect().width,
-        gap: parseFloat(globalThis.getComputedStyle(header).columnGap),
-        chrome:
-          parseFloat(cardStyle.paddingLeft) +
-          parseFloat(cardStyle.paddingRight) +
-          parseFloat(cardStyle.borderLeftWidth) +
-          parseFloat(cardStyle.borderRightWidth),
-      };
-    });
-    grid.style.setProperty('--pwt-card-width', `${String(uniformCardWidth(measures))}px`);
+    const measureWidth = (): void => {
+      // `.hours` is drawn only where the park has hours.
+      const measures = Array.from(grid.querySelectorAll<HTMLElement>('[data-pwt-card]')).map((cell) => {
+        const identity = cell.querySelector('.identity')!;
+        const card = cell.querySelector('[data-card]')!;
+        const header = cell.querySelector('[data-card-header]')!;
+        const hours = cell.querySelector('[data-pwt-hours]');
+        const cardStyle = globalThis.getComputedStyle(card);
+        return {
+          identityWidth: identity.getBoundingClientRect().width,
+          hoursWidth: hours === null ? null : hours.getBoundingClientRect().width,
+          gap: parseFloat(globalThis.getComputedStyle(header).columnGap),
+          chrome:
+            parseFloat(cardStyle.paddingLeft) +
+            parseFloat(cardStyle.paddingRight) +
+            parseFloat(cardStyle.borderLeftWidth) +
+            parseFloat(cardStyle.borderRightWidth),
+        };
+      });
+      grid.style.setProperty('--pwt-card-width', `${String(uniformCardWidth(measures))}px`);
+    };
+    measureWidth();
+    // Read after the first measurement, whose layout is what requests the bundled font.
+    void globalThis.document.fonts.ready.then(measureWidth);
   });
 </script>
 

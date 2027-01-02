@@ -21,7 +21,7 @@ export interface MarqueeClock {
    * - Measures on the next frame, because the column's width can be set after the node mounts.
    * - Registers the column if it overflows and unregisters it otherwise.
    * - Sets `data-marquee` on the node when the column is registered and removes it otherwise.
-   * - Re-measures on `update`.
+   * - Re-measures on `update`, and once the bundled font is in.
    * - Unregisters on destroy; the column is captured at mount, so a detached column is safe.
    */
   marquee: (node: HTMLElement, text: string) => MarqueeScroll;
@@ -87,21 +87,27 @@ export function createMarqueeClock(): MarqueeClock {
     if (parent === null) throw new Error('a marquee text needs the column it scrolls');
     const column: HTMLElement = parent;
 
-    // A measure still queued at teardown reads a detached column as zero and unregisters.
-    function measure(): void {
-      requestAnimationFrame(() => {
-        const distance = column.scrollWidth - column.clientWidth;
-        if (distance <= 0) {
-          unregister(column);
-          node.removeAttribute('data-marquee');
-          return;
-        }
-        register(column, distance);
-        node.setAttribute('data-marquee', '');
-      });
+    function fit(): void {
+      const distance = column.scrollWidth - column.clientWidth;
+      if (distance <= 0) {
+        unregister(column);
+        node.removeAttribute('data-marquee');
+        return;
+      }
+      register(column, distance);
+      node.setAttribute('data-marquee', '');
     }
 
-    measure();
+    // A measure still queued at teardown reads a detached column as zero and unregisters.
+    const measure = (): void => {
+      requestAnimationFrame(fit);
+    };
+
+    requestAnimationFrame(() => {
+      fit();
+      // Read after the first measurement, whose layout is what requests the bundled font.
+      void document.fonts.ready.then(measure);
+    });
     return {
       update: measure,
       destroy() {

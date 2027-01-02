@@ -33,8 +33,9 @@ mutation can find.
 
 ### Where a backend test goes
 
-Every backend test is a Go test, and the whole tier is one `go test ./...` inside `just check-go`
-([`CI.md § Backend build, vet and tests`](CI.md#backend-build-vet-and-tests)). Nothing is held back
+Every backend test is a Go test, and the whole tier is one `go test ./...` inside the shared
+[`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check, with the footprint soak run once more without the race detector
+([`CI.md § Backend footprint soak`](CI.md#backend-footprint-soak)). Nothing is held back
 behind a build tag or a short-mode skip, so a backend test runs by existing — which is what makes its
 *location* the thing an author has to get right. The one platform constraint is the footprint tier's
 sampling, which reads open descriptors from `/proc` and live heap from the Go runtime's own memory
@@ -86,14 +87,13 @@ unless its path names it test code or a `[tests] test-code` entry holds it (wise
 so [`../wise-ci.toml`](../wise-ci.toml)'s `test-code` lists every top-level directory holding tracked
 Python, and a change adding Python under a new top-level directory adds that directory to it.
 
-### The tooling suite
-
-Beside the tiers above, one suite tests what the repository's tooling produces rather than the
-kiosk. It runs in the `wise-ci` job and locally under `just check`:
-
-| Suite | Where | Tier | Runs |
-|---|---|---|---|
-| docs-site unit | `docs/site/*.test.ts` | Unit: the docs-site dev server plugin over a real temporary directory | Every commit, in CI (the `typescript` check's Vitest step) |
+The same list names the front end's TypeScript that the kiosk does not ship and no path word marks as
+test code: the mood boards' page objects (`<module>.board.ts`) and the Vite build plugins
+(`frontend/vite-plugin-*.ts`). A plugin is not measured; what it emits is tested where it is used, as
+`validate.test.ts` does the compiled configuration validator. A change adding such a file adds it to
+the list, by its whole path, since the shared check takes no glob. The docs-site dev server plugin
+(`docs/site/vite-plugin-docs-site.ts`) is test plumbing in the same way, with no standing test: it is
+shown once, by a seeded run recorded with the change.
 
 ### Where a frontend test goes
 
@@ -291,14 +291,12 @@ matters — that two things agree, that a control functions where deployed — i
 construction, so a high number buys confidence it has not earned. Gate on the standing obligations
 above; read coverage to find what they missed.
 
-**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)): 100% of
-product code, the unit tiers only, which measure the front end's `.ts` and no Svelte component. The
-repository's own gate holds what they do not: the components, over the unit and render tiers merged,
-at the bar in `frontend/coverage-thresholds.json`. The backend's
-measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
+**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). The
+backend's measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
 is unimplemented ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function"
 coverage is a per-function statement percentage rather than a distinct measure. No test is written
-to reach a line; a line the tests do not reach is a question about the tests or the line.
+to reach a line; a line the tests do not reach is a question about the tests or the line: a case is
+missing, or the line is not needed.
 
 ---
 

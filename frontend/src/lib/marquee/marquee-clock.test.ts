@@ -65,10 +65,13 @@ beforeEach(() => {
   realRaf = globalThis.requestAnimationFrame;
   realCaf = globalThis.cancelAnimationFrame;
   frames = installMockFrames();
+  // The fonts stay out: what their arrival does is read where there is layout (marquee.spec.ts).
+  vi.stubGlobal('document', { fonts: { ready: new Promise(() => undefined) } });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   globalThis.requestAnimationFrame = realRaf;
   globalThis.cancelAnimationFrame = realCaf;
 });
@@ -278,6 +281,34 @@ describe('marquee', () => {
 
     expect(attributes.has('data-marquee'), 'the short text is unmarked').toBe(false);
     expect(frames.cancelled.length, 'and the loop of the only column is cancelled').toBe(1);
+  });
+
+  // The mock swaps fonts.ready inside scrollWidth: the font is requested by the measurement itself.
+  it('measures again when the font its own first measurement asked for arrives', async () => {
+    const font = Promise.withResolvers<undefined>();
+    const fonts = { ready: Promise.resolve(undefined) };
+    vi.stubGlobal('document', { fonts });
+    let fontIn = false;
+    const column = new ColumnMock(100, 100);
+    Object.defineProperty(column, 'scrollWidth', {
+      get: () => {
+        fonts.ready = font.promise;
+        return fontIn ? 300 : 100;
+      },
+    });
+    const { node, attributes } = aText(column);
+    createMarqueeClock().marquee(node, 'name');
+    await Promise.resolve();
+    while (frames.queued.size > 0) frames.runOneFrame();
+    expect(attributes.has('data-marquee'), 'the text fits in the fallback face').toBe(false);
+
+    fontIn = true;
+    font.resolve(undefined);
+    await font.promise;
+    expect(frames.queued.size, 'a second measurement is due').toBe(1);
+    frames.runOneFrame();
+
+    expect(attributes.has('data-marquee'), 'the text overflows in its own font, so it is marked').toBe(true);
   });
 
   it('puts its column back home and stops its loop on destroy', () => {

@@ -80,5 +80,5 @@ model's, not `ARCHITECTURE.md`'s ([documentation index](../../../docs/README.md)
 
 An element gains a `link` to its source when that source exists — not before.
 
-`just arch-install` if `docs/architecture/node_modules` is missing, for `just arch-export`; the `arch` row of
-`just check` installs its own LikeC4 on first use and shells out to `likec4 validate` and `likec4 export json`.
+`just arch-export`, `just arch-dev` and the `arch` row of `just check` run one LikeC4, which wise-ci pins
+and installs on first use; that row shells out to `likec4 validate` and `likec4 export json`.

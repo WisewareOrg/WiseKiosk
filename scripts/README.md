@@ -26,18 +26,13 @@ when a link breaks. Nothing enforces this — a wrong success line fails no buil
 
 | Check | Record |
 |---|---|
-| the workflow audit (`zizmor` + `actionlint`) | [cases](cases/workflow-audit.md) |
-| the retired `check-arch` recipe and its splice script | [cases](cases/check-arch.md) |
-| `check-go` | [cases](cases/check-go.md) |
+| `check-footprint` | [cases](cases/check-footprint.md) |
 | `check-fuzz.py` | [cases](cases/check-fuzz.md) |
 | `check-lint-go` | [cases](cases/check-lint-go.md) |
-| `check-vulns-go` (`scripts/vulns/check_vulns.py --scope go`) | [cases](cases/check-vulns-go.md) |
-| `check-vulns-npm` (`scripts/vulns/check_vulns.py --scope npm`) | [cases](cases/check-vulns-npm.md) |
-| `check-vulns-image` (`scripts/vulns/check_vulns.py --scope image`) | [cases](cases/check-vulns-image.md) |
+| `check-vulns-image` (`scripts/vulns/check_vulns.py`) | [cases](cases/check-vulns-image.md) |
 | `check-lint-frontend` | [cases](cases/check-lint-frontend.md) |
 | `check-secret-unwrap.py` | [cases](cases/check-secret-unwrap.md) |
 | `check-dead-test.py` | [cases](cases/check-dead-test-py.md) |
-| `check-render` (the framework's own specs under `frontend/tests/render/` and each module's own, beside its component) | [cases](cases/check-render.md) |
 | `check-render-policy` (the render tier previewed under the served security response headers) | [cases](cases/check-render-policy.md) |
 | `check-image` (the six harnesses it runs under `image/`) | [cases](cases/check-image.md) |
 | `smoke-native` (the harness under `native/`) | [cases](cases/smoke-native.md) |
@@ -76,8 +71,7 @@ Where a case is keyed on what the tree holds, extract a named commit rather than
 ```sh
 d=$(mktemp -d)
 ( cd "$REPO" && git archive <commit> | tar -x -C "$d" )
-ln -s "$REPO/.venv"                          "$d/.venv"
-ln -s "$REPO/docs/architecture/node_modules" "$d/docs/architecture/node_modules"
+ln -s "$REPO/.venv" "$d/.venv"
 cp "$REPO/scripts/<check>" "$d/scripts/"   # fresh: the archive carries that commit's copy
 md5sum "$d/scripts/<check>"                # assert against the section's pin before reading a result
 ( cd "$d" && git init -q . && git add -A && git commit -qm fixture )   # citation scans read git ls-files
@@ -116,7 +110,7 @@ Eight standing traps, each hit at least once:
   case it was added for. Where the steps share mutable state a new one can undo what an existing one
   produces: on the architecture drift check a `git add --intent-to-add` added to catch an uncommitted artifact
   re-opened the orphan case `HEAD` had closed, the two acting on one index in opposite directions
-  ([cases/check-arch.md](cases/check-arch.md)). Delete each step and re-run every case to prove it
+  ([the retired record](https://github.com/WisewareOrg/WiseKiosk/blob/0d147d295b734d4fb2b0716488518e0088a5c727/scripts/cases/check-arch.md)). Delete each step and re-run every case to prove it
   necessary, recording the grid rather than a list of passing rows.
 
 ## Confirming a gate in CI rather than locally

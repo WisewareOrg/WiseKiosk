@@ -59,14 +59,6 @@ jobs:
       - name: Every pre-commit-stage hook passes over every tracked file
         run: just check-hooks
 
-      - name: Workflow supply-chain and privilege audit (zizmor)
-        uses: docker://ghcr.io/zizmorcore/zizmor@sha256:863026d54f91271b10b60b67ad8054cb37120167e162482597db102b3026a284 # 1.29.0
-        with:
-          args: --persona=pedantic .github/workflows
-
-      - name: Workflow schema and expression lint (actionlint)
-        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
-
       - name: Every service in the committed deployment recipe declares a restart policy
         run: just check-restart-policy
 
@@ -101,11 +93,9 @@ jobs:
     name: frontend
     # Builds the static single-page bundle and holds it to ADR 0018 rev 1 (docs/CI.md § Module and
     # framework structure). Then the repository's own ESLint rules run (docs/CI.md § Lint and type
-    # checks; the shared rules, svelte-check and tsc are the wise-ci job's), then `npm audit` over
-    # the whole dependency tree (docs/CI.md § Dependency vulnerabilities) — the one step here needing
-    # the network. Every generator and runner is pinned in the silo it belongs to, through
-    # frontend/package-lock.json. No secrets: build, static assertion and an unauthenticated registry
-    # query.
+    # checks; the shared rules, svelte-check and tsc are the wise-ci job's). Every generator and runner
+    # is pinned in the silo it belongs to, through frontend/package-lock.json. No secrets: build and
+    # static assertion.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -126,18 +116,14 @@ jobs:
       - name: The frontend holds the repository's own ESLint rules
         run: just check-lint-frontend
 
-      - name: No npm dependency carries a known vulnerability
-        run: just check-vulns-npm
-
   frontend-tests:
     name: frontend-tests
-    # The frontend's two test tiers (ADR 0027 rev 1): Vitest over the unit tier, and Playwright over
-    # the render tier. The render tier needs a browser that
-    # computes layout and paint, which is what `just render-install` provisions — the one step here
-    # that is a setup recipe rather than a gate. No secrets: the render tier drives a local dev
-    # server and reaches no network origin. The dead-test detector runs here rather than in a job of
-    # its own: it asks each runner what it would discover, and this is the job that already carries
-    # both frontend runners installed.
+    # The render tier under the served security response headers (docs/CI.md § Deployment and bring-up),
+    # and the dead-test detector (docs/CI.md § Gate wiring). The unit tier and the render tier under the
+    # dev server are the wise-ci job's. `just render-install` provisions the browser. No secrets: the
+    # render tier drives a local preview server and reaches no network origin. The dead-test detector
+    # runs here rather than in a job of its own: it asks each runner what it would discover, and this is
+    # the job that already carries both frontend runners installed.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -158,12 +144,6 @@ jobs:
       - name: Install the browser the render tier drives
         run: just render-install
 
-      - name: The frontend unit tier passes
-        run: just check-unit
-
-      - name: The frontend render tier passes
-        run: just check-render
-
       - name: The render tier renders clean under the served security response headers
         run: just check-render-policy
 
@@ -172,16 +152,12 @@ jobs:
 
   backend-tests:
     name: backend-tests
-    # Runs `just check-go` (docs/CI.md § Backend build, vet and tests), `just check-fuzz`
-    # (docs/CI.md § Backend fuzz), `just check-lint-go` (docs/CI.md § Lint and type checks),
-    # `just check-secret-unwrap` (docs/CI.md § Module and framework structure) and
-    # `just check-vulns-go` (docs/CI.md § Dependency vulnerabilities, the one step here needing the
-    # network). A job of its own, bundling five related backend checks: one job answers with one
-    # check-run, giving the required-status-check ruleset a single name to require rather than five.
-    # The `cmd` package's bounded-footprint soak runs inside
-    # `go test ./...` and is ~2min of this job, and is the one package the recipe's race-detector
-    # pass leaves out. No secrets: the tests serve over loopback (`net/http/httptest`) and reach no
-    # network origin but govulncheck's own query to vuln.go.dev, which is unauthenticated.
+    # Runs `just check-footprint` (docs/CI.md § Backend footprint soak), `just check-fuzz`
+    # (docs/CI.md § Backend fuzz), `just check-lint-go` (docs/CI.md § Lint and type checks) and
+    # `just check-secret-unwrap` (docs/CI.md § Module and framework structure): the backend checks the
+    # wise-ci job does not run. One job answers with one check-run, giving the required-status-check
+    # ruleset a single name to require rather than four. The soak is ~2min of this job. No secrets: the
+    # tests serve over loopback (`net/http/httptest`) and reach no network origin.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,8 +172,8 @@ jobs:
       - name: Install the Go module's dependencies into the silo (backend/), locked
         run: go -C backend mod download
 
-      - name: The backend Go tree builds, vets and tests
-        run: just check-go
+      - name: The backend footprint soak passes without the race detector
+        run: just check-footprint
 
       - name: Every backend fuzz target runs fuzzed
         run: just check-fuzz
@@ -207,41 +183,6 @@ jobs:
 
       - name: Exactly one non-test reference unwraps the confined secret type
         run: just check-secret-unwrap
-
-      - name: No Go module dependency carries a known vulnerability
-        run: just check-vulns-go
-
-  coverage:
-    name: coverage
-    # The front end's coverage bar over its unit and render tiers merged (docs/CI.md § Unit-test
-    # coverage): what the shared Vitest run, which measures `src/**/*.ts` only, leaves unmeasured, the
-    # Svelte components. A diagnostic report is uploaded as an artifact. This job runs the same recipe
-    # `just verify` depends on. No secrets: the tests serve over loopback and reach no network origin.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
-        with:
-          version: 2026.12.21
-          add_shims_to_path: false
-
-      - name: Install the frontend toolchain into the silo (frontend/), locked
-        run: npm --prefix frontend ci
-
-      - name: Install the browser the render tier drives
-        run: just render-install
-
-      - name: The frontend coverage bar over the unit and render tiers merged
-        run: just check-coverage
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: coverage-report
-          path: frontend/coverage/frontend-report/
 
   image-tests:
     name: image-tests
@@ -270,7 +211,7 @@ jobs:
         run: just check-image
 
       - name: No package in the built image carries a known vulnerability
-        run: python3 scripts/vulns/check_vulns.py --scope image --image wisekiosk:citest
+        run: python3 scripts/vulns/check_vulns.py --image wisekiosk:citest
 
   image-arch:
     name: image-arch

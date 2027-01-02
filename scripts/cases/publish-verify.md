@@ -169,7 +169,7 @@ wrong-signer-workflow case unasserted on text — the discarded shared literal t
 genuine text for that case once a real attested digest made it observable (row above).
 
 **Fallibility is recorded once here, against throwaway copies; no standing meta-gate re-tests it**
-([`check-arch.md`](check-arch.md) states that convention).
+([ADR 0010 rev 3](../../docs/decisions/0010-runtime-materialised-gate-fixtures.md) states that convention).
 
 ## Known gaps
 

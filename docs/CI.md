@@ -36,9 +36,9 @@ Not everything CI does is a gate. These produce material a person acts on.
   exempt by construction and no branch may be cut from it.
 - **Code-scanning results.** Every static-analysis finding is reported to the repository's
   code-scanning dashboard and annotated on the pull request, whether or not it fails the build.
-- **Complete scan output.** The vulnerability gates, `check-vulns-go` and `check-vulns-npm`, report
-  every advisory they resolve — at any severity, regardless of reachability or exception status. The
-  gate decides the merge; the output stays complete, so a suppressed finding is still visible.
+- **Complete scan output.** The image scan reports every advisory it resolves, at any severity and
+  whether or not the exception register covers it. The gate decides the merge; the output stays
+  complete, so a suppressed finding is still visible.
 - **Release provenance material.** A published release carries a signature, an SBOM and a
   build-provenance attestation alongside the image. CI produces them; whoever pulls the image uses
   them to establish what it is and what went into it. What is asserted about them is below.
@@ -106,61 +106,20 @@ that reports without failing degrades to noise within a release.
 the shared `tsc` extends the repository's file with `strict.json`, but its ESLint's type-aware rules
 read the repository's file alone, so without the copy they read other types than `tsc`. Its `include`
 also names `vite.config.*.ts`. `docs/site/` carries vitest, a `tsconfig.json` with the same options
-and `vite-plugin-docs-site.ts` with `vite-plugin-docs-site.test.ts`. The frontend unit tier runs under
-the Node the shared check provides as well as under the Node `mise.toml` pins.
+and no test: the shared check runs Vitest in every directory holding a Vite configuration, and fails where
+it is not installed. The frontend unit tier runs under
+the Node the shared check provides, not the one `mise.toml` pins.
 
-## Backend build, vet and tests
+## Backend footprint soak
 
-The Go tree compiles, `go vet`'s default analyser set reports nothing over it, the backend package
-tests pass, and the packages under `internal/` pass a second time under the race detector. Four steps
-in one recipe, ordered cheapest-failure-first: `go build` reads the non-test tree alone, so a compile
-error is reported against it rather than buried under the test files' copy of the same error.
+The backend's build, `go vet`'s analysers, its tests and the race detector are the `wise-ci` job's
+[`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check's, over the whole module. `check-footprint` runs `go test ./cmd`, the
+two-minute bounded-footprint soak, without the race detector. The shared check also judges the soak,
+under `-race` and coverage counters, and the detector's own allocation leaves that reading unsteady;
+this recipe is the reading without that noise. Recorded in
+[`../scripts/cases/check-footprint.md`](../scripts/cases/check-footprint.md).
 
-- Each step is seeded independently — an undefined identifier, a `printf` argument `vet` rejects and
-  the compiler accepts, a passing-`vet` change that breaks a test, and a narrowed critical section no
-  test failure reaches — because a step is reached only when the ones before it passed, so a seed
-  failing at `build` proves nothing about the three behind it. Recorded in
-  [`../scripts/cases/check-go.md`](../scripts/cases/check-go.md).
-
-- **A tree holding no Go package fails**, on `vet` rather than on `build`: `go build ./...` warns that
-  the pattern matched nothing and exits zero, where `go vet ./...` refuses an empty package set. So a
-  backend that resolves to nothing is a failure rather than a clean run, and it is the second step
-  that decides it.
-
-- **The `-race` step makes the concurrency tests assert synchronisation rather than a count.**
-  `internal/upstream`'s shared flight, rate limit and cache are the concurrency-bearing code, and the
-  tests over them create real contention rather than describing it — 200 goroutines released at once
-  onto one supplier through `Get`. Counting the outcome cannot separate a synchronised supplier from a
-  lucky one; the detector reads the accesses themselves. It is the recipe's one step needing a C
-  toolchain — `-race` refuses to build under
-  `CGO_ENABLED=0`, exiting 2 with `-race requires cgo` — which `ubuntu-latest` carries and a local run
-  wants on `PATH`.
-
-- **The `cmd` soak is outside the `-race` step**, which is scoped to `./internal/...`. Including it
-  would re-run the ~120s bounded-footprint soak under the detector, roughly doubling a step already
-  that long, for race coverage the `./internal/...` pass already provides — the soak's purpose is
-  live-heap growth, not race detection, and it trips no data race. `cmd` is covered once, by the
-  plain `test ./...` before it.
-
-**What it leaves unproven.** `go vet` is a fixed analyser set rather than a linter; a configured Go
-linter is § *Lint and type checks*'s. And
-**a package with no test in it passes** — `go test` reports one as a non-failure, so a test lost to a
-build tag, a wrong directory or a deletion is invisible here, and the whole test set deleted from a
-backend that still builds exits zero, measured rather than inferred. Refusing an empty package set
-does not reach that: the packages are present and it is the tests that are gone. Closing it is §
-*Gate wiring*'s whole-tree discovery gate, which reads the population from the tracked tree rather
-than from what a runner happened to execute, and this gate is no substitute for it.
-
-**The race detector is a detector, not a proof.** It reports the unsynchronised accesses a run
-actually performs, so an unsynchronised path no test drives is invisible to it and a clean `-race` run
-is not a claim that the package is free of races. The step's value is borrowed entirely from the tests
-underneath it: an unsynchronised access that only the concurrent test drives goes unreported when
-that test is not selected. It also says nothing about `cmd`, which the step excludes.
-
-What those tests must *prove* is [`TESTING.md`](TESTING.md)'s and the obligations they answer are the
-tree's; what is decided here is only that the tree builds, that `vet` is clean over it, that the tier
-is executed on the merge path rather than declared, and that the tier's concurrent packages executed
-without a detected race.
+What the soak must prove is [`TESTING.md`](TESTING.md)'s Bounded footprint row.
 
 ## Backend fuzz
 
@@ -186,12 +145,12 @@ budget.
 - **The seed corpus is `f.Add` calls in the test file**, shared with the table tests that carry the
   same bounds rather than duplicated. Go's own default location, `testdata/fuzz/<FuzzFuncName>/`,
   holds nothing until a run finds a crasher — no empty directory is committed ahead of one.
-- **`check-go`'s plain `go test ./...` already runs every `Fuzz*` function's seed corpus as an
+- **The shared `go` check's `go test ./...` already runs every `Fuzz*` function's seed corpus as an
   ordinary test**, from the commit each target lands in. `check-fuzz` is what mutates past the seeds;
-  `check-go` is what keeps a committed crasher from regressing silently between fuzz runs.
+  the shared check is what keeps a committed crasher from regressing silently between fuzz runs.
 - **A crasher found on the merge path fails the run**, and the corpus entry Go's minimizer writes
   under `testdata/fuzz/` is what the fixing change commits — the regression is closed by that entry
-  passing under `check-go` from then on, the same way a fixed bug elsewhere gains a test.
+  passing under the shared check from then on, the same way a fixed bug elsewhere gains a test.
 - **A crasher found the first time a target's fuzzing runs fails `check-fuzz` and blocks the merge**,
   like any other: the roster is derived from the targets themselves, so no target's run can be marked
   non-blocking.
@@ -207,25 +166,14 @@ and the generated boundary file is measured like any other. Python: nothing, sin
 product code ([`TESTING.md`](TESTING.md#test-plumbing)); how the shared check runs the tests of a
 repository with no Python product code is wise-ci's
 [`wise_ci/python/README.md`](https://github.com/WisewareOrg/wise-ci/blob/main/wise_ci/python/README.md).
-TypeScript: line and branch, over each Vitest project
-(`frontend/`, `docs/site/`), the unit tier only: its Vitest run measures `src/**/*.ts` and no
-`.svelte` file.
+TypeScript: every line and branch of each product file, Svelte components included, over the unit
+and render tiers joined into one figure. What counts as product code is the check's rule and
+[`../wise-ci.toml`](../wise-ci.toml)'s `test-code` list ([`TESTING.md`](TESTING.md#test-plumbing)).
 
-The repository keeps one coverage gate of its own, for what the shared checks do not measure: the
-front end's Svelte components. `check-coverage` (the `coverage` job, a `just verify` dependency)
-runs `frontend/node_modules/.bin/vitest run --root frontend --coverage` then `playwright test --config
-frontend/playwright.coverage.config.ts` (`vite-plugin-istanbul`, torn down by
-`tests/render/coverage-teardown.ts`); each writes its own `coverage-final.json` over the same
-`.ts`/`.svelte` sources, neither with a threshold. `frontend/scripts/merge-coverage.ts` then unions the
-two via `istanbul-lib-coverage` and enforces the one bar value in `frontend/coverage-thresholds.json`
-(90) per file across line, branch, function and statement, so a component the render tier reaches
-is held to it. Its completeness guard fails the run when a file either tier means to instrument
-carries no coverage at all. The files neither tier instruments are `frontend/coverage-exclude.ts`'s:
-generated code, the type-only `src/lib/payload.ts`, test and spec files, the camping and crafting
-boards (`src/modules/*/*.board.ts`) and the `*.mock.svelte` components a spec mounts; the
-compile-time pins of each module's props live under `frontend/tests/pins/`, which `tsc` reads.
-The components' coverage gate is this repository's own check, not the shared one. The merged report
-is uploaded as the `coverage-report` artifact; the recipe needs neither the network nor Docker.
+The render tier's half is this repository's to hand over: `frontend/vite.render.config.ts` loads
+`vite-plugin-istanbul`, and the fixture in `frontend/tests/render/harness.ts` writes each page's
+counters to the folder the check names in `ISTANBUL_TEMP_DIR`
+([wise-ci's `typescript`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/typescript/README.md) states the contract).
 
 A figure is a report on what the tests reach, never a reason to write one.
 
@@ -322,7 +270,7 @@ committed copy for a schema edit, a hand-edit, or a generator version bump to dr
   (`_boundary-go-gen`, `_boundary-node-gen`) test for the file and, if missing, invoke that side's own
   generator: Go under `go tool oapi-codegen`, TypeScript under `orval` (and, for the configuration
   types, `json2ts`). `just codegen`/`just config-codegen` stay as unconditional manual escape hatches.
-- **Both languages are compiled, not just written.** `go build` (§ *Backend build, vet and tests*) and
+- **Both languages are compiled, not just written.** The shared [`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check's build and
   the whole-project `tsc --noEmit` (§ *Lint and type checks*) each fail on output that is
   syntactically present and does not compile. The Go half also catches what mere presence cannot:
   oapi-codegen exits *zero* on any configuration it accepts, including one naming fewer targets than
@@ -358,54 +306,22 @@ narrative block or comment bloat reaches `main` past it.
 
 ## Dependency vulnerabilities
 
-Any resolved Go-module or npm dependency with a known vulnerability fails the pull request, **at any
-severity**, unless the finding has a current register entry. One stdlib-only script,
-`scripts/vulns/check_vulns.py`, asserts both ecosystems and applies the one register; `--scope go` or
-`--scope npm` selects which (a third, `--scope image`, is § *Image vulnerabilities*'s). `just
-check-vulns-go` runs `go -C backend tool govulncheck -json ./...`; `just check-vulns-npm` runs `npm
---prefix frontend audit --json` over the whole dependency tree, no `--audit-level`. Pass/fail is
-decided from each scanner's parsed JSON alone — `govulncheck`'s `-json` mode exits 0 whatever it
-finds, and this gate holds npm's scanner to the same rule rather than trusting an exit code the other
-tool cannot promise. The complete finding list is always printed, per § *What CI provides*, whether or
-not a finding is suppressed.
-
-**One allowance, Go only:** the gate may consider reachability — a vulnerability in code that is
-present but never called need not fail. Without it the gate produces findings nobody can act on, and
-a gate people learn to ignore is worse than none. A finding whose trace reaches a called symbol fails;
-one govulncheck reports only at package or module level, with no call reaching it, prints as
-informational.
-
-**A Go standard-library finding fails like any other, and the register never covers it.** The
-register exists for a third-party dependency with no fix and no alternative available; the standard
-library has neither failure shape, since its remedy is always the next Go toolchain bump (which
-Renovate proposes as the grouped `mise.toml` and `FROM golang` update) — an entry naming one is refused regardless of
-currency, the same as a first-party finding.
-
-Both recipes need the network on every run (`vuln.go.dev`, the npm registry), so neither is a `just
-verify` dependency (§ *Gate wiring*) — each runs instead as a blocking step in its own CI job,
-`backend-tests` for Go and `frontend` for npm.
-
-**No fixture is committed** — [ADR 0010 rev 3](decisions/0010-runtime-materialised-gate-fixtures.md)
-forbids a resolvable vulnerable artifact in the tracked tree. Each case is built in a throwaway
-directory at record time (a Go `main` importing a named vulnerable module version and calling its
-symbol; a `package.json` pinning a dependency with a named advisory) and run through the production
-script with `--go-dir`/`--npm-dir`/`--register` pointed at it; the seed text and the advisory ids and
-versions it names are recorded verbatim so a reviewer can rebuild it. Recorded in
-[`../scripts/cases/check-vulns-go.md`](../scripts/cases/check-vulns-go.md) and
-[`../scripts/cases/check-vulns-npm.md`](../scripts/cases/check-vulns-npm.md).
+The `wise-ci` job scans both ecosystems and fails on a finding: its
+[`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check runs govulncheck at symbol, package and module level, and its
+[`typescript`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/typescript/README.md) check runs `npm audit` over every tracked `package-lock.json`.
+Neither has an exception path here: the register below covers the image scan alone.
 
 ## Image vulnerabilities
 
 The built container image is scanned, failing the build on any finding at any severity unless the
-finding has a current register entry. `--scope image` of the same script, `scripts/vulns/check_vulns.py`,
-runs Trivy — from a digest-pinned image, `TRIVY_IMAGE` in the script — against the local Docker
+finding has a current register entry. `scripts/vulns/check_vulns.py` runs Trivy — from a digest-pinned image, `TRIVY_IMAGE` in the script — against the local Docker
 daemon's copy of the tag the `image-tests` job already built (`wisekiosk:citest`), and holds the parsed
-`--format json` output to the one register `--scope go` and `--scope npm` already apply. An empty or
+`--format json` output to the register. An empty or
 missing fixed version changes nothing: an unfixed finding fails like any other, and a register entry is
 always eligible relief, because nothing in a built image is first-party.
 
-This is what covers operating-system and base-layer packages. The source-level dependency gate never
-inspects them.
+This is what covers operating-system and base-layer packages. The source-level dependency scans never
+inspect them.
 
 **No fixture is committed** — [ADR 0010 rev 3](decisions/0010-runtime-materialised-gate-fixtures.md)
 forbids a resolvable vulnerable artifact in the tracked tree. The case is built as a throwaway image at
@@ -621,8 +537,8 @@ release whose signature or attestation failed to verify.
   documented procedure tells an operator to copy, so it is the first configuration most deployments
   ever run. **In the page** is the load-bearing part: a schema validator run as a step here would be a
   second implementation of the schema's rules, which that ADR forbids. This exercises the one engine
-  rather than authoring another. Recorded in
-  [`../scripts/cases/check-render.md`](../scripts/cases/check-render.md). A sibling project,
+  rather than authoring another. The `wise-ci` job's `typescript` check runs it with the rest of the
+  render tier. A sibling project,
   `frontend/playwright.policy.config.ts` (`just check-render-policy`), builds the same render tier
   from `vite.render.config.ts` but previews it rather than serving it from the dev server, under the
   backend's served headers (#266 security response headers): it runs the example-configuration and emission specs and the image-policy spec, an image drawn
@@ -662,35 +578,21 @@ wrong shape here: a low-severity advisory with a published patch is a dependency
 broken, and the answer is to take the patch or take a different dependency. The register replaces a
 standing threshold with a decision per finding.
 
-The register is a JSON list; each entry is an object carrying exactly five fields — `advisory` (the
-finding's id, matched against a scan's primary id or any alias — a Go finding's OSV id or its GHSA/CVE
-aliases, an npm finding's GHSA id, a Trivy finding's own `VulnerabilityID`), `scope` (`go`, `npm` or
-`image` — which recipe's findings the entry can cover), `no_fix_because`, `no_alternative_because` —
-**why no alternative dependency or base image is viable**, what makes an entry a decision rather than a
-suppression: an entry that cannot state it should have been a version bump or a replacement — and
-`review_by`, an ISO 8601 date evaluated at check time (today ≤ `review_by` ≤ today + 90 days, UTC). The
-last is what stops *accepted for now* becoming *accepted permanently* with no moment at which anyone
-looks again — an entry outside that window fails, which puts every live exception in front of a person
-quarterly. Committed `[]`.
+The register is a JSON list; each entry is an object carrying exactly four fields — `advisory` (the
+finding's Trivy `VulnerabilityID`), `no_fix_because`, `no_alternative_because` — **why no alternative
+dependency or base image is viable**, what makes an entry a decision rather than a suppression: an
+entry that cannot state it should have been a version bump or a replacement — and `review_by`, an
+ISO 8601 date evaluated at check time (today ≤ `review_by` ≤ today + 90 days, UTC). The last is what
+stops *accepted for now* becoming *accepted permanently* with no moment at which anyone looks again —
+an entry outside that window fails, which puts every live exception in front of a person quarterly.
+Committed `[]`.
 
 The gate asserts: every entry is complete and current; every finding suppressed in scan output has a
-matching entry; no entry matches a first-party finding — a Go package path under this repository's own
-module, or the npm project's own package name — or a Go standard-library finding, none of which has an
-exception path regardless of currency (§ *Dependency vulnerabilities*); and no entry exists for an
-advisory no scan reports — so the register cannot accumulate rows for problems that no longer exist.
-**An image finding is always eligible for a register entry** — nothing in a built image is this
-project's own source, so scope `image` has no first-party exclusion to apply. Each of these is decided
-**within the scope being checked**:
-`check-vulns-go` examines only `scope: "go"` entries against what govulncheck reports,
-`check-vulns-npm` only `scope: "npm"` entries against what npm audit reports, and the image scan only
-`scope: "image"` entries against what Trivy reports — so validating the whole register needs all three
-run, which they do, as three separate CI steps. An entry whose own `scope` is missing or is none of
-`go`, `npm` or `image` cannot be routed to any of them this way, so it fails **all three** rather than
-falling through unexamined by any.
+matching entry; and no entry exists for an advisory the scan does not report — so the register cannot
+accumulate rows for problems that no longer exist. Any image finding is eligible for an entry, since
+nothing in a built image is this project's own source.
 
-Recorded in [`../scripts/cases/check-vulns-go.md`](../scripts/cases/check-vulns-go.md),
-[`../scripts/cases/check-vulns-npm.md`](../scripts/cases/check-vulns-npm.md) and
-[`../scripts/cases/check-vulns-image.md`](../scripts/cases/check-vulns-image.md).
+Recorded in [`../scripts/cases/check-vulns-image.md`](../scripts/cases/check-vulns-image.md).
 
 ## Documentation integrity
 
@@ -942,13 +844,9 @@ changed, which the citation resolver above decides without anyone declaring anyt
 ## Action pins and workflow privilege
 
 The workflows are themselves a supply chain and themselves privileged. Both are audited from the
-files by two maintained tools ([ADR 0016 rev 14](decisions/0016-maintained-tools-for-standard-artifacts.md)),
-each run in CI from a digest-pinned official image over the `.github/workflows` input set: `zizmor`
-at the `pedantic` persona for what a workflow may do — action pinning, permission grants, credential
-persistence and template injection among its audit set — and `actionlint` for whether a workflow is
-well-formed at all: schema, expression and reference errors, with `shellcheck` and `pyflakes` over
-`run:` scripts. The audit is CI-only (§ *Gate wiring*): the images run in CI, and no local install
-channel is decided.
+files by the `wise-ci` job's [`workflow_audit`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/workflow_audit/README.md) check: `zizmor` at the
+`pedantic` persona for what a workflow may do, and `actionlint` for whether a workflow is well-formed.
+Locally it runs under `just check`. What it asks of a workflow here:
 
 - **Every action is pinned to an immutable reference** — a commit SHA, or an image digest where the
   step is a container. A tag is a pointer its owner can move after anyone reviewed it; neither of
@@ -956,19 +854,14 @@ channel is decided.
   with the commit that calls it, so there is no upstream to pin.
 - **No workflow grants a write permission at the top level, and no grant goes unexplained.**
   `excessive-permissions` fails a top-level write grant, and fails a workflow declaring no
-  `permissions:` block at all — confirmed by seeded fixture
-  ([recorded](../scripts/cases/workflow-audit.md)) rather than assumed — because what an
-  undeclared block would inherit is a repository setting no check here can see. A job needing more
-  elevates in its own block, which is what confines `pages.yml`'s `pages: write` and `id-token:
-  write` to the deploy job. The gate is stricter than the authored check it replaced, and the
-  repository adapts rather than configuring the tool down: `permissions: read-all` is refused as
+  `permissions:` block at all, because what an undeclared block would inherit is a repository setting
+  no check here can see. A job needing more elevates in its own block, which is what confines `pages.yml`'s `pages: write` and `id-token:
+  write` to the deploy job. The repository adapts to the audit rather than configuring it down: `permissions: read-all` is refused as
   excessive; every grant other than a bare `contents: read` — read grants included — carries an
   explanatory comment beside it; every checkout sets `persist-credentials: false`; every job carries
   a `name:`, and every workflow a `concurrency:` group.
 - **An unreadable workflow fails rather than being skipped.** Both tools parse real YAML, so a layout
-  that cannot be read is a syntax error, not a skip — GitHub itself would refuse the same file. A run
-  discovering no workflow at all fails too, as `zizmor`'s own behaviour (`no inputs collected`)
-  rather than an obligation on it (ADR 0016 rev 14's empty-population ruling).
+  that cannot be read is a syntax error, not a skip — GitHub itself would refuse the same file.
 
 **What the gate deliberately lets through.** The `# vN` version comment beside a pin is retired as an
 obligation (ADR 0016 rev 14): a stale or absent comment passes, and the adopted
@@ -1101,7 +994,7 @@ because the check's pytest step runs them from the repository's environment.
 
 **The Go and TypeScript checks run over the whole tree too** (§ *Unit-test coverage* for their bars).
 For TypeScript the shared knip step runs once, at the repository root, and finds the workspaces
-`frontend`, `docs/site` and `docs/architecture` through a root `package.json` (a name and `private`
+`frontend` and `docs/site` through a root `package.json` (a name and `private`
 only) and `pnpm-workspace.yaml`. They are not an npm workspace: each package keeps its own lockfile and
 `npm ci` stays per package. The `wise-ci` job's `mise-action` step runs `mise.toml`'s `postinstall`
 hook, which generates the untracked boundary files (§ *Generated boundary contract*).
@@ -1125,21 +1018,19 @@ already decided, which is what makes it a check and not a want.
   **The CI steps below are exceptions with no local form**, named here and machine-checked nowhere:
   `branch`, `pr_title` and
   `repo_floor` (wise-ci checks run by the `wise-ci` job with no local form at all — no PR title or
-  repository ruleset exists locally), the lychee link check, the zizmor and actionlint
-  workflow audits (each run from a digest-pinned image; docker is not assumed on a contributor
-  machine, and no local install channel is decided), CodeQL (§ *First-party source scanning*
+  repository ruleset exists locally), the lychee link check (run from a digest-pinned image; docker is not assumed on a
+  contributor machine), CodeQL (§ *First-party source scanning*
   — the action provisions its own CodeQL CLI bundle, and no local invocation is decided), and the
-  image vulnerability scan (`check_vulns.py --scope image` — needs the daemon-built image and the
-  network, so it carries no `just` recipe of its own, unlike its sibling scopes below).
+  image vulnerability scan (`check_vulns.py` — needs the daemon-built image and the
+  network, so it carries no `just` recipe of its own).
   **The `wise-ci` job runs the body of `just check` rather than the recipe**:
   `uv run --locked wise-ci`. `just check` is a `just verify` dependency, so the recipe and the job are one
   command and not two spellings.
-  **A different shape holds `check-vulns-go`, `check-vulns-npm`, `check-image` and `smoke-native`:**
-  each has an ordinary `just` recipe, so this bullet's own claim still holds for them, but none is a
-  `just verify` dependency. The vulnerability pair needs the network on every run and `verify` stays
-  offline (§ *Documentation integrity*, § *Upstream contract checks*); `check-image`, `smoke-image` and `smoke-native` each need Docker or
-  emulation, which a contributor machine is not assumed to carry. Each instead
-  runs as a blocking step in its own CI job.
+  **A different shape holds `check-image`, `smoke-image` and `smoke-native`:** each has an ordinary
+  `just` recipe, so this bullet's own claim still holds for them, but none is a `just verify`
+  dependency, because each needs Docker or emulation, which a contributor machine is not assumed to
+  carry. Each instead runs as a blocking step in its own CI job. `verify` itself needs the network:
+  `check`'s vulnerability scans query their advisory databases on every run.
   **What watches the justfile is CI itself and nothing else** — an accepted, recorded loss of the
   retirement. A recipe edit changes what CI runs with no independent reader to disagree, and a CI
   step added outside both categories — recipe invocation and the exceptions above — fails nothing
@@ -1175,12 +1066,12 @@ already decided, which is what makes it a check and not a want.
   [`../scripts/cases/check-dead-test-py.md`](../scripts/cases/check-dead-test-py.md).
   **What it leaves unproven** is that a reached test asserts anything: discovery decides that a
   runner would execute the file, and what the tiers must guarantee is [`TESTING.md`](TESTING.md)'s.
-- The default branch's one required status check is `wise-ci.yml`'s `wise-ci` job, in
-  `process-gates`; `pull-request` names no status check at all. The jobs of `checks.yml` and the
-  CodeQL matrix legs run on every pull request and are read there, but no ruleset requires them, and
-  GitHub's own `CodeQL` check is required through `process-gates`'s code-scanning rule, not as a
-  status check. Which contexts the floor requires, and
-  what `pull-request`'s required rules are, are
+- The status checks `process-gates` requires before a merge are the ruleset's, held against the floor
+  by `repo_floor` (below); `pull-request` names no status check at all. GitHub's own `CodeQL` check is required
+  through `process-gates`'s code-scanning rule, not as a status check. A job deleted from a workflow
+  has its context removed from the ruleset before the merge: a required context nothing reports
+  blocks every pull request.
+  Which contexts the floor requires, and what `pull-request`'s required rules are, are
   [`WisewareOrg/.github`'s `repository-floor.yml`](https://github.com/WisewareOrg/.github/blob/main/repository-floor.yml)'s
   (PROC-011 through PROC-014), not restated here. **`main`
   merges through a merge queue, and administrators are bound by it**: the queue builds and merges

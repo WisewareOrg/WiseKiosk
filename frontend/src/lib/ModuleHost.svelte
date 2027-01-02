@@ -13,6 +13,7 @@
   const { entry, config, reachable }: { entry: ModuleEntry; config: ModuleOptions; reachable: boolean } = $props();
 
   const UNANSWERED = 'The reading did not come back in time.';
+  const UNREADABLE = 'The reading came back but could not be read.';
 
   /** SRS069<!-- A module that stops drawing says so in its own place --> */
   const FAULTED = 'This part of the display stopped working.';
@@ -23,8 +24,9 @@
     let answer;
     try {
       answer = await ask(config, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    } catch {
-      return { state: 'unavailable', failure: { message: UNANSWERED } };
+    } catch (error) {
+      // `JSON.parse` of a body the route answered throws a `SyntaxError`; a timeout or a network failure does not.
+      return { state: 'unavailable', failure: { message: error instanceof SyntaxError ? UNREADABLE : UNANSWERED } };
     }
 
     if (answer.status === 200) {

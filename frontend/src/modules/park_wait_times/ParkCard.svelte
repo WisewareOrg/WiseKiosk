@@ -50,7 +50,8 @@
   const tourSlots = $derived(tourSlotsOf(shown, TOUR_SIZE));
 </script>
 
-{#snippet rideRow(ride: ParkWaitTimesRide | null)}
+<!-- Destructured: a plain snippet parameter compiles to a default the coverage check counts and nothing reaches. -->
+{#snippet rideRow({ ride }: { ride: ParkWaitTimesRide | null })}
   <span class="ride-name" data-pwt-ride-name>
     <span
       class="ride-name-text"
@@ -119,7 +120,7 @@
       <ol class="leaderboard" data-pwt-leaderboard>
         {#each held as ride, index (index)}
           <li class="row" data-pwt-leaderboard-row>
-            {@render rideRow(ride)}
+            {@render rideRow({ ride })}
           </li>
         {/each}
       </ol>
@@ -130,7 +131,7 @@
           <ol class="tour">
             {#each tourSlots as ride, index (index)}
               <li class="row" data-pwt-tour-row aria-hidden={ride ? undefined : 'true'}>
-                {@render rideRow(ride)}
+                {@render rideRow({ ride })}
               </li>
             {/each}
           </ol>

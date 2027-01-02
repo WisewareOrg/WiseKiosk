@@ -16,10 +16,9 @@
     "allow": [
       "Bash(just verify)",
       "Bash(just check)",
-      "Bash(just check-links)",
       "Bash(just rev-reach)",
       "Bash(just check-site)",
-      "Bash(just check-go)",
+      "Bash(just check-footprint)",
       "Bash(just check-secret-unwrap)"
     ]
   }

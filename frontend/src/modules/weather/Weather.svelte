@@ -107,13 +107,10 @@
    */
   type SeriesKind = 'temperature' | 'precipitation';
 
-  /** The switch cadence to fall back to should the config arrive without the schema's own default
-      populated — the placement's `series_switch_seconds`, config/schema.json's own default. */
-  const DEFAULT_SWITCH_SECONDS = 10;
-
   let active = $state<SeriesKind>('temperature');
   $effect(() => {
-    const seconds = weatherConfig.series_switch_seconds ?? DEFAULT_SWITCH_SECONDS;
+    // Schema default filled by ajv's `useDefaults` (vite-plugin-config-validator.ts).
+    const seconds = weatherConfig.series_switch_seconds!;
     const toggle = globalThis.setInterval(() => {
       active = active === 'temperature' ? 'precipitation' : 'temperature';
     }, seconds * 1000);
