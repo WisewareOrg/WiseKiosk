@@ -27,7 +27,7 @@ references:
   type: file
 - keyword: test('marks and scrolls a column whose text overflows it
   path: frontend/src/lib/marquee/marquee.spec.ts
-  sha: 363eb47ec61a0e424cffefc0b071a83502dbb8a908c710d212c94be530dadf16
+  sha: 34dbcdec41e21cccb9e97e304ecc02a49b409f19e5ff6b196a3721d4c16aa593
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
@@ -41,7 +41,7 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
-reviewed: pCQ7ueS_B4Ryj3lCdD8MqNCbbR3GVYfa1hq3If6tEeM=
+reviewed: TA_OzmRFLDf_u0hoETIIQ8l3I9kJeaJOlhNaSZWuNfQ=
 status: accepted
 text: |
   Given published names with surrounding whitespace, ending in a clause after a spaced dash, in a
