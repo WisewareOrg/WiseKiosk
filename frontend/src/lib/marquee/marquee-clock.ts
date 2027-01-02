@@ -105,8 +105,7 @@ export function createMarqueeClock(): MarqueeClock {
 
     requestAnimationFrame(() => {
       fit();
-      // Read once the first measurement has laid the text out, which is what asks for the bundled
-      // font; measured again when it arrives, since the text was measured in the fallback face.
+      // Read after the first measurement, whose layout is what requests the bundled font.
       void document.fonts.ready.then(measure);
     });
     return {

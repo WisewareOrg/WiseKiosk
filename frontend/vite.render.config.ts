@@ -35,11 +35,8 @@ function augmentRegistry(): Plugin {
  * own render test then exercises the registration the display ships with, which a substituted
  * registry could not tell apart from a registration that was never made.
  *
- * The Istanbul plugin instruments only when `VITE_COVERAGE=true` is set on the dev-server process
- * (`requireEnv: true`), which wise-ci's `typescript` check sets for its Playwright run.
- * `check-render-policy` boots this same config without it, and a production `vite build` never loads
- * this file at all, so instrumented code cannot reach the shipped kiosk build. Which files are
- * measured is that check's to decide.
+ * The Istanbul plugin instruments only when `VITE_COVERAGE=true` is set (`requireEnv: true`), and a
+ * production `vite build` never loads this file.
  */
 export default mergeConfig(
   viteConfig,

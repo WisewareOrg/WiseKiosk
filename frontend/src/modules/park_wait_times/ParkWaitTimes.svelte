@@ -81,7 +81,7 @@
       target.style.setProperty('--pwt-card-width', `${String(uniformCardWidth(measures))}px`);
     }
     measureWidth(grid);
-    // Measured again once the bundled font is in: text drawn before it is measured in the fallback face.
+    // Read after the first measurement, whose layout is what requests the bundled font.
     void globalThis.document.fonts.ready.then(() => {
       measureWidth(grid);
     });
