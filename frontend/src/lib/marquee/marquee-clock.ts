@@ -87,6 +87,8 @@ export function createMarqueeClock(): MarqueeClock {
     if (parent === null) throw new Error('a marquee text needs the column it scrolls');
     const column: HTMLElement = parent;
 
+    let destroyed = false;
+
     // A measure still queued at teardown reads a detached column as zero and unregisters.
     function measure(): void {
       requestAnimationFrame(() => {
@@ -102,9 +104,14 @@ export function createMarqueeClock(): MarqueeClock {
     }
 
     measure();
+    // Measured again once the bundled font is in: text drawn before it is measured in the fallback face.
+    void document.fonts.ready.then(() => {
+      if (!destroyed) measure();
+    });
     return {
       update: measure,
       destroy() {
+        destroyed = true;
         unregister(column);
       },
     };
