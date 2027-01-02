@@ -50,6 +50,7 @@
   const tourSlots = $derived(tourSlotsOf(shown, TOUR_SIZE));
 </script>
 
+<!-- Destructured: a plain snippet parameter compiles to a default the coverage check counts and nothing reaches. -->
 {#snippet rideRow({ ride }: { ride: ParkWaitTimesRide | null })}
   <span class="ride-name" data-pwt-ride-name>
     <span

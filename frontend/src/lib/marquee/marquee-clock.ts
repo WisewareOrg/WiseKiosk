@@ -21,7 +21,7 @@ export interface MarqueeClock {
    * - Measures on the next frame, because the column's width can be set after the node mounts.
    * - Registers the column if it overflows and unregisters it otherwise.
    * - Sets `data-marquee` on the node when the column is registered and removes it otherwise.
-   * - Re-measures on `update`.
+   * - Re-measures on `update`, and once the bundled font is in.
    * - Unregisters on destroy; the column is captured at mount, so a detached column is safe.
    */
   marquee: (node: HTMLElement, text: string) => MarqueeScroll;
@@ -87,32 +87,30 @@ export function createMarqueeClock(): MarqueeClock {
     if (parent === null) throw new Error('a marquee text needs the column it scrolls');
     const column: HTMLElement = parent;
 
-    // A measure still queued at teardown reads a detached column as zero and unregisters.
-    function measure(first = false): void {
-      requestAnimationFrame(() => {
-        const distance = column.scrollWidth - column.clientWidth;
-        // Read once the first measurement has laid the text out, which is what asks for the bundled
-        // font; measured again when it arrives, since the text was measured in the fallback face.
-        if (first) {
-          void document.fonts.ready.then(() => {
-            measure();
-          });
-        }
-        if (distance <= 0) {
-          unregister(column);
-          node.removeAttribute('data-marquee');
-          return;
-        }
-        register(column, distance);
-        node.setAttribute('data-marquee', '');
-      });
+    function fit(): void {
+      const distance = column.scrollWidth - column.clientWidth;
+      if (distance <= 0) {
+        unregister(column);
+        node.removeAttribute('data-marquee');
+        return;
+      }
+      register(column, distance);
+      node.setAttribute('data-marquee', '');
     }
 
-    measure(true);
+    // A measure still queued at teardown reads a detached column as zero and unregisters.
+    const measure = (): void => {
+      requestAnimationFrame(fit);
+    };
+
+    requestAnimationFrame(() => {
+      fit();
+      // Read once the first measurement has laid the text out, which is what asks for the bundled
+      // font; measured again when it arrives, since the text was measured in the fallback face.
+      void document.fonts.ready.then(measure);
+    });
     return {
-      update: () => {
-        measure();
-      },
+      update: measure,
       destroy() {
         unregister(column);
       },
