@@ -7,4 +7,4 @@ which document holds what. This file holds only the rules layered on top, which 
 rule stated in another document does not belong here as well.
 
 **Where an obligation lives is decided by
-[ADR 0011 rev 4](docs/decisions/0011-requirement-or-convention.md)**, not by which document is convenient.
+[ADR 0011 rev 3](docs/decisions/0011-requirement-or-convention.md)**, not by which document is convenient.

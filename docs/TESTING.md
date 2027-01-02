@@ -163,7 +163,7 @@ what the product does when an upstream returns what the shaping library did not 
 class, so a tree item here would restate it. What is left is machinery — making a fixture is a
 procedure an author follows, a scheduled credentialed job is a repository-facing check — so both sit
 in [`CI.md § Upstream contract checks`](CI.md#upstream-contract-checks)
-([ADR 0011 rev 4](decisions/0011-requirement-or-convention.md)), and the fuzz tier's own budget and
+([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)), and the fuzz tier's own budget and
 corpus convention are the same kind of machinery, routed the same way to
 [`CI.md § Backend fuzz`](CI.md#backend-fuzz).
 
@@ -214,7 +214,7 @@ Gate on these — they name what must be proven. Not on a coverage number. Each 
 form a test author needs and cited to whatever governs it: the [requirements
 tree](requirements/README.md) where the obligation is on the running software, the module contract
 or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
-([ADR 0011 rev 4](decisions/0011-requirement-or-convention.md)).
+([ADR 0011 rev 3](decisions/0011-requirement-or-convention.md)).
 
 - **Every value crossing the frontend/backend boundary is generated from one definition** →
   SYS005<!-- Single-definition internal contract --> /
@@ -267,7 +267,7 @@ or [`DEPLOYMENT.md`](DEPLOYMENT.md) where it is not
   and this is not.
 - **A test's declaration is its trace, and the item owns that trace.** The `TST` item that a test
   discharges names *it* — one `references` entry per verifying site, keyed on the line that declares
-  the test ([ADR 0005 rev 7](decisions/0005-traceability-gating.md)). **The citation is the trace and
+  the test ([ADR 0005 rev 6](decisions/0005-traceability-gating.md)). **The citation is the trace and
   nothing reads a test's name**, so reading a test's obligation means reading the item that cites it.
 
   **A cited test's declared name carries no item id.** The trace runs one way, from the item outward: the item's

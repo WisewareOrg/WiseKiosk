@@ -2,13 +2,10 @@
 
 **Status:** accepted
 **Decided:** 2026-07-24 (closing review pass of the requirements rewrite #18)
-**Rev:** 4
+**Rev:** 3
 
 ## Revisions
 
-- **rev 4** — 2027-01-02 — the sentence on the gates built alongside no longer describes a coverage
-  gate, which [ADR 0005 rev 7](0005-traceability-gating.md) dropped; what was chosen is unchanged, so
-  the Decided date does not move (#544 consume every wise-ci check).
 - **rev 3** — 2026-10-15 — drops the `scripts/check-method-consistency.py` path, retired with the
   other six requirements-tree scripts in favor of wise-ci's `check-reqs`; what was chosen is
   unchanged, so the Decided date does not move.
@@ -20,7 +17,7 @@
 
 ## Context
 
-[ADR 0005 rev 7](0005-traceability-gating.md) gave every item a `verification-method` and routed the gates
+[ADR 0005 rev 6](0005-traceability-gating.md) gave every item a `verification-method` and routed the gates
 on it. What the method never carries is the argument behind its value: it records a conclusion and
 discards what produced it. That costs on both sides of the `test` boundary.
 
@@ -68,7 +65,7 @@ records what that item's verification settles and what it does not:
 It is fenced by the review fingerprint alongside `verification-method` and `rationale`, so weakening
 a method cannot land without re-review.
 
-The stored-attribute set is [ADR 0005 rev 7](0005-traceability-gating.md)'s, and this record is what
+The stored-attribute set is [ADR 0005 rev 6](0005-traceability-gating.md)'s, and this record is what
 puts `verification-justification` in it — the addition 0005 records as superseding its own earlier
 set. 0005's method values, its gate table, its derived-verification model, and its tree-as-backlog
 stance all stand unchanged.
@@ -85,7 +82,9 @@ Two distinctions the attribute depends on:
 
 The gate asserting that every item carries a non-empty justification is check-reqs's
 `check_method_consistency` stage. Of the gates it was to be built alongside,
-[ADR 0005 rev 7](0005-traceability-gating.md) drops the reverse-direction one, and chooses no coverage bar.
+[ADR 0005 rev 6](0005-traceability-gating.md) drops the reverse-direction one, and gate 3 is a
+tree-blind coverage bar (#190 coverage closure gate), folded into `just verify` like every other
+gate here.
 
 ## Alternatives considered
 

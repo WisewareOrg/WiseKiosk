@@ -5,14 +5,10 @@
 document owning its topic, or in the reviewer mandates, rather than in a repository review
 checklist; #751 delete this repository's CONTRIBUTING.md). First decided 2026-07-26 (`SRS` pass of
 the tree rebuild #69).
-**Rev:** 4
+**Rev:** 3
 
 ## Revisions
 
-- **rev 4** — 2027-01-02 — the consequence for gate 3 no longer names a gate: [ADR 0005 rev 7](0005-traceability-gating.md)
-  dropped it, so the consequence is stated as what it protected, that repository scripts carry no
-  coverage bar. What was chosen is unchanged, so the Decided date does not move (#544 consume every
-  wise-ci check).
 - **rev 3** — 2026-12-20 — an obligation on an author that leaves no artifact is stated in the
   document that owns its topic, or, where it binds every repository, in the reviewer mandates the
   organization contributing guide links; the repository review checklist, the pull-request template
@@ -81,7 +77,7 @@ duration, a sampling interval, a tolerance, or a build mode has swallowed its ow
 threshold then cannot be tuned without a specification change. Where an item's text begins
 *"Verification shall…"*, it is announcing this.
 
-**This narrows [ADR 0005 rev 7](0005-traceability-gating.md).** Its traceability claim is over **the
+**This narrows [ADR 0005 rev 6](0005-traceability-gating.md).** Its traceability claim is over **the
 product**. *No work exists without a requirement authorizing it* is true of work on WiseKiosk; it is
 not true of the repository's own housekeeping, and arguably never was. Three consequences for 0005's
 gate table:
@@ -92,9 +88,11 @@ gate table:
   subject is retired rather than left standing as an unimplemented intention. The same arithmetic
   empties `analysis` and `demonstration` — every item in the tree is `test` — so 0005's
   closure-through-referenced-artifacts rule stands with no current subject.
-- **Repository scripts carry no coverage bar.** First-party scripts implementing repository checks have
-  no `TST` to attribute to, and holding them to a coverage bar would give them one, reintroducing the
-  items this decision removes. They are exercised by their own fixtures and described in `CI.md`.
+- **Gate 3 is scoped to product source.** First-party scripts implementing repository checks have no
+  `TST` to attribute to, and holding them to a coverage bar would give them one, reintroducing the
+  items this decision removes. They are exercised by their own fixtures and described in `CI.md`. The
+  bar reaches Go under `backend/` and TypeScript/Svelte under `frontend/src/` and nothing outside that
+  scope ([ADR 0005 rev 6](0005-traceability-gating.md)).
 - **What this gives up, stated rather than implied.** Doorstop validates `references`, so an active
   `TST` naming a deleted script used to fail the tree gate independently of the workflow. Repository
   checks no longer have that: deleting a check's script and its workflow step in one change is

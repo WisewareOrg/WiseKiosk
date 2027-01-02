@@ -1,22 +1,17 @@
 # 0005 — Trace all work to the requirements tree with in-repo gates
 
 **Status:** deprecated; stored-attribute set superseded by
-[ADR 0009 rev 4](0009-verification-justification-attribute.md); traceability scope narrowed and gate 4 retired
-by [ADR 0011 rev 4](0011-requirement-or-convention.md)
-**Decided:** 2027-01-01 (gate 3 dropped, in #544 consume every wise-ci check; rev 3's coverage-bar
-reframe taken 2026-09-07 in the #190 coverage closure gate planning session; rev 2's
-evidence-channel pivot taken 2026-08-23 in the #25 traceability gates planning
+[ADR 0009 rev 3](0009-verification-justification-attribute.md); traceability scope narrowed and gate 4 retired
+by [ADR 0011 rev 3](0011-requirement-or-convention.md)
+**Decided:** 2026-09-07 (rev 3's coverage-bar reframe, in the #190 coverage closure gate planning
+session; rev 2's evidence-channel pivot taken 2026-08-23 in the #25 traceability gates planning
 session; the surrounding model was taken 2026-07-22 at the traceability-gating design discussion,
 under the requirements rewrite #18); rev 4's binding reframe and 100% ratchet target taken
 2026-09-08 in the #304 coverage gate glue planning session
-**Rev:** 7
+**Rev:** 6
 
 ## Revisions
 
-- **rev 7** — 2027-01-01 — drops gate 3, the coverage bar. The organization's language standards state
-  the bar, no line or branch of product code that no measured test reaches, and the shared checks hold
-  it, so this record neither chooses nor describes one; the 90% frontend bar goes with the gate that
-  enforced it (#544 consume every wise-ci check).
 - **rev 6** — 2026-12-20 — the obligation to keep a `.doorstop.yml`'s `extensions:` block is cited
   to the requirements README rather than to the deleted repository review checklist; what was chosen
   is unchanged, so the `Decided` date does not move (#751 delete this repository's CONTRIBUTING.md).
@@ -153,23 +148,26 @@ referencing it, and that churn is accepted rather than designed around; hashing 
 region is a possible refinement if it bites. The extension is per-document, so `sys/` and `srs/` are
 untouched.
 
-One gate, in-repo, mirrored byte-identically in CI, and run inside `just verify`.
+Two gates, both in-repo, both mirrored byte-identically in CI, and both run inside `just verify`.
 The numbering is historical, so a retired gate's number is not reused:
 
 | # | Gate | Proves |
 |---|---|---|
 | 1 | `check-reqs` (exists) | Tree integrity: parent links, no suspect/unreviewed/orphan items; every `TST` reference resolves to a file, and to the declaration its `keyword` names where it carries one; no referenced test drifted since review |
+| 3 | `check-coverage` (exists) | First-party product source meets its language's coverage bar, per-file and total for the backend, per-file for the frontend — each threshold read from that language's own config (`backend/.testcoverage.yml`, `frontend/coverage-thresholds.json`), never this record |
 
 Gate 2, a reverse-direction claim over every discovered test, is dropped for the reason given against
-the third objection above. Gate 3, a coverage bar, is dropped because the organization's language
-standards state the bar and its shared checks hold it. Gate 4, an inspection file-claim over non-code
-silos, is retired by
-[ADR 0011 rev 4](0011-requirement-or-convention.md) for having no possible subject.
+the third objection above. Gate 4, an inspection file-claim over non-code silos, is retired by
+[ADR 0011 rev 3](0011-requirement-or-convention.md) for having no possible subject.
 
 - **Gate 1 runs forward, from the tree outward**, proving each item's evidence exists, at the line
-  that declares it, and has not drifted. Coverage is tree-blind, source → test only, and proves nothing
-  about test → `TST` → `SRS` → `SYS`: that leg is gate 1's, plus #192 verification-debt report and #191
-  verification matrix, the forward and reverse views over accepted items' evidence.
+  that declares it, and has not drifted. **Gate 3 is tree-blind**: a coverage bar over first-party
+  product source, source → test only. It proves nothing about test → `TST` → `SRS` → `SYS` — that leg
+  stays gate 1's, plus #192 verification-debt report and #191 verification matrix, the forward and
+  reverse views over accepted items' evidence. So the reframe does not reopen the gap gate 2 was
+  dropped over: a structural test with no `TST` naming it still counts toward coverage, exactly as it
+  counted before gate 2 was dropped — arguably more visibly, since an uncovered line reads as coverage
+  debt whether or not any item ever claimed the test that would have covered it.
 - **Analysis and demonstration items close through referenced artifacts** — the item references the
   analysis document or demonstration procedure, and derived verification is that reference resolving
   plus the item's `reviewed` fingerprint. Human judgment stays in the sign-off; only the linkage is
@@ -220,7 +218,8 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
 - **Requirement→source design-allocation refs.** Rejected: refs into a volatile source tree churn on
   every rename, and design allocation, where wanted, belongs to the architecture model, not the gate
   system. This is about references into the *source* tree and is untouched by rev 2, which concerns
-  the test evidence channel alone.
+  the test evidence channel alone, and by rev 3's coverage bar, which is tree-blind rather than a
+  substitute for such a ref.
 - **`item_sha_required` without the validator hook.** Rejected: Doorstop writes the hash at review
   time and no core command ever re-derives it, so the recorded shas would sit in every item's YAML,
   ride its fingerprint, and be compared by nothing. The extension supplies the data for a drift
@@ -243,18 +242,47 @@ The four stored attributes — `verification-method`, `status`, `verification-ju
   read by the author of the change that moved the stamp, agent or human, and must not become a
   reflex — and it is the cost this rev accepts in exchange for the tree
   noticing when its evidence moves.
-- **Gate 1 is the tool's, configured.** The drift hook is the extension point Doorstop documents, not a
-  sibling script, so gate 1 stays configured rather than authored. The configuration that arms the
-  drift hook is fragile in a way no gate here covers: keeping
+- **Gate 1 is the tool's, configured; gate 3 is mixed.** The drift hook is the extension point
+  Doorstop documents, not a sibling script, so gate 1 stays configured rather than authored. Gate 3's
+  backend half is `go-test-coverage`, likewise configured; its frontend half is
+  `scripts/merge-coverage.ts` — the per-file four-metric union and the completeness guard below are
+  this repository's own rule, so [ADR 0016 rev 14](0016-maintained-tools-for-standard-artifacts.md)'s
+  authored/configured line runs through gate 3 rather than around it. Vitest itself carries no
+  coverage thresholds (`vitest.config.ts` states none); the one number gate 3 enforces is
+  externalised to `frontend/coverage-thresholds.json`, a config an authored script reads, not a
+  configured tool's own setting. Dropping gate 2 leaves gate 3 as the table's one partly authored
+  entry. The configuration that arms the drift hook is fragile in a way no gate here covers: keeping
   the `extensions:` block present is an obligation on whoever edits a `.doorstop.yml`, and it leaves
   no artifact, so it is a review obligation
-  ([ADR 0011 rev 4](0011-requirement-or-convention.md)), stated in
+  ([ADR 0011 rev 3](0011-requirement-or-convention.md)), stated in
   [`../requirements/README.md`](../requirements/README.md) § *Traps*.
 - **An unclaimed test is not a build failure.** Nothing fails when a test the runner discovers is
   named by no item, so a structural test lands without inventing a `TST` for it. What that costs is
   visibility into that population, and nothing here buys it back — the gap is accepted rather than
   mitigated, and saying so is the honest state. #192 verification-debt report is a *separate*
   forward-direction report over items with no evidence, not a substitute for it.
+- **Coverage is a chosen bar, per-file and, for the backend, total** — statement for the backend,
+  where the toolchain implements no other measure (golang/go#28888), line/branch/function/statement
+  per-file for the frontend. The number itself is never this record's: it lives in
+  `backend/.testcoverage.yml` and `frontend/coverage-thresholds.json`, so a change to it is a config
+  diff, not an ADR rev. Coverage proves execution, not specification: a line covered incidentally
+  counts. That residue is held by review and test quality, and no gate pretends otherwise. **100%,
+  each language's toolchain ceiling, is the ratcheted destination** — reached by
+  raising those two config files one bump per PR; this rev records the direction and states no
+  number of its own, so it stays true through every later bump. **Meeting a raised bar restructures
+  the code or forces the error path under test — it never deletes a defensive branch to win the
+  number**: a bar met by deleting the thing it measures gates nothing.
 - **The ungated surfaces are named rather than counted.** The axiom tier, held by human review and
-  mechanized by fingerprints. The reverse direction, accepted above. What the gates do reach, they reach
-  mechanically; nothing else is claimed.
+  mechanized by fingerprints. The reverse direction, accepted above. And source below the coverage
+  bar, which fails `just verify` and the CI `coverage` job exactly as every other check does —
+  though the branch-protection ruleset naming that job a required status check, so a merge
+  bypassing `verify` locally would also be blocked at the platform level, stays a separate, later,
+  owner-driven action. What the gates do reach, they reach mechanically; nothing else is claimed.
+- **No exemption register exists, and none is planned.** The anti-gaming mechanism is three things:
+  the completeness guard (`merge-coverage.ts` fails when a file either coverage tier is meant to
+  instrument carries no coverage at all, so a deleted test's absence is visible rather than read as
+  100% of nothing), the restructure-or-force-the-error rule above, and **no coverage-ignore
+  annotation of any kind on first-party source** — an instrumented line the
+  tooling cannot reach is restructured or removed, never marked past the gate. A register of
+  exceptions is a list of gates the tree has agreed to fail; this rev's answer is to hold the bar
+  rather than catalogue exceptions to it.

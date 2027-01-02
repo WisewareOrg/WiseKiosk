@@ -34,7 +34,7 @@ supported viewport (SRS017<!-- Full-screen assembly at kiosk; reflow, no horizon
 narrower widths -->) — but it does not say what those regions are called or how many there are.
 That is a configuration-schema question with a real rejected alternative, not an obligation a
 requirement states, so it belongs here rather than in the tree
-([ADR 0011 rev 4](0011-requirement-or-convention.md)).
+([ADR 0011 rev 3](0011-requirement-or-convention.md)).
 
 A module's `region` value is a configuration key, and SRS024<!-- Every offered configuration key is
 exercised at a non-default value --> requires every configuration key exercised at a non-default

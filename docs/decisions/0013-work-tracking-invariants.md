@@ -75,7 +75,7 @@ edges they mirrored. It is not gated; see below.
 GitHub's `-is:blocked` behaviour given edges that exist, not an obligation on anyone. It states no
 proposition, so nothing can fail it, and recording it in [`../CI.md`](../CI.md) would put a
 non-decidable statement into the document that exists to hold the decidable ones —
-[ADR 0011 rev 4](0011-requirement-or-convention.md)'s mistake, one level up from where it usually happens.
+[ADR 0011 rev 3](0011-requirement-or-convention.md)'s mistake, one level up from where it usually happens.
 
 Enforcement is at merge and read-only. It fires on the change whose ticket is wrong, never on an
 unrelated one, and it refuses a merge rather than annotating an issue.
@@ -105,7 +105,7 @@ unrelated one, and it refuses a merge rather than annotating an issue.
   second is imminent, and the historical record already holds an instance the gate would have caught
   — PR #79 merged into `design_18-closing_review` while its ticket #69 tree rebuild was never a
   sub-issue of that branch's anchor.
-- **Writing these as requirements in the tree.** Rejected under ADR 0011 rev 4: nothing the running kiosk
+- **Writing these as requirements in the tree.** Rejected under ADR 0011 rev 3: nothing the running kiosk
   does can violate any of them.
 
 ## Consequences
