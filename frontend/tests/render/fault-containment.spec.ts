@@ -124,8 +124,8 @@ const FED: Fixture = {
   ],
 };
 
-/** The two ways a read ends with nothing the module can take a reading or a reason from, and the sentence each is reported in. */
-const UNREADABLE: Array<{
+/** The two ways a read ends with no reading and no reason of the route’s own, and the sentence each is reported in. */
+const NO_READING: Array<{
   name: string;
   answer: (route: Route) => Promise<void> | undefined;
   waitMs: number;
@@ -145,7 +145,7 @@ const UNREADABLE: Array<{
   },
 ];
 
-for (const { name, answer, waitMs, sentence } of UNREADABLE) {
+for (const { name, answer, waitMs, sentence } of NO_READING) {
   test(`says so in the module’s own place when its read is answered with ${name}`, async ({ page }) => {
     await holdHostClock(page, HOST_TIME);
     await page.route('**/api/*', answer);
