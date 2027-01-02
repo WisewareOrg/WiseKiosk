@@ -31,7 +31,7 @@ references:
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: 9c44de3d56fb0c4a9b0bef8a50148d1d61d13925d6da27bb9b31dbec63ddaeaa
+  sha: 6c16c82b042a40d35bb361311c30f6c14192ce56161c58b3f434ba486f4b218e
   type: file
 - keyword: test(`shows each of
   path: frontend/src/modules/camping/camping.spec.ts
@@ -41,7 +41,7 @@ references:
   path: backend/internal/modules/camping/route_test.go
   sha: 0be28762e47fe0d8914ebc4ce5d29c6eca64dfaf3bc6c8645ad4cbb3d1ee3007
   type: file
-reviewed: iJf1Vstvjv0l3P-2iCfjP-x2IPrPauotkYo60hrGgKs=
+reviewed: pCQ7ueS_B4Ryj3lCdD8MqNCbbR3GVYfa1hq3If6tEeM=
 status: accepted
 text: |
   Given published names with surrounding whitespace, ending in a clause after a spaced dash, in a

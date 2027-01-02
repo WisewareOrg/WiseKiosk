@@ -78,12 +78,7 @@ async function watchIntervals(page: Page): Promise<() => Promise<number[]>> {
   return () => page.evaluate(() => [...(window as unknown as { intervals: Map<number, number> }).intervals.values()]);
 }
 
-/**
- * The modules that set an interval of their own whatever they are served, with the delay it is given. Camping
- * is not here: its photo step runs only while the campground on screen has two or more photos, which this
- * table's 502 answer never serves. A module is torn down on the display too, when it stops drawing and is
- * drawn again, and an interval left behind then runs for as long as the page is open.
- */
+/** The modules that set an interval of their own whatever they are served, with the delay each is given. */
 const TICKING = [
   { module: 'clock', options: {}, ownIntervalMs: 1_000 },
   {

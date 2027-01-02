@@ -283,7 +283,7 @@ describe('marquee', () => {
     expect(frames.cancelled.length, 'and the loop of the only column is cancelled').toBe(1);
   });
 
-  // A browser asks for a font only once text in it is laid out, so until something is measured the fonts read as ready.
+  // The mock swaps fonts.ready inside scrollWidth: the font is requested by the measurement itself.
   it('measures again when the font its own first measurement asked for arrives', async () => {
     const font = Promise.withResolvers<undefined>();
     const fonts = { ready: Promise.resolve(undefined) };
