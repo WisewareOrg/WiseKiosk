@@ -7,7 +7,7 @@ how to run a case is [`../README.md`](../README.md)'s.
 **No fixture is committed** — [ADR 0010 rev 3](../../docs/decisions/0010-runtime-materialised-gate-fixtures.md)
 forbids a resolvable vulnerable artifact in the tracked tree. Every row below is a throwaway image
 built at record time, run through the production script (`python3 scripts/vulns/check_vulns.py
---image <tag> --register <register>`) with `--image` pointed at it. The seed-image rows were run on 2027-01-02 with
+--image <tag> --register <register>`) with `--image` pointed at it. The seed-image rows were run on 2027-01-01 with
 Trivy 0.77.0, the `wisekiosk:citest` rows with Trivy 0.74.0 (each the version `TRIVY_IMAGE` pinned then), against the local Docker daemon. The seed:
 
 ```

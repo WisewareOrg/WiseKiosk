@@ -289,10 +289,8 @@ matters — that two things agree, that a control functions where deployed — i
 construction, so a high number buys confidence it has not earned. Gate on the standing obligations
 above; read coverage to find what they missed.
 
-**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)): no line
-or branch of product code is left that a measured test does not reach, the front end's unit and render
-tiers counted together. The backend's
-measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
+**The bar is the shared checks'** ([`CI.md § Unit-test coverage`](CI.md#unit-test-coverage)). The
+backend's measure is statements only: Go's own toolchain implements no other coverage measure — branch coverage
 is unimplemented ([golang/go#28888](https://github.com/golang/go/issues/28888)), and "function"
 coverage is a per-function statement percentage rather than a distinct measure. No test is written
 to reach a line; a line the tests do not reach is a question about the tests or the line: a case is

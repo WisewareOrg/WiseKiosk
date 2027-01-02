@@ -270,7 +270,7 @@ committed copy for a schema edit, a hand-edit, or a generator version bump to dr
   (`_boundary-go-gen`, `_boundary-node-gen`) test for the file and, if missing, invoke that side's own
   generator: Go under `go tool oapi-codegen`, TypeScript under `orval` (and, for the configuration
   types, `json2ts`). `just codegen`/`just config-codegen` stay as unconditional manual escape hatches.
-- **Both languages are compiled, not just written.** the shared `go` check's `go test` (§ *Backend footprint soak*) and
+- **Both languages are compiled, not just written.** The shared [`go`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/go/README.md) check's build and
   the whole-project `tsc --noEmit` (§ *Lint and type checks*) each fail on output that is
   syntactically present and does not compile. The Go half also catches what mere presence cannot:
   oapi-codegen exits *zero* on any configuration it accepts, including one naming fewer targets than
@@ -1066,8 +1066,8 @@ already decided, which is what makes it a check and not a want.
   [`../scripts/cases/check-dead-test-py.md`](../scripts/cases/check-dead-test-py.md).
   **What it leaves unproven** is that a reached test asserts anything: discovery decides that a
   runner would execute the file, and what the tiers must guarantee is [`TESTING.md`](TESTING.md)'s.
-- `process-gates` requires the `wise-ci` job, every job of `checks.yml` and the CodeQL matrix legs
-  before a merge; `pull-request` names no status check at all. GitHub's own `CodeQL` check is required
+- The status checks `process-gates` requires before a merge are the ruleset's, held against the floor
+  by `repo_floor` (below); `pull-request` names no status check at all. GitHub's own `CodeQL` check is required
   through `process-gates`'s code-scanning rule, not as a status check. A job deleted from a workflow
   leaves the ruleset in the same merge: a required context nothing reports blocks every pull request.
   Which contexts the floor requires, and what `pull-request`'s required rules are, are

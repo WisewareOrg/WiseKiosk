@@ -11,11 +11,9 @@ an empty or missing `FixedVersion` changes nothing.
 Pass/fail is decided from the parsed JSON alone; the scanner's own exit status is not read.
 
 The register (`--register`, default `.vulnerability-exceptions.json` at the repository root) is a
-JSON list; each entry names exactly four fields — `advisory`, `no_fix_because`,
-`no_alternative_because`, `review_by` — documented in docs/CI.md § *The exception register*. An
-entry's `advisory` matches a finding by its `VulnerabilityID`. Every entry must be well-formed and
-current (today <= review_by <= today+90 days, UTC), and an entry matching nothing Trivy reported is an
-orphan. The complete finding list is always printed, suppressed findings included.
+JSON list whose entries docs/CI.md § *The exception register* defines. An entry's `advisory`
+matches a finding by its `VulnerabilityID`. Every entry must be well-formed and current, and an entry
+matching nothing Trivy reported is an orphan. The complete finding list is always printed, suppressed findings included.
 
 Usage: check_vulns.py --image TAG [--register FILE]
 

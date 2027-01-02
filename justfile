@@ -13,7 +13,7 @@ check-hooks:
     uv run --locked pre-commit run --all-files
 
 [group('docs')]
-[doc('First-time setup: install the docs silo npm packages (locked): swagger-ui-dist for the API explorer page, vite for the dev server, vitest for the shared checks, which run it wherever a Vite configuration is tracked')]
+[doc('First-time setup: install the docs silo npm packages (locked): swagger-ui-dist for the API explorer page, vite for the dev server, vitest')]
 site-install:
     npm --prefix docs/site ci
 
@@ -69,8 +69,7 @@ _boundary-node-gen:
     test -f frontend/src/lib/boundary/client.ts || (cd frontend && node_modules/.bin/orval)
     test -f frontend/src/config/types.ts || just config-codegen
 
-# The shared `go` check runs this package with the race detector, whose own allocation disturbs the memory the
-# soak measures, so it runs here without it.
+# Runs without the race detector (docs/CI.md § Backend footprint soak).
 [group('checks')]
 [doc('The backend footprint soak passes without the race detector; needs `just boundary-install`')]
 check-footprint: _boundary-go-gen

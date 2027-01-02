@@ -45,7 +45,7 @@ Requires the pinned Python packages ([`../../pyproject.toml`](../../pyproject.to
 `uv run --locked` provisions on first use, and the npm packages, installed once from the repo root:
 
 ```sh
-just site-install    # swagger-ui-dist, vite and vitest (wise-ci runs it here), locked
+just site-install    # swagger-ui-dist, vite and vitest, locked
 just site-build      # regenerate generated/, then build the site with -W
 just check-site      # the CI gate: just site-build, part of `just verify`
 ```
