@@ -70,7 +70,7 @@
   $effect(() => {
     photo = 0;
     if (photoTurnKey === undefined) return;
-    const count = untrack(() => (current?.kind === 'photo' ? current.entry.photos.length : 0));
+    const count = untrack(() => photos.length);
     if (count <= 1) return;
     const step = globalThis.setInterval(() => (photo += 1), (untrack(() => rotationSeconds) * 1000) / count);
     return () => {

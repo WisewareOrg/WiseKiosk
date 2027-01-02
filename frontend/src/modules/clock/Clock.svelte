@@ -18,7 +18,7 @@
 
   // The validator writes schema defaults, so no key arrives absent.
   const twentyFourHour = $derived(clockConfig.twenty_four_hour);
-  const showSeconds = $derived(clockConfig.show_seconds ?? false);
+  const showSeconds = $derived(clockConfig.show_seconds);
   const showDate = $derived(clockConfig.show_date);
 
   const READ_INTERVAL_MS = 1000;

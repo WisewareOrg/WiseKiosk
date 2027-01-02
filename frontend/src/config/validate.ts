@@ -27,22 +27,17 @@ export function validateConfiguration(value: unknown): ValidationResult {
     return { valid: true, configuration: value as WiseKioskDisplayConfiguration };
   }
 
-  const faults = (validate.errors ?? []).map((error): ConfigurationFault => ({
+  const faults = validate.errors!.map((error): ConfigurationFault => ({
     where: error.instancePath,
     what: describe(error),
   }));
 
-  // A validator that rejects a value and reports nothing would otherwise render an empty report,
-  // which reads as a page that decided nothing rather than one that rejected the configuration.
-  return {
-    valid: false,
-    faults: faults.length > 0 ? faults : [{ where: '', what: 'is not a valid configuration' }],
-  };
+  return { valid: false, faults };
 }
 
 /** The validator's own message, widened with the parameters an operator needs to act on it. */
 function describe(error: { keyword: string; message?: string; params: Record<string, unknown> }) {
-  const message = error.message ?? 'is not valid';
+  const message = error.message!;
   if (error.keyword === 'additionalProperties') {
     return `${message}: ${String(error.params['additionalProperty'])}`;
   }
