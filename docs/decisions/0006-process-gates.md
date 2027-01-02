@@ -82,7 +82,7 @@ Four gates, enforced by the `branch` and `pr_title` checks of the `wise-ci` job 
   keyword is the only scriptable writer, and only against the default base; the manual link is
   UI-only and confirmed live to satisfy the gate.
 - **This is a process/scheduling control, explicitly not a traceability channel.** Requirements
-  trace stays diff-derived per [ADR 0005 rev 6](0005-traceability-gating.md); the branch↔issue link
+  trace stays diff-derived per [ADR 0005 rev 7](0005-traceability-gating.md); the branch↔issue link
   schedules work, it never evidences it.
 
 ## Alternatives considered

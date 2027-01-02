@@ -65,7 +65,7 @@
   than Medium since v1.17.0; a seeded fixture confirms zizmor does report a workflow declaring no
   `permissions:` block, answering the question left open below — the re-run of the retired check's
   recorded cases against the adopted pair, that fixture among them, is recorded in
-  [`../../scripts/cases/workflow-audit.md`](../../scripts/cases/workflow-audit.md); the adoptions are
+  [`scripts/cases/workflow-audit.md`](https://github.com/WisewareOrg/WiseKiosk/blob/0d147d295b734d4fb2b0716488518e0088a5c727/scripts/cases/workflow-audit.md); the adoptions are
   unchanged (#105 adopt zizmor and actionlint).
 - **rev 3** — 2026-08-06 — states where ADR 0006 rev 4 carries the gate-path correction, in place of a
   claim that the correction would land in this record's own change; the adoptions are unchanged
@@ -79,7 +79,7 @@ This repository is guarded by the `check-*` recipes [`just verify`](../../justfi
 that exist only in CI: the pull-request-title check and the `secret-scan` job. There were fourteen
 when this was decided; the roster is `just --list`, and no count written here is compared against it. Nearly
 every obligation they assert was authored here, and that was never a decision. The gate records argue
-at length about *which hand-rolled form* a check should take — [ADR 0005 rev 6](0005-traceability-gating.md) on
+at length about *which hand-rolled form* a check should take — [ADR 0005 rev 7](0005-traceability-gating.md) on
 where evidence lives, [ADR 0006 rev 7](0006-process-gates.md) on what the gate reads,
 [ADR 0014 rev 4](0014-documentation-index-claims-documents.md) on whether a list may be hand-maintained — and
 never about whether to author one at all.
