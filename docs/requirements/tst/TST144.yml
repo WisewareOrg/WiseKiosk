@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: e4cbaf948e1c63e5ddfc4518699b4cd003146688379f307940948543da83b806
+  sha: 9c44de3d56fb0c4a9b0bef8a50148d1d61d13925d6da27bb9b31dbec63ddaeaa
   type: file
-reviewed: VcPJyVR4YRTINQag5TzaOJX870AdRUKSmN_jXg3Vqoo=
+reviewed: I8mmeLOk5Rp4MK1ld9l-JLYiegIcE9pwg0FkZvgQd_4=
 status: accepted
 text: |
   Given, under a driven clock, a campground whose name is wider than the card, at the shortest

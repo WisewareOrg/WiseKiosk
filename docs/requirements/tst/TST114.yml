@@ -19,9 +19,9 @@ references:
   type: file
 - keyword: it('runs one column through the whole cycle
   path: frontend/src/lib/marquee/marquee-clock.test.ts
-  sha: e4cbaf948e1c63e5ddfc4518699b4cd003146688379f307940948543da83b806
+  sha: 9c44de3d56fb0c4a9b0bef8a50148d1d61d13925d6da27bb9b31dbec63ddaeaa
   type: file
-reviewed: vW0lLDMorpexcIGk3-XzSUsV-Fs8DC1u0neLpvB-V8w=
+reviewed: vauwhm3Sk7AUCqURnjR948XRiMsyXAnyERmzOIN1Z9I=
 status: accepted
 text: |
   Given, under a driven clock, a project whose title is wider than the card, apply a turn, and
