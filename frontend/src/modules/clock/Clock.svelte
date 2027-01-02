@@ -14,7 +14,7 @@
   const { config }: CommonProps = $props();
 
   // Safe once config validation has run (ADR 0007 rev 2).
-  const clockConfig = $derived(config as ClockOptions);
+  const clockConfig = $derived(config as Required<ClockOptions>);
 
   // The validator writes schema defaults, so no key arrives absent.
   const twentyFourHour = $derived(clockConfig.twenty_four_hour);
