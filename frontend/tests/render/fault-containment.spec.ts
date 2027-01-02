@@ -124,17 +124,28 @@ const FED: Fixture = {
   ],
 };
 
-/** The two ways a read ends with nothing the module can take a reading or a reason from. */
-const UNREADABLE: Array<{ name: string; answer: (route: Route) => Promise<void> | undefined; waitMs: number }> = [
+/** The two ways a read ends with nothing the module can take a reading or a reason from, and the sentence each is reported in. */
+const UNREADABLE: Array<{
+  name: string;
+  answer: (route: Route) => Promise<void> | undefined;
+  waitMs: number;
+  sentence: string;
+}> = [
   {
     name: 'a body that is not JSON',
     answer: (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Sign in</title>' }),
     waitMs: 0,
+    sentence: 'The reading came back but could not be read.',
   },
-  { name: 'nothing within the read’s deadline', answer: () => undefined, waitMs: REQUEST_TIMEOUT_MS },
+  {
+    name: 'nothing within the read’s deadline',
+    answer: () => undefined,
+    waitMs: REQUEST_TIMEOUT_MS,
+    sentence: 'The reading did not come back in time.',
+  },
 ];
 
-for (const { name, answer, waitMs } of UNREADABLE) {
+for (const { name, answer, waitMs, sentence } of UNREADABLE) {
   test(`says so in the module’s own place when its read is answered with ${name}`, async ({ page }) => {
     await holdHostClock(page, HOST_TIME);
     await page.route('**/api/*', answer);
@@ -144,7 +155,7 @@ for (const { name, answer, waitMs } of UNREADABLE) {
 
     const report = page.locator(`[data-region="${FAULTING_REGION}"] [data-module-unavailable]`);
     await expect(report, 'the module reports that it has no reading').toBeVisible();
-    await expect(report, 'in words').not.toBeEmpty();
+    await expect(report, 'in the sentence for that cause').toHaveText(sentence);
     await expect(page.locator(SIBLING), 'the module sharing its region is still drawn').toBeVisible();
     await expect(page.locator(OUTAGE), 'the backend is not reported as gone').toHaveCount(0);
   });
