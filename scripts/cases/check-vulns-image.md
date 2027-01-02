@@ -8,7 +8,7 @@ how to run a case is [`../README.md`](../README.md)'s.
 forbids a resolvable vulnerable artifact in the tracked tree. Every row below is a throwaway image
 built at record time, run through the production script (`python3 scripts/vulns/check_vulns.py
 --image <tag> --register <register>`) with `--image` pointed at it. The seed-image rows were run on 2027-01-01 with
-Trivy 0.77.0, the `wisekiosk:citest` rows with Trivy 0.74.0 (each the version `TRIVY_IMAGE` pinned then), against the local Docker daemon. The seed:
+Trivy 0.77.0, the `wisekiosk:citest` must-fail row with Trivy 0.74.0 (each the version `TRIVY_IMAGE` pinned then) and its must-pass row on 2027-01-02 with Trivy 0.77.0, against the local Docker daemon. The seed:
 
 ```
 FROM alpine:3.10@sha256:451eee8bedcb2f029756dc3e9d73bab0e7943c1ac55cff3a4861c52a0fdd3e98
