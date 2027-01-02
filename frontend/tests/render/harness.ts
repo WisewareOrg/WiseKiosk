@@ -301,12 +301,14 @@ export async function advanceHostClock(page: Page, ms: number): Promise<void> {
  * its font is there. Registered before `render`, which itself waits for the page's fonts.
  */
 export async function holdFont(page: Page): Promise<() => void> {
-  const held = Promise.withResolvers<void>();
+  const held = Promise.withResolvers<undefined>();
   await page.route('**/inter-*.woff2', async (route) => {
     await held.promise;
     await route.continue();
   });
-  return held.resolve;
+  return () => {
+    held.resolve(undefined);
+  };
 }
 
 /** What a served module route was handed, for a test to read the ask back off. */

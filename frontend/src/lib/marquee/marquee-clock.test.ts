@@ -285,8 +285,8 @@ describe('marquee', () => {
 
   // A browser asks for a font only once text in it is laid out, so until something is measured the fonts read as ready.
   it('measures again when the font its own first measurement asked for arrives', async () => {
-    const font = Promise.withResolvers<void>();
-    const fonts = { ready: Promise.resolve() };
+    const font = Promise.withResolvers<undefined>();
+    const fonts = { ready: Promise.resolve(undefined) };
     vi.stubGlobal('document', { fonts });
     let fontIn = false;
     const column = new ColumnMock(100, 100);
@@ -303,7 +303,7 @@ describe('marquee', () => {
     expect(attributes.has('data-marquee'), 'the text fits in the fallback face').toBe(false);
 
     fontIn = true;
-    font.resolve();
+    font.resolve(undefined);
     await font.promise;
     expect(frames.queued.size, 'a second measurement is due').toBe(1);
     frames.runOneFrame();
