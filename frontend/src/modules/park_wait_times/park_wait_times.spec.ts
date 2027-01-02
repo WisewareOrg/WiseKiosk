@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import {
   ParkWaitTimesState,
   type ParkWaitTimesPark,
@@ -10,6 +12,7 @@ import {
   asksBeyondTheShell,
   channelsBeyondTheTier,
   expect,
+  holdFont,
   holdHostClock,
   render,
   serveLiveness,
@@ -1100,55 +1103,68 @@ test('draws every ride name flush left in its own column, whatever its own lengt
   expect(waitTextAlign, 'the wait figure stays right-aligned').toBe('right');
 });
 
-test(
-  'sizes every card to the widest rendered header, and no wider — ' + 'the true content, not the probe’s own formula',
-  async ({ page }) => {
-    const roster = [MAGIC_KINGDOM, EPCOT, ISLANDS_OF_ADVENTURE];
-    const names: Record<string, string> = {
-      [MAGIC_KINGDOM]: 'Magic Kingdom',
-      [EPCOT]: 'Epcot',
-      [ISLANDS_OF_ADVENTURE]: 'Islands of Adventure',
-    };
-    const hours = { open: '2026-01-01T09:00:00Z', close: '2026-01-01T21:00:00Z' };
-    await serveModuleData(page, (_asked, body) => {
-      const { parks } = body as { parks: string[] };
-      return {
-        status: 200,
-        data: parksPayload(parks.map((configured) => onePark(configured, { name: names[configured]!, hours }))),
-      };
-    });
-    await render(page, placed(roster, { columns: 3, rows: 1 }));
+/** The roster whose widest header is Islands of Adventure's, with the hours every card draws. */
+const HEADED_ROSTER = [MAGIC_KINGDOM, EPCOT, ISLANDS_OF_ADVENTURE];
 
-    // The true content span, read off the DOM rather than ParkWaitTimes.svelte's formula, so a
-    // drifted probe is caught.
-    const widest = cardNamed(page, ISLANDS_OF_ADVENTURE).locator('[data-card]');
-    const measured = await widest.evaluate((card) => {
-      const identity = card.querySelector('.identity')!;
-      const hoursEl = card.querySelector('[data-pwt-hours]')!;
+/** Serves each park of the roster with its hours. */
+async function serveHeadedRoster(page: Page): Promise<void> {
+  const hours = { open: '2026-01-01T09:00:00Z', close: '2026-01-01T21:00:00Z' };
+  await serveModuleData(page, () => ({
+    status: 200,
+    data: parksPayload(HEADED_ROSTER.map((name) => onePark(name, { hours }))),
+  }));
+}
+
+/**
+ * The card with the widest header, in px: the width it is drawn at, and the width its drawn header needs, read off
+ * the page rather than from ParkWaitTimes.svelte's formula, so a drifted formula is caught.
+ */
+async function widestCard(page: Page): Promise<{ drawn: number; needed: number }> {
+  return cardNamed(page, ISLANDS_OF_ADVENTURE)
+    .locator('[data-card]')
+    .evaluate((card) => {
+      const identity = card.querySelector('.identity')!.getBoundingClientRect();
+      const hours = card.querySelector('[data-pwt-hours]')!.getBoundingClientRect();
       const style = getComputedStyle(card);
-      return {
-        cardWidth: card.getBoundingClientRect().width,
-        headerContentWidth: hoursEl.getBoundingClientRect().right - identity.getBoundingClientRect().left,
-        chrome:
-          parseFloat(style.paddingLeft) +
-          parseFloat(style.paddingRight) +
-          parseFloat(style.borderLeftWidth) +
-          parseFloat(style.borderRightWidth),
-      };
+      const chrome = [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth];
+      const needed = chrome.reduce((sum, edge) => sum + parseFloat(edge), hours.right - identity.left);
+      return { drawn: card.getBoundingClientRect().width, needed: Math.ceil(needed) };
     });
+}
 
-    const expectedCardWidth = Math.ceil(measured.headerContentWidth + measured.chrome);
-    expect(
-      Math.abs(measured.cardWidth - expectedCardWidth),
-      'the card is exactly the widest header’s own rendered width, no wider and no narrower',
-    ).toBeLessThan(2);
-    // The near-equality check above passes if both sides collapse to zero together.
-    expect(
-      measured.cardWidth,
-      'the card actually has a width, not a collapsed one both sides agree on',
-    ).toBeGreaterThan(0);
-  },
-);
+test('sizes every card to the widest rendered header, and no wider', async ({ page }) => {
+  await serveHeadedRoster(page);
+
+  await render(page, placed(HEADED_ROSTER, { columns: 3, rows: 1 }));
+
+  const { drawn, needed } = await widestCard(page);
+  expect(needed, 'the header is drawn, so the widths compared are not both collapsed').toBeGreaterThan(0);
+  expect(Math.abs(drawn - needed), 'px between the card’s width and its header’s').toBeLessThan(2);
+});
+
+test('sizes every card to the widest header when the font arrives after the wait times', async ({ page }) => {
+  await serveHeadedRoster(page);
+  const releaseFont = await holdFont(page);
+  const rendered = render(page, placed(HEADED_ROSTER, { columns: 3, rows: 1 }));
+  await expect(page.locator(CARD), 'the cards are drawn while the font is still out').toHaveCount(HEADED_ROSTER.length);
+  const before = await widestCard(page);
+
+  releaseFont();
+  await rendered;
+
+  await expect
+    .poll(async () => (await widestCard(page)).needed, { message: 'the font changed the width the header needs' })
+    .not.toBe(before.needed);
+  await expect
+    .poll(
+      async () => {
+        const { drawn, needed } = await widestCard(page);
+        return Math.abs(drawn - needed);
+      },
+      { message: 'px between the card’s width and its header’s' },
+    )
+    .toBeLessThan(2);
+});
 
 test('draws every wait right-aligned and tabular, the column never moving under a changing digit count', async ({
   page,

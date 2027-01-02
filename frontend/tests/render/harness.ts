@@ -296,6 +296,19 @@ export async function advanceHostClock(page: Page, ms: number): Promise<void> {
   }
 }
 
+/**
+ * Holds the text face's file back until the returned function is called, for a case whose content is drawn before
+ * its font is there. Registered before `render`, which itself waits for the page's fonts.
+ */
+export async function holdFont(page: Page): Promise<() => void> {
+  const held = Promise.withResolvers<void>();
+  await page.route('**/inter-*.woff2', async (route) => {
+    await held.promise;
+    await route.continue();
+  });
+  return held.resolve;
+}
+
 /** What a served module route was handed, for a test to read the ask back off. */
 export interface Served {
   /** Every ask this mock answered, path and query, in the order it answered them. */

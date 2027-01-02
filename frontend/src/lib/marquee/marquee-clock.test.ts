@@ -65,10 +65,13 @@ beforeEach(() => {
   realRaf = globalThis.requestAnimationFrame;
   realCaf = globalThis.cancelAnimationFrame;
   frames = installMockFrames();
+  // The fonts stay out: what their arrival does is read where there is layout (marquee.spec.ts).
+  vi.stubGlobal('document', { fonts: { ready: new Promise(() => undefined) } });
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   globalThis.requestAnimationFrame = realRaf;
   globalThis.cancelAnimationFrame = realCaf;
 });
