@@ -6,15 +6,14 @@ embedded in [`explorer.md`](explorer.md) — both are generated from this
 model, never drawn by hand. Why LikeC4 and not D2/Mermaid/Structurizr/PlantUML: see
 [ADR 0003 rev 5](../decisions/0003-architecture-as-code-likec4.md).
 
-This tooling is **dev-only and kept here**: its `package.json`, lockfile, and `node_modules/` live
-in this directory; nothing depends on it at app build or runtime.
+LikeC4 itself is not installed here: every recipe runs the version
+[wise-ci's `arch`](https://github.com/WisewareOrg/wise-ci/tree/main/wise_ci/arch/README.md) check pins, through its passthrough, `uv run --locked likec4`.
+Nothing depends on it at app build or runtime.
 
 ## Layout
 
 ```
 docs/architecture/
-  package.json          pins `likec4`; dev-only
-  package-lock.json     committed lockfile — `npm ci` installs exactly this
   model/
     wisekiosk.likec4    specification for both models + the logical one (elements, relationships)
     deployment.likec4   the deployment model (nodes, instances, artifacts)
@@ -36,14 +35,13 @@ docs/architecture/
 
 ## Editing the model
 
-1. `just arch-install` the first time (runs `npm ci` here, installing the locked `likec4`).
-2. Edit `model/*.likec4`.
-3. From the repo root, run `just arch-export` — this **validates** the model, **regenerates** the
+1. Edit `model/*.likec4`.
+2. From the repo root, run `just arch-export` — this **validates** the model, **regenerates** the
    artifacts in `generated/`, and rebuilds `embed/`, the interactive webcomponent
    bundle — gitignored, embedded in the docs site ([`explorer.md`](explorer.md)). Then run
    `just check`: its `arch` row regenerates the same artifacts, splices the diagrams into
    [`../ARCHITECTURE.md`](../ARCHITECTURE.md) and fails on any difference from `HEAD`; commit what it wrote.
-4. Commit `model/`, `generated/`, and `../ARCHITECTURE.md` together. Never `embed/` — it is
+3. Commit `model/`, `generated/`, and `../ARCHITECTURE.md` together. Never `embed/` — it is
    regenerated, never committed.
 
 `just arch-dev` opens LikeC4's live preview (a local dev server, needs a browser, and reads `model/`
