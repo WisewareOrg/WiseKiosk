@@ -14,9 +14,7 @@ describe('partValue', () => {
   });
 
   it('falls back to an empty string when the named part is absent', () => {
-    // No real `formatToParts()` result omits a requested part; this drives the fallback directly,
-    // the same way `validate.errors.test.ts` drives validate.ts's fallbacks against a shape ajv
-    // never produces.
+    // No real `formatToParts()` result omits a requested part; this drives the fallback directly.
     expect(partValue([{ type: 'hour', value: '03' }], 'second')).toBe('');
   });
 });

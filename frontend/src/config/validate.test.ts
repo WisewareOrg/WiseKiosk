@@ -496,12 +496,17 @@ describe('the module sections of the configuration validator', () => {
       },
     },
     { module: 'clock', defaults: { twenty_four_hour: false, show_seconds: true, show_date: true } },
-  ])("keeps each module's omitted options to its own defaults: $module", ({ module, defaults }) => {
-    const result = optionsOf(module);
+    {
+      module: 'weather',
+      required: { location: { lat: 42.36, lon: -71.06 } },
+      defaults: { series_switch_seconds: 10 },
+    },
+  ])("keeps each module's omitted options to its own defaults: $module", ({ module, required, defaults }) => {
+    const result = optionsOf(module, required);
 
     expect(result, 'the placement is admitted with its own defaults and no other key').toEqual({
       valid: true,
-      options: defaults,
+      options: { ...required, ...defaults },
     });
   });
 });
